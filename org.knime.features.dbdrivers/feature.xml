@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <feature
       id="org.knime.features.dbdrivers"
-      label="KNIME Common JDBC drivers"
+      label="KNIME connectors to common databases"
       version="2.10.0.qualifier"
       provider-name="KNIME GmbH, Konstanz, Germany">
 
    <description>
-      This features contains JDBC drivers for common open source databases (currentl SQLite, PostgreSQL, and MySQL). After installation the drivers are immediately available for use inside KNIME.
+      This features contains connector nodes (including the needed JDBC drivers) for common open source databases
+(currentl SQLite, PostgreSQL, and MySQL).
    </description>
 
    <copyright>
@@ -730,7 +731,7 @@ propagated with or for interoperation with KNIME.
    </license>
 
    <plugin
-         id="org.knime.core.dbdrivers"
+         id="org.knime.database.connectors"
          download-size="0"
          install-size="0"
          version="0.0.0"/>

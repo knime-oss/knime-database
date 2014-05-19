@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <feature
       id="org.knime.features.dbdrivers"
-      label="KNIME connectors to common databases"
+      label="KNIME Connectors for Common Databases"
       version="2.10.0.qualifier"
       provider-name="KNIME GmbH, Konstanz, Germany">
 

@@ -41,22 +41,35 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
- * 
+ *
  * History
  *   May 12, 2014 ("Patrick Winter"): created
  */
 package org.knime.database.connectors.mysql;
 
 import org.knime.base.node.io.database.connection.util.DefaultDatabaseConnectionSettings;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.config.ConfigRO;
+import org.knime.core.node.workflow.CredentialsProvider;
 
 /**
- * 
+ *
  * @author "Patrick Winter", KNIME.com, Zurich, Switzerland
  */
 public class MySQLConnectorSettings extends DefaultDatabaseConnectionSettings {
-    
+
     MySQLConnectorSettings() {
         setPort(3306);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean loadValidatedConnection(final ConfigRO settings, final CredentialsProvider cp)
+        throws InvalidSettingsException {
+        boolean b = super.loadValidatedConnection(settings, cp);
+        setRowIdsStartWithZero(true);
+        return b;
+    }
 }

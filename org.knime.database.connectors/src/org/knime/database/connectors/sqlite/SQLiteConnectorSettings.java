@@ -53,7 +53,7 @@ import org.knime.core.node.workflow.CredentialsProvider;
 
 /**
  * Settings for the SQLite connector node.
- * 
+ *
  * @author Thorsten Meinl, KNIME.com, Zurich, Switzerland
  * @author Patrick Winter, KNIME.com, Zurich, Switzerland
  */
@@ -117,6 +117,7 @@ class SQLiteConnectorSettings extends DatabaseConnectionSettings {
 
         Config sqliteConfig = settings.getConfig("sqlite-connection");
         m_path = sqliteConfig.getString("path");
+        setRowIdsStartWithZero(true);
 
         return b;
     }

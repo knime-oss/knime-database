@@ -41,7 +41,7 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
- * 
+ *
  * History
  *   May 12, 2014 ("Patrick Winter"): created
  */
@@ -55,36 +55,36 @@ import org.knime.core.node.config.ConfigWO;
 import org.knime.core.node.workflow.CredentialsProvider;
 
 /**
- * 
+ *
  * @author "Patrick Winter", KNIME.com, Zurich, Switzerland
  */
 public class PostgreSQLConnectorSettings extends DefaultDatabaseConnectionSettings {
-    
+
     private boolean m_useSsl = false;
-    
+
     PostgreSQLConnectorSettings() {
         setPort(5432);
     }
-    
+
     /**
      * @return the useSsl
      */
     public boolean getUseSsl() {
         return m_useSsl;
     }
-    
+
     /**
      * @param useSsl the useSsl to set
      */
-    public void setUseSsl(boolean useSsl) {
+    public void setUseSsl(final boolean useSsl) {
         m_useSsl = useSsl;
     }
-    
+
     /**
      * {@inheritDoc}
      */
     @Override
-    public void saveConnection(ConfigWO settings) {
+    public void saveConnection(final ConfigWO settings) {
         super.saveConnection(settings);
         Config config = settings.addConfig("postgresql-connection");
         config.addBoolean("useSsl", m_useSsl);
@@ -110,6 +110,7 @@ public class PostgreSQLConnectorSettings extends DefaultDatabaseConnectionSettin
         boolean b = super.loadValidatedConnection(settings, cp);
         Config hiveConfig = settings.getConfig("postgresql-connection");
         m_useSsl = hiveConfig.getBoolean("useSsl");
+        setRowIdsStartWithZero(true);
         return b;
     }
 

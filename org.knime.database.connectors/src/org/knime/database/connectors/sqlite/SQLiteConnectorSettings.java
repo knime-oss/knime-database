@@ -68,6 +68,7 @@ class SQLiteConnectorSettings extends DatabaseConnectionSettings {
         // If no user name and password are set the DatabaseConnectionSettings will throw an error when creating the connection
         setUserName("");
         setPassword("");
+        setRetrieveMetadataInConfigure(true);
     }
 
     /**

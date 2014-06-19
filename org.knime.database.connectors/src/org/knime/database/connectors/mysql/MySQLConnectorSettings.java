@@ -60,6 +60,7 @@ public class MySQLConnectorSettings extends DefaultDatabaseConnectionSettings {
 
     MySQLConnectorSettings() {
         setPort(3306);
+        setRetrieveMetadataInConfigure(true);
     }
 
     /**

@@ -64,6 +64,7 @@ public class PostgreSQLConnectorSettings extends DefaultDatabaseConnectionSettin
 
     PostgreSQLConnectorSettings() {
         setPort(5432);
+        setRetrieveMetadataInConfigure(true);
     }
 
     /**

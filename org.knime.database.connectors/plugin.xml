@@ -17,15 +17,15 @@
          point="org.knime.workbench.repository.nodes">
       <node
             factory-class="org.knime.database.connectors.sqlite.SQLiteConnectorNodeFactory"
-            category-path="/database"
+            category-path="/database/database-connector"
             id="org.knime.database.connectors.sqlite.SQLiteConnectorNodeFactory"/>
       <node
             factory-class="org.knime.database.connectors.mysql.MySQLConnectorNodeFactory"
-            category-path="/database"
+            category-path="/database/database-connector"
             id="org.knime.database.connectors.mysql.MySQLConnectorNodeFactory"/>
       <node
             factory-class="org.knime.database.connectors.postgresql.PostgreSQLConnectorNodeFactory"
-            category-path="/database"
+            category-path="/database/database-connector"
             id="org.knime.database.connectors.postgresql.PostgreSQLConnectorNodeFactory"/>
     </extension>
      <extension

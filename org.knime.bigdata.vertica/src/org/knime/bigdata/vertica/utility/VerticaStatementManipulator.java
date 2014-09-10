@@ -49,6 +49,16 @@ public class VerticaStatementManipulator extends StatementManipulator {
      * {@inheritDoc}
      */
     @Override
+    public String quoteIdentifier(final String identifier) {
+        return quoteColumn(identifier);
+    }
+
+    /**
+     * {@inheritDoc}
+     * @deprecated
+     */
+    @Deprecated
+    @Override
     public String quoteColumn(final String colName) {
         if (colName == null || colName.isEmpty()) {
             return colName;

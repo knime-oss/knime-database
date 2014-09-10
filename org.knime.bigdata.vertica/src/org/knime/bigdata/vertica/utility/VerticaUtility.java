@@ -20,18 +20,18 @@
  */
 package org.knime.bigdata.vertica.utility;
 
-import org.knime.bigdata.vertica.aggregation.StdDevPopDBAggregationFunction;
-import org.knime.bigdata.vertica.aggregation.StdDevSampDBAggregationFunction;
 import org.knime.bigdata.vertica.aggregation.SumFloatDBAggregationFunction;
-import org.knime.bigdata.vertica.aggregation.VarPopDBAggregationFunction;
-import org.knime.bigdata.vertica.aggregation.VarSampDBAggregationFunction;
 import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.core.node.port.database.StatementManipulator;
-import org.knime.core.node.port.database.aggregation.AverageDBAggregationFunction;
-import org.knime.core.node.port.database.aggregation.CountDBAggregationFunction;
-import org.knime.core.node.port.database.aggregation.MaxDBAggregationFunction;
-import org.knime.core.node.port.database.aggregation.MinDBAggregationFunction;
-import org.knime.core.node.port.database.aggregation.SumDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.AverageDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.CountDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.MaxDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.MinDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.StdDevPopDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.StdDevSampDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.SumDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.VarPopDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.VarSampDBAggregationFunction;
 
 
 /**

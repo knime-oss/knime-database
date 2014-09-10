@@ -20,20 +20,22 @@
  */
 package org.knime.bigdata.vertica.aggregation;
 
-import org.knime.core.data.DataType;
+import org.knime.core.data.DoubleValue;
 import org.knime.core.data.def.LongCell;
-import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.SimpleDBAggregationFunction;
 
 /**
  *
  * @author Tobias Koetter, KNIME.com, Zurich, Switzerland
  */
-public final class SumFloatDBAggregationFunction implements DBAggregationFunction {
+public final class SumFloatDBAggregationFunction extends SimpleDBAggregationFunction {
 
     private static volatile SumFloatDBAggregationFunction instance;
 
     private SumFloatDBAggregationFunction() {
-        //avoid object creation
+        super("SUM_FLOAT", "Computes the sum of an expression over a group of rows. "
+                + "It returns a DOUBLE PRECISION value for the expression, regardless of the expression type.",
+                LongCell.TYPE, DoubleValue.class);
     }
 
     /**
@@ -49,30 +51,5 @@ public final class SumFloatDBAggregationFunction implements DBAggregationFunctio
             }
         }
         return instance;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getName() {
-        return "SUM_FLOAT";
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DataType getType(final DataType originalType) {
-        return LongCell.TYPE;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getDescription() {
-        return "Computes the sum of an expression over a group of rows. It returns a DOUBLE PRECISION value for the "
-                + "expression, regardless of the expression type.";
     }
 }

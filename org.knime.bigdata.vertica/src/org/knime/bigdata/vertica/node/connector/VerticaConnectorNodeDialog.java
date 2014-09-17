@@ -50,7 +50,6 @@ class VerticaConnectorNodeDialog extends NodeDialogPane {
 
         ImpalaConnectionPanel(final VerticaConnectorSettings settings) {
             super(settings, VerticaConnectorNodeDialog.class.getName());
-
             m_c.gridx = 0;
             m_c.gridy++;
         }

@@ -21,6 +21,7 @@
 package org.knime.bigdata.vertica.node.connector;
 
 import org.knime.base.node.io.database.connection.util.DefaultDatabaseConnectionSettings;
+import org.knime.bigdata.vertica.utility.VerticaUtility;
 
 /**
  * Settings for the Impala connector node.
@@ -35,5 +36,6 @@ class VerticaConnectorSettings extends DefaultDatabaseConnectionSettings {
         setRowIdsStartWithZero(true);
         setRetrieveMetadataInConfigure(false);
         setDatabaseName("dbadmin");
+        setDatabaseIdentifier(VerticaUtility.DATABASE_IDENTIFIER);
     }
 }

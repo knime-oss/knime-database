@@ -50,6 +50,7 @@ package org.knime.database.connectors.mysql;
 import org.knime.base.node.io.database.connection.util.DefaultDatabaseConnectionSettings;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.config.ConfigRO;
+import org.knime.core.node.port.database.MySQLUtility;
 import org.knime.core.node.workflow.CredentialsProvider;
 
 /**
@@ -61,6 +62,7 @@ public class MySQLConnectorSettings extends DefaultDatabaseConnectionSettings {
     MySQLConnectorSettings() {
         setPort(3306);
         setRetrieveMetadataInConfigure(true);
+        setDatabaseIdentifier(MySQLUtility.DATABASE_IDENTIFIER);
     }
 
     /**

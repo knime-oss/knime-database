@@ -49,6 +49,7 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
+import org.knime.core.node.port.database.SQLiteUtility;
 import org.knime.core.node.workflow.CredentialsProvider;
 
 /**
@@ -69,6 +70,7 @@ class SQLiteConnectorSettings extends DatabaseConnectionSettings {
         setUserName("");
         setPassword("");
         setRetrieveMetadataInConfigure(true);
+        setDatabaseIdentifier(SQLiteUtility.DATABASE_IDENTIFIER);
     }
 
     /**

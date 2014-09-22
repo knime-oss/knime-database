@@ -52,6 +52,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
+import org.knime.core.node.port.database.PostgreSQLUtility;
 import org.knime.core.node.workflow.CredentialsProvider;
 
 /**
@@ -65,6 +66,7 @@ public class PostgreSQLConnectorSettings extends DefaultDatabaseConnectionSettin
     PostgreSQLConnectorSettings() {
         setPort(5432);
         setRetrieveMetadataInConfigure(true);
+        setDatabaseIdentifier(PostgreSQLUtility.DATABASE_IDENTIFIER);
     }
 
     /**

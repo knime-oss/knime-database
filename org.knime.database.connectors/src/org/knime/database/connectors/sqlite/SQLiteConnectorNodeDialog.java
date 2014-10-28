@@ -70,11 +70,11 @@ import org.knime.core.node.util.FilesHistoryPanel;
  */
 class SQLiteConnectorNodeDialog extends NodeDialogPane {
     private static class SQLiteConnectionPanel extends JPanel {
-        
+
         private static final long serialVersionUID = 4586223786721589814L;
 
         final SQLiteConnectorSettings m_settings;
-        
+
         final FilesHistoryPanel m_file = new FilesHistoryPanel(SQLiteConnectorNodeDialog.class.getName() + "_path");
 
         SQLiteConnectionPanel(final SQLiteConnectorSettings settings) {
@@ -155,5 +155,6 @@ class SQLiteConnectorNodeDialog extends NodeDialogPane {
         m_miscPanel.saveSettings(getCredentialsProvider());
 
         m_settings.saveConnection(settings);
+        m_connectionPanel.m_file.addToHistory();
     }
 }

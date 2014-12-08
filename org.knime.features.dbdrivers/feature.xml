@@ -6,8 +6,8 @@
       provider-name="KNIME GmbH, Konstanz, Germany">
 
    <description>
-      This features contains connector nodes (including the needed JDBC drivers) for common open source databases
-(currentl SQLite, PostgreSQL, and MySQL).
+      This features contains connector nodes (including the needed JDBC drivers) for common databases
+(currentl SQLite, PostgreSQL, and MySQL, ...).
    </description>
 
    <copyright>
@@ -730,6 +730,12 @@ propagated with or for interoperation with KNIME.
 
    <plugin
          id="org.knime.database.connectors"
+         download-size="0"
+         install-size="0"
+         version="0.0.0"/>
+
+   <plugin
+         id="org.knime.bigdata.vertica"
          download-size="0"
          install-size="0"
          version="0.0.0"/>

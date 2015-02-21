@@ -80,9 +80,9 @@ import org.knime.core.util.pathresolve.ResolverUtil;
  * @author Patrick Winter, KNIME.com, Zurich, Switzerland
  */
 class SQLiteConnectorNodeModel extends NodeModel {
-    
+
     private final SQLiteConnectorSettings m_settings = new SQLiteConnectorSettings();
-    
+
     /**
      * @param settings The settings
      * @return JDBC URL based on the given settings
@@ -91,7 +91,8 @@ class SQLiteConnectorNodeModel extends NodeModel {
         try {
             URL url = new URL(settings.getPath());
             URI uri = new URI(url.getProtocol(), url.getHost(), URLDecoder.decode(url.getPath(), "UTF-8"), null);
-            return "jdbc:sqlite:" + ResolverUtil.resolveURItoLocalFile(uri);
+            final File resolveURItoLocalFile = ResolverUtil.resolveURItoLocalFile(uri).getCanonicalFile();
+            return "jdbc:sqlite:" + resolveURItoLocalFile;
         } catch (IOException | URISyntaxException e) {
             return "jdbc:sqlite:" + settings.getPath();
         }

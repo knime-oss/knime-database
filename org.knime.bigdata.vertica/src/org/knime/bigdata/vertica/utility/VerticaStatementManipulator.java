@@ -42,7 +42,7 @@ public class VerticaStatementManipulator extends StatementManipulator {
             final String unquotedQuotes = removedQuotes.replaceAll("\"\"", "\"");
             return unquotedQuotes;
         }
-        return colName.toLowerCase();
+        return colName;
     }
 
     /**
@@ -70,7 +70,7 @@ public class VerticaStatementManipulator extends StatementManipulator {
             final String quotedQuotes = colName.replaceAll("\"", "\"\"");
             newColName = "\"" + quotedQuotes + "\"";
         }
-        return newColName.toLowerCase();
+        return newColName;
     }
 
     /**

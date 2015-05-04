@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?eclipse version="3.2"?><plugin>
+
+   <extension point="org.knime.workbench.repository.nodes">
+      <node
+            category-path="/preview"
+            expert-flag="false"
+            factory-class="org.knime.mongodb.read.MongoDBReaderNodeFactory"
+            id="org.knime.base.preview.mongodb.read.MongoDBReaderNodeFactory">
+      </node>
+      <node
+            category-path="/preview"
+            expert-flag="false"
+            factory-class="org.knime.mongodb.remove.MongoDBRemoveNodeFactory"
+            id="org.knime.base.preview.mongodb.remove.MongoDBRemoveNodeFactory">
+      </node>
+      <node
+            category-path="/preview"
+            expert-flag="false"
+            factory-class="org.knime.mongodb.save.MongoDBSaveNodeFactory"
+            id="org.knime.base.preview.mongodb.save.MongoDBSaveNodeFactory">
+      </node>
+      <node
+            category-path="/preview"
+            expert-flag="false"
+            factory-class="org.knime.mongodb.update.MongoDBUpdateNodeFactory"
+            id="org.knime.base.preview.mongodb.update.MongoDBUpdateNodeFactory">
+      </node>
+      <node
+            category-path="/preview"
+            expert-flag="false"
+            factory-class="org.knime.mongodb.write.MongoDBWriterNodeFactory"
+            id="org.knime.base.preview.mongodb.write.MongoDBWriterNodeFactory">
+      </node>
+      <!--TODO remove to the proper plugin and proper category.-->
+   </extension>
+   <extension point="org.knime.workbench.repository.categories">
+      <category description="KNIME Preview nodes -- part of future KNIME releases" icon="icons/preview.png" level-id="preview" name="Preview" path="/">
+      </category>
+   </extension>
+ 
+</plugin>

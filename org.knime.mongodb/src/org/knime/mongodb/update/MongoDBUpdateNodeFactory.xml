@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
+<knimeNode icon="./mongoupdate.png" type="Sink">
+    <name>MongoDB Update</name>
+    
+    <shortDescription>
+        Updates documents in a MongoDB database.
+    </shortDescription>
+    
+    <fullDescription>
+        <intro>
+            The MongoDB Update updates documents saved in a MongoDB database according to JSON in the update column.
+            The node uses the <a href="http://jongo.org/#querying">Jongo syntax</a> to
+            select the documents to be updated and to formulate the update operation.
+        </intro>
+        
+        <option name="Host">The host name or ip address</option>
+        <option name="Port">The port on which the database is available (default: 27017)</option>
+        <option name="Database">The database name</option>
+        <option name="Collection">The collection name</option>
+        <option name="Query column">The column which contains the query that selects the documents to be updated</option>
+        <option name="Update column">The column which contains the updated fields</option>
+    </fullDescription>
+    
+    <ports>
+        <inPort index="0" name="input">The table with documents to be written</inPort>
+    </ports>
+</knimeNode>

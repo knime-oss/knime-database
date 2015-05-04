@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
+<knimeNode icon="./mongowriter.png" type="Sink">
+    <name>MongoDB Writer</name>
+    
+    <shortDescription>
+        Writes documents to a MongoDB database.
+    </shortDescription>
+        
+    <fullDescription>
+        <intro>
+            The MongoDB Writer node inserts documents in JSON cells into a MongoDB database.
+        </intro>
+        
+        <option name="Host">The host name or ip address</option>
+        <option name="Port">The port on which the database is available (default: 27017)</option>
+        <option name="Database">The database name</option>
+        <option name="Collection">The collection name</option>
+        <option name="Input column">The column which contains the documents to be inserted</option>
+        <option name="Drop/clear collection">If set, the collection is dropped and recreated before inserting</option>
+    </fullDescription>
+    
+    <ports>
+        <inPort index="0" name="input">The table with documents to be written</inPort>
+    </ports>
+</knimeNode>

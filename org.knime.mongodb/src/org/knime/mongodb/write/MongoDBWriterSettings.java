@@ -65,11 +65,11 @@ public class MongoDBWriterSettings extends MongoDBSettings {
 
     private static final String INCOL_CFG_KEY = "inputColumn";
 
-    private static final String DROP_DB_CFG_KEY = "dropDB";
+    private static final String DROP_COLLECTION_CFG_KEY = "dropCollection";
 
     private SettingsModelString m_inColumn = new SettingsModelString(INCOL_CFG_KEY, "");
 
-    private SettingsModelBoolean m_dropDB = new SettingsModelBoolean(DROP_DB_CFG_KEY, false);
+    private SettingsModelBoolean m_dropCollection = new SettingsModelBoolean(DROP_COLLECTION_CFG_KEY, false);
 
     /**
      * @return the inColumn
@@ -82,7 +82,7 @@ public class MongoDBWriterSettings extends MongoDBSettings {
      * @return the dropDB
      */
     public SettingsModelBoolean getDropDB() {
-        return m_dropDB;
+        return m_dropCollection;
     }
 
     /**
@@ -93,7 +93,7 @@ public class MongoDBWriterSettings extends MongoDBSettings {
     public void saveSettingsTo(final NodeSettingsWO settings) {
         super.saveSettingsTo(settings);
         m_inColumn.saveSettingsTo(settings);
-        m_dropDB.saveSettingsTo(settings);
+        m_dropCollection.saveSettingsTo(settings);
     }
 
     /**
@@ -105,7 +105,7 @@ public class MongoDBWriterSettings extends MongoDBSettings {
     public void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         super.loadSettingsFrom(settings);
         m_inColumn.loadSettingsFrom(settings);
-        m_dropDB.loadSettingsFrom(settings);
+        m_dropCollection.loadSettingsFrom(settings);
     }
 
     /**
@@ -117,6 +117,6 @@ public class MongoDBWriterSettings extends MongoDBSettings {
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         super.validateSettings(settings);
         m_inColumn.validateSettings(settings);
-        m_dropDB.validateSettings(settings);
+        m_dropCollection.validateSettings(settings);
     }
 }

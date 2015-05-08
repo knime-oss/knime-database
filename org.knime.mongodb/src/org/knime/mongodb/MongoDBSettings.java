@@ -50,10 +50,17 @@
  */
 package org.knime.mongodb;
 
+import java.net.UnknownHostException;
+import java.util.Arrays;
+
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
+
+import com.mongodb.MongoClient;
+import com.mongodb.MongoCredential;
+import com.mongodb.ServerAddress;
 
 /**
  * Basic settings for a MongoDB node.
@@ -73,6 +80,8 @@ public class MongoDBSettings {
 
     private static final String PASSWORD_CFG_KEY = "password";
 
+    private static final String AUTHDB_CFG_KEY = "authenticationDB";
+
     private SettingsModelString m_collection = new SettingsModelString(COLLECTION_CFG_KEY, "");
 
     private SettingsModelString m_host = new SettingsModelString(HOST_CFG_KEY, "localhost");
@@ -84,6 +93,16 @@ public class MongoDBSettings {
     private SettingsModelString m_username = new SettingsModelString(USERNAME_CFG_KEY, "");
 
     private SettingsModelString m_password = new SettingsModelString(PASSWORD_CFG_KEY, "");
+
+    private SettingsModelString m_authdb = new SettingsModelString(AUTHDB_CFG_KEY, "");
+
+
+    /**
+     * @return the authdb
+     */
+    public SettingsModelString getAuthdb() {
+        return m_authdb;
+    }
 
     /**
      * @return the collection
@@ -138,6 +157,7 @@ public class MongoDBSettings {
         m_db.saveSettingsTo(settings);
         m_username.saveSettingsTo(settings);
         m_password.saveSettingsTo(settings);
+        m_authdb.saveSettingsTo(settings);
     }
 
     /**
@@ -152,10 +172,11 @@ public class MongoDBSettings {
         m_db.loadSettingsFrom(settings);
         m_username.loadSettingsFrom(settings);
         m_password.loadSettingsFrom(settings);
+        m_authdb.loadSettingsFrom(settings);
     }
 
     /**
-     * Validates settings for this object
+     * Validates settings for this object.
      * @param settings the settings to check
      * @throws InvalidSettingsException when the settings are invalid
      */
@@ -166,5 +187,31 @@ public class MongoDBSettings {
         m_db.validateSettings(settings);
         m_username.validateSettings(settings);
         m_password.validateSettings(settings);
+        m_authdb.validateSettings(settings);
+    }
+
+    /**
+     * Creates and returns a MongoClient for the settings.
+     * @return the client object
+     * @throws NumberFormatException when the port has the wrong format
+     * @throws UnknownHostException when the host is unknown
+     */
+    public MongoClient getClient() throws NumberFormatException, UnknownHostException {
+        MongoClient client;
+        if (getUsername().getStringValue().length() > 0) {
+            String authdb = getAuthdb().getStringValue();
+            if (authdb.length() == 0) {
+                authdb = getDb().getStringValue();
+            }
+            MongoCredential cred = MongoCredential.createCredential(getUsername().getStringValue(),
+                    authdb, getPassword().getStringValue().toCharArray());
+
+            client = new MongoClient(new ServerAddress(getHost().getStringValue(),
+                                   Integer.parseInt(getPort().getStringValue())), Arrays.asList(cred));
+        } else {
+            client = new MongoClient(new ServerAddress(getHost().getStringValue(),
+                                                       Integer.parseInt(getPort().getStringValue())));
+        }
+        return client;
     }
 }

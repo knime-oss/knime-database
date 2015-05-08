@@ -19,7 +19,6 @@ import org.knime.core.node.NodeSettingsWO;
 
 import com.mongodb.DB;
 import com.mongodb.MongoClient;
-import com.mongodb.ServerAddress;
 
 /**
  * This is the model implementation of MongoDB Remove.
@@ -45,8 +44,8 @@ public class MongoDBRemoveNodeModel extends NodeModel {
     protected BufferedDataTable[] execute(final BufferedDataTable[] inData,
             final ExecutionContext exec) throws Exception {
 
-        MongoClient client = new MongoClient(new ServerAddress(m_settings.getHost().getStringValue(),
-                                            Integer.parseInt(m_settings.getPort().getStringValue())));
+        MongoClient client = m_settings.getClient();
+
         DB mongoDB = client.getDB(m_settings.getDb().getStringValue());
 
         // Jongo handles the query notation as used in the mongodb shell

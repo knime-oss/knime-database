@@ -2,7 +2,6 @@ package org.knime.mongodb.read;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Arrays;
 
 import org.jongo.Find;
 import org.jongo.Jongo;
@@ -27,8 +26,6 @@ import org.knime.core.node.NodeSettingsWO;
 import com.mongodb.DB;
 import com.mongodb.DBObject;
 import com.mongodb.MongoClient;
-import com.mongodb.MongoCredential;
-import com.mongodb.ServerAddress;
 
 /**
  * NodeModel for the MongoDB Reader node.
@@ -54,17 +51,7 @@ public class MongoDBReaderNodeModel extends NodeModel {
     protected BufferedDataTable[] execute(final BufferedDataTable[] inData,
             final ExecutionContext exec) throws Exception {
 
-        MongoClient client;
-        if (m_settings.getUsername().getStringValue().length() > 0) {
-            MongoCredential cred = MongoCredential.createCredential(m_settings.getUsername().getStringValue(),
-                     m_settings.getDb().getStringValue(), m_settings.getPassword().getStringValue().toCharArray());
-
-            client = new MongoClient(new ServerAddress(m_settings.getHost().getStringValue(),
-                     Integer.parseInt(m_settings.getPort().getStringValue())), Arrays.asList(cred));
-        } else {
-            client = new MongoClient(new ServerAddress(m_settings.getHost().getStringValue(),
-                                                       Integer.parseInt(m_settings.getPort().getStringValue())));
-        }
+        MongoClient client = m_settings.getClient();
         DB mongoDB = client.getDB(m_settings.getDb().getStringValue());
 
         // Jongo handles the query notation as used in the mongodb shell

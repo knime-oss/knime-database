@@ -29,12 +29,15 @@ public class MongoDBSaveNodeDialog extends DefaultNodeSettingsPane {
 
         DialogComponentString username = new DialogComponentString(settings.getUsername(), "Username");
         DialogComponentPasswordField password = new DialogComponentPasswordField(settings.getPassword(), "Password");
+        DialogComponentString authdb = new DialogComponentString(settings.getAuthdb(), "Authentication Database");
 
         setHorizontalPlacement(true);
         createNewGroup("Credentials");
         addDialogComponent(username);
         addDialogComponent(password);
-
+        setHorizontalPlacement(false);
+        addDialogComponent(authdb);
+        setHorizontalPlacement(true);
         createNewGroup("Connection");
         addDialogComponent(host);
         addDialogComponent(port);

@@ -3,31 +3,31 @@
 
    <extension point="org.knime.workbench.repository.nodes">
       <node
-            category-path="/preview"
+            category-path="/preview/mongodb"
             expert-flag="false"
             factory-class="org.knime.mongodb.read.MongoDBReaderNodeFactory"
             id="org.knime.base.preview.mongodb.read.MongoDBReaderNodeFactory">
       </node>
       <node
-            category-path="/preview"
+            category-path="/preview/mongodb"
             expert-flag="false"
             factory-class="org.knime.mongodb.remove.MongoDBRemoveNodeFactory"
             id="org.knime.base.preview.mongodb.remove.MongoDBRemoveNodeFactory">
       </node>
       <node
-            category-path="/preview"
+            category-path="/preview/mongodb"
             expert-flag="false"
             factory-class="org.knime.mongodb.save.MongoDBSaveNodeFactory"
             id="org.knime.base.preview.mongodb.save.MongoDBSaveNodeFactory">
       </node>
       <node
-            category-path="/preview"
+            category-path="/preview/mongodb"
             expert-flag="false"
             factory-class="org.knime.mongodb.update.MongoDBUpdateNodeFactory"
             id="org.knime.base.preview.mongodb.update.MongoDBUpdateNodeFactory">
       </node>
       <node
-            category-path="/preview"
+            category-path="/preview/mongodb"
             expert-flag="false"
             factory-class="org.knime.mongodb.write.MongoDBWriterNodeFactory"
             id="org.knime.base.preview.mongodb.write.MongoDBWriterNodeFactory">
@@ -36,6 +36,13 @@
    </extension>
    <extension point="org.knime.workbench.repository.categories">
       <category description="KNIME Preview nodes -- part of future KNIME releases" icon="icons/preview.png" level-id="preview" name="Preview" path="/">
+      </category>
+      <category
+            icon="icons/mongo.png"
+            level-id="mongodb"
+            locked="true"
+            name="MongoDB"
+            path="/preview/">
       </category>
    </extension>
  

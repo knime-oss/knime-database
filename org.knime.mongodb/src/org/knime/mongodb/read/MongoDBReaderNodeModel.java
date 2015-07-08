@@ -99,7 +99,7 @@ public class MongoDBReaderNodeModel extends NodeModel {
     @Override
     protected DataTableSpec[] configure(final DataTableSpec[] inSpecs)
             throws InvalidSettingsException {
-
+        m_settings.checkSettings();
         return new DataTableSpec[]{createResultSpec()};
     }
 

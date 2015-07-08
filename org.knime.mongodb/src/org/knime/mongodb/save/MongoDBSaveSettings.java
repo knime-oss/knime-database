@@ -57,7 +57,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.mongodb.MongoDBSettings;
 
 /**
- * Settings for the MongoDB Save node
+ * Settings for the MongoDB Save node.
  * @author Alexander Fillbrunn
  */
 public class MongoDBSaveSettings extends MongoDBSettings {

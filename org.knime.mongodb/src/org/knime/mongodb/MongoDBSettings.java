@@ -96,7 +96,6 @@ public class MongoDBSettings {
 
     private SettingsModelString m_authdb = new SettingsModelString(AUTHDB_CFG_KEY, "");
 
-
     /**
      * @return the authdb
      */
@@ -188,6 +187,29 @@ public class MongoDBSettings {
         m_username.validateSettings(settings);
         m_password.validateSettings(settings);
         m_authdb.validateSettings(settings);
+    }
+
+    /**
+     * Checks if important settings are empty.
+     * @throws InvalidSettingsException when not all settings are ok
+     */
+    public void checkSettings() throws InvalidSettingsException {
+        if (getCollection().getStringValue() == null
+                || getCollection().getStringValue().length() == 0) {
+            throw new InvalidSettingsException("No collection given");
+        }
+        if (getHost().getStringValue() == null
+                || getHost().getStringValue().length() == 0) {
+            throw new InvalidSettingsException("No host given");
+        }
+        if (getPort().getStringValue() == null
+                || getPort().getStringValue().length() == 0) {
+            throw new InvalidSettingsException("No port given");
+        }
+        if (getDb().getStringValue() == null
+                || getDb().getStringValue().length() == 0) {
+            throw new InvalidSettingsException("No database given");
+        }
     }
 
     /**

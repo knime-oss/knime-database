@@ -53,12 +53,12 @@ package org.knime.mongodb.read;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.defaultnodesettings.SettingsModelInteger;
+import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.mongodb.MongoDBSettings;
 
 /**
- * Settings for the MongoDB Reader
+ * Settings for the MongoDB Reader.
  * @author Alexander Fillbrunn
  */
 public class MongoDBReaderSettings extends MongoDBSettings {
@@ -79,10 +79,10 @@ public class MongoDBReaderSettings extends MongoDBSettings {
 
     private SettingsModelString m_sorting = new SettingsModelString(SORTING_CFG_KEY, "");
 
-    private SettingsModelInteger m_skip = new SettingsModelInteger(SKIP_CFG_KEY, 0);
+    private SettingsModelIntegerBounded m_skip = new SettingsModelIntegerBounded(SKIP_CFG_KEY, 0, 0, Integer.MAX_VALUE);
 
-    private SettingsModelInteger m_limit = new SettingsModelInteger(LIMIT_CFG_KEY, -1);
-
+    private SettingsModelIntegerBounded m_limit = new SettingsModelIntegerBounded(LIMIT_CFG_KEY, -1, -1,
+                                                                                    Integer.MAX_VALUE);
     /**
      * @return the query
      */
@@ -104,19 +104,17 @@ public class MongoDBReaderSettings extends MongoDBSettings {
         return m_sorting;
     }
 
-
-
     /**
      * @return the skip
      */
-    public SettingsModelInteger getSkip() {
+    public SettingsModelIntegerBounded getSkip() {
         return m_skip;
     }
 
     /**
      * @return the limit
      */
-    public SettingsModelInteger getLimit() {
+    public SettingsModelIntegerBounded getLimit() {
         return m_limit;
     }
 

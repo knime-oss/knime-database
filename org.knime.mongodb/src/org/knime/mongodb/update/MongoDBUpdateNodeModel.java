@@ -56,9 +56,10 @@ public class MongoDBUpdateNodeModel extends NodeModel {
         int updateIdx = inData[0].getDataTableSpec().findColumnIndex(m_settings.getUpdateColumn().getStringValue());
 
         int counter = 0;
+        final double max = inData[0].getRowCount();
         for (DataRow row : inData[0]) {
             exec.checkCanceled();
-            exec.setProgress((double)inData[0].getRowCount() / ++counter);
+            exec.setProgress(++counter / max);
             JSONValue queryCell = (JSONValue)row.getCell(queryIdx);
             JSONValue updateCell = (JSONValue)row.getCell(updateIdx);
 

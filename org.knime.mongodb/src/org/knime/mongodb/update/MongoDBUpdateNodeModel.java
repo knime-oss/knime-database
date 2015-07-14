@@ -8,7 +8,7 @@ import org.jongo.MongoCollection;
 import org.jongo.Update;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.json.JSONCell;
+import org.knime.core.data.json.JSONValue;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -59,8 +59,8 @@ public class MongoDBUpdateNodeModel extends NodeModel {
         for (DataRow row : inData[0]) {
             exec.checkCanceled();
             exec.setProgress((double)inData[0].getRowCount() / ++counter);
-            JSONCell queryCell = (JSONCell)row.getCell(queryIdx);
-            JSONCell updateCell = (JSONCell)row.getCell(updateIdx);
+            JSONValue queryCell = (JSONValue)row.getCell(queryIdx);
+            JSONValue updateCell = (JSONValue)row.getCell(updateIdx);
 
             Update upd = collection.update(queryCell.getJsonValue().toString());
             if (m_settings.getUpsert().getBooleanValue()) {

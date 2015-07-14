@@ -7,7 +7,7 @@ import org.jongo.Jongo;
 import org.jongo.MongoCollection;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.json.JSONCell;
+import org.knime.core.data.json.JSONValue;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -54,10 +54,11 @@ public class MongoDBRemoveNodeModel extends NodeModel {
         int queryIdx = inData[0].getDataTableSpec().findColumnIndex(m_settings.getQueryColumn().getStringValue());
 
         int counter = 0;
+        final double max = inData[0].getRowCount();
         for (DataRow row : inData[0]) {
             exec.checkCanceled();
-            exec.setProgress((double)inData[0].getRowCount() / ++counter);
-            JSONCell queryCell = (JSONCell)row.getCell(queryIdx);
+            exec.setProgress(++counter / max);
+            JSONValue queryCell = (JSONValue)row.getCell(queryIdx);
             collection.remove(queryCell.getJsonValue().toString());
         }
 

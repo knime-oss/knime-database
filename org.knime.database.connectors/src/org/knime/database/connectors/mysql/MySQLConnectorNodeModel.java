@@ -74,7 +74,7 @@ import org.knime.core.node.port.database.DatabaseConnectionSettings;
  * @author Thorsten Meinl, KNIME.com, Zurich, Switzerland
  */
 class MySQLConnectorNodeModel extends NodeModel {
-    
+
     private final DefaultDatabaseConnectionSettings m_settings = new MySQLConnectorSettings();
 
     /**
@@ -96,13 +96,13 @@ class MySQLConnectorNodeModel extends NodeModel {
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         m_settings.setDriver("com.mysql.jdbc.Driver");
 
-        if ((m_settings.getHost() == null) || m_settings.getHost().isEmpty()) {
-            throw new InvalidSettingsException("No hostname for database server given");
-        }
         if ((m_settings.getCredentialName() == null)
             && ((m_settings.getUserName(getCredentialsProvider()) == null) || m_settings.getUserName(
                 getCredentialsProvider()).isEmpty())) {
             throw new InvalidSettingsException("No credentials or username for authentication given");
+        }
+        if ((m_settings.getHost() == null) || m_settings.getHost().isEmpty()) {
+            throw new InvalidSettingsException("No hostname for database server given");
         }
 
         return new PortObjectSpec[] { createSpec() };

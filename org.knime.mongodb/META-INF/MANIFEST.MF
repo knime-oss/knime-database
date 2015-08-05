@@ -5,13 +5,13 @@ Bundle-SymbolicName: org.knime.mongodb;singleton:=true
 Bundle-Version: 3.0.0.qualifier
 Bundle-ClassPath: .
 Bundle-Vendor: KNIME GmbH, Konstanz, Germany
-Require-Bundle: org.knime.base;bundle-version="[2.5.0,3.0.0)",
- org.knime.json;bundle-version="2.11.0",
- org.fife.rsyntaxtextarea,
- com.fasterxml.jackson.core.jackson-databind;bundle-version="2.5.2",
- com.fasterxml.jackson.core.jackson-core;bundle-version="2.5.2",
- com.fasterxml.jackson.core.jackson-annotations;bundle-version="2.5.2",
- org.jongo;bundle-version="1.1.0",
- org.mongodb.mongo-java-driver;bundle-version="2.13.1"
+Require-Bundle: org.knime.base;bundle-version="[3.0.0,4.0.0)",
+ org.knime.json;bundle-version="[3.0.0,4.0.0)",
+ org.fife.rsyntaxtextarea;bundle-version="[2.5.3,3.0.0)",
+ com.fasterxml.jackson.core.jackson-databind;bundle-version="[2.5.2,3.0.0)",
+ com.fasterxml.jackson.core.jackson-core;bundle-version="[2.5.2,3.0.0)",
+ com.fasterxml.jackson.core.jackson-annotations;bundle-version="[2.5.2,3.0.0)",
+ org.jongo;bundle-version="[1.1.0,2.0.0)",
+ org.mongodb.mongo-java-driver;bundle-version="[2.13.1,3.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.7
 Bundle-ActivationPolicy: lazy

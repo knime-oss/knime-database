@@ -727,17 +727,6 @@ license terms applicable to such Node, including when such Node is
 propagated with or for interoperation with KNIME.
    </license>
 
-   <requires>
-      <import plugin="org.knime.base" version="2.5.0" match="compatible"/>
-      <import plugin="org.knime.json" version="2.11.0" match="greaterOrEqual"/>
-      <import plugin="org.fife.rsyntaxtextarea"/>
-      <import plugin="com.fasterxml.jackson.core.jackson-databind" version="2.5.2" match="greaterOrEqual"/>
-      <import plugin="com.fasterxml.jackson.core.jackson-core" version="2.5.2" match="greaterOrEqual"/>
-      <import plugin="com.fasterxml.jackson.core.jackson-annotations" version="2.5.2" match="greaterOrEqual"/>
-      <import plugin="org.jongo" version="1.1.0" match="greaterOrEqual"/>
-      <import plugin="org.mongodb.mongo-java-driver" version="2.13.1" match="greaterOrEqual"/>
-   </requires>
-
    <plugin
          id="org.knime.mongodb"
          download-size="0"

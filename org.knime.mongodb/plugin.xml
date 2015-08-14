@@ -4,31 +4,26 @@
    <extension point="org.knime.workbench.repository.nodes">
       <node
             category-path="/labs/mongodb"
-            expert-flag="false"
             factory-class="org.knime.mongodb.read.MongoDBReaderNodeFactory"
             id="org.knime.base.preview.mongodb.read.MongoDBReaderNodeFactory">
       </node>
       <node
             category-path="/labs/mongodb"
-            expert-flag="false"
             factory-class="org.knime.mongodb.remove.MongoDBRemoveNodeFactory"
             id="org.knime.base.preview.mongodb.remove.MongoDBRemoveNodeFactory">
       </node>
       <node
             category-path="/labs/mongodb"
-            expert-flag="false"
             factory-class="org.knime.mongodb.save.MongoDBSaveNodeFactory"
             id="org.knime.base.preview.mongodb.save.MongoDBSaveNodeFactory">
       </node>
       <node
             category-path="/labs/mongodb"
-            expert-flag="false"
             factory-class="org.knime.mongodb.update.MongoDBUpdateNodeFactory"
             id="org.knime.base.preview.mongodb.update.MongoDBUpdateNodeFactory">
       </node>
       <node
             category-path="/labs/mongodb"
-            expert-flag="false"
             factory-class="org.knime.mongodb.write.MongoDBWriterNodeFactory"
             id="org.knime.base.preview.mongodb.write.MongoDBWriterNodeFactory">
       </node>

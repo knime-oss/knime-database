@@ -6,7 +6,7 @@
       provider-name="KNIME GmbH, Konstanz, Germany">
 
    <description>
-      This geature contains nodes for accessing MongoDB from KNIME.
+      This feature contains nodes for accessing MongoDB from KNIME.
    </description>
 
    <copyright>

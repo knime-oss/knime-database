@@ -7,7 +7,7 @@
             jarFile="lib/mysql-connector-java-5.1.22-bin.jar">
       </jdbcDriver>
       <jdbcDriver
-            jarFile="lib/postgresql-9.2-1000.jdbc4.jar">
+            jarFile="lib/postgresql-9.4-1201.jdbc41.jar">
       </jdbcDriver>
       <jdbcDriver
             jarFile="lib/sqlite-jdbc-3.7.2.jar">

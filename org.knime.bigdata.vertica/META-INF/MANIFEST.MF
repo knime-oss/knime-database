@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: KNIME HP Vertica Connector
 Bundle-SymbolicName: org.knime.bigdata.vertica;singleton:=true
-Bundle-Version: 1.0.3.qualifier
+Bundle-Version: 1.0.100.qualifier
 Bundle-ClassPath: knime-vertica.jar
 Bundle-Vendor: KNIME.com, Zurich, Switzerland
 Require-Bundle: org.apache.commons.lang3;bundle-version="[3.2.1,4.0.0)",

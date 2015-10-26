@@ -98,4 +98,17 @@ public class VerticaUtility extends DatabaseUtility {
     public boolean supportsInsert() {
         return true;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean supportsCase() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsRandomSampling() {
+        return true;
+    }
 }

@@ -21,12 +21,22 @@
 package org.knime.bigdata.vertica.utility;
 
 import org.knime.core.node.port.database.StatementManipulator;
+import org.knime.core.node.port.database.binning.CaseBinningStatementGenerator;
+import org.knime.core.node.port.database.pivoting.CasePivotStatementGenerator;
 
 /**
  *
  * @author Tobias Koetter, KNIME.com, Zurich, Switzerland
  */
 public class VerticaStatementManipulator extends StatementManipulator {
+
+    /**
+     *
+     */
+    public VerticaStatementManipulator() {
+        super(CasePivotStatementGenerator.getINSTANCE(), CaseBinningStatementGenerator.getINSTANCE());
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -79,5 +89,12 @@ public class VerticaStatementManipulator extends StatementManipulator {
     @Override
     public String forMetadataOnly(final String sql) {
         return limitRows(sql, 0);
+    }
+
+
+    @Override
+    public String randomRows(final String sql, final long count) {
+        final String tmp = "SELECT * FROM (" + sql + ") " + getTempTableName() + " ORDER BY random() LIMIT " + count;
+        return tmp;
     }
 }

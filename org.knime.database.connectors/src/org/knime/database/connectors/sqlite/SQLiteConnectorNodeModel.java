@@ -86,12 +86,18 @@ class SQLiteConnectorNodeModel extends NodeModel {
     /**
      * @param settings The settings
      * @return JDBC URL based on the given settings
+     * @throws InvalidSettingsException if the settings are invalid, e.g. the database file is not a local file
      */
-    static String createJdbcUrl(final SQLiteConnectorSettings settings) {
+    static String createJdbcUrl(final SQLiteConnectorSettings settings) throws InvalidSettingsException {
         try {
             URL url = new URL(settings.getPath());
             URI uri = new URI(url.getProtocol(), url.getHost(), URLDecoder.decode(url.getPath(), "UTF-8"), null);
-            final File resolveURItoLocalFile = ResolverUtil.resolveURItoLocalFile(uri).getCanonicalFile();
+            File resolveURItoLocalFile = ResolverUtil.resolveURItoLocalFile(uri);
+            if (resolveURItoLocalFile == null) {
+                throw new InvalidSettingsException(
+                    "Database file must be a local file, but " + url + " seems to be a remote file");
+            }
+            resolveURItoLocalFile = resolveURItoLocalFile.getCanonicalFile();
             return "jdbc:sqlite:" + resolveURItoLocalFile;
         } catch (IOException | URISyntaxException e) {
             return "jdbc:sqlite:" + settings.getPath();
@@ -127,7 +133,7 @@ class SQLiteConnectorNodeModel extends NodeModel {
         return new PortObjectSpec[] { createSpec() };
     }
 
-    private DatabaseConnectionPortObjectSpec createSpec() {
+    private DatabaseConnectionPortObjectSpec createSpec() throws InvalidSettingsException {
         String jdbcUrl = createJdbcUrl(m_settings);
 
         DatabaseConnectionSettings s = new DatabaseConnectionSettings(m_settings);

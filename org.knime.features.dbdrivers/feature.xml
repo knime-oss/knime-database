@@ -2,7 +2,7 @@
 <feature
       id="org.knime.features.dbdrivers"
       label="KNIME Connectors for Common Databases"
-      version="3.1.1.qualifier"
+      version="3.2.0.qualifier"
       provider-name="KNIME GmbH, Konstanz, Germany">
 
    <description>

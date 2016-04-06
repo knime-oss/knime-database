@@ -27,6 +27,12 @@
             factory-class="org.knime.database.connectors.postgresql.PostgreSQLConnectorNodeFactory"
             category-path="/database/database-connector"
             id="org.knime.database.connectors.postgresql.PostgreSQLConnectorNodeFactory"/>
+      <node
+            category-path="/database/database-connector"
+            deprecated="false"
+            factory-class="org.knime.database.connectors.h2.H2ConnectorNodeFactory"
+            id="org.knime.database.connectors.h2.H2ConnectorNodeFactory">
+      </node>
     </extension>
      <extension
            point="org.knime.workbench.repository.registeredFileExtensions">

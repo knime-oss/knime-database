@@ -7,13 +7,8 @@
 	<fullDescription>
 		<intro>
 			This node creates a connection to a H2 database file via
-			its JDBC
-			driver. You need to provide the path to the file. Login
-			credentials
-			can
-			either be provided directly in
-			the configuration or via
-			credentials set on the workflow.<br />
+			its JDBC driver. You need to provide the path to the file. No username and password are required for
+			H2 databases.<br />
 			Note that H2 converts all column names to uppercase therefore we quote them so that their case is
 			retained. This means that if you are writing your own SQL code (e.g. in the Database Table Selector)
 			you have to quote column names, too (using double quotes).

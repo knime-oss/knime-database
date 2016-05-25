@@ -99,9 +99,17 @@ class H2ConnectorNodeModel extends NodeModel {
                     "Database file must be a local file, but " + url + " seems to be a remote file");
             }
             resolveURItoLocalFile = resolveURItoLocalFile.getCanonicalFile();
-            return "jdbc:h2:" + resolveURItoLocalFile;
+            String path = resolveURItoLocalFile.getAbsolutePath();
+            if (path.endsWith(".h2.db") || path.endsWith(".mv.db")) {
+                path = path.substring(0, path.length() - 6);
+            }
+            return "jdbc:h2:" + path;
         } catch (IOException | URISyntaxException e) {
-            return "jdbc:h2:" + settings.getPath();
+            String path = settings.getPath();
+            if (path.endsWith(".h2.db") || path.endsWith(".mv.db")) {
+                path = path.substring(0, path.length() - 6);
+            }
+            return "jdbc:h2:" + path;
         }
     }
 

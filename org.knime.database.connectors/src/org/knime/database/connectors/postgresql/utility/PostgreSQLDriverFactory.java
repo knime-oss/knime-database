@@ -44,39 +44,23 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   15.03.2016 (thor): created
+ *   19.05.2016 (koetter): created
  */
-package org.knime.database.connectors;
+package org.knime.database.connectors.postgresql.utility;
 
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
-import org.knime.core.node.port.database.DatabaseDriverLoader;
-import org.osgi.framework.BundleActivator;
-import org.osgi.framework.BundleContext;
+import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 
 /**
- * Activator for the database connectors plug-in. Currently it registers JDBC drivers.
  *
- * @author Thorsten Meinl, KNIME.com, Zurich, Switzerland
+ * @author Tobias Koetter, KNIME.com
  */
-public class DatabaseConnectorActivator implements BundleActivator {
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void start(final BundleContext context) throws Exception {
-        try {
-            DatabaseDriverLoader.registerDriver(org.h2.Driver.class);
-        } catch (InvalidSettingsException ex) {
-            NodeLogger.getLogger(getClass()).error(ex.getMessage(), ex);
-        }
-    }
+public class PostgreSQLDriverFactory extends DefaultDBDriverFactory {
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void stop(final BundleContext context) throws Exception {
-        // nothing to do
+    /**Driver class name.*/
+    public static final String DRIVER = "org.postgresql.Driver";
+
+    /**Constructor.*/
+    PostgreSQLDriverFactory() {
+        super(DRIVER, "org.knime.database.connectors", "lib/postgresql-9.4-1201.jdbc41.jar");
     }
 }

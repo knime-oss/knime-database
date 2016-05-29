@@ -53,8 +53,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
-import org.knime.core.node.port.database.H2Utility;
 import org.knime.core.node.workflow.CredentialsProvider;
+import org.knime.database.connectors.h2.utility.H2Utility;
 
 /**
  * Settings for the H2 connector node.

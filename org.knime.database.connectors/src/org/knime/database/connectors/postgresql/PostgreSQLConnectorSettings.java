@@ -52,8 +52,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
-import org.knime.core.node.port.database.PostgreSQLUtility;
 import org.knime.core.node.workflow.CredentialsProvider;
+import org.knime.database.connectors.postgresql.utility.PostgreSQLUtility;
 
 /**
  *

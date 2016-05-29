@@ -61,18 +61,18 @@ public class VerticaUtility extends DatabaseUtility {
      * Constructor.
      */
     public VerticaUtility() {
-        super(DATABASE_IDENTIFIER, MANIPULATOR, new AvgDistinctDBAggregationFunction.Factory(),
-            new CorrDBAggregationFunction.Factory(), new  CountDistinctDBAggregationFunction.Factory(),
-            new CovarPopDBAggregationFunction.Factory(), new CovarSampDBAggregationFunction.Factory(),
-            new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
-            new RegrAvgXDBAggregationFunction.Factory(), new RegrAvgYDBAggregationFunction.Factory(),
-            new RegrCountDBAggregationFunction.Factory(), new RegrInterceptDBAggregationFunction.Factory(),
-            new RegrR2DBAggregationFunction.Factory(), new RegrSlopeDBAggregationFunction.Factory(),
-            new RegrSXXDBAggregationFunction.Factory(), new RegrSXYDBAggregationFunction.Factory(),
-            new RegrSYYDBAggregationFunction.Factory(), new StdDevPopDBAggregationFunction.Factory(),
-            new StdDevSampDBAggregationFunction.Factory(), new SumDistinctDBAggregationFunction.Factory(),
-            new SumFloatDistinctDBAggregationFunction.Factory(), new VarPopDBAggregationFunction.Factory(),
-            new VarSampDBAggregationFunction.Factory());
+        super(DATABASE_IDENTIFIER, MANIPULATOR, new VerticaDriverFactory(),
+            new AvgDistinctDBAggregationFunction.Factory(), new CorrDBAggregationFunction.Factory(),
+            new  CountDistinctDBAggregationFunction.Factory(), new CovarPopDBAggregationFunction.Factory(),
+            new CovarSampDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
+            new MinDBAggregationFunction.Factory(), new RegrAvgXDBAggregationFunction.Factory(),
+            new RegrAvgYDBAggregationFunction.Factory(), new RegrCountDBAggregationFunction.Factory(),
+            new RegrInterceptDBAggregationFunction.Factory(), new RegrR2DBAggregationFunction.Factory(),
+            new RegrSlopeDBAggregationFunction.Factory(), new RegrSXXDBAggregationFunction.Factory(),
+            new RegrSXYDBAggregationFunction.Factory(), new RegrSYYDBAggregationFunction.Factory(),
+            new StdDevPopDBAggregationFunction.Factory(), new StdDevSampDBAggregationFunction.Factory(),
+            new SumDistinctDBAggregationFunction.Factory(), new SumFloatDistinctDBAggregationFunction.Factory(),
+            new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
     }
 
     /**

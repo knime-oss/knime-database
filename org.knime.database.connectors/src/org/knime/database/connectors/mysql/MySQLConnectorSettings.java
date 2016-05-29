@@ -50,8 +50,8 @@ package org.knime.database.connectors.mysql;
 import org.knime.base.node.io.database.connection.util.DefaultDatabaseConnectionSettings;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.config.ConfigRO;
-import org.knime.core.node.port.database.MySQLUtility;
 import org.knime.core.node.workflow.CredentialsProvider;
+import org.knime.database.connectors.mysql.utility.MySQLUtility;
 
 /**
  *

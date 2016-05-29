@@ -49,8 +49,8 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
-import org.knime.core.node.port.database.SQLiteUtility;
 import org.knime.core.node.workflow.CredentialsProvider;
+import org.knime.database.connectors.sqlite.utility.SQLiteUtility;
 
 /**
  * Settings for the SQLite connector node.

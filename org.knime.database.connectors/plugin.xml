@@ -1,18 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?eclipse version="3.4"?>
 <plugin>
-   <extension
-         point="org.knime.core.JDBCDriver">
-      <jdbcDriver
-            jarFile="lib/mysql-connector-java-5.1.22-bin.jar">
-      </jdbcDriver>
-      <jdbcDriver
-            jarFile="lib/postgresql-9.4-1201.jdbc41.jar">
-      </jdbcDriver>
-      <jdbcDriver
-            jarFile="lib/sqlite-jdbc-3.7.2.jar">
-      </jdbcDriver>
-   </extension>
      <extension
          point="org.knime.workbench.repository.nodes">
       <node
@@ -42,5 +30,24 @@
                  extension=".sqlite">
            </FileExtension>
         </FileExtensionMapping>
+     </extension>
+     <extension
+           point="org.knime.core.DatabaseUtility">
+        <databaseUtility
+              class="org.knime.database.connectors.h2.utility.H2Utility"
+              database="h2">
+        </databaseUtility>
+        <databaseUtility
+              class="org.knime.database.connectors.mysql.utility.MySQLUtility"
+              database="mysql">
+        </databaseUtility>
+        <databaseUtility
+              class="org.knime.database.connectors.sqlite.utility.SQLiteUtility"
+              database="sqlite">
+        </databaseUtility>
+        <databaseUtility
+              class="org.knime.database.connectors.postgresql.utility.PostgreSQLUtility"
+              database="postgresql">
+        </databaseUtility>
      </extension>
 </plugin>

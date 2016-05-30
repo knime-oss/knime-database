@@ -5,8 +5,7 @@
          point="org.knime.workbench.repository.nodes">
         <node
               category-path="/database/database-connector"
-              factory-class="org.knime.bigdata.vertica.node.connector.VerticaConnectorNodeFactory"
-              id="org.knime.bigdata.vertica.node.connector.VerticaConnectorNodeFactory">
+              factory-class="org.knime.bigdata.vertica.node.connector.VerticaConnectorNodeFactory">
         </node>
     </extension>
      <extension

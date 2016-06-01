@@ -61,6 +61,6 @@ public class MySQLDriverFactory extends DefaultDBDriverFactory {
 
     /**Constructor.*/
     MySQLDriverFactory() {
-        super(DRIVER, "org.knime.database.connectors", "lib/mysql-connector-java-5.1.22-bin.jar");
+        super(DRIVER, "org.knime.database.connectors", "lib/mysql-connector-java-5.1.39-bin.jar");
     }
 }

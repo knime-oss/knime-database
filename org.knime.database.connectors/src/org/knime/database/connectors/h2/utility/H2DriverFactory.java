@@ -50,7 +50,6 @@ package org.knime.database.connectors.h2.utility;
 
 import java.io.IOException;
 
-import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.Platform;
 import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 
@@ -64,6 +63,6 @@ public class H2DriverFactory extends DefaultDBDriverFactory {
 
     /**Constructor.*/
     H2DriverFactory() throws IOException {
-        super(DRIVER, FileLocator.getBundleFile(Platform.getBundle("org.h2")));
+        super(DRIVER, Platform.getBundle("org.h2"));
     }
 }

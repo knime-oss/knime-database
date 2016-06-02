@@ -61,6 +61,6 @@ public class PostgreSQLDriverFactory extends DefaultDBDriverFactory {
 
     /**Constructor.*/
     PostgreSQLDriverFactory() {
-        super(DRIVER, "org.knime.database.connectors", "lib/postgresql-9.4-1201.jdbc41.jar");
+        super(DRIVER, "lib/postgresql-9.4-1201.jdbc41.jar");
     }
 }

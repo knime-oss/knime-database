@@ -48,6 +48,10 @@
  */
 package org.knime.database.connectors.h2.utility;
 
+import java.io.IOException;
+
+import org.eclipse.core.runtime.FileLocator;
+import org.eclipse.core.runtime.Platform;
 import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 
 /**
@@ -55,16 +59,11 @@ import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
  * @author Tobias Koetter, KNIME.com
  */
 public class H2DriverFactory extends DefaultDBDriverFactory {
-
-    /**
-     *
-     */
     /**Driver class name.*/
     public static final String DRIVER = "org.h2.Driver";
 
     /**Constructor.*/
-    H2DriverFactory() {
-        super(DRIVER, "org.h2", "/");
-        //TODO: We need to get a jar file from the plugin!!!!
+    H2DriverFactory() throws IOException {
+        super(DRIVER, FileLocator.getBundleFile(Platform.getBundle("org.h2")));
     }
 }

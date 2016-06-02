@@ -61,7 +61,6 @@ public class SQLiteDriverFactory extends DefaultDBDriverFactory {
 
     /**Constructor.*/
     SQLiteDriverFactory() {
-
-        super(DRIVER, "org.knime.database.connectors", "lib/sqlite-jdbc-3.8.11.2.jar");
+        super(DRIVER, "lib/sqlite-jdbc-3.8.11.2.jar");
     }
 }

@@ -48,6 +48,8 @@
  */
 package org.knime.database.connectors.h2.utility;
 
+import java.io.IOException;
+
 import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.core.node.port.database.aggregation.function.AvgDistinctDBAggregationFunction;
@@ -106,9 +108,11 @@ public class H2Utility extends DatabaseUtility {
     public static final String DATABASE_IDENTIFIER = "h2";
 
     /**
-     * Constructor.
+     * Creates a new instance of the H2 utitility.
+     *
+     * @throws IOException if the JDBC driver file cannot be loaded
      */
-    public H2Utility() {
+    public H2Utility() throws IOException {
         super(DATABASE_IDENTIFIER, MANIPULATOR, new H2DriverFactory(),  new AvgDistinctDBAggregationFunction.Factory(),
             new BitAndDBAggregationFunction.Factory(), new BitOrDBAggregationFunction.Factory(),
             new BoolAndDBAggregationFunction.Factory(), new BoolOrDBAggregationFunction.Factory(),

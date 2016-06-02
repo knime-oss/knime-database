@@ -33,8 +33,6 @@ public class VerticaDriverFactory extends DefaultDBDriverFactory {
 
     /**Constructor.*/
     VerticaDriverFactory() {
-        super(DRIVER, "org.knime.bigdata.vertica", new String[] {
-            "lib/vertica-jdk5-6.1.3-0.jar"
-        });
+        super(DRIVER, "lib/vertica-jdk5-6.1.3-0.jar");
     }
 }

@@ -67,7 +67,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.database.DatabaseConnectionPortObject;
 import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
-import org.knime.database.connectors.mysql.utility.MySQLDriverFactory;
+import org.knime.database.connectors.mysql.utility.MySQLUtility;
 
 /**
  * Model for the MySQL connector node.
@@ -95,7 +95,7 @@ class MySQLConnectorNodeModel extends NodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        m_settings.setDriver(MySQLDriverFactory.DRIVER);
+        m_settings.setDriver(MySQLUtility.DRIVER);
 
         if ((m_settings.getCredentialName() == null)
             && ((m_settings.getUserName(getCredentialsProvider()) == null) || m_settings.getUserName(

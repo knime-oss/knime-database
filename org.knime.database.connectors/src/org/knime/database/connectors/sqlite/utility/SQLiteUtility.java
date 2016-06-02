@@ -127,6 +127,9 @@ public class SQLiteUtility extends DatabaseUtility {
      * @since 2.11*/
     public static final String DATABASE_IDENTIFIER = "sqlite";
 
+    /** The driver's class name. */
+    public static final String DRIVER = SQLiteDriverFactory.DRIVER;
+
     /**
      * Constructor.
      */

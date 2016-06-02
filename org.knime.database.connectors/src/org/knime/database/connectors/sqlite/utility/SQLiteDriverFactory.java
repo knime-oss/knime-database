@@ -54,10 +54,9 @@ import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class SQLiteDriverFactory extends DefaultDBDriverFactory {
-
+class SQLiteDriverFactory extends DefaultDBDriverFactory {
     /**Driver class name.*/
-    public static final String DRIVER = "org.sqlite.JDBC";
+    static final String DRIVER = "org.sqlite.JDBC";
 
     /**Constructor.*/
     SQLiteDriverFactory() {

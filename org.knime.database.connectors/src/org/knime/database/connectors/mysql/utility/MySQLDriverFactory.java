@@ -54,9 +54,9 @@ import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class MySQLDriverFactory extends DefaultDBDriverFactory {
+class MySQLDriverFactory extends DefaultDBDriverFactory {
     /**Driver class name.*/
-    public static final String DRIVER = "com.mysql.jdbc.Driver";
+    static final String DRIVER = "com.mysql.jdbc.Driver";
 
     /**Constructor.*/
     MySQLDriverFactory() {

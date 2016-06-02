@@ -29,7 +29,7 @@ import javax.crypto.BadPaddingException;
 import javax.crypto.IllegalBlockSizeException;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.knime.bigdata.vertica.utility.VerticaDriverFactory;
+import org.knime.bigdata.vertica.utility.VerticaUtility;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -62,7 +62,7 @@ class VerticaConnectorNodeModel extends NodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        m_settings.setDriver(VerticaDriverFactory.DRIVER);
+        m_settings.setDriver(VerticaUtility.DRIVER);
 
         if ((m_settings.getCredentialName() == null)
                 && ((m_settings.getUserName(getCredentialsProvider()) == null) || m_settings.getUserName(

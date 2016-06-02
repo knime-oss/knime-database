@@ -76,7 +76,7 @@ import org.knime.core.node.port.database.DatabaseConnectionPortObject;
 import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.util.pathresolve.ResolverUtil;
-import org.knime.database.connectors.h2.utility.H2DriverFactory;
+import org.knime.database.connectors.h2.utility.H2Utility;
 
 /**
  *
@@ -136,7 +136,7 @@ class H2ConnectorNodeModel extends NodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        m_settings.setDriver(H2DriverFactory.DRIVER);
+        m_settings.setDriver(H2Utility.DRIVER);
 
         if (m_settings.getPath().isEmpty()) {
             throw new InvalidSettingsException("No path for database file given");

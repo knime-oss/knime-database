@@ -108,6 +108,11 @@ public class H2Utility extends DatabaseUtility {
     public static final String DATABASE_IDENTIFIER = "h2";
 
     /**
+     * The driver's class name.
+     */
+    public static final String DRIVER = H2DriverFactory.DRIVER;
+
+    /**
      * Creates a new instance of the H2 utitility.
      *
      * @throws IOException if the JDBC driver file cannot be loaded

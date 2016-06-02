@@ -54,10 +54,9 @@ import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class PostgreSQLDriverFactory extends DefaultDBDriverFactory {
-
+class PostgreSQLDriverFactory extends DefaultDBDriverFactory {
     /**Driver class name.*/
-    public static final String DRIVER = "org.postgresql.Driver";
+    static final String DRIVER = "org.postgresql.Driver";
 
     /**Constructor.*/
     PostgreSQLDriverFactory() {

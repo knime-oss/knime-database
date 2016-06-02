@@ -183,6 +183,9 @@ public class MySQLUtility extends DatabaseUtility {
      * @since 2.11*/
     public static final String DATABASE_IDENTIFIER = "mysql";
 
+    /** The driver's class name. */
+    public static final String DRIVER = MySQLDriverFactory.DRIVER;
+
     /**
      *
      */

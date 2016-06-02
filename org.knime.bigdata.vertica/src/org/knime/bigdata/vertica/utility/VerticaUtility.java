@@ -55,6 +55,9 @@ public class VerticaUtility extends DatabaseUtility {
     /**The unique database identifier.*/
     public static final String DATABASE_IDENTIFIER = "vertica";
 
+    /** The driver's class name. */
+    public static final String DRIVER = VerticaDriverFactory.DRIVER;
+
     private static final StatementManipulator MANIPULATOR = new VerticaStatementManipulator();
 
     /**

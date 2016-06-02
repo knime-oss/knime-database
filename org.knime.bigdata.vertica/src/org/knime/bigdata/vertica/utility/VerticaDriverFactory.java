@@ -26,10 +26,9 @@ import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class VerticaDriverFactory extends DefaultDBDriverFactory {
-
+class VerticaDriverFactory extends DefaultDBDriverFactory {
     /**Driver class name.*/
-    public static final String DRIVER = "com.vertica.jdbc.Driver";
+    static final String DRIVER = "com.vertica.jdbc.Driver";
 
     /**Constructor.*/
     VerticaDriverFactory() {

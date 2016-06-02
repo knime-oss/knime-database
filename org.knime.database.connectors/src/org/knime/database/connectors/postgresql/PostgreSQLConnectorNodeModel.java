@@ -67,7 +67,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.database.DatabaseConnectionPortObject;
 import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
-import org.knime.database.connectors.postgresql.utility.PostgreSQLDriverFactory;
+import org.knime.database.connectors.postgresql.utility.PostgreSQLUtility;
 
 /**
  * Model for the PostgreSQL connector node.
@@ -99,7 +99,7 @@ class PostgreSQLConnectorNodeModel extends NodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        m_settings.setDriver(PostgreSQLDriverFactory.DRIVER);
+        m_settings.setDriver(PostgreSQLUtility.DRIVER);
 
         if ((m_settings.getCredentialName() == null)
             && ((m_settings.getUserName(getCredentialsProvider()) == null) || m_settings.getUserName(

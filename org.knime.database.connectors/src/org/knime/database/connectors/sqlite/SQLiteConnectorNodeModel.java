@@ -72,7 +72,7 @@ import org.knime.core.node.port.database.DatabaseConnectionPortObject;
 import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.util.pathresolve.ResolverUtil;
-import org.knime.database.connectors.sqlite.utility.SQLiteDriverFactory;
+import org.knime.database.connectors.sqlite.utility.SQLiteUtility;
 
 /**
  * Model for the SQLite connector node.
@@ -125,7 +125,7 @@ class SQLiteConnectorNodeModel extends NodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        m_settings.setDriver(SQLiteDriverFactory.DRIVER);
+        m_settings.setDriver(SQLiteUtility.DRIVER);
 
         if (m_settings.getPath().isEmpty()) {
             throw new InvalidSettingsException("No path for database file given");

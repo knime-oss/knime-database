@@ -54,12 +54,12 @@ import org.eclipse.core.runtime.Platform;
 import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 
 /**
+ * Factory for the built-in H2 driver.
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class H2DriverFactory extends DefaultDBDriverFactory {
-    /**Driver class name.*/
-    public static final String DRIVER = "org.h2.Driver";
+class H2DriverFactory extends DefaultDBDriverFactory {
+    static final String DRIVER = "org.h2.Driver";
 
     /**Constructor.*/
     H2DriverFactory() throws IOException {

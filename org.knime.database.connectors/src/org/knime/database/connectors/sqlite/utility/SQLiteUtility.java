@@ -47,6 +47,7 @@
  */
 package org.knime.database.connectors.sqlite.utility;
 
+import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.core.node.port.database.aggregation.function.AvgDistinctDBAggregationFunction;
@@ -56,6 +57,8 @@ import org.knime.core.node.port.database.aggregation.function.MaxDBAggregationFu
 import org.knime.core.node.port.database.aggregation.function.MinDBAggregationFunction;
 import org.knime.core.node.port.database.aggregation.function.SumDistinctDBAggregationFunction;
 import org.knime.core.node.port.database.aggregation.function.sqlite.TotalDBAggregationFunction;
+import org.knime.core.node.port.database.tablecreator.DBTableCreator;
+import org.knime.core.node.port.database.tablecreator.DBTableCreatorIfNotExistsImpl;
 
 /**
  * Database utility for SQLite.
@@ -143,5 +146,14 @@ public class SQLiteUtility extends DatabaseUtility {
     @Override
     public boolean supportsRandomSampling() {
         return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBTableCreator getTableCreator(final DatabaseConnectionSettings connSettings, final String schema, final String tableName,
+        final boolean isTempTable) {
+        return new DBTableCreatorIfNotExistsImpl(connSettings, schema, tableName, isTempTable);
     }
 }

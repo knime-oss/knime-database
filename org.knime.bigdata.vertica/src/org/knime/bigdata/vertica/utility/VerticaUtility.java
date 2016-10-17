@@ -21,6 +21,7 @@
 package org.knime.bigdata.vertica.utility;
 
 import org.knime.bigdata.vertica.aggregation.SumFloatDistinctDBAggregationFunction;
+import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.core.node.port.database.aggregation.function.AvgDistinctDBAggregationFunction;
@@ -44,6 +45,8 @@ import org.knime.core.node.port.database.aggregation.function.StdDevSampDBAggreg
 import org.knime.core.node.port.database.aggregation.function.SumDistinctDBAggregationFunction;
 import org.knime.core.node.port.database.aggregation.function.VarPopDBAggregationFunction;
 import org.knime.core.node.port.database.aggregation.function.VarSampDBAggregationFunction;
+import org.knime.core.node.port.database.tablecreator.DBTableCreator;
+import org.knime.core.node.port.database.tablecreator.DBTableCreatorIfNotExistsImpl;
 
 
 /**
@@ -113,5 +116,14 @@ public class VerticaUtility extends DatabaseUtility {
     @Override
     public boolean supportsRandomSampling() {
         return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBTableCreator getTableCreator(final DatabaseConnectionSettings connSettings, final String schema, final String tableName,
+        final boolean isTempTable) {
+        return new DBTableCreatorIfNotExistsImpl(connSettings, schema, tableName, isTempTable);
     }
 }

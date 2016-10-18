@@ -50,7 +50,6 @@ package org.knime.database.connectors.h2.utility;
 
 import java.io.IOException;
 
-import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.core.node.port.database.aggregation.function.AvgDistinctDBAggregationFunction;
@@ -148,8 +147,7 @@ public class H2Utility extends DatabaseUtility {
      * {@inheritDoc}
      */
     @Override
-    public DBTableCreator getTableCreator(final DatabaseConnectionSettings connSettings, final String schema, final String tableName,
-        final boolean isTempTable) {
-        return new DBTableCreatorIfNotExistsImpl(connSettings, schema, tableName, isTempTable);
+    public DBTableCreator getTableCreator(final String schema, final String tableName, final boolean isTempTable) {
+        return new DBTableCreatorIfNotExistsImpl(getStatementManipulator(), schema, tableName, isTempTable);
     }
 }

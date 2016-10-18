@@ -47,8 +47,7 @@
  */
 package org.knime.database.connectors.sqlite.utility;
 
-    import org.knime.core.node.port.database.DatabaseConnectionSettings;
-import org.knime.core.node.port.database.DatabaseUtility;
+    import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.core.node.port.database.aggregation.function.AvgDistinctDBAggregationFunction;
 import org.knime.core.node.port.database.aggregation.function.CountDistinctDBAggregationFunction;
@@ -152,8 +151,8 @@ public class SQLiteUtility extends DatabaseUtility {
      * {@inheritDoc}
      */
     @Override
-    public DBTableCreator getTableCreator(final DatabaseConnectionSettings connSettings, final String schema, final String tableName,
+    public DBTableCreator getTableCreator(final String schema, final String tableName,
         final boolean isTempTable) {
-        return new DBTableCreatorIfNotExistsImpl(connSettings, schema, tableName, isTempTable);
+        return new DBTableCreatorIfNotExistsImpl(getStatementManipulator(), schema, tableName, isTempTable);
     }
 }

@@ -55,7 +55,6 @@ import org.knime.base.node.io.database.connection.util.DBAuthenticationPanel;
 import org.knime.base.node.io.database.connection.util.DBConnectionPanel;
 import org.knime.base.node.io.database.connection.util.DBMiscPanel;
 import org.knime.base.node.io.database.connection.util.DBTimezonePanel;
-import org.knime.base.node.io.database.connection.util.DefaultDatabaseConnectionSettings;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
@@ -71,10 +70,10 @@ import org.knime.database.connectors.sql.utility.SQLServerDriverDetector;
  * @author Ole Ostergaard, KNIME.com
  */
 class SQLServerConnectorNodeDialog extends NodeDialogPane {
-    private class SQLServerConnectionPanel extends DBConnectionPanel<DefaultDatabaseConnectionSettings> {
+    private class SQLServerConnectionPanel extends DBConnectionPanel<SQLServerConnectorSettings> {
         private static final long serialVersionUID = 1L;
 
-        SQLServerConnectionPanel(final DefaultDatabaseConnectionSettings settings) {
+        SQLServerConnectionPanel(final SQLServerConnectorSettings settings) {
             super(settings, SQLServerConnectorNodeDialog.class.getName());
             m_c.gridx = 0;
 
@@ -102,9 +101,9 @@ class SQLServerConnectorNodeDialog extends NodeDialogPane {
 
     private final JLabel m_driver = new JLabel();
 
-    private final DefaultDatabaseConnectionSettings m_settings = new SQLServerConnectorSettings();
+    private final SQLServerConnectorSettings m_settings = new SQLServerConnectorSettings();
 
-    private final DBConnectionPanel<DefaultDatabaseConnectionSettings> m_connectionPanel =
+    private final DBConnectionPanel<SQLServerConnectorSettings> m_connectionPanel =
         new SQLServerConnectionPanel(m_settings);
 
     private final DBAuthenticationPanel<DatabaseConnectionSettings> m_authPanel =

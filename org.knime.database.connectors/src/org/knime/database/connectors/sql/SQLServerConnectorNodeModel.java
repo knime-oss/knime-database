@@ -79,7 +79,7 @@ class SQLServerConnectorNodeModel extends NodeModel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(SQLServerConnectorNodeModel.class);
 
-    private final DefaultDatabaseConnectionSettings m_settings = new SQLServerConnectorSettings();
+    private final SQLServerConnectorSettings m_settings = new SQLServerConnectorSettings();
 
     SQLServerConnectorNodeModel() {
         super(new PortType[0], new PortType[]{DatabaseConnectionPortObject.TYPE});
@@ -193,13 +193,13 @@ class SQLServerConnectorNodeModel extends NodeModel {
      * @param settings the {@link SQLServerCOnnectorSettings} to use
      * @return the jdbc url
      */
-    static String getJDBCURL(final DefaultDatabaseConnectionSettings settings) {
+    static String getJDBCURL(final SQLServerConnectorSettings settings) {
         final StringBuilder buf = new StringBuilder();
         if (SQLServerDriverDetector.msDriverAvailable()) {
             buf.append("jdbc:sqlserver://" + settings.getHost() + ":" + settings.getPort() + ";databaseName=" + settings.getDatabaseName());
 
         } else {
-            buf.append("jdbc:jtds:sqlserver://" + settings.getHost() + ":" + settings.getPort() + "/" + settings.getDatabaseName() + ";tds=8.0;lastupdatecount=true");
+            buf.append("jdbc:jtds:sqlserver://" + settings.getHost() + ":" + settings.getPort() + "/" + settings.getDatabaseName() );
         }
         final String jdbcUrl = buf.toString();
         LOGGER.debug("Using jdbc url: " + jdbcUrl);

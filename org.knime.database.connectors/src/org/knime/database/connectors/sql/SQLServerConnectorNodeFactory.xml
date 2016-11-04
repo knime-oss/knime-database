@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode xmlns="http://knime.org/node/v2.10" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10" type="Source"
-    icon="db_mysql_connector.png">
+    icon="db_sql_server_connector.png">
     <name>SQL Server Connector</name>
     <shortDescription>Create a database connection to SQL Server.</shortDescription>
     <fullDescription>

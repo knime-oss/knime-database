@@ -199,7 +199,15 @@ class SQLServerConnectorNodeModel extends NodeModel {
             buf.append("jdbc:sqlserver://" + settings.getHost() + ":" + settings.getPort() + ";databaseName=" + settings.getDatabaseName());
 
         } else {
-            buf.append("jdbc:jtds:sqlserver://" + settings.getHost() + ":" + settings.getPort() + "/" + settings.getDatabaseName() );
+            buf.append("jdbc:jtds:sqlserver://" + settings.getHost() + ":" + settings.getPort() + "/" + settings.getDatabaseName());
+        }
+
+        final String parameter = settings.getParameter();
+        if (parameter != null && !parameter.trim().isEmpty()) {
+            if (!parameter.startsWith(";")) {
+                buf.append(";");
+            }
+            buf.append(parameter);
         }
         final String jdbcUrl = buf.toString();
         LOGGER.debug("Using jdbc url: " + jdbcUrl);

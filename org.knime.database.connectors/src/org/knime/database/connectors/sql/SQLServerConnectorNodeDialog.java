@@ -62,6 +62,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
+import org.knime.core.node.util.StringHistoryPanel;
 import org.knime.database.connectors.sql.utility.SQLServerDriverDetector;
 
 /**
@@ -76,10 +77,13 @@ class SQLServerConnectorNodeDialog extends NodeDialogPane {
         SQLServerConnectionPanel(final SQLServerConnectorSettings settings) {
             super(settings, SQLServerConnectorNodeDialog.class.getName());
             m_c.gridx = 0;
+            m_c.gridy++;
+            add(new JLabel("Parameter "), m_c);
 
             m_c.gridy++;
             m_c.fill = GridBagConstraints.HORIZONTAL;
             m_c.weightx = 1;
+            add(m_parameter, m_c);
 
             m_c.gridy++;
             add(new JLabel("Driver "), m_c);
@@ -102,6 +106,8 @@ class SQLServerConnectorNodeDialog extends NodeDialogPane {
     private final JLabel m_driver = new JLabel();
 
     private final SQLServerConnectorSettings m_settings = new SQLServerConnectorSettings();
+
+    private final StringHistoryPanel m_parameter = new StringHistoryPanel(getClass().getName() + "_parameter    ");
 
     private final DBConnectionPanel<SQLServerConnectorSettings> m_connectionPanel =
         new SQLServerConnectionPanel(m_settings);
@@ -152,6 +158,9 @@ class SQLServerConnectorNodeDialog extends NodeDialogPane {
         m_authPanel.loadSettings(specs, getCredentialsProvider());
         m_tzPanel.loadSettings(specs);
         m_miscPanel.loadSettings(specs);
+        m_parameter.setSelectedString(m_settings.getParameter());
+        m_parameter.commitSelectedToHistory();
+        m_parameter.updateHistory();
 
         if (!SQLServerDriverDetector.getDriverName().equals(m_settings.getDriver())) {
 //            m_driver.setIcon(BigDataIcons.WARNING_ICON);
@@ -177,6 +186,7 @@ class SQLServerConnectorNodeDialog extends NodeDialogPane {
         m_tzPanel.saveSettings();
         m_miscPanel.saveSettings(getCredentialsProvider());
 
+        m_settings.setParameter(m_parameter.getSelectedString());
         m_settings.saveConnection(settings);
     }
 }

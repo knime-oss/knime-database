@@ -49,7 +49,9 @@ package org.knime.database.connectors.sql;
 
 import org.knime.base.node.io.database.connection.util.DefaultDatabaseConnectionSettings;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
+import org.knime.core.node.config.ConfigWO;
 import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.database.connectors.sql.utility.SQLServerUtility;
 
@@ -59,10 +61,40 @@ import org.knime.database.connectors.sql.utility.SQLServerUtility;
  */
 public class SQLServerConnectorSettings extends DefaultDatabaseConnectionSettings {
 
+    private static final String CFG_PARAMETER = "parameter";
+    private static final String CFG_KEY = "parameter";
+    private String m_parameter = "";
+
     SQLServerConnectorSettings() {
         setPort(3306);
         setRetrieveMetadataInConfigure(true);
         setDatabaseIdentifier(SQLServerUtility.DATABASE_IDENTIFIER);
+    }
+
+    /**
+     * @return the additional parameter or an empty string
+     */
+    public String getParameter() {
+        return m_parameter;
+    }
+
+    /**
+     * Sets the additional parameter in the SettingsModel
+     *
+     * @param parameter the additional parameter to be set
+     */
+    public void setParameter(final String parameter) {
+        m_parameter = parameter;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void saveConnection(final ConfigWO settings) {
+        super.saveConnection(settings);
+        final Config config = settings.addConfig(CFG_KEY);
+        config.addString(CFG_PARAMETER, m_parameter);
     }
 
     /**
@@ -73,6 +105,8 @@ public class SQLServerConnectorSettings extends DefaultDatabaseConnectionSetting
         throws InvalidSettingsException {
         boolean b = super.loadValidatedConnection(settings, cp);
         setRowIdsStartWithZero(true);
+        final Config config = settings.getConfig(CFG_KEY);
+        m_parameter = config.getString(CFG_PARAMETER);
         return b;
     }
 }

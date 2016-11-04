@@ -61,6 +61,5 @@ class SQLServerDriverFactory extends DefaultDBDriverFactory {
     /**Constructor.*/
     SQLServerDriverFactory() {
         super(DRIVER, "lib/jtds-1.3.1.jar");
-        System.loadLibrary("ntlmauth");
     }
 }

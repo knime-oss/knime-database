@@ -54,12 +54,12 @@ import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
  *
  * @author Ole Ostergaard, KNIME.com
  */
-class SQLServerDriverFactory extends DefaultDBDriverFactory {
+class SQLServerJTDSDriverFactory extends DefaultDBDriverFactory {
     /**Driver class name.*/
     static final String DRIVER = "net.sourceforge.jtds.jdbc.Driver";
 
     /**Constructor.*/
-    SQLServerDriverFactory() {
+    SQLServerJTDSDriverFactory() {
         super(DRIVER, "lib/jtds-1.3.1.jar");
     }
 }

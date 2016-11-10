@@ -110,13 +110,13 @@ public class SQLServerUtility extends DatabaseUtility {
     public static final String DATABASE_IDENTIFIER = "sqlserver";
 
     /** The driver's class name. */
-    public static final String DRIVER = SQLServerDriverFactory.DRIVER;
+    public static final String DRIVER = SQLServerJTDSDriverFactory.DRIVER;
 
     /**
      * Constructor.
      */
     public SQLServerUtility() {
-        super(DATABASE_IDENTIFIER, MANIPULATOR, new SQLServerDriverFactory(), (DBAggregationFunctionFactory[]) null);
+        super(DATABASE_IDENTIFIER, MANIPULATOR, new SQLServerJTDSDriverFactory(), (DBAggregationFunctionFactory[]) null);
     }
 
     @Override

@@ -46,7 +46,7 @@
  * History
  *   Jun 28, 2016 (oole): created
  */
-package org.knime.database.connectors.sql.utility;
+package org.knime.database.connectors.sqlserver.utility;
 
 import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.core.node.port.database.tablecreator.DBTableCreatorImpl;

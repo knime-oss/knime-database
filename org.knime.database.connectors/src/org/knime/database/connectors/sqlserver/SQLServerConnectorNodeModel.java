@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.connectors.sql;
+package org.knime.database.connectors.sqlserver;
 
 import java.io.File;
 import java.io.IOException;
@@ -68,7 +68,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.database.DatabaseConnectionPortObject;
 import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
-import org.knime.database.connectors.sql.utility.SQLServerDriverDetector;
+import org.knime.database.connectors.sqlserver.utility.SQLServerDriverDetector;
 
 /**
  * Model for the SQL connector node.

@@ -46,7 +46,7 @@
  * History
  *   19.05.2016 (koetter): created
  */
-package org.knime.database.connectors.sql.utility;
+package org.knime.database.connectors.sqlserver.utility;
 
 import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 

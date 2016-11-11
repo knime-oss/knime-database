@@ -41,72 +41,57 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
- *
- * History
- *   May 12, 2014 ("Patrick Winter"): created
  */
-package org.knime.database.connectors.sql;
+package org.knime.database.connectors.sqlserver;
 
-import org.knime.base.node.io.database.connection.util.DefaultDatabaseConnectionSettings;
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.config.Config;
-import org.knime.core.node.config.ConfigRO;
-import org.knime.core.node.config.ConfigWO;
-import org.knime.core.node.workflow.CredentialsProvider;
-import org.knime.database.connectors.sql.utility.SQLServerUtility;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeView;
 
 /**
+ * Factory for the SQLServer connector node.
  *
  * @author Ole Ostergaard, KNIME.com
  */
-public class SQLServerConnectorSettings extends DefaultDatabaseConnectionSettings {
-
-    private static final String CFG_PARAMETER = "parameter";
-    private static final String CFG_KEY = "parameter";
-    private String m_parameter = "";
-
-    SQLServerConnectorSettings() {
-        setPort(3306);
-        setRetrieveMetadataInConfigure(true);
-        setDatabaseIdentifier(SQLServerUtility.DATABASE_IDENTIFIER);
-    }
+public class SQLServerConnectorNodeFactory extends NodeFactory<SQLServerConnectorNodeModel> {
 
     /**
-     * @return the additional parameter or an empty string
+     * {@inheritDoc}
      */
-    public String getParameter() {
-        return m_parameter;
-    }
-
-    /**
-     * Sets the additional parameter in the SettingsModel
-     *
-     * @param parameter the additional parameter to be set
-     */
-    public void setParameter(final String parameter) {
-        m_parameter = parameter;
+    @Override
+    public SQLServerConnectorNodeModel createNodeModel() {
+        return new SQLServerConnectorNodeModel();
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public void saveConnection(final ConfigWO settings) {
-        super.saveConnection(settings);
-        final Config config = settings.addConfig(CFG_KEY);
-        config.addString(CFG_PARAMETER, m_parameter);
+    protected int getNrNodeViews() {
+        return 0;
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public boolean loadValidatedConnection(final ConfigRO settings, final CredentialsProvider cp)
-        throws InvalidSettingsException {
-        boolean b = super.loadValidatedConnection(settings, cp);
-        setRowIdsStartWithZero(true);
-        final Config config = settings.getConfig(CFG_KEY);
-        m_parameter = config.getString(CFG_PARAMETER);
-        return b;
+    public NodeView<SQLServerConnectorNodeModel> createNodeView(final int viewIndex, final SQLServerConnectorNodeModel nodeModel) {
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean hasDialog() {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected NodeDialogPane createNodeDialogPane() {
+        return new SQLServerConnectorNodeDialog();
     }
 }

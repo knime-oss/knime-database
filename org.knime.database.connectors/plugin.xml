@@ -18,7 +18,7 @@
       </node>
       <node
             category-path="/database/database-connector"
-            factory-class="org.knime.database.connectors.sql.SQLServerConnectorNodeFactory">
+            factory-class="org.knime.database.connectors.sqlserver.SQLServerConnectorNodeFactory">
       </node>
     </extension>
      <extension
@@ -49,7 +49,7 @@
               database="postgresql">
         </databaseUtility>
         <databaseUtility
-              class="org.knime.database.connectors.sql.utility.SQLServerUtility"
+              class="org.knime.database.connectors.sqlserver.utility.SQLServerUtility"
               database="sqlserver">
         </databaseUtility>
      </extension>

@@ -18,7 +18,7 @@
  * History
  *   Created on Jul 26, 2016 by sascha
  */
-package org.knime.database.connectors.sql.utility;
+package org.knime.database.connectors.sqlserver.utility;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.DatabaseUtility;

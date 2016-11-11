@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.connectors.sql;
+package org.knime.database.connectors.sqlserver;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -63,7 +63,8 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.node.util.StringHistoryPanel;
-import org.knime.database.connectors.sql.utility.SQLServerDriverDetector;
+import org.knime.database.connectors.commons.DatabaseIcons;
+import org.knime.database.connectors.sqlserver.utility.SQLServerDriverDetector;
 
 /**
  * Dialog for the SQLServer Connector node.
@@ -163,7 +164,7 @@ class SQLServerConnectorNodeDialog extends NodeDialogPane {
         m_parameter.updateHistory();
 
         if (!SQLServerDriverDetector.getDriverName().equals(m_settings.getDriver())) {
-//            m_driver.setIcon(BigDataIcons.WARNING_ICON);
+            m_driver.setIcon(DatabaseIcons.WARNING_ICON);
             m_driver.setToolTipText(String.format(
                 "Clicking 'OK' or 'Apply' will change the driver to the one displayed and the node will be reset.",
                 m_settings.getDriver()));
@@ -185,6 +186,7 @@ class SQLServerConnectorNodeDialog extends NodeDialogPane {
         m_authPanel.saveSettings();
         m_tzPanel.saveSettings();
         m_miscPanel.saveSettings(getCredentialsProvider());
+        m_settings.setDriver(SQLServerDriverDetector.getDriverName());
 
         m_settings.setParameter(m_parameter.getSelectedString());
         m_settings.saveConnection(settings);

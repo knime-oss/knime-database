@@ -190,6 +190,8 @@ class SQLServerConnectorNodeModel extends NodeModel {
     }
 
     /**
+     * Get the JDBC url to use.
+     *
      * @param settings the {@link SQLServerCOnnectorSettings} to use
      * @return the jdbc url
      */

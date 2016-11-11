@@ -24,7 +24,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.DatabaseUtility;
 
 /**
- * Detects registered Microsoft SQL Server Drivers
+ * Detects registered SQL Server Drivers
  *
  * @author Ole Ostergaard, KNIME.com
  */
@@ -54,6 +54,7 @@ public class SQLServerDriverDetector {
     }
 
     /**
+     * Maps the driver name to a pretty String represenation for dialogs
      *
      * @param driverName the driver's name that should be mapped to it's pretty representation
      * @return a pretty driver name for display purposes
@@ -69,6 +70,8 @@ public class SQLServerDriverDetector {
     }
 
     /**
+     * Returns whether or not the proprietary sql server driver has been registered
+     *
      * @return <code>true</code> if the microsoft driver has been registered
      */
     public static boolean msDriverAvailable() {

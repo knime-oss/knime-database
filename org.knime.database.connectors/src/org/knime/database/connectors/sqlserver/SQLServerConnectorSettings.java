@@ -53,7 +53,6 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.core.node.workflow.CredentialsProvider;
-import org.knime.database.connectors.sqlserver.utility.SQLServerUtility;
 
 /**
  *
@@ -68,7 +67,6 @@ public class SQLServerConnectorSettings extends DefaultDatabaseConnectionSetting
     SQLServerConnectorSettings() {
         setPort(3306);
         setRetrieveMetadataInConfigure(true);
-        setDatabaseIdentifier(SQLServerUtility.DATABASE_IDENTIFIER);
     }
 
     /**

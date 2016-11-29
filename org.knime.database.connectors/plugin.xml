@@ -52,6 +52,10 @@
               class="org.knime.database.connectors.sqlserver.utility.SQLServerUtility"
               database="sqlserver">
         </databaseUtility>
+        <databaseUtility
+              class="org.knime.database.connectors.sqlserver.utility.JTDSServerUtility"
+              database="jtds">
+        </databaseUtility>
      </extension>
      <extension
            point="org.knime.core.JDBCDriver">

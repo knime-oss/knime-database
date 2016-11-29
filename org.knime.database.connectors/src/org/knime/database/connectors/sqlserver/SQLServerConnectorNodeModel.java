@@ -112,8 +112,10 @@ class SQLServerConnectorNodeModel extends NodeModel {
 
     private DatabaseConnectionPortObjectSpec createSpec() {
         String jdbcUrl = getJDBCURL(m_settings);
+        String dbIdentifier = getDBIdentifier();
 
         DatabaseConnectionSettings s = new DatabaseConnectionSettings(m_settings);
+        s.setDatabaseIdentifier(dbIdentifier);
         s.setJDBCUrl(jdbcUrl);
         DatabaseConnectionPortObjectSpec spec = new DatabaseConnectionPortObjectSpec(s);
         return spec;
@@ -214,5 +216,20 @@ class SQLServerConnectorNodeModel extends NodeModel {
         final String jdbcUrl = buf.toString();
         LOGGER.debug("Using jdbc url: " + jdbcUrl);
         return jdbcUrl;
+    }
+
+    /**
+     * Get The dbIdentifier according to the available driver
+     * @return the appropriate dbIdentifier
+     */
+    private String getDBIdentifier() {
+        final StringBuilder buf = new StringBuilder();
+        if (SQLServerDriverDetector.msDriverAvailable()) {
+            buf.append("sqlserver");
+
+        } else {
+            buf.append("jtds");
+        }
+        return buf.toString();
     }
 }

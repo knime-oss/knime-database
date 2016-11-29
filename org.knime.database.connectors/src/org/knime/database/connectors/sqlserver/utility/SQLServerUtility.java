@@ -116,7 +116,16 @@ public class SQLServerUtility extends DatabaseUtility {
      * Constructor.
      */
     public SQLServerUtility() {
-        super(DATABASE_IDENTIFIER, MANIPULATOR, new SQLServerJTDSDriverFactory(), (DBAggregationFunctionFactory[]) null);
+        this(DATABASE_IDENTIFIER);
+
+    }
+
+    /**
+     * Constructor, allowing extension of {@link SQLServerUtility}.
+     * @param databaseIdentifier The database identifier for the ServerUtility.
+     */
+    protected SQLServerUtility(final String databaseIdentifier) {
+        super(databaseIdentifier, MANIPULATOR, new SQLServerJTDSDriverFactory(), (DBAggregationFunctionFactory[]) null);
     }
 
     @Override

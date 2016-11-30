@@ -57,7 +57,12 @@ import org.knime.core.node.util.ViewUtils;
  *
  * @author Ole Ostergaard, KNIME.com
  */
-public class DatabaseIcons {
+public final class DatabaseIcons {
+    private DatabaseIcons() {
+    }
 
+    /**
+     * Icon containing a warning message.
+     */
     public static final Icon WARNING_ICON = ViewUtils.loadIcon(DatabaseIcons.class, "/warning.png");
 }

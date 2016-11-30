@@ -54,7 +54,6 @@ import org.knime.core.node.NodeView;
  * @author Ole Ostergaard, KNIME.com
  */
 public class SQLServerConnectorNodeFactory extends NodeFactory<SQLServerConnectorNodeModel> {
-
     /**
      * {@inheritDoc}
      */
@@ -75,7 +74,8 @@ public class SQLServerConnectorNodeFactory extends NodeFactory<SQLServerConnecto
      * {@inheritDoc}
      */
     @Override
-    public NodeView<SQLServerConnectorNodeModel> createNodeView(final int viewIndex, final SQLServerConnectorNodeModel nodeModel) {
+    public NodeView<SQLServerConnectorNodeModel> createNodeView(final int viewIndex,
+        final SQLServerConnectorNodeModel nodeModel) {
         return null;
     }
 

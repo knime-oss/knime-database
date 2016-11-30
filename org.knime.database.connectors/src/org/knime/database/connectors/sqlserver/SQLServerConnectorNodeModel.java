@@ -76,9 +76,6 @@ import org.knime.database.connectors.sqlserver.utility.SQLServerDriverDetector;
  * @author Ole Ostergaard, KNIME.com
  */
 class SQLServerConnectorNodeModel extends NodeModel {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(SQLServerConnectorNodeModel.class);
-
     private final SQLServerConnectorSettings m_settings = new SQLServerConnectorSettings();
 
     SQLServerConnectorNodeModel() {
@@ -198,12 +195,13 @@ class SQLServerConnectorNodeModel extends NodeModel {
      * @return the jdbc url
      */
     static String getJDBCURL(final SQLServerConnectorSettings settings) {
-        final StringBuilder buf = new StringBuilder();
+        StringBuilder buf = new StringBuilder();
         if (SQLServerDriverDetector.msDriverAvailable()) {
-            buf.append("jdbc:sqlserver://" + settings.getHost() + ":" + settings.getPort() + ";databaseName=" + settings.getDatabaseName());
-
+            buf.append("jdbc:sqlserver://" + settings.getHost() + ":" + settings.getPort() + ";databaseName="
+                + settings.getDatabaseName());
         } else {
-            buf.append("jdbc:jtds:sqlserver://" + settings.getHost() + ":" + settings.getPort() + "/" + settings.getDatabaseName());
+            buf.append("jdbc:jtds:sqlserver://" + settings.getHost() + ":" + settings.getPort() + "/"
+                + settings.getDatabaseName());
         }
 
         final String parameter = settings.getParameter();
@@ -213,23 +211,21 @@ class SQLServerConnectorNodeModel extends NodeModel {
             }
             buf.append(parameter);
         }
-        final String jdbcUrl = buf.toString();
-        LOGGER.debug("Using jdbc url: " + jdbcUrl);
+        String jdbcUrl = buf.toString();
+        NodeLogger.getLogger(SQLServerConnectorNodeModel.class).debug("Using jdbc url: " + jdbcUrl);
         return jdbcUrl;
     }
 
     /**
-     * Get The dbIdentifier according to the available driver
+     * Get The dbIdentifier according to the available driver.
+     *
      * @return the appropriate dbIdentifier
      */
     private String getDBIdentifier() {
-        final StringBuilder buf = new StringBuilder();
         if (SQLServerDriverDetector.msDriverAvailable()) {
-            buf.append("sqlserver");
-
+            return "sqlserver";
         } else {
-            buf.append("jtds");
+            return "jtds";
         }
-        return buf.toString();
     }
 }

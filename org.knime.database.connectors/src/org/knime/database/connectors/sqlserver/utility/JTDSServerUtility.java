@@ -54,7 +54,6 @@ package org.knime.database.connectors.sqlserver.utility;
  * @author Ole Ostergaard, KNIME.com
  */
 public class JTDSServerUtility extends SQLServerUtility {
-
     @SuppressWarnings("hiding")
     private static String DATABASE_IDENTIFIER = "jtds";
 
@@ -64,5 +63,4 @@ public class JTDSServerUtility extends SQLServerUtility {
     public JTDSServerUtility() {
         super(DATABASE_IDENTIFIER);
     }
-
 }

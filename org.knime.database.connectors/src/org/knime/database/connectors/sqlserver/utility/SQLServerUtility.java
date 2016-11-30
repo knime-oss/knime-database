@@ -61,15 +61,12 @@ import org.knime.core.node.port.database.tablecreator.DBTableCreator;
  */
 public class SQLServerUtility extends DatabaseUtility {
     private static class SQLServerStatementManipulator extends StatementManipulator {
-
-
         /**
          * Constructor of class {@link SQLServerStatementManipulator}.
          */
-       public SQLServerStatementManipulator () {
-           super(true);
-       }
-
+        public SQLServerStatementManipulator() {
+            super(true);
+        }
 
         /**
          * {@inheritDoc}

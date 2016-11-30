@@ -51,7 +51,7 @@ package org.knime.database.connectors.sqlserver.utility;
 import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 
 /**
- * The driver factory for the open source JTDS SQL Server driver
+ * The driver factory for the open source JTDS SQL Server driver.
  *
  * @author Ole Ostergaard, KNIME.com
  */

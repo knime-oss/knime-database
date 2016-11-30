@@ -55,11 +55,11 @@ import org.knime.core.node.config.ConfigWO;
 import org.knime.core.node.workflow.CredentialsProvider;
 
 /**
+ * Settings for the SQL Server database connector.
  *
  * @author Ole Ostergaard, KNIME.com
  */
-public class SQLServerConnectorSettings extends DefaultDatabaseConnectionSettings {
-
+class SQLServerConnectorSettings extends DefaultDatabaseConnectionSettings {
     private static final String CFG_PARAMETER = "parameter";
     private static final String CFG_KEY = "parameter";
     private String m_parameter = "";

@@ -65,7 +65,7 @@ class SQLServerConnectorSettings extends DefaultDatabaseConnectionSettings {
     private String m_parameter = "";
 
     SQLServerConnectorSettings() {
-        setPort(3306);
+        setPort(1433);
         setRetrieveMetadataInConfigure(true);
     }
 

@@ -50,7 +50,20 @@ package org.knime.database.connectors.sqlserver.utility;
 
 import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.core.node.port.database.StatementManipulator;
-import org.knime.core.node.port.database.aggregation.DBAggregationFunctionFactory;
+import org.knime.core.node.port.database.aggregation.function.AvgDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.AvgDistinctDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.CountDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.CountDistinctDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.MaxDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.MinDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.SumDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.SumDistinctDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.sqlserver.ChecksumDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.sqlserver.CountBigDistinctDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.sqlserver.StdDevDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.sqlserver.StdDevPDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.sqlserver.VarDBAggregationFunction;
+import org.knime.core.node.port.database.aggregation.function.sqlserver.VarPDBAggregationFunction;
 import org.knime.core.node.port.database.tablecreator.DBTableCreator;
 
 
@@ -122,7 +135,14 @@ public class SQLServerUtility extends DatabaseUtility {
      * @param databaseIdentifier The database identifier for the ServerUtility.
      */
     protected SQLServerUtility(final String databaseIdentifier) {
-        super(databaseIdentifier, MANIPULATOR, new SQLServerJTDSDriverFactory(), (DBAggregationFunctionFactory[]) null);
+        super(databaseIdentifier, MANIPULATOR, new SQLServerJTDSDriverFactory(),
+            new AvgDBAggregationFunction.Factory(), new AvgDistinctDBAggregationFunction.Factory(),
+            new ChecksumDBAggregationFunction.Factory(), new CountDBAggregationFunction.Factory(),
+            new CountBigDistinctDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
+            new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
+            new SumDBAggregationFunction.Factory(), new SumDistinctDBAggregationFunction.Factory(),
+            new StdDevDBAggregationFunction.Factory(), new StdDevPDBAggregationFunction.Factory(),
+            new VarDBAggregationFunction.Factory(), new VarPDBAggregationFunction.Factory());
     }
 
     @Override

@@ -16,6 +16,7 @@
     <dependency name="org.mozilla.javascript" componentType="osgi.bundle"/>
     <dependency name="com.googlecode.libphonenumber" componentType="osgi.bundle"/>
     <dependency name="net.sf.jopt-simple.jopt-simple" componentType="osgi.bundle"/>
+    <dependency name="com.google.gson" componentType="osgi.bundle"/>
   </dependencies>
   <actions>
     <!-- Dynamically build the files for the Eclipse help. -->

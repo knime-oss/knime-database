@@ -20,10 +20,6 @@
             category-path="/database/database-connector"
             factory-class="org.knime.database.connectors.sqlserver.SQLServerConnectorNodeFactory">
       </node>
-      <node
-            category-path="/database/database-connector"
-            factory-class="org.knime.database.connectors.redshift.RedshiftConnectorNodeFactory">
-      </node>
     </extension>
      <extension
            point="org.knime.workbench.repository.registeredFileExtensions">
@@ -60,18 +56,11 @@
               class="org.knime.database.connectors.sqlserver.utility.JTDSServerUtility"
               database="jtds">
         </databaseUtility>
-        <databaseUtility
-              class="org.knime.database.connectors.redshift.utility.RedshiftUtility"
-              database="redshift">
-        </databaseUtility>
      </extension>
      <extension
            point="org.knime.core.JDBCDriver">
         <jdbcDriver
               jarFile="lib/jtds-1.3.1.jar">
-        </jdbcDriver>
-        <jdbcDriver
-              jarFile="lib/RedshiftJDBC42-1.2.1.1001.jar">
         </jdbcDriver>
      </extension>
 </plugin>

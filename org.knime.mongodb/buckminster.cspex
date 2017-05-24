@@ -15,6 +15,7 @@
     <dependency name="de.undercouch.bson4jackson" componentType="osgi.bundle"/>
     <dependency name="org.mozilla.javascript" componentType="osgi.bundle"/>
     <dependency name="com.googlecode.libphonenumber" componentType="osgi.bundle"/>
+    <dependency name="com.google.gson" componentType="osgi.bundle"/>
     <dependency name="net.sf.jopt-simple.jopt-simple" componentType="osgi.bundle"/>
   </dependencies>
   <actions>

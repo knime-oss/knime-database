@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: KNIME databases core functionality
+Bundle-SymbolicName: org.knime.database;singleton:=true
+Bundle-Version: 3.4.0.qualifier
+Bundle-ClassPath: knime-db-core.jar,
+ lib/tomcat-jdbc-8.5.15.jar,
+ lib/tomcat-juli-8.5.15.jar
+Bundle-Vendor: KNIME GmbH, Konstanz, Germany
+Require-Bundle: org.knime.core;bundle-version="[3.0.0,4.0.0)",
+ org.apache.commons.lang3;bundle-version="3.2.1"
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-ActivationPolicy: lazy

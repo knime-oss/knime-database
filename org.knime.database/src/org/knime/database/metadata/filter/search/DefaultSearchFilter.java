@@ -59,7 +59,6 @@ import org.knime.database.metadata.model.DBSchema;
  * Default search filter for all DB objects.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class DefaultSearchFilter implements SearchFilter {
 

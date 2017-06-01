@@ -52,7 +52,6 @@ package org.knime.database.metadata.model;
  * Interface of DBObject, which comprises all objects in databases, e.g Schema, Table, View, Column, etc.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public interface DBObject {
 

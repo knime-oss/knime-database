@@ -71,7 +71,6 @@ import org.knime.database.metadata.filter.search.TableSearchFilter;
  * The panel for the DB metadata search filter.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class DBSearchFilterPanel extends JPanel {
 
@@ -81,7 +80,7 @@ public class DBSearchFilterPanel extends JPanel {
 
     private final JTextField m_keyword = new JTextField(10);
 
-    private final JComboBox<String> m_dropDownList = new JComboBox<String>(FILTER_OPTION);
+    private final JComboBox<String> m_dropDownList = new JComboBox<>(FILTER_OPTION);
 
     /**
      * The constructor for the DB search filter panel.

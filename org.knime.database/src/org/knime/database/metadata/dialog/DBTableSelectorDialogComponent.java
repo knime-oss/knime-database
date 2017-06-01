@@ -64,7 +64,6 @@ import org.knime.database.metadata.filter.selection.SelectionFilter;
  * Dialog component for database table selector.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class DBTableSelectorDialogComponent extends DialogComponent {
 

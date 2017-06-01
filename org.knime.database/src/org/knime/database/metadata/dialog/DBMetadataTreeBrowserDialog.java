@@ -69,7 +69,6 @@ import org.knime.database.metadata.model.DBObject;
  * The dialog window for the metadata tree browser.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class DBMetadataTreeBrowserDialog extends JDialog {
 

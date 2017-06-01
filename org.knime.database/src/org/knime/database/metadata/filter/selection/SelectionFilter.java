@@ -55,7 +55,6 @@ import org.knime.database.metadata.filter.search.SearchFilter;
  * browser.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public interface SelectionFilter extends SearchFilter {
 

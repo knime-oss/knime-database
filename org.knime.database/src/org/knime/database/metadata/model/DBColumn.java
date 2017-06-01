@@ -54,7 +54,6 @@ import java.sql.SQLType;
  * Interface for DBColumn.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public interface DBColumn extends DBObject {
 

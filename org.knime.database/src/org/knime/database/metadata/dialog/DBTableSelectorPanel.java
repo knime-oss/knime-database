@@ -72,7 +72,6 @@ import org.knime.database.metadata.model.DBSchemaObject;
  * Panel for the DB table selector.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class DBTableSelectorPanel extends JPanel {
 

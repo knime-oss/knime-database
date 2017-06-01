@@ -63,7 +63,6 @@ import schemacrawler.schema.NamedObject;
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  * @param <T> DBObject
  * @param <S> SchemaCrawler object
- * @since 3.4
  */
 public class SchemaCrawlerCollection<T extends DBObject, S extends NamedObject> implements Iterable<T> {
 

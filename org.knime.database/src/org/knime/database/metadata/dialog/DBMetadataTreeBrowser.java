@@ -88,11 +88,11 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.metadata.DBMetadataProvider;
 import org.knime.database.metadata.filter.search.EmptyNodeFilter;
+import org.knime.database.metadata.filter.search.FilteredDBMetadata;
 import org.knime.database.metadata.filter.search.SearchFilter;
 import org.knime.database.metadata.filter.search.TableSearchFilter;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
-import org.knime.database.metadata.impl.FilteredDBMetadata;
 import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.metadata.model.DBColumnContainer;
 import org.knime.database.metadata.model.DBMetadata;
@@ -106,7 +106,6 @@ import org.knime.database.metadata.model.DBView;
  * of the tree.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class DBMetadataTreeBrowser extends JPanel {
 
@@ -611,7 +610,7 @@ public class DBMetadataTreeBrowser extends JPanel {
     }
 
     private static Map<SQLType, DataType> getTypeMapping() {
-        Map<SQLType, DataType> map = new HashMap<SQLType, DataType>();
+        Map<SQLType, DataType> map = new HashMap<>();
         DataType generalDataType = DataType.getType(DataCell.class);
         map.put(JDBCType.ARRAY, ListCell.getCollectionType(generalDataType));
         map.put(JDBCType.BIGINT, LongCell.TYPE);

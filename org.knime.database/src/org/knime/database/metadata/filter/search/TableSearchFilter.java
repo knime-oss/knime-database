@@ -59,7 +59,6 @@ import org.knime.database.metadata.model.DBView;
  * Search filter for the DBTable objects.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class TableSearchFilter implements SearchFilter {
 

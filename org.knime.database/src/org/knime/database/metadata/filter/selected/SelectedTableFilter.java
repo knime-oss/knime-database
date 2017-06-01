@@ -56,7 +56,6 @@ import org.knime.database.metadata.model.DBTable;
  * corresponding schema name are stored.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class SelectedTableFilter implements SelectedElementFilter {
 

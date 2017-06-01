@@ -56,7 +56,6 @@ import org.knime.database.metadata.model.DBView;
  * Implementation of the SelectionFilter for enabling the selection of a table in the tree browser.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class SelectionTableFilter implements SelectionFilter {
 

@@ -44,95 +44,116 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Apr 20, 2017 (adewi): created
+ *   May 4, 2017 (adewi): created
  */
 package org.knime.database.metadata.impl;
 
-import org.knime.database.metadata.filter.search.SearchFilter;
-import org.knime.database.metadata.model.DBColumnContainer;
-import org.knime.database.metadata.model.DBMetadata;
-import org.knime.database.metadata.model.DBSchema;
+import java.util.Collection;
+import java.util.HashMap;
+
+import schemacrawler.schema.Catalog;
+import schemacrawler.schema.NamedObject;
+import schemacrawler.schema.Schema;
+import schemacrawler.schema.Table;
 
 /**
- * The class for the filtered DBMetadata.
+ * This class is a wrapper for the Schemacrawler Catalog object. This is needed to store a schemas-tables mapping of the
+ * database.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
-public class FilteredDBMetadata implements DBMetadata {
+public class SchemaCrawlerCatalog implements NamedObject {
 
-    private final DBMetadata m_metadata;
+    private static final long serialVersionUID = -7199412792869358654L;
 
-    private final SearchFilter m_searchFilter;
+    private final Catalog m_catalog;
 
-    private final Iterable<DBSchema> m_schemas;
+    private final HashMap<Schema, Collection<Table>> m_tableMapping = new HashMap<>();
 
     /**
-     * Constructor for the filtered DBMetadata.
+     * The wrapper for Schemacrawler Catalog object.
      *
-     * @param metadata the metadata to be filtered
-     * @param searchFilter the filter to be applied on the metadata
+     * @param catalog the catalog from Schemacrawler
      */
-    public FilteredDBMetadata(final DBMetadata metadata, final SearchFilter searchFilter) {
-        m_metadata = metadata;
-        m_searchFilter = searchFilter;
-        m_schemas = fetchSchemas();
+    public SchemaCrawlerCatalog(final Catalog catalog) {
+        m_catalog = catalog;
+        loadTableMapping();
     }
 
     /**
-     * {@inheritDoc}
+     * Do the schemas-tables mapping. This should be done at the beginning and only once for faster loading.
      */
-    @Override
+    private void loadTableMapping() {
+        Collection<Schema> schemas = m_catalog.getSchemas();
+        for (Schema schema : schemas) {
+            m_tableMapping.put(schema, m_catalog.getTables(schema));
+        }
+    }
+
+    /**
+     * @return all tables in this catalog
+     *
+     */
+    public Collection<Table> getTables() {
+        return m_catalog.getTables();
+    }
+
+    /**
+     * @param schema the schema, whose tables should be returned
+     * @return the tables contained in the input schema
+     *
+     */
+    public Collection<Table> getTables(final Schema schema) {
+        return m_tableMapping.get(schema);
+    }
+
+    /**
+     * @return all schemas in this catalog
+     *
+     */
+    public Collection<Schema> getSchemas() {
+        return m_catalog.getSchemas();
+    }
+
+    /**
+     * Get the name of the RDBMS vendor and product.
+     *
+     * @return the database name
+     */
     public String getDatabaseName() {
-        return m_metadata.getDatabaseName();
+        return m_catalog.getDatabaseInfo().getProductName();
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public Iterable<DBSchema> getSchemas() {
-        return m_schemas;
+    public String getName() {
+        return m_catalog.getName();
     }
 
     /**
-     * Fetch the schemas from the database. This should only be called once, and the result will be stored in an array.
-     *
-     * @return the Iterable<DBSchema>
+     * {@inheritDoc}
      */
-    private Iterable<DBSchema> fetchSchemas() {
-        Iterable<DBSchema> schemas = m_metadata.getSchemas();
-        return new DBObjectFilterIterator<DBSchema>(schemas, m_searchFilter, new ElementWrapper<DBSchema, DBSchema>() {
+    @Override
+    public int compareTo(final NamedObject o) {
+        return m_catalog.compareTo(o);
+    }
 
-            @Override
-            public DBSchema wrapElement(final DBSchema schemaObject) {
-                return new DBSchema() {
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getFullName() {
+        return m_catalog.getFullName();
+    }
 
-                    @Override
-                    public String toString() {
-                        return getName();
-                    }
-
-                    @Override
-                    public String getName() {
-                        return schemaObject.getName();
-                    }
-
-                    @Override
-                    public Iterable<DBColumnContainer> getColumnContainers() {
-                        return new DBObjectFilterIterator<DBColumnContainer>(schemaObject.getColumnContainers(),
-                            m_searchFilter, new ElementWrapper<DBColumnContainer, DBColumnContainer>() {
-
-                                @Override
-                                public DBColumnContainer wrapElement(final DBColumnContainer colContainerObject) {
-                                    return colContainerObject;
-                                }
-                            });
-                    }
-
-                };
-            }
-        });
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getLookupKey() {
+        return m_catalog.getLookupKey();
     }
 
 }

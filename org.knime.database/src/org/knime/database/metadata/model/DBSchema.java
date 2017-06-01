@@ -55,7 +55,6 @@ import java.util.stream.StreamSupport;
  * Interface of DBSchema
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public interface DBSchema extends DBObject {
 

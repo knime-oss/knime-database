@@ -62,7 +62,6 @@ import org.knime.core.node.port.PortObjectSpec;
  * Settingsmodel for database metadata.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class SettingsModelDBMetadata extends SettingsModel {
 

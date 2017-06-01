@@ -58,7 +58,6 @@ import org.knime.database.metadata.model.DBSchema;
  * This filter will filter out DBObjects that are empty (have no children).
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class EmptyNodeFilter implements SearchFilter {
 

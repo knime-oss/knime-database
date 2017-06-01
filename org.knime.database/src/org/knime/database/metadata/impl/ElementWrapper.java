@@ -53,7 +53,8 @@ package org.knime.database.metadata.impl;
  * objects from external libraries (e.g SchemaCrawler).
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
+ * @param <T> the type of the wrapped element
+ * @param <S> the type of the element to wrap
  */
 public interface ElementWrapper<T, S> {
 

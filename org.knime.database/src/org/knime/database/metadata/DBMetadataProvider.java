@@ -59,7 +59,7 @@ import javax.crypto.IllegalBlockSizeException;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.node.workflow.CredentialsProvider;
-import org.knime.database.metadata.impl.DBMetadataImpl;
+import org.knime.database.metadata.impl.SchemaCrawlerMetadataImpl;
 import org.knime.database.metadata.model.DBMetadata;
 
 /**
@@ -111,7 +111,7 @@ public class DBMetadataProvider {
      */
     public void refresh() throws SQLException, InvalidSettingsException, IOException, InvalidKeyException,
         BadPaddingException, IllegalBlockSizeException {
-        m_metadata = new DBMetadataImpl(m_settings, m_cp);
+        m_metadata = new SchemaCrawlerMetadataImpl(m_settings, m_cp);
         m_timestamp = new Timestamp(System.currentTimeMillis());
     }
 

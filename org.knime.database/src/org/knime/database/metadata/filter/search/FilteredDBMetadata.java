@@ -46,84 +46,92 @@
  * History
  *   Apr 20, 2017 (adewi): created
  */
-package org.knime.database.metadata.impl;
+package org.knime.database.metadata.filter.search;
 
-import java.util.Iterator;
-
-import org.knime.database.metadata.filter.search.SearchFilter;
-import org.knime.database.metadata.model.DBObject;
+import org.knime.database.metadata.impl.ElementWrapper;
+import org.knime.database.metadata.model.DBColumnContainer;
+import org.knime.database.metadata.model.DBMetadata;
+import org.knime.database.metadata.model.DBSchema;
 
 /**
- * An iterator for filtering DBObjects. It will iterate an array of DBObjects and apply a filter to each one.
+ * The class for the filtered DBMetadata.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @param <D> DBObject
- * @since 3.4
  */
-public class DBObjectFilterIterator<D extends DBObject> implements Iterator<D>, Iterable<D> {
+public class FilteredDBMetadata implements DBMetadata {
 
-    private final Iterator<D> m_iter;
+    private final DBMetadata m_metadata;
 
-    private final SearchFilter m_filter;
+    private final SearchFilter m_searchFilter;
 
-    private final ElementWrapper<D, D> m_creator;
-
-    private D m_next;
+    private final Iterable<DBSchema> m_schemas;
 
     /**
-     * @param iter the input Iterable
-     * @param filter the filter to be applied to each DBObject
-     * @param elementCreator the wrapper to wrap each DBObject
+     * Constructor for the filtered DBMetadata.
      *
+     * @param metadata the metadata to be filtered
+     * @param searchFilter the filter to be applied on the metadata
      */
-    public DBObjectFilterIterator(final Iterable<D> iter, final SearchFilter filter,
-        final ElementWrapper<D, D> elementCreator) {
-        m_iter = iter.iterator();
-        m_filter = filter;
-        m_creator = elementCreator;
-        m_next = getNext();
+    public FilteredDBMetadata(final DBMetadata metadata, final SearchFilter searchFilter) {
+        m_metadata = metadata;
+        m_searchFilter = searchFilter;
+        m_schemas = fetchSchemas();
     }
 
     /**
-     * Get the next element. Only elements that pass the filter will be returned.
-     *
-     * @return the next element that has been wrapped
+     * {@inheritDoc}
      */
-    private D getNext() {
-        while (m_iter.hasNext()) {
-            D nextElem = m_iter.next();
-            if (m_filter.filter(nextElem)) {
-                return m_creator.wrapElement(nextElem);
+    @Override
+    public String getDatabaseName() {
+        return m_metadata.getDatabaseName();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Iterable<DBSchema> getSchemas() {
+        return m_schemas;
+    }
+
+    /**
+     * Fetch the schemas from the database. This should only be called once, and the result will be stored in an array.
+     *
+     * @return the Iterable<DBSchema>
+     */
+    private Iterable<DBSchema> fetchSchemas() {
+        Iterable<DBSchema> schemas = m_metadata.getSchemas();
+        return new DBObjectFilterIterator<>(schemas, m_searchFilter, new ElementWrapper<DBSchema, DBSchema>() {
+
+            @Override
+            public DBSchema wrapElement(final DBSchema schemaObject) {
+                return new DBSchema() {
+
+                    @Override
+                    public String toString() {
+                        return getName();
+                    }
+
+                    @Override
+                    public String getName() {
+                        return schemaObject.getName();
+                    }
+
+                    @Override
+                    public Iterable<DBColumnContainer> getColumnContainers() {
+                        return new DBObjectFilterIterator<>(schemaObject.getColumnContainers(),
+                            m_searchFilter, new ElementWrapper<DBColumnContainer, DBColumnContainer>() {
+
+                                @Override
+                                public DBColumnContainer wrapElement(final DBColumnContainer colContainerObject) {
+                                    return colContainerObject;
+                                }
+                            });
+                    }
+
+                };
             }
-
-        }
-        return null;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean hasNext() {
-        return m_next != null;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public D next() {
-        D next = m_next;
-        m_next = getNext();
-        return next;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Iterator<D> iterator() {
-        return this;
+        });
     }
 
 }

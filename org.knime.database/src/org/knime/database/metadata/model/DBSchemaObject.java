@@ -52,7 +52,6 @@ package org.knime.database.metadata.model;
  * Interface for DBSchemaObject.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public interface DBSchemaObject extends DBObject {
 

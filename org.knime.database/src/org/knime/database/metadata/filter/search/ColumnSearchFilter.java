@@ -58,7 +58,6 @@ import org.knime.database.metadata.model.DBSchema;
  * Search filter for the DBColumn objects.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class ColumnSearchFilter implements SearchFilter {
 

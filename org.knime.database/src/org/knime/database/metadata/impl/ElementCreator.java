@@ -58,7 +58,6 @@ import schemacrawler.schema.NamedObject;
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  * @param <T> the wrapped object
  * @param <S> the object to be wrapped
- * @since 3.4
  */
 public interface ElementCreator<T, S> extends ElementWrapper<T, S> {
 

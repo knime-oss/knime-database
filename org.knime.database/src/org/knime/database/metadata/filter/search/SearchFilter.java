@@ -54,7 +54,6 @@ import org.knime.database.metadata.model.DBObject;
  * Interface for the search filter.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public interface SearchFilter {
 

@@ -52,7 +52,6 @@ package org.knime.database.metadata.model;
  * Interface for DBColumnContainer. A DBColumnContainer is a container for any DB Object that has columns.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public interface DBColumnContainer extends DBSchemaObject {
 

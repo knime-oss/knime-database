@@ -63,7 +63,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.node.workflow.CredentialsProvider;
-import org.knime.database.metadata.model.DBCatalog;
 import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.metadata.model.DBColumnContainer;
 import org.knime.database.metadata.model.DBMetadata;
@@ -87,13 +86,12 @@ import schemacrawler.utility.SchemaCrawlerUtility;
  * The implementation of DBMetadata interface.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
-public class DBMetadataImpl implements DBMetadata {
+public class SchemaCrawlerMetadataImpl implements DBMetadata {
 
-    private final static NodeLogger LOGGER = NodeLogger.getLogger(DBMetadataImpl.class);
+    private final static NodeLogger LOGGER = NodeLogger.getLogger(SchemaCrawlerMetadataImpl.class);
 
-    private final DBCatalog m_catalog;
+    private final SchemaCrawlerCatalog m_catalog;
 
     private final DatabaseConnectionSettings m_settings;
 
@@ -114,7 +112,7 @@ public class DBMetadataImpl implements DBMetadata {
      * @throws BadPaddingException
      * @throws InvalidKeyException
      */
-    public DBMetadataImpl(final DatabaseConnectionSettings settings, final CredentialsProvider cp) throws SQLException,
+    public SchemaCrawlerMetadataImpl(final DatabaseConnectionSettings settings, final CredentialsProvider cp) throws SQLException,
         InvalidKeyException, BadPaddingException, IllegalBlockSizeException, InvalidSettingsException, IOException {
 //        Utility.setApplicationLogLevel(Level.OFF);
         m_settings = settings;
@@ -138,14 +136,14 @@ public class DBMetadataImpl implements DBMetadata {
      * @throws IOException
      */
     @SuppressWarnings("resource")
-    private DBCatalog getCatalog(final boolean includeColumns, final SchemaCrawlerOptions option)
+    private SchemaCrawlerCatalog getCatalog(final boolean includeColumns, final SchemaCrawlerOptions option)
         throws InvalidKeyException, BadPaddingException, IllegalBlockSizeException, InvalidSettingsException,
         SQLException, IOException {
         final Connection conn = m_settings.createConnection(m_cp);
 
         synchronized (m_settings.syncConnection(conn)) {
             try {
-                return new DBCatalog(
+                return new SchemaCrawlerCatalog(
                     SchemaCrawlerUtility.getCatalog(conn, option == null ? getOptions(includeColumns) : option));
             } catch (SchemaCrawlerException ex) {
                 throw new SQLException("Cannot get catalog from SchemaCrawler. Reason: " + ex.getMessage());
@@ -194,11 +192,11 @@ public class DBMetadataImpl implements DBMetadata {
      * @return the Iterable<DBSchema>
      */
     private Iterable<DBSchema> fetchSchemas() {
-        return new SchemaCrawlerCollection<DBSchema, Schema>(m_catalog, new ElementCreator<DBSchema, Schema>() {
+        return new SchemaCrawlerCollection<>(m_catalog, new ElementCreator<DBSchema, Schema>() {
 
             @Override
             public Collection<Schema> getElements(final NamedObject source) {
-                return ((DBCatalog)source).getSchemas();
+                return ((SchemaCrawlerCatalog)source).getSchemas();
             }
 
             @Override
@@ -223,12 +221,12 @@ public class DBMetadataImpl implements DBMetadata {
                     }
 
                     private Iterable<DBColumnContainer> fetchColumnContainers() {
-                        m_containers = new SchemaCrawlerCollection<DBColumnContainer, Table>(m_catalog,
+                        m_containers = new SchemaCrawlerCollection<>(m_catalog,
                             new ElementCreator<DBColumnContainer, Table>() {
 
                                 @Override
                                 public Collection<Table> getElements(final NamedObject source) {
-                                    return ((DBCatalog)source).getTables(schema);
+                                    return ((SchemaCrawlerCatalog)source).getTables(schema);
                                 }
 
                                 @Override
@@ -252,7 +250,7 @@ public class DBMetadataImpl implements DBMetadata {
 
     }
 
-    private class DBViewImpl extends DBMetadataImpl.DBColumnContainerImpl implements DBView {
+    private class DBViewImpl extends SchemaCrawlerMetadataImpl.DBColumnContainerImpl implements DBView {
 
         /**
          * Wrap the Schemacrawler View into DBView.
@@ -265,7 +263,7 @@ public class DBMetadataImpl implements DBMetadata {
 
     }
 
-    private class DBTableImpl extends DBMetadataImpl.DBColumnContainerImpl implements DBTable {
+    private class DBTableImpl extends SchemaCrawlerMetadataImpl.DBColumnContainerImpl implements DBTable {
 
         /**
          * Wrap the Schemacrawler Table into DBTable
@@ -332,13 +330,13 @@ public class DBMetadataImpl implements DBMetadata {
         public Iterable<DBColumn> getNewColumnsIfEmpty() {
             if (m_columns == null) {
                 try {
-                    SchemaCrawlerOptions option = DBMetadataImpl.this.getOptions(true);
+                    SchemaCrawlerOptions option = SchemaCrawlerMetadataImpl.this.getOptions(true);
                     option.setTableNamePattern(this.getName());
                     option.setSchemaInclusionRule(new RegularExpressionInclusionRule(this.getSchemaName()));
-                    DBCatalog catalog = DBMetadataImpl.this.getCatalog(true, option);
+                    SchemaCrawlerCatalog catalog = SchemaCrawlerMetadataImpl.this.getCatalog(true, option);
 
                     for (Table newTable : catalog.getTables()) {
-                        m_columns = new SchemaCrawlerCollection<DBColumn, Column>(newTable,
+                        m_columns = new SchemaCrawlerCollection<>(newTable,
                             new ElementCreator<DBColumn, Column>() {
 
                                 @Override

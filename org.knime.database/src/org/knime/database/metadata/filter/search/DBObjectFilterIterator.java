@@ -44,117 +44,85 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   May 4, 2017 (adewi): created
+ *   Apr 20, 2017 (adewi): created
  */
-package org.knime.database.metadata.model;
+package org.knime.database.metadata.filter.search;
 
-import java.util.Collection;
-import java.util.HashMap;
+import java.util.Iterator;
 
-import schemacrawler.schema.Catalog;
-import schemacrawler.schema.NamedObject;
-import schemacrawler.schema.Schema;
-import schemacrawler.schema.Table;
+import org.knime.database.metadata.impl.ElementWrapper;
+import org.knime.database.metadata.model.DBObject;
 
 /**
- * This class is a wrapper for the Schemacrawler Catalog object. This is needed to store a schemas-tables mapping of the
- * database.
+ * An iterator for filtering DBObjects. It will iterate an array of DBObjects and apply a filter to each one.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
+ * @param <D> DBObject
  */
-public class DBCatalog implements NamedObject {
+public class DBObjectFilterIterator<D extends DBObject> implements Iterator<D>, Iterable<D> {
 
-    private static final long serialVersionUID = -7199412792869358654L;
+    private final Iterator<D> m_iter;
 
-    private final Catalog m_catalog;
+    private final SearchFilter m_filter;
 
-    private final HashMap<Schema, Collection<Table>> m_tableMapping = new HashMap<Schema, Collection<Table>>();
+    private final ElementWrapper<D, D> m_creator;
+
+    private D m_next;
 
     /**
-     * The wrapper for Schemacrawler Catalog object.
+     * @param iter the input Iterable
+     * @param filter the filter to be applied to each DBObject
+     * @param elementCreator the wrapper to wrap each DBObject
      *
-     * @param catalog the catalog from Schemacrawler
      */
-    public DBCatalog(final Catalog catalog) {
-        m_catalog = catalog;
-        loadTableMapping();
+    public DBObjectFilterIterator(final Iterable<D> iter, final SearchFilter filter,
+        final ElementWrapper<D, D> elementCreator) {
+        m_iter = iter.iterator();
+        m_filter = filter;
+        m_creator = elementCreator;
+        m_next = getNext();
     }
 
     /**
-     * Do the schemas-tables mapping. This should be done at the beginning and only once for faster loading.
+     * Get the next element. Only elements that pass the filter will be returned.
+     *
+     * @return the next element that has been wrapped
      */
-    private void loadTableMapping() {
-        Collection<Schema> schemas = m_catalog.getSchemas();
-        for (Schema schema : schemas) {
-            m_tableMapping.put(schema, m_catalog.getTables(schema));
+    private D getNext() {
+        while (m_iter.hasNext()) {
+            D nextElem = m_iter.next();
+            if (m_filter.filter(nextElem)) {
+                return m_creator.wrapElement(nextElem);
+            }
+
         }
-    }
-
-    /**
-     * @return all tables in this catalog
-     *
-     */
-    public Collection<Table> getTables() {
-        return m_catalog.getTables();
-    }
-
-    /**
-     * @param schema the schema, whose tables should be returned
-     * @return the tables contained in the input schema
-     *
-     */
-    public Collection<Table> getTables(final Schema schema) {
-        return m_tableMapping.get(schema);
-    }
-
-    /**
-     * @return all schemas in this catalog
-     *
-     */
-    public Collection<Schema> getSchemas() {
-        return m_catalog.getSchemas();
-    }
-
-    /**
-     * Get the name of the RDBMS vendor and product.
-     *
-     * @return the database name
-     */
-    public String getDatabaseName() {
-        return m_catalog.getDatabaseInfo().getProductName();
+        return null;
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String getName() {
-        return m_catalog.getName();
+    public boolean hasNext() {
+        return m_next != null;
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public int compareTo(final NamedObject o) {
-        return m_catalog.compareTo(o);
+    public D next() {
+        D next = m_next;
+        m_next = getNext();
+        return next;
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String getFullName() {
-        return m_catalog.getFullName();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getLookupKey() {
-        return m_catalog.getLookupKey();
+    public Iterator<D> iterator() {
+        return this;
     }
 
 }

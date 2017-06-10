@@ -1,0 +1,8 @@
+This plugin makes use of the SchemaCrawler library which can be downloaded from http://sualeh.github.io/SchemaCrawler/.
+
+Copyright ©2003-2017 Sualeh Fatehi. All Rights Reserved.
+
+The library is licensed under the following licences (http://sualeh.github.io/SchemaCrawler/license.html)
+    Eclipse Public License v1.0 (http://www.eclipse.org/legal/epl-v10.html)
+    GNU General Public License v3 GNU General Public License v3 (http://www.gnu.org/licenses/gpl-3.0.en.html)
+    GNU Lesser General Public License v3 GNU Lesser General Public License v3 (http://www.gnu.org/licenses/lgpl-3.0.en.html)

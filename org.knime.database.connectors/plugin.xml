@@ -20,10 +20,6 @@
             category-path="/database/database-connector"
             factory-class="org.knime.database.connectors.sqlserver.SQLServerConnectorNodeFactory">
       </node>
-      <node
-            category-path="/database/database-connector"
-            factory-class="org.knime.database.connectors.athena.AthenaConnectorNodeFactory">
-      </node>
     </extension>
      <extension
            point="org.knime.workbench.repository.registeredFileExtensions">
@@ -59,10 +55,6 @@
         <databaseUtility
               class="org.knime.database.connectors.sqlserver.utility.JTDSServerUtility"
               database="jtds">
-        </databaseUtility>
-        <databaseUtility
-              class="org.knime.database.connectors.athena.utility.AthenaUtility"
-              database="athena">
         </databaseUtility>
      </extension>
      <extension

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension
+         point="org.knime.workbench.repository.nodes">
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.DBTableSelectorNodeFactory">
+      </node>
+   </extension>
+   <extension
+         point="org.knime.workbench.repository.categories">
+      <category
+            description="New database nodes category"
+            icon="icons/category_database.png"
+            level-id="db"
+            locked="true"
+            name="DB"
+            path="/labs">
+      </category>
+   </extension>
+</plugin>

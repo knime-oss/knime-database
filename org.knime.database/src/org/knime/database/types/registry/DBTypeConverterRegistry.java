@@ -54,7 +54,7 @@ import java.sql.SQLException;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
-import org.knime.core.node.port.database.DatabaseConnectionSettings;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverter;
 
@@ -67,7 +67,7 @@ import org.knime.database.types.KNIME2DBTypeConverter;
 public interface DBTypeConverterRegistry {
 
     /**
-     * @param con {@link DatabaseConnectionSettings} that contains additional information  about the db session the
+     * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param cellFactory the {@link BinaryObjectCellFactory} to use to create large binary cells
      * @param meta {@link ResultSetMetaData}
@@ -75,25 +75,25 @@ public interface DBTypeConverterRegistry {
      * @return the {@link DB2KNIMETypeConverter}
      * @throws SQLException if an exception occurs
      */
-    public DB2KNIMETypeConverter getConverter(DatabaseConnectionSettings con, BinaryObjectCellFactory cellFactory,
+    public DB2KNIMETypeConverter getConverter(KNIMEDBProperties con, BinaryObjectCellFactory cellFactory,
         ResultSetMetaData meta, int colIdx) throws SQLException;
 
     /**
-     * @param con {@link DatabaseConnectionSettings} that contains additional information  about the db session the
+     * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param knimeType the KNIME {@link DataType} to get the converter for
      * @return the {@link DB2KNIMETypeConverter}
      */
-    public KNIME2DBTypeConverter getConverter(DatabaseConnectionSettings con, DataType knimeType);
+    public KNIME2DBTypeConverter getConverter(KNIMEDBProperties con, DataType knimeType);
 
     /**
-     * @param con {@link DatabaseConnectionSettings} that contains additional information  about the db session the
+     * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param dataTableSpec {@link DataTableSpec} to get the converter for
      * @param dbSchema the database schema name to write to. Might be <code>null</code>.
      * @param dbTable the database table name to write to
      * @return {@link KNIME2DBTypeConverter} for the given {@link DataTableSpec}
      */
-    public KNIME2DBTypeConverter[] getConverter(DatabaseConnectionSettings con, DataTableSpec dataTableSpec,
+    public KNIME2DBTypeConverter[] getConverter(KNIMEDBProperties con, DataTableSpec dataTableSpec,
         final String dbSchema, final String dbTable);
 }

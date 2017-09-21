@@ -60,7 +60,7 @@ import java.util.TimeZone;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.date.DateAndTimeCell;
 import org.knime.core.data.date.DateAndTimeValue;
-import org.knime.core.node.port.database.DatabaseConnectionSettings;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
@@ -89,9 +89,9 @@ extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, 
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverter getConverter(final DatabaseConnectionSettings con,
+    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
-        return new DBTypeConverterTimestamp(con.getTimeZone());
+        return new DBTypeConverterTimestamp(properties.getTimeZone());
     }
 
     /**

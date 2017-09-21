@@ -57,8 +57,8 @@ import java.sql.SQLType;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
-import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.util.Version;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
@@ -108,7 +108,7 @@ extends AbstractDBTypeConverterFactory implements DB2KNIMETypeConverter, DB2KNIM
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverter getConverter(final DatabaseConnectionSettings con,
+    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
         return this;
     }

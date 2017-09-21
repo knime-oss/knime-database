@@ -54,7 +54,7 @@ import java.sql.SQLType;
 
 import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
-import org.knime.core.node.port.database.DatabaseConnectionSettings;
+import org.knime.database.api.KNIMEDBProperties;
 
 /**
  *
@@ -77,7 +77,7 @@ public interface DB2KNIMETypeConverterFactory extends DBTypeConverterFactory {
     public SQLType getSupportedSQLType();
 
     /**
-     * @param con {@link DatabaseConnectionSettings} that contains additional information  about the db session the
+     * @param properties {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param cellFactory the {@link BinaryObjectCellFactory} to use to create large binary cells
      * @param meta {@link ResultSetMetaData}
@@ -85,6 +85,6 @@ public interface DB2KNIMETypeConverterFactory extends DBTypeConverterFactory {
      * @return the {@link DB2KNIMETypeConverter}
      * @throws SQLException if an exception occurs
      */
-    public DB2KNIMETypeConverter getConverter(DatabaseConnectionSettings con, final BinaryObjectCellFactory cellFactory,
+    public DB2KNIMETypeConverter getConverter(KNIMEDBProperties properties, final BinaryObjectCellFactory cellFactory,
         final ResultSetMetaData meta, final int colIdx) throws SQLException;
 }

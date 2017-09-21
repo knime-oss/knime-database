@@ -62,8 +62,8 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.core.util.Version;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.DBTypeConverterFactory;
@@ -116,7 +116,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverter getConverter(final DatabaseConnectionSettings con, final DataType knimeType) {
+    public KNIME2DBTypeConverter getConverter(final KNIMEDBProperties con, final DataType knimeType) {
         final KNIME2DBTypeConverterFactory factory = getFactory(con, m_knime, knimeType, DEFAULT_KNIME2DB);
         return factory.getConverter(con, knimeType);
     }
@@ -125,7 +125,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverter[] getConverter(final DatabaseConnectionSettings con, final DataTableSpec dataTableSpec,
+    public KNIME2DBTypeConverter[] getConverter(final KNIMEDBProperties con, final DataTableSpec dataTableSpec,
         final String dbSchema, final String dbTable) {
         if (dataTableSpec == null) {
             return null;
@@ -158,7 +158,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * @throws SQLException
      */
     @Override
-    public DB2KNIMETypeConverter getConverter(final DatabaseConnectionSettings con,
+    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties con,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx)
                 throws SQLException {
         int type = meta.getColumnType(colIdx);
@@ -167,10 +167,10 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
     }
 
     private static <K, F extends DBTypeConverterFactory> F getFactory(
-        final DatabaseConnectionSettings con, final Map<K, SortedSet<F>> map, final K key,
+        final KNIMEDBProperties con, final Map<K, SortedSet<F>> map, final K key,
         final F[] defaultFactories) {
         final SortedSet<F> factories = map.get(key);
-        //TK_TODO: get the version from the DatabaseConnectionSettings
+        //TK_TODO: get the version from the KNIMEDBProperties
         final Version conVersion = DBTypeConverterFactory.V_3_3_0;
         F factory = null;
         for (final F f : factories) {

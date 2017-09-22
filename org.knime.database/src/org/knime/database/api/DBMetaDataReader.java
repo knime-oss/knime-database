@@ -48,18 +48,33 @@
  */
 package org.knime.database.api;
 
+import java.sql.DatabaseMetaData;
 import java.sql.ResultSetMetaData;
 
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 
 /**
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public interface DBMetaDataReader {
 
     //constructor with DBConnection, KNIMEProperties
 
-    ResultSetMetaData readMetaData(ExecutionMonitor exec, SQLQuery query);
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @return the {@link DatabaseMetaData}
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    DatabaseMetaData readDatabaseMetaData(ExecutionMonitor exec) throws CanceledExecutionException;
+
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param query the {@link SQLQuery} to retrieve the {@link ResultSetMetaData} for
+     * @return the {@link DatabaseMetaData}
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    ResultSetMetaData readQueryMetaData(ExecutionMonitor exec, SQLQuery query) throws CanceledExecutionException;
 
 }

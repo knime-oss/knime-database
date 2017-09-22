@@ -49,14 +49,15 @@
 package org.knime.database.api;
 
 /**
+ * Manages the existing connections which could be a connection pool or a single connection.
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public interface DBConnectionManager {
 
+    /**
+     * @return an existing {@link DBConnection}
+     */
     DBConnection getConnection();
-
-
-    //interface for ConnectionPool and single connection implementations (used for transaction)
 
 }

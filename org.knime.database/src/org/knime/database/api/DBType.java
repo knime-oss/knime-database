@@ -49,8 +49,8 @@
 package org.knime.database.api;
 
 /**
- * Type of database e.g. Oracle, Postgresql, etc.
- * @author Tobias
+ * Type of database e.g. Oracle, MySQL, etc.
+ * @author Tobias Koetter, KNIME
  */
 public class DBType {
 
@@ -59,8 +59,15 @@ public class DBType {
     private final String m_name;
 
     /**
-     * @param type unique type name that is used for registration
-     * @param name lable shown to the user
+     * @param name unique name that is used for registration and lookup
+     */
+    public DBType(final String name) {
+        this(name, name);
+    }
+
+    /**
+     * @param type unique type name that is used for registration and lookup
+     * @param name label shown to the user
      *
      */
     public DBType(final String type, final String name) {
@@ -69,14 +76,14 @@ public class DBType {
     }
 
     /**
-     * @return the type
+     * @return the unique type
      */
     public String getType() {
         return m_type;
     }
 
     /**
-     * @return the name
+     * @return the name that should be used when the type is displayed to the user
      */
     public String getName() {
         return m_name;

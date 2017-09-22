@@ -50,12 +50,22 @@ package org.knime.database.api;
 
 /**
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public interface UpdateParameters extends WriterParameters {
 
+    /**
+     * @return the name of the columns that should be used in the SET part of the statement e.g. to identify the rows
+     * to update
+     * @see #getRowInput()
+     */
     String[] setColumns();
 
+    /**
+     * @return the name of the columns that should be used in the WHERE part of the statement e.g. to identify the rows
+     * to update
+     * @see #getRowInput()
+     */
     String[] whereColumns();
 
 }

@@ -51,15 +51,17 @@ package org.knime.database.api;
 import java.sql.SQLException;
 
 /**
+ * {@link DBConnection} implementation for a transaction that ignores calls to all commit and rollback methods.
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public abstract class TransactionDBConnection implements DBConnection {
 
+    //create delegation methods for all missing methods.
     private DBConnection m_conn;
 
     /**
-     * @param origConnection
+     * @param conn the {@link DBConnection} to wrap
      */
     public TransactionDBConnection(final DBConnection conn) {
         m_conn = conn;

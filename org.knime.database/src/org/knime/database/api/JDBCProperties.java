@@ -42,16 +42,24 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
- * 
+ *
  * History
  *   Sep 21, 2017 (Tobias): created
  */
 package org.knime.database.api;
 
+import java.util.Properties;
+
 /**
- * 
- * @author Tobias
+ * Container for JDBC driver specific properties that should be passed on to the driver when creating the connection.
+ *
+ * @author Tobias Koetter, KNIME
  */
 public interface JDBCProperties {
 
+
+    /**
+     * @return {@link Properties} that should be passed on to the driver when the connection is created
+     */
+    Properties getProperties();
 }

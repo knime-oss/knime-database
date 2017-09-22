@@ -49,11 +49,14 @@
 package org.knime.database.api;
 
 /**
- *
- * @author Tobias
+ * Interface that wrapps a SQL query.
+ * @author Tobias Koetter, KNIME
  */
 public interface SQLQuery {
 
+    /**
+     * @return SQL query or statement to execute
+     */
     String getQuery();
 
 }

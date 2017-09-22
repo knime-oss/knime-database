@@ -50,7 +50,7 @@ package org.knime.database.api;
 
 /**
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public abstract class TransactionDBSession implements DBSession {
 
@@ -58,6 +58,7 @@ public abstract class TransactionDBSession implements DBSession {
     private TransactionDBConnection m_connection;
 
     /**
+     * @param session the original {@link DBSession} that should be wrapped in a transaction
      *
      */
     public TransactionDBSession(final DBSession session) {

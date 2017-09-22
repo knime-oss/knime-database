@@ -48,22 +48,42 @@
  */
 package org.knime.database.api;
 
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.metadata.model.DBSchemaObject;
 
 /**
+ * Interface that provides methods to manipulate objects in the DB e.g. by executing DDL statements such as creat or
+ * drop table statements.
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public interface DBStructureManipulator {
 
 
     //constructor with DBConnection, TransactionHandler, KNIMEProperties
 
-    void dropTable(ExecutionMonitor exec, DBSchemaObject table);
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param table the {@link DBSchemaObject} that describes the table that should be deleted
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    void dropTable(ExecutionMonitor exec, DBSchemaObject table) throws CanceledExecutionException;
 
-    void createTable(ExecutionMonitor exec, DBTableStatmentCreator creator);
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param creator the {@link DBTableStatmentCreator}
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    void createTable(ExecutionMonitor exec, DBTableStatmentCreator creator) throws CanceledExecutionException;
 
-    void createTableAsSelect(ExecutionMonitor exec, DBSchemaObject table, SQLQuery query);
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param table the {@link DBSchemaObject} that describes the table that should be created
+     * @param query the {@link SQLQuery} that should be used to create the table
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    void createTableAsSelect(ExecutionMonitor exec, DBSchemaObject table, SQLQuery query)
+            throws CanceledExecutionException;
 
 }

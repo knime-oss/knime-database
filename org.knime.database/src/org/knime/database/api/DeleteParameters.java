@@ -49,10 +49,15 @@
 package org.knime.database.api;
 
 /**
- *
- * @author Tobias
+ * Container for information necessary to identify the rows to delete.
+ * @author Tobias Koetter, KNIME
  */
 public interface DeleteParameters extends WriterParameters {
 
+    /**
+     * @return the name of the columns that should be used in the where part of the statement e.g. to identify the rows
+     * to delete
+     * @see #getRowInput()
+     */
     String[] whereColumns();
 }

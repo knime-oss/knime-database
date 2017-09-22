@@ -49,15 +49,24 @@
 package org.knime.database.api;
 
 /**
- *
- * @author Tobias
+ * Container for results of a DML operation e.g. insert, update or delete.
+ * @author Tobias Koetter, KNIME
  */
 public interface DMLResult {
 
+    /**
+     * @return the number of rows affected by the statement in the order of the input rows
+     */
     int [] getStatus();
 
-    String getWarning();
+    /**
+     * @return an array of warnings that occurred during execution
+     */
+    String[] getWarning();
 
+    /**
+     * @return <code>true</code> if warnings occurred
+     */
     boolean hasWarning();
 
 }

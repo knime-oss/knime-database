@@ -48,15 +48,36 @@
  */
 package org.knime.database.api;
 
+import java.util.Optional;
+
+import org.knime.core.node.streamable.RowInput;
+
 /**
+ * Main container for all information to write and manipulate data in a DB.
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public interface WriterParameters {
 
+    /**
+     * @return the batch size to use when write to the DB or 1 if batching sholdn't be used
+     */
     int batchSize();
 
+    /**
+     * @return true if the DB operation should fail if an error occurs otherwise the operation will continue and try to
+     * update as many rows as possible
+     */
     boolean failOnError();
 
-    long rowCount();
+    /**
+     * @return the number of input rows if known
+     * @see #getRowInput()
+     */
+    Optional<Long> rowCount();
+
+    /**
+     * @return the {@link RowInput} with the rows that contain the information which rows to manipulate
+     */
+    RowInput getRowInput();
 }

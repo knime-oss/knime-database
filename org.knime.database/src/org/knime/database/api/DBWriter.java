@@ -48,23 +48,55 @@
  */
 package org.knime.database.api;
 
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.streamable.RowInput;
 import org.knime.database.metadata.model.DBSchemaObject;
 
 /**
- *
- * @author Tobias
+ * Interface that provides methods to insert, update and delete data in the DB.
+ * @author Tobias Koetter, KNIME
  */
 public interface DBWriter {
 
     //constructor with DBConnection, TransactionHandler, KNIMEProperties
 
-    DMLResult insert(ExecutionMonitor exec, DBSchemaObject table, RowInput input, InsertParameters params);
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param table the {@link DBSchemaObject} that describes the table where rows should be inserted
+     * @param params {@link InsertParameters}
+     * @return {@link DMLResult} with information about the query execution
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    DMLResult insert(ExecutionMonitor exec, DBSchemaObject table, InsertParameters params)
+    throws CanceledExecutionException;
 
-    DMLResult update(ExecutionMonitor exec, DBSchemaObject table, RowInput input, UpdateParameters params);
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param table the {@link DBSchemaObject} that describes the table where rows should be updated
+     * @param params {@link UpdateParameters}
+     * @return {@link DMLResult} with information about the query execution
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    DMLResult update(ExecutionMonitor exec, DBSchemaObject table, UpdateParameters params)
+            throws CanceledExecutionException;
 
-    DMLResult merge(ExecutionMonitor exec, DBSchemaObject table, RowInput input, MergeParameters params);
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param table the {@link DBSchemaObject} that describes the table where rows should be merged
+     * @param params {@link MergeParameters}
+     * @return {@link DMLResult} with information about the query execution
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    DMLResult merge(ExecutionMonitor exec, DBSchemaObject table, MergeParameters params)
+            throws CanceledExecutionException;
 
-    DMLResult delete(ExecutionMonitor exec, DBSchemaObject table, RowInput input, DeleteParameters params);
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param table the {@link DBSchemaObject} that describes the table where rows should be deleted
+     * @param params {@link DeleteParameters}
+     * @return {@link DMLResult} with information about the query execution
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    DMLResult delete(ExecutionMonitor exec, DBSchemaObject table, DeleteParameters params)
+            throws CanceledExecutionException;
 }

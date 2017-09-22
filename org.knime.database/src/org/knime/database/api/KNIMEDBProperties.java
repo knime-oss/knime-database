@@ -42,16 +42,38 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
- * 
+ *
  * History
  *   Sep 21, 2017 (Tobias): created
  */
 package org.knime.database.api;
 
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.util.Optional;
+
 /**
- * 
- * @author Tobias
+ * Container for KNIME specific DB properties that influence the behavior of KNIME methods that work with the DB e.g.
+ * the connection pool.
+ *
+ * @author Tobias Koetter, KNIME
  */
 public interface KNIMEDBProperties {
 
+    /**
+     * @return the size of the connection pool
+     */
+    int connectionPoolSize();
+
+    /**
+     * @return the DB identifier quote character
+     * @see DatabaseMetaData#getIdentifierQuoteString()
+     */
+    Optional<String> getIdentifierQuoteString();
+
+    /**
+     * @return {@link SQLQuery} that can be executed to check if a DB connection is still valid. If empty the
+     * {@link Connection#isValid(int)} method is used.
+     */
+    Optional<SQLQuery> getValidateConnectionQuery();
 }

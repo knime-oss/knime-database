@@ -49,8 +49,8 @@
 package org.knime.database.api;
 
 /**
- *
- * @author Tobias
+ * Container for all information to insert data into a DB.
+ * @author Tobias Koetter, KNIME
  */
 public interface InsertParameters extends WriterParameters {
 

@@ -48,16 +48,27 @@
  */
 package org.knime.database.api;
 
+import java.util.Optional;
+
 /**
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public abstract class DBConnectionParameter {
 
 
+    /**
+     * @return the JDBC connection URL of the database to which to connect
+     */
     public abstract String getJDBCURL();
 
-    public abstract String getUserName();
+    /**
+     * @return the optional user name
+     */
+    public abstract Optional<String> getUserName();
 
-    public abstract String getPassword();
+    /**
+     * @return the optional password
+     */
+    public abstract Optional<String> getPassword();
 }

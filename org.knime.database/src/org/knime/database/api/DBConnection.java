@@ -42,7 +42,7 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
- * 
+ *
  * History
  *   Sep 21, 2017 (Tobias): created
  */
@@ -51,8 +51,9 @@ package org.knime.database.api;
 import java.sql.Connection;
 
 /**
- * 
- * @author Tobias
+ * KNIME specific implementation of a JDBC {@link Connection}.
+ *
+ * @author Tobias Koetter, KNIME
  */
 public interface DBConnection extends Connection {
 

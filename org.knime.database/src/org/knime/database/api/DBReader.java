@@ -51,24 +51,41 @@ package org.knime.database.api;
 import java.sql.ResultSet;
 
 import org.knime.core.data.blob.BinaryObjectCellFactory;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public interface DBReader {
 
     //constructor with DBConnection, KNIMEProperties
 
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param query the {@link SQLQuery} to execute
+     * @param blobFactory {@link BinaryObjectCellFactory} to create binary cells in KNIME
+     * @param converter the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
+     * @return {@link RowOutput} the result of the {@link SQLQuery}
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
     RowOutput readTable(ExecutionMonitor exec, SQLQuery query, final BinaryObjectCellFactory blobFactory,
-        DB2KNIMETypeConverterFactory[] converter);
+        DB2KNIMETypeConverterFactory[] converter) throws CanceledExecutionException;
 
     //maybe only protected
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param rs {@link ResultSet} to loop over
+     * @param blobFactory {@link BinaryObjectCellFactory} to create binary cells in KNIME
+     * @param converter the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
+     * @return {@link RowOutput} the result of the {@link SQLQuery}
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
     RowOutput readResult(ExecutionMonitor exec, ResultSet rs, final BinaryObjectCellFactory blobFactory,
-        DB2KNIMETypeConverterFactory[] converter);
+        DB2KNIMETypeConverterFactory[] converter) throws CanceledExecutionException;
 
 
 //    RowOutput readBatchTable(ExecutionMonitor exec, SQLQuery queryWithWildcard, RowInput input,

@@ -49,11 +49,17 @@
 package org.knime.database.api;
 
 /**
- *
- * @author Tobias
+ * Interface that provides basic methods to create an SQL statement e.g. identifier quoting
+ * @author Tobias Koetter, KNIME
  */
 public interface DBStatementManipulator {
 
+    //constructor with KNIMEDBProperties e.g. to get the quote identifier
+
+    /**
+     * @param identifier the identifier to quote
+     * @return the quoted identifier
+     */
     String quoteIdentifier(String identifier);
 
 }

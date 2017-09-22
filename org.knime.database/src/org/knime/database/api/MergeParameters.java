@@ -42,15 +42,15 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
- * 
+ *
  * History
  *   Sep 21, 2017 (Tobias): created
  */
 package org.knime.database.api;
 
 /**
- * 
- * @author Tobias
+ * Container for all information to merge data into a DB.
+ * @author Tobias Koetter, KNIME
  */
 public interface MergeParameters extends UpdateParameters {
 

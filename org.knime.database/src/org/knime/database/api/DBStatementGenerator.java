@@ -49,12 +49,16 @@
 package org.knime.database.api;
 
 /**
+ * Interface that provides methods to create predefined complex SQL statements e.g. to create a new table.
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public interface DBStatementGenerator {
 
     //constructor with DBStatmentManipulator
 
+    /**
+     * @return the {@link DBTableStatmentCreator}
+     */
     DBTableStatmentCreator getDBTableStatmentCreator();
 }

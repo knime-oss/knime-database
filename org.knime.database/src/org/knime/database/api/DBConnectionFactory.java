@@ -51,12 +51,19 @@ package org.knime.database.api;
 import java.sql.Connection;
 
 /**
+ * Handles DB specific {@link Connection} creation.
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
-public interface DBConnectionFactory {
+public interface DBConnectionFactory extends DBTypeProvider {
 
-    DBType getDBType();
-
-    Connection createConnection(DBConnectionParameter param , KNIMEDBProperties knimeProperties, JDBCProperties properties);
+    /**
+     * @param param {@link DBConnectionParameter} e.g. user name, password, JDBC URL
+     * @param knimeProperties {@link KNIMEDBProperties} can be used to pass on any db specific settings that can be
+     * used to change the DB specific behavior of this method
+     * @param properties {@link JDBCProperties} these properties should be passed on to the
+     * @return DB {@link Connection}
+     */
+    Connection createConnection(DBConnectionParameter param , KNIMEDBProperties knimeProperties,
+        JDBCProperties properties);
 }

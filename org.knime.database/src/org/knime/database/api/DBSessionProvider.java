@@ -48,14 +48,49 @@
  */
 package org.knime.database.api;
 
+import org.knime.database.types.registry.DBTypeConverterRegistry;
+
 /**
- *
- * @author Tobias
+ * Interface that bundles methods to work with a DB such as reading and writing data.
+ * @author Tobias Koetter, KNIME
  */
-public interface DBSessionProvider {
+public interface DBSessionProvider extends DBTypeProvider {
 
-    DBType getDBType();
+    /**
+     * @return the {@link DBMetaDataReader} that provides methods to retrieve database and query meta data from the DB
+     */
+    DBMetaDataReader getDBMetaDataReader();
 
-    //returns the db specific implementations for DBReader, DBWriter, ...
+    /**
+     * @return the {@link DBReader} that provides methods to execute queries and to read the result from the database
+     */
+    DBReader getDBReader();
 
+    /**
+     * @return the {@link DBStatementManipulator} that provides methods to execute DDL statements e.g
+     * . create or drop tables
+     */
+    DBStructureManipulator getDBStructureManipulator();
+
+    /**
+     * @return the {@link DBWriter} that provides methods to insert, update and delete data in the DB
+     */
+    DBWriter getDBWriter();
+
+    /**
+     * @return the {@link DBStatementManipulator} that provides basic methods to create an SQL statement e.g.
+     * identifier quoting
+     */
+    DBStatementManipulator getDBStatmentManipulator();
+
+    /**
+     * @return the {@link DBStatementGenerator} that provides methods for predefined complex SQL statements e.g. to
+     * create a new table
+     */
+    DBStatementGenerator getDBStatmentGenerator();
+
+    /**
+     * @return the {@link DBTypeConverterRegistry} which provides converters to convert between DB and KNIME data types
+     */
+    DBTypeConverterRegistry getTypeConverterRegistry();
 }

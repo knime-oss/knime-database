@@ -48,41 +48,10 @@
  */
 package org.knime.database.api;
 
-import org.knime.core.node.port.database.reader.DBReader;
-import org.knime.core.node.port.database.writer.DBWriter;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
-
 /**
- *
- * @author Tobias
+ * Main entry point to work with a DB. Bundles all interfaces that are necessary to work with the DB.
+ * @author Tobias Koetter, KNIME
  */
-public interface DBSession {
+public interface DBSession extends DBSessionProvider, DBSessionInformation, DBConnectionManager {
 
-    //stores all session related information such as UUID, JDBC URL, username, password,
-
-    DBType getDBType();
-
-    String getID();
-
-    DBConnectionParameter getConnectionParameter();
-
-    KNIMEDBProperties getKNIMEDBProperties();
-
-    JDBCProperties getJDBCProperties();
-
-    DBConnection getConnection();
-
-    DBMetaDataReader getDBMetaDataReader();
-
-    DBReader getDBReader();
-
-    DBStructureManipulator getDBStructureManipulator();
-
-    DBWriter getDBWriter();
-
-    DBStatementManipulator getDBStatmentManipulator();
-
-    DBStatementGenerator getDBStatmentGenerator();
-
-    DBTypeConverterRegistry getTypeConverterRegistry();
 }

@@ -48,18 +48,30 @@
  */
 package org.knime.database.api;
 
+import java.sql.Driver;
+
 import org.knime.core.util.Version;
 
 /**
+ * Container that holds information about a JDBC driver.
  *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public interface DriverDefinition {
 
+    /**
+     * @return the unique name of the driver
+     */
     String getName();
 
+    /**
+     * @return the driver {@link Version}
+     */
     Version getVersion();
 
+    /**
+     * @return the Java class that implements {@link Driver}
+     */
     String getDriverClass();
 
 }

@@ -55,11 +55,6 @@ package org.knime.database.api;
 public interface DMLResult {
 
     /**
-     * @return the number of rows affected by the statement in the order of the input rows
-     */
-    int [] getStatus();
-
-    /**
      * @return an array of warnings that occurred during execution
      */
     String[] getWarning();

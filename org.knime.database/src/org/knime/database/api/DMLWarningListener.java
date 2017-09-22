@@ -48,32 +48,13 @@
  */
 package org.knime.database.api;
 
-import java.util.Optional;
-
-import org.knime.core.data.DataTableSpec;
-import org.knime.database.metadata.model.DBColumnContainer;
+import java.util.function.Consumer;
 
 /**
- * Extension of the {@link DBSession} that also contains a {@link SQLQuery} that represents the data within the DB.
+ * Listener that consumes {@link DMLWarning}s.
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DBQuerySession extends DBSession {
-
-    /**
-     * @return the {@link SQLQuery} of this {@link DBQuerySession}
-     */
-    SQLQuery getQuery();
-
-    /**
-     * @return the KNIME {@link DataTableSpec} that represents the result of the query or empty if this is not available
-     * @see #getQuery()
-     */
-    Optional<DataTableSpec> getKNIMETableSpec();
-
-    /**
-     * @return the {@link DBColumnContainer} that represents the result of the query or empty if this is not available
-     */
-    Optional<DBColumnContainer> getDBTableSpec();
+public interface DMLWarningListener extends Consumer<DMLWarning> {
 
 }

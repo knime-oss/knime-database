@@ -60,6 +60,18 @@ public interface DBWriter {
 
     //constructor with DBConnection, TransactionHandler, KNIMEProperties
 
+    //DBWriter needs to support any number of DMLStatus and DMLWarningListener
+
+    /**
+     * @param listener {@link DMLStatusListener} that provides status information on a data manipulation operation
+     */
+    void addStatusListener(DMLStatusListener listener);
+
+    /**
+     * @param listener {@link DMLWarningListener} that provides warnings while the data is manipulated in the database
+     */
+    void addWarningListener(DMLWarningListener listener);
+
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param table the {@link DBSchemaObject} that describes the table where rows should be inserted

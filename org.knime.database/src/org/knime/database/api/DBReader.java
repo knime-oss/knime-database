@@ -53,7 +53,6 @@ import java.sql.ResultSet;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.streamable.RowOutput;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**
@@ -69,10 +68,10 @@ public interface DBReader {
      * @param query the {@link SQLQuery} to execute
      * @param blobFactory {@link BinaryObjectCellFactory} to create binary cells in KNIME
      * @param converter the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
-     * @return {@link RowOutput} the result of the {@link SQLQuery}
+     * @return {@link DBRowOutput} the result of the {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      */
-    RowOutput readTable(ExecutionMonitor exec, SQLQuery query, final BinaryObjectCellFactory blobFactory,
+    DBRowOutput readTable(ExecutionMonitor exec, SQLQuery query, final BinaryObjectCellFactory blobFactory,
         DB2KNIMETypeConverterFactory[] converter) throws CanceledExecutionException;
 
     //maybe only protected
@@ -81,10 +80,10 @@ public interface DBReader {
      * @param rs {@link ResultSet} to loop over
      * @param blobFactory {@link BinaryObjectCellFactory} to create binary cells in KNIME
      * @param converter the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
-     * @return {@link RowOutput} the result of the {@link SQLQuery}
+     * @return {@link DBRowOutput} the result of the {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      */
-    RowOutput readResult(ExecutionMonitor exec, ResultSet rs, final BinaryObjectCellFactory blobFactory,
+    DBRowOutput readResult(ExecutionMonitor exec, ResultSet rs, final BinaryObjectCellFactory blobFactory,
         DB2KNIMETypeConverterFactory[] converter) throws CanceledExecutionException;
 
 

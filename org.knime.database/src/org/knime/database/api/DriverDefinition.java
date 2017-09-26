@@ -57,7 +57,7 @@ import org.knime.core.util.Version;
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DriverDefinition {
+public interface DriverDefinition extends DBTypeProvider {
 
     /**
      * @return the unique name of the driver
@@ -73,5 +73,4 @@ public interface DriverDefinition {
      * @return the Java class that implements {@link Driver}
      */
     String getDriverClass();
-
 }

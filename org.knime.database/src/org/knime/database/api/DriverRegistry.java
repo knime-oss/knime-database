@@ -50,8 +50,6 @@ package org.knime.database.api;
 
 import java.util.Collection;
 
-import org.knime.core.util.Version;
-
 /**
  * Interface of the JDBC driver registry that manages all JDBC drivers.
  *
@@ -59,34 +57,28 @@ import org.knime.core.util.Version;
  */
 public interface DriverRegistry {
 
-
     /**
-     * @param name the name of the driver
-     * @return the {@link DriverDefinition}
+     * @param definition
      */
-    DriverDefinition getDriver(String name);
-
+    void registerDriver(DriverDefinition definition);
 
     /**
      * Searches for a driver following the rules of the driver lookup tree.
      *
-     * @param name the unique name of the driver
-     * @param type the {@link DBType}
-     * @param driverVersion the driver {@link Version}
-     * @param className the driver class name
-     * @return {@link DriverDefinition}
+     * @param definition the {@link DriverDefinition}
+     * @return {@link DBDriverWrapper}
      */
-    DriverDefinition getDriver(String name, DBType type, Version driverVersion, String className);
+    DBDriverWrapper getDriver(DriverDefinition definition);
 
     /**
      * @param type the {@link DBType}
      * @return all {@link DriverDefinition}s that are compatible with the given {@link DBType}
      */
-    Collection<DriverDefinition> getDriver(DBType type);
+    Collection<DBDriverWrapper> getDriver(DBType type);
 
     /**
      * @param type the {@link DBType}
      * @return the {@link DriverDefinition} with the highest version that is compatible with the given {@link DBType}
      */
-    DriverDefinition getLatestDriver(DBType type);
+    DBDriverWrapper getLatestDriver(DBType type);
 }

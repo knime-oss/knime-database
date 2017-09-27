@@ -46,39 +46,29 @@
  * History
  *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.api;
+package org.knime.database.connection;
 
-import java.util.Collection;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 /**
- * Interface of the JDBC driver registry that manages all JDBC drivers.
+ * {@link DBConnection} implementation for a transaction that ignores calls to all commit and rollback methods.
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DriverRegistry {
+public interface TransactionConnection extends Connection {
+
+    //Constructor: should accept a real connection object
 
     /**
-     * @param definition
+     * {@inheritDoc}
      */
-    void registerDriver(DriverDefinition definition);
+    @Override
+    void commit() throws SQLException;
 
     /**
-     * Searches for a driver following the rules of the driver lookup tree.
-     *
-     * @param definition the {@link DriverDefinition}
-     * @return {@link DBDriverWrapper}
+     * {@inheritDoc}
      */
-    DBDriverWrapper getDriver(DriverDefinition definition);
-
-    /**
-     * @param type the {@link DBType}
-     * @return all {@link DriverDefinition}s that are compatible with the given {@link DBType}
-     */
-    Collection<DBDriverWrapper> getDriver(DBType type);
-
-    /**
-     * @param type the {@link DBType}
-     * @return the {@link DriverDefinition} with the highest version that is compatible with the given {@link DBType}
-     */
-    DBDriverWrapper getLatestDriver(DBType type);
+    @Override
+    void rollback() throws SQLException;
 }

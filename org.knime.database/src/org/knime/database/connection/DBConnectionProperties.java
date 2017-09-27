@@ -46,20 +46,50 @@
  * History
  *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.api;
-
-import java.util.Properties;
+package org.knime.database.connection;
 
 /**
- * Container for JDBC driver specific properties that should be passed on to the driver when creating the connection.
  *
  * @author Tobias Koetter, KNIME
  */
-public interface JDBCProperties {
+public class DBConnectionProperties {
 
+    private final String m_jdbcUrl;
+
+    private final String m_userName;
+
+    private final String m_password;
 
     /**
-     * @return {@link Properties} that should be passed on to the driver when the connection is created
+     * @param jdbcUrl
+     * @param userName
+     * @param password
      */
-    Properties getProperties();
+    public DBConnectionProperties(final String jdbcUrl, final String userName, final String password) {
+        this.m_jdbcUrl = jdbcUrl;
+        this.m_userName = userName;
+        this.m_password = password;
+    }
+
+    /**
+     * @return the JDBC connection URL of the database to which to connect
+     */
+    public String getJdbcUrl() {
+        return m_jdbcUrl;
+    }
+
+    /**
+     * @return the optional user name
+     */
+    public String getUserName() {
+        return m_userName;
+    }
+
+    /**
+     * @return the optional password
+     */
+    public String getPassword() {
+        return m_password;
+    }
+
 }

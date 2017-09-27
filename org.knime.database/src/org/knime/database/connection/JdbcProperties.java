@@ -46,18 +46,31 @@
  * History
  *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.api;
+package org.knime.database.connection;
+
+import java.util.Properties;
 
 /**
- * Manages the existing connections which could be a connection pool or a single connection.
+ * Container for JDBC driver specific properties that should be passed on to the driver when creating the connection.
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DBConnectionManager {
+public class JdbcProperties {
+
+    private final Properties m_properties;
 
     /**
-     * @return an existing {@link DBConnection}
+     * @param properties
      */
-    DBConnection getConnection();
+    public JdbcProperties(final Properties properties) {
+        this.m_properties = properties;
+    }
 
+
+    /**
+     * @return {@link Properties} that should be passed on to the driver when the connection is created
+     */
+    public Properties getProperties() {
+        return m_properties;
+    }
 }

@@ -48,6 +48,9 @@
  */
 package org.knime.database.api;
 
+import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.JdbcProperties;
+
 /**
  * Container for DB session related information such as UUID, JDBC URL, username, password,
  * @author Tobias
@@ -60,9 +63,9 @@ public interface DBSessionInformation extends DBTypeProvider {
     String getID();
 
     /**
-     * @return the {@link DBConnectionParameter}
+     * @return the {@link DBConnectionProperties}
      */
-    DBConnectionParameter getConnectionParameter();
+    DBConnectionProperties getConnectionParameter();
 
     /**
      * @return the {@link KNIMEDBProperties}
@@ -70,8 +73,8 @@ public interface DBSessionInformation extends DBTypeProvider {
     KNIMEDBProperties getKNIMEDBProperties();
 
     /**
-     * @return the {@link JDBCProperties}
+     * @return the {@link JdbcProperties}
      */
-    JDBCProperties getJDBCProperties();
+    JdbcProperties getJDBCProperties();
 
 }

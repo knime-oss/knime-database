@@ -46,31 +46,41 @@
  * History
  *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.api;
+package org.knime.database.driver;
 
-import java.sql.Driver;
+import java.util.Collection;
 
-import org.knime.core.util.Version;
+import org.knime.database.api.DBType;
 
 /**
- * Container that holds information about a JDBC driver.
+ * Interface of the JDBC driver registry that manages all JDBC drivers.
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DriverDefinition extends DBTypeProvider {
+public interface DriverRegistry {
 
     /**
-     * @return the unique name of the driver
+     * @param definition
      */
-    String getName();
+    void registerDriver(DriverDefinition definition);
 
     /**
-     * @return the driver {@link Version}
+     * Searches for a driver following the rules of the driver lookup tree.
+     *
+     * @param definition the {@link DriverDefinition}
+     * @return {@link DBDriverWrapper}
      */
-    Version getVersion();
+    DBDriverWrapper getDriver(DriverDefinition definition);
 
     /**
-     * @return the Java class that implements {@link Driver}
+     * @param type the {@link DBType}
+     * @return all {@link DriverDefinition}s that are compatible with the given {@link DBType}
      */
-    String getDriverClass();
+    Collection<DBDriverWrapper> getDriver(DBType type);
+
+    /**
+     * @param type the {@link DBType}
+     * @return the {@link DriverDefinition} with the highest version that is compatible with the given {@link DBType}
+     */
+    DBDriverWrapper getLatestDriver(DBType type);
 }

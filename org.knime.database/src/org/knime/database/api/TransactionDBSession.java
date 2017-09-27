@@ -48,6 +48,10 @@
  */
 package org.knime.database.api;
 
+import java.sql.Connection;
+
+import org.knime.database.connection.TransactionConnection;
+
 /**
  *
  * @author Tobias Koetter, KNIME
@@ -55,7 +59,7 @@ package org.knime.database.api;
 public abstract class TransactionDBSession implements DBSession {
 
     private DBSession m_session;
-    private TransactionDBConnection m_connection;
+    private TransactionConnection m_transactionalConnection;
 
     /**
      * @param session the original {@link DBSession} that should be wrapped in a transaction
@@ -63,8 +67,9 @@ public abstract class TransactionDBSession implements DBSession {
      */
     public TransactionDBSession(final DBSession session) {
         m_session = session;
-        DBConnection origConnection = m_session.getConnection();
-        m_connection = new TransactionDBConnection(origConnection);
+
+        //TODO: m_transactionalConnection = new TransactionalConnection(m_session.getConnection());
+        m_transactionalConnection = null;
     }
 
 
@@ -72,8 +77,8 @@ public abstract class TransactionDBSession implements DBSession {
      * {@inheritDoc}
      */
     @Override
-    public DBConnection getConnection() {
-        return m_connection;
+    public Connection getConnection() {
+        return m_transactionalConnection;
     }
 
 }

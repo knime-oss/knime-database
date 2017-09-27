@@ -50,7 +50,6 @@ package org.knime.database.api;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
-import java.util.Optional;
 
 /**
  * Container for KNIME specific DB properties that influence the behavior of KNIME methods that work with the DB e.g.
@@ -58,22 +57,47 @@ import java.util.Optional;
  *
  * @author Tobias Koetter, KNIME
  */
-public interface KNIMEDBProperties {
+public class KNIMEDBProperties {
+
+    private final int connectionPoolSize;
+
+    private final String identifierQuoteString;
+
+    private final SQLQuery validateConnectionQuery;
+
+    /**
+     * @param connectionPoolSize the size of the connection pool
+     * @param identifierQuoteString the DB identifier quote character
+     * @param validateConnectionQuery that can be executed to check if a DB connection is still valid
+     */
+    public KNIMEDBProperties(final int connectionPoolSize, final String identifierQuoteString,
+        final SQLQuery validateConnectionQuery) {
+        super();
+        this.connectionPoolSize = connectionPoolSize;
+        this.identifierQuoteString = identifierQuoteString;
+        this.validateConnectionQuery = validateConnectionQuery;
+    }
 
     /**
      * @return the size of the connection pool
      */
-    int connectionPoolSize();
+    public int getConnectionPoolSize() {
+        return connectionPoolSize;
+    }
 
     /**
      * @return the DB identifier quote character
      * @see DatabaseMetaData#getIdentifierQuoteString()
      */
-    Optional<String> getIdentifierQuoteString();
+    public String getIdentifierQuoteString() {
+        return identifierQuoteString;
+    }
 
     /**
      * @return {@link SQLQuery} that can be executed to check if a DB connection is still valid. If empty the
-     * {@link Connection#isValid(int)} method is used.
+     *         {@link Connection#isValid(int)} method is used.
      */
-    Optional<SQLQuery> getValidateConnectionQuery();
+    public SQLQuery getValidateConnectionQuery() {
+        return  validateConnectionQuery;
+    }
 }

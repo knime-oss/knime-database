@@ -46,29 +46,68 @@
  * History
  *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.api;
+package org.knime.database.driver;
 
-import java.util.Optional;
+import java.sql.Driver;
+
+import org.knime.core.util.Version;
+import org.knime.database.api.DBType;
+import org.knime.database.api.DBTypeProvider;
 
 /**
+ * Container that holds information about a JDBC driver.
  *
  * @author Tobias Koetter, KNIME
  */
-public abstract class DBConnectionParameter {
+public class DriverDefinition implements DBTypeProvider {
 
+    private final String m_name;
 
-    /**
-     * @return the JDBC connection URL of the database to which to connect
-     */
-    public abstract String getJDBCURL();
+    private final Version m_version;
 
-    /**
-     * @return the optional user name
-     */
-    public abstract Optional<String> getUserName();
+    private final String m_driverClass;
+
+    private final DBType m_dbType;
 
     /**
-     * @return the optional password
+     * @param name
+     * @param version
+     * @param driverClass
      */
-    public abstract Optional<String> getPassword();
+    public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType) {
+        this.m_name = name;
+        this.m_version = version;
+        this.m_driverClass = driverClass;
+        this.m_dbType = dbType;
+    }
+
+    /**
+     * @return the unique name of the driver
+     */
+    public String getName() {
+        return m_name;
+    }
+
+    /**
+     * @return the driver {@link Version}
+     */
+    public Version getVersion() {
+        return m_version;
+    }
+
+    /**
+     * @return the Java class that implements {@link Driver}
+     */
+    public String getDriverClass() {
+        return m_driverClass;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBType getDBType() {
+        // TODO Auto-generated method stub
+        return null;
+    }
 }

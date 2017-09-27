@@ -46,7 +46,7 @@
  * History
  *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.api;
+package org.knime.database.connection;
 
 import java.sql.Connection;
 
@@ -55,6 +55,7 @@ import java.sql.Connection;
  *
  * @author Tobias Koetter, KNIME
  */
+@Deprecated
 public interface DBConnection extends Connection {
 
 }

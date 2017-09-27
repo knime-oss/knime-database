@@ -48,6 +48,8 @@
  */
 package org.knime.database.api;
 
+import org.knime.database.connection.DBConnectionManager;
+
 /**
  * Main entry point to work with a DB. Bundles all interfaces that are necessary to work with the DB.
  * @author Tobias Koetter, KNIME

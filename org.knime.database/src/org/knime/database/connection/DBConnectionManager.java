@@ -44,24 +44,23 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   29.04.2017 (koetter): created
+ *   Sep 21, 2017 (Tobias): created
  */
 package org.knime.database.connection;
 
-import org.apache.tomcat.jdbc.pool.DataSource;
-import org.apache.tomcat.jdbc.pool.PoolProperties;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 /**
+ * Manages the existing connections which could be a connection pool or a single connection.
  *
- * @author Tobias Koetter, KNIME.com
+ * @author Tobias Koetter, KNIME
  */
-public class TomcatPoolDBSession {
+public interface DBConnectionManager {
 
     /**
-     *
+     * @return an existing {@link DBConnection}
      */
-    public TomcatPoolDBSession() {
-        PoolProperties properties = new PoolProperties();
-        new DataSource(properties);
-    }
+    Connection getConnection() throws SQLException;
+
 }

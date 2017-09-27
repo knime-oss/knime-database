@@ -44,14 +44,45 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   13.04.2017 (koetter): created
+ *   Sep 26, 2017 (Tobias): created
  */
-package org.knime.database.connection;
+package org.knime.database.driver;
+
+import java.sql.Driver;
 
 /**
  *
- * @author Tobias Koetter, KNIME.com
+ * @author Tobias Koetter, KNIME
  */
-public interface DBSession {
+public class DBDriverWrapper {
 
+    private final DriverDefinition m_driverDefinition;
+
+    private final Driver m_driver;
+
+    /**
+     * @param driverDefinition
+     */
+    public DBDriverWrapper(final DriverDefinition driverDefinition, final Driver driver) {
+        this.m_driverDefinition = driverDefinition;
+        this.m_driver = driver;
+    }
+
+    public DriverDefinition getDriverDefinition() {
+        return m_driverDefinition;
+    }
+
+    /**
+     * @return an instance of the {@link Driver}
+     */
+    public Driver getDriver() {
+        return m_driver;
+    }
+
+    /**
+     * @return a driver ClassLoader
+     */
+    public ClassLoader getClassLoader() {
+        return (m_driver != null) ? m_driver.getClass().getClassLoader() : null;
+    }
 }

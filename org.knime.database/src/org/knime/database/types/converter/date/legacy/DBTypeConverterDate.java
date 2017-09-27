@@ -88,7 +88,9 @@ public class DBTypeConverterDate extends AbstractDB2KNIMETypeConverter<DateAndTi
     @Override
     public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
-        return new DBTypeConverterDate(properties.getTimeZone());
+        //FIXME
+        //return new DBTypeConverterDate(properties.getTimeZone());
+        return this;
     }
 
     /**

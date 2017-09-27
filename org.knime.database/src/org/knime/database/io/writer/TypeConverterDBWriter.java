@@ -108,8 +108,10 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
         final ExecutionMonitor exec, final Map<String, String> sqlTypes, final CredentialsProvider cp,
         final int batchSize, final boolean insertNullForMissingCols, final boolean failOnError) throws Exception {
         final DatabaseConnectionSettings conSettings = getDatabaseConnectionSettings();
-        final KNIME2DBTypeConverter converter[] =
-                m_typeRegistry.getConverter(conSettings, input.getDataTableSpec(), null, table);
+        // FIXME
+//        final KNIME2DBTypeConverter converter[] =
+//                m_typeRegistry.getConverter(conSettings, input.getDataTableSpec(), null, table);
+        final KNIME2DBTypeConverter converter[] = null;
         final Connection conn = conSettings.createConnection(cp);
         exec.setMessage("Waiting for free database connection...");
         final StringBuilder columnNamesForInsertStatement = new StringBuilder("(");
@@ -456,8 +458,10 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
             final int batchSize) throws Exception {
         final DatabaseConnectionSettings conSettings = getDatabaseConnectionSettings();
         // selected timezone
-        final KNIME2DBTypeConverter converter[] =
-                m_typeRegistry.getConverter(conSettings, data.getDataTableSpec(), null, table);
+        //FIXME
+//        final KNIME2DBTypeConverter converter[] =
+//                m_typeRegistry.getConverter(conSettings, data.getDataTableSpec(), null, table);
+        final KNIME2DBTypeConverter converter[] = null;
         final Connection conn = conSettings.createConnection(cp);
         exec.setMessage("Waiting for free database connection...");
         synchronized (conSettings.syncConnection(conn)) {
@@ -594,8 +598,10 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
             final CredentialsProvider cp,
             final int batchSize) throws Exception {
         DatabaseConnectionSettings conSettings = getDatabaseConnectionSettings();
-        final KNIME2DBTypeConverter converter[] =
-                m_typeRegistry.getConverter(conSettings, data.getDataTableSpec(), null, table);
+        //FIXME
+//        final KNIME2DBTypeConverter converter[] =
+//                m_typeRegistry.getConverter(conSettings, data.getDataTableSpec(), null, table);
+        final KNIME2DBTypeConverter converter[] = null;
         final Connection conn = conSettings.createConnection(cp);
         exec.setMessage("Waiting for free database connection...");
         synchronized (conSettings.syncConnection(conn)) {

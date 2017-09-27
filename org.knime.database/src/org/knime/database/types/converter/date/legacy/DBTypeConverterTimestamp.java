@@ -91,7 +91,9 @@ extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, 
     @Override
     public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
-        return new DBTypeConverterTimestamp(properties.getTimeZone());
+        //FIXME
+        // return new DBTypeConverterTimestamp(properties.getTimeZone());
+        return this;
     }
 
     /**

@@ -197,7 +197,8 @@ public class TypeConverteDBReader implements DBReader {
         for (int i = 0; i < cols; i++) {
             int dbIdx = i + 1;
             String name =  manipulator.unquoteColumn(meta.getColumnLabel(dbIdx));
-            m_converter[i] = m_typeRegistry.getConverter(m_querySettings, meta, dbIdx);
+            // FIXME
+            // m_converter[i] = m_typeRegistry.getConverter(m_querySettings, meta, dbIdx);
             DataType newType = m_converter[i].getKNIMEType();
             specCreator.setName(name);
             specCreator.setType(newType);
@@ -346,13 +347,15 @@ public class TypeConverteDBReader implements DBReader {
                        final int colIdx = inSpec.findColumnIndex(columns[i]);
                        final DataColumnSpec colSpec = inSpec.getColumnSpec(colIdx);
                        inCells[i] = row.getCell(colIdx);
-                       fillStatement(stmt, dbIdx, colSpec, inCells[i], timezone, null);
+                       // FIXME
+                       //fillStatement(stmt, dbIdx, colSpec, inCells[i], timezone, null);
                    }
                    try (final ResultSet result = stmt.executeQuery();) {
 
                        /* In the first iteration, create the out DataTableSpec and BufferedDataTableRowOutput */
                        if(output == null) {
-                           dbSpec = createTableSpec(result.getMetaData());
+                           //FIXME
+                           //dbSpec = createTableSpec(result.getMetaData());
                            if(appendInputColumns) {
                                // Create out DataTableSpec for input table
                                final DataTableSpec newInSpec;
@@ -387,8 +390,10 @@ public class TypeConverteDBReader implements DBReader {
                        }
 
                        /* Iterate over the result of the database query and put it into the output table*/
-                       final RowIterator dbRowIterator = createDBRowIterator(
-                           dbSpec, dbConn, m_blobFactory, false, result, rowIdCounter);
+                       // FIXME
+//                       final RowIterator dbRowIterator = createDBRowIterator(
+//                           dbSpec, dbConn, m_blobFactory, false, result, rowIdCounter);
+                       final RowIterator dbRowIterator = null;
                        boolean hasDbRow = false;
                        while (dbRowIterator.hasNext()) {
                            hasDbRow = true;

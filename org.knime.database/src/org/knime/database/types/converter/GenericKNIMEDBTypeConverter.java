@@ -53,14 +53,13 @@ import java.sql.JDBCType;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLType;
 import java.util.Optional;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataCellSerializer;
-import org.knime.core.data.DataType;
 import org.knime.core.data.DataTypeRegistry;
 import org.knime.core.data.blob.BinaryObjectDataCell;
+import org.knime.core.util.Version;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
@@ -70,21 +69,28 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConverter {
+public abstract class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConverter {
 
     /**The only instance of the generic type converter.*/
-    public static final DB2KNIMETypeConverter INSTANCE = new GenericKNIMEDBTypeConverter();
+    // FIXME
+    // public static final DB2KNIMETypeConverter INSTANCE = new GenericKNIMEDBTypeConverter();
 
     private GenericKNIMEDBTypeConverter() {
         super("Generic converter", "This converter supports all KNIME data types and converts them into a BLOB value",
+            new Version(1,0,0), BinaryObjectDataCell.TYPE,
+            JDBCType.BINARY);
+
+        // FIXME
+/*        super("Generic converter", "This converter supports all KNIME data types and converts them into a BLOB value",
             BinaryObjectDataCell.TYPE, new DataType[] {DataType.getType(DataCell.class)},
-            JDBCType.BINARY, new SQLType[] {JDBCType.BINARY});
+            JDBCType.BINARY, new SQLType[] {JDBCType.BINARY});*/
     }
 
     /**
      * {@inheritDoc}
      */
-    @Override
+    // FIXME
+    // @Override
     public int priority() {
         return -10;
     }
@@ -101,8 +107,9 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
                     DataTypeRegistry.getInstance().getSerializer(cell.getClass());
             if (optional.isPresent()) {
                 final DataCellSerializer<DataCell> serializer = optional.get();
-                serializer.serialize(cell, output);
-                stmt.setBinaryStream(idx, x);
+                // FIXME
+                // serializer.serialize(cell, output);
+                // stmt.setBinaryStream(idx, x);
             } else {
             }
         }

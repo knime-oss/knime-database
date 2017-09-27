@@ -80,11 +80,11 @@ public class DefaultDBReader implements DBReader {
 
     /**
      * @param knimeDBProperties
-     * @param dbConnection
+     * @param connection
      */
-    public DefaultDBReader(final Connection dbConnection, final KNIMEDBProperties knimeDBProperties) {
+    public DefaultDBReader(final Connection connection, final KNIMEDBProperties knimeDBProperties) {
         super();
-        this.m_connection = dbConnection;
+        this.m_connection = connection;
         this.m_knimeDBProperties = knimeDBProperties;
     }
 
@@ -127,7 +127,7 @@ public class DefaultDBReader implements DBReader {
                 List<DataCell> dataCellList = new ArrayList<>();
 
                 for (int i=0;i<converter.length; i++){
-                    DataCell dataCell = converter[i+1].readValue(rs,i+1);
+                    DataCell dataCell = converter[i].readValue(rs,i+1);
                     dataCellList.add(dataCell);
                 }
                 currentRowNumber++;

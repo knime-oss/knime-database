@@ -16,3 +16,9 @@ Export-Package: org.knime.database.metadata,
  org.knime.database.metadata.dialog,
  org.knime.database.metadata.filter.selected,
  org.knime.database.metadata.filter.selection
+Import-Package: org.knime.core.data.time.duration,
+ org.knime.core.data.time.localdate,
+ org.knime.core.data.time.localdatetime,
+ org.knime.core.data.time.localtime,
+ org.knime.core.data.time.period,
+ org.knime.core.data.time.zoneddatetime

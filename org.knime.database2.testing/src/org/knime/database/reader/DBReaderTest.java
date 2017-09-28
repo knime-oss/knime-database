@@ -15,7 +15,7 @@ import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.DatabaseConnectionHelper;
-import org.knime.database.types.DB2KNIMETypeConverter;
+import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.converter.date.newtypes.DBTypeConverterDuration;
 import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDate;
 import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDateTime;
@@ -40,7 +40,7 @@ public class DBReaderTest {
 		DBReader reader = new DefaultDBReader(createConnection(), null);
 		ExecutionMonitor exec = new ExecutionMonitor();
 		
-		DB2KNIMETypeConverter[] dbConverters = {new DBTypeConverterLocalDateTime(), 
+		DB2KNIMETypeConverterFactory[] dbConverters = {new DBTypeConverterLocalDateTime(), 
 												new DBTypeConverterDuration(), 
 												new DBTypeConverterLocalDate(), 
 												new DBTypeConverterLocalTime(), 

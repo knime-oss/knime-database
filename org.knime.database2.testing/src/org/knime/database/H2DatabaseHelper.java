@@ -29,6 +29,26 @@ public final class H2DatabaseHelper {
 		return conn;
 	}
 	
+	  public static Connection createConnection(CompatibilityMode mode, String initSql) throws ClassNotFoundException, SQLException {
+	        Class.forName(JDBC_DRIVER);
+	        System.out.println("Connecting to database...");
+	        String initScript = "";
+	        if(initSql != null && !initSql.isEmpty()) {
+	            initScript = ";INIT=" + normalizeString(initSql);
+	        }
+
+	        Connection conn = DriverManager.getConnection(DB_URL + ":MODE=" + mode + initScript, USER, PASS);
+	        return conn;
+	    }
+
+	    private static String normalizeString(final String input) {
+	        if (input == null) {
+	            return null;
+	        } else {
+	            return input.replaceAll("\n", "").replaceAll(";", "\\\\;").trim();
+	        }
+	    }
+	
 
 
 }

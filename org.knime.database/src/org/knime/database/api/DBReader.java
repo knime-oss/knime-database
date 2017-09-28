@@ -54,6 +54,7 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.types.DB2KNIMETypeConverter;
+import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**
  *
@@ -72,7 +73,7 @@ public interface DBReader {
      * @throws CanceledExecutionException if the user has canceled the operation
      */
     DBRowOutput readTable(ExecutionMonitor exec, SQLQuery query, final BinaryObjectCellFactory blobFactory,
-        DB2KNIMETypeConverter[] converter) throws CanceledExecutionException;
+        DB2KNIMETypeConverterFactory[] converter) throws CanceledExecutionException;
 
     //maybe only protected
     /**
@@ -84,7 +85,7 @@ public interface DBReader {
      * @throws CanceledExecutionException if the user has canceled the operation
      */
     DBRowOutput readResult(ExecutionMonitor exec, ResultSet rs, final BinaryObjectCellFactory blobFactory,
-        DB2KNIMETypeConverter[] converter) throws CanceledExecutionException;
+        DB2KNIMETypeConverterFactory[] converter) throws CanceledExecutionException;
 
 
 //    RowOutput readBatchTable(ExecutionMonitor exec, SQLQuery queryWithWildcard, RowInput input,

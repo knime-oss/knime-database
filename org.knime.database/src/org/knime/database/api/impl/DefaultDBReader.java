@@ -48,10 +48,10 @@
  */
 package org.knime.database.api.impl;
 
-import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,6 +67,7 @@ import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.types.DB2KNIMETypeConverter;
+import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**
  *
@@ -95,7 +96,7 @@ public class DefaultDBReader implements DBReader {
      */
     @Override
     public DBRowOutput readTable(final ExecutionMonitor exec, final SQLQuery query, final BinaryObjectCellFactory blobFactory,
-        final DB2KNIMETypeConverter[] converter) throws CanceledExecutionException {
+        final DB2KNIMETypeConverterFactory[] converter) throws CanceledExecutionException {
 
         exec.checkCanceled();
 
@@ -115,9 +116,29 @@ public class DefaultDBReader implements DBReader {
      */
     @Override
     public DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs, final BinaryObjectCellFactory blobFactory,
-        final DB2KNIMETypeConverter[] converter) throws CanceledExecutionException {
+        final DB2KNIMETypeConverterFactory[] converterFactories) throws CanceledExecutionException {
 
         exec.checkCanceled();
+
+        ResultSetMetaData resultSetMetaData;
+        int columnCount = 0;
+
+       try {
+         resultSetMetaData =  rs.getMetaData();
+         columnCount = resultSetMetaData.getColumnCount();
+        } catch (SQLException e1) {
+            // TODO Auto-generated catch block
+        }
+
+       DB2KNIMETypeConverter[] converterArray = new DB2KNIMETypeConverter[columnCount];
+
+       for (int i=0;i<converterFactories.length;i++){
+
+           for (int j=0;j<columnCount;j++){
+               //converterFactories[i].get
+           }
+
+       }
 
         try {
             int currentRowNumber = 0;
@@ -126,9 +147,9 @@ public class DefaultDBReader implements DBReader {
 
                 List<DataCell> dataCellList = new ArrayList<>();
 
-                for (int i=0;i<converter.length; i++){
-                    DataCell dataCell = converter[i].readValue(rs,i+1);
-                    dataCellList.add(dataCell);
+                for (int i=0;i<converterFactories.length; i++){
+//                    DataCell dataCell = converter[i].readValue(rs,i+1);
+//                    dataCellList.add(dataCell);
                 }
                 currentRowNumber++;
                 DataRow dataRow = new DefaultRow("Row" + currentRowNumber, dataCellList);
@@ -138,7 +159,7 @@ public class DefaultDBReader implements DBReader {
             DBRowOutput dbRowoutput = new DefaultDBRowOutput(dbRowList);
 
             return dbRowoutput;
-        } catch (SQLException | IOException e) {
+        } catch (SQLException e) {
             throw new RuntimeException(e);
         }
 

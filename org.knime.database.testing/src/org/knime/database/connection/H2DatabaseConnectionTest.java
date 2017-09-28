@@ -7,9 +7,8 @@ import static org.junit.Assert.assertThat;
 import java.sql.Connection;
 
 import org.junit.Test;
-import org.knime.database.AbstractH2DatabaseTest;
 
-public class H2DatabaseConnectionTest extends AbstractH2DatabaseTest {
+public class H2DatabaseConnectionTest {
 
 	@Test
 	public void canCreateH2Connection() throws Exception {

@@ -3,6 +3,8 @@ package org.knime.database;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -11,6 +13,7 @@ import org.h2.util.StringUtils;
 public class H2Database {
 
 	public static final String JDBC_DRIVER = "org.h2.Driver";
+
 	private static final String DB_URL_PREFIX = "jdbc:h2:mem:";
 
 	private final String m_name;
@@ -23,21 +26,49 @@ public class H2Database {
 
 	private final Map<String, String> m_properties;
 
-	private final Connection m_initialConnection;
+	private final Collection<Connection> m_openConnections;
 
 	public static Builder builder() {
 		return new Builder();
 	}
 
+	public String getUrl() {
+		return DB_URL_PREFIX + m_name;
+	}
+
+	public String getUser() {
+		return m_user;
+	}
+
+	public String getPassword() {
+		return m_password;
+	}
+
+	/**
+	 * Create connection
+	 *
+	 * @return
+	 * @throws SQLException
+	 */
 	public Connection connect() throws SQLException {
 		System.out.println("Create connection...");
-		Connection connection = DriverManager.getConnection(getConnectionUrl(), m_user, m_password);
+		final Connection connection = DriverManager.getConnection(getUrl(), m_user, m_password);
 		connection.setAutoCommit(m_autoCommit);
+		m_openConnections.add(connection);
 		return connection;
 	}
 
-	public String getConnectionUrl() {
-		return DB_URL_PREFIX + m_name;
+	/**
+	 * Closes all connections.
+	 *
+	 * @throws SQLException
+	 */
+	public void dispose() throws SQLException {
+		for (Connection connection : m_openConnections) {
+			if (!connection.isClosed()) {
+				connection.close();
+			}
+		}
 	}
 
 	private H2Database(String name, String user, String password, boolean autoCommit, Map<String, String> properties)
@@ -47,19 +78,19 @@ public class H2Database {
 		m_password = password;
 		m_autoCommit = autoCommit;
 		m_properties = new LinkedHashMap<String, String>(properties);
+		m_openConnections = new HashSet<Connection>();
 
-		m_initialConnection = initDatabase();
+		initDatabase();
 	}
 
-	private Connection initDatabase() throws SQLException, ClassNotFoundException {
+	private void initDatabase() throws SQLException, ClassNotFoundException {
 		System.out.println("Load driver...");
 		Class.forName(JDBC_DRIVER);
 
 		System.out.println("Initialize database...");
 		String jdbcUrl = createJdbcUrl(m_name, m_properties);
 		Connection connection = DriverManager.getConnection(jdbcUrl, m_user, m_password);
-		connection.setAutoCommit(m_autoCommit);
-		return connection;
+		m_openConnections.add(connection);
 	}
 
 	private String createJdbcUrl(final String name, final Map<String, String> properties) {

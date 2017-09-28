@@ -5,7 +5,6 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
 
 import java.sql.Connection;
-import java.sql.SQLException;
 
 import org.junit.Test;
 import org.knime.database.AbstractDatabaseTest;
@@ -13,9 +12,10 @@ import org.knime.database.AbstractDatabaseTest;
 public class H2DatabaseConnectionTest extends AbstractDatabaseTest {
 
 	@Test
-	public void canCreateH2Connection() throws SQLException {
+	public void canCreateH2Connection() throws Exception {
 		//when
-		Connection actual = getConnection();
+		H2DatabaseConnectionHelper h2DatabaseConnectionHelper = new H2DatabaseConnectionHelper();
+		Connection actual = h2DatabaseConnectionHelper.getConnectionFromConnectionManager();
 		
 		//then
 		assertThat(actual.isValid(5), is(TRUE));			

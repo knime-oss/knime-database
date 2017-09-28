@@ -21,7 +21,7 @@
 
 	<modules>
 		<module>org.knime.database</module>
-		<module>org.knime.database2.testing</module>
+		<module>org.knime.database.testing</module>
 	</modules>
 
 	<repositories>

@@ -74,10 +74,10 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
 
     public DefaultDBConnectionManager(final DBConnectionProperties connectionProps, final KNIMEDBProperties knimeProps,
         final JdbcProperties jdbcProps, final DBDriverWrapper driverWrapper) {
-        this.m_connectionProps = connectionProps;
-        this.m_knimeProps = knimeProps;
-        this.m_jdbcProps = jdbcProps;
-        this.m_driverWrapper = driverWrapper;
+        m_connectionProps = connectionProps;
+        m_knimeProps = knimeProps;
+        m_jdbcProps = jdbcProps;
+        m_driverWrapper = driverWrapper;
 
         final PoolProperties properties = createPoolProperties();
 

@@ -13,8 +13,7 @@ import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.H2DatabaseHelper;
-import org.knime.database.H2DatabaseHelper.CompatibilityMode;
+import org.knime.database.H2Database;
 import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
@@ -39,7 +38,7 @@ public class APIWalkingSkeletonTest {
 
 	@Mock
 	DB2KNIMETypeConverter m_db2KNIMETypeConverter;
-	
+
 	@Before
 	public void createMocks() {
 		MockitoAnnotations.initMocks(this);
@@ -50,20 +49,20 @@ public class APIWalkingSkeletonTest {
 	public void canReadDataFromH2DB() throws Exception {
 
 		// given
-		
+
 		Mockito.when(m_db2KNIMETypeConverterFactory.getConverter(Mockito.any(), Mockito.any(), Mockito.any(),
 				Mockito.anyInt())).thenReturn(m_db2KNIMETypeConverter);
-		
+
 		KNIMEDBProperties knimeDBProperties =new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
-		
+
 	     String init = "CREATE TABLE USER(username VARCHAR (256)); "
 	                + "INSERT INTO USER(username) VALUES ('John'); "
 	                + "INSERT INTO USER(username) VALUES ('Sarah')";
-		
-		Connection connection = H2DatabaseHelper.createConnection(CompatibilityMode.REGULAR,init);
-		
+
+		Connection connection = H2Database.builder().withInitialSql(init).build().connect();
+
 		Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(connection, knimeDBProperties));
-		
+
 		DB2KNIMETypeConverterFactory[] db2KNIMETypeConverterFactories = { m_db2KNIMETypeConverterFactory };
 		DBReader dbReader = m_dbSession.getDBReader();
 		SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");

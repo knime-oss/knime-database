@@ -50,11 +50,10 @@ package org.knime.database.api.impl;
 
 import java.io.IOException;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.SQLType;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -98,19 +97,16 @@ public class DefaultDBReader implements DBReader {
      */
     @Override
     public DBRowOutput readTable(final ExecutionMonitor exec, final SQLQuery query,
-        final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory[] converter)
-        throws CanceledExecutionException {
+        final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory[] converterFactories)
+        throws CanceledExecutionException, SQLException, IOException {
 
         exec.checkCanceled();
 
-        try (PreparedStatement ps = m_connection.prepareStatement(query.getQuery());
-                ResultSet rs = ps.executeQuery();) {
-
-            return readResult(exec, rs, blobFactory, converter);
-
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+        try (Statement stmt = m_connection.createStatement();
+             ResultSet rs = stmt.executeQuery(query.getQuery())) {
+            return readResult(exec, rs, blobFactory, converterFactories);
         }
+
     }
 
     /**
@@ -121,55 +117,62 @@ public class DefaultDBReader implements DBReader {
     @Override
     public DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs,
         final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory[] converterFactories)
-        throws CanceledExecutionException {
+        throws CanceledExecutionException, SQLException, IOException {
 
         exec.checkCanceled();
 
         ResultSetMetaData resultSetMetaData;
-        int columnCount = 0;
 
-        try {
-            resultSetMetaData = rs.getMetaData();
-            columnCount = resultSetMetaData.getColumnCount();
+        resultSetMetaData = rs.getMetaData();
+        DB2KNIMETypeConverter[] converterArray =
+            getConvertersFromConverterFactories(converterFactories, blobFactory, resultSetMetaData);
 
-            DB2KNIMETypeConverter[] converterArray = new DB2KNIMETypeConverter[columnCount];
+        List<DataRow> dbRowList = readRows(rs, converterArray);
+        DBRowOutput dbRowoutput = new DefaultDBRowOutput(dbRowList);
 
-                for (int i = 1; i <= columnCount; i++) {
+        return dbRowoutput;
 
-                    for (int j = 0; j < converterFactories.length; j++) {
+    }
 
-                        int type = resultSetMetaData.getColumnType(i);
-                        SQLType supportedSQLType = converterFactories[j].getSupportedSQLType();
-                        if(supportedSQLType.getVendorTypeNumber() == type){
-                            converterArray[i-1] = converterFactories[j].getConverter(m_knimeDBProperties, blobFactory, resultSetMetaData, i);
-                            break;
-                        }
-                }
+    private DB2KNIMETypeConverter[] getConvertersFromConverterFactories(
+        final DB2KNIMETypeConverterFactory[] converterFactories, final BinaryObjectCellFactory blobFactory,
+        final ResultSetMetaData resultSetMetaData) throws SQLException {
+        int converterArrayLength = converterFactories.length;
+        DB2KNIMETypeConverter[] converterArray = new DB2KNIMETypeConverter[converterArrayLength];
 
-            }
-
-            int currentRowNumber = 0;
-            List<DataRow> dbRowList = new ArrayList<>();
-            while (rs.next()) {
-
-                List<DataCell> dataCellList = new ArrayList<>();
-
-                for (int i = 0; i < converterArray.length; i++) {
-                    DataCell dataCell = converterArray[i].readValue(rs, i + 1);
-                    dataCellList.add(dataCell);
-                }
-                currentRowNumber++;
-                DataRow dataRow = new DefaultRow("Row" + currentRowNumber, dataCellList);
-                dbRowList.add(dataRow);
-            }
-
-            DBRowOutput dbRowoutput = new DefaultDBRowOutput(dbRowList);
-
-            return dbRowoutput;
-        } catch (SQLException | IOException e) {
-            throw new RuntimeException(e);
+        for (int i = 0; i < converterArrayLength; i++) {
+            converterArray[i] =
+                converterFactories[i].getConverter(m_knimeDBProperties, blobFactory, resultSetMetaData, i + 1);
         }
 
+        return converterArray;
+    }
+
+    private List<DataRow> readRows(final ResultSet rs, final DB2KNIMETypeConverter[] converterArray)
+        throws SQLException, IOException {
+
+        int currentRowNumber = 0;
+        List<DataRow> dbRowList = new ArrayList<>();
+        while (rs.next()) {
+            currentRowNumber++;
+            List<DataCell> dataCellList = readCells(rs, converterArray);
+            DataRow dataRow = new DefaultRow("Row" + currentRowNumber, dataCellList);
+            dbRowList.add(dataRow);
+        }
+
+        return dbRowList;
+    }
+
+    private List<DataCell> readCells(final ResultSet rs, final DB2KNIMETypeConverter[] converterArray)
+        throws SQLException, IOException {
+        List<DataCell> dataCellList = new ArrayList<>();
+
+        for (int i = 0; i < converterArray.length; i++) {
+            DataCell dataCell = converterArray[i].readValue(rs, i + 1);
+            dataCellList.add(dataCell);
+        }
+
+        return dataCellList;
     }
 
 }

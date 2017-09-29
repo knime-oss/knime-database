@@ -23,7 +23,13 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
+
 //@RunWith(MockitoJUnitRunner.class)
+
+/**
+ *
+ * @author Mor Kalla, KNIME.com
+ */
 public class APIWalkingSkeletonTest {
 
 	// @Rule
@@ -41,6 +47,12 @@ public class APIWalkingSkeletonTest {
 	@Mock
 	DB2KNIMETypeConverter m_db2KNIMETypeConverter;
 
+	@Mock
+	Connection m_connection;
+
+	/**
+	 *
+	 */
 	@Before
 	public void createMocks() {
 		MockitoAnnotations.initMocks(this);
@@ -54,39 +66,39 @@ public class APIWalkingSkeletonTest {
 		Mockito.when(m_db2KNIMETypeConverterFactory.getConverter(Mockito.any(), Mockito.any(), Mockito.any(),
 				Mockito.anyInt())).thenReturn(m_db2KNIMETypeConverter);
 
-		StringCell stringCellJohn = new StringCell("John");
-		StringCell stringCellSarah = new StringCell("Sarah");
-		
-		Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn,stringCellSarah);
-		
-		KNIMEDBProperties knimeDBProperties =new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
+		final StringCell stringCellJohn = new StringCell("John");
+		final StringCell stringCellSarah = new StringCell("Sarah");
 
-	     String init = "CREATE TABLE USER(username VARCHAR (256)); "
+		Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn,stringCellSarah);
+
+		final KNIMEDBProperties knimeDBProperties =new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
+
+	     final String init = "CREATE TABLE USER(username VARCHAR (256)); "
 	                + "INSERT INTO USER(username) VALUES ('John'); "
 	                + "INSERT INTO USER(username) VALUES ('Sarah')";
 
-		Connection connection = H2Database.builder().withInitialSql(init).build().connect();
+		final Connection connection = H2Database.builder().withInitialSql(init).build().connect();
 
 		Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(connection, knimeDBProperties));
 
-		SQLType sqlType = JDBCType.VARCHAR;
+		final SQLType sqlType = JDBCType.VARCHAR;
 		Mockito.when(m_db2KNIMETypeConverterFactory.getSupportedSQLType()).thenReturn(sqlType);
-		
-		DB2KNIMETypeConverterFactory[] db2KNIMETypeConverterFactories = { m_db2KNIMETypeConverterFactory };
-		DBReader dbReader = m_dbSession.getDBReader();
-		SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
-		BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
+
+		final DB2KNIMETypeConverterFactory[] db2KNIMETypeConverterFactories = { m_db2KNIMETypeConverterFactory };
+		final DBReader dbReader = m_dbSession.getDBReader();
+		final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
+		final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
 		// when
-		DBRowOutput dbRowOutput = dbReader.readTable(m_executionMonitor, sqlQuery, blobFactory,
+		final DBRowOutput dbRowOutput = dbReader.readTable(m_executionMonitor, sqlQuery, blobFactory,
 				db2KNIMETypeConverterFactories);
 
 		// then
-		Iterator<DataRow> dataRows = dbRowOutput.iterator();
-		List<String> dataRowList = new ArrayList<>();
+		final Iterator<DataRow> dataRows = dbRowOutput.iterator();
+		final List<String> dataRowList = new ArrayList<>();
 
 		while (dataRows.hasNext()) {
-			DataRow dataRow = dataRows.next();
+			final DataRow dataRow = dataRows.next();
 			dataRowList.add(dataRow.getCell(0).toString());
 		}
 

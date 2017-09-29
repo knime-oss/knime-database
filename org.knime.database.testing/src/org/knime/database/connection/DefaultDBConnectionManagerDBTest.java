@@ -17,12 +17,13 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
+import org.knime.database.test.H2Database;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
-public class DefaultDBConnectionManagerTest {
+public class DefaultDBConnectionManagerDBTest {
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
@@ -33,11 +34,13 @@ public class DefaultDBConnectionManagerTest {
 	@Test
 	public void canCreateH2Connection() throws Exception {
 		// given
-		final DBConnectionProperties connectionProps = new DBConnectionProperties("jdbc:h2:mem:test_db", "sa", "");
+		final H2Database database = H2Database.builder().build();
+		final DBConnectionProperties connectionProps = new DBConnectionProperties(database.getUrl(), database.getUser(),
+				database.getPassword());
 		final KNIMEDBProperties knimedbProps = new KNIMEDBProperties(10, "", new SQLQuery("SELECT 1"));
 		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
-		Mockito.when(m_driverDefinition.getDriverClass()).thenReturn("org.h2.Driver");
-		final Driver driver = (Driver) Class.forName("org.h2.Driver").newInstance();
+		Mockito.when(m_driverDefinition.getDriverClass()).thenReturn(H2Database.DRIVER);
+		final Driver driver = (Driver) Class.forName(H2Database.DRIVER).newInstance();
 		final DBDriverWrapper driverWrapper = new DBDriverWrapper(m_driverDefinition, driver);
 
 		// when
@@ -54,8 +57,8 @@ public class DefaultDBConnectionManagerTest {
 	@Ignore("For a local environment only")
 	public void canCreateOracleConnection() throws Exception {
 		// given
-		final DBConnectionProperties connectionProps = new DBConnectionProperties(
-				"jdbc:oracle:thin:@localhost:1521:XE", "HR", "hr");
+		final DBConnectionProperties connectionProps = new DBConnectionProperties("jdbc:oracle:thin:@localhost:1521:XE",
+				"HR", "hr");
 		final KNIMEDBProperties knimedbProps = new KNIMEDBProperties(10, "", new SQLQuery("SELECT 1"));
 		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
 		Mockito.when(m_driverDefinition.getDriverClass()).thenReturn("oracle.jdbc.OracleDriver");
@@ -76,8 +79,8 @@ public class DefaultDBConnectionManagerTest {
 	@Ignore("For a local environment only")
 	public void canLoadDifferentVersionsOfOracleDriver() throws Exception {
 		// given
-		final DBConnectionProperties connectionProps = new DBConnectionProperties(
-				"jdbc:oracle:thin:@localhost:1521:XE", "HR", "hr");
+		final DBConnectionProperties connectionProps = new DBConnectionProperties("jdbc:oracle:thin:@localhost:1521:XE",
+				"HR", "hr");
 		final KNIMEDBProperties knimedbProps = new KNIMEDBProperties(10, "", new SQLQuery("SELECT 1"));
 		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
 		Mockito.when(m_driverDefinition.getDriverClass()).thenReturn("oracle.jdbc.OracleDriver");
@@ -115,7 +118,7 @@ public class DefaultDBConnectionManagerTest {
 		URL[] urls = { new URL("jar:file:" + pathToJar + "!/") };
 		URLClassLoader classLoader = URLClassLoader.newInstance(urls);
 		Class<?> driverClass = classLoader.loadClass(className);
-		
+
 		Driver driver = (Driver) driverClass.newInstance();
 		return driver;
 	}

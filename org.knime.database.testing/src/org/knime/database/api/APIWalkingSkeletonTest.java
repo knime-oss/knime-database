@@ -15,8 +15,8 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.H2Database;
 import org.knime.database.api.impl.DefaultDBReader;
+import org.knime.database.test.H2Database;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.mockito.Mock;
@@ -77,7 +77,7 @@ public class APIWalkingSkeletonTest {
 	                + "INSERT INTO USER(username) VALUES ('John'); "
 	                + "INSERT INTO USER(username) VALUES ('Sarah')";
 
-		final Connection connection = H2Database.builder().withInitialSql(init).build().connect();
+		final Connection connection = H2Database.builder().withInitialScript(init).build().connect();
 
 		Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(connection, knimeDBProperties));
 

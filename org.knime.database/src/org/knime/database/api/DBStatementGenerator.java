@@ -48,6 +48,8 @@
  */
 package org.knime.database.api;
 
+import org.knime.database.structure.DBTableStatmentCreator;
+
 /**
  * Interface that provides methods to create predefined complex SQL statements e.g. to create a new table.
  *

@@ -44,46 +44,37 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 21, 2017 (Tobias): created
+ *   Sep 29, 2017 (Viktor_Buria): created
  */
-package org.knime.database.api;
+package org.knime.database.core;
 
-import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.metadata.model.DBSchemaObject;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 /**
- * Interface that provides methods to manipulate objects in the DB e.g. by executing DDL statements such as creat or
- * drop table statements.
- *
- * @author Tobias Koetter, KNIME
+  * Add auto-rollback capability for the try-with-resource syntax
+  *
+ * @author Viktor Buria, KNIME
  */
-public interface DBStructureManipulator {
+public class AutoRollback implements AutoCloseable {
 
+    private Connection m_connection;
+    private boolean m_committed;
 
-    //constructor with DBConnection, TransactionHandler, KNIMEProperties
+    public AutoRollback(final Connection connection) throws SQLException {
+        m_connection = connection;
+    }
 
-    /**
-     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBSchemaObject} that describes the table that should be deleted
-     * @throws CanceledExecutionException if the user has canceled the operation
-     */
-    void dropTable(ExecutionMonitor exec, DBSchemaObject table) throws CanceledExecutionException;
+    public void commit() throws SQLException {
+        m_connection.commit();
+        m_committed = true;
+    }
 
-    /**
-     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param creator the {@link DBTableStatmentCreator}
-     * @throws CanceledExecutionException if the user has canceled the operation
-     */
-    void createTable(ExecutionMonitor exec, DBTableStatmentCreator creator) throws CanceledExecutionException;
-
-    /**
-     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBSchemaObject} that describes the table that should be created
-     * @param query the {@link SQLQuery} that should be used to create the table
-     * @throws CanceledExecutionException if the user has canceled the operation
-     */
-    void createTableAsSelect(ExecutionMonitor exec, DBSchemaObject table, SQLQuery query)
-            throws CanceledExecutionException;
+    @Override
+    public void close() throws SQLException {
+        if(!m_committed) {
+            m_connection.rollback();
+        }
+    }
 
 }

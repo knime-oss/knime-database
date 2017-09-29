@@ -8,7 +8,7 @@ import java.sql.Connection;
 
 import org.junit.Test;
 
-public class H2DatabaseConnectionTest {
+public class H2DatabaseConnectionDBTest {
 
 	@Test
 	public void canCreateH2Connection() throws Exception {

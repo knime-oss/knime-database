@@ -48,6 +48,7 @@
  */
 package org.knime.database.api;
 
+import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**

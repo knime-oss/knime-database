@@ -1,0 +1,33 @@
+package org.knime.database.test;
+
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+/**
+ *
+ *
+ * @author Viktor Buria, KNIME.com
+ */
+public class DefaultDBValidator implements DBValidator {
+
+	final protected Connection m_connection;
+	final protected DatabaseMetaData m_metaData;
+
+	public DefaultDBValidator(final Connection connection) throws SQLException {
+		m_connection = connection;
+		m_metaData = m_connection.getMetaData();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public Boolean hasTable(final String tableNamePattern) throws SQLException {
+		try (final ResultSet resultSet = m_metaData.getTables(null, null, tableNamePattern, null)) {
+			return Boolean.valueOf(resultSet.next());
+		}
+	}
+
+}

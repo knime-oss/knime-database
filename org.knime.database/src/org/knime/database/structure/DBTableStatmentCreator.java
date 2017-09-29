@@ -46,9 +46,11 @@
  * History
  *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.api;
+package org.knime.database.structure;
 
 import java.util.Optional;
+
+import org.knime.database.api.SQLQuery;
 
 /**
  * Interface that provides methods to create a new DB table.

@@ -49,13 +49,19 @@
 package org.knime.database.api.impl;
 
 import java.io.IOException;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Iterator;
-import java.util.List;
 
+import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.MissingCell;
+import org.knime.core.data.def.DefaultRow;
+import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.metadata.model.DBColumn;
+import org.knime.database.types.DB2KNIMETypeConverter;
 
 /**
  *
@@ -63,14 +69,29 @@ import org.knime.database.metadata.model.DBColumn;
  */
 public class DefaultDBRowOutput implements DBRowOutput {
 
-    private List<DataRow> m_dataRowList;
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBRowOutput.class);
+
+    private DataTableSpec m_knimeTableSpec;
+    private DBColumn[] m_dbTableSpec;
+
+    private ResultSet m_resultSet;
+    private DB2KNIMETypeConverter[] m_db2KNIMETypeConverters;
+    private long m_rowCounter = 0;
 
     /**
-     * @param dataRowList
+     * @param knimeTableSpec
+     * @param dbTableSpec
+     * @param resultSet
+     * @param db2KNIMETypeConverters
+     * @param startRowId
      */
-    public DefaultDBRowOutput(final List<DataRow> dataRowList) {
-        super();
-        this.m_dataRowList = dataRowList;
+    public DefaultDBRowOutput(final DataTableSpec knimeTableSpec, final DBColumn[] dbTableSpec,  final ResultSet resultSet,
+                              final DB2KNIMETypeConverter[] db2KNIMETypeConverters, final long startRowId) {
+        this.m_knimeTableSpec = knimeTableSpec;
+        this.m_dbTableSpec = dbTableSpec;
+        this.m_resultSet = resultSet;
+        this.m_db2KNIMETypeConverters = db2KNIMETypeConverters;
+        this.m_rowCounter = startRowId;
     }
 
     /**
@@ -78,7 +99,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public void close() throws IOException {
-        // TODO Auto-generated method stub
+        try {
+            m_resultSet.close();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
@@ -87,7 +112,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public Iterator<DataRow> iterator() {
-        return m_dataRowList.iterator();
+        return this;
     }
 
     /**
@@ -95,8 +120,17 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public boolean hasNext() {
-        // TODO Auto-generated method stub
-        return false;
+        boolean ret = false;
+
+        try {
+            ret =  !m_resultSet.isLast();
+        } catch (SQLException e) {
+            ret = false;
+            closeResultSet();
+        }
+
+        return ret;
+
     }
 
     /**
@@ -104,8 +138,33 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public DataRow next() {
-        // TODO Auto-generated method stub
-        return null;
+        try {
+            m_resultSet.next();
+        } catch (SQLException e) {
+            closeResultSet();
+        }
+
+        DataCell[] cells = new DataCell[m_db2KNIMETypeConverters.length];
+        for (int i = 0; i < cells.length; i++) {
+            try {
+                int dbIdx = i + 1;
+                cells[i] = m_db2KNIMETypeConverters[i].readValue(m_resultSet, dbIdx);
+            } catch (SQLException|IOException ex) {
+
+                LOGGER.error("Exception reading value in column " + i + " of row" + m_rowCounter, ex);
+                //handlerException("Exception reading value in column " + i + " of row" + m_rowCounter, ex);
+                cells[i] = new MissingCell(ex.getMessage());
+            }
+        }
+        return new DefaultRow("Row" + m_rowCounter++, cells);
+    }
+
+    private void closeResultSet() {
+        try {
+            m_resultSet.close();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -113,8 +172,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public DataTableSpec getKNIMETableSpec() {
-        // TODO Auto-generated method stub
-        return null;
+        return m_knimeTableSpec;
     }
 
     /**
@@ -122,8 +180,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public DBColumn[] getDBTableSpec() {
-        // TODO Auto-generated method stub
-        return null;
+        return m_dbTableSpec;
     }
 
 }

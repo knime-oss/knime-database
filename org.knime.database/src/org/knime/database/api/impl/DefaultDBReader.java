@@ -104,10 +104,10 @@ public class DefaultDBReader implements DBReader {
 
         exec.checkCanceled();
 
-        try (Statement stmt = m_connection.createStatement();
-             ResultSet rs = stmt.executeQuery(query.getQuery())) {
-            return readResult(exec, rs, blobFactory, converterFactories);
-        }
+        Statement stmt = m_connection.createStatement();
+        ResultSet rs = stmt.executeQuery(query.getQuery());
+
+        return readResult(exec, rs, blobFactory, converterFactories);
 
     }
 
@@ -123,21 +123,15 @@ public class DefaultDBReader implements DBReader {
 
         exec.checkCanceled();
 
-        ResultSetMetaData resultSetMetaData;
-
-        resultSetMetaData = rs.getMetaData();
+        ResultSetMetaData resultSetMetaData = rs.getMetaData();
         DB2KNIMETypeConverter[] converterArray =
             getConvertersFromConverterFactories(converterFactories, blobFactory, resultSetMetaData);
 
         DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(resultSetMetaData, converterFactories);
-
         DBColumn[] dbTableSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
 
-        List<DataRow> dbRowList = readRows(rs, converterArray);
-        DBRowOutput dbRowoutput = new DefaultDBRowOutput(dbRowList);
-
+        DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbTableSpec, rs, converterArray, 0);
         return dbRowoutput;
-
     }
 
     private DB2KNIMETypeConverter[] getConvertersFromConverterFactories(

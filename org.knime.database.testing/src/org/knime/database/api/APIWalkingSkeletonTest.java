@@ -12,6 +12,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
+import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionMonitor;
@@ -65,6 +66,9 @@ public class APIWalkingSkeletonTest {
 
 		Mockito.when(m_db2KNIMETypeConverterFactory.getConverter(Mockito.any(), Mockito.any(), Mockito.any(),
 				Mockito.anyInt())).thenReturn(m_db2KNIMETypeConverter);
+
+		final DataType dataType = DataType.getType(StringCell.class);
+		Mockito.when(m_db2KNIMETypeConverterFactory.getKNIMEType()).thenReturn(dataType);
 
 		final StringCell stringCellJohn = new StringCell("John");
 		final StringCell stringCellSarah = new StringCell("Sarah");

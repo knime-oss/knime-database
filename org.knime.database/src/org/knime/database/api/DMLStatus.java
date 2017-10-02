@@ -59,11 +59,11 @@ public interface DMLStatus {
     /**
      * @return the number of rows affected by the operation
      */
-    long getStatus();
+    long getNoOfRowsAffected();
 
     /**
      * @return the input {@link DataRow} that contained the values for the operation
      */
-    DataRow getRows();
+    DataRow getRow();
 
 }

@@ -59,7 +59,7 @@ import org.knime.database.metadata.model.DBColumn;
  * Encapsulates the result of a DB query.
  * @author Tobias Koetter, KNIME
  */
-public interface DBRowOutput extends Closeable, Iterable<DataRow>, Iterator<DataRow> {
+public interface DBRowOutput extends Closeable, Iterator<DataRow> {
 
     /**
      * @return the KNIME {@link DataTableSpec} that represents the result of the query

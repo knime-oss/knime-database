@@ -73,5 +73,6 @@ public interface DBDataObject {
      * @return the {@link DBColumnContainer} that represents the result of the query
      */
     DBColumnContainer getDBTableSpec();
+    //TK_TODO: We should replace the DBColumnContainer with a new interface e.g. DBDataObjectSpec also see DBRowOutput class
 
 }

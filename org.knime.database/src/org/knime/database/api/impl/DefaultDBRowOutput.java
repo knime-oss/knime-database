@@ -55,7 +55,7 @@ import java.util.List;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.database.api.DBRowOutput;
-import org.knime.database.metadata.model.DBColumnContainer;
+import org.knime.database.metadata.model.DBColumn;
 
 /**
  *
@@ -121,7 +121,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * {@inheritDoc}
      */
     @Override
-    public DBColumnContainer getDBTableSpec() {
+    public DBColumn[] getDBTableSpec() {
         // TODO Auto-generated method stub
         return null;
     }

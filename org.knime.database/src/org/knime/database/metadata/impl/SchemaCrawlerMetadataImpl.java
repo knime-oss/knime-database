@@ -369,15 +369,15 @@ public class SchemaCrawlerMetadataImpl implements DBMetadata {
                                                 column.getColumnDataType().getJavaSqlType().getJavaSqlTypeName());
                                         }
 
-                                        @Override
-                                        public String getColumnContainerName() {
-                                            return newTable.getName();
-                                        }
-
-                                        @Override
-                                        public String getFullColumnContainerName() {
-                                            return newTable.getFullName();
-                                        }
+//                                        @Override
+//                                        public String getColumnContainerName() {
+//                                            return newTable.getName();
+//                                        }
+//
+//                                        @Override
+//                                        public String getFullColumnContainerName() {
+//                                            return newTable.getFullName();
+//                                        }
                                     };
                                 }
 

@@ -59,6 +59,7 @@ import java.util.List;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.node.CanceledExecutionException;
@@ -67,6 +68,7 @@ import org.knime.database.api.DBReader;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
@@ -126,6 +128,10 @@ public class DefaultDBReader implements DBReader {
         resultSetMetaData = rs.getMetaData();
         DB2KNIMETypeConverter[] converterArray =
             getConvertersFromConverterFactories(converterFactories, blobFactory, resultSetMetaData);
+
+        DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(resultSetMetaData, converterFactories);
+
+        DBColumn[] dbTableSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
 
         List<DataRow> dbRowList = readRows(rs, converterArray);
         DBRowOutput dbRowoutput = new DefaultDBRowOutput(dbRowList);

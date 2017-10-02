@@ -53,7 +53,7 @@ import java.util.Iterator;
 
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.database.metadata.model.DBColumnContainer;
+import org.knime.database.metadata.model.DBColumn;
 
 /**
  * Encapsulates the result of a DB query.
@@ -67,8 +67,10 @@ public interface DBRowOutput extends Closeable, Iterable<DataRow>, Iterator<Data
     DataTableSpec getKNIMETableSpec();
 
     /**
-     * @return the {@link DBColumnContainer} that represents the result of the query
+     * @return the {@link DBColumn} array that represents the result of the query
      */
-    DBColumnContainer getDBTableSpec();
+    DBColumn[] getDBTableSpec();
+
+    //TK_TODO: We should replace the DBColumn[] with a new interface e.g. DBDataObjectSpec also see DBDataObject class
 
 }

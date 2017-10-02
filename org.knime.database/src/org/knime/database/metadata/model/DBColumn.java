@@ -71,19 +71,19 @@ public interface DBColumn extends DBObject {
      */
     SQLType getColumnType();
 
-    /**
-     * Get the parent's name of this DBColumn.
-     *
-     * @return the parent's name
-     */
-    String getColumnContainerName();
-
-    /**
-     * Get the parent's full name of this DBColumn, which is the schema name and the table/view name separated by dot,
-     * e.g schemaName.tableName.
-     *
-     * @return the full parent's name
-     */
-    String getFullColumnContainerName();
+//    /**
+//     * Get the parent's name of this DBColumn.
+//     *
+//     * @return the parent's name
+//     */
+//    String getColumnContainerName();
+//
+//    /**
+//     * Get the parent's full name of this DBColumn, which is the schema name and the table/view name separated by dot,
+//     * e.g schemaName.tableName.
+//     *
+//     * @return the full parent's name
+//     */
+//    String getFullColumnContainerName();
 
 }

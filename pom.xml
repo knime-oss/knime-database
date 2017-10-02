@@ -21,6 +21,8 @@
 
 	<modules>
 		<module>org.knime.database</module>
+		<module>org.knime.database.drivers</module>
+		<module>org.knime.database.drivers.oracle</module>
 		<module>org.knime.database.testing</module>
 	</modules>
 

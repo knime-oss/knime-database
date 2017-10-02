@@ -1,39 +1,31 @@
 package org.knime.database.test;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Properties;
 
-import org.h2.util.StringUtils;
+import org.knime.database.api.DBType;
 
 /**
- *
  *
  * @author Viktor Buria, KNIME.com
  */
 public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
-	public static final String DRIVER = "org.h2.Driver";
-
 	public static H2Builder builder() {
-		return new H2Builder("sa", "", true);
+		return new H2Builder(DBType.H2, "sa", "");
 	}
 
-	private H2Database(final String url, final String user, final String password, final boolean autoCommit,
-			final DefaultDBValidator dbValidator, final Connection initialConnection) {
-		super(url, user, password, autoCommit, dbValidator, initialConnection);
+	private H2Database(final DBType dbType, final String url, final Properties jdbcProperties,
+			final DefaultDBValidator dbValidator) {
+		super(dbType, url, jdbcProperties, dbValidator);
 	}
 
 	@Override
 	protected void cleanDatabase() throws SQLException {
 		getInitialConnection().createStatement().execute("DROP ALL OBJECTS");
-	}
-
-	@Override
-	public String getDriver() {
-		return DRIVER;
 	}
 
 	public static enum Mode {
@@ -48,8 +40,8 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
 		private String m_name = "test";
 
-		private H2Builder(final String user, final String password, final boolean autoCommit) {
-			super(user, password, autoCommit);
+		private H2Builder(final DBType dbType, final String user, final String password) {
+			super(dbType, user, password);
 		}
 
 		@Override
@@ -64,24 +56,32 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 		}
 
 		private String escapeSpecialChars(final String absolutePath) {
-			return StringUtils.replaceAll(absolutePath, "\\", "/");
+			return absolutePath.replaceAll("\\", "/");
+		}
+
+		public H2Builder withName(final String name) {
+			Objects.requireNonNull(name);
+			this.m_name = name;
+			return this;
+		}
+
+		public H2Builder withMode(final Mode mode) {
+			Objects.requireNonNull(mode);
+			return withProperty(PROP_MODE, mode.name());
 		}
 
 		@Override
 		@SuppressWarnings("resource")
-		public H2Database build() throws ClassNotFoundException, SQLException {
+		public H2Database build() throws SQLException {
 			final String url = DB_URL_PREFIX + m_name;
 			final Connection initialConnection = initDatabase();
 			final DefaultDBValidator dbValidator = new DefaultDBValidator(initialConnection);
-			return new H2Database(url, m_user, m_password, m_autoCommit, dbValidator, initialConnection);
+			return new H2Database(m_dbType, url, m_jdbcProperties, dbValidator);
 		}
 
-		private Connection initDatabase() throws SQLException, ClassNotFoundException {
-			Class.forName(DRIVER);
-
+		private Connection initDatabase() throws SQLException {
 			final String jdbcUrl = createJdbcUrl(m_name, m_properties);
-			final Connection connection = DriverManager.getConnection(jdbcUrl, m_user, m_password);
-			return connection;
+			return createConnection(m_dbType, jdbcUrl, m_jdbcProperties);
 		}
 
 		private String createJdbcUrl(final String name, final Map<String, String> properties) {
@@ -104,17 +104,6 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
 		private String normalizeString(final String input) {
 			return input == null ? null : input.replaceAll("\n", "").replaceAll(";", "\\\\;").trim();
-		}
-
-		public H2Builder withName(final String name) {
-			Objects.requireNonNull(name);
-			this.m_name = name;
-			return this;
-		}
-
-		public H2Builder withMode(final Mode mode) {
-			Objects.requireNonNull(mode);
-			return withProperty(PROP_MODE, mode.name());
 		}
 
 	}

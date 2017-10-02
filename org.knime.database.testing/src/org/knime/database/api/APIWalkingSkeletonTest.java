@@ -2,12 +2,14 @@ package org.knime.database.api;
 
 import java.sql.Connection;
 import java.sql.JDBCType;
+import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 import org.hamcrest.CoreMatchers;
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -23,7 +25,6 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-
 
 //@RunWith(MockitoJUnitRunner.class)
 
@@ -51,12 +52,19 @@ public class APIWalkingSkeletonTest {
 	@Mock
 	Connection m_connection;
 
-	/**
-	 *
-	 */
+	private H2Database m_database;
+
 	@Before
-	public void createMocks() {
+	public void setUp() throws SQLException {
 		MockitoAnnotations.initMocks(this);
+		m_database = H2Database.builder().build();
+	}
+
+	@After
+	public void tearDown() throws SQLException {
+		if (m_database != null) {
+			m_database.dispose();
+		}
 	}
 
 	@Test
@@ -73,15 +81,16 @@ public class APIWalkingSkeletonTest {
 		final StringCell stringCellJohn = new StringCell("John");
 		final StringCell stringCellSarah = new StringCell("Sarah");
 
-		Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn,stringCellSarah);
+		Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn,
+				stringCellSarah);
 
-		final KNIMEDBProperties knimeDBProperties =new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
+		final KNIMEDBProperties knimeDBProperties = new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
 
-	     final String init = "CREATE TABLE USER(username VARCHAR (256)); "
-	                + "INSERT INTO USER(username) VALUES ('John'); "
-	                + "INSERT INTO USER(username) VALUES ('Sarah')";
+		final String initScript = "CREATE TABLE USER(username VARCHAR (256)); "
+				+ "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
+		m_database = H2Database.builder().withInitialScript(initScript).build();
 
-		final Connection connection = H2Database.builder().withInitialScript(init).build().connect();
+		final Connection connection = m_database.connect();
 
 		Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(connection, knimeDBProperties));
 

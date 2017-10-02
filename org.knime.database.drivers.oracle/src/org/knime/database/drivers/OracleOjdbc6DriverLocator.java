@@ -16,28 +16,18 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database;
+package org.knime.database.drivers;
 
-import java.sql.SQLException;
+public class OracleOjdbc6DriverLocator extends AbstractOracleDriverLocator {
 
-import org.junit.After;
-import org.knime.database.test.Database;
+	@Override
+	public String getDriverName() {
+		return "Embedded Oracle ojdbc6 driver";
+	}
 
-@SuppressWarnings("rawtypes")
-public abstract class AbstractDBTest<D extends Database> {
-
-	protected D m_database;
-
-	/*
-	 * @Before public void dbSetUp() throws ClassNotFoundException, SQLException {
-	 * m_database = initDatabase(); }
-	 */
-
-	@After
-	public void dbTearDown() throws SQLException {
-		if (m_database != null) {
-			m_database.dispose();
-		}
+	@Override
+	public String[] getDriverFiles() {
+		return new String[] { "lib/ojdbc6.jar" };
 	}
 
 }

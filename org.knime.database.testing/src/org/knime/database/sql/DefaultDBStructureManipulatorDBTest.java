@@ -8,11 +8,11 @@ import static org.mockito.Mockito.when;
 
 import java.sql.SQLException;
 
+import org.junit.After;
 import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.AbstractDBTest;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
@@ -24,8 +24,12 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
+/**
+ *
+ * @author Viktor Buria, KNIME.com
+ */
 @SuppressWarnings("javadoc")
-public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest<H2Database> {
+public class DefaultDBStructureManipulatorDBTest {
 
 	private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE PUBLIC.TEST_TABLE\r\n"
 			+ "(COL1 INTEGER NOT NULL,\r\n" + "COL2 CHAR(25),\r\n" + "COL3 VARCHAR(25) NOT NULL,\r\n" + "COL4 DATE,\r\n"
@@ -47,6 +51,15 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest<H2Databa
 	private DBTableStatmentCreator m_statmentCreator;
 	@Mock
 	private DBSchemaObject m_dbSchemaObject;
+
+	private H2Database m_database;
+
+	@After
+	public void tearDown() throws SQLException {
+		if (m_database != null) {
+			m_database.dispose();
+		}
+	}
 
 	@Test
 	public void canDropDatabaseTable() throws CanceledExecutionException, SQLException, ClassNotFoundException {
@@ -82,7 +95,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest<H2Databa
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
 	}
 
-	// @Test
+	//@Test
 	public void canCreateTableAsSelect() throws CanceledExecutionException, SQLException, ClassNotFoundException {
 		// given
 		m_database = H2Database.builder().build();

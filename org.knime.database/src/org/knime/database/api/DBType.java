@@ -54,6 +54,10 @@ package org.knime.database.api;
  */
 public class DBType {
 
+    public static final DBType H2 = new DBType("h2", "H2 Database");
+    public static final DBType POSTGRES = new DBType("postgres", "Postgres Database");
+    public static final DBType ORACLE = new DBType("oracle", "Oracle Database");
+
 
     private final String m_type;
     private final String m_name;
@@ -61,8 +65,8 @@ public class DBType {
     /**
      * @param name unique name that is used for registration and lookup
      */
-    public DBType(final String name) {
-        this(name, name);
+    public DBType(final String type) {
+        this(type, type);
     }
 
     /**
@@ -87,6 +91,41 @@ public class DBType {
      */
     public String getName() {
         return m_name;
+    }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((m_type == null) ? 0 : m_type.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        DBType other = (DBType)obj;
+        if (m_type == null) {
+            if (other.m_type != null) {
+                return false;
+            }
+        } else if (!m_type.equals(other.m_type)) {
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    public String toString() {
+        return "DBType [m_type=" + m_type + ", m_name=" + m_name + "]";
     }
 
 }

@@ -7,7 +7,6 @@ import java.sql.SQLException;
 
 /**
  *
- *
  * @author Viktor Buria, KNIME.com
  */
 public class DefaultDBValidator implements DBValidator {
@@ -18,6 +17,14 @@ public class DefaultDBValidator implements DBValidator {
 	public DefaultDBValidator(final Connection connection) throws SQLException {
 		m_connection = connection;
 		m_metaData = m_connection.getMetaData();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public Connection getConnection() {
+		return m_connection;
 	}
 
 	/**

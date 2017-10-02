@@ -46,7 +46,7 @@
  * History
  *   Sep 26, 2017 (Tobias): created
  */
-package org.knime.database.driver;
+package org.knime.database.drivers;
 
 import java.sql.Driver;
 
@@ -85,4 +85,35 @@ public class DBDriverWrapper {
     public ClassLoader getClassLoader() {
         return (m_driver != null) ? m_driver.getClass().getClassLoader() : null;
     }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((m_driverDefinition == null) ? 0 : m_driverDefinition.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        DBDriverWrapper other = (DBDriverWrapper)obj;
+        if (m_driverDefinition == null) {
+            if (other.m_driverDefinition != null) {
+                return false;
+            }
+        } else if (!m_driverDefinition.equals(other.m_driverDefinition)) {
+            return false;
+        }
+        return true;
+    }
+
 }

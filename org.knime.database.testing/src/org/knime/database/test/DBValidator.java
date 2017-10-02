@@ -18,14 +18,16 @@
 
 package org.knime.database.test;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
  *
- *
  * @author Viktor Buria, KNIME.com
  */
 public interface DBValidator {
+
+	Connection getConnection();
 
 	Boolean hasTable(String tableNamePattern) throws SQLException;
 

@@ -46,68 +46,41 @@
  * History
  *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.driver;
+package org.knime.database.drivers;
 
-import java.sql.Driver;
+import java.util.List;
 
-import org.knime.core.util.Version;
 import org.knime.database.api.DBType;
-import org.knime.database.api.DBTypeProvider;
 
 /**
- * Container that holds information about a JDBC driver.
+ * Interface of the JDBC driver registry that manages all JDBC drivers.
  *
  * @author Tobias Koetter, KNIME
  */
-public class DriverDefinition implements DBTypeProvider {
-
-    private final String m_name;
-
-    private final Version m_version;
-
-    private final String m_driverClass;
-
-    private final DBType m_dbType;
+public interface DriverRegistry {
 
     /**
-     * @param name
-     * @param version
-     * @param driverClass
+     * @param definition
      */
-    public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType) {
-        this.m_name = name;
-        this.m_version = version;
-        this.m_driverClass = driverClass;
-        this.m_dbType = dbType;
-    }
+    void registerDriver(DriverDefinition definition);
 
     /**
-     * @return the unique name of the driver
+     * Searches for a driver following the rules of the driver lookup tree.
+     *
+     * @param definition the {@link DriverDefinition}
+     * @return {@link DBDriverWrapper}
      */
-    public String getName() {
-        return m_name;
-    }
+    DBDriverWrapper getDriver(DriverDefinition definition);
 
     /**
-     * @return the driver {@link Version}
+     * @param type the {@link DBType}
+     * @return all {@link DriverDefinition}s that are compatible with the given {@link DBType}
      */
-    public Version getVersion() {
-        return m_version;
-    }
+    List<DBDriverWrapper> getDriver(DBType type);
 
     /**
-     * @return the Java class that implements {@link Driver}
+     * @param type the {@link DBType}
+     * @return the {@link DriverDefinition} with the highest version that is compatible with the given {@link DBType}
      */
-    public String getDriverClass() {
-        return m_driverClass;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBType getDBType() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+    DBDriverWrapper getLatestDriver(DBType type);
 }

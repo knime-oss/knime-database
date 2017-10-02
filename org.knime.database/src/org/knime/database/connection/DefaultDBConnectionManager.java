@@ -54,7 +54,7 @@ import java.sql.SQLException;
 import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.drivers.DBDriverWrapper;
 
 /**
  *

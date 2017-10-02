@@ -3,8 +3,10 @@ package org.knime.database.test;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+import org.knime.database.api.DBType;
+import org.knime.database.drivers.DBDriverWrapper;
+
 /**
- *
  *
  * @author Viktor Buria, KNIME.com
  */
@@ -16,7 +18,9 @@ public interface Database<V extends DBValidator> {
 
 	String getPassword();
 
-	String getDriver();
+	DBType getDbType();
+
+	DBDriverWrapper getDriver();
 
 	V getValidator();
 
@@ -41,9 +45,9 @@ public interface Database<V extends DBValidator> {
 
 		B withPassword(String password);
 
-		B withoutAutoCommit();
-
 		B withProperty(String key, String value);
+
+		B withJdbcProperty(String key, String value);
 
 		B withInitialScript(String sql);
 

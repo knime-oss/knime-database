@@ -1,28 +1,37 @@
 package org.knime.database.test;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Properties;
+
+import org.knime.database.api.DBType;
+import org.knime.database.drivers.DBDriverWrapper;
+import org.knime.database.drivers.DefaultDriverRegistry;
+import org.knime.database.drivers.DriverRegistry;
 
 /**
- *
  *
  * @author Viktor Buria, KNIME.com
  */
 public abstract class AbstractDatabase<V extends DBValidator> implements Database<V> {
 
+	private static final String JDBC_PROPERTY_USER = "user";
+	private static final String JDBC_PROPERTY_PASSWORD = "password";
+
+	private static final DriverRegistry DRIVER_REGISTRY = new DefaultDriverRegistry();
+
+	private final DBType m_dbType;
+
+	private final DBDriverWrapper m_driver;
+
 	private final String m_url;
 
-	private final String m_user;
-
-	private final String m_password;
-
-	private final boolean m_autoCommit;
+	private final Properties m_jdbcProperties;
 
 	private final V m_dbValidator;
 
@@ -30,17 +39,40 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
 	private final List<Connection> m_openConnections = new ArrayList<>();
 
-	protected AbstractDatabase(final String url, final String user, final String password, final boolean autoCommit,
-			final V dbValidator, final Connection initialConnection) {
+	protected AbstractDatabase(final DBType dbType, final String url, final Properties jdbcProperties,
+			final V dbValidator) {
+		m_dbType = dbType;
+		m_driver = DRIVER_REGISTRY.getLatestDriver(dbType);
 		m_url = url;
-		m_user = user;
-		m_password = password;
-		m_autoCommit = autoCommit;
+		m_jdbcProperties = cloneProperties(jdbcProperties);
 		m_dbValidator = dbValidator;
-		m_openConnections.add(initialConnection);
+		m_openConnections.add(dbValidator.getConnection());
+	}
+
+	private Properties cloneProperties(final Properties properties) {
+		final Properties clonedProperties = new Properties();
+		clonedProperties.putAll(properties);
+		return clonedProperties;
 	}
 
 	abstract protected void cleanDatabase() throws SQLException;
+
+	protected static Connection createConnection(final DBType dbType, final String url, final Properties jdbcProperties)
+			throws SQLException {
+		final DBDriverWrapper driverWrapper = DRIVER_REGISTRY.getLatestDriver(dbType);
+		final Connection connection = driverWrapper.getDriver().connect(url, jdbcProperties);
+		return connection;
+	}
+
+	@Override
+	public DBType getDbType() {
+		return m_dbType;
+	}
+
+	@Override
+	public DBDriverWrapper getDriver() {
+		return m_driver;
+	}
 
 	@Override
 	public String getUrl() {
@@ -49,12 +81,12 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
 	@Override
 	public String getUser() {
-		return m_user;
+		return m_jdbcProperties.getProperty(JDBC_PROPERTY_USER);
 	}
 
 	@Override
 	public String getPassword() {
-		return m_password;
+		return m_jdbcProperties.getProperty(JDBC_PROPERTY_PASSWORD);
 	}
 
 	@Override
@@ -72,8 +104,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	@Override
 	public synchronized Connection connect() throws SQLException {
 		checkDisposed();
-		final Connection connection = DriverManager.getConnection(getUrl(), m_user, m_password);
-		connection.setAutoCommit(m_autoCommit);
+		final Connection connection = createConnection(getDbType(), getUrl(), m_jdbcProperties);
 		m_openConnections.add(connection);
 		return connection;
 	}
@@ -106,51 +137,52 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	protected static abstract class AbstractBuilder<B extends Builder, D extends Database> implements Builder<B, D> {
 
-		protected String m_user;
-
-		protected String m_password;
-
-		protected boolean m_autoCommit = true;
+		protected final DBType m_dbType;
 
 		protected final Map<String, String> m_properties = new LinkedHashMap<>();
 
+		protected final Properties m_jdbcProperties = new Properties();
 
-		/**Constructor for class AbstractBuilder.
+		/**
+		 * Constructor for class AbstractBuilder.
+		 *
 		 * @param user
 		 * @param password
 		 * @param autoCommit
 		 */
-		public AbstractBuilder(final String user, final String password, final boolean autoCommit) {
-			m_user = user;
-			m_password = password;
-			m_autoCommit = autoCommit;
+		public AbstractBuilder(final DBType dbType, final String user, final String password) {
+			m_dbType = dbType;
+			withJdbcProperty(JDBC_PROPERTY_USER, user);
+			withJdbcProperty(JDBC_PROPERTY_PASSWORD, password);
 		}
 
 		@Override
 		public B withUser(final String user) {
 			Objects.requireNonNull(user);
-			m_user = user;
+			withJdbcProperty(JDBC_PROPERTY_USER, user);
 			return (B) this;
 		}
 
 		@Override
 		public B withPassword(final String password) {
 			Objects.requireNonNull(password);
-			m_password = password;
-			return (B) this;
-		}
-
-		@Override
-		public B withoutAutoCommit() {
-			m_autoCommit = false;
+			withJdbcProperty(JDBC_PROPERTY_PASSWORD, password);
 			return (B) this;
 		}
 
 		@Override
 		public B withProperty(final String key, final String value) {
-			if (key != null && value != null) {
-				m_properties.put(key, value);
-			}
+			Objects.requireNonNull(key);
+			Objects.requireNonNull(value);
+			m_properties.put(key, value);
+			return (B) this;
+		}
+
+		@Override
+		public B withJdbcProperty(final String key, final String value) {
+			Objects.requireNonNull(key);
+			Objects.requireNonNull(value);
+			m_jdbcProperties.put(key, value);
 			return (B) this;
 		}
 

@@ -44,43 +44,31 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 21, 2017 (Tobias): created
+ *   Sep 27, 2017 (Tamas_Pacsay): created
  */
-package org.knime.database.driver;
+package org.knime.database.drivers;
 
-import java.util.Collection;
-
-import org.knime.database.api.DBType;
+import org.knime.database.api.DBTypeProvider;
 
 /**
- * Interface of the JDBC driver registry that manages all JDBC drivers.
+ * The interface for the extension point / extensions
  *
- * @author Tobias Koetter, KNIME
+ * @author Tamas_Pacsay
  */
-public interface DriverRegistry {
+public interface DBDriverLocator extends DBTypeProvider {
 
     /**
-     * @param definition
+     * @return the name of the database driver
      */
-    void registerDriver(DriverDefinition definition);
+    String getDriverName();
 
     /**
-     * Searches for a driver following the rules of the driver lookup tree.
-     *
-     * @param definition the {@link DriverDefinition}
-     * @return {@link DBDriverWrapper}
+     * @return the relative path of the driver files
      */
-    DBDriverWrapper getDriver(DriverDefinition definition);
+    String[] getDriverFiles();
 
     /**
-     * @param type the {@link DBType}
-     * @return all {@link DriverDefinition}s that are compatible with the given {@link DBType}
+     * @return The name of the driver class
      */
-    Collection<DBDriverWrapper> getDriver(DBType type);
-
-    /**
-     * @param type the {@link DBType}
-     * @return the {@link DriverDefinition} with the highest version that is compatible with the given {@link DBType}
-     */
-    DBDriverWrapper getLatestDriver(DBType type);
+    String getDriverClassName();
 }

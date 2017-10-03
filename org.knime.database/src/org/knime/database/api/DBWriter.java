@@ -48,6 +48,8 @@
  */
 package org.knime.database.api;
 
+import java.sql.SQLException;
+
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.metadata.model.DBSchemaObject;
@@ -61,6 +63,10 @@ public interface DBWriter {
     //constructor with DBConnection, TransactionHandler, KNIMEProperties
 
     //DBWriter needs to support any number of DMLStatus and DMLWarningListener
+
+    //TODO
+    //only dbconnection, insert, update, delete -- merge???
+    //old framework DB writer - > copy new db writer   DBWriterImpl
 
     /**
      * @param listener {@link DMLStatusListener} that provides status information on a data manipulation operation
@@ -80,7 +86,7 @@ public interface DBWriter {
      * @throws CanceledExecutionException if the user has canceled the operation
      */
     DMLResult insert(ExecutionMonitor exec, DBSchemaObject table, InsertParameters params)
-    throws CanceledExecutionException;
+    throws CanceledExecutionException, InterruptedException, SQLException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation

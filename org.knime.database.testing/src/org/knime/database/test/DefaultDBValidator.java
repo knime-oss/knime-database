@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 /**
  *
@@ -34,6 +35,21 @@ public class DefaultDBValidator implements DBValidator {
 	public Boolean hasTable(final String tableNamePattern) throws SQLException {
 		try (final ResultSet resultSet = m_metaData.getTables(null, null, tableNamePattern, null)) {
 			return Boolean.valueOf(resultSet.next());
+		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public int queryRowNumbers(final String query) throws SQLException {
+		try(Statement stmt = m_connection.createStatement();
+			ResultSet rs = stmt.executeQuery(query) ){
+			int count = 0;
+			while (rs.next()) {
+				count++;
+			}
+			return count;
 		}
 	}
 

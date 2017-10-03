@@ -25,7 +25,7 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
 	@Override
 	protected void cleanDatabase() throws SQLException {
-		getInitialConnection().createStatement().execute("DROP ALL OBJECTS");
+		getValidator().getConnection().createStatement().execute("DROP ALL OBJECTS");
 	}
 
 	public static enum Mode {
@@ -74,8 +74,8 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 		@SuppressWarnings("resource")
 		public H2Database build() throws SQLException {
 			final String url = DB_URL_PREFIX + m_name;
-			final Connection initialConnection = initDatabase();
-			final DefaultDBValidator dbValidator = new DefaultDBValidator(initialConnection);
+			final Connection validatorConnection = initDatabase();
+			final DefaultDBValidator dbValidator = new DefaultDBValidator(validatorConnection);
 			return new H2Database(m_dbType, url, m_jdbcProperties, dbValidator);
 		}
 

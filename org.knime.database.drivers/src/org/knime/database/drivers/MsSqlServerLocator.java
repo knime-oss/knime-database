@@ -18,8 +18,6 @@
 
 package org.knime.database.drivers;
 
-import java.net.URL;
-
 import org.knime.database.api.DBType;
 
 /*

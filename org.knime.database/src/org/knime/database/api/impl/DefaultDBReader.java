@@ -54,14 +54,9 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.List;
 
-import org.knime.core.data.DataCell;
-import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
-import org.knime.core.data.def.DefaultRow;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBReader;
@@ -130,7 +125,7 @@ public class DefaultDBReader implements DBReader {
         DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(resultSetMetaData, converterFactories);
         DBColumn[] dbTableSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
 
-        DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbTableSpec, rs, converterArray, 0);
+        DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbTableSpec, rs, converterArray);
         return dbRowoutput;
     }
 
@@ -146,33 +141,6 @@ public class DefaultDBReader implements DBReader {
         }
 
         return converterArray;
-    }
-
-    private List<DataRow> readRows(final ResultSet rs, final DB2KNIMETypeConverter[] converterArray)
-        throws SQLException, IOException {
-
-        int currentRowNumber = 0;
-        List<DataRow> dbRowList = new ArrayList<>();
-        while (rs.next()) {
-            currentRowNumber++;
-            List<DataCell> dataCellList = readCells(rs, converterArray);
-            DataRow dataRow = new DefaultRow("Row" + currentRowNumber, dataCellList);
-            dbRowList.add(dataRow);
-        }
-
-        return dbRowList;
-    }
-
-    private List<DataCell> readCells(final ResultSet rs, final DB2KNIMETypeConverter[] converterArray)
-        throws SQLException, IOException {
-        List<DataCell> dataCellList = new ArrayList<>();
-
-        for (int i = 0; i < converterArray.length; i++) {
-            DataCell dataCell = converterArray[i].readValue(rs, i + 1);
-            dataCellList.add(dataCell);
-        }
-
-        return dataCellList;
     }
 
 }

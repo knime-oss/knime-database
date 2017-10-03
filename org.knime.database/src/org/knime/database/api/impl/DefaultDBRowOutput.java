@@ -49,8 +49,10 @@
 package org.knime.database.api.impl;
 
 import java.io.IOException;
+import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Iterator;
 
 import org.knime.core.data.DataCell;
@@ -83,15 +85,13 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param dbTableSpec
      * @param resultSet
      * @param db2KNIMETypeConverters
-     * @param startRowId
      */
     public DefaultDBRowOutput(final DataTableSpec knimeTableSpec, final DBColumn[] dbTableSpec,  final ResultSet resultSet,
-                              final DB2KNIMETypeConverter[] db2KNIMETypeConverters, final long startRowId) {
+                              final DB2KNIMETypeConverter[] db2KNIMETypeConverters) {
         this.m_knimeTableSpec = knimeTableSpec;
         this.m_dbTableSpec = dbTableSpec;
         this.m_resultSet = resultSet;
         this.m_db2KNIMETypeConverters = db2KNIMETypeConverters;
-        this.m_rowCounter = startRowId;
     }
 
     /**
@@ -161,7 +161,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private void closeResultSet() {
         try {
+            Statement stmt = m_resultSet.getStatement();
+            Connection connection = stmt.getConnection();
             m_resultSet.close();
+            stmt.close();
+            connection.close();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

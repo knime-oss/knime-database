@@ -116,4 +116,12 @@ public class DBDriverWrapper {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return "DBDriverWrapper [m_driverDefinition=" + m_driverDefinition + ", m_driver=" + m_driver + "]";
+    }
+
 }

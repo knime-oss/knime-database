@@ -52,11 +52,7 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.sql.Driver;
 import java.util.Arrays;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.FileLocator;
@@ -86,7 +82,8 @@ public final class DefaultDriverRegistry implements DriverRegistry {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDriverRegistry.class);
 
-    private final Map<DriverDefinition, DBDriverWrapper> m_driverWrapperMap = new HashMap<>();
+//    private final Map<DriverDefinition, DBDriverWrapper> m_driverWrapperMap = new HashMap<>();
+    private final DBDriverSearchTree m_dbDriverSearchTree;
 
     /**
      * For testability reasons IExtensionRegistry registry <- Platform.getExtensionRegistry(); On the other hand after
@@ -94,6 +91,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      * enough to fetch once in a session.
      */
     public DefaultDriverRegistry() {
+        m_dbDriverSearchTree = new DBDriverSearchTree();
         final IExtensionRegistry extentionRegistry = Platform.getExtensionRegistry();
         loadDriversFromExtensionPoint(extentionRegistry);
     }
@@ -113,7 +111,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
     @Override
     public DBDriverWrapper getDriver(final DriverDefinition definition) {
         //TODO: Implement search Tree!
-        return m_driverWrapperMap.get(definition);
+        return m_dbDriverSearchTree.getDriver( definition);
     }
 
     /**
@@ -121,10 +119,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      */
     @Override
     public List<DBDriverWrapper> getDriver(final DBType type) {
-        final List<DBDriverWrapper> drivers =
-            m_driverWrapperMap.entrySet().stream().filter(entry -> type.equals(entry.getKey().getDBType()))
-                .map(entry -> entry.getValue()).collect(Collectors.toList());
-        return drivers;
+        return m_dbDriverSearchTree.getDriver( type);
     }
 
     /**
@@ -132,15 +127,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      */
     @Override
     public DBDriverWrapper getLatestDriver(final DBType type) {
-        final DBDriverWrapper driver =
-            m_driverWrapperMap.entrySet().stream().filter(entry -> type.equals(entry.getKey().getDBType()))
-                .map(entry -> entry.getValue()).sorted(getLatestDriverFirst()).findFirst().get();
-        return driver;
-    }
-
-    private Comparator<? super DBDriverWrapper> getLatestDriverFirst() {
-        return (driver1, driver2) -> -driver1.getDriverDefinition().getVersion()
-            .compareTo(driver2.getDriverDefinition().getVersion());
+        return m_dbDriverSearchTree.getLatestDriver( type);
     }
 
     private void loadDriversFromExtensionPoint(final IExtensionRegistry extentionRegistry) {
@@ -179,14 +166,8 @@ public final class DefaultDriverRegistry implements DriverRegistry {
                             final Bundle bundle = findBundle(configurationElement);
                             try {
                                 DBDriverWrapper dBDriverWrapper = loadDBDriverWrapper(dBDriverLocator, bundle);
-                                m_driverWrapperMap.merge(dBDriverWrapper.getDriverDefinition(), dBDriverWrapper,
-                                    (oldValue, newValue) -> {
-                                        LOGGER.warn(
-                                            "::loadDriversFromExtensionPoint() registry already contains driver definition : "
-                                                + dBDriverWrapper.getDriverDefinition()
-                                                + " skipped ------------------------------------------------");
-                                        return oldValue;
-                                    });
+
+                                m_dbDriverSearchTree.addDriver(dBDriverWrapper);
                             } catch (ClassNotFoundException | IllegalAccessException
                                     | InstantiationException classNotFoundException) {
                                 LOGGER.error(

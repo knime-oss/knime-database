@@ -12,5 +12,23 @@
       <DBDriverLocator
             driverLocator="org.knime.database.drivers.H2DriverLocator">
       </DBDriverLocator>
+   </extension>
+   <extension
+         point="org.knime.database.DBDriverLocatorExtensionPoint">
+      <DBDriverLocator
+            driverLocator="org.knime.database.drivers.MySqlLocator">
+      </DBDriverLocator>
+   </extension>
+   <extension
+         point="org.knime.database.DBDriverLocatorExtensionPoint">
+      <DBDriverLocator
+            driverLocator="org.knime.database.drivers.MsSqlServerLocator">
+      </DBDriverLocator>
+   </extension>
+   <extension
+         point="org.knime.database.DBDriverLocatorExtensionPoint">
+      <DBDriverLocator
+            driverLocator="org.knime.database.drivers.SqlLiteDriverLocator">
+      </DBDriverLocator>
    </extension>   
 </plugin>

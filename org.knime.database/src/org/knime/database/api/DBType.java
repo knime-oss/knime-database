@@ -57,13 +57,15 @@ public class DBType {
     public static final DBType H2 = new DBType("h2", "H2 Database");
     public static final DBType POSTGRES = new DBType("postgres", "Postgres Database");
     public static final DBType ORACLE = new DBType("oracle", "Oracle Database");
-
+    public static final DBType MS_SQL_SERVER = new DBType("mssqlserver", "MS SQL Database");
+    public static final DBType MY_SQL = new DBType("mysql", "My SQL Database");
+    public static final DBType SQL_LITE = new DBType("sqllite", "SQL Lite Database");
 
     private final String m_type;
     private final String m_name;
 
     /**
-     * @param name unique name that is used for registration and lookup
+     * @param type unique name that is used for registration and lookup
      */
     public DBType(final String type) {
         this(type, type);

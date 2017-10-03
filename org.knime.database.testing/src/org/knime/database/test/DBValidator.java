@@ -31,4 +31,6 @@ public interface DBValidator {
 
 	Boolean hasTable(String tableNamePattern) throws SQLException;
 
+	int queryRowNumbers(final String query) throws SQLException;
+
 }

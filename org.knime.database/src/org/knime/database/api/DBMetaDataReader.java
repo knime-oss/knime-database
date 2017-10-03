@@ -50,6 +50,7 @@ package org.knime.database.api;
 
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -75,6 +76,6 @@ public interface DBMetaDataReader {
      * @return the {@link DatabaseMetaData}
      * @throws CanceledExecutionException if the user has canceled the operation
      */
-    ResultSetMetaData readQueryMetaData(ExecutionMonitor exec, SQLQuery query) throws CanceledExecutionException;
+    ResultSetMetaData readQueryMetaData(ExecutionMonitor exec, SQLQuery query) throws CanceledExecutionException, SQLException;
 
 }

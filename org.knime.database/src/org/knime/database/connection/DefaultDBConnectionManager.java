@@ -84,6 +84,8 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
             new AutoSetContextClassLoader(driverWrapper.getClassLoader())) {
             final PoolProperties properties = createPoolProperties();
             this.m_dataSource = new DataSource(properties);
+            // This is workaround to initialize a real DataSource object and preload Driver class
+            m_dataSource.testIdle();
         }
     }
 

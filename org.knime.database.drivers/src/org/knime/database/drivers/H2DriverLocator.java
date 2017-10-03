@@ -3,7 +3,7 @@ package org.knime.database.drivers;
 import org.knime.database.api.DBType;
 
 /*
- * pt++ : just a dummy implementation for testing purposes
+ * Class providing information about the H2 driver for fetching the driver over extension point
  */
 public class H2DriverLocator implements DBDriverLocator {
 

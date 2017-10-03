@@ -3,7 +3,7 @@ package org.knime.database.drivers;
 import org.knime.database.api.DBType;
 
 /*
- * pt++ : just a dummy implementation for testing purposes
+ * Class providing information about the Postgres driver for fetching the driver over extension point
  */
 public class PostgresDriverLocator implements DBDriverLocator {
 

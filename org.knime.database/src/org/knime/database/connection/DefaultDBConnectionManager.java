@@ -54,6 +54,7 @@ import java.sql.SQLException;
 import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.core.AutoSetContextClassLoader;
 import org.knime.database.drivers.DBDriverWrapper;
 
 /**
@@ -79,10 +80,11 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
         m_jdbcProps = jdbcProps;
         m_driverWrapper = driverWrapper;
 
-        final PoolProperties properties = createPoolProperties();
-
-        Thread.currentThread().setContextClassLoader(driverWrapper.getClassLoader());
-        this.m_dataSource = new DataSource(properties);
+        try (final AutoSetContextClassLoader setContextClassLoader =
+            new AutoSetContextClassLoader(driverWrapper.getClassLoader())) {
+            final PoolProperties properties = createPoolProperties();
+            this.m_dataSource = new DataSource(properties);
+        }
     }
 
     private PoolProperties createPoolProperties() {
@@ -109,11 +111,7 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
         properties.setMinIdle(1);
         properties.setLogAbandoned(true);
         properties.setRemoveAbandoned(true);
-//        properties.setJdbcInterceptors("org.apache.tomcat.jdbc.pool.interceptor.ConnectionState;"
-//            + "org.apache.tomcat.jdbc.pool.interceptor.StatementFinalizer");
-
-        properties.setJdbcInterceptors(
-            "org.apache.tomcat.jdbc.pool.interceptor.ConnectionState;"
+        properties.setJdbcInterceptors("org.apache.tomcat.jdbc.pool.interceptor.ConnectionState;"
             + "org.apache.tomcat.jdbc.pool.interceptor.StatementFinalizer;"
             + "org.apache.tomcat.jdbc.pool.interceptor.ResetAbandonedTimer");
 

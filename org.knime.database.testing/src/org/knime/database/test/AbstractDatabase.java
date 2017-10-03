@@ -35,7 +35,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
 	private final V m_dbValidator;
 
-	private final boolean m_disposed = false;
+	private boolean m_disposed = false;
 
 	private final List<Connection> m_openConnections = new ArrayList<>();
 
@@ -94,10 +94,6 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		return m_dbValidator;
 	}
 
-	protected Connection getInitialConnection() {
-		return m_openConnections.get(0);
-	}
-
 	/**
 	 * {@inheritDoc}
 	 */
@@ -114,9 +110,14 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	 */
 	@Override
 	public synchronized void dispose() throws SQLException {
+		if(m_disposed) {
+			return;
+		}
+
 		checkDisposed();
 		cleanDatabase();
 		closeConnections();
+		m_disposed = true;
 	}
 
 	private void checkDisposed() {
@@ -146,9 +147,9 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		/**
 		 * Constructor for class AbstractBuilder.
 		 *
+		 * @param dbType
 		 * @param user
 		 * @param password
-		 * @param autoCommit
 		 */
 		public AbstractBuilder(final DBType dbType, final String user, final String password) {
 			m_dbType = dbType;

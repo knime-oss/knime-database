@@ -52,6 +52,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -138,49 +139,74 @@ public class DefaultDBWriter implements DBWriter {
     public DMLResult insert(final ExecutionMonitor exec, final DBSchemaObject table, final InsertParameters params)
         throws CanceledExecutionException, InterruptedException, SQLException {
         exec.checkCanceled();
-
+        exec.setMessage("Start writing rows in database...");
         RowInput rowInput = params.getRowInput();
         DataTableSpec dataTableSpec = rowInput.getDataTableSpec();
-
         SQLQuery query = new SQLQuery("SELECT * FROM " + table.getName());
         ResultSetMetaData resultSetMetaData = m_dbMetaDataReader.readQueryMetaData(exec, query);
 
-        final Map<String, Integer> columnNames = getColumnNames(dataTableSpec);
+        final Map<String, Integer> columnNamesAndIndexes = getColumnNamesAndIndexes(dataTableSpec);
         //TODO false- insertnull
         boolean insertNullForMissingCols = false;
-        final String columnNamesForInsertStatement = getColumnNamesForInsertStatement(dataTableSpec, resultSetMetaData, insertNullForMissingCols, columnNames);
+        final String columnNamesForInsertStatement = getColumnNamesForInsertStatement(dataTableSpec, resultSetMetaData, insertNullForMissingCols, columnNamesAndIndexes);
 
-        final int[] metaDataMapToDataTAbleSpec = mapMetaDataWithDataTableSpec(resultSetMetaData, columnNames);
-
+        final int[] metaDataMapToDataTableSpec = mapMetaDataWithDataTableSpec(resultSetMetaData, columnNamesAndIndexes);
         KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories =  m_dbTypeConverterRegistry.getConverter(m_knimeDbProps, dataTableSpec, table.getSchemaName(), table.getName());
 
         final String insertStamtement =
-                createInsertStatment(table.getName(), columnNamesForInsertStatement.toString(), metaDataMapToDataTAbleSpec, insertNullForMissingCols);
+                createInsertStatment(table.getName(), columnNamesForInsertStatement.toString(), metaDataMapToDataTableSpec, insertNullForMissingCols);
 
         KNIME2DBTypeConverter[] knime2DBTypeConverters = getKnime2DBConverterArray(dataTableSpec, knime2DBTypeConverterFactories);
-
 
         LOGGER.debug("Executing SQL statement as prepareStatement: " + insertStamtement);
         final PreparedStatement ps = m_connection.prepareStatement(insertStamtement);
 
+        final int batchSize = params.batchSize();
+        int batchAdded = 0;
+
+        boolean autoCommit = m_connection.getAutoCommit();
+        m_connection.setAutoCommit(false);
+
         DataRow row;
         while( (row = rowInput.poll()) != null) {
-            for (int i = 0; i < metaDataMapToDataTAbleSpec.length; i++) {
-                if (metaDataMapToDataTAbleSpec[i] != -1 ) {
-                    final DataCell cell = row.getCell(metaDataMapToDataTAbleSpec[i]);
-                    knime2DBTypeConverters[metaDataMapToDataTAbleSpec[i]].writeValue(ps, i+1, cell);
+            for (int i = 0; i < metaDataMapToDataTableSpec.length; i++) {
+                if (metaDataMapToDataTableSpec[i] < 0) {
+                    ps.setNull(i+1, Types.NULL);
+                }else {
+                    final DataCell cell = row.getCell(metaDataMapToDataTableSpec[i]);
+                    knime2DBTypeConverters[metaDataMapToDataTableSpec[i]].writeValue(ps, i+1, cell);
                 }
             }
-            ps.execute();
+
+            if (batchSize > 1) {
+                batchAdded++;
+                ps.addBatch();
+
+                if (batchSize == batchAdded) {
+                    ps.executeBatch();
+                    batchAdded = 0;
+                }
+
+            }else {
+                ps.execute();
+            }
         }
+
+        if (batchSize > 1 && batchAdded != 0) {
+            ps.executeBatch();
+            batchAdded = 0;
+        }
+
+        m_connection.commit();
+        m_connection.setAutoCommit(autoCommit);
 
         return null;
     }
 
     private KNIME2DBTypeConverter[] getKnime2DBConverterArray(final DataTableSpec dataTableSpec, final KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories) {
-        int columnLenght = dataTableSpec.getNumColumns();
-        KNIME2DBTypeConverter[] knime2DBTypeConverters = new KNIME2DBTypeConverter[columnLenght];
-        for (int i=0; i < columnLenght; i++) {
+        int columnLength = dataTableSpec.getNumColumns();
+        KNIME2DBTypeConverter[] knime2DBTypeConverters = new KNIME2DBTypeConverter[columnLength];
+        for (int i=0; i < columnLength; i++) {
             final DataColumnSpec cspec = dataTableSpec.getColumnSpec(i);
             knime2DBTypeConverters[i] = knime2DBTypeConverterFactories[i].getConverter(m_knimeDbProps, cspec.getType());
         }
@@ -269,13 +295,13 @@ public class DefaultDBWriter implements DBWriter {
         return columnNotInSpec.size() > 0;
     }
 
-    private Map<String, Integer> getColumnNames(final DataTableSpec dataTableSpec) {
-        final Map<String, Integer> columnNames = new LinkedHashMap<>();
+    private Map<String, Integer> getColumnNamesAndIndexes(final DataTableSpec dataTableSpec) {
+        final Map<String, Integer> columnNamesAndIndexes = new LinkedHashMap<>();
         for (int i = 0; i < dataTableSpec.getNumColumns(); i++) {
             String colName = replaceColumnName(dataTableSpec.getColumnSpec(i).getName());
-            columnNames.put(colName.toLowerCase(), i);
+            columnNamesAndIndexes.put(colName.toLowerCase(), i);
         }
-        return columnNames;
+        return columnNamesAndIndexes;
     }
 
     /**
@@ -317,12 +343,122 @@ public class DefaultDBWriter implements DBWriter {
 
     /**
      * {@inheritDoc}
+     * @throws InterruptedException
      */
     @Override
     public DMLResult delete(final ExecutionMonitor exec, final DBSchemaObject table, final DeleteParameters params)
-        throws CanceledExecutionException {
-        // TODO Auto-generated method stub
+        throws CanceledExecutionException, SQLException, InterruptedException {
+        exec.checkCanceled();
+        exec.setMessage("Start deleting rows in database...");
+        RowInput rowInput = params.getRowInput();
+        DataTableSpec dataTableSpec = rowInput.getDataTableSpec();
+
+        String[] whereColumns = params.whereColumns();
+        final String deleteQuery = getDeleteQuery(table, whereColumns);
+
+        int[] whereColumnsDataSpecMapping = getWhereColumnsDataSpecMapping(whereColumns,dataTableSpec);
+
+        KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories = getConverterFactoriesFromColumnMapping(dataTableSpec, whereColumnsDataSpecMapping);
+        KNIME2DBTypeConverter[] knime2DBTypeConverters = getKnime2DBConverterArrayFromMapping(dataTableSpec, whereColumnsDataSpecMapping, knime2DBTypeConverterFactories);
+
+        LOGGER.debug("Executing SQL statement as prepareStatement: " + deleteQuery);
+        final PreparedStatement ps = m_connection.prepareStatement(deleteQuery);
+
+        final int batchSize = params.batchSize();
+        int batchAdded = 0;
+
+        boolean autoCommit = m_connection.getAutoCommit();
+        m_connection.setAutoCommit(false);
+
+        DataRow row;
+        while( (row = rowInput.poll()) != null) {
+            for (int i = 0; i < whereColumns.length; i++) {
+               final int columnIndex = dataTableSpec.findColumnIndex(whereColumns[i]);
+               final DataCell cell = row.getCell(columnIndex);
+               knime2DBTypeConverters[i].writeValue(ps, i+1, cell);
+            }
+
+            if (batchSize > 1) {
+                batchAdded++;
+                ps.addBatch();
+
+                if (batchSize == batchAdded) {
+                    ps.executeBatch();
+                    batchAdded = 0;
+                }
+
+            }else {
+                ps.execute();
+            }
+        }
+
+        if (batchSize > 1 && batchAdded != 0) {
+            ps.executeBatch();
+            batchAdded = 0;
+        }
+
+        m_connection.commit();
+        m_connection.setAutoCommit(autoCommit);
+
         return null;
+    }
+
+
+
+    private KNIME2DBTypeConverterFactory[] getConverterFactoriesFromColumnMapping(final DataTableSpec dataTableSpec, final int[] columnMapping) {
+        int columnMappingLength = columnMapping.length;
+        KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories = new KNIME2DBTypeConverterFactory[columnMappingLength];
+        for(int i=0; i < columnMappingLength; i++) {
+            DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
+            knime2DBTypeConverterFactories[i] = m_dbTypeConverterRegistry.getConverter(m_knimeDbProps, cspec.getType());
+        }
+        return knime2DBTypeConverterFactories;
+    }
+
+    private int[] getWhereColumnsDataSpecMapping(final String[] whereColumns, final DataTableSpec dataTableSpec) {
+        int whereColumnsLength = whereColumns.length;
+        int[] whereColumnsDataSpecMapping = new int[whereColumnsLength];
+
+        String[] columnNamesInDataSpec = dataTableSpec.getColumnNames();
+
+        for (int i=0; i < whereColumnsLength; i++) {
+
+            String whereColumnName = whereColumns[i];
+
+            if (!dataTableSpec.containsName(whereColumnName)) {
+                throw new RuntimeException("column not find");
+            }
+
+            for (int j=0;j<columnNamesInDataSpec.length;j++) {
+                if (columnNamesInDataSpec[j].equals(whereColumnName)) {
+                    whereColumnsDataSpecMapping[i] = j;
+                    break;
+                }
+            }
+        }
+        return whereColumnsDataSpecMapping;
+    }
+
+    private KNIME2DBTypeConverter[] getKnime2DBConverterArrayFromMapping(final DataTableSpec dataTableSpec, final int[] columnMapping, final KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories) {
+        int columnLength = columnMapping.length;
+        KNIME2DBTypeConverter[] knime2DBTypeConverters = new KNIME2DBTypeConverter[columnLength];
+        for (int i=0; i < columnLength; i++) {
+            final DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
+            knime2DBTypeConverters[i] = knime2DBTypeConverterFactories[i].getConverter(m_knimeDbProps, cspec.getType());
+        }
+        return knime2DBTypeConverters;
+    }
+
+    private String getDeleteQuery(final DBSchemaObject table, final String[] whereColumns) {
+        final StringBuilder deleteQuery = new StringBuilder("DELETE FROM " + table.getName() + " WHERE");
+        for (int i = 0; i < whereColumns.length; i++) {
+            if (i > 0) {
+                deleteQuery.append(" AND");
+            }
+            final String newColumnName = replaceColumnName(whereColumns[i]);
+            deleteQuery.append(" " + newColumnName + " = ?");
+        }
+        return deleteQuery.toString();
     }
 
 }

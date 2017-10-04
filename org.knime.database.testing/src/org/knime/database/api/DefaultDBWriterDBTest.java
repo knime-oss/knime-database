@@ -67,6 +67,9 @@ public class DefaultDBWriterDBTest {
 	private InsertParameters m_insertParameters;
 
 	@Mock
+	private DeleteParameters m_deleteParameters;
+
+	@Mock
 	private DBMetaDataReader m_dbMetaDataReader;
 
 	@Mock
@@ -100,6 +103,7 @@ public class DefaultDBWriterDBTest {
 
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(10);
 		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
 		final DataCell[] dataCellArrayJohn = {new StringCell("John"), new IntCell(1)};
 		final DataCell[] dataCellArraySarah = {new StringCell("Sarah"), new IntCell(2)};
@@ -125,6 +129,43 @@ public class DefaultDBWriterDBTest {
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 
 		Assert.assertThat(actualRowNumbers, Matchers.is(2));
+	}
+
+	@Test
+	public void canDeleteFromH2Database() throws Exception {
+		//given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); INSERT INTO users(userid, username) VALUES(1, 'John'); INSERT INTO users(userid, username) VALUES(2, 'Sarah');";
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataColumnSpec[] dataColumnSpec = DataTableSpec.createColumnSpecs(new String[]{"username", "other" , "userid"}, new DataType[]{ DataType.getType(StringCell.class), DataType.getType(IntCell.class) , DataType.getType(IntCell.class)} );
+		final DataTableSpec dataTableSpec = new DataTableSpec(dataColumnSpec);
+
+		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_deleteParameters.batchSize()).thenReturn(10);
+		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
+		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
+		final DataCell[] dataCellArrayJohn = {new StringCell("John"), new IntCell(2) , new IntCell(1)};
+		Mockito.when(m_rowInput.poll()).thenReturn(new DefaultRow("0", dataCellArrayJohn), null);
+
+		m_dbMetaDataReader = new DefaultDBMetaDataReader(m_connection, knimeDBProperties);
+
+		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
+		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
+
+		final DefaultDBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();
+		final KNIME2DBTypeConverterFactory[] knime2DBConverterFactories = {new DBTypeConverterInteger(), new DefaultKNIME2DBTypeConverter()};
+		converterRegistry.add(knime2DBConverterFactories);
+        final KNIMEDBProperties dbprops = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
+
+		final DBWriter dbWriter = new DefaultDBWriter(m_connection,dbprops,m_dbMetaDataReader,converterRegistry);
+
+		//when
+		dbWriter.delete(m_executionMonitor, m_dbSchemaObject, m_deleteParameters);
+
+		//then
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 
 	}
 

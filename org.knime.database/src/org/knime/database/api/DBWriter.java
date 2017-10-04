@@ -85,6 +85,8 @@ public interface DBWriter {
      * @param params {@link InsertParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws InterruptedException
+     * @throws SQLException
      */
     DMLResult insert(ExecutionMonitor exec, DBSchemaObject table, InsertParameters params)
         throws CanceledExecutionException, InterruptedException, SQLException;
@@ -115,7 +117,9 @@ public interface DBWriter {
      * @param params {@link DeleteParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
+     * @throws InterruptedException
      */
     DMLResult delete(ExecutionMonitor exec, DBSchemaObject table, DeleteParameters params)
-        throws CanceledExecutionException;
+        throws CanceledExecutionException, SQLException , InterruptedException;
 }

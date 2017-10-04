@@ -24,11 +24,15 @@ import org.knime.database.types.converter.date.newtypes.DBTypeConverterZonedDate
 public class DBReaderTest {
 
 	private Connection createConnection() throws Exception {
-		/*final DBConnectionProperties connectionProps = new DBConnectionProperties(
-				"jdbc:oracle:thin:@localhost:49161:xe", "knime", "admin");
-		final DatabaseConnectionHelper databaseConnectionHelper = new DatabaseConnectionHelper(connectionProps,
-				"oracle.jdbc.OracleDriver", "C:\\Users\\mor_kalla\\Desktop\\drivers\\ojdbc7.jar");
-		return databaseConnectionHelper.getConnectionFromConnectionManager();*/
+		/*
+		 * final DBConnectionProperties connectionProps = new
+		 * DBConnectionProperties( "jdbc:oracle:thin:@localhost:49161:xe",
+		 * "knime", "admin"); final DatabaseConnectionHelper
+		 * databaseConnectionHelper = new
+		 * DatabaseConnectionHelper(connectionProps, "oracle.jdbc.OracleDriver",
+		 * "C:\\Users\\mor_kalla\\Desktop\\drivers\\ojdbc7.jar"); return
+		 * databaseConnectionHelper.getConnectionFromConnectionManager();
+		 */
 
 		return null;
 	}
@@ -47,7 +51,8 @@ public class DBReaderTest {
 				new SQLQuery("SELECT \"datetime\", \"duration\", \"date\", \"time\", \"zoneddatetime\" FROM testdate"),
 				null, dbConverters);
 
-		for (final DataRow dataRow : dataRowOutput) {
+		while (dataRowOutput.hasNext()) {
+			final DataRow dataRow = dataRowOutput.next();
 			for (final DataCell dataCell : dataRow) {
 				System.out.print(dataCell.getType() + " - " + dataCell.toString() + "  ,  ");
 			}

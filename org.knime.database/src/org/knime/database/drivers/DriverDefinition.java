@@ -77,6 +77,7 @@ public class DriverDefinition implements DBTypeProvider {
      */
     public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType) {
         Objects.requireNonNull(name);
+        ////TODO: Check all variables to be not null and empty. See DBDriverSearchTree.isDriverDefinitionValid() and remove this.
         this.m_name = name;
         this.m_version = version;
         this.m_driverClass = driverClass;

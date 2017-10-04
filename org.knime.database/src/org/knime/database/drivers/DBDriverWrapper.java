@@ -64,6 +64,7 @@ public class DBDriverWrapper {
      * @param driverDefinition
      */
     public DBDriverWrapper(final DriverDefinition driverDefinition, final Driver driver) {
+        ////TODO: Check all fields that they are not empty or null and remove field access via this.
         this.m_driverDefinition = driverDefinition;
         this.m_driver = driver;
     }

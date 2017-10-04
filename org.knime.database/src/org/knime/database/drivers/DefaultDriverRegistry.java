@@ -85,6 +85,8 @@ public final class DefaultDriverRegistry implements DriverRegistry {
     //    private final Map<DriverDefinition, DBDriverWrapper> m_driverWrapperMap = new HashMap<>();
     private final DBDriverSearchTree m_dbDriverSearchTree;
 
+    ////TODO: Class should be singleton with a private constructor
+
     /**
      * For testability reasons IExtensionRegistry registry <- Platform.getExtensionRegistry(); On the other hand after
      * installing a new plugin with DB driver, Eclipse must be restarted. So reading of the drivers' information is
@@ -130,6 +132,9 @@ public final class DefaultDriverRegistry implements DriverRegistry {
     }
 
     private void loadDriversFromExtensionPoint(final IExtensionRegistry extentionRegistry) {
+
+        //TODO: Please decrease log level from info to debug for all following info messages
+
         LOGGER.info("::loadDriversFromExtensionPoint() ------------------------------------------------");
 
         final IExtensionPoint point = extentionRegistry.getExtensionPoint(EXTENSION_POINT_NAME);

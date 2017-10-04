@@ -95,6 +95,8 @@ public class DBDriverSearchTree {
     }
 
     private boolean isDriverDefinitionValid(final DriverDefinition definition) {
+
+       ////TODO: Move this check to the DriverDefinition class itself
         return isNotEmpty(definition.getName()) && definition.getDBType() != null
             && isNotEmpty(definition.getDriverClass()) && definition.getVersion() != null;
 

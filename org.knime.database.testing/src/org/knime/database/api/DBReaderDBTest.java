@@ -32,7 +32,7 @@ import org.mockito.MockitoAnnotations;
  *
  * @author Mor Kalla, KNIME.com
  */
-public class APIWalkingSkeletonTest {
+public class DBReaderDBTest {
 
 	// @Rule
 	// public MockitoRule m_mockitoRule = MockitoJUnit.rule();

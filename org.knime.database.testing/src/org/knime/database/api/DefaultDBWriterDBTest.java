@@ -85,7 +85,7 @@ public class DefaultDBWriterDBTest {
 	}
 
 	@Test
-	public void canInsertRowsToDatabase() throws Exception {
+	public void canInsertRowsToH2Database() throws Exception {
 		//given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
 		m_database = H2Database.builder().withInitialScript(script).build();

@@ -48,8 +48,7 @@
  */
 package org.knime.database.types.registry;
 
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -60,14 +59,11 @@ import java.util.TreeSet;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.DBTypeConverterFactory;
-import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.converter.DefaultDB2KNIMETypeConverter;
 import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
@@ -84,7 +80,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
 
     private final Map<DataType, SortedSet<KNIME2DBTypeConverterFactory>> m_knime = new HashMap<>();
 
-    private final Map<Integer, SortedSet<DB2KNIMETypeConverterFactory>> m_db = new HashMap<>();
+    private final Map<SQLType, SortedSet<DB2KNIMETypeConverterFactory>> m_db = new HashMap<>();
 
     private final DB2KNIMETypeConverterFactory[] DEFAULT_DB2KNIME =
             new DB2KNIMETypeConverterFactory[] {DefaultDB2KNIMETypeConverter.INSTANCE};
@@ -107,8 +103,8 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      */
     public void add(final DB2KNIMETypeConverterFactory... factories) {
         for (DB2KNIMETypeConverterFactory factory : factories) {
-            DefaultDBTypeConverterRegistry.<Integer, DB2KNIMETypeConverterFactory>add(m_db, factory,
-                    factory.getSupportedSQLType().getVendorTypeNumber());
+            DefaultDBTypeConverterRegistry.<SQLType, DB2KNIMETypeConverterFactory>add(m_db, factory,
+                    factory.getSupportedSQLType());
         }
     }
 
@@ -116,16 +112,15 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverter getConverter(final KNIMEDBProperties con, final DataType knimeType) {
-        final KNIME2DBTypeConverterFactory factory = getFactory(con, m_knime, knimeType, DEFAULT_KNIME2DB);
-        return factory.getConverter(con, knimeType);
+    public KNIME2DBTypeConverterFactory getConverter(final KNIMEDBProperties con, final DataType knimeType) {
+        return getFactory(con, m_knime, knimeType, DEFAULT_KNIME2DB);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverter[] getConverter(final KNIMEDBProperties con, final DataTableSpec dataTableSpec,
+    public KNIME2DBTypeConverterFactory[] getConverter(final KNIMEDBProperties con, final DataTableSpec dataTableSpec,
         final String dbSchema, final String dbTable) {
         if (dataTableSpec == null) {
             return null;
@@ -145,7 +140,8 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
             }
         }*/
 
-        final KNIME2DBTypeConverter[] converter = new KNIME2DBTypeConverter[dataTableSpec.getNumColumns()];
+        final KNIME2DBTypeConverterFactory[] converter =
+                new KNIME2DBTypeConverterFactory[dataTableSpec.getNumColumns()];
         int idx = 0;
         for (final DataColumnSpec colSpec : dataTableSpec) {
             converter[idx++] = getConverter(con, colSpec.getType());
@@ -155,15 +151,10 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
 
     /**
      * {@inheritDoc}
-     * @throws SQLException
      */
     @Override
-    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties con,
-        final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx)
-                throws SQLException {
-        int type = meta.getColumnType(colIdx);
-        final DB2KNIMETypeConverterFactory factory = getFactory(con, m_db, type, DEFAULT_DB2KNIME);
-        return factory.getConverter(con, cellFactory, meta, colIdx);
+    public DB2KNIMETypeConverterFactory getConverter(final KNIMEDBProperties con, final SQLType type) {
+        return getFactory(con, m_db, type, DEFAULT_DB2KNIME);
     }
 
     private static <K, F extends DBTypeConverterFactory> F getFactory(

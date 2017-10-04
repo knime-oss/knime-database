@@ -63,6 +63,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
+import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBWriter;
@@ -71,10 +72,14 @@ import org.knime.database.api.DMLStatusListener;
 import org.knime.database.api.DMLWarningListener;
 import org.knime.database.api.DeleteParameters;
 import org.knime.database.api.InsertParameters;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.MergeParameters;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.UpdateParameters;
 import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.types.KNIME2DBTypeConverter;
+import org.knime.database.types.KNIME2DBTypeConverterFactory;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -86,14 +91,24 @@ public class DefaultDBWriter implements DBWriter {
 
     private Connection m_connection;
     private DBMetaDataReader m_dbMetaDataReader;
+    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
+    private KNIMEDBProperties m_knimeDbProps;
+
+    private boolean m_allowSpacesInColumnNames = true;
+    private StatementManipulator m_statementManipulator;
 
     /**
      * @param connection
+     * @param knimeDbProps
+     * @param dbMetaDataReader
+     * @param dbTypeConverterRegistry
      */
-    public DefaultDBWriter(final Connection connection, final DBMetaDataReader dbMetaDataReader) {
+    public DefaultDBWriter(final Connection connection, final KNIMEDBProperties knimeDbProps,  final DBMetaDataReader dbMetaDataReader, final DBTypeConverterRegistry dbTypeConverterRegistry ) {
         super();
         m_connection = connection;
+        m_knimeDbProps = knimeDbProps;
         m_dbMetaDataReader = dbMetaDataReader;
+        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
     }
 
     /**
@@ -135,23 +150,25 @@ public class DefaultDBWriter implements DBWriter {
         boolean insertNullForMissingCols = false;
         final String columnNamesForInsertStatement = getColumnNamesForInsertStatement(dataTableSpec, resultSetMetaData, insertNullForMissingCols, columnNames);
 
-        final int[] mapping = mapMetaDataWithDataTableSpec(resultSetMetaData, columnNames);
+        final int[] metaDataMapToDataTAbleSpec = mapMetaDataWithDataTableSpec(resultSetMetaData, columnNames);
+
+        KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories =  m_dbTypeConverterRegistry.getConverter(m_knimeDbProps, dataTableSpec, table.getSchemaName(), table.getName());
 
         final String insertStamtement =
-                createInsertStatment(table.getName(), columnNamesForInsertStatement.toString(), mapping, insertNullForMissingCols);
+                createInsertStatment(table.getName(), columnNamesForInsertStatement.toString(), metaDataMapToDataTAbleSpec, insertNullForMissingCols);
+
+        KNIME2DBTypeConverter[] knime2DBTypeConverters = getKnime2DBConverterArray(dataTableSpec, knime2DBTypeConverterFactories);
+
 
         LOGGER.debug("Executing SQL statement as prepareStatement: " + insertStamtement);
-
         final PreparedStatement ps = m_connection.prepareStatement(insertStamtement);
 
         DataRow row;
         while( (row = rowInput.poll()) != null) {
-            for (int i = 0; i < mapping.length; i++) {
-                if (mapping[i] != -1 ) {
-                    final DataColumnSpec cspec = dataTableSpec.getColumnSpec(mapping[i]);
-                    final DataCell cell = row.getCell(mapping[i]);
-                    //TODO convert here
-                    ps.setString(i, cell.toString());
+            for (int i = 0; i < metaDataMapToDataTAbleSpec.length; i++) {
+                if (metaDataMapToDataTAbleSpec[i] != -1 ) {
+                    final DataCell cell = row.getCell(metaDataMapToDataTAbleSpec[i]);
+                    knime2DBTypeConverters[metaDataMapToDataTAbleSpec[i]].writeValue(ps, i+1, cell);
                 }
             }
             ps.execute();
@@ -160,12 +177,21 @@ public class DefaultDBWriter implements DBWriter {
         return null;
     }
 
+    private KNIME2DBTypeConverter[] getKnime2DBConverterArray(final DataTableSpec dataTableSpec, final KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories) {
+        int columnLenght = dataTableSpec.getNumColumns();
+        KNIME2DBTypeConverter[] knime2DBTypeConverters = new KNIME2DBTypeConverter[columnLenght];
+        for (int i=0; i < columnLenght; i++) {
+            final DataColumnSpec cspec = dataTableSpec.getColumnSpec(i);
+            knime2DBTypeConverters[i] = knime2DBTypeConverterFactories[i].getConverter(m_knimeDbProps, cspec.getType());
+        }
+        return knime2DBTypeConverters;
+    }
+
     private int[] mapMetaDataWithDataTableSpec(final ResultSetMetaData resultSetMetaData, final Map<String, Integer> columnNames)
         throws SQLException {
         final int[] mapping = new int[resultSetMetaData.getColumnCount()];
         for (int i = 0; i < mapping.length; i++) {
-            //TODO false- replace
-            String name = resultSetMetaData.getColumnName(i + 1).toLowerCase();
+            String name = replaceColumnName(resultSetMetaData.getColumnName(i + 1).toLowerCase());
             if (!columnNames.containsKey(name)) {
                 mapping[i] = -1;
             }else {
@@ -195,8 +221,7 @@ public class DefaultDBWriter implements DBWriter {
         final Map<String, Integer> columnNames, final ArrayList<String> columnNotInSpec) throws SQLException {
         final StringBuilder columnNamesForInsertStatement = new StringBuilder("(");
         for (int i = 0; i < resultSetMetaData.getColumnCount(); i++) {
-            //TODO replacecolumnName
-            String dbColName = resultSetMetaData.getColumnName(i + 1);
+            String dbColName = replaceColumnName(resultSetMetaData.getColumnName(i + 1));
             if (columnNames.containsKey(dbColName.toLowerCase())) {
                 columnNotInSpec.remove(dbColName.toLowerCase());
                 columnNamesForInsertStatement.append(dbColName).append(',');
@@ -247,12 +272,28 @@ public class DefaultDBWriter implements DBWriter {
     private Map<String, Integer> getColumnNames(final DataTableSpec dataTableSpec) {
         final Map<String, Integer> columnNames = new LinkedHashMap<>();
         for (int i = 0; i < dataTableSpec.getNumColumns(); i++) {
-            //TODO - replaceColumnName
-            String colName = dataTableSpec.getColumnSpec(i).getName();
+            String colName = replaceColumnName(dataTableSpec.getColumnSpec(i).getName());
             columnNames.put(colName.toLowerCase(), i);
         }
         return columnNames;
     }
+
+    /**
+     * @param oldName old column name
+     * @return new column name
+     */
+    protected String replaceColumnName(final String oldName) {
+        final String colName;
+        if (!m_allowSpacesInColumnNames) {
+            //TK_TODO: this might replace not only spaces!!!
+            colName = oldName.replaceAll("[^a-zA-Z0-9]", "_");
+        } else {
+            colName = oldName;
+        }
+        return colName;
+        //return m_statementManipulator.quoteIdentifier(colName);
+    }
+
 
     /**
      * {@inheritDoc}

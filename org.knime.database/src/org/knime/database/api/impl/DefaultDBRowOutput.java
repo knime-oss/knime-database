@@ -73,14 +73,14 @@ public class DefaultDBRowOutput implements DBRowOutput {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBRowOutput.class);
 
     private DataTableSpec m_knimeTableSpec;
-
     private DBColumn[] m_dbTableSpec;
 
     private ResultSet m_resultSet;
-
     private DB2KNIMETypeConverter[] m_db2KNIMETypeConverters;
-
     private long m_rowCounter = 0;
+
+    private boolean m_rowReadSinceHasNext = true;
+    private boolean m_hasNext = false;
 
     /**
      * @param knimeTableSpec
@@ -90,10 +90,10 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     public DefaultDBRowOutput(final DataTableSpec knimeTableSpec, final DBColumn[] dbTableSpec,
         final ResultSet resultSet, final DB2KNIMETypeConverter[] db2KNIMETypeConverters) {
-        this.m_knimeTableSpec = knimeTableSpec;
-        this.m_dbTableSpec = dbTableSpec;
-        this.m_resultSet = resultSet;
-        this.m_db2KNIMETypeConverters = db2KNIMETypeConverters;
+        m_knimeTableSpec = knimeTableSpec;
+        m_dbTableSpec = dbTableSpec;
+        m_resultSet = resultSet;
+        m_db2KNIMETypeConverters = db2KNIMETypeConverters;
     }
 
     /**
@@ -109,11 +109,17 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public boolean hasNext() {
-        boolean ret = false;
+        boolean ret;
 
         try {
-            ////TODO: isLast is optional and should be replaced by the next() method see DBRowIteratorImpl which uses an internal field to manage the state
-            ret = !m_resultSet.isLast();
+            if (m_rowReadSinceHasNext) {
+                m_hasNext = m_resultSet.next();
+                ret = m_hasNext;
+                m_rowReadSinceHasNext = false;
+            }else {
+                ret = m_hasNext;
+            }
+
         } catch (SQLException e) {
             ret = false;
             closeResultSet();
@@ -128,24 +134,17 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public DataRow next() {
-        try {
-            m_resultSet.next();
-        } catch (SQLException e) {
-            closeResultSet();
-        }
-
         DataCell[] cells = new DataCell[m_db2KNIMETypeConverters.length];
         for (int i = 0; i < cells.length; i++) {
             try {
                 int dbIdx = i + 1;
                 cells[i] = m_db2KNIMETypeConverters[i].readValue(m_resultSet, dbIdx);
             } catch (SQLException | IOException ex) {
-
-                LOGGER.error("Exception reading value in column " + i + " of row" + m_rowCounter, ex);
-                //("Exception reading value in column " + i + " of row" + m_rowCounter, ex);
                 cells[i] = new MissingCell(ex.getMessage());
+                LOGGER.error("Exception reading value in column " + i + " of row" + m_rowCounter, ex);
             }
         }
+        m_rowReadSinceHasNext = true;
         return new DefaultRow("Row" + m_rowCounter++, cells);
     }
 

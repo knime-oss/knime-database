@@ -56,6 +56,7 @@ import org.knime.database.metadata.model.DBSchemaObject;
 
 /**
  * Interface that provides methods to insert, update and delete data in the DB.
+ *
  * @author Tobias Koetter, KNIME
  */
 public interface DBWriter {
@@ -86,7 +87,7 @@ public interface DBWriter {
      * @throws CanceledExecutionException if the user has canceled the operation
      */
     DMLResult insert(ExecutionMonitor exec, DBSchemaObject table, InsertParameters params)
-    throws CanceledExecutionException, InterruptedException, SQLException;
+        throws CanceledExecutionException, InterruptedException, SQLException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
@@ -96,7 +97,7 @@ public interface DBWriter {
      * @throws CanceledExecutionException if the user has canceled the operation
      */
     DMLResult update(ExecutionMonitor exec, DBSchemaObject table, UpdateParameters params)
-            throws CanceledExecutionException;
+        throws CanceledExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
@@ -106,7 +107,7 @@ public interface DBWriter {
      * @throws CanceledExecutionException if the user has canceled the operation
      */
     DMLResult merge(ExecutionMonitor exec, DBSchemaObject table, MergeParameters params)
-            throws CanceledExecutionException;
+        throws CanceledExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
@@ -116,5 +117,5 @@ public interface DBWriter {
      * @throws CanceledExecutionException if the user has canceled the operation
      */
     DMLResult delete(ExecutionMonitor exec, DBSchemaObject table, DeleteParameters params)
-            throws CanceledExecutionException;
+        throws CanceledExecutionException;
 }

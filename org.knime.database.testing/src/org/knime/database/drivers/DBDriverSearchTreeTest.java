@@ -42,118 +42,146 @@ public class DBDriverSearchTreeTest {
 	@Test
 	@SuppressWarnings("boxing")
 	public void addValidDRiverWrapper() {
-		// The Driver plays no role during these tests, so it can be left empty
-		final DBDriverWrapper dBDriverWrapper1   = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_1",   new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1",   new DBType( "DBTYPE_1")), null);
-		final DBDriverWrapper dBDriverWrapper1_2 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_1_2", new Version( 1, 2, 0), "DRIVER_CLASS_NAME_1_2", new DBType( "DBTYPE_1")), null);
-		final DBDriverWrapper dBDriverWrapper2   = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_2",   new Version( 2, 2, 0), "DRIVER_CLASS_NAME_2",   new DBType( "DBTYPE_2")), null);
+
+		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_1",
+				new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1")), null);
+		final DBDriverWrapper dBDriverWrapper1_2 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_1_2",
+				new Version(1, 2, 0), "DRIVER_CLASS_NAME_1_2", new DBType("DBTYPE_1")), null);
+		final DBDriverWrapper dBDriverWrapper2 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_2",
+				new Version(2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType("DBTYPE_2")), null);
 
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1_2);
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper2);
 
-		final List<DBDriverWrapper> drivers = m_dBDriverSearchTree.getDrivers( dBDriverWrapper1.getDriverDefinition().getDBType());
+		final List<DBDriverWrapper> drivers = m_dBDriverSearchTree
+				.getDrivers(dBDriverWrapper1.getDriverDefinition().getDBType());
 
-		assertThat( drivers.size(), is(2));
+		assertThat(drivers.size(), is(2));
 	}
 
 	@Test
 	public void fetchHighestDriverVersionForDbType() {
-		// The Driver plays no role during these tests, so it can be left empty
-		final DBDriverWrapper dBDriverWrapper1   = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_1",   new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1",   new DBType( "DBTYPE_1")), null);
-		final DBDriverWrapper dBDriverWrapper1_2 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_1_2", new Version( 1, 2, 0), "DRIVER_CLASS_NAME_1_2", new DBType( "DBTYPE_1")), null);
-		final DBDriverWrapper dBDriverWrapper1_3 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_1_3", new Version( 1, 3, 0), "DRIVER_CLASS_NAME_1_3", new DBType( "DBTYPE_1")), null);
-		final DBDriverWrapper dBDriverWrapper2   = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_2",   new Version( 2, 2, 0), "DRIVER_CLASS_NAME_2",   new DBType( "DBTYPE_2")), null);
+
+		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_1",
+				new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1")), null);
+		final DBDriverWrapper dBDriverWrapper1_2 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_1_2",
+				new Version(1, 2, 0), "DRIVER_CLASS_NAME_1_2", new DBType("DBTYPE_1")), null);
+		final DBDriverWrapper dBDriverWrapper1_3 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_1_3",
+				new Version(1, 3, 0), "DRIVER_CLASS_NAME_1_3", new DBType("DBTYPE_1")), null);
+		final DBDriverWrapper dBDriverWrapper2 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_2",
+				new Version(2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType("DBTYPE_2")), null);
 
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1_2);
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1_3);
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper2);
 
-		assertThat( m_dBDriverSearchTree.getLatestDriver( dBDriverWrapper1.getDriverDefinition().getDBType()), is( dBDriverWrapper1_3));
+		DBDriverWrapper latestDriver = m_dBDriverSearchTree
+				.getLatestDriver(dBDriverWrapper1.getDriverDefinition().getDBType());
+
+		assertThat(latestDriver, is(dBDriverWrapper1_3));
 	}
 
 	@Test
 	public void addInvalidDReaderWrapper() {
-		// The Driver plays no role during these tests, so it can be left empty
-		final DBDriverWrapper dBDriverWrapperInvalid = new DBDriverWrapper( new DriverDefinition( "", new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_1")), null);
-		m_dBDriverSearchTree.addDriver( dBDriverWrapperInvalid);
 
-		final DriverDefinition driverDefinition1 = new DriverDefinition( "DEFINITION_NAME_1", new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_1"));
-		final List<DBDriverWrapper> drivers = m_dBDriverSearchTree.getDrivers( driverDefinition1.getDBType());
+		final DBDriverWrapper dBDriverWrapperInvalid = new DBDriverWrapper(
+				new DriverDefinition("", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1")), null);
+		m_dBDriverSearchTree.addDriver(dBDriverWrapperInvalid);
 
-		assertThat( drivers.size(), is( 0));
+		final DriverDefinition driverDefinition1 = new DriverDefinition("DEFINITION_NAME_1", new Version(1, 1, 0),
+				"DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"));
+		final List<DBDriverWrapper> drivers = m_dBDriverSearchTree.getDrivers(driverDefinition1.getDBType());
+
+		assertThat(drivers.size(), is(0));
 	}
 
 	@Test
 	public void sameDefinitionName() {
-		// The Driver plays no role during these tests, so it can be left empty
-		final DriverDefinition driverDefinitionSearched = new DriverDefinition( "DEFINITION_NAME_1", new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_1"));
-		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper( driverDefinitionSearched, null);
-		final DBDriverWrapper dBDriverWrapper2 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_2", new Version( 2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType( "DBTYPE_2")), null);
+
+		final DriverDefinition driverDefinitionSearched = new DriverDefinition("DEFINITION_NAME_1",
+				new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"));
+		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper(driverDefinitionSearched, null);
+		final DBDriverWrapper dBDriverWrapper2 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_2",
+				new Version(2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType("DBTYPE_2")), null);
 
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper2);
 
+		DBDriverWrapper driverFound = m_dBDriverSearchTree.getDriver(driverDefinitionSearched);
 
-
-		assertThat( m_dBDriverSearchTree.getDriver( driverDefinitionSearched), is( dBDriverWrapper1));
+		assertThat(driverFound, is(dBDriverWrapper1));
 	}
 
 	@Test
 	public void notSameDefinitionNameButTypeClassnameMatch() {
-		// The Driver plays no role during these tests, so it can be left empty
-		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_1", new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_1")), null);
-		final DBDriverWrapper dBDriverWrapper2 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_2", new Version( 2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType( "DBTYPE_2")), null);
+		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_1",
+				new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1")), null);
+		final DBDriverWrapper dBDriverWrapper2 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_2",
+				new Version(2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType("DBTYPE_2")), null);
 
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper2);
 
-		final DriverDefinition driverDefinitionSearched = new DriverDefinition( "DEFINITION_NAME_NONEXISTENT", new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_1"));
-		final DBDriverWrapper driver = m_dBDriverSearchTree.getDriver( driverDefinitionSearched);
+		final DriverDefinition driverDefinitionSearched = new DriverDefinition("DEFINITION_NAME_NONEXISTENT",
+				new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"));
+		final DBDriverWrapper driver = m_dBDriverSearchTree.getDriver(driverDefinitionSearched);
 
-		assertThat( driver, is( dBDriverWrapper1));
+		assertThat(driver, is(dBDriverWrapper1));
 	}
 
 	@Test
 	public void notSameDefinitionNameAndClassnameDoesNotMatch() {
-		// The Driver plays no role during these tests, so it can be left empty
-		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_1", new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_1")), null);
-		final DBDriverWrapper dBDriverWrapper2 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_2", new Version( 2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType( "DBTYPE_2")), null);
+		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_1",
+				new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1")), null);
+		final DBDriverWrapper dBDriverWrapper2 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_2",
+				new Version(2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType("DBTYPE_2")), null);
 
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper2);
 
-		final DriverDefinition driverDefinitionSearched = new DriverDefinition( "DEFINITION_NAME_NONEXISTENT", new Version( 1, 1, 0), "DRIVER_CLASS_NAME_NONEXISTENT", new DBType( "DBTYPE_1"));
+		final DriverDefinition driverDefinitionSearched = new DriverDefinition("DEFINITION_NAME_NONEXISTENT",
+				new Version(1, 1, 0), "DRIVER_CLASS_NAME_NONEXISTENT", new DBType("DBTYPE_1"));
 
-		assertNull( m_dBDriverSearchTree.getDriver( driverDefinitionSearched));
+		DBDriverWrapper driverFound = m_dBDriverSearchTree.getDriver(driverDefinitionSearched);
+
+		assertNull(driverFound);
 	}
 
 	@Test
 	public void notSameDefinitionNameAndTypeDoesNotMatch() {
-		// The Driver plays no role during these tests, so it can be left empty
-		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_1", new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_1")), null);
-		final DBDriverWrapper dBDriverWrapper2 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_2", new Version( 2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType( "DBTYPE_2")), null);
+		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_1",
+				new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1")), null);
+		final DBDriverWrapper dBDriverWrapper2 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_2",
+				new Version(2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType("DBTYPE_2")), null);
 
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper2);
 
-		final DriverDefinition driverDefinitionSearched = new DriverDefinition( "DEFINITION_NAME_NONEXISTENT", new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_NONEXISTENT"));
+		final DriverDefinition driverDefinitionSearched = new DriverDefinition("DEFINITION_NAME_NONEXISTENT",
+				new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_NONEXISTENT"));
 
-		assertNull( m_dBDriverSearchTree.getDriver( driverDefinitionSearched));
+		DBDriverWrapper driverFound = m_dBDriverSearchTree.getDriver(driverDefinitionSearched);
+
+		assertNull(driverFound);
 	}
 
 	@Test
 	public void notSameDefinitionNameAndNotSameVersion() {
-		// The Driver plays no role during these tests, so it can be left empty
-		final DBDriverWrapper dBDriverWrapper1   = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_1", new Version( 1, 0, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_1")), null);
-		final DBDriverWrapper dBDriverWrapper1_2 = new DBDriverWrapper( new DriverDefinition( "DEFINITION_NAME_1_2", new Version( 1, 2, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_1")), null);
+		final DBDriverWrapper dBDriverWrapper1 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_1",
+				new Version(1, 0, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1")), null);
+		final DBDriverWrapper dBDriverWrapper1_2 = new DBDriverWrapper(new DriverDefinition("DEFINITION_NAME_1_2",
+				new Version(1, 2, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1")), null);
 
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
 		m_dBDriverSearchTree.addDriver(dBDriverWrapper1_2);
 
-		//                                                                      not existing name              not existing version   existing               existing
-		final DriverDefinition driverDefinitionSearched = new DriverDefinition( "DEFINITION_NAME_NONEXISTENT", new Version( 1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType( "DBTYPE_1"));
+		final DriverDefinition driverDefinitionSearched = new DriverDefinition("DEFINITION_NAME_NONEXISTENT",
+				new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"));
 
-		assertThat( m_dBDriverSearchTree.getDriver( driverDefinitionSearched), is( dBDriverWrapper1_2));
+		DBDriverWrapper driverFound = m_dBDriverSearchTree.getDriver(driverDefinitionSearched);
+
+		assertThat(driverFound, is(dBDriverWrapper1_2));
 	}
 }

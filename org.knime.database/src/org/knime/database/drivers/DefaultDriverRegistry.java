@@ -130,7 +130,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
     }
 
     private void loadDriversFromExtensionPoint(final IExtensionRegistry extentionRegistry) {
-        LOGGER.warn("SampleHandler::loadDriversFromExtensionPoint() ------------------------------------------------");
+        LOGGER.info("::loadDriversFromExtensionPoint() ------------------------------------------------");
 
         final IExtensionPoint point = extentionRegistry.getExtensionPoint(EXTENSION_POINT_NAME);
 

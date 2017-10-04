@@ -39,7 +39,7 @@ public class PostgresDriverLoadTest extends AbstractDriverLoadTest {
 	@Test
 	public void canLoadPostgresDriver() {
 		// when
-		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDriver(DBType.POSTGRES);
+		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.POSTGRES);
 
 		// then
 		assertThat(driverWrappers, Matchers.hasSize(1));

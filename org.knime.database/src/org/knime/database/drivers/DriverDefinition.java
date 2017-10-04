@@ -49,6 +49,7 @@
 package org.knime.database.drivers;
 
 import java.sql.Driver;
+import java.util.Objects;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBType;
@@ -75,6 +76,7 @@ public class DriverDefinition implements DBTypeProvider {
      * @param driverClass
      */
     public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType) {
+        Objects.requireNonNull(name);
         this.m_name = name;
         this.m_version = version;
         this.m_driverClass = driverClass;

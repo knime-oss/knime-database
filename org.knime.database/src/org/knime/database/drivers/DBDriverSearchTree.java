@@ -48,15 +48,17 @@
  */
 package org.knime.database.drivers;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import static org.apache.commons.lang3.StringUtils.isNotEmpty;
+
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.SortedMap;
-import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBType;
 
@@ -66,96 +68,41 @@ import org.knime.database.api.DBType;
  */
 public class DBDriverSearchTree {
 
-//    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDriverSearchTree.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDriverSearchTree.class);
 
-    private Map<String, DBDriverWrapper> m_nameToWrapper = new HashMap<>();
-    private Map<String, SortedMap<Version, DBDriverWrapper>> m_driverClassToWrapperOrdByVersion = new HashMap<>();
-
-    private Map<DBType, SortedMap<Version, DBDriverWrapper>> m_typeToWrapperOrdByVersion = new HashMap<>();
+    private final Map<DriverDefinition, DBDriverWrapper> m_driverMap = new ConcurrentHashMap();
 
     /**
      * Driver information read from the extension point as a registration information source.
      *
      * @param dBDriverWrapper : information got from extension point
      */
-    public void addDriver( final DBDriverWrapper dBDriverWrapper) {
+    public void addDriver(final DBDriverWrapper driverWrapper) {
+        Objects.requireNonNull(driverWrapper, "DriverWrapper should not be null");
+        final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
 
-        boolean inParamsOk = dBDriverWrapper != null && checkParams( dBDriverWrapper.getDriverDefinition());
-
-        if ( inParamsOk ) {
-            //        LOGGER.warnWithFormat( "addDriver() : dBDriverWrapper = %s.", dBDriverWrapper);
-
-            // Add to the map that associates driver name to driver wrappers.
-            if ( m_nameToWrapper.putIfAbsent(dBDriverWrapper.getDriverDefinition().getName(), dBDriverWrapper) != null ) {
-                //            LOGGER.warnWithFormat( "addDriver() : duplicate driver definition %s (skipped). END", dBDriverWrapper.getDriverDefinition().getName());
-
-                return;
-            }
-
-            // Add to the map that associates driver names to driver wrappers ordered by version.
-            SortedMap<Version, DBDriverWrapper> versionToWrapperSortByVersion = m_driverClassToWrapperOrdByVersion.get( dBDriverWrapper.getDriverDefinition().getDriverClass());
-            if ( versionToWrapperSortByVersion == null ) {
-                versionToWrapperSortByVersion = new TreeMap<>();
-
-                versionToWrapperSortByVersion.put( dBDriverWrapper.getDriverDefinition().getVersion(), dBDriverWrapper);
-
-                m_driverClassToWrapperOrdByVersion.put( dBDriverWrapper.getDriverDefinition().getDriverClass(), versionToWrapperSortByVersion);
-            }
-            else {
-                if ( versionToWrapperSortByVersion.putIfAbsent( dBDriverWrapper.getDriverDefinition().getVersion(), dBDriverWrapper) != null ) {
-                    // Class name with same name AND same version exists already (for different driver definition -> configuration error)
-                    // Skip & delete driver name from other map as well
-
-                    m_nameToWrapper.remove( dBDriverWrapper.getDriverDefinition().getName());
-
-                    //                LOGGER.warnWithFormat( "addDriver() : duplicate driver definition %s (skipped). END", dBDriverWrapper.getDriverDefinition().getName());
-
-                    return;
-                }
-            }
-
-            // Add to map that associates DBType to driver wrappers ordered by version.
-            SortedMap<Version, DBDriverWrapper> versionToWrapperSortByVersionType = m_typeToWrapperOrdByVersion.get( dBDriverWrapper.getDriverDefinition().getDBType());
-            if ( versionToWrapperSortByVersionType == null ) {
-                versionToWrapperSortByVersion = new TreeMap<>();
-
-                versionToWrapperSortByVersion.put( dBDriverWrapper.getDriverDefinition().getVersion(), dBDriverWrapper);
-
-                m_typeToWrapperOrdByVersion.put( dBDriverWrapper.getDriverDefinition().getDBType(), versionToWrapperSortByVersion);
-            }
-            else {
-                if ( versionToWrapperSortByVersionType.putIfAbsent( dBDriverWrapper.getDriverDefinition().getVersion(), dBDriverWrapper) != null ) {
-                    // Class name with same DBType AND same version exists already (for different driver definition -> configuration error)
-                    // Skip & delete driver name from other map as well
-
-                    m_nameToWrapper.remove( dBDriverWrapper.getDriverDefinition().getName());
-
-                    SortedMap<Version, DBDriverWrapper> versionToWrapperSortByVersion2 = m_driverClassToWrapperOrdByVersion.get( dBDriverWrapper.getDriverDefinition().getDriverClass());
-
-                    if ( versionToWrapperSortByVersion2 != null ) {
-                        // Removal does not create inconsistency as it was possible to get here only if the version to class name to wrapper had been added
-                        versionToWrapperSortByVersion2.remove( dBDriverWrapper.getDriverDefinition().getVersion());
-                    }
-
-                    //                LOGGER.warnWithFormat( "addDriver() : duplicate driver definition %s (skipped). END", dBDriverWrapper.getDriverDefinition().getName());
-
-                    return;
-                }
+        if (!isDriverDefinitionValid(driverDefinition)) {
+            LOGGER.warnWithFormat("addDriver() : driver difinition is invalide: %s.", driverDefinition);
+        } else if (isDriverNameRegisteredAlready(driverDefinition)) {
+            LOGGER.errorWithFormat("addDriver() : driver with the name %s already exists.", driverDefinition.getName());
+        } else {
+            final DBDriverWrapper previousDriver = m_driverMap.put(driverDefinition, driverWrapper);
+            if (previousDriver != null) {
+                LOGGER.warnWithFormat("addDriver() : duplicate driver definition %s detected.",
+                    driverDefinition.getName());
             }
         }
     }
 
+    private boolean isDriverDefinitionValid(final DriverDefinition definition) {
+        return isNotEmpty(definition.getName()) && definition.getDBType() != null
+            && isNotEmpty(definition.getDriverClass()) && definition.getVersion() != null;
 
-    /**
-     * Driver information added by the user.
-     *
-     * @param dBDriverWrapper : information got from extension point
-     */
-    public void registerDriver(final DriverDefinition driverDefinition) {
-        //TODO: Implement me ?
-        //        LOGGER.errorWithFormat( "registerDriver() : %s not implemented (yet)", driverDefinition);
+    }
 
-        throw new UnsupportedOperationException();
+    private boolean isDriverNameRegisteredAlready(final DriverDefinition definition) {
+        return m_driverMap.keySet().stream().filter(df -> definition.getName().equals(df.getName())).findFirst()
+            .isPresent();
     }
 
     /**
@@ -165,115 +112,94 @@ public class DBDriverSearchTree {
      * @return {@link DBDriverWrapper} in case of error null will be returned
      */
     public DBDriverWrapper getDriver(final DriverDefinition definition) {
-        //        LOGGER.debugWithFormat( "getDriver() : %s", definition);
+        DBDriverWrapper driver = m_driverMap.get(definition);
+        if (driver == null) {
+            driver = getDriverByName(definition);
 
-        boolean inParamsOk = checkParams( definition);
-
-        if ( inParamsOk ) {
-            DBDriverWrapper dbDriverWrapper = m_nameToWrapper.get( definition.getName());
-            if ( dbDriverWrapper != null ) {
-                if ( definition.getDriverClass().equals(dbDriverWrapper.getDriverDefinition().getDriverClass())
-                     && definition.getDBType().equals(dbDriverWrapper.getDriverDefinition().getDBType()) ) {
-                    return dbDriverWrapper;
-                }
-
-                //                LOGGER.errorWithFormat( "getDriver() : no suitable driver found for %s. END", definition);
-
-                return null;
-            }
-            else {
-                // No definition found with this configuration name : try to get one with same DBType & class name
-                SortedMap<Version, DBDriverWrapper> versionToDriverDefOrderByVersion =  m_typeToWrapperOrdByVersion.get( definition.getDBType());
-
-                if ( versionToDriverDefOrderByVersion == null ) {
-                    //                    LOGGER.errorWithFormat( "getDriver() : no driver found for DBType %s. END", definition.getDBType().getType());
-
-                    return null;
-                }
-                else {
-                    // Check if for the specified DBType corresponding class name exists
-
-                    List<DBDriverWrapper> versionsWithSameClass = versionToDriverDefOrderByVersion.values()
-                            .stream()
-                            .filter( dBDriverWrapper -> definition.getDriverClass().equals( dBDriverWrapper.getDriverDefinition().getDriverClass()))
-                            .collect( Collectors.toList());
-
-                    if ( versionsWithSameClass == null || versionsWithSameClass.isEmpty() ) {
-                        return null;
-                    }
-
-                    Optional<DBDriverWrapper> sameTypeClassVersionOptional = versionsWithSameClass.stream().filter(dBDriverWrapper -> dBDriverWrapper.getDriverDefinition().getVersion().equals( definition.getVersion())).findFirst();
-
-                    if ( sameTypeClassVersionOptional.isPresent() ) {
-                        //                        LOGGER.debugWithFormat( "getDriver() : exact type / class / version match. END");
-
-                        return sameTypeClassVersionOptional.get();
-                    }
-                    else {
-                        DBDriverWrapper dbDriverWrapperWithHighestVersion = versionsWithSameClass.get( versionsWithSameClass.size()-1);
-                        // Required version not found -> take the highest available (with warning)
-                        //                        LOGGER.warnWithFormat( "getDriver() : no exact version match possible. Required : %s, found : %s. END",  definition.getVersion(), dbDriverWrapperWithHighestVersion.getDriverDefinition().getVersion());
-
-                        // versionsWithSameClass cannot be empty, so -1 is OK
-                        return dbDriverWrapperWithHighestVersion;
-                    }
-                }
+            if (driver == null) {
+                driver = getDriverWhenDriverNameNotFound(definition);
             }
         }
 
-        //        LOGGER.errorWithFormat( "getDriver() : Error in params -> null. END");
-
-        return null;
+        return driver;
     }
 
-    private boolean checkParams(final DriverDefinition definition) {
-        if ( definition == null ) {
-            return false;
+    private DBDriverWrapper getDriverByName(final DriverDefinition definition) {
+        DBDriverWrapper driver = null;
+        final Optional<DriverDefinition> definitionByName =
+            m_driverMap.keySet().stream().filter(df -> definition.getName().equals(df.getName())).findFirst();
+        if (definitionByName.isPresent()) {
+            if (isDefinitionsEqualByTypeAndDriverClass(definition, definitionByName.get())) {
+                driver = m_driverMap.get(definitionByName.get());
+            } else {
+                LOGGER.errorWithFormat(
+                    "getDriver() : driver found for Name %s but has other DBType %s and DriverClass %s.",
+                    definition.getName(), definition.getDBType().getType(), definition.getDriverClass());
+            }
         }
 
-        if ( definition.getName() == null   || "".equals(definition.getName())) {
-            return false;
-        }
+        return driver;
+    }
 
-        if ( definition.getDBType() == null ) {
-            return false;
-        }
+    private boolean isDefinitionsEqualByTypeAndDriverClass(final DriverDefinition definition,
+        final DriverDefinition definitionByName) {
+        return definition.getDBType().equals(definitionByName.getDBType())
+            && definition.getDriverClass().equals(definitionByName.getDriverClass());
+    }
 
-        if ( definition.getDriverClass() == null || "".equals(definition.getDriverClass())) {
-            return false;
-        }
+    private DBDriverWrapper getDriverWhenDriverNameNotFound(final DriverDefinition definition) {
+        final List<DriverDefinition> definitionsByTypeAndDriverClass =
+            getDriverDefinitionBy(definition.getDBType(), definition.getDriverClass());
+        final Version version = definition.getVersion();
+        DBDriverWrapper driver = null;
+        if (!definitionsByTypeAndDriverClass.isEmpty()) {
 
-        if ( definition.getDBType() == null ) {
-            return false;
-        }
+            final DriverDefinition definitionWithSameVersion = definitionsByTypeAndDriverClass.stream()
+                .filter(df -> version.equals(df.getVersion())).findFirst().orElse(null);
+            if (definitionWithSameVersion != null) {
+                driver = m_driverMap.get(definitionWithSameVersion);
+            } else {
+                driver = getLatestDriver(definition.getDBType());
+                LOGGER.warnWithFormat(
+                    "getDriver() : driver found with DBType %s and DriverClass %s but with other Version %s.",
+                    definition.getDBType().getType(), definition.getDriverClass(), definition.getVersion());
+            }
 
-        return true;
+        } else {
+            LOGGER.errorWithFormat("getDriver() : no driver found for DBType %s and DriverClass %s.",
+                definition.getDBType().getType(), definition.getDriverClass());
+        }
+        return driver;
+    }
+
+    private List<DriverDefinition> getDriverDefinitionBy(final DBType type, final String driverClass) {
+        return m_driverMap.keySet().stream()
+            .filter(df -> type.equals(df.getDBType()) && driverClass.equals(df.getDriverClass()))
+            .collect(Collectors.toList());
     }
 
     /**
      * @param type the {@link DBType}
      * @return all {@link DriverDefinition}s that are compatible with the given {@link DBType}
      */
-    public List<DBDriverWrapper> getDriver(final DBType type) {
-       List<DBDriverWrapper> orderedListOfWrappersForTheType = new ArrayList<>();
-
-       SortedMap<Version,DBDriverWrapper> versionToWrapperMap = m_typeToWrapperOrdByVersion.get( type);
-
-       if ( versionToWrapperMap != null ) {
-           orderedListOfWrappersForTheType.addAll( versionToWrapperMap.values());
-       }
-
-       return orderedListOfWrappersForTheType;
+    public List<DBDriverWrapper> getDrivers(final DBType type) {
+        Objects.requireNonNull(type, "The DBType should not be NULL");
+        return m_driverMap.entrySet().stream().filter(entry -> type.equals(entry.getKey().getDBType()))
+            .map(entry -> entry.getValue()).collect(Collectors.toList());
     }
+
+    private static final Comparator<DBDriverWrapper> LATEST_VERSION_FIRST_COMPARATOR =
+        (d1, d2) -> d2.getDriverDefinition().getVersion().compareTo(d1.getDriverDefinition().getVersion());
 
     /**
      * @param type the {@link DBType}
      * @return the {@link DriverDefinition} with the highest version that is compatible with the given {@link DBType}
      */
     public DBDriverWrapper getLatestDriver(final DBType type) {
-       SortedMap<Version,DBDriverWrapper> versionToWrapperMap = m_typeToWrapperOrdByVersion.get( type);
-       Object[] wrappersForTheType = versionToWrapperMap.values().toArray();
-
-       return (DBDriverWrapper)wrappersForTheType[wrappersForTheType.length-1];
+        Objects.requireNonNull(type, "The DBType should not be NULL");
+        final List<DBDriverWrapper> drivers = getDrivers(type);
+        drivers.sort(LATEST_VERSION_FIRST_COMPARATOR);
+        final DBDriverWrapper driver = (drivers.isEmpty()) ? null : drivers.get(0);
+        return driver;
     }
 }

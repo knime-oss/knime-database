@@ -39,7 +39,7 @@ public class H2DriverLoadTest extends AbstractDriverLoadTest {
 	@Test
 	public void canLoadH2Driver() {
 		// when
-		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDriver(DBType.H2);
+		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.H2);
 
 		// then
 		assertThat(driverWrappers, Matchers.hasSize(1));

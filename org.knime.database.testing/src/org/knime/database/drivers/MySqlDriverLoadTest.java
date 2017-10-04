@@ -35,7 +35,7 @@ public class MySqlDriverLoadTest extends AbstractDriverLoadTest {
 	@Test
 	public void canLoadH2Driver() {
 		// when
-		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDriver(DBType.MY_SQL);
+		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.MY_SQL);
 
 		// then
 		assertThat(driverWrappers, Matchers.hasSize(1));

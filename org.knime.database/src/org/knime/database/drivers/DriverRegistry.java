@@ -76,7 +76,7 @@ public interface DriverRegistry {
      * @param type the {@link DBType}
      * @return all {@link DriverDefinition}s that are compatible with the given {@link DBType}
      */
-    List<DBDriverWrapper> getDriver(DBType type);
+    List<DBDriverWrapper> getDrivers(DBType type);
 
     /**
      * @param type the {@link DBType}

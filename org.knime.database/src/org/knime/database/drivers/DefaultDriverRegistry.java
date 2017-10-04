@@ -82,7 +82,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDriverRegistry.class);
 
-//    private final Map<DriverDefinition, DBDriverWrapper> m_driverWrapperMap = new HashMap<>();
+    //    private final Map<DriverDefinition, DBDriverWrapper> m_driverWrapperMap = new HashMap<>();
     private final DBDriverSearchTree m_dbDriverSearchTree;
 
     /**
@@ -110,16 +110,15 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      */
     @Override
     public DBDriverWrapper getDriver(final DriverDefinition definition) {
-        //TODO: Implement search Tree!
-        return m_dbDriverSearchTree.getDriver( definition);
+        return m_dbDriverSearchTree.getDriver(definition);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public List<DBDriverWrapper> getDriver(final DBType type) {
-        return m_dbDriverSearchTree.getDriver( type);
+    public List<DBDriverWrapper> getDrivers(final DBType type) {
+        return m_dbDriverSearchTree.getDrivers(type);
     }
 
     /**
@@ -127,41 +126,39 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      */
     @Override
     public DBDriverWrapper getLatestDriver(final DBType type) {
-        return m_dbDriverSearchTree.getLatestDriver( type);
+        return m_dbDriverSearchTree.getLatestDriver(type);
     }
 
     private void loadDriversFromExtensionPoint(final IExtensionRegistry extentionRegistry) {
         LOGGER.warn("SampleHandler::loadDriversFromExtensionPoint() ------------------------------------------------");
 
-        IExtensionPoint point = extentionRegistry.getExtensionPoint(EXTENSION_POINT_NAME);
+        final IExtensionPoint point = extentionRegistry.getExtensionPoint(EXTENSION_POINT_NAME);
 
         if (point == null) {
             throw new IllegalStateException("Invalid extension point id:" + EXTENSION_POINT_NAME);
         }
 
         for (IExtension ext : point.getExtensions()) {
-            IConfigurationElement[] elements = ext.getConfigurationElements();
+            final IConfigurationElement[] elements = ext.getConfigurationElements();
 
             try {
                 for (IConfigurationElement configurationElement : elements) {
-                    Object dBDriverLocatorObject =
+                    final Object dBDriverLocatorObject =
                         configurationElement.createExecutableExtension(EXECUTABLE_EXTENSION_NAME);
 
                     if (dBDriverLocatorObject != null) {
-                        LOGGER.warn(
+                        LOGGER.info(
                             "::loadDriversFromExtensionPoint() o != null ------------------------------------------------");
                         if (dBDriverLocatorObject instanceof DBDriverLocator) {
-                            LOGGER.warn(
+                            LOGGER.info(
                                 "::loadDriversFromExtensionPoint() o instanceof DBDriverLocator ------------------------------------------------");
 
-                            DBDriverLocator dBDriverLocator = (DBDriverLocator)dBDriverLocatorObject;
+                            final DBDriverLocator dBDriverLocator = (DBDriverLocator)dBDriverLocatorObject;
 
-                            LOGGER.warn("::loadDriversFromExtensionPoint() dBDriverLocator =  getDriverName="
+                            LOGGER.info("::loadDriversFromExtensionPoint() dBDriverLocator =  getDriverName="
                                 + dBDriverLocator.getDriverName() + " getDriverFileURLs="
                                 + Arrays.toString(dBDriverLocator.getDriverFiles()) + " getDriverClassName="
                                 + dBDriverLocator.getDriverClassName());
-
-                            //ClassLoader bundleClassLoader = getBundleClassLoader( configurationElement);
 
                             final Bundle bundle = findBundle(configurationElement);
                             try {

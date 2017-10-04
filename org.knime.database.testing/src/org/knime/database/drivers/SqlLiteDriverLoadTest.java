@@ -35,7 +35,7 @@ public class SqlLiteDriverLoadTest extends AbstractDriverLoadTest {
 	@Test
 	public void canLoadSqlLiteDriver() {
 		// when
-		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDriver(DBType.SQL_LITE);
+		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.SQL_LITE);
 
 		// then
 		assertThat(driverWrappers, Matchers.hasSize(1));

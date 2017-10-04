@@ -35,7 +35,7 @@ public class MsSqlDriverLoadTest extends AbstractDriverLoadTest {
 	@Test
 	public void canLoadH2Driver() {
 		// when
-		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDriver(DBType.MS_SQL_SERVER);
+		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.MS_SQL_SERVER);
 
 		// then
 		assertThat(driverWrappers, Matchers.hasSize(1));

@@ -51,7 +51,7 @@ public class OracleDriverLoadTest extends AbstractDriverLoadTest {
 	@Test
 	public void canLoadOjdbc6And7OracleDrivers() {
 		// when
-		final List<DriverDefinition> driverDefinitions = DRIVER_REGISTRY.getDriver(DBType.ORACLE).stream()
+		final List<DriverDefinition> driverDefinitions = DRIVER_REGISTRY.getDrivers(DBType.ORACLE).stream()
 				.map(driver -> driver.getDriverDefinition()).collect(Collectors.toList());
 
 		// then

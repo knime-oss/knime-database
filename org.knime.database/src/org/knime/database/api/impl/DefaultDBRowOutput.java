@@ -53,7 +53,6 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Iterator;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
@@ -100,6 +99,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
     @Override
     public void close() throws IOException {
         try {
+            ////TODO: Call the closeResultSet method here!!!
             m_resultSet.close();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -111,18 +111,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * {@inheritDoc}
      */
     @Override
-    public Iterator<DataRow> iterator() {
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public boolean hasNext() {
         boolean ret = false;
 
         try {
+            ////TODO: isLast is optional and should be replaced by the next() method see DBRowIteratorImpl which uses an internal field to manage the state
             ret =  !m_resultSet.isLast();
         } catch (SQLException e) {
             ret = false;
@@ -167,6 +160,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
             stmt.close();
             connection.close();
         } catch (SQLException e) {
+            //TODO: do not throw any exception but log a warning!!!
             throw new RuntimeException(e);
         }
     }

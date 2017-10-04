@@ -5,7 +5,6 @@ import java.sql.JDBCType;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import org.hamcrest.CoreMatchers;
@@ -107,11 +106,10 @@ public class DBReaderDBTest {
 				db2KNIMETypeConverterFactories);
 
 		// then
-		final Iterator<DataRow> dataRows = dbRowOutput.iterator();
 		final List<String> dataRowList = new ArrayList<>();
 
-		while (dataRows.hasNext()) {
-			final DataRow dataRow = dataRows.next();
+		while (dbRowOutput.hasNext()) {
+			final DataRow dataRow = dbRowOutput.next();
 			dataRowList.add(dataRow.getCell(0).toString());
 		}
 

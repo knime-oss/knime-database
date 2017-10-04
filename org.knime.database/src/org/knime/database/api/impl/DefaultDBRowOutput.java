@@ -73,10 +73,13 @@ public class DefaultDBRowOutput implements DBRowOutput {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBRowOutput.class);
 
     private DataTableSpec m_knimeTableSpec;
+
     private DBColumn[] m_dbTableSpec;
 
     private ResultSet m_resultSet;
+
     private DB2KNIMETypeConverter[] m_db2KNIMETypeConverters;
+
     private long m_rowCounter = 0;
 
     /**
@@ -85,8 +88,8 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param resultSet
      * @param db2KNIMETypeConverters
      */
-    public DefaultDBRowOutput(final DataTableSpec knimeTableSpec, final DBColumn[] dbTableSpec,  final ResultSet resultSet,
-                              final DB2KNIMETypeConverter[] db2KNIMETypeConverters) {
+    public DefaultDBRowOutput(final DataTableSpec knimeTableSpec, final DBColumn[] dbTableSpec,
+        final ResultSet resultSet, final DB2KNIMETypeConverter[] db2KNIMETypeConverters) {
         this.m_knimeTableSpec = knimeTableSpec;
         this.m_dbTableSpec = dbTableSpec;
         this.m_resultSet = resultSet;
@@ -98,13 +101,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public void close() throws IOException {
-        try {
-            ////TODO: Call the closeResultSet method here!!!
-            m_resultSet.close();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
+        closeResultSet();
     }
 
     /**
@@ -116,7 +113,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
         try {
             ////TODO: isLast is optional and should be replaced by the next() method see DBRowIteratorImpl which uses an internal field to manage the state
-            ret =  !m_resultSet.isLast();
+            ret = !m_resultSet.isLast();
         } catch (SQLException e) {
             ret = false;
             closeResultSet();
@@ -142,10 +139,10 @@ public class DefaultDBRowOutput implements DBRowOutput {
             try {
                 int dbIdx = i + 1;
                 cells[i] = m_db2KNIMETypeConverters[i].readValue(m_resultSet, dbIdx);
-            } catch (SQLException|IOException ex) {
+            } catch (SQLException | IOException ex) {
 
                 LOGGER.error("Exception reading value in column " + i + " of row" + m_rowCounter, ex);
-                //handlerException("Exception reading value in column " + i + " of row" + m_rowCounter, ex);
+                //("Exception reading value in column " + i + " of row" + m_rowCounter, ex);
                 cells[i] = new MissingCell(ex.getMessage());
             }
         }
@@ -159,9 +156,8 @@ public class DefaultDBRowOutput implements DBRowOutput {
             m_resultSet.close();
             stmt.close();
             connection.close();
-        } catch (SQLException e) {
-            //TODO: do not throw any exception but log a warning!!!
-            throw new RuntimeException(e);
+        } catch (SQLException ex) {
+            LOGGER.warn("SQL Exception while closing result set: " + ex.getMessage(), ex);
         }
     }
 

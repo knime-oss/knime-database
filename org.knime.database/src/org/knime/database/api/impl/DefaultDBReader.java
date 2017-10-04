@@ -83,8 +83,8 @@ public class DefaultDBReader implements DBReader {
      */
     public DefaultDBReader(final Connection connection, final KNIMEDBProperties knimeDBProperties) {
         super();
-        this.m_connection = connection;
-        this.m_knimeDBProperties = knimeDBProperties;
+        m_connection = connection;
+        m_knimeDBProperties = knimeDBProperties;
     }
 
     /**

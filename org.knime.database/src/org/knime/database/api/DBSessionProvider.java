@@ -48,6 +48,7 @@
  */
 package org.knime.database.api;
 
+import org.knime.core.util.Version;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
@@ -56,6 +57,16 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  * @author Tobias Koetter, KNIME
  */
 public interface DBSessionProvider extends DBTypeProvider {
+
+    /**
+     * The version will allow us to return a different {@link DBSessionProvider} for different database versions.
+     * This is helpful for example to allow us return only a particular set of aggregation functions which are only
+     * supported with a newer version of a particular database.
+     * The user should be able to select the version to work with in the corresponding db connector dialog.
+     * Whereas the latest supported version should be selected by default.
+     * @return the DB {@link Version} this {@link DBSessionProvider} supports
+     */
+    Version getSupportedDBVersion();
 
     /**
      * @return the {@link DBMetaDataReader} that provides methods to retrieve database and query meta data from the DB

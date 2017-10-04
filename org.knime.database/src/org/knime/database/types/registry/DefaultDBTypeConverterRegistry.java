@@ -49,7 +49,6 @@
 package org.knime.database.types.registry;
 
 import java.sql.SQLType;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
@@ -164,11 +163,13 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         //TK_TODO: get the version from the KNIMEDBProperties
         final Version conVersion = DBTypeConverterFactory.V_3_3_0;
         F factory = null;
-        for (final F f : factories) {
-            if (f.getVersion().compareTo(conVersion) <= 0) {
-                //the converter was introduced prior the connection creation => return it
-                factory = f;
-                break;
+        if (factories!=null) {
+            for (final F f : factories) {
+                if (f.getVersion().compareTo(conVersion) <= 0) {
+                    //the converter was introduced prior the connection creation => return it
+                    factory = f;
+                    break;
+                }
             }
         }
         if (factory == null) {
@@ -185,7 +186,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
 
     private static <K, F extends DBTypeConverterFactory> void add(final Map<K, SortedSet<F>> map, final F converter,
         final K key) {
-        Collection<F> converterCollection = map.get(key);
+        SortedSet<F> converterCollection = map.get(key);
         if (converterCollection == null) {
             converterCollection = new TreeSet<>(new Comparator<DBTypeConverterFactory>() {
                 @Override
@@ -206,6 +207,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
                     return Integer.compare(o1.getPriority(), o2.getPriority());
                 }
             });
+            map.put(key, converterCollection);
         }
         if (!converterCollection.add(converter)) {
             LOGGER.warn("Duplicate converter factory found. Duplicate entry class: "

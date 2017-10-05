@@ -68,12 +68,12 @@ public class DBDriverSearchTree {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDriverSearchTree.class);
 
-    private final Map<DriverDefinition, DBDriverWrapper> m_driverMap = new ConcurrentHashMap();
+    private final Map<DriverDefinition, DBDriverWrapper> m_driverMap = new ConcurrentHashMap<>();
 
     /**
      * Driver information read from the extension point as a registration information source.
      *
-     * @param dBDriverWrapper : information got from extension point
+     * @param driverWrapper : information got from extension point
      */
     public void addDriver(final DBDriverWrapper driverWrapper) {
         Objects.requireNonNull(driverWrapper, "DriverWrapper should not be null");

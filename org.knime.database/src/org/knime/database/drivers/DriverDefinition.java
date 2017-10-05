@@ -72,10 +72,10 @@ public class DriverDefinition implements DBTypeProvider {
     private final DBType m_dbType;
 
     /**
-     * @param name
-     * @param version
-     * @param driverClass
-     * @param dbType
+     * @param name - the name of the configuration
+     * @param version - version of the database driver
+     * @param driverClass - the interface driver class
+     * @param dbType - the database flavor
      */
     public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType) {
         Validate.notEmpty(name);

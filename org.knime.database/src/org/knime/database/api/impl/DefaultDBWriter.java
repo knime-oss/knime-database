@@ -1,56 +1,27 @@
-/*
- * ------------------------------------------------------------------------
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ * Copyright by KNIME.com, Zurich, Switzerland
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License, Version 3, as
- *  published by the Free Software Foundation.
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
  *
- *  This program is distributed in the hope that it will be useful, but
- *  WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with this program; if not, see <http://www.gnu.org/licenses>.
- *
- *  Additional permission under GNU GPL version 3 section 7:
- *
- *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
- *  Hence, KNIME and ECLIPSE are both independent programs and are not
- *  derived from each other. Should, however, the interpretation of the
- *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
- *  you the additional permission to use and propagate KNIME together with
- *  ECLIPSE with only the license terms in place for ECLIPSE applying to
- *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
- *  license terms of ECLIPSE themselves allow for the respective use and
- *  propagation of ECLIPSE together with KNIME.
- *
- *  Additional permission relating to nodes for KNIME that extend the Node
- *  Extension (and in particular that are based on subclasses of NodeModel,
- *  NodeDialog, and NodeView) and that only interoperate with KNIME through
- *  standard APIs ("Nodes"):
- *  Nodes are deemed to be separate and independent programs and to not be
- *  covered works.  Notwithstanding anything to the contrary in the
- *  License, the License does not apply to Nodes, you are not required to
- *  license Nodes under the License, and you are granted a license to
- *  prepare and propagate Nodes, in each case even if such Nodes are
- *  propagated with or for interoperation with KNIME.  The owner of a Node
- *  may freely choose the license terms applicable to such Node, including
- *  when such Node is propagated with or for interoperation with KNIME.
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
  * ---------------------------------------------------------------------
- *
- * History
- *   2017. okt. 3. (Mor_Kalla): created
  */
 package org.knime.database.api.impl;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
@@ -65,6 +36,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.DMLResult;
+import org.knime.database.api.DMLStatus;
 import org.knime.database.api.DMLStatusListener;
 import org.knime.database.api.DMLWarningListener;
 import org.knime.database.api.DeleteParameters;
@@ -80,7 +52,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
- * @author Mor_Kalla
+ * @author Mor Kalla, KNIME.com
  */
 public class DefaultDBWriter implements DBWriter {
 
@@ -91,11 +63,14 @@ public class DefaultDBWriter implements DBWriter {
     private KNIMEDBProperties m_knimeDbProps;
     private DMLMethodCreator m_dmlMethodCreator;
 
+    final List<DMLStatusListener> m_dmlStatusListenerList = new ArrayList<>();
+
 
     /**
      * @param connection
      * @param knimeDbProps
      * @param dbTypeConverterRegistry
+     * @param dmlMethodCreator
      */
     public DefaultDBWriter(final Connection connection, final KNIMEDBProperties knimeDbProps, final DBTypeConverterRegistry dbTypeConverterRegistry, final DMLMethodCreator dmlMethodCreator ) {
         super();
@@ -110,7 +85,8 @@ public class DefaultDBWriter implements DBWriter {
      */
     @Override
     public void addStatusListener(final DMLStatusListener listener) {
-        // TODO Auto-generated method stub
+        m_dmlStatusListenerList.add(listener);
+
 
     }
 
@@ -194,11 +170,11 @@ public class DefaultDBWriter implements DBWriter {
 
         DataRow row;
         while ((row = rowInput.poll()) != null) {
-            writeValuesToPreparedStatementWithMapping(psUpdate, row, columnsDataSpecMapping, knime2DBTypeConverters);
+            fillValuesToPreparedStatementWithMapping(psUpdate, row, columnsDataSpecMapping, knime2DBTypeConverters);
             final int modifiedRows = psUpdate.executeUpdate();
 
             if (modifiedRows==0) {
-                writeValuesToPreparedStatementWithMapping(psInsert, row, columnsDataSpecMapping, knime2DBTypeConverters);
+                fillValuesToPreparedStatementWithMapping(psInsert, row, columnsDataSpecMapping, knime2DBTypeConverters);
                 psInsert.executeUpdate();
             }
         }
@@ -254,34 +230,52 @@ public class DefaultDBWriter implements DBWriter {
         boolean autoCommit = getCurrentAutoCommitSettingAndSetToFalse();
 
         AtomicInteger batchAdded = new AtomicInteger();
+        DataRow[] cachedDataRows = new DataRow[batchSize];
         DataRow row;
         while ((row = rowInput.poll()) != null) {
-            writeValuesToPreparedStatementWithMapping(ps, row, columnsDataSpecMapping, knime2DBTypeConverters);
+            fillValuesToPreparedStatementWithMapping(ps, row, columnsDataSpecMapping, knime2DBTypeConverters);
 
             if (batchSize > 1) {
                 ps.addBatch();
-                executeBatchWhenFull(batchSize, ps, batchAdded);
+                cachedDataRows[batchAdded.intValue()] = row;
+                if (canExecuteBatch(batchSize, batchAdded)) {
+                    executeBatchAndSendStatusListeners(ps, cachedDataRows);
+                    cachedDataRows = new DataRow[batchSize];
+                }
             } else {
-                ps.execute();
+                int result = ps.executeUpdate();
+                DMLStatus[] dmlStatus = { new DefaultDMLStatus(row, result) };
+                sendToDMLStatusListeners(dmlStatus);
             }
         }
 
-        executeLeftOverRowsInBatchIfAny(ps,batchSize, batchAdded);
+
+        executeLeftOverBatchRowsAndSendStatus(ps,batchSize, batchAdded,cachedDataRows);
 
         m_connection.commit();
         m_connection.setAutoCommit(autoCommit);
      }
 
-    private void executeBatchWhenFull(final Integer batchSize, final PreparedStatement ps, final AtomicInteger batchAdded) throws SQLException {
+    private boolean canExecuteBatch(final Integer batchSize, final AtomicInteger batchAdded) {
         batchAdded.incrementAndGet();
         if (batchSize == batchAdded.intValue()) {
-            ps.executeBatch();
             batchAdded.set(0);
+            return true;
         }
+        return false;
     }
 
-    private void writeValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row, final int[] columnsDataSpecMapping,
-                                                final KNIME2DBTypeConverter[] knime2DBTypeConverters) throws SQLException {
+    private void executeBatchAndSendStatusListeners(final PreparedStatement ps, final DataRow[] cachedDataRows) throws SQLException {
+          int[] results = ps.executeBatch();
+          DMLStatus[] dmlStatusArray = new DMLStatus[results.length];
+          for (int i=0;i<results.length;i++) {
+              dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows[i], results[i]);
+              sendToDMLStatusListeners(dmlStatusArray);
+          }
+    }
+
+    private void fillValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row, final int[] columnsDataSpecMapping,
+                                                          final KNIME2DBTypeConverter[] knime2DBTypeConverters) throws SQLException {
         for (int i = 0; i < columnsDataSpecMapping.length; i++) {
             final DataCell cell = row.getCell(columnsDataSpecMapping[i]);
             knime2DBTypeConverters[i].writeValue(ps, i + 1, cell);
@@ -289,11 +283,17 @@ public class DefaultDBWriter implements DBWriter {
     }
 
 
-    private void executeLeftOverRowsInBatchIfAny(final PreparedStatement ps, final int batchSize, final AtomicInteger batchAdded) throws SQLException {
+    private void executeLeftOverBatchRowsAndSendStatus(final PreparedStatement ps, final int batchSize, final AtomicInteger batchAdded, final DataRow[] cachedDataRows) throws SQLException {
         if (batchSize > 1 && batchAdded.intValue() != 0) {
-            ps.executeBatch();
+            executeBatchAndSendStatusListeners(ps,cachedDataRows);
             batchAdded.set(0);
         }
+    }
+
+    private void sendToDMLStatusListeners(final DMLStatus[] dmlStatusArray) {
+          for (DMLStatusListener dmlStatusListener : m_dmlStatusListenerList) {
+              dmlStatusListener.accept(dmlStatusArray);
+          }
     }
 
     private boolean getCurrentAutoCommitSettingAndSetToFalse() throws SQLException {

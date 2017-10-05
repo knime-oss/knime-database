@@ -71,23 +71,29 @@ import org.osgi.framework.Bundle;
 import org.osgi.framework.wiring.BundleWiring;
 
 /**
- * This class contains information about available database drivers. The information will be loaded from - extension
- * point : EXTENSION_POINT_NAME - executable extension : EXECUTABLE_EXTENSION_NAME
+ * This singleton class contains information about available database drivers.
+ * The information will be loaded from
+ *  - extension point : EXTENSION_POINT_NAME
+ *  - executable extension : EXECUTABLE_EXTENSION_NAME
  *
  * @author Tamas_Pacsay
  */
 public final class DefaultDriverRegistry implements DriverRegistry {
 
+    /**
+     * The name of the extension point that is used to read available database drivers.
+     */
     public static final String EXTENSION_POINT_NAME = "org.knime.database.DBDriverLocatorExtensionPoint";
 
+    /**
+     * The name of the executable extension (the interface implementation that delivers driver information).
+     */
     public static final String EXECUTABLE_EXTENSION_NAME = "driverLocator";
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDriverRegistry.class);
 
-    //    private final Map<DriverDefinition, DBDriverWrapper> m_driverWrapperMap = new HashMap<>();
     private final DBDriverSearchTree m_dbDriverSearchTree;
 
-    ////TODO: Class should be singleton with a private constructor
     private static DefaultDriverRegistry m_defaultDriverRegistry;
 
     /**
@@ -101,6 +107,11 @@ public final class DefaultDriverRegistry implements DriverRegistry {
         loadDriversFromExtensionPoint(extentionRegistry);
     }
 
+    /**
+     * Use this function to get the single instance of the {@DefaultDriverRegistry}
+     *
+     * @return the single instance available
+     */
     public static DefaultDriverRegistry getInstance() {
         if ( m_defaultDriverRegistry == null ) {
             m_defaultDriverRegistry = new DefaultDriverRegistry();

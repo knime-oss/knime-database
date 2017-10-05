@@ -55,6 +55,7 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.connection.JdbcProperties;
 
 /**
+ * The class that associates driver information with the driver class.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -69,8 +70,9 @@ public class DBDriverWrapper implements DBDriverProperties {
     private final JdbcProperties m_jdbcProperties;
 
     /**
+     *
      * @param driverDefinition - the description of the driver
-     * @param driver - the driver object itself
+     * @param driver  the driver object itself
      * @param knimedbProperties - the KNIME specific properties
      * @param jdbcProperties - the JDBC properties
      */
@@ -92,6 +94,7 @@ public class DBDriverWrapper implements DBDriverProperties {
     }
 
     /**
+     * Gets the driver definition data member.
      *
      * @return {@link DriverDefinition} - the description of the driver
      */
@@ -100,6 +103,8 @@ public class DBDriverWrapper implements DBDriverProperties {
     }
 
     /**
+     * Gets the driver data member.
+     *
      * @return an instance of the {@link Driver}
      */
     public Driver getDriver() {
@@ -123,12 +128,17 @@ public class DBDriverWrapper implements DBDriverProperties {
     }
 
     /**
+     * Gets the class loader associated with the driver member variable.
+     *
      * @return a driver {@ClassLoader}
      */
     public ClassLoader getClassLoader() {
         return (m_driver != null) ? m_driver.getClass().getClassLoader() : null;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -137,6 +147,9 @@ public class DBDriverWrapper implements DBDriverProperties {
         return result;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {

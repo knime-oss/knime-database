@@ -109,9 +109,11 @@ public interface DBWriter {
      * @param params {@link MergeParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws InterruptedException
+     * @throws SQLException
      */
     DMLResult merge(ExecutionMonitor exec, DBSchemaObject table, MergeParameters params)
-        throws CanceledExecutionException;
+        throws CanceledExecutionException, InterruptedException, SQLException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation

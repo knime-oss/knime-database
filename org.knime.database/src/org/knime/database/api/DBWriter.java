@@ -97,9 +97,11 @@ public interface DBWriter {
      * @param params {@link UpdateParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
+     * @throws InterruptedException
      */
     DMLResult update(ExecutionMonitor exec, DBSchemaObject table, UpdateParameters params)
-        throws CanceledExecutionException;
+        throws CanceledExecutionException, SQLException, InterruptedException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation

@@ -70,6 +70,9 @@ public class DefaultDBWriterDBTest {
 	private DeleteParameters m_deleteParameters;
 
 	@Mock
+	private UpdateParameters m_updateParameters;
+
+	@Mock
 	private DBMetaDataReader m_dbMetaDataReader;
 
 	@Mock
@@ -166,7 +169,56 @@ public class DefaultDBWriterDBTest {
 		//then
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
+	}
 
+	@Test
+	public void canUpdateH2Database() throws Exception {
+		//given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), age NUMBER(2), weight NUMBER(3), height NUMBER(3)); " +
+							  "INSERT INTO users(userid, username, age, weight, height) VALUES(1, 'John', 22, 70, 170); " +
+							  "INSERT INTO users(userid, username, age, weight, height) VALUES(2, 'Steve', 25, 80, 170); " +
+							  "INSERT INTO users(userid, username, age, weight, height) VALUES(3, 'Sarah', 30, 60, 160);";
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataColumnSpec[] dataColumnSpec = DataTableSpec.createColumnSpecs(new String[]{"username", "height", "other" , "age", "weight"},
+																				new DataType[]{ DataType.getType(StringCell.class),
+																								DataType.getType(IntCell.class),
+																								DataType.getType(StringCell.class),
+																								DataType.getType(IntCell.class),
+																								DataType.getType(IntCell.class)} );
+		final DataTableSpec dataTableSpec = new DataTableSpec(dataColumnSpec);
+
+		Mockito.when(m_updateParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_updateParameters.batchSize()).thenReturn(10);
+		Mockito.when(m_updateParameters.whereColumns()).thenReturn(new String[] {"height"});
+		Mockito.when(m_updateParameters.setColumns()).thenReturn(new String[] {"weight", "age"});
+		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
+		final DataCell[] dataCellArrayJohn = {new StringCell("John"), new IntCell(170), new StringCell("other"), new IntCell(26), new IntCell(75)};
+		final DataCell[] dataCellArraySarah = {new StringCell("Sarah"), new IntCell(165), new StringCell("other"), new IntCell(26), new IntCell(75)};
+		Mockito.when(m_rowInput.poll()).thenReturn(new DefaultRow("0", dataCellArrayJohn), new DefaultRow("1", dataCellArraySarah),  null);
+
+		m_dbMetaDataReader = new DefaultDBMetaDataReader(m_connection, knimeDBProperties);
+
+		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
+		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
+
+		final DefaultDBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();
+		final KNIME2DBTypeConverterFactory[] knime2DBConverterFactories = {new DBTypeConverterInteger(), new DefaultKNIME2DBTypeConverter()};
+		converterRegistry.add(knime2DBConverterFactories);
+        final KNIMEDBProperties dbprops = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
+
+		final DBWriter dbWriter = new DefaultDBWriter(m_connection,dbprops,m_dbMetaDataReader,converterRegistry);
+
+		//when
+		dbWriter.update(m_executionMonitor, m_dbSchemaObject, m_updateParameters);
+
+		//then
+		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE age = 26 and weight=75");
+		Assert.assertThat(actualRowNumbers, Matchers.is(2));
+
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah' and height=160");
+		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
 }

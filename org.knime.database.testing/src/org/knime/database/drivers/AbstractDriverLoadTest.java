@@ -24,6 +24,6 @@ package org.knime.database.drivers;
 */
 public class AbstractDriverLoadTest {
 
-	protected static final DriverRegistry DRIVER_REGISTRY = new DefaultDriverRegistry();
+	protected static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
 
 }

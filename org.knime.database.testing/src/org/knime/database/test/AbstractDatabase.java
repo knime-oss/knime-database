@@ -23,7 +23,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	private static final String JDBC_PROPERTY_USER = "user";
 	private static final String JDBC_PROPERTY_PASSWORD = "password";
 
-	private static final DriverRegistry DRIVER_REGISTRY = new DefaultDriverRegistry();
+	private static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
 
 	private final DBType m_dbType;
 

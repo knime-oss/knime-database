@@ -86,16 +86,25 @@ public final class DefaultDriverRegistry implements DriverRegistry {
     private final DBDriverSearchTree m_dbDriverSearchTree;
 
     ////TODO: Class should be singleton with a private constructor
+    private static DefaultDriverRegistry m_defaultDriverRegistry;
 
     /**
      * For testability reasons IExtensionRegistry registry <- Platform.getExtensionRegistry(); On the other hand after
      * installing a new plugin with DB driver, Eclipse must be restarted. So reading of the drivers' information is
      * enough to fetch once in a session.
      */
-    public DefaultDriverRegistry() {
+    private DefaultDriverRegistry() {
         m_dbDriverSearchTree = new DBDriverSearchTree();
         final IExtensionRegistry extentionRegistry = Platform.getExtensionRegistry();
         loadDriversFromExtensionPoint(extentionRegistry);
+    }
+
+    public static DefaultDriverRegistry getInstance() {
+        if ( m_defaultDriverRegistry == null ) {
+            m_defaultDriverRegistry = new DefaultDriverRegistry();
+        }
+
+        return m_defaultDriverRegistry;
     }
 
     /**

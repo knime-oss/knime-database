@@ -55,7 +55,7 @@ import org.knime.database.api.DBTypeProvider;
  *
  * @author Tamas_Pacsay
  */
-public interface DBDriverLocator extends DBTypeProvider {
+public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
 
     /**
      * @return the name of the database driver

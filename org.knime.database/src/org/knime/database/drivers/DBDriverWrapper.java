@@ -51,25 +51,44 @@ package org.knime.database.drivers;
 import java.sql.Driver;
 import java.util.Objects;
 
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.connection.JdbcProperties;
+
 /**
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBDriverWrapper {
+public class DBDriverWrapper implements DBDriverProperties {
 
     private final DriverDefinition m_driverDefinition;
 
     private final Driver m_driver;
 
+    private final KNIMEDBProperties m_knimedbProperties;
+
+    private final JdbcProperties m_jdbcProperties;
+
     /**
      * @param driverDefinition - the description of the driver
      * @param driver - the driver object itself
+     * @param knimedbProperties - the KNIME specific properties
+     * @param jdbcProperties - the JDBC properties
      */
-    public DBDriverWrapper(final DriverDefinition driverDefinition, final Driver driver) {
-        Objects.requireNonNull(driverDefinition);
-        Objects.requireNonNull(driver);
+    public DBDriverWrapper(final DriverDefinition driverDefinition, final Driver driver,
+        final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
+        validateInputParameters(driverDefinition, driver, knimedbProperties, jdbcProperties);
         m_driverDefinition = driverDefinition;
         m_driver = driver;
+        m_knimedbProperties = knimedbProperties;
+        m_jdbcProperties = jdbcProperties;
+    }
+
+    private void validateInputParameters(final DriverDefinition driverDefinition, final Driver driver,
+        final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
+        Objects.requireNonNull(driverDefinition);
+        Objects.requireNonNull(driver);
+        Objects.requireNonNull(knimedbProperties);
+        Objects.requireNonNull(jdbcProperties);
     }
 
     /**
@@ -85,6 +104,22 @@ public class DBDriverWrapper {
      */
     public Driver getDriver() {
         return m_driver;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public KNIMEDBProperties getKNIMEDBProperties() {
+        return m_knimedbProperties;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public JdbcProperties getJdbcProperties() {
+        return m_jdbcProperties;
     }
 
     /**

@@ -5,7 +5,7 @@ import org.knime.database.api.DBType;
 /*
  * Class providing information about the H2 driver for fetching the driver over extension point
  */
-public class H2DriverLocator implements DBDriverLocator {
+public class H2DriverLocator extends AbstractDriverLocator {
 
 	@Override
 	public String getDriverName() {
@@ -26,4 +26,5 @@ public class H2DriverLocator implements DBDriverLocator {
 	public DBType getDBType() {
 		return DBType.H2;
 	}
+
 }

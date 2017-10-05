@@ -23,7 +23,7 @@ import org.knime.database.api.DBType;
 /*
  * Class providing information about the MS SQL driver for fetching the driver over extension point
  */
-public class MsSqlServerLocator implements DBDriverLocator {
+public class MsSqlServerLocator extends AbstractDriverLocator {
 
 	@Override
 	public String getDriverName() {

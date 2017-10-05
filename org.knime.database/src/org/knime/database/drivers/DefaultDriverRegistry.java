@@ -65,6 +65,8 @@ import org.eclipse.core.runtime.Platform;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.connection.JdbcProperties;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.wiring.BundleWiring;
 
@@ -202,10 +204,12 @@ public final class DefaultDriverRegistry implements DriverRegistry {
     private DBDriverWrapper loadDBDriverWrapper(final DBDriverLocator dBDriverLocator, final Bundle bundle)
         throws ClassNotFoundException, IllegalAccessException, InstantiationException {
 
-        String name = dBDriverLocator.getDriverName();
-        String driverClassName = dBDriverLocator.getDriverClassName();
-        DBType dbType = dBDriverLocator.getDBType();
-        URL[] dbDriverURLs = createDriverURLs(dBDriverLocator, bundle);
+        final String name = dBDriverLocator.getDriverName();
+        final String driverClassName = dBDriverLocator.getDriverClassName();
+        final DBType dbType = dBDriverLocator.getDBType();
+        final KNIMEDBProperties knimedbProperties = dBDriverLocator.getKNIMEDBProperties();
+        final JdbcProperties jdbcProperties = dBDriverLocator.getJdbcProperties();
+        final URL[] dbDriverURLs = createDriverURLs(dBDriverLocator, bundle);
 
         URLClassLoader classLoader = URLClassLoader.newInstance(dbDriverURLs, getBundleClassLoader(bundle));
 
@@ -214,7 +218,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
         Version version = new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0);
 
         DriverDefinition driverDefinition = new DriverDefinition(name, version, driverClassName, dbType);
-        DBDriverWrapper dBDriverWrapper = new DBDriverWrapper(driverDefinition, driver);
+        DBDriverWrapper dBDriverWrapper = new DBDriverWrapper(driverDefinition, driver, knimedbProperties, jdbcProperties);
 
         return dBDriverWrapper;
     }

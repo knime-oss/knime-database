@@ -19,9 +19,8 @@
 package org.knime.database.drivers;
 
 import org.knime.database.api.DBType;
-import org.knime.database.drivers.DBDriverLocator;
 
-public abstract class AbstractOracleDriverLocator  implements DBDriverLocator {
+public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator {
 
 	@Override
 	public String getDriverClassName() {

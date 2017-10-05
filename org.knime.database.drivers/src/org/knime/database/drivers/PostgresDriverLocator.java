@@ -5,7 +5,7 @@ import org.knime.database.api.DBType;
 /*
  * Class providing information about the Postgres driver for fetching the driver over extension point
  */
-public class PostgresDriverLocator implements DBDriverLocator {
+public class PostgresDriverLocator extends AbstractDriverLocator {
 
 	@Override
 	public String getDriverName() {

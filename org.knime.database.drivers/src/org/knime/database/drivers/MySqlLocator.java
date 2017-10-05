@@ -18,14 +18,12 @@
 
 package org.knime.database.drivers;
 
-import java.net.URL;
-
 import org.knime.database.api.DBType;
 
 /*
  * Class providing information about the My SQL driver for fetching the driver over extension point
  */
-public class MySqlLocator implements DBDriverLocator {
+public class MySqlLocator extends AbstractDriverLocator {
 
 	@Override
 	public String getDriverName() {

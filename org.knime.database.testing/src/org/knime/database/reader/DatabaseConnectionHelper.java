@@ -88,10 +88,10 @@ public class DatabaseConnectionHelper {
 
 		Mockito.when(m_driverDefinition.getDriverClass()).thenReturn(classFullName);
 		final Driver driver = loadDriver(classFullName, driverPath);
-		final DBDriverWrapper driverWrapper = new DBDriverWrapper(m_driverDefinition, driver);
+		final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
+		final DBDriverWrapper driverWrapper = new DBDriverWrapper(m_driverDefinition, driver, KNIMEDBProperties.DEFAULT, jdbcProperties);
 
 		return driverWrapper;
-
 	}
 
 	private Driver loadDriver(final String className, final String pathToJar)

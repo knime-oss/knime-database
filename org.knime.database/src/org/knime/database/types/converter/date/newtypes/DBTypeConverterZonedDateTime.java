@@ -70,14 +70,14 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterZonedDateTime extends AbstractBidirectionalDBTypeConverter<ZonedDateTimeValue, ZonedDateTimeCell, Timestamp> {
 
-    private TimeZone timezone;
+    private TimeZone m_timezone;
 
     /**
-     * @param timezone {@link TimeZone} to calculate the offset of the date
+     * @param m_timezone {@link TimeZone} to calculate the offset of the date
      * */
     public DBTypeConverterZonedDateTime(final TimeZone timezone) {
         super("ZonedDateTime converter", DBTypeConverterFactory.V_3_3_0, ZonedDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP_WITH_TIMEZONE);
-        this.timezone = timezone;
+        m_timezone = timezone;
     }
 
     /**
@@ -86,7 +86,7 @@ public class DBTypeConverterZonedDateTime extends AbstractBidirectionalDBTypeCon
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final ZonedDateTimeValue zonedDateTimevalue) throws SQLException {
         Instant zonedDateTimeInstant = zonedDateTimevalue.getZonedDateTime().toInstant();
-        ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(zonedDateTimeInstant, timezone.toZoneId());
+        ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(zonedDateTimeInstant, m_timezone.toZoneId());
         stmt.setTimestamp(parameterIndex, Timestamp.from(zonedDateTime.toInstant()));
     }
 
@@ -103,7 +103,7 @@ public class DBTypeConverterZonedDateTime extends AbstractBidirectionalDBTypeCon
      */
     @Override
     protected ZonedDateTimeCell convertValue(final Timestamp timestamp) throws SQLException, IOException {
-        ZonedDateTime zonedDateTime = timestamp.toLocalDateTime().atZone(timezone.toZoneId());
+        ZonedDateTime zonedDateTime = timestamp.toLocalDateTime().atZone(m_timezone.toZoneId());
         return (ZonedDateTimeCell) ZonedDateTimeCellFactory.create(zonedDateTime);
     }
 

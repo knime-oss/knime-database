@@ -63,7 +63,7 @@ public class JdbcProperties {
      * @param properties
      */
     public JdbcProperties(final Properties properties) {
-        this.m_properties = properties;
+        m_properties = properties;
     }
 
 

@@ -66,9 +66,9 @@ public class DBConnectionProperties {
      * @param password
      */
     public DBConnectionProperties(final String jdbcUrl, final String userName, final String password) {
-        this.m_jdbcUrl = jdbcUrl;
-        this.m_userName = userName;
-        this.m_password = password;
+        m_jdbcUrl = jdbcUrl;
+        m_userName = userName;
+        m_password = password;
     }
 
     /**

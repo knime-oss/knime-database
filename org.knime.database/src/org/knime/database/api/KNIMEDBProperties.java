@@ -59,30 +59,30 @@ import java.sql.DatabaseMetaData;
  */
 public class KNIMEDBProperties {
 
-    private final int connectionPoolSize;
+    private final int m_connectionPoolSize;
 
-    private final String identifierQuoteString;
+    private final String m_identifierQuoteString;
 
-    private final SQLQuery validateConnectionQuery;
+    private final SQLQuery m_validateConnectionQuery;
 
     /**
-     * @param connectionPoolSize the size of the connection pool
-     * @param identifierQuoteString the DB identifier quote character
-     * @param validateConnectionQuery that can be executed to check if a DB connection is still valid
+     * @param m_connectionPoolSize the size of the connection pool
+     * @param m_identifierQuoteString the DB identifier quote character
+     * @param m_validateConnectionQuery that can be executed to check if a DB connection is still valid
      */
     public KNIMEDBProperties(final int connectionPoolSize, final String identifierQuoteString,
         final SQLQuery validateConnectionQuery) {
         super();
-        this.connectionPoolSize = connectionPoolSize;
-        this.identifierQuoteString = identifierQuoteString;
-        this.validateConnectionQuery = validateConnectionQuery;
+        m_connectionPoolSize = connectionPoolSize;
+        m_identifierQuoteString = identifierQuoteString;
+        m_validateConnectionQuery = validateConnectionQuery;
     }
 
     /**
      * @return the size of the connection pool
      */
     public int getConnectionPoolSize() {
-        return connectionPoolSize;
+        return m_connectionPoolSize;
     }
 
     /**
@@ -90,7 +90,7 @@ public class KNIMEDBProperties {
      * @see DatabaseMetaData#getIdentifierQuoteString()
      */
     public String getIdentifierQuoteString() {
-        return identifierQuoteString;
+        return m_identifierQuoteString;
     }
 
     /**
@@ -98,6 +98,6 @@ public class KNIMEDBProperties {
      *         {@link Connection#isValid(int)} method is used.
      */
     public SQLQuery getValidateConnectionQuery() {
-        return  validateConnectionQuery;
+        return  m_validateConnectionQuery;
     }
 }

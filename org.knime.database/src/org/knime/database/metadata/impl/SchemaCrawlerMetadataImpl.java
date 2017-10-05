@@ -330,10 +330,10 @@ public class SchemaCrawlerMetadataImpl implements DBMetadata {
         public Iterable<DBColumn> getNewColumnsIfEmpty() {
             if (m_columns == null) {
                 try {
-                    SchemaCrawlerOptions option = SchemaCrawlerMetadataImpl.this.getOptions(true);
-                    option.setTableNamePattern(this.getName());
-                    option.setSchemaInclusionRule(new RegularExpressionInclusionRule(this.getSchemaName()));
-                    SchemaCrawlerCatalog catalog = SchemaCrawlerMetadataImpl.this.getCatalog(true, option);
+                    SchemaCrawlerOptions option = getOptions(true);
+                    option.setTableNamePattern(getName());
+                    option.setSchemaInclusionRule(new RegularExpressionInclusionRule(getSchemaName()));
+                    SchemaCrawlerCatalog catalog = getCatalog(true, option);
 
                     for (Table newTable : catalog.getTables()) {
                         m_columns = new SchemaCrawlerCollection<>(newTable,

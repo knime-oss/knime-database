@@ -61,7 +61,7 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
 		public H2Builder withName(final String name) {
 			Objects.requireNonNull(name);
-			this.m_name = name;
+			m_name = name;
 			return this;
 		}
 

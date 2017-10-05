@@ -49,27 +49,27 @@
 package org.knime.database.api;
 
 /**
- * Interface that wrapps a SQL query.
+ * Interface that wrapps a SQL m_query.
  *
  * @author Tobias Koetter, KNIME
  */
 public class SQLQuery {
 
-    private final String query;
+    private final String m_query;
 
     /**
-     * @param query
+     * @param m_query
      */
     public SQLQuery(final String query) {
         super();
-        this.query = query;
+        m_query = query;
     }
 
     /**
-     * @return SQL query or statement to execute
+     * @return SQL m_query or statement to execute
      */
     public String getQuery() {
-        return query;
+        return m_query;
     }
 
 }

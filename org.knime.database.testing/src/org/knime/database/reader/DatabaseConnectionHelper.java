@@ -43,11 +43,11 @@ public class DatabaseConnectionHelper {
 	}
 
 	public DatabaseConnectionHelper(final DBConnectionProperties connectionProps, final KNIMEDBProperties knimedbProps, final JdbcProperties jdbcProps, final String driverFullClassName, final String driverPath){
-		this.m_connectionProps = connectionProps;
-		this.m_knimedbProps = knimedbProps;
-		this.m_jdbcProps = jdbcProps;
-		this.m_driverFullClassName = driverFullClassName;
-		this.m_driverPath = driverPath;
+		m_connectionProps = connectionProps;
+		m_knimedbProps = knimedbProps;
+		m_jdbcProps = jdbcProps;
+		m_driverFullClassName = driverFullClassName;
+		m_driverPath = driverPath;
 	}
 
 	public DatabaseConnectionHelper(final String databaseURL, final String databaseUser, final String databasePasswd,  final String driverFullClassName, final String driverPath){
@@ -55,11 +55,11 @@ public class DatabaseConnectionHelper {
 	}
 
 	public DatabaseConnectionHelper(final DBConnectionProperties connectionProps, final String driverFullClassName, final String driverPath){
-		this.m_connectionProps = connectionProps;
-		this.m_knimedbProps = getDefaultKNIMEDBProperties();
-		this.m_jdbcProps = getDefaultJdbcProperties();
-		this.m_driverFullClassName = driverFullClassName;
-		this.m_driverPath = driverPath;
+		m_connectionProps = connectionProps;
+		m_knimedbProps = getDefaultKNIMEDBProperties();
+		m_jdbcProps = getDefaultJdbcProperties();
+		m_driverFullClassName = driverFullClassName;
+		m_driverPath = driverPath;
 	}
 
 	private KNIMEDBProperties getDefaultKNIMEDBProperties(){

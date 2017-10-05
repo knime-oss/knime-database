@@ -65,9 +65,6 @@ public interface DBWriter {
 
     //DBWriter needs to support any number of DMLStatus and DMLWarningListener
 
-    //TODO
-    //only dbconnection, insert, update, delete -- merge???
-    //old framework DB writer - > copy new db writer   DBWriterImpl
 
     /**
      * @param listener {@link DMLStatusListener} that provides status information on a data manipulation operation

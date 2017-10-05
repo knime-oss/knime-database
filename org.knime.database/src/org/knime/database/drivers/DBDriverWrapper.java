@@ -49,6 +49,7 @@
 package org.knime.database.drivers;
 
 import java.sql.Driver;
+import java.util.Objects;
 
 /**
  *
@@ -61,14 +62,20 @@ public class DBDriverWrapper {
     private final Driver m_driver;
 
     /**
-     * @param driverDefinition
+     * @param driverDefinition - the description of the driver
+     * @param driver - the driver object itself
      */
     public DBDriverWrapper(final DriverDefinition driverDefinition, final Driver driver) {
-        ////TODO: Check all fields that they are not empty or null and remove field access via this.
-        this.m_driverDefinition = driverDefinition;
-        this.m_driver = driver;
+        Objects.requireNonNull(driverDefinition);
+        Objects.requireNonNull(driver);
+        m_driverDefinition = driverDefinition;
+        m_driver = driver;
     }
 
+    /**
+     *
+     * @return {@link DriverDefinition} - the description of the driver
+     */
     public DriverDefinition getDriverDefinition() {
         return m_driverDefinition;
     }
@@ -81,7 +88,7 @@ public class DBDriverWrapper {
     }
 
     /**
-     * @return a driver ClassLoader
+     * @return a driver {@ClassLoader}
      */
     public ClassLoader getClassLoader() {
         return (m_driver != null) ? m_driver.getClass().getClassLoader() : null;

@@ -133,9 +133,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
 
     private void loadDriversFromExtensionPoint(final IExtensionRegistry extentionRegistry) {
 
-        //TODO: Please decrease log level from info to debug for all following info messages
-
-        LOGGER.info("::loadDriversFromExtensionPoint() ------------------------------------------------");
+        LOGGER.debug("::loadDriversFromExtensionPoint()");
 
         final IExtensionPoint point = extentionRegistry.getExtensionPoint(EXTENSION_POINT_NAME);
 
@@ -152,15 +150,13 @@ public final class DefaultDriverRegistry implements DriverRegistry {
                         configurationElement.createExecutableExtension(EXECUTABLE_EXTENSION_NAME);
 
                     if (dBDriverLocatorObject != null) {
-                        LOGGER.info(
-                            "::loadDriversFromExtensionPoint() o != null ------------------------------------------------");
+                        LOGGER.debug( "::loadDriversFromExtensionPoint() dBDriverLocatorObject != null");
                         if (dBDriverLocatorObject instanceof DBDriverLocator) {
-                            LOGGER.info(
-                                "::loadDriversFromExtensionPoint() o instanceof DBDriverLocator ------------------------------------------------");
+                            LOGGER.debug( "::loadDriversFromExtensionPoint() dBDriverLocatorObject instanceof DBDriverLocator");
 
                             final DBDriverLocator dBDriverLocator = (DBDriverLocator)dBDriverLocatorObject;
 
-                            LOGGER.info("::loadDriversFromExtensionPoint() dBDriverLocator =  getDriverName="
+                            LOGGER.debug("::loadDriversFromExtensionPoint() dBDriverLocator =  getDriverName="
                                 + dBDriverLocator.getDriverName() + " getDriverFileURLs="
                                 + Arrays.toString(dBDriverLocator.getDriverFiles()) + " getDriverClassName="
                                 + dBDriverLocator.getDriverClassName());
@@ -172,16 +168,13 @@ public final class DefaultDriverRegistry implements DriverRegistry {
                                 m_dbDriverSearchTree.addDriver(dBDriverWrapper);
                             } catch (ClassNotFoundException | IllegalAccessException
                                     | InstantiationException classNotFoundException) {
-                                LOGGER.error(
-                                    "::loadDriversFromExtensionPoint() o NOT instanceof DBDriverLocator ------------------------------------------------");
+                                LOGGER.error("::loadDriversFromExtensionPoint() dBDriverLocatorObject NOT instanceof DBDriverLocator");
                             }
                         } else {
-                            LOGGER.warn(
-                                "::loadDriversFromExtensionPoint() o NOT instanceof DBDriverLocator ------------------------------------------------");
+                            LOGGER.warn( "::loadDriversFromExtensionPoint() dBDriverLocatorObject NOT instanceof DBDriverLocator");
                         }
                     } else {
-                        LOGGER.warn(
-                            "::loadDriversFromExtensionPoint() o != null ------------------------------------------------");
+                        LOGGER.warn("::loadDriversFromExtensionPoint() dBDriverLocatorObject == null");
                     }
                 }
             } catch (CoreException coreException) {

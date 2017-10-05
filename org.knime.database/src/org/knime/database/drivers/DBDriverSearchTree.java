@@ -48,8 +48,6 @@
  */
 package org.knime.database.drivers;
 
-import static org.apache.commons.lang3.StringUtils.isNotEmpty;
-
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -81,9 +79,7 @@ public class DBDriverSearchTree {
         Objects.requireNonNull(driverWrapper, "DriverWrapper should not be null");
         final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
 
-        if (!isDriverDefinitionValid(driverDefinition)) {
-            LOGGER.warnWithFormat("addDriver() : driver difinition is invalide: %s.", driverDefinition);
-        } else if (isDriverNameRegisteredAlready(driverDefinition)) {
+        if (isDriverNameRegisteredAlready(driverDefinition)) {
             LOGGER.errorWithFormat("addDriver() : driver with the name %s already exists.", driverDefinition.getName());
         } else {
             final DBDriverWrapper previousDriver = m_driverMap.put(driverDefinition, driverWrapper);
@@ -92,14 +88,6 @@ public class DBDriverSearchTree {
                     driverDefinition.getName());
             }
         }
-    }
-
-    private boolean isDriverDefinitionValid(final DriverDefinition definition) {
-
-       ////TODO: Move this check to the DriverDefinition class itself
-        return isNotEmpty(definition.getName()) && definition.getDBType() != null
-            && isNotEmpty(definition.getDriverClass()) && definition.getVersion() != null;
-
     }
 
     private boolean isDriverNameRegisteredAlready(final DriverDefinition definition) {

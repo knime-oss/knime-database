@@ -48,6 +48,8 @@
  */
 package org.knime.database.api;
 
+import org.apache.commons.lang3.Validate;
+
 /**
  * Type of database e.g. Oracle, MySQL, etc.
  * @author Tobias Koetter, KNIME
@@ -77,6 +79,9 @@ public class DBType {
      *
      */
     public DBType(final String type, final String name) {
+        Validate.notEmpty(type);
+        Validate.notEmpty(name);
+
         m_type = type;
         m_name = name;
     }

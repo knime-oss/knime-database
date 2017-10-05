@@ -51,6 +51,7 @@ package org.knime.database.drivers;
 import java.sql.Driver;
 import java.util.Objects;
 
+import org.apache.commons.lang3.Validate;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBType;
 import org.knime.database.api.DBTypeProvider;
@@ -74,14 +75,18 @@ public class DriverDefinition implements DBTypeProvider {
      * @param name
      * @param version
      * @param driverClass
+     * @param dbType
      */
     public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType) {
-        Objects.requireNonNull(name);
-        ////TODO: Check all variables to be not null and empty. See DBDriverSearchTree.isDriverDefinitionValid() and remove this.
-        this.m_name = name;
-        this.m_version = version;
-        this.m_driverClass = driverClass;
-        this.m_dbType = dbType;
+        Validate.notEmpty(name);
+        Objects.requireNonNull(version);
+        Validate.notEmpty(driverClass);
+        Objects.requireNonNull(dbType);
+
+        m_name = name;
+        m_version = version;
+        m_driverClass = driverClass;
+        m_dbType = dbType;
     }
 
     /**

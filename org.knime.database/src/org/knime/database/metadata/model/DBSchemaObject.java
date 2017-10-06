@@ -48,6 +48,8 @@
  */
 package org.knime.database.metadata.model;
 
+import org.apache.commons.lang3.StringUtils;
+
 /**
  * Interface for DBSchemaObject.
  *
@@ -61,5 +63,13 @@ public interface DBSchemaObject extends DBObject {
      * @return the schema name
      */
     String getSchemaName();
+
+    /**
+     * Get full name
+     * @return the combination of table name and schema name
+     */
+    public default String getFullName() {
+        return StringUtils.isBlank(getSchemaName()) ? getName() : getSchemaName() + "." + getName();
+    }
 
 }

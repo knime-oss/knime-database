@@ -50,7 +50,9 @@ package org.knime.database.structure;
 
 import java.util.Optional;
 
+import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.metadata.model.DBSchemaObject;
 
 /**
  * Interface that provides methods to create a new DB table.
@@ -70,4 +72,28 @@ public interface DBTableStatmentCreator {
      * @return the {@link SQLQuery} that creates a new table
      */
     SQLQuery getCreateTableStatment();
+
+
+    /**
+     * Builder interface to produce the {@link DBTableStatmentCreator} object.
+     *
+     * @author Viktor Buria, KNIME
+     */
+    interface Builder {
+
+        Builder build(SqlDialect sqlDialect, DBStatementManipulator statementManipulator);
+
+        Builder withTable(DBSchemaObject schemaObject);
+
+        Builder withColumns(DBColumn[] columns);
+
+        Builder withKeys(DBKey[] keys);
+
+        Builder withTemporary();
+
+        Builder withNotExists();
+
+        Builder withAdditionalSQLStatement(String additionalStatement);
+
+    }
 }

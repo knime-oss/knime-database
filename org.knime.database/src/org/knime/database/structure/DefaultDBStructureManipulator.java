@@ -93,13 +93,16 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void dropTable(final ExecutionMonitor executionMonitor, final DBSchemaObject schemaObject)
         throws CanceledExecutionException {
         executionMonitor.checkCanceled();
+
         try (final Statement statement = m_connection.createStatement();
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(m_connection, false);
                 final AutoRollback autoRollback = new AutoRollback(m_connection)) {
+
             final String query =
                 String.format("DROP TABLE %s.%s", schemaObject.getSchemaName(), schemaObject.getName());
             statement.execute(query);
-            m_connection.commit();
+            autoRollback.commit();
+
         } catch (SQLException ex) {
             throw new CanceledExecutionException(ex.getMessage());
         }

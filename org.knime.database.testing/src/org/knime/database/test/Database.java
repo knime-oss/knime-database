@@ -30,14 +30,18 @@ public interface Database<V extends DBValidator> {
 	 * @return
 	 * @throws SQLException
 	 */
-	public Connection connect() throws SQLException;
+	Connection connect() throws SQLException;
+
+	default String getValidateConnectionQuery() {
+		return "SELECT 1";
+	}
 
 	/**
 	 * Dispose database
 	 *
 	 * @throws SQLException
 	 */
-	public void dispose() throws SQLException;
+	void dispose() throws SQLException;
 
 	@SuppressWarnings("rawtypes")
 	interface Builder<B extends Builder, D extends Database> {
@@ -54,4 +58,11 @@ public interface Database<V extends DBValidator> {
 		D build() throws ClassNotFoundException, SQLException;
 	}
 
+	@SuppressWarnings("rawtypes")
+	interface RemoteBuilder<B extends RemoteBuilder, D extends Database> extends Builder<B, D> {
+
+		B withHost(String host);
+
+		B withPort(int port);
+	}
 }

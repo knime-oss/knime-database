@@ -17,6 +17,7 @@ import org.knime.database.drivers.DriverRegistry;
 /**
  *
  * @author Viktor Buria, KNIME.com
+ * @param <V>
  */
 public abstract class AbstractDatabase<V extends DBValidator> implements Database<V> {
 
@@ -110,7 +111,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	 */
 	@Override
 	public synchronized void dispose() throws SQLException {
-		if(m_disposed) {
+		if (m_disposed) {
 			return;
 		}
 
@@ -187,6 +188,44 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 			return (B) this;
 		}
 
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	protected static abstract class AbstractRemoteBuilder<B extends RemoteBuilder, D extends Database>
+			extends AbstractBuilder<B, D> implements RemoteBuilder<B, D> {
+
+		protected String m_host;
+
+		protected int m_port;
+
+		/**
+		 * Constructor for class AbstractBuilder.
+		 *
+		 * @param dbType
+		 * @param user
+		 * @param password
+		 * @param host
+		 * @param port
+		 */
+		public AbstractRemoteBuilder(final DBType dbType, final String user, final String password, final String host,
+				final int port) {
+			super(dbType, user, password);
+			m_host = host;
+			m_port = port;
+		}
+
+		@Override
+		public B withHost(final String host) {
+			Objects.requireNonNull(host);
+			m_host = host;
+			return (B) this;
+		}
+
+		@Override
+		public B withPort(final int port) {
+			m_port = port;
+			return (B) this;
+		}
 	}
 
 }

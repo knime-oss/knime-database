@@ -1,1 +1,1 @@
-FROM microsoft/mssql-server-linux:latest
+FROM datagrip/mssql-server-linux:latest

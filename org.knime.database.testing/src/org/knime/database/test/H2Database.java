@@ -15,7 +15,7 @@ import org.knime.database.api.DBType;
 public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
 	public static H2Builder builder() {
-		return new H2Builder(DBType.H2, "sa", "");
+		return new H2Builder();
 	}
 
 	private H2Database(final DBType dbType, final String url, final Properties jdbcProperties,
@@ -40,8 +40,8 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
 		private String m_name = "test";
 
-		private H2Builder(final DBType dbType, final String user, final String password) {
-			super(dbType, user, password);
+		private H2Builder() {
+			super(DBType.H2, "sa", "");
 		}
 
 		@Override

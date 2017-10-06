@@ -40,6 +40,7 @@ import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.api.impl.DefaultDBWriter;
 import org.knime.database.api.impl.DefaultDBWriter.DMLMethodCreator;
 import org.knime.database.api.impl.DefaultDMLMethodCreator;
+import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.test.H2Database;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
@@ -84,6 +85,9 @@ public class DefaultDBWriterDBTest {
 
 	private H2Database m_database;
 
+	@Mock
+	private DBConnectionManager m_dbConnectionManager;
+
 	@Before
 	public void setUp() throws SQLException {
 
@@ -96,7 +100,7 @@ public class DefaultDBWriterDBTest {
 		}
 	}
 
-	private DBWriter createWriter() {
+	private DBWriter createWriter() throws SQLException {
 		final DefaultDBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();
 		final KNIME2DBTypeConverterFactory[] knime2DBConverterFactories = {new DBTypeConverterInteger(), new DefaultKNIME2DBTypeConverter()};
 		converterRegistry.add(knime2DBConverterFactories);
@@ -104,8 +108,9 @@ public class DefaultDBWriterDBTest {
 
         final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();
         final DMLMethodCreator dmlMethodCreator = new DefaultDMLMethodCreator(dbStatementManipulator);
+        Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(m_connection);
 
-		return new DefaultDBWriter(m_connection, dbprops, converterRegistry, dmlMethodCreator);
+		return new DefaultDBWriter(m_dbConnectionManager, dbprops, converterRegistry, dmlMethodCreator);
 	}
 
 

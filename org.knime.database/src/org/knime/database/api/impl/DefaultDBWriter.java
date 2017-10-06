@@ -44,6 +44,7 @@ import org.knime.database.api.InsertParameters;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.MergeParameters;
 import org.knime.database.api.UpdateParameters;
+import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
@@ -58,7 +59,7 @@ public class DefaultDBWriter implements DBWriter {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBWriter.class);
 
-    private Connection m_connection;
+    private DBConnectionManager m_dbConnectionManager;
     private DBTypeConverterRegistry m_dbTypeConverterRegistry;
     private KNIMEDBProperties m_knimeDbProps;
     private DMLMethodCreator m_dmlMethodCreator;
@@ -67,14 +68,14 @@ public class DefaultDBWriter implements DBWriter {
     final List<DMLWarningListener> m_dmlWarningListenerList = new ArrayList<>();
 
     /**
-     * @param connection
+     * @param dbConnectionManager
      * @param knimeDbProps
      * @param dbTypeConverterRegistry
      * @param dmlMethodCreator
      */
-    public DefaultDBWriter(final Connection connection, final KNIMEDBProperties knimeDbProps, final DBTypeConverterRegistry dbTypeConverterRegistry, final DMLMethodCreator dmlMethodCreator ) {
+    public DefaultDBWriter(final DBConnectionManager dbConnectionManager, final KNIMEDBProperties knimeDbProps, final DBTypeConverterRegistry dbTypeConverterRegistry, final DMLMethodCreator dmlMethodCreator ) {
         super();
-        m_connection = connection;
+        m_dbConnectionManager = dbConnectionManager;
         m_knimeDbProps = knimeDbProps;
         m_dbTypeConverterRegistry = dbTypeConverterRegistry;
         m_dmlMethodCreator = dmlMethodCreator;
@@ -102,18 +103,22 @@ public class DefaultDBWriter implements DBWriter {
      * @throws SQLException
      */
     @Override
-    public DMLResult insert(final ExecutionMonitor exec, final DBSchemaObject table, final InsertParameters params)
-        throws CanceledExecutionException, InterruptedException, SQLException {
+    public DMLResult insert(final ExecutionMonitor exec, final DBSchemaObject table, final InsertParameters params) throws CanceledExecutionException, InterruptedException, SQLException {
+        Connection connection = m_dbConnectionManager.getConnection();
+
         exec.checkCanceled();
         exec.setMessage("Start writing rows in database...");
         final RowInput rowInput = params.getRowInput();
         final DataTableSpec dataTableSpec = rowInput.getDataTableSpec();
+        final boolean failOnError = params.failOnError();
+        final int batchSize = params.batchSize();
 
-        final int[] fakeColumnMapping = IntStream.range(1, dataTableSpec.getNumColumns()).toArray();
-        final KNIME2DBTypeConverter[] knime2DBTypeConverters = getKnime2DBConverterArray(dataTableSpec, fakeColumnMapping);
+        FillProperties fillProperties = new DefaultDBWriter.FillProperties(m_dbTypeConverterRegistry, m_knimeDbProps, rowInput, null);
 
-        final PreparedStatement ps = getInsertPreparedStatement(table, dataTableSpec.getColumnNames());
-        executeToDatabaseWithBatch(ps, params.batchSize(), rowInput, fakeColumnMapping, knime2DBTypeConverters);
+        String insertStmt = m_dmlMethodCreator.createInsertStatement(table.getName(), dataTableSpec.getColumnNames());
+        ExecutionData executionData = new DefaultDBWriter.ExecutionData(connection, batchSize, failOnError, insertStmt);
+
+        executeToDatabaseWithBatchSupport(executionData, fillProperties);
 
         return new DefaultDMLResult();
     }
@@ -123,22 +128,24 @@ public class DefaultDBWriter implements DBWriter {
      * @throws SQLException
      */
     @Override
-    public DMLResult update(final ExecutionMonitor exec, final DBSchemaObject table, final UpdateParameters params)
-        throws CanceledExecutionException, SQLException, InterruptedException {
+    public DMLResult update(final ExecutionMonitor exec, final DBSchemaObject table, final UpdateParameters params)throws CanceledExecutionException, SQLException, InterruptedException {
+        Connection connection = m_dbConnectionManager.getConnection();
 
         exec.checkCanceled();
         exec.setMessage("Start updating rows in database...");
         final RowInput rowInput = params.getRowInput();
-        final DataTableSpec dataTableSpec = rowInput.getDataTableSpec();
+        final boolean failOnError = params.failOnError();
+        final int batchSize = params.batchSize();
 
         final String[] setColumns = params.setColumns();
         final String[] whereColumns = params.whereColumns();
         final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-        final int[] columnsDataSpecMapping = getColumnsDataSpecMapping(columns,dataTableSpec);
-        final KNIME2DBTypeConverter[] knime2DBTypeConverters = getKnime2DBConverterArray(dataTableSpec, columnsDataSpecMapping);
+        FillProperties fillProperties = new DefaultDBWriter.FillProperties(m_dbTypeConverterRegistry, m_knimeDbProps, rowInput, columns);
 
-        final PreparedStatement ps = getUpdatePreparedStatement(table, setColumns, whereColumns);
-        executeToDatabaseWithBatch(ps, params.batchSize(), rowInput, columnsDataSpecMapping, knime2DBTypeConverters);
+        final String stmtUpdate = m_dmlMethodCreator.createUpdateStatement(table.getName(), setColumns, whereColumns);
+        ExecutionData executionData = new DefaultDBWriter.ExecutionData(connection, batchSize, failOnError, stmtUpdate);
+
+        executeToDatabaseWithBatchSupport(executionData, fillProperties);
 
         return new DefaultDMLResult();
     }
@@ -150,95 +157,26 @@ public class DefaultDBWriter implements DBWriter {
      */
     @Override
     public DMLResult merge(final ExecutionMonitor exec, final DBSchemaObject table, final MergeParameters params) throws CanceledExecutionException, InterruptedException, SQLException {
+        Connection connection = m_dbConnectionManager.getConnection();
+
         exec.checkCanceled();
         exec.setMessage("Start merging rows in database...");
         final RowInput rowInput = params.getRowInput();
-        final DataTableSpec dataTableSpec = rowInput.getDataTableSpec();
+        final boolean failOnError = params.failOnError();
+        final int batchSize = params.batchSize();
 
         final String[] setColumns = params.setColumns();
         final String[] whereColumns = params.whereColumns();
         final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-        final int[] columnsDataSpecMapping = getColumnsDataSpecMapping(columns,dataTableSpec);
+        FillProperties fillProperties = new DefaultDBWriter.FillProperties(m_dbTypeConverterRegistry, m_knimeDbProps, rowInput, columns);
 
-        final KNIME2DBTypeConverter[] knime2DBTypeConverters = getKnime2DBConverterArray(dataTableSpec, columnsDataSpecMapping);
+        final String stmtUpdate = m_dmlMethodCreator.createUpdateStatement(table.getName(), setColumns, whereColumns);
+        final String stmtInsert = m_dmlMethodCreator.createInsertStatement(table.getName(), columns);
+        ExecutionData executionData = new DefaultDBWriter.ExecutionData(connection, batchSize, failOnError, stmtUpdate, stmtInsert);
 
-        final PreparedStatement psUpdate = getUpdatePreparedStatement(table, setColumns, whereColumns);
-        final PreparedStatement psInsert = getInsertPreparedStatement(table, columns);
-
-        executeMergeToDatabaseWithBatch( psUpdate, psInsert, params.batchSize(), rowInput, columnsDataSpecMapping, knime2DBTypeConverters);
+        executeToDatabaseWithBatchSupport(executionData, fillProperties);
 
         return new DefaultDMLResult();
-    }
-
-    private void executeMergeToDatabaseWithBatch(final PreparedStatement psUpdate, final PreparedStatement psInsert, final int batchSize, final RowInput rowInput,
-                                                 final int[] columnsDataSpecMapping,final KNIME2DBTypeConverter[] knime2DBTypeConverters) throws InterruptedException, SQLException {
-
-        boolean autoCommit = getCurrentAutoCommitSettingAndSetToFalse();
-        AtomicInteger batchAdded = new AtomicInteger();
-        DataRow[] cachedDataRows = new DataRow[batchSize];
-
-        DataRow row;
-        while ((row = rowInput.poll()) != null) {
-            fillValuesToPreparedStatementWithMapping(psUpdate, row, columnsDataSpecMapping, knime2DBTypeConverters);
-
-            if (batchSize > 1) {
-                psUpdate.addBatch();
-                cachedDataRows[batchAdded.intValue()] = row;
-                if (canExecuteBatch(batchSize, batchAdded)) {
-                    int[] results = executeBatchAndSendStatuses(psUpdate, cachedDataRows);
-                    DataRow[] insertcachedRows = createInsertBatchForNonUpdatedRows(columnsDataSpecMapping, knime2DBTypeConverters, psInsert, cachedDataRows, results);
-                    executeBatchAndSendStatuses(psInsert, insertcachedRows);
-                    cachedDataRows = new DataRow[batchSize];
-                }
-            } else {
-                int result = psUpdate.executeUpdate();
-                if (result==0) {
-                    fillValuesToPreparedStatementWithMapping(psInsert, row, columnsDataSpecMapping, knime2DBTypeConverters);
-                    psInsert.executeUpdate();
-                }
-                DMLStatus[] dmlStatus = { new DefaultDMLStatus(row, result) };
-                sendToDMLStatusListeners(dmlStatus);
-            }
-        }
-
-        executeMergeLeftOverBatchRowsAndSendStatus(psUpdate, psInsert, batchSize, batchAdded, cachedDataRows ,columnsDataSpecMapping, knime2DBTypeConverters);
-
-        m_connection.commit();
-        m_connection.setAutoCommit(autoCommit);
-
-    }
-
-    private void executeMergeLeftOverBatchRowsAndSendStatus(final PreparedStatement psUpdate, final PreparedStatement psInsert, final int batchSize,
-                                                            final AtomicInteger batchAdded, final DataRow[] cachedDataRows,final int[] columnsDataSpecMapping,
-                                                            final KNIME2DBTypeConverter[] knime2DBTypeConverters) throws SQLException {
-        if (batchSize > 1 && batchAdded.intValue() != 0) {
-            int[] results = executeBatchAndSendStatuses(psUpdate, cachedDataRows);
-            DataRow[] insertcachedRows = createInsertBatchForNonUpdatedRows(columnsDataSpecMapping, knime2DBTypeConverters, psInsert, cachedDataRows, results);
-            executeBatchAndSendStatuses(psInsert, insertcachedRows);
-            batchAdded.set(0);
-        }
-    }
-
-    private int[] executeBatchAndSendStatuses(final PreparedStatement ps, final DataRow[] cachedDataRows) throws SQLException {
-        int[] results = ps.executeBatch();
-        sendStatusListeners(results, cachedDataRows);
-        return results;
-    }
-
-    private DataRow[] createInsertBatchForNonUpdatedRows(final int[] columnsDataSpecMapping, final KNIME2DBTypeConverter[] knime2DBTypeConverters, final PreparedStatement psInsert,
-                                        final DataRow[] cachedDataRows, final int[] results) throws SQLException {
-
-        DataRow[] insertcachedRows = new DataRow[results.length];
-        int j = 0;
-        for (int i = 0; i<results.length;i++) {
-            if (results[i] == 0) {
-                fillValuesToPreparedStatementWithMapping(psInsert, cachedDataRows[i], columnsDataSpecMapping, knime2DBTypeConverters);
-                insertcachedRows[j] = cachedDataRows[i];
-                j++;
-                psInsert.addBatch();
-            }
-        }
-        return insertcachedRows;
     }
 
     /**
@@ -246,76 +184,119 @@ public class DefaultDBWriter implements DBWriter {
      * @throws InterruptedException
      */
     @Override
-    public DMLResult delete(final ExecutionMonitor exec, final DBSchemaObject table, final DeleteParameters params)
-        throws CanceledExecutionException, SQLException, InterruptedException {
+    public DMLResult delete(final ExecutionMonitor exec, final DBSchemaObject table, final DeleteParameters params) throws CanceledExecutionException, SQLException, InterruptedException {
+        Connection connection = m_dbConnectionManager.getConnection();
+
         exec.checkCanceled();
         exec.setMessage("Start deleting rows in database...");
         final RowInput rowInput = params.getRowInput();
-        final DataTableSpec dataTableSpec = rowInput.getDataTableSpec();
+        final boolean failOnError = params.failOnError();
+        final int batchSize = params.batchSize();
 
         final String[] whereColumns = params.whereColumns();
-        int[] whereColumnsDataSpecMapping = getColumnsDataSpecMapping(whereColumns,dataTableSpec);
-        final KNIME2DBTypeConverter[] knime2DBTypeConverters = getKnime2DBConverterArray(dataTableSpec, whereColumnsDataSpecMapping);
+        FillProperties fillProperties = new DefaultDBWriter.FillProperties(m_dbTypeConverterRegistry, m_knimeDbProps, rowInput, whereColumns );
 
-        final PreparedStatement ps = getDeletePreparedStatement(table, whereColumns);
-        executeToDatabaseWithBatch(ps,params.batchSize(),rowInput,whereColumnsDataSpecMapping, knime2DBTypeConverters);
+        final String deleteStmt = m_dmlMethodCreator.createDeleteStatement(table, whereColumns);
+        ExecutionData executionData = new DefaultDBWriter.ExecutionData(connection, batchSize, failOnError, deleteStmt);
+
+        executeToDatabaseWithBatchSupport(executionData, fillProperties);
 
         return new DefaultDMLResult();
     }
 
-    private PreparedStatement getInsertPreparedStatement(final DBSchemaObject table, final String[] columnNames) throws SQLException {
-        final String insertStamtement = m_dmlMethodCreator.createInsertStatement(table.getName(), columnNames);
-        return getAndLogPreparedStatement(insertStamtement);
-    }
+    private void executeToDatabaseWithBatchSupport(final ExecutionData executionData, final FillProperties fillProperties) throws SQLException, InterruptedException {
 
-    private PreparedStatement getUpdatePreparedStatement(final DBSchemaObject table, final String[] setColumns, final String[] whereColumns) throws SQLException {
-        final String updateStmt = m_dmlMethodCreator.createUpdateStatement(table.getName(), setColumns, whereColumns);
-        return getAndLogPreparedStatement(updateStmt);
-    }
+        Connection connection = executionData.getConnection();
+        LOGGER.debug("Create SQL statement as prepareStatement: " + executionData.getStatement());
+        PreparedStatement ps = connection.prepareStatement(executionData.getStatement());
+        executionData.setPreparedStatement(ps);
 
-    private PreparedStatement getDeletePreparedStatement(final DBSchemaObject table, final String[] whereColumns) throws SQLException {
-        final String deleteStmt = m_dmlMethodCreator.createDeleteStatement(table, whereColumns);
-        return getAndLogPreparedStatement(deleteStmt);
-    }
+        if (executionData.isMerge()) {
+            LOGGER.debug("Create SQL statement as prepareStatement: " + executionData.getInsertForMergeStatement());
+            PreparedStatement psInsert = connection.prepareStatement(executionData.getInsertForMergeStatement());
+            executionData.setInsertForMergePreparedStatement(psInsert);
+        }
 
-    private PreparedStatement getAndLogPreparedStatement(final String stmt) throws SQLException {
-        LOGGER.debug("Create SQL statement as prepareStatement: " + stmt);
-        final PreparedStatement ps = m_connection.prepareStatement(stmt);
-        return ps;
-    }
 
-    private void executeToDatabaseWithBatch(final PreparedStatement ps, final int batchSize, final RowInput rowInput, final int[] columnsDataSpecMapping,
-                                            final KNIME2DBTypeConverter[] knime2DBTypeConverters) throws SQLException, InterruptedException {
-        boolean autoCommit = getCurrentAutoCommitSettingAndSetToFalse();
-
+        boolean autoCommit = getCurrentAutoCommitSettingAndSetToFalse(connection);
         AtomicInteger batchAdded = new AtomicInteger();
+
+        DataRow[] cachedDataRows = iterateAndExecuteRows(executionData, fillProperties, batchAdded);
+
+        if (executionData.isBatchMode() && isAnythingLeftInBatch(batchAdded)) {
+            executeBatchAndSendStatusesWithMergeSupport(executionData, fillProperties, cachedDataRows);
+            batchAdded.set(0);
+        }
+
+        connection.commit();
+        connection.setAutoCommit(autoCommit);
+    }
+
+    private boolean isAnythingLeftInBatch(final AtomicInteger batchAdded) {
+        return batchAdded.intValue() != 0;
+    }
+
+    private DataRow[] iterateAndExecuteRows(final ExecutionData executionData, final FillProperties fillProperties, final AtomicInteger batchAdded) throws InterruptedException, SQLException {
+
+        PreparedStatement ps = executionData.getPreparedStatement();
+        int batchSize = executionData.getBatchSize();
+        RowInput rowInput = fillProperties.getRowInput();
+
         DataRow[] cachedDataRows = new DataRow[batchSize];
         DataRow row;
         while ((row = rowInput.poll()) != null) {
-            fillValuesToPreparedStatementWithMapping(ps, row, columnsDataSpecMapping, knime2DBTypeConverters);
+            fillValuesToPreparedStatementWithMapping(ps, row, fillProperties);
 
-            if (batchSize > 1) {
+            if (executionData.isBatchMode()) {
                 ps.addBatch();
                 cachedDataRows[batchAdded.intValue()] = row;
                 if (canExecuteBatch(batchSize, batchAdded)) {
-                    executeBatchAndSendStatuses(ps, cachedDataRows);
+                    executeBatchAndSendStatusesWithMergeSupport(executionData, fillProperties, cachedDataRows);
                     cachedDataRows = new DataRow[batchSize];
                 }
             } else {
                 int result = ps.executeUpdate();
-                DMLStatus[] dmlStatus = { new DefaultDMLStatus(row, result) };
-                sendToDMLStatusListeners(dmlStatus);
+                if (executionData.isMerge() && result == 0) {
+                    PreparedStatement psInsertForMerge = executionData.getInsertForMergePreparedStatement();
+                    result = insertExecuteAndReturnOne(psInsertForMerge,fillProperties, row);
+                }
+                sendSingleStatusToStatusListeners(row,result);
             }
         }
+        return cachedDataRows;
+    }
 
 
-        executeLeftOverBatchRowsAndSendStatus(ps,batchSize, batchAdded,cachedDataRows);
+    private int insertExecuteAndReturnOne(final PreparedStatement psInsertForMerge, final FillProperties fillProperties, final DataRow row) throws SQLException {
+        fillValuesToPreparedStatementWithMapping(psInsertForMerge, row, fillProperties);
+        psInsertForMerge.executeUpdate();
+        return 1;
+    }
 
-        m_connection.commit();
-        m_connection.setAutoCommit(autoCommit);
-     }
 
+    private void executeBatchAndSendStatusesWithMergeSupport(final ExecutionData executionData, final FillProperties fillProperties, final DataRow[] cachedDataRows) throws SQLException {
+        PreparedStatement ps = executionData.getPreparedStatement();
+        int[] results = ps.executeBatch();
 
+        if (executionData.isMerge()) {
+            PreparedStatement psInsert = executionData.getInsertForMergePreparedStatement();
+            executeInsertForNonUpdatesRowsAndUpdateResults(psInsert, fillProperties, cachedDataRows, results);
+        }
+
+        sendStatusListeners(results, cachedDataRows);
+    }
+
+    private void executeInsertForNonUpdatesRowsAndUpdateResults(final PreparedStatement psInsert, final FillProperties fillProperties, final DataRow[] cachedDataRows,
+                                                                final int[] results) throws SQLException {
+
+        for (int i = 0; i < results.length; i++) {
+            if (results[i] == 0) {
+                fillValuesToPreparedStatementWithMapping(psInsert, cachedDataRows[i], fillProperties);
+                psInsert.execute();
+                results[i] = 1;
+            }
+        }
+    }
 
     private boolean canExecuteBatch(final Integer batchSize, final AtomicInteger batchAdded) {
         batchAdded.incrementAndGet();
@@ -334,22 +315,19 @@ public class DefaultDBWriter implements DBWriter {
           }
     }
 
+    private void fillValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row, final FillProperties fillProperties) throws SQLException {
+        int[] columnMaping = fillProperties.getColumnMapping();
+        KNIME2DBTypeConverter[] knime2DBTypeConverters = fillProperties.getKnime2DBConverterArray();
 
-
-    private void fillValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row, final int[] columnsDataSpecMapping,
-                                                          final KNIME2DBTypeConverter[] knime2DBTypeConverters) throws SQLException {
-        for (int i = 0; i < columnsDataSpecMapping.length; i++) {
-            final DataCell cell = row.getCell(columnsDataSpecMapping[i]);
+        for (int i = 0; i < columnMaping.length; i++) {
+            final DataCell cell = row.getCell(columnMaping[i]);
             knime2DBTypeConverters[i].writeValue(ps, i + 1, cell);
         }
     }
 
-
-    private void executeLeftOverBatchRowsAndSendStatus(final PreparedStatement ps, final int batchSize, final AtomicInteger batchAdded, final DataRow[] cachedDataRows) throws SQLException {
-        if (batchSize > 1 && batchAdded.intValue() != 0) {
-            executeBatchAndSendStatuses(ps, cachedDataRows);
-            batchAdded.set(0);
-        }
+    private void sendSingleStatusToStatusListeners(final DataRow row, final int result) {
+        DMLStatus[] dmlStatus = {new DefaultDMLStatus(row, result)};
+        sendToDMLStatusListeners(dmlStatus);
     }
 
     private void sendToDMLStatusListeners(final DMLStatus[] dmlStatusArray) {
@@ -358,55 +336,211 @@ public class DefaultDBWriter implements DBWriter {
           }
     }
 
-    private boolean getCurrentAutoCommitSettingAndSetToFalse() throws SQLException {
-        boolean autoCommit = m_connection.getAutoCommit();
-        m_connection.setAutoCommit(false);
+    private boolean getCurrentAutoCommitSettingAndSetToFalse(final Connection connection) throws SQLException {
+        boolean autoCommit = connection.getAutoCommit();
+        connection.setAutoCommit(false);
         return autoCommit;
     }
 
 
-    private KNIME2DBTypeConverterFactory[] getConverterFactoriesFromColumnMapping(final DataTableSpec dataTableSpec, final int[] columnMapping) {
-        int columnMappingLength = columnMapping.length;
-        KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories = new KNIME2DBTypeConverterFactory[columnMappingLength];
-        for(int i=0; i < columnMappingLength; i++) {
-            DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
-            knime2DBTypeConverterFactories[i] = m_dbTypeConverterRegistry.getConverter(m_knimeDbProps, cspec.getType());
-        }
-        return knime2DBTypeConverterFactories;
-    }
+    private static class FillProperties{
 
-    private int[] getColumnsDataSpecMapping(final String[] columns, final DataTableSpec dataTableSpec) {
-        int columnsLength = columns.length;
-        int[] columnsDataSpecMapping = new int[columnsLength];
-        String[] columnNamesInDataSpec = dataTableSpec.getColumnNames();
+        private DBTypeConverterRegistry m_dbTypeConverterRegistry;
+        private KNIMEDBProperties m_knimeDbProps;
+        private int[] m_columnMapping;
+        private KNIME2DBTypeConverter[] m_knime2DBConverterArray;
+        private RowInput m_rowInput;
 
-        for (int i=0; i < columnsLength; i++) {
-            String columnName = columns[i];
-            if (!dataTableSpec.containsName(columnName)) {
-                throw new RuntimeException("column not find");
+        /**Constructor for class ConverterProperties.
+         * @param dbTypeConverterRegistry
+         * @param knimeDbProps
+         * @param rowInput
+         * @param columns
+         */
+        public FillProperties(final DBTypeConverterRegistry dbTypeConverterRegistry, final KNIMEDBProperties knimeDbProps,
+                              final RowInput rowInput, final String[] columns) {
+            super();
+            m_dbTypeConverterRegistry = dbTypeConverterRegistry;
+            m_knimeDbProps = knimeDbProps;
+            m_rowInput = rowInput;
+            DataTableSpec dataTableSpec = m_rowInput.getDataTableSpec();
+            if (isInsert(columns)) {
+                m_columnMapping = IntStream.range(1, dataTableSpec.getNumColumns()).toArray();
+            }else{
+                m_columnMapping = getColumnsDataSpecMapping(columns,dataTableSpec);
             }
+            m_knime2DBConverterArray = getKnime2DBConverterArray(dataTableSpec, m_columnMapping);
+        }
 
-            for (int j=0;j<columnNamesInDataSpec.length;j++) {
-                if (columnNamesInDataSpec[j].equals(columnName)) {
-                    columnsDataSpecMapping[i] = j;
-                    break;
+        private boolean isInsert(final String[] columns) {
+            return columns==null;
+        }
+
+        /**
+         * @return the columnMapping
+         */
+        public int[] getColumnMapping() {
+            return m_columnMapping;
+        }
+
+        /**
+         * @return the knime2DBConverterArray
+         */
+        public KNIME2DBTypeConverter[] getKnime2DBConverterArray() {
+            return m_knime2DBConverterArray;
+        }
+
+        /**
+         * @return the rowInput
+         */
+        public RowInput getRowInput() {
+            return m_rowInput;
+        }
+
+        private int[] getColumnsDataSpecMapping(final String[] columns, final DataTableSpec dataTableSpec) {
+            int columnsLength = columns.length;
+            int[] columnsDataSpecMapping = new int[columnsLength];
+            String[] columnNamesInDataSpec = dataTableSpec.getColumnNames();
+
+            for (int i=0; i < columnsLength; i++) {
+                String columnName = columns[i];
+                if (!dataTableSpec.containsName(columnName)) {
+                    throw new RuntimeException("column not find");
+                }
+
+                for (int j=0;j<columnNamesInDataSpec.length;j++) {
+                    if (columnNamesInDataSpec[j].equals(columnName)) {
+                        columnsDataSpecMapping[i] = j;
+                        break;
+                    }
                 }
             }
+            return columnsDataSpecMapping;
         }
-        return columnsDataSpecMapping;
+
+        private KNIME2DBTypeConverterFactory[] getConverterFactoriesFromColumnMapping(final DataTableSpec dataTableSpec, final int[] columnMapping) {
+            int columnMappingLength = columnMapping.length;
+            KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories = new KNIME2DBTypeConverterFactory[columnMappingLength];
+            for(int i=0; i < columnMappingLength; i++) {
+                DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
+                knime2DBTypeConverterFactories[i] = m_dbTypeConverterRegistry.getConverter(m_knimeDbProps, cspec.getType());
+            }
+            return knime2DBTypeConverterFactories;
+        }
+
+        private KNIME2DBTypeConverter[] getKnime2DBConverterArray(final DataTableSpec dataTableSpec, final int[] columnMapping) {
+            KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories = getConverterFactoriesFromColumnMapping(dataTableSpec, columnMapping);
+
+            int columnLength = columnMapping.length;
+            KNIME2DBTypeConverter[] knime2DBTypeConverters = new KNIME2DBTypeConverter[columnLength];
+            for (int i=0; i < columnLength; i++) {
+                final DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
+                knime2DBTypeConverters[i] = knime2DBTypeConverterFactories[i].getConverter(m_knimeDbProps, cspec.getType());
+            }
+            return knime2DBTypeConverters;
+        }
+
     }
 
-    private KNIME2DBTypeConverter[] getKnime2DBConverterArray(final DataTableSpec dataTableSpec, final int[] columnMapping) {
-        KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories = getConverterFactoriesFromColumnMapping(dataTableSpec, columnMapping);
 
-        int columnLength = columnMapping.length;
-        KNIME2DBTypeConverter[] knime2DBTypeConverters = new KNIME2DBTypeConverter[columnLength];
-        for (int i=0; i < columnLength; i++) {
-            final DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
-            knime2DBTypeConverters[i] = knime2DBTypeConverterFactories[i].getConverter(m_knimeDbProps, cspec.getType());
+    private static class ExecutionData {
+
+        private Connection m_connection;
+        private String m_statement;
+        private String m_insertForMergeStatement;
+        private PreparedStatement m_preparedStatement;
+        private PreparedStatement m_insertForMergePreparedStatement;
+        private int m_batchSize;
+        private boolean m_failOnError;
+
+        public ExecutionData(final Connection connection, final int batchSize, final boolean failOnError, final String statement) {
+            m_connection = connection;
+            m_batchSize = batchSize;
+            m_failOnError = failOnError;
+            m_statement = statement;
         }
-        return knime2DBTypeConverters;
+
+        public ExecutionData(final Connection connection, final int batchSize, final boolean failOnError, final String statement, final String mergeInsertStatement) {
+            m_connection = connection;
+            m_batchSize = batchSize;
+            m_failOnError = failOnError;
+            m_statement = statement;
+            m_insertForMergeStatement = mergeInsertStatement;
+        }
+
+        /**
+         * @return the statement
+         */
+        public String getStatement() {
+            return m_statement;
+        }
+
+        /**
+         * @return the insertForMergeStatement
+         */
+        public String getInsertForMergeStatement() {
+            return m_insertForMergeStatement;
+        }
+
+        /**
+         * @return the preparedStatement
+         */
+        public PreparedStatement getPreparedStatement() {
+            return m_preparedStatement;
+        }
+
+        /**
+         * @param preparedStatement the preparedStatement to set
+         */
+        public void setPreparedStatement(final PreparedStatement preparedStatement) {
+            m_preparedStatement = preparedStatement;
+        }
+
+        /**
+         * @return the insertForMergePreparedStatement
+         */
+        public PreparedStatement getInsertForMergePreparedStatement() {
+            return m_insertForMergePreparedStatement;
+        }
+
+        /**
+         * @param insertForMergePreparedStatement the insertForMergePreparedStatement to set
+         */
+        public void setInsertForMergePreparedStatement(final PreparedStatement insertForMergePreparedStatement) {
+            m_insertForMergePreparedStatement = insertForMergePreparedStatement;
+        }
+
+        /**
+         * @return the connection
+         */
+        public Connection getConnection() {
+            return m_connection;
+        }
+
+        /**
+         * @return the batchSize
+         */
+        public int getBatchSize() {
+            return m_batchSize;
+        }
+
+        /**
+         * @return the failOnError
+         */
+        public boolean isFailOnError() {
+            return m_failOnError;
+        }
+
+        public boolean isMerge() {
+            return m_insertForMergeStatement != null;
+        }
+
+        public boolean isBatchMode() {
+            return m_batchSize > 1;
+        }
+
     }
+
 
     /**
      *

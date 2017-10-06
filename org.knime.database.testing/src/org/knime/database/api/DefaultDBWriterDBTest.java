@@ -235,13 +235,13 @@ public class DefaultDBWriterDBTest {
 		final DataTableSpec dataTableSpec = new DataTableSpec(dataColumnSpec);
 
 		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
-		Mockito.when(m_mergeParameters.batchSize()).thenReturn(10);
+		Mockito.when(m_mergeParameters.batchSize()).thenReturn(2);
 		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {"username", "height"});
 		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age"});
 		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
 		final DataCell[] dataCellArrayJohn = {new StringCell("John"), new IntCell(170), new StringCell("other"), new IntCell(26), new IntCell(75)};
 		final DataCell[] dataCellArraySarah = {new StringCell("Monica"), new IntCell(165), new StringCell("other"), new IntCell(26), new IntCell(75)};
-		Mockito.when(m_rowInput.poll()).thenReturn(new DefaultRow("0", dataCellArrayJohn), new DefaultRow("1", dataCellArraySarah),  null);
+		Mockito.when(m_rowInput.poll()).thenReturn(new DefaultRow("0", dataCellArrayJohn), new DefaultRow("1", dataCellArraySarah), new DefaultRow("1", dataCellArraySarah),  null);
 
 		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
 		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");

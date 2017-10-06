@@ -64,7 +64,7 @@ public class DefaultDBWriter implements DBWriter {
     private DMLMethodCreator m_dmlMethodCreator;
 
     final List<DMLStatusListener> m_dmlStatusListenerList = new ArrayList<>();
-
+    final List<DMLWarningListener> m_dmlWarningListenerList = new ArrayList<>();
 
     /**
      * @param connection
@@ -86,8 +86,6 @@ public class DefaultDBWriter implements DBWriter {
     @Override
     public void addStatusListener(final DMLStatusListener listener) {
         m_dmlStatusListenerList.add(listener);
-
-
     }
 
     /**
@@ -95,8 +93,7 @@ public class DefaultDBWriter implements DBWriter {
      */
     @Override
     public void addWarningListener(final DMLWarningListener listener) {
-        // TODO Auto-generated method stub
-
+        m_dmlWarningListenerList.add(listener);
     }
 
     /**
@@ -118,7 +115,7 @@ public class DefaultDBWriter implements DBWriter {
         final PreparedStatement ps = getInsertPreparedStatement(table, dataTableSpec.getColumnNames());
         executeToDatabaseWithBatch(ps, params.batchSize(), rowInput, fakeColumnMapping, knime2DBTypeConverters);
 
-        return null;
+        return new DefaultDMLResult();
     }
 
     /**
@@ -143,7 +140,7 @@ public class DefaultDBWriter implements DBWriter {
         final PreparedStatement ps = getUpdatePreparedStatement(table, setColumns, whereColumns);
         executeToDatabaseWithBatch(ps, params.batchSize(), rowInput, columnsDataSpecMapping, knime2DBTypeConverters);
 
-        return null;
+        return new DefaultDMLResult();
     }
 
     /**
@@ -168,18 +165,80 @@ public class DefaultDBWriter implements DBWriter {
         final PreparedStatement psUpdate = getUpdatePreparedStatement(table, setColumns, whereColumns);
         final PreparedStatement psInsert = getInsertPreparedStatement(table, columns);
 
+        executeMergeToDatabaseWithBatch( psUpdate, psInsert, params.batchSize(), rowInput, columnsDataSpecMapping, knime2DBTypeConverters);
+
+        return new DefaultDMLResult();
+    }
+
+    private void executeMergeToDatabaseWithBatch(final PreparedStatement psUpdate, final PreparedStatement psInsert, final int batchSize, final RowInput rowInput,
+                                                 final int[] columnsDataSpecMapping,final KNIME2DBTypeConverter[] knime2DBTypeConverters) throws InterruptedException, SQLException {
+
+        boolean autoCommit = getCurrentAutoCommitSettingAndSetToFalse();
+        AtomicInteger batchAdded = new AtomicInteger();
+        DataRow[] cachedDataRows = new DataRow[batchSize];
+
         DataRow row;
         while ((row = rowInput.poll()) != null) {
             fillValuesToPreparedStatementWithMapping(psUpdate, row, columnsDataSpecMapping, knime2DBTypeConverters);
-            final int modifiedRows = psUpdate.executeUpdate();
 
-            if (modifiedRows==0) {
-                fillValuesToPreparedStatementWithMapping(psInsert, row, columnsDataSpecMapping, knime2DBTypeConverters);
-                psInsert.executeUpdate();
+            if (batchSize > 1) {
+                psUpdate.addBatch();
+                cachedDataRows[batchAdded.intValue()] = row;
+                if (canExecuteBatch(batchSize, batchAdded)) {
+                    int[] results = executeBatchAndSendStatuses(psUpdate, cachedDataRows);
+                    DataRow[] insertcachedRows = createInsertBatchForNonUpdatedRows(columnsDataSpecMapping, knime2DBTypeConverters, psInsert, cachedDataRows, results);
+                    executeBatchAndSendStatuses(psInsert, insertcachedRows);
+                    cachedDataRows = new DataRow[batchSize];
+                }
+            } else {
+                int result = psUpdate.executeUpdate();
+                if (result==0) {
+                    fillValuesToPreparedStatementWithMapping(psInsert, row, columnsDataSpecMapping, knime2DBTypeConverters);
+                    psInsert.executeUpdate();
+                }
+                DMLStatus[] dmlStatus = { new DefaultDMLStatus(row, result) };
+                sendToDMLStatusListeners(dmlStatus);
             }
         }
 
-        return null;
+        executeMergeLeftOverBatchRowsAndSendStatus(psUpdate, psInsert, batchSize, batchAdded, cachedDataRows ,columnsDataSpecMapping, knime2DBTypeConverters);
+
+        m_connection.commit();
+        m_connection.setAutoCommit(autoCommit);
+
+    }
+
+    private void executeMergeLeftOverBatchRowsAndSendStatus(final PreparedStatement psUpdate, final PreparedStatement psInsert, final int batchSize,
+                                                            final AtomicInteger batchAdded, final DataRow[] cachedDataRows,final int[] columnsDataSpecMapping,
+                                                            final KNIME2DBTypeConverter[] knime2DBTypeConverters) throws SQLException {
+        if (batchSize > 1 && batchAdded.intValue() != 0) {
+            int[] results = executeBatchAndSendStatuses(psUpdate, cachedDataRows);
+            DataRow[] insertcachedRows = createInsertBatchForNonUpdatedRows(columnsDataSpecMapping, knime2DBTypeConverters, psInsert, cachedDataRows, results);
+            executeBatchAndSendStatuses(psInsert, insertcachedRows);
+            batchAdded.set(0);
+        }
+    }
+
+    private int[] executeBatchAndSendStatuses(final PreparedStatement ps, final DataRow[] cachedDataRows) throws SQLException {
+        int[] results = ps.executeBatch();
+        sendStatusListeners(results, cachedDataRows);
+        return results;
+    }
+
+    private DataRow[] createInsertBatchForNonUpdatedRows(final int[] columnsDataSpecMapping, final KNIME2DBTypeConverter[] knime2DBTypeConverters, final PreparedStatement psInsert,
+                                        final DataRow[] cachedDataRows, final int[] results) throws SQLException {
+
+        DataRow[] insertcachedRows = new DataRow[results.length];
+        int j = 0;
+        for (int i = 0; i<results.length;i++) {
+            if (results[i] == 0) {
+                fillValuesToPreparedStatementWithMapping(psInsert, cachedDataRows[i], columnsDataSpecMapping, knime2DBTypeConverters);
+                insertcachedRows[j] = cachedDataRows[i];
+                j++;
+                psInsert.addBatch();
+            }
+        }
+        return insertcachedRows;
     }
 
     /**
@@ -201,7 +260,7 @@ public class DefaultDBWriter implements DBWriter {
         final PreparedStatement ps = getDeletePreparedStatement(table, whereColumns);
         executeToDatabaseWithBatch(ps,params.batchSize(),rowInput,whereColumnsDataSpecMapping, knime2DBTypeConverters);
 
-        return null;
+        return new DefaultDMLResult();
     }
 
     private PreparedStatement getInsertPreparedStatement(final DBSchemaObject table, final String[] columnNames) throws SQLException {
@@ -239,7 +298,7 @@ public class DefaultDBWriter implements DBWriter {
                 ps.addBatch();
                 cachedDataRows[batchAdded.intValue()] = row;
                 if (canExecuteBatch(batchSize, batchAdded)) {
-                    executeBatchAndSendStatusListeners(ps, cachedDataRows);
+                    executeBatchAndSendStatuses(ps, cachedDataRows);
                     cachedDataRows = new DataRow[batchSize];
                 }
             } else {
@@ -256,6 +315,8 @@ public class DefaultDBWriter implements DBWriter {
         m_connection.setAutoCommit(autoCommit);
      }
 
+
+
     private boolean canExecuteBatch(final Integer batchSize, final AtomicInteger batchAdded) {
         batchAdded.incrementAndGet();
         if (batchSize == batchAdded.intValue()) {
@@ -265,14 +326,15 @@ public class DefaultDBWriter implements DBWriter {
         return false;
     }
 
-    private void executeBatchAndSendStatusListeners(final PreparedStatement ps, final DataRow[] cachedDataRows) throws SQLException {
-          int[] results = ps.executeBatch();
+    private void sendStatusListeners(final int[] results, final DataRow[] cachedDataRows) throws SQLException {
           DMLStatus[] dmlStatusArray = new DMLStatus[results.length];
           for (int i=0;i<results.length;i++) {
               dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows[i], results[i]);
               sendToDMLStatusListeners(dmlStatusArray);
           }
     }
+
+
 
     private void fillValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row, final int[] columnsDataSpecMapping,
                                                           final KNIME2DBTypeConverter[] knime2DBTypeConverters) throws SQLException {
@@ -285,7 +347,7 @@ public class DefaultDBWriter implements DBWriter {
 
     private void executeLeftOverBatchRowsAndSendStatus(final PreparedStatement ps, final int batchSize, final AtomicInteger batchAdded, final DataRow[] cachedDataRows) throws SQLException {
         if (batchSize > 1 && batchAdded.intValue() != 0) {
-            executeBatchAndSendStatusListeners(ps,cachedDataRows);
+            executeBatchAndSendStatuses(ps, cachedDataRows);
             batchAdded.set(0);
         }
     }

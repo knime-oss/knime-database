@@ -29,6 +29,8 @@ public interface DBValidator {
 
 	Connection getConnection();
 
+	String getValidateConnectionQuery();
+
 	Boolean hasTable(String tableNamePattern) throws SQLException;
 
 	int queryRowNumbers(final String query) throws SQLException;

@@ -32,6 +32,14 @@ public class DefaultDBValidator implements DBValidator {
 	 * {@inheritDoc}
 	 */
 	@Override
+	public String getValidateConnectionQuery() {
+		return "SELECT 1";
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
 	public Boolean hasTable(final String tableNamePattern) throws SQLException {
 		try (final ResultSet resultSet = m_metaData.getTables(null, null, tableNamePattern, null)) {
 			return Boolean.valueOf(resultSet.next());

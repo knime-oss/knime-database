@@ -18,6 +18,7 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.test.Database;
 import org.knime.database.test.H2Database;
+import org.knime.database.test.SQLiteDatabase;
 
 /**
  *
@@ -29,8 +30,8 @@ public class DefaultDBConnectionManagerDBTest {
 
 	@Parameters(name = "{index}: {0}")
 	public static Iterable<Object[]> data() throws SQLException {
-		return Arrays.asList(new Object[][] { { createTestName(DBType.H2), H2Database.builder().build(), "H2" }/*,
-				{ createTestName(DBType.ORACLE), OracleDatabase.builder().build(), "Oracle" }*/ });
+		return Arrays.asList(new Object[][] { { createTestName(DBType.H2), H2Database.builder().build(), "H2" },
+				{ createTestName(DBType.SQL_LITE), SQLiteDatabase.builder().build(), "SQLite" } });
 	}
 
 	public static String createTestName(final DBType type) {
@@ -56,7 +57,7 @@ public class DefaultDBConnectionManagerDBTest {
 		// given
 		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(),
 				m_database.getUser(), m_database.getPassword());
-		final String validateConnection = m_database.getValidateConnectionQuery();
+		final String validateConnection = m_database.getValidator().getValidateConnectionQuery();
 		final KNIMEDBProperties knimedbProps = new KNIMEDBProperties(10, "", new SQLQuery(validateConnection));
 		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
 

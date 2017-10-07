@@ -1,0 +1,78 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME.com, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.test;
+
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Properties;
+
+import org.knime.database.api.DBType;
+
+public class DBProperties {
+
+	public static final String HOST = "host";
+	public static final String PORT = "port";
+	public static final String DATABASE = "database";
+	public static final String USER = "user";
+	public static final String PASSWORD = "password";
+	public static final String RESET_SQL = "reset.sql";
+
+	private static final Map<DBType, String> DB_TYPE_TO_PREFIX = new HashMap<>();
+	static {
+		DB_TYPE_TO_PREFIX.put(DBType.H2, "h2.");
+		DB_TYPE_TO_PREFIX.put(DBType.SQL_LITE, "sqlite.");
+		DB_TYPE_TO_PREFIX.put(DBType.MY_SQL, "mysql.");
+		DB_TYPE_TO_PREFIX.put(DBType.POSTGRES, "postgres.");
+		DB_TYPE_TO_PREFIX.put(DBType.ORACLE, "oracle.");
+		DB_TYPE_TO_PREFIX.put(DBType.MS_SQL_SERVER, "mssqlserver.");
+	}
+
+	private static final String PROPERTIES_FILE = "/databases.properties";
+	private static final String DEFAULT_PROPERTIES_FILE = "/databases-default.properties";
+	private static final Properties DB_PROPERTIES;
+	static {
+		try (final InputStream defaultInput = DBProperties.class.getResourceAsStream(DEFAULT_PROPERTIES_FILE);
+				final InputStream input = DBProperties.class.getResourceAsStream(PROPERTIES_FILE)) {
+			final Properties defaultProperties = new Properties();
+			defaultProperties.load(defaultInput);
+			DB_PROPERTIES = new Properties(defaultProperties);
+			DB_PROPERTIES.load(input);
+		} catch (final Exception e) {
+			throw new IllegalStateException("Could not find property file: " + DEFAULT_PROPERTIES_FILE);
+		}
+	}
+
+	private final DBType m_dbType;
+
+	public DBProperties(final DBType dbType) {
+		m_dbType = dbType;
+	}
+
+	public String get(final String key) {
+		return get(key, m_dbType);
+	}
+
+	public static String get(final String key, final DBType dbType) {
+		final String prefix = DB_TYPE_TO_PREFIX.get(dbType);
+		final String propertyKey = prefix == null ? key : prefix + key;
+		return DB_PROPERTIES.getProperty(propertyKey);
+	}
+
+}

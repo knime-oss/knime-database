@@ -1,7 +1,13 @@
 package org.knime.database.test;
 
+import static org.knime.database.test.DBProperties.DATABASE;
+import static org.knime.database.test.DBProperties.PASSWORD;
+import static org.knime.database.test.DBProperties.RESET_SQL;
+import static org.knime.database.test.DBProperties.USER;
+
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
@@ -14,6 +20,8 @@ import org.knime.database.api.DBType;
  */
 public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
+	private static final DBProperties PROPERTIES = new DBProperties(DBType.H2);
+
 	public static H2Builder builder() {
 		return new H2Builder();
 	}
@@ -25,7 +33,9 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
 	@Override
 	protected void cleanDatabase() throws SQLException {
-		getValidator().getConnection().createStatement().execute("DROP ALL OBJECTS");
+		try (final Statement statement = getValidator().getConnection().createStatement()) {
+			statement.execute(PROPERTIES.get(RESET_SQL));
+		}
 	}
 
 	public static enum Mode {
@@ -38,10 +48,10 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 		private static final String PROP_INIT_SQL = "INIT";
 		private static final String PROP_MODE = "MODE";
 
-		private String m_name = "test";
+		private String m_schema = PROPERTIES.get(DATABASE);
 
 		private H2Builder() {
-			super(DBType.H2, "sa", "");
+			super(DBType.H2, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD));
 		}
 
 		@Override
@@ -59,9 +69,9 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 			return absolutePath.replaceAll("\\", "/");
 		}
 
-		public H2Builder withName(final String name) {
-			Objects.requireNonNull(name);
-			m_name = name;
+		public H2Builder withSchema(final String schema) {
+			Objects.requireNonNull(schema);
+			m_schema = schema;
 			return this;
 		}
 
@@ -73,14 +83,14 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 		@Override
 		@SuppressWarnings("resource")
 		public H2Database build() throws SQLException {
-			final String url = DB_URL_PREFIX + m_name;
+			final String url = DB_URL_PREFIX + m_schema;
 			final Connection validatorConnection = initDatabase();
 			final DefaultDBValidator dbValidator = new DefaultDBValidator(validatorConnection);
 			return new H2Database(m_dbType, url, m_jdbcProperties, dbValidator);
 		}
 
 		private Connection initDatabase() throws SQLException {
-			final String jdbcUrl = createJdbcUrl(m_name, m_properties);
+			final String jdbcUrl = createJdbcUrl(m_schema, m_properties);
 			return createConnection(m_dbType, jdbcUrl, m_jdbcProperties);
 		}
 

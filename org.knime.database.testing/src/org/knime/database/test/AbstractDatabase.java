@@ -137,7 +137,9 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
-	protected static abstract class AbstractBuilder<B extends Builder, D extends Database> implements Builder<B, D> {
+	protected static abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> implements DatabaseBuilder<B, D> {
+
+		protected static final String PROPERTY_INITIAL_SQCRIPT = "INITIAL_SCRIPT";
 
 		protected final DBType m_dbType;
 
@@ -146,7 +148,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		protected final Properties m_jdbcProperties = new Properties();
 
 		/**
-		 * Constructor for class AbstractBuilder.
+		 * Constructor for the {@link AbstractBuilder} class.
 		 *
 		 * @param dbType
 		 * @param user
@@ -188,11 +190,17 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 			return (B) this;
 		}
 
+		@Override
+		public B withInitialScript(final String script) {
+			Objects.requireNonNull(script);
+			return withProperty(PROPERTY_INITIAL_SQCRIPT, script);
+		}
+
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
-	protected static abstract class AbstractRemoteBuilder<B extends RemoteBuilder, D extends Database>
-			extends AbstractBuilder<B, D> implements RemoteBuilder<B, D> {
+	protected static abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends Database>
+			extends AbstractBuilder<B, D> implements RemoteDatabaseBuilder<B, D> {
 
 		protected String m_host;
 

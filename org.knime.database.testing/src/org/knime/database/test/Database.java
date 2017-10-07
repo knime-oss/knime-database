@@ -32,10 +32,6 @@ public interface Database<V extends DBValidator> {
 	 */
 	Connection connect() throws SQLException;
 
-	default String getValidateConnectionQuery() {
-		return "SELECT 1";
-	}
-
 	/**
 	 * Dispose database
 	 *
@@ -44,7 +40,7 @@ public interface Database<V extends DBValidator> {
 	void dispose() throws SQLException;
 
 	@SuppressWarnings("rawtypes")
-	interface Builder<B extends Builder, D extends Database> {
+	interface DatabaseBuilder<B extends DatabaseBuilder, D extends Database> {
 		B withUser(String user);
 
 		B withPassword(String password);
@@ -59,7 +55,7 @@ public interface Database<V extends DBValidator> {
 	}
 
 	@SuppressWarnings("rawtypes")
-	interface RemoteBuilder<B extends RemoteBuilder, D extends Database> extends Builder<B, D> {
+	interface RemoteDatabaseBuilder<B extends RemoteDatabaseBuilder, D extends Database> extends DatabaseBuilder<B, D> {
 
 		B withHost(String host);
 

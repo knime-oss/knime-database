@@ -49,8 +49,10 @@
 package org.knime.database.api;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 
 import org.knime.database.connection.TransactionConnection;
+import org.knime.database.transaction.TransactionalConnection;
 
 /**
  *
@@ -63,12 +65,11 @@ public abstract class TransactionDBSession implements DBSession {
 
     /**
      * @param session the original {@link DBSession} that should be wrapped in a transaction
-     *
+     * @throws SQLException
      */
-    public TransactionDBSession(final DBSession session) {
+    public TransactionDBSession(final DBSession session) throws SQLException {
         m_session = session;
-
-        //TODO: m_transactionalConnection = new TransactionalConnection(m_session.getConnection());
+        m_transactionalConnection = new TransactionalConnection(m_session.getConnection());
         m_transactionalConnection = null;
     }
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry excluding="**-icon.ai|**-icon.svg" kind="src" path="src"/>
-	<classpathentry exported="true" kind="lib" path="lib/tomcatJDBC/tomcat-jdbc-8.5.15.jar"/>
+	<classpathentry exported="true" kind="lib" path="lib/tomcatJDBC/tomcat-jdbc-8.5.15.jar" sourcepath="lib/tomcatJDBC/jdbc-pool_src.zip"/>
 	<classpathentry exported="true" kind="lib" path="lib/tomcatJDBC/tomcat-juli-8.5.15.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/schemacrawler/schemacrawler-14.16.01.jar"/>
 	<classpathentry kind="con" path="org.eclipse.pde.core.requiredPlugins"/>

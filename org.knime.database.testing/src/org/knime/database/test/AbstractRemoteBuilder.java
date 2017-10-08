@@ -1,0 +1,63 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME.com, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.test;
+
+import java.util.Objects;
+
+import org.knime.database.api.DBType;
+import org.knime.database.test.Database.RemoteDatabaseBuilder;
+
+@SuppressWarnings({ "unchecked", "rawtypes" })
+abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends Database>
+		extends AbstractBuilder<B, D> implements RemoteDatabaseBuilder<B, D> {
+
+	protected String m_host;
+
+	protected int m_port;
+
+	/**
+	 * Constructor for class AbstractBuilder.
+	 *
+	 * @param dbType
+	 * @param user
+	 * @param password
+	 * @param host
+	 * @param port
+	 */
+	public AbstractRemoteBuilder(final DBType dbType, final String user, final String password, final String host,
+			final int port) {
+		super(dbType, user, password);
+		m_host = host;
+		m_port = port;
+	}
+
+	@Override
+	public B withHost(final String host) {
+		Objects.requireNonNull(host);
+		m_host = host;
+		return (B) this;
+	}
+
+	@Override
+	public B withPort(final int port) {
+		m_port = port;
+		return (B) this;
+	}
+
+}

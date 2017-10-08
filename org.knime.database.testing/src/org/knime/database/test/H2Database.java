@@ -2,17 +2,18 @@ package org.knime.database.test;
 
 import static org.knime.database.test.DBProperties.DATABASE;
 import static org.knime.database.test.DBProperties.PASSWORD;
-import static org.knime.database.test.DBProperties.RESET_SQL;
+import static org.knime.database.test.DBProperties.SCRIPT_RESET_DB;
 import static org.knime.database.test.DBProperties.USER;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Properties;
 
 import org.knime.database.api.DBType;
+import org.knime.database.drivers.DBDriverWrapper;
 
 /**
  *
@@ -26,15 +27,14 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 		return new H2Builder();
 	}
 
-	private H2Database(final DBType dbType, final String url, final Properties jdbcProperties,
-			final DefaultDBValidator dbValidator) {
-		super(dbType, url, jdbcProperties, dbValidator);
+	private H2Database(final DatabaseVO databaseVO) throws SQLException {
+		super(databaseVO, connection -> new DefaultDBValidator(connection));
 	}
 
 	@Override
-	protected void cleanDatabase() throws SQLException {
-		try (final Statement statement = getValidator().getConnection().createStatement()) {
-			statement.execute(PROPERTIES.get(RESET_SQL));
+	protected void cleanDatabase(final Connection connection) throws SQLException {
+		try (final Statement statement = connection.createStatement()) {
+			statement.execute(PROPERTIES.get(SCRIPT_RESET_DB));
 		}
 	}
 
@@ -49,6 +49,8 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 		private static final String PROP_MODE = "MODE";
 
 		private String m_schema = PROPERTIES.get(DATABASE);
+
+		protected final Map<String, String> m_properties = new LinkedHashMap<>();
 
 		private H2Builder() {
 			super(DBType.H2, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD));
@@ -80,27 +82,31 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 			return withProperty(PROP_MODE, mode.name());
 		}
 
+		public H2Builder withProperty(final String key, final String value) {
+			Objects.requireNonNull(key);
+			Objects.requireNonNull(value);
+			m_properties.put(key, value);
+			return this;
+		}
+
 		@Override
 		@SuppressWarnings("resource")
 		public H2Database build() throws SQLException {
+			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_schema;
-			final Connection validatorConnection = initDatabase();
-			final DefaultDBValidator dbValidator = new DefaultDBValidator(validatorConnection);
-			return new H2Database(m_dbType, url, m_jdbcProperties, dbValidator);
+			final String initialUrl = createInitialUrl(m_schema, m_properties);
+			return new H2Database(
+					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_useConnectionPool, m_initialScript)
+							.withInitialUrl(initialUrl));
 		}
 
-		private Connection initDatabase() throws SQLException {
-			final String jdbcUrl = createJdbcUrl(m_schema, m_properties);
-			return createConnection(m_dbType, jdbcUrl, m_jdbcProperties);
-		}
-
-		private String createJdbcUrl(final String name, final Map<String, String> properties) {
+		private String createInitialUrl(final String name, final Map<String, String> properties) {
 			Objects.requireNonNull(name);
-			return new StringBuilder(DB_URL_PREFIX).append(name).append(createJdbcUrlParameterString(properties))
+			return new StringBuilder(DB_URL_PREFIX).append(name).append(createInitialUrlParameterString(properties))
 					.toString();
 		}
 
-		private String createJdbcUrlParameterString(final Map<String, String> properties) {
+		private String createInitialUrlParameterString(final Map<String, String> properties) {
 			Objects.requireNonNull(properties);
 			final StringBuilder paramsBuilder = new StringBuilder();
 			for (final Map.Entry<String, String> property : properties.entrySet()) {

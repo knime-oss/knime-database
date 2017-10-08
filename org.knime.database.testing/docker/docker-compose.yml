@@ -1,25 +1,5 @@
 version: '3'
 services:
-    oracle-xe-11g:
-        # USER: knime01
-        # PASSWORD: password    
-        build:
-            context: oracle
-        image: "knime/oracle-xe-11g"
-        container_name: oracle-xe-11g
-        ports:
-            - "1521:1521"
-            - "1580:8080"
-    postgres:
-        build:
-            context: postgres
-        image: "knime/postgres"
-        container_name: postgres
-        ports:
-            - "5432:5432"
-        environment:
-            - POSTGRES_USER=knime01
-            - POSTGRES_PASSWORD=password
     mysql:
         build:
             context: mysql
@@ -32,6 +12,26 @@ services:
             - MYSQL_DATABASE=knime01
             - MYSQL_USER=knime01
             - MYSQL_PASSWORD=password
+    postgres:
+        build:
+            context: postgres
+        image: "knime/postgres"
+        container_name: postgres
+        ports:
+            - "5432:5432"
+        environment:
+            - POSTGRES_USER=knime01
+            - POSTGRES_PASSWORD=password
+    oracle-xe-11g:
+        # USER: knime01
+        # PASSWORD: password    
+        build:
+            context: oracle
+        image: "knime/oracle-xe-11g"
+        container_name: oracle-xe-11g
+        ports:
+            - "1521:1521"
+            - "1580:8080"
     mssql-server:
         build:
             context: mssql-server

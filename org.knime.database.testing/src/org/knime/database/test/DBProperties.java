@@ -32,7 +32,7 @@ public class DBProperties {
 	public static final String DATABASE = "database";
 	public static final String USER = "user";
 	public static final String PASSWORD = "password";
-	public static final String RESET_SQL = "reset.sql";
+	public static final String SCRIPT_RESET_DB = "script.reset_db";
 
 	private static final Map<DBType, String> DB_TYPE_TO_PREFIX = new HashMap<>();
 	static {
@@ -41,7 +41,7 @@ public class DBProperties {
 		DB_TYPE_TO_PREFIX.put(DBType.MY_SQL, "mysql.");
 		DB_TYPE_TO_PREFIX.put(DBType.POSTGRES, "postgres.");
 		DB_TYPE_TO_PREFIX.put(DBType.ORACLE, "oracle.");
-		DB_TYPE_TO_PREFIX.put(DBType.MS_SQL_SERVER, "mssqlserver.");
+		DB_TYPE_TO_PREFIX.put(DBType.MS_SQL_SERVER, "mssql_server.");
 	}
 
 	private static final String PROPERTIES_FILE = "/databases.properties";

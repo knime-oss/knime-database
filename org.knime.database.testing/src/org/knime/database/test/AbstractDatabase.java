@@ -3,16 +3,12 @@ package org.knime.database.test;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Properties;
 
 import org.knime.database.api.DBType;
 import org.knime.database.drivers.DBDriverWrapper;
-import org.knime.database.drivers.DefaultDriverRegistry;
-import org.knime.database.drivers.DriverRegistry;
+import org.knime.database.test.DBValidator.DBValidatorSupplier;
 
 /**
  *
@@ -21,10 +17,8 @@ import org.knime.database.drivers.DriverRegistry;
  */
 public abstract class AbstractDatabase<V extends DBValidator> implements Database<V> {
 
-	private static final String JDBC_PROPERTY_USER = "user";
-	private static final String JDBC_PROPERTY_PASSWORD = "password";
-
-	private static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
+	static final String JDBC_PROPERTY_USER = "user";
+	static final String JDBC_PROPERTY_PASSWORD = "password";
 
 	private final DBType m_dbType;
 
@@ -34,20 +28,28 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
 	private final Properties m_jdbcProperties;
 
-	private final V m_dbValidator;
+	private final Connection m_janitorConnection;
 
-	private boolean m_disposed = false;
+	private final V m_dbValidator;
 
 	private final List<Connection> m_openConnections = new ArrayList<>();
 
-	protected AbstractDatabase(final DBType dbType, final String url, final Properties jdbcProperties,
-			final V dbValidator) {
-		m_dbType = dbType;
-		m_driver = DRIVER_REGISTRY.getLatestDriver(dbType);
-		m_url = url;
-		m_jdbcProperties = cloneProperties(jdbcProperties);
-		m_dbValidator = dbValidator;
-		m_openConnections.add(dbValidator.getConnection());
+	private boolean m_disposed = false;
+
+	protected AbstractDatabase(final DatabaseVO databaseVO, final DBValidatorSupplier<V> dbValidatorSupplier)
+			throws SQLException {
+		m_dbType = databaseVO.getDbType();
+		m_driver = databaseVO.getDriver();
+		m_url = databaseVO.getUrl();
+		m_jdbcProperties = cloneProperties(databaseVO.getJdbcProperties());
+		m_janitorConnection = createConnection(m_driver, getJanitorUrl(databaseVO), m_jdbcProperties);
+		m_dbValidator = dbValidatorSupplier.createValidator(m_janitorConnection);
+	}
+
+	abstract protected void cleanDatabase(Connection connection) throws SQLException;
+
+	private String getJanitorUrl(final DatabaseVO databaseVO) {
+		return databaseVO.getInitialUrl() == null ? databaseVO.getUrl() : databaseVO.getInitialUrl();
 	}
 
 	private Properties cloneProperties(final Properties properties) {
@@ -56,12 +58,9 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		return clonedProperties;
 	}
 
-	abstract protected void cleanDatabase() throws SQLException;
-
-	protected static Connection createConnection(final DBType dbType, final String url, final Properties jdbcProperties)
+	private Connection createConnection(final DBDriverWrapper driver, final String url, final Properties jdbcProperties)
 			throws SQLException {
-		final DBDriverWrapper driverWrapper = DRIVER_REGISTRY.getLatestDriver(dbType);
-		final Connection connection = driverWrapper.getDriver().connect(url, jdbcProperties);
+		final Connection connection = driver.getDriver().connect(url, jdbcProperties);
 		return connection;
 	}
 
@@ -101,7 +100,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	@Override
 	public synchronized Connection connect() throws SQLException {
 		checkDisposed();
-		final Connection connection = createConnection(getDbType(), getUrl(), m_jdbcProperties);
+		final Connection connection = createConnection(m_driver, m_url, m_jdbcProperties);
 		m_openConnections.add(connection);
 		return connection;
 	}
@@ -110,14 +109,19 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	 * {@inheritDoc}
 	 */
 	@Override
-	public synchronized void dispose() throws SQLException {
-		if (m_disposed) {
-			return;
-		}
-
+	public synchronized void reset() throws SQLException {
 		checkDisposed();
-		cleanDatabase();
+		cleanDatabase(m_janitorConnection);
 		closeConnections();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public synchronized void dispose() throws SQLException {
+		reset();
+		m_janitorConnection.close();
 		m_disposed = true;
 	}
 
@@ -136,104 +140,75 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		m_openConnections.clear();
 	}
 
-	@SuppressWarnings({ "unchecked", "rawtypes" })
-	protected static abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> implements DatabaseBuilder<B, D> {
+	protected static class DatabaseVO {
 
-		protected static final String PROPERTY_INITIAL_SQCRIPT = "INITIAL_SCRIPT";
+		private final DBType m_dbType;
 
-		protected final DBType m_dbType;
+		private final DBDriverWrapper m_driver;
 
-		protected final Map<String, String> m_properties = new LinkedHashMap<>();
+		private final String m_url;
 
-		protected final Properties m_jdbcProperties = new Properties();
+		private final Properties m_jdbcProperties;
+
+		private final boolean m_useConnectionPool;
+
+		private final String m_initialScript;
+
+		private String m_initialUrl;
 
 		/**
-		 * Constructor for the {@link AbstractBuilder} class.
+		 * Constructor for class DatabaseVO.
 		 *
 		 * @param dbType
-		 * @param user
-		 * @param password
+		 * @param driver
+		 * @param url
+		 * @param jdbcProperties
+		 * @param useConnectionPool
+		 * @param initialScript
 		 */
-		public AbstractBuilder(final DBType dbType, final String user, final String password) {
+		public DatabaseVO(final DBType dbType, final DBDriverWrapper driver, final String url,
+				final Properties jdbcProperties, final boolean useConnectionPool, final String initialScript) {
 			m_dbType = dbType;
-			withJdbcProperty(JDBC_PROPERTY_USER, user);
-			withJdbcProperty(JDBC_PROPERTY_PASSWORD, password);
+			m_driver = driver;
+			m_url = url;
+			m_jdbcProperties = jdbcProperties;
+			m_useConnectionPool = useConnectionPool;
+			m_initialScript = initialScript;
 		}
 
-		@Override
-		public B withUser(final String user) {
-			Objects.requireNonNull(user);
-			withJdbcProperty(JDBC_PROPERTY_USER, user);
-			return (B) this;
+		public DBType getDbType() {
+			return m_dbType;
 		}
 
-		@Override
-		public B withPassword(final String password) {
-			Objects.requireNonNull(password);
-			withJdbcProperty(JDBC_PROPERTY_PASSWORD, password);
-			return (B) this;
+		public DBDriverWrapper getDriver() {
+			return m_driver;
 		}
 
-		@Override
-		public B withProperty(final String key, final String value) {
-			Objects.requireNonNull(key);
-			Objects.requireNonNull(value);
-			m_properties.put(key, value);
-			return (B) this;
+		public String getUrl() {
+			return m_url;
 		}
 
-		@Override
-		public B withJdbcProperty(final String key, final String value) {
-			Objects.requireNonNull(key);
-			Objects.requireNonNull(value);
-			m_jdbcProperties.put(key, value);
-			return (B) this;
+		public Properties getJdbcProperties() {
+			return m_jdbcProperties;
 		}
 
-		@Override
-		public B withInitialScript(final String script) {
-			Objects.requireNonNull(script);
-			return withProperty(PROPERTY_INITIAL_SQCRIPT, script);
+		public boolean isUseConnectionPool() {
+			return m_useConnectionPool;
 		}
 
-	}
-
-	@SuppressWarnings({ "unchecked", "rawtypes" })
-	protected static abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends Database>
-			extends AbstractBuilder<B, D> implements RemoteDatabaseBuilder<B, D> {
-
-		protected String m_host;
-
-		protected int m_port;
-
-		/**
-		 * Constructor for class AbstractBuilder.
-		 *
-		 * @param dbType
-		 * @param user
-		 * @param password
-		 * @param host
-		 * @param port
-		 */
-		public AbstractRemoteBuilder(final DBType dbType, final String user, final String password, final String host,
-				final int port) {
-			super(dbType, user, password);
-			m_host = host;
-			m_port = port;
+		public String getInitialScript() {
+			return m_initialScript;
 		}
 
-		@Override
-		public B withHost(final String host) {
-			Objects.requireNonNull(host);
-			m_host = host;
-			return (B) this;
+		public DatabaseVO withInitialUrl(final String initialUrl) {
+			m_initialUrl = initialUrl;
+			return this;
 		}
 
-		@Override
-		public B withPort(final int port) {
-			m_port = port;
-			return (B) this;
+		public String getInitialUrl() {
+			return m_initialUrl;
 		}
+
 	}
 
 }

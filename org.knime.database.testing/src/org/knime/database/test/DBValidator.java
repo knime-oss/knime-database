@@ -27,12 +27,15 @@ import java.sql.SQLException;
  */
 public interface DBValidator {
 
-	Connection getConnection();
-
 	String getValidateConnectionQuery();
 
 	Boolean hasTable(String tableNamePattern) throws SQLException;
 
 	int queryRowNumbers(final String query) throws SQLException;
+
+	@FunctionalInterface
+	public interface DBValidatorSupplier<V extends DBValidator> {
+		V createValidator(Connection connection) throws SQLException;
+	}
 
 }

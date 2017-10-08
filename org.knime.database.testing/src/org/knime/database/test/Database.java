@@ -33,6 +33,13 @@ public interface Database<V extends DBValidator> {
 	Connection connect() throws SQLException;
 
 	/**
+	 * Rest state of database
+	 *
+	 * @throws SQLException
+	 */
+	void reset() throws SQLException;
+
+	/**
 	 * Dispose database
 	 *
 	 * @throws SQLException
@@ -45,13 +52,13 @@ public interface Database<V extends DBValidator> {
 
 		B withPassword(String password);
 
-		B withProperty(String key, String value);
-
 		B withJdbcProperty(String key, String value);
+
+		B withConnectionPool(boolean useConnectionPool);
 
 		B withInitialScript(String sql);
 
-		D build() throws ClassNotFoundException, SQLException;
+		D build() throws SQLException;
 	}
 
 	@SuppressWarnings("rawtypes")

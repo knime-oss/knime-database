@@ -1,4 +1,4 @@
-package org.knime.database.test;
+package org.knime.database.connection;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -16,8 +16,9 @@ import org.junit.runners.Parameterized.Parameters;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
+import org.knime.database.test.Database;
+import org.knime.database.test.H2Database;
+import org.knime.database.test.SQLiteDatabase;
 
 /**
  *
@@ -27,14 +28,23 @@ import org.knime.database.connection.JdbcProperties;
 @RunWith(Parameterized.class)
 public class DatabaseConnectionDBTest {
 
+	@FunctionalInterface
+	interface DBSupplier {
+		Database<?> getDatabase() throws SQLException;
+	}
+
 	@Parameters(name = "{index}: {0}")
 	public static Iterable<Object[]> data() throws SQLException {
 		return Arrays.asList(new Object[][] { { createTestName(DBType.H2), H2Database.builder().build(), "H2" },
-				{ createTestName(DBType.SQL_LITE), SQLiteDatabase.builder().build(), "SQLite" },
-				/*{ createTestName(DBType.MY_SQL), MySQLDatabase.builder().build(), "MySQL" },
-				{ createTestName(DBType.POSTGRES), PostgresDatabase.builder().build(), "PostgreSQL" },
-				{ createTestName(DBType.ORACLE), OracleDatabase.builder().build(), "Oracle" },
-				{ createTestName(DBType.MS_SQL_SERVER), MSSQLServerDatabase.builder().build(), "Microsoft SQL Server" }*/ });
+				{ createTestName(DBType.SQL_LITE), SQLiteDatabase.builder().build(),
+						"SQLite" }/*
+									 * , { createTestName(DBType.MY_SQL), MySQLDatabase.builder().build(), "MySQL"
+									 * }, { createTestName(DBType.POSTGRES), PostgresDatabase.builder().build(),
+									 * "PostgreSQL" }, { createTestName(DBType.ORACLE),
+									 * OracleDatabase.builder().build(), "Oracle" }, {
+									 * createTestName(DBType.MS_SQL_SERVER), MSSQLServerDatabase.builder().build(),
+									 * "Microsoft SQL Server" }
+									 */ });
 	}
 
 	public static String createTestName(final DBType type) {
@@ -51,7 +61,7 @@ public class DatabaseConnectionDBTest {
 	@After
 	public void tearDown() throws SQLException {
 		if (m_database != null) {
-			m_database.dispose();
+			m_database.reset();
 		}
 	}
 

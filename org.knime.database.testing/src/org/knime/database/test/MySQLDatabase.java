@@ -4,16 +4,16 @@ import static org.knime.database.test.DBProperties.DATABASE;
 import static org.knime.database.test.DBProperties.HOST;
 import static org.knime.database.test.DBProperties.PASSWORD;
 import static org.knime.database.test.DBProperties.PORT;
-import static org.knime.database.test.DBProperties.RESET_SQL;
+import static org.knime.database.test.DBProperties.SCRIPT_RESET_DB;
 import static org.knime.database.test.DBProperties.USER;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
-import java.util.Properties;
 
 import org.knime.database.api.DBType;
+import org.knime.database.drivers.DBDriverWrapper;
 
 /**
  *
@@ -27,15 +27,14 @@ public class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 		return new MySqlBuilder();
 	}
 
-	private MySQLDatabase(final DBType dbType, final String url, final Properties jdbcProperties,
-			final DefaultDBValidator dbValidator) {
-		super(dbType, url, jdbcProperties, dbValidator);
+	private MySQLDatabase(final DatabaseVO databaseVO) throws SQLException {
+		super(databaseVO, connection -> new DefaultDBValidator(connection));
 	}
 
 	@Override
-	protected void cleanDatabase() throws SQLException {
-		try (final Statement statement = getValidator().getConnection().createStatement()) {
-			statement.execute(PROPERTIES.get(RESET_SQL));
+	protected void cleanDatabase(final Connection connection) throws SQLException {
+		try (final Statement statement = connection.createStatement()) {
+			statement.execute(PROPERTIES.get(SCRIPT_RESET_DB));
 		}
 	}
 
@@ -62,10 +61,10 @@ public class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 		@Override
 		@SuppressWarnings("resource")
 		public MySQLDatabase build() throws SQLException {
+			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;
-			final Connection validatorConnection = createConnection(m_dbType, url, m_jdbcProperties);
-			final DefaultDBValidator dbValidator = new DefaultDBValidator(validatorConnection);
-			return new MySQLDatabase(m_dbType, url, m_jdbcProperties, dbValidator);
+			return new MySQLDatabase(
+					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_useConnectionPool, m_initialScript));
 		}
 
 	}

@@ -24,14 +24,6 @@ public class DefaultDBValidator implements DBValidator {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public Connection getConnection() {
-		return m_connection;
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
 	public String getValidateConnectionQuery() {
 		return "SELECT 1";
 	}

@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import java.sql.SQLException;
 
 import org.junit.After;
+import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
@@ -71,6 +72,7 @@ public class OracleDBStructureManipulatorDBTest {
 	}
 
 	@Test
+	@Ignore("Dockerized local DEV environment is required")
 	public void canCreateDatabaseTable() throws CanceledExecutionException, SQLException {
 		// given
 		m_database = OracleDatabase.builder().build();

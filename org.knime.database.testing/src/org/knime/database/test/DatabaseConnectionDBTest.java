@@ -8,7 +8,6 @@ import java.util.Properties;
 import org.hamcrest.CoreMatchers;
 import org.junit.After;
 import org.junit.Assert;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -32,10 +31,10 @@ public class DatabaseConnectionDBTest {
 	public static Iterable<Object[]> data() throws SQLException {
 		return Arrays.asList(new Object[][] { { createTestName(DBType.H2), H2Database.builder().build(), "H2" },
 				{ createTestName(DBType.SQL_LITE), SQLiteDatabase.builder().build(), "SQLite" },
-				{ createTestName(DBType.MY_SQL), MySQLDatabase.builder().build(), "MySQL" },
+				/*{ createTestName(DBType.MY_SQL), MySQLDatabase.builder().build(), "MySQL" },
 				{ createTestName(DBType.POSTGRES), PostgresDatabase.builder().build(), "PostgreSQL" },
 				{ createTestName(DBType.ORACLE), OracleDatabase.builder().build(), "Oracle" },
-				{ createTestName(DBType.MS_SQL_SERVER), MSSQLServerDatabase.builder().build(), "Microsoft SQL Server" } });
+				{ createTestName(DBType.MS_SQL_SERVER), MSSQLServerDatabase.builder().build(), "Microsoft SQL Server" }*/ });
 	}
 
 	public static String createTestName(final DBType type) {
@@ -57,7 +56,6 @@ public class DatabaseConnectionDBTest {
 	}
 
 	@Test
-	@Ignore("Dockerize a local dev environment first")
 	public void canCreateDatabaseConnection() throws Exception {
 		// given
 		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(),

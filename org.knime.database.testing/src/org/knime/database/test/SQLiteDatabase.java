@@ -36,6 +36,7 @@ public class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 
 	public static class SQLiteBuilder extends AbstractBuilder<SQLiteBuilder, SQLiteDatabase> {
 
+		//private static final String DB_URL_PREFIX = "jdbc:sqlite:file:memdb1?mode=memory&cache=shared";
 		private static final String DB_URL_PREFIX = "jdbc:sqlite::memory:";
 
 		private SQLiteBuilder() {
@@ -48,7 +49,7 @@ public class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX;
 			return new SQLiteDatabase(
-					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_useConnectionPool, m_initialScript));
+					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript));
 		}
 
 	}

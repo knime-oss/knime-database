@@ -12,6 +12,9 @@ import org.knime.database.drivers.DBDriverWrapper;
  */
 public interface Database<V extends DBValidator> {
 
+	String JDBC_PROPERTY_USER = "user";
+	String JDBC_PROPERTY_PASSWORD = "password";
+
 	String getUrl();
 
 	String getUser();
@@ -54,7 +57,9 @@ public interface Database<V extends DBValidator> {
 
 		B withJdbcProperty(String key, String value);
 
-		B withConnectionPool(boolean useConnectionPool);
+		B withConnectionPool();
+
+		B withConnectionPool(int size);
 
 		B withInitialScript(String sql);
 

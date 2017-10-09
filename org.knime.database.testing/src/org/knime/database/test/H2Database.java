@@ -96,7 +96,7 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 			final String url = DB_URL_PREFIX + m_schema;
 			final String initialUrl = createInitialUrl(m_schema, m_properties);
 			return new H2Database(
-					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_useConnectionPool, m_initialScript)
+					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript)
 							.withInitialUrl(initialUrl));
 		}
 

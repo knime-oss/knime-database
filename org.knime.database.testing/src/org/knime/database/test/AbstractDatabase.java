@@ -7,6 +7,12 @@ import java.util.List;
 import java.util.Properties;
 
 import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.SQLQuery;
+import org.knime.database.connection.DBConnectionManager;
+import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.DefaultDBConnectionManager;
+import org.knime.database.connection.JdbcProperties;
 import org.knime.database.drivers.DBDriverWrapper;
 import org.knime.database.test.DBValidator.DBValidatorSupplier;
 
@@ -17,9 +23,6 @@ import org.knime.database.test.DBValidator.DBValidatorSupplier;
  */
 public abstract class AbstractDatabase<V extends DBValidator> implements Database<V> {
 
-	static final String JDBC_PROPERTY_USER = "user";
-	static final String JDBC_PROPERTY_PASSWORD = "password";
-
 	private final DBType m_dbType;
 
 	private final DBDriverWrapper m_driver;
@@ -28,9 +31,15 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
 	private final Properties m_jdbcProperties;
 
+	private final boolean m_hasConnectionPool;
+
+	private final int m_connectionPoolSize;
+
 	private final Connection m_janitorConnection;
 
 	private final V m_dbValidator;
+
+	private final DBConnectionManager m_connectionManager;
 
 	private final List<Connection> m_openConnections = new ArrayList<>();
 
@@ -42,13 +51,16 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		m_driver = databaseVO.getDriver();
 		m_url = databaseVO.getUrl();
 		m_jdbcProperties = cloneProperties(databaseVO.getJdbcProperties());
-		m_janitorConnection = createConnection(m_driver, getJanitorUrl(databaseVO), m_jdbcProperties);
+		m_hasConnectionPool = databaseVO.hasConnectionPool();
+		m_connectionPoolSize = databaseVO.getConnectionPoolSize();
+		m_janitorConnection = createSimpleConnection(m_driver, getJanitorConnectionUrl(databaseVO), m_jdbcProperties);
 		m_dbValidator = dbValidatorSupplier.createValidator(m_janitorConnection);
+		m_connectionManager = createConnectionManager(m_driver, m_url, m_jdbcProperties, m_connectionPoolSize);
 	}
 
 	abstract protected void cleanDatabase(Connection connection) throws SQLException;
 
-	private String getJanitorUrl(final DatabaseVO databaseVO) {
+	private String getJanitorConnectionUrl(final DatabaseVO databaseVO) {
 		return databaseVO.getInitialUrl() == null ? databaseVO.getUrl() : databaseVO.getInitialUrl();
 	}
 
@@ -58,10 +70,15 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		return clonedProperties;
 	}
 
-	private Connection createConnection(final DBDriverWrapper driver, final String url, final Properties jdbcProperties)
-			throws SQLException {
-		final Connection connection = driver.getDriver().connect(url, jdbcProperties);
-		return connection;
+	private DBConnectionManager createConnectionManager(final DBDriverWrapper driver, final String url,
+			final Properties jdbcProperties, final int connectionPoolSize) {
+		final DBConnectionProperties connectionProps = new DBConnectionProperties(url, getUser(), getPassword());
+		final KNIMEDBProperties knimeProps = new KNIMEDBProperties(connectionPoolSize, "\"",
+				new SQLQuery(m_dbValidator.getValidateConnectionQuery()));
+		final JdbcProperties jdbcProps = new JdbcProperties(jdbcProperties);
+		final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimeProps,
+				jdbcProps, driver);
+		return connectionManager;
 	}
 
 	@Override
@@ -100,11 +117,26 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	@Override
 	public synchronized Connection connect() throws SQLException {
 		checkDisposed();
-		final Connection connection = createConnection(m_driver, m_url, m_jdbcProperties);
+		final Connection connection = createConnection(m_driver, m_url, m_jdbcProperties, m_hasConnectionPool);
 		m_openConnections.add(connection);
 		return connection;
 	}
 
+	private Connection createConnection(final DBDriverWrapper driver, final String url, final Properties jdbcProperties,
+			final boolean pooledConnection) throws SQLException {
+		return pooledConnection ? createPooledConnection() : createSimpleConnection(driver, url, jdbcProperties);
+	}
+
+	private Connection createPooledConnection() throws SQLException {
+		return m_connectionManager.getConnection();
+	}
+
+	private Connection createSimpleConnection(final DBDriverWrapper driver, final String url,
+			final Properties jdbcProperties) throws SQLException {
+		final Connection connection = driver.getDriver().connect(url, jdbcProperties);
+		return connection;
+	}	
+	
 	/**
 	 * {@inheritDoc}
 	 */
@@ -150,7 +182,9 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
 		private final Properties m_jdbcProperties;
 
-		private final boolean m_useConnectionPool;
+		private final boolean m_connectionPool;
+
+		private final int m_connectionPoolSize;
 
 		private final String m_initialScript;
 
@@ -163,16 +197,18 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		 * @param driver
 		 * @param url
 		 * @param jdbcProperties
-		 * @param useConnectionPool
+		 * @param connectionPool
 		 * @param initialScript
 		 */
 		public DatabaseVO(final DBType dbType, final DBDriverWrapper driver, final String url,
-				final Properties jdbcProperties, final boolean useConnectionPool, final String initialScript) {
+				final Properties jdbcProperties, final boolean connectionPool, final int connectionPoolSize,
+				final String initialScript) {
 			m_dbType = dbType;
 			m_driver = driver;
 			m_url = url;
 			m_jdbcProperties = jdbcProperties;
-			m_useConnectionPool = useConnectionPool;
+			m_connectionPool = connectionPool;
+			m_connectionPoolSize = connectionPoolSize;
 			m_initialScript = initialScript;
 		}
 
@@ -192,8 +228,12 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 			return m_jdbcProperties;
 		}
 
-		public boolean isUseConnectionPool() {
-			return m_useConnectionPool;
+		public boolean hasConnectionPool() {
+			return m_connectionPool;
+		}
+
+		public int getConnectionPoolSize() {
+			return m_connectionPoolSize;
 		}
 
 		public String getInitialScript() {

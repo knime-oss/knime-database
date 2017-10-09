@@ -1,24 +1,23 @@
 package org.knime.database.connection;
 
+import static org.hamcrest.CoreMatchers.is;
+import static org.junit.Assert.assertThat;
+
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Arrays;
-import java.util.Properties;
 
 import org.hamcrest.CoreMatchers;
 import org.junit.After;
-import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameter;
 import org.junit.runners.Parameterized.Parameters;
 import org.knime.database.api.DBType;
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.SQLQuery;
 import org.knime.database.test.Database;
 import org.knime.database.test.H2Database;
-import org.knime.database.test.SQLiteDatabase;
 
 /**
  *
@@ -35,16 +34,20 @@ public class DatabaseConnectionDBTest {
 
 	@Parameters(name = "{index}: {0}")
 	public static Iterable<Object[]> data() throws SQLException {
-		return Arrays.asList(new Object[][] { { createTestName(DBType.H2), H2Database.builder().build(), "H2" },
-				{ createTestName(DBType.SQL_LITE), SQLiteDatabase.builder().build(),
-						"SQLite" }/*
-									 * , { createTestName(DBType.MY_SQL), MySQLDatabase.builder().build(), "MySQL"
-									 * }, { createTestName(DBType.POSTGRES), PostgresDatabase.builder().build(),
-									 * "PostgreSQL" }, { createTestName(DBType.ORACLE),
-									 * OracleDatabase.builder().build(), "Oracle" }, {
-									 * createTestName(DBType.MS_SQL_SERVER), MSSQLServerDatabase.builder().build(),
-									 * "Microsoft SQL Server" }
-									 */ });
+		return Arrays.asList(
+				new Object[][] { { createTestName(DBType.H2), H2Database.builder().withConnectionPool().build(), "H2" },
+				/*
+				 * { createTestName(DBType.SQL_LITE), SQLiteDatabase.builder().build(), "SQLite"
+				 * }, { createTestName(DBType.MY_SQL),
+				 * MySQLDatabase.builder().withConnectionPool().build(), "MySQL" }, {
+				 * createTestName(DBType.POSTGRES),
+				 * PostgresDatabase.builder().withConnectionPool().build(), "PostgreSQL" }, {
+				 * createTestName(DBType.ORACLE),
+				 * OracleDatabase.builder().withConnectionPool().build(), "Oracle" }, {
+				 * createTestName(DBType.MS_SQL_SERVER),
+				 * MSSQLServerDatabase.builder().withConnectionPool().build(),
+				 * "Microsoft SQL Server" }
+				 */ });
 	}
 
 	public static String createTestName(final DBType type) {
@@ -65,23 +68,25 @@ public class DatabaseConnectionDBTest {
 		}
 	}
 
+	private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE admin_emp ( name VARCHAR(15) PRIMARY KEY, job VARCHAR(10) NOT NULL)";
+
 	@Test
 	public void canCreateDatabaseConnection() throws Exception {
-		// given
-		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(),
-				m_database.getUser(), m_database.getPassword());
-		final String validateConnection = m_database.getValidator().getValidateConnectionQuery();
-		final KNIMEDBProperties knimedbProps = new KNIMEDBProperties(10, "", new SQLQuery(validateConnection));
-		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
-
 		// when
-		final Connection actual = m_database.connect();
+		final Connection actualConnection = m_database.connect();
+		try (final Statement statement = actualConnection.createStatement()) {
+			statement.execute(CREATE_TABLE_SCRIPT);
+		}
 
 		// then
-		if (!DBType.MS_SQL_SERVER.equals(m_database.getDbType())) {
-			Assert.assertThat(actual.isValid(5), CoreMatchers.is(Boolean.TRUE));
+		try {
+			assertThat(actualConnection.isValid(5), CoreMatchers.is(Boolean.TRUE));
+		} catch (final AbstractMethodError e) {
+			try (final Statement statement = actualConnection.createStatement()) {
+				assertThat(statement.execute(m_database.getValidator().getValidateConnectionQuery()), is(Boolean.TRUE));
+			}
 		}
-		Assert.assertThat(actual.getMetaData().getDatabaseProductName(), CoreMatchers.is(m_expectedProductName));
+		assertThat(actualConnection.getMetaData().getDatabaseProductName(), is(m_expectedProductName));
 	}
 
 }

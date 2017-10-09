@@ -62,7 +62,7 @@ public class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_sid;
 			return new OracleDatabase(
-					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_useConnectionPool, m_initialScript));
+					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript));
 		}
 
 	}

@@ -36,7 +36,9 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database>
 
 	protected final Properties m_jdbcProperties = new Properties();
 
-	protected boolean m_useConnectionPool = false;
+	protected boolean m_hasConnectionPool = false;
+
+	protected int m_connectionPoolSize = 10; //Default value
 
 	protected String m_initialScript;
 
@@ -77,8 +79,15 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database>
 
 
 	@Override
-	public B withConnectionPool(final boolean useConnectionPool) {
-		m_useConnectionPool = useConnectionPool;
+	public B withConnectionPool() {
+		m_hasConnectionPool = true;
+		return (B) this;
+	}
+
+	@Override
+	public B withConnectionPool(final int size) {
+		m_connectionPoolSize = size;
+		withConnectionPool();
 		return (B) this;
 	}
 

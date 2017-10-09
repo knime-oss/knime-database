@@ -79,13 +79,10 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
         m_knimeProps = knimeProps;
         m_jdbcProps = jdbcProps;
         m_driverWrapper = driverWrapper;
-
         try (final AutoSetContextClassLoader setContextClassLoader =
             new AutoSetContextClassLoader(driverWrapper.getClassLoader())) {
             final PoolProperties properties = createPoolProperties();
             m_dataSource = new DataSource(properties);
-            // This is workaround to initialize a real DataSource object and preload Driver class
-            m_dataSource.testIdle();
         }
     }
 
@@ -127,8 +124,10 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
      */
     @Override
     public Connection getConnection() throws SQLException {
-        return m_dataSource.getConnection();
-
+        try (final AutoSetContextClassLoader setContextClassLoader =
+            new AutoSetContextClassLoader(m_driverWrapper.getClassLoader())) {
+            return m_dataSource.getConnection();
+        }
     }
 
 }

@@ -86,7 +86,7 @@ public interface DBWriter {
      * @throws SQLException
      */
     DMLResult insert(ExecutionMonitor exec, DBSchemaObject table, InsertParameters params)
-        throws CanceledExecutionException, InterruptedException, SQLException;
+        throws CanceledExecutionException, InterruptedException, Exception;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
@@ -98,7 +98,7 @@ public interface DBWriter {
      * @throws InterruptedException
      */
     DMLResult update(ExecutionMonitor exec, DBSchemaObject table, UpdateParameters params)
-        throws CanceledExecutionException, SQLException, InterruptedException;
+        throws CanceledExecutionException, Exception, InterruptedException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
@@ -110,7 +110,7 @@ public interface DBWriter {
      * @throws SQLException
      */
     DMLResult merge(ExecutionMonitor exec, DBSchemaObject table, MergeParameters params)
-        throws CanceledExecutionException, InterruptedException, SQLException;
+        throws CanceledExecutionException, InterruptedException, Exception;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
@@ -122,5 +122,5 @@ public interface DBWriter {
      * @throws InterruptedException
      */
     DMLResult delete(ExecutionMonitor exec, DBSchemaObject table, DeleteParameters params)
-        throws CanceledExecutionException, SQLException , InterruptedException;
+        throws CanceledExecutionException, Exception , InterruptedException;
 }

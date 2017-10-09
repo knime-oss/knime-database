@@ -1,0 +1,102 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME.com, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.api;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.knime.core.data.DataCellFactory.FromSimpleString;
+import org.knime.core.data.DataRow;
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DataType;
+import org.knime.core.data.def.BooleanCell;
+import org.knime.core.data.def.BooleanCell.BooleanCellFactory;
+import org.knime.core.data.def.DoubleCell;
+import org.knime.core.data.def.DoubleCell.DoubleCellFactory;
+import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.IntCell.IntCellFactory;
+import org.knime.core.data.def.StringCell;
+import org.knime.core.data.def.StringCell.StringCellFactory;
+
+/**
+ *
+ * @author Mor Kalla, KNIME.com
+ */
+public class DataTableFromCSV {
+
+	private final List<String> m_columnNameList;
+	private final List<DataType> m_columnTypeList;
+	private final List<FromSimpleString> m_cellFactoryList;
+	private List<DataRow> m_dataRowsList;
+
+	/**Constructor for class ColumnSpecification.
+	 *
+	 */
+	public DataTableFromCSV() {
+		super();
+		m_columnNameList = new ArrayList<>();
+		m_columnTypeList = new ArrayList<>();
+		m_cellFactoryList = new ArrayList<>();
+		m_dataRowsList = new ArrayList<>();
+	}
+
+	public void addColumn(final String columName, final String columnTypeString) {
+		m_columnNameList.add(columName);
+
+		FromSimpleString factoryType = null;
+		DataType columnType = null;
+
+		switch(columnTypeString) {
+			case "int": columnType = IntCell.TYPE; factoryType = new IntCellFactory(); break;
+			case "string": columnType = StringCell.TYPE; factoryType = new StringCellFactory(); break;
+			case "double": columnType = DoubleCell.TYPE; factoryType = new DoubleCellFactory(); break;
+			case "boolean": columnType = BooleanCell.TYPE; factoryType = new BooleanCellFactory(); break;
+			default: break;
+		}
+
+
+		m_cellFactoryList.add(factoryType);
+		m_columnTypeList.add(columnType);
+	}
+
+	public DataTableSpec getDataTableSpec() {
+		return new DataTableSpec(getColumnNames(), getColumnTypes());
+	}
+
+	public void setDataRows(final List<DataRow> dataRowList) {
+		m_dataRowsList = dataRowList;
+	}
+
+	public List<DataRow> getDataRows() {
+		return m_dataRowsList;
+	}
+
+	public String[] getColumnNames() {
+		return m_columnNameList.stream().toArray(String[]::new);
+	}
+
+	public DataType[] getColumnTypes() {
+		return m_columnTypeList.stream().toArray(DataType[]::new);
+	}
+
+	public FromSimpleString[] getCellFactories() {
+		return m_cellFactoryList.stream().toArray(FromSimpleString[]::new);
+	}
+
+}

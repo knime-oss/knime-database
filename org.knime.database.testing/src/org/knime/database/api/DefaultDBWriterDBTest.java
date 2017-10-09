@@ -18,8 +18,12 @@
 
 package org.knime.database.api;
 
+import java.io.FileReader;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.hamcrest.Matchers;
 import org.junit.After;
@@ -28,13 +32,12 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.data.DataCell;
-import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataCellFactory.FromSimpleString;
+import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.DataType;
 import org.knime.core.data.def.DefaultRow;
-import org.knime.core.data.def.IntCell;
-import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.api.impl.DefaultDBWriter;
@@ -47,12 +50,18 @@ import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
 import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
+import org.mockito.AdditionalAnswers;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
+import au.com.bytecode.opencsv.CSVReader;
+
 public class DefaultDBWriterDBTest {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBWriterDBTest.class);
+
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
@@ -113,6 +122,44 @@ public class DefaultDBWriterDBTest {
 		return new DefaultDBWriter(m_dbConnectionManager, dbprops, converterRegistry, dmlMethodCreator);
 	}
 
+	public DataTableFromCSV createDataTableMockFromCSV(final String fileName) throws IOException {
+
+		final CSVReader reader = new CSVReader(new FileReader(fileName), ',');
+		final DataTableFromCSV dataTableFromCSV = new DataTableFromCSV();
+
+		final String[] columnSpecifications = reader.readNext();
+
+		for (final String columnNameAndType : columnSpecifications) {
+			final String[]columnSpecArray = columnNameAndType.split(":");
+			dataTableFromCSV.addColumn(columnSpecArray[0], columnSpecArray[1]);
+		}
+
+		final DataTableSpec databTableSpec = new DataTableSpec(dataTableFromCSV.getColumnNames(), dataTableFromCSV.getColumnTypes());
+
+		final FromSimpleString[] cellFactories = dataTableFromCSV.getCellFactories();
+
+		final List<DataRow> dataRowList = new ArrayList<>();
+
+		String[] data;
+		Integer cnt = 0;
+		while ((data = reader.readNext()) != null) {
+			final DataCell[] dataCells = new DataCell[data.length];
+			for (int i=0; i< data.length;i++) {
+				dataCells[i] = cellFactories[i].createCell(data[i]);
+			}
+			dataRowList.add(new DefaultRow(cnt.toString(), dataCells));
+			cnt++;
+		}
+
+		dataRowList.add(null);
+		dataTableFromCSV.setDataRows(dataRowList);
+
+		return dataTableFromCSV;
+
+
+
+	}
+
 
 	@Test
 	public void canInsertRowsToH2Database() throws Exception {
@@ -121,15 +168,14 @@ public class DefaultDBWriterDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataColumnSpec[] dataColumnSpec = DataTableSpec.createColumnSpecs(new String[]{"username", "userid"}, new DataType[]{ DataType.getType(StringCell.class), DataType.getType(IntCell.class) } );
-		final DataTableSpec dataTableSpec = new DataTableSpec(dataColumnSpec);
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insert.csv");
+		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
+		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
 		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-		final DataCell[] dataCellArrayJohn = {new StringCell("John"), new IntCell(1)};
-		final DataCell[] dataCellArraySarah = {new StringCell("Sarah"), new IntCell(2)};
-		Mockito.when(m_rowInput.poll()).thenReturn(new DefaultRow("0", dataCellArrayJohn), new DefaultRow("1", dataCellArraySarah), null);
+		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
 
 		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
 		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
@@ -143,25 +189,28 @@ public class DefaultDBWriterDBTest {
 		//then
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 
-		Assert.assertThat(actualRowNumbers, Matchers.is(2));
+		Assert.assertThat(actualRowNumbers, Matchers.is(4));
 	}
 
 	@Test
 	public void canDeleteFromH2Database() throws Exception {
 		//given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); INSERT INTO users(userid, username) VALUES(1, 'John'); INSERT INTO users(userid, username) VALUES(2, 'Sarah');";
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
+						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
+							  "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataColumnSpec[] dataColumnSpec = DataTableSpec.createColumnSpecs(new String[]{"username", "other" , "userid"}, new DataType[]{ DataType.getType(StringCell.class), DataType.getType(IntCell.class) , DataType.getType(IntCell.class)} );
-		final DataTableSpec dataTableSpec = new DataTableSpec(dataColumnSpec);
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\delete.csv");
+		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
+		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_deleteParameters.batchSize()).thenReturn(10);
 		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
 		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-		final DataCell[] dataCellArrayJohn = {new StringCell("John"), new IntCell(2) , new IntCell(1)};
-		Mockito.when(m_rowInput.poll()).thenReturn(new DefaultRow("0", dataCellArrayJohn), null);
+		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
 
 		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
 		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
@@ -186,22 +235,16 @@ public class DefaultDBWriterDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataColumnSpec[] dataColumnSpec = DataTableSpec.createColumnSpecs(new String[]{"username", "height", "other" , "age", "weight"},
-																				new DataType[]{ DataType.getType(StringCell.class),
-																								DataType.getType(IntCell.class),
-																								DataType.getType(StringCell.class),
-																								DataType.getType(IntCell.class),
-																								DataType.getType(IntCell.class)} );
-		final DataTableSpec dataTableSpec = new DataTableSpec(dataColumnSpec);
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\update.csv");
+		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
+		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
 
 		Mockito.when(m_updateParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_updateParameters.batchSize()).thenReturn(10);
 		Mockito.when(m_updateParameters.whereColumns()).thenReturn(new String[] {"height"});
 		Mockito.when(m_updateParameters.setColumns()).thenReturn(new String[] {"weight", "age"});
 		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-		final DataCell[] dataCellArrayJohn = {new StringCell("John"), new IntCell(170), new StringCell("other"), new IntCell(26), new IntCell(75)};
-		final DataCell[] dataCellArraySarah = {new StringCell("Sarah"), new IntCell(165), new StringCell("other"), new IntCell(26), new IntCell(75)};
-		Mockito.when(m_rowInput.poll()).thenReturn(new DefaultRow("0", dataCellArrayJohn), new DefaultRow("1", dataCellArraySarah),  null);
+		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
 
 		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
 		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
@@ -231,22 +274,16 @@ public class DefaultDBWriterDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataColumnSpec[] dataColumnSpec = DataTableSpec.createColumnSpecs(new String[]{"username", "height", "other" , "age", "weight"},
-																				new DataType[]{ DataType.getType(StringCell.class),
-																								DataType.getType(IntCell.class),
-																								DataType.getType(StringCell.class),
-																								DataType.getType(IntCell.class),
-																								DataType.getType(IntCell.class)} );
-		final DataTableSpec dataTableSpec = new DataTableSpec(dataColumnSpec);
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\merge.csv");
+		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
+		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
 
 		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_mergeParameters.batchSize()).thenReturn(2);
 		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {"username", "height"});
 		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age"});
 		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-		final DataCell[] dataCellArrayJohn = {new StringCell("John"), new IntCell(170), new StringCell("other"), new IntCell(26), new IntCell(75)};
-		final DataCell[] dataCellArraySarah = {new StringCell("Monica"), new IntCell(165), new StringCell("other"), new IntCell(26), new IntCell(75)};
-		Mockito.when(m_rowInput.poll()).thenReturn(new DefaultRow("0", dataCellArrayJohn), new DefaultRow("1", dataCellArraySarah), new DefaultRow("1", dataCellArraySarah),  null);
+		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
 
 		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
 		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");

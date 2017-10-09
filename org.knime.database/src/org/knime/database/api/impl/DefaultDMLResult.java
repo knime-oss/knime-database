@@ -18,6 +18,9 @@
 
 package org.knime.database.api.impl;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.knime.database.api.DMLResult;
 
 /**
@@ -26,13 +29,29 @@ import org.knime.database.api.DMLResult;
  */
 public class DefaultDMLResult implements DMLResult {
 
+
+    private List<String> m_warning;
+
+    /**Constructor for class DefaultDMLResult.
+     *
+     */
+    public DefaultDMLResult() {
+        m_warning = new ArrayList<>();
+    }
+
+    /**
+     * @param warning
+     */
+    public void addWarning(final String warning) {
+        m_warning.add(warning);
+    }
+
     /**
      * {@inheritDoc}
      */
     @Override
     public String[] getWarning() {
-        // TODO Auto-generated method stub
-        return null;
+        return m_warning.stream().toArray(String[]::new);
     }
 
     /**
@@ -40,8 +59,7 @@ public class DefaultDMLResult implements DMLResult {
      */
     @Override
     public boolean hasWarning() {
-        // TODO Auto-generated method stub
-        return false;
+        return m_warning.size() != 0;
     }
 
 }

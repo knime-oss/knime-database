@@ -57,6 +57,7 @@ import java.util.SortedSet;
 import java.util.TreeSet;
 
 import org.knime.core.node.NodeLogger;
+import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBType;
 import org.knime.database.helper.DBTypeProviderRegistry;
@@ -100,6 +101,22 @@ public class DBSessionProviderRegistry extends DBTypeProviderRegistry<DBSessionP
      */
     public Collection<DBSessionProvider> get(final DBType type) {
         return m_provider.get(type);
+    }
+
+    /**
+     * @param type {@link DBType}
+     * @param version {@link Version}
+     * @return the {@link DBSessionProvider} for the given {@link DBType} and {link Version} or if none exists
+     * the default provider for the {@link DBType}
+     */
+    public DBSessionProvider get(final DBType type, final Version version) {
+        Collection<DBSessionProvider> providers = get(type);
+        for (DBSessionProvider provider : providers) {
+            if (provider.getSupportedDBVersion().equals(version)) {
+                return provider;
+            }
+        }
+        return getDefault(type);
     }
 
     /**

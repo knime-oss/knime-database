@@ -130,4 +130,12 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void close() throws Exception {
+        m_dataSource.close(true);
+    }
+
 }

@@ -56,10 +56,11 @@ import java.sql.SQLException;
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DBConnectionManager {
+public interface DBConnectionManager extends AutoCloseable {
 
     /**
      * @return an existing {@link DBConnection}
+     * @throws SQLException
      */
     Connection getConnection() throws SQLException;
 

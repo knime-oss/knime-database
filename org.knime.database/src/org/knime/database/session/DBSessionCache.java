@@ -51,8 +51,12 @@ package org.knime.database.session;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
+import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.DBSessionInformation;
 
 /**
  * Singleton that caches {@link DBSession} based on their unique id that is returned by the {@link DBSession#getID()}
@@ -61,6 +65,8 @@ import org.knime.database.api.DBSession;
  * @author Tobias Koetter, KNIME
  */
 public class DBSessionCache {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSessionCache.class);
 
     private final Map<String, DBSession> m_cache = new HashMap<>();
 
@@ -79,20 +85,42 @@ public class DBSessionCache {
     }
 
     /**
-     * @param session {@link DBSession} to cache
-     */
-    public static void add(final DBSession session) {
-        if (session == null) {
-            throw new NullPointerException("session must not be null");
-        }
-        getInstance().m_cache.put(session.getID(), session);
-    }
-
-    /**
      * @param id the unique {@link DBSession} id that is returned by the {@link DBSession#getID()} method.
      * @return {@link Optional} with {@link DBSession} if present or empty if not present
      */
     public static Optional<DBSession> get(final String id) {
         return Optional.ofNullable(getInstance().m_cache.get(id));
+    }
+
+    /**
+     * @param sessionInfo {@link DBSessionInformation}
+     * @return the {@link DBSession} created from the provided {@link DBSessionInformation}
+     */
+    public static DBSession getOrCreate(final DBSessionInformation sessionInfo) {
+        return get(sessionInfo.getID()).orElseGet(new Supplier<DBSession>() {
+            @Override
+            public DBSession get() {
+                final DBSession session = DBSessionFactory.create(sessionInfo);
+                getInstance().m_cache.put(session.getID(), session);
+                return session;
+            }
+        });
+    }
+
+    /**
+     * @param sessionInfo
+     */
+    public static void destroy(final DBSessionInformation sessionInfo) {
+        get(sessionInfo.getID()).ifPresent(new Consumer<DBSession>() {
+            @Override
+            public void accept(final DBSession s) {
+                try {
+                    s.destroy();
+                } catch (Exception e) {
+                    LOGGER.warn("Exception destroying DB session with id: " + s.getID() + " of db type: "
+                            + s.getDBType() + ". Exception: " + e.getMessage());
+                }
+            }
+        });
     }
 }

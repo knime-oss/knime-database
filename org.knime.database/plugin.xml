@@ -3,4 +3,16 @@
 <plugin>
    <extension-point id="DBDriverLocatorExtensionPoint" name="DBDriverLocatorExtensionPoint" schema="schema/DBDriverLocatorExtensionPoint.exsd"/>
    <extension-point id="DBSessionProvider" name="DBSessionProvider" schema="schema/DBSessionProvider.exsd"/>
+   <extension
+         point="org.knime.core.PortType">
+      <portType
+            color="#ff4b4b"
+            hidden="false"
+            name="DB Session"
+            objectClass="org.knime.database.port.DBSessionPortObject"
+            objectSerializer="org.knime.database.port.DBSessionPortObject$Serializer"
+            specClass="org.knime.database.port.DBSessionPortObjectSpec"
+            specSerializer="org.knime.database.port.DBSessionPortObjectSpec$Serializer">
+      </portType>
+   </extension>
 </plugin>

@@ -48,12 +48,14 @@
  */
 package org.knime.database.api;
 
+import org.knime.core.util.Version;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
+import org.knime.database.drivers.DriverDefinition;
 
 /**
  * Container for DB session related information such as UUID, JDBC URL, username, password,
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public interface DBSessionInformation extends DBTypeProvider {
 
@@ -61,6 +63,16 @@ public interface DBSessionInformation extends DBTypeProvider {
      * @return the unique ID of this {@link DBSession}
      */
     String getID();
+
+    /**
+     * @return the {@link Version} of the {@link DBSessionProvider} to use
+     */
+    Version getDBVersion();
+
+    /**
+     * @return the {@link DriverDefinition}
+     */
+    DriverDefinition getDriverDefinition();
 
     /**
      * @return the {@link DBConnectionProperties}

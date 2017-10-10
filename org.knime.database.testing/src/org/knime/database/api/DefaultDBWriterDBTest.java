@@ -18,11 +18,10 @@
 
 package org.knime.database.api;
 
-import java.io.FileReader;
-import java.io.IOException;
+import static org.knime.database.api.DataTableFromCSV.createDataTableMockFromCSV;
+
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.hamcrest.Matchers;
@@ -31,11 +30,8 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.knime.core.data.DataCell;
-import org.knime.core.data.DataCellFactory.FromSimpleString;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.def.DefaultRow;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.streamable.RowInput;
@@ -55,8 +51,6 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
-
-import au.com.bytecode.opencsv.CSVReader;
 
 public class DefaultDBWriterDBTest {
 
@@ -122,43 +116,7 @@ public class DefaultDBWriterDBTest {
 		return new DefaultDBWriter(m_dbConnectionManager, dbprops, converterRegistry, dmlMethodCreator);
 	}
 
-	public DataTableFromCSV createDataTableMockFromCSV(final String fileName) throws IOException {
 
-		final CSVReader reader = new CSVReader(new FileReader(fileName), ',');
-		final DataTableFromCSV dataTableFromCSV = new DataTableFromCSV();
-
-		final String[] columnSpecifications = reader.readNext();
-
-		for (final String columnNameAndType : columnSpecifications) {
-			final String[]columnSpecArray = columnNameAndType.split(":");
-			dataTableFromCSV.addColumn(columnSpecArray[0], columnSpecArray[1]);
-		}
-
-		final DataTableSpec databTableSpec = new DataTableSpec(dataTableFromCSV.getColumnNames(), dataTableFromCSV.getColumnTypes());
-
-		final FromSimpleString[] cellFactories = dataTableFromCSV.getCellFactories();
-
-		final List<DataRow> dataRowList = new ArrayList<>();
-
-		String[] data;
-		Integer cnt = 0;
-		while ((data = reader.readNext()) != null) {
-			final DataCell[] dataCells = new DataCell[data.length];
-			for (int i=0; i< data.length;i++) {
-				dataCells[i] = cellFactories[i].createCell(data[i]);
-			}
-			dataRowList.add(new DefaultRow(cnt.toString(), dataCells));
-			cnt++;
-		}
-
-		dataRowList.add(null);
-		dataTableFromCSV.setDataRows(dataRowList);
-
-		return dataTableFromCSV;
-
-
-
-	}
 
 
 	@Test

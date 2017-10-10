@@ -15,10 +15,9 @@
  * email: contact@knime.com
  * ---------------------------------------------------------------------
  */
-package org.knime.database.api.impl;
+package org.knime.database.api.impl.writer;
 
 import org.knime.database.api.DBStatementManipulator;
-import org.knime.database.api.impl.DefaultDBWriter.DMLMethodCreator;
 import org.knime.database.metadata.model.DBSchemaObject;
 
 /**
@@ -41,7 +40,7 @@ public class DefaultDMLMethodCreator implements DMLMethodCreator {
      * {@inheritDoc}
      */
     @Override
-    public String createInsertStatement(final String table, final String[] columnNames) {
+    public String createInsertStatement(final DBSchemaObject table, final String[] columnNames) {
 
         final StringBuilder wildcard = new StringBuilder("(");
         boolean first = true;
@@ -56,7 +55,7 @@ public class DefaultDMLMethodCreator implements DMLMethodCreator {
         wildcard.append(")");
 
         String columnNameString = "(" + String.join(",", columnNames) + ")";
-        final String query = "INSERT INTO " + table + " " + columnNameString + " VALUES " + wildcard;
+        final String query = "INSERT INTO " + table.getName() + " " + columnNameString + " VALUES " + wildcard;
 
         return query;
     }
@@ -65,8 +64,8 @@ public class DefaultDMLMethodCreator implements DMLMethodCreator {
      * {@inheritDoc}
      */
     @Override
-    public String createUpdateStatement(final String table, final String[] setColumns, final String[] whereColumns) {
-        final StringBuilder query = new StringBuilder("UPDATE " + table + " SET");
+    public String createUpdateStatement(final DBSchemaObject table, final String[] setColumns, final String[] whereColumns) {
+        final StringBuilder query = new StringBuilder("UPDATE " + table.getName() + " SET");
         for (int i = 0; i < setColumns.length; i++) {
             if (i > 0) {
                 query.append(",");

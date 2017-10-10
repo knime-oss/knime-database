@@ -40,9 +40,9 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
-import org.knime.database.api.impl.DefaultDBWriter;
-import org.knime.database.api.impl.DefaultDBWriter.DMLMethodCreator;
-import org.knime.database.api.impl.DefaultDMLMethodCreator;
+import org.knime.database.api.impl.writer.DMLMethodCreator;
+import org.knime.database.api.impl.writer.DefaultDBWriter;
+import org.knime.database.api.impl.writer.DefaultDMLMethodCreator;
 import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.test.H2Database;
@@ -155,31 +155,34 @@ public class DefaultDBWriterDBTest {
 		dataTableFromCSV.setDataRows(dataRowList);
 
 		return dataTableFromCSV;
-
-
-
 	}
 
+	private void mockCommonParameters(final DataTableFromCSV dataTableFromCSV) throws InterruptedException {
+		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
+		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
+		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
+		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
+		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
+	}
 
-	@Test
-	public void canInsertRowsToH2Database() throws Exception {
-		//given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
+	private void commonInsertInit() throws SQLException, IOException, InterruptedException {
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
 		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insert.csv");
-		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
-		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+		mockCommonParameters(dataTableFromCSV);
+	}
+
+	@Test
+	public void canInsertRowsToH2DatabaseWithoutFailOnErrorBatchMode() throws Exception {
+		//given
+		commonInsertInit();
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
-		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
-
-		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
-		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
-
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
 
 		final DBWriter dbWriter = createWriter();
 
@@ -187,9 +190,70 @@ public class DefaultDBWriterDBTest {
 		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
 
 		//then
-		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
-
+		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(4));
+
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username='Steve'");
+		Assert.assertThat(actualRowNumbers, Matchers.is(1));
+	}
+
+	@Test
+	public void canInsertRowsToH2DatabaseWithoutFailOnErrorSingleMode() throws Exception {
+		//given
+		commonInsertInit();
+
+		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(1);
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
+
+		final DBWriter dbWriter = createWriter();
+
+		//when
+		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+
+		//then
+		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		Assert.assertThat(actualRowNumbers, Matchers.is(4));
+
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username='Steve'");
+		Assert.assertThat(actualRowNumbers, Matchers.is(1));
+	}
+
+
+	@Test(expected = Exception.class)
+	public void failOnInsertRowsToH2DatabaseWithFailOnErrorBatchMode() throws Exception{
+		commonInsertInit();
+
+		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(true);
+
+		final DBWriter dbWriter = createWriter();
+
+		//when
+		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+	}
+
+
+
+	@Test(expected = Exception.class)
+	public void failOnInsertRowsToH2DatabaseWithInvalidColumn() throws Exception {
+		//given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertInvalidColumn.csv");
+		mockCommonParameters(dataTableFromCSV);
+
+		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
+
+		final DBWriter dbWriter = createWriter();
+
+		//when
+		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+
 	}
 
 	@Test
@@ -202,18 +266,11 @@ public class DefaultDBWriterDBTest {
 		m_connection = m_database.connect();
 
 		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\delete.csv");
-		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
-		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
-
+		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_deleteParameters.batchSize()).thenReturn(10);
 		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
-		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
-
-		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
-		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
 
 		final DBWriter dbWriter = createWriter();
 
@@ -226,6 +283,33 @@ public class DefaultDBWriterDBTest {
 	}
 
 	@Test
+	public void canDeleteFromH2DatabaseSingleMode() throws Exception {
+		//given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
+						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
+							  "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\delete.csv");
+		mockCommonParameters(dataTableFromCSV);
+
+		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_deleteParameters.batchSize()).thenReturn(1);
+		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
+
+		final DBWriter dbWriter = createWriter();
+
+		//when
+		dbWriter.delete(m_executionMonitor, m_dbSchemaObject, m_deleteParameters);
+
+		//then
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		Assert.assertThat(actualRowNumbers, Matchers.is(1));
+	}
+
+
+	@Test
 	public void canUpdateH2Database() throws Exception {
 		//given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), age NUMBER(2), weight NUMBER(3), height NUMBER(3)); " +
@@ -236,18 +320,12 @@ public class DefaultDBWriterDBTest {
 		m_connection = m_database.connect();
 
 		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\update.csv");
-		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
-		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_updateParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_updateParameters.batchSize()).thenReturn(10);
 		Mockito.when(m_updateParameters.whereColumns()).thenReturn(new String[] {"height"});
 		Mockito.when(m_updateParameters.setColumns()).thenReturn(new String[] {"weight", "age"});
-		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
-
-		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
-		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
 
 		final DBWriter dbWriter = createWriter();
 
@@ -264,29 +342,29 @@ public class DefaultDBWriterDBTest {
 
 
 
-	@Test
-	public void canMergeH2Database() throws Exception {
-		//given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), age NUMBER(2), weight NUMBER(3), height NUMBER(3)); " +
-							  "INSERT INTO users(userid, username, age, weight, height) VALUES(1, 'John', 22, 70, 170); " +
-							  "INSERT INTO users(userid, username, age, weight, height) VALUES(2, 'Steve', 25, 80, 175); " +
-							  "INSERT INTO users(userid, username, age, weight, height) VALUES(3, 'Sarah', 30, 60, 160);";
+	private void commonMergeDatabaseInit() throws Exception {
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), age NUMBER(2), weight NUMBER(3), height NUMBER(3), CONSTRAINT users_pk PRIMARY KEY (userid)); " +
+				  "INSERT INTO users(userid, username, age, weight, height) VALUES(1, 'John', 22, 70, 170); " +
+				  "INSERT INTO users(userid, username, age, weight, height) VALUES(2, 'Steve', 25, 80, 175); " +
+				  "INSERT INTO users(userid, username, age, weight, height) VALUES(3, 'Sarah', 30, 60, 160);";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
 		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\merge.csv");
-		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
-		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+		mockCommonParameters(dataTableFromCSV);
+	}
+
+
+	@Test
+	public void canMergeH2Database() throws Exception {
+		//given
+		commonMergeDatabaseInit();
 
 		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_mergeParameters.batchSize()).thenReturn(2);
 		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {"username", "height"});
-		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age"});
-		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
-
-		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
-		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
+		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age", "userid"});
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
 
 		final DBWriter dbWriter = createWriter();
 
@@ -302,6 +380,40 @@ public class DefaultDBWriterDBTest {
 
 		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'John' and weight = 75");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
+	}
+
+	@Test(expected = Exception.class)
+	public void failMergeWithEmptySetColumns() throws Exception {
+		//given
+		commonMergeDatabaseInit();
+
+		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_mergeParameters.batchSize()).thenReturn(2);
+		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {});
+		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age", "userid"});
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
+
+		final DBWriter dbWriter = createWriter();
+
+		//when
+		dbWriter.merge(m_executionMonitor, m_dbSchemaObject, m_mergeParameters);
+	}
+
+	@Test(expected = Exception.class)
+	public void failMergeWithEmptyWhereColumns() throws Exception {
+		//given
+		commonMergeDatabaseInit();
+
+		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_mergeParameters.batchSize()).thenReturn(2);
+		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {"username", "height"});
+		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {});
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
+
+		final DBWriter dbWriter = createWriter();
+
+		//when
+		dbWriter.merge(m_executionMonitor, m_dbSchemaObject, m_mergeParameters);
 	}
 
 }

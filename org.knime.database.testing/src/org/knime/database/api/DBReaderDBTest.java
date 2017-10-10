@@ -18,6 +18,7 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.impl.DefaultDBReader;
+import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.test.H2Database;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
@@ -50,6 +51,9 @@ public class DBReaderDBTest {
 
 	@Mock
 	Connection m_connection;
+
+	@Mock
+	private DBConnectionManager m_dbConnectionManager;
 
 	private H2Database m_database;
 
@@ -89,9 +93,10 @@ public class DBReaderDBTest {
 				+ "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
 		m_database = H2Database.builder().withInitialScript(initScript).build();
 
-		final Connection connection = m_database.connect();
+		Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(m_database.connect());
 
-		Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(connection, knimeDBProperties));
+
+		Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(m_dbConnectionManager, knimeDBProperties));
 
 		final SQLType sqlType = JDBCType.VARCHAR;
 		Mockito.when(m_db2KNIMETypeConverterFactory.getSupportedSQLType()).thenReturn(sqlType);

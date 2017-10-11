@@ -163,7 +163,7 @@ public class DefaultDBWriterDBTest {
 
 		//then
 		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
-		Assert.assertThat(actualRowNumbers, Matchers.is(4));
+		Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
 		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username='Steve'");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
@@ -185,7 +185,7 @@ public class DefaultDBWriterDBTest {
 
 		//then
 		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
-		Assert.assertThat(actualRowNumbers, Matchers.is(4));
+		Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
 		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username='Steve'");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
@@ -240,8 +240,6 @@ public class DefaultDBWriterDBTest {
 		final DBWriter dbWriter = createWriter();
 
 		Mockito.doNothing().doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
-
-		//Mockito.doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
 		//when
 		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
@@ -364,12 +362,39 @@ public class DefaultDBWriterDBTest {
 
 
 	@Test
-	public void canMergeH2Database() throws Exception {
+	public void canMergeH2DatabaseBatchMode() throws Exception {
 		//given
 		commonMergeDatabaseInit();
 
 		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
-		Mockito.when(m_mergeParameters.batchSize()).thenReturn(2);
+		Mockito.when(m_mergeParameters.batchSize()).thenReturn(3);
+		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {"username", "height"});
+		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age", "userid"});
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
+
+		final DBWriter dbWriter = createWriter();
+
+		//when
+		dbWriter.merge(m_executionMonitor, m_dbSchemaObject, m_mergeParameters);
+
+		//then
+		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		Assert.assertThat(actualRowNumbers, Matchers.is(4));
+
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Monica'");
+		Assert.assertThat(actualRowNumbers, Matchers.is(1));
+
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'John' and weight = 75");
+		Assert.assertThat(actualRowNumbers, Matchers.is(1));
+	}
+
+	@Test
+	public void canMergeH2DatabaseSingleMode() throws Exception {
+		//given
+		commonMergeDatabaseInit();
+
+		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_mergeParameters.batchSize()).thenReturn(1);
 		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {"username", "height"});
 		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age", "userid"});
 		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
@@ -441,6 +466,7 @@ public class DefaultDBWriterDBTest {
 		//when
 		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
 
+		//then
 		verify(m_dmlStatusListener, times(1)).accept(any(DMLStatus[].class));
 		verify(m_dmlWarningListener, times(1)).accept(any(DMLWarning.class));
 	}
@@ -462,7 +488,8 @@ public class DefaultDBWriterDBTest {
 		//when
 		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
 
-		verify(m_dmlStatusListener, times(4)).accept(any(DMLStatus[].class));
+		//then
+		verify(m_dmlStatusListener, times(5)).accept(any(DMLStatus[].class));
 		verify(m_dmlWarningListener, times(1)).accept(any(DMLWarning.class));
 	}
 

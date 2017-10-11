@@ -117,12 +117,9 @@ public class ExecutionData {
      * @throws SQLException
      */
     public PreparedStatement createInsertPreparedStatementFromInsertForMergeStatement() throws SQLException {
-        if (isMerge()) {
-            LOGGER.debug("Create SQL statement for merge insert as prepareStatement: " + getInsertForMergeStatement());
-            m_insertForMergePreparedStatement = m_connection.prepareStatement(m_insertForMergeStatement);
-            return m_insertForMergePreparedStatement;
-        }
-        return null;
+        LOGGER.debug("Create SQL statement for merge insert as prepareStatement: " + getInsertForMergeStatement());
+        m_insertForMergePreparedStatement = m_connection.prepareStatement(m_insertForMergeStatement);
+        return m_insertForMergePreparedStatement;
     }
 
     /**

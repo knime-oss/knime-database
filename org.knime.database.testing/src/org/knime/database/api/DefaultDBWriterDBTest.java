@@ -19,6 +19,9 @@
 package org.knime.database.api;
 
 import static org.knime.database.api.DataTableFromCSV.createDataTableMockFromCSV;
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.sql.Connection;
@@ -33,6 +36,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.streamable.RowInput;
@@ -83,7 +87,13 @@ public class DefaultDBWriterDBTest {
 	private MergeParameters m_mergeParameters;
 
 	@Mock
-	KNIMEDBProperties knimeDBProperties;
+	private KNIMEDBProperties knimeDBProperties;
+
+	@Mock
+	private DMLStatusListener m_dmlStatusListener;
+
+	@Mock
+	private DMLWarningListener m_dmlWarningListener;
 
 	private Connection m_connection;
 
@@ -116,7 +126,7 @@ public class DefaultDBWriterDBTest {
 
 		return new DefaultDBWriter(m_dbConnectionManager, dbprops, converterRegistry, dmlMethodCreator);
 	}
-	
+
 
 
 	private void mockCommonParameters(final DataTableFromCSV dataTableFromCSV) throws InterruptedException {
@@ -216,6 +226,42 @@ public class DefaultDBWriterDBTest {
 		//when
 		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
 
+	}
+
+	@Test(expected = Exception.class)
+	public void canInsertRowsToH2DatabaseWithBatchModeCancelException() throws Exception {
+		//given
+		commonInsertInit();
+
+		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
+
+		final DBWriter dbWriter = createWriter();
+
+		Mockito.doNothing().doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
+
+		//Mockito.doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
+
+		//when
+		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+	}
+
+	@Test(expected = Exception.class)
+	public void canInsertRowsToH2DatabaseWithBatchModeFailOnErrorCancelException() throws Exception {
+		//given
+		commonInsertInit();
+
+		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(true);
+
+		final DBWriter dbWriter = createWriter();
+
+		Mockito.doNothing().doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
+
+		//when
+		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
 	}
 
 	@Test
@@ -376,6 +422,48 @@ public class DefaultDBWriterDBTest {
 
 		//when
 		dbWriter.merge(m_executionMonitor, m_dbSchemaObject, m_mergeParameters);
+	}
+
+	@Test
+	public void canSendStatusesAndWarningsWhileInsertBatchMode() throws Exception {
+		//given
+		commonInsertInit();
+
+		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
+
+		final DBWriter dbWriter = createWriter();
+
+		dbWriter.addStatusListener(m_dmlStatusListener);
+		dbWriter.addWarningListener(m_dmlWarningListener);
+
+		//when
+		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+
+		verify(m_dmlStatusListener, times(1)).accept(any(DMLStatus[].class));
+		verify(m_dmlWarningListener, times(1)).accept(any(DMLWarning.class));
+	}
+
+	@Test
+	public void canSendStatusesAndWarningsWhileInsertSingleMode() throws Exception {
+		//given
+		commonInsertInit();
+
+		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(1);
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
+
+		final DBWriter dbWriter = createWriter();
+
+		dbWriter.addStatusListener(m_dmlStatusListener);
+		dbWriter.addWarningListener(m_dmlWarningListener);
+
+		//when
+		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+
+		verify(m_dmlStatusListener, times(4)).accept(any(DMLStatus[].class));
+		verify(m_dmlWarningListener, times(1)).accept(any(DMLWarning.class));
 	}
 
 }

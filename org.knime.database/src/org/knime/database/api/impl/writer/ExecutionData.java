@@ -22,6 +22,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 
 /**
@@ -33,6 +34,7 @@ public class ExecutionData {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ExecutionData.class);
 
     private Connection m_connection;
+    private ExecutionMonitor m_exec;
     private String m_statement;
     private String m_insertForMergeStatement;
     private PreparedStatement m_preparedStatement;
@@ -40,15 +42,32 @@ public class ExecutionData {
     private int m_batchSize;
     private boolean m_failOnError;
 
-    public ExecutionData(final Connection connection, final int batchSize, final boolean failOnError, final String statement) {
+    /**Constructor for class ExecutionData.
+     * @param connection
+     * @param exec
+     * @param batchSize
+     * @param failOnError
+     * @param statement
+     */
+    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize, final boolean failOnError, final String statement) {
         m_connection = connection;
+        m_exec = exec;
         m_batchSize = batchSize;
         m_failOnError = failOnError;
         m_statement = statement;
     }
 
-    public ExecutionData(final Connection connection, final int batchSize, final boolean failOnError, final String statement, final String mergeInsertStatement) {
+    /**Constructor for class ExecutionData.
+     * @param connection
+     * @param exec
+     * @param batchSize
+     * @param failOnError
+     * @param statement
+     * @param mergeInsertStatement
+     */
+    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize, final boolean failOnError, final String statement, final String mergeInsertStatement) {
         m_connection = connection;
+        m_exec = exec;
         m_batchSize = batchSize;
         m_failOnError = failOnError;
         m_statement = statement;
@@ -77,6 +96,7 @@ public class ExecutionData {
     }
 
     /**
+     * @return
      * @throws SQLException
      */
     public PreparedStatement createPreparedStatementFromStatement() throws SQLException {
@@ -93,12 +113,16 @@ public class ExecutionData {
     }
 
     /**
+     * @return
      * @throws SQLException
      */
     public PreparedStatement createInsertPreparedStatementFromInsertForMergeStatement() throws SQLException {
-        LOGGER.debug("Create SQL statement for merge insert as prepareStatement: " + getInsertForMergeStatement());
-        m_insertForMergePreparedStatement = m_connection.prepareStatement(m_insertForMergeStatement);
-        return m_insertForMergePreparedStatement;
+        if (isMerge()) {
+            LOGGER.debug("Create SQL statement for merge insert as prepareStatement: " + getInsertForMergeStatement());
+            m_insertForMergePreparedStatement = m_connection.prepareStatement(m_insertForMergeStatement);
+            return m_insertForMergePreparedStatement;
+        }
+        return null;
     }
 
     /**
@@ -106,6 +130,13 @@ public class ExecutionData {
      */
     public Connection getConnection() {
         return m_connection;
+    }
+
+    /**
+     * @return
+     */
+    public ExecutionMonitor getExecutionMonitor() {
+        return m_exec;
     }
 
     /**
@@ -122,14 +153,25 @@ public class ExecutionData {
         return m_failOnError;
     }
 
+
+    /**
+     * @return
+     */
     public boolean isMerge() {
         return m_insertForMergeStatement != null;
     }
 
+    /**
+     * @return
+     */
     public boolean isBatchMode() {
         return m_batchSize > 1;
     }
 
+    /**
+     * @return
+     * @throws SQLException
+     */
     public boolean getAutoCommit() throws SQLException {
         return m_connection.getAutoCommit();
     }

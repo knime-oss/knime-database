@@ -62,6 +62,7 @@ public class DBSessionFactory {
      * @return new {@link DBSession}
      */
     public static DBSession create(final DBSessionInformation sessionInfo) {
+        //TODO: improve latter (Transactions, Other DBSession types)
         return new DefaultDBSession(sessionInfo);
     }
 

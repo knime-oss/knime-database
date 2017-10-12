@@ -76,8 +76,8 @@ public class OracleDBStructureManipulatorDBTest {
 	public void canCreateDatabaseTable() throws CanceledExecutionException, SQLException {
 		// given
 		m_database = OracleDatabase.builder().build();
-		structureManipulator = new DefaultDBStructureManipulator(m_database.connect(), m_transactionHandler,
-				m_knimedbProperties);
+		structureManipulator = new DefaultDBStructureManipulator(m_database.connectionProvider(), m_knimedbProperties,
+				m_transactionHandler);
 
 		when(m_statmentCreator.getCreateTableStatment()).thenReturn(new SQLQuery(CREATE_TABLE_SCRIPT));
 

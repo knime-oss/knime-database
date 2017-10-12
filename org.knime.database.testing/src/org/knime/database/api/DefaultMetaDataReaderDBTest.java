@@ -18,7 +18,6 @@
 
 package org.knime.database.api;
 
-import java.sql.Connection;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 
@@ -69,10 +68,9 @@ public class DefaultMetaDataReaderDBTest {
 		//given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
 		m_database = H2Database.builder().withInitialScript(script).build();
-		final Connection connection = m_database.connect();
 
 		//when
-		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(connection, m_knimeprops);
+		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader( m_database.connectionProvider(), m_knimeprops);
 
 		final SQLQuery query = new SQLQuery("SELECT * FROM users");
 		final ResultSetMetaData actual = metaDataReader.readQueryMetaData(executionMonitor, query);

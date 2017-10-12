@@ -48,6 +48,9 @@
  */
 package org.knime.database.session;
 
+import java.util.Objects;
+
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBSessionProvider;
@@ -64,11 +67,17 @@ import org.knime.database.drivers.DriverDefinition;
 public class DefaultDBSessionInformation implements DBSessionInformation {
 
     private final DBType m_type;
+
     private final Version m_dbVersion;
+
     private final String m_id;
+
     private final DriverDefinition m_driverDefinition;
+
     private final DBConnectionProperties m_connProperties;
+
     private final KNIMEDBProperties m_knimeProperties;
+
     private final JdbcProperties m_jdbcProperties;
 
     /**
@@ -106,27 +115,16 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     public DefaultDBSessionInformation(final DBType type, final Version dbVersion, final String id,
         final DriverDefinition driverDefinition, final DBConnectionProperties connProperties,
         final KNIMEDBProperties knimeProperties, final JdbcProperties jdbcProperties) {
-        if (type == null) {
-            throw new NullPointerException("type must not be null");
-        }
-        if (dbVersion == null) {
-            throw new NullPointerException("dbVersion must not be null");
-        }
-        if (id == null || id.isEmpty()) {
+        Objects.requireNonNull(type, "type must not be null");
+        Objects.requireNonNull(dbVersion, "dbVersion must not be null");
+        if (StringUtils.isBlank(id)) {
             throw new IllegalArgumentException("id must not be empty");
         }
-        if (driverDefinition == null) {
-            throw new NullPointerException("driverDefinition must not be null");
-        }
-        if (connProperties == null) {
-            throw new NullPointerException("connProperties must not be null");
-        }
-        if (knimeProperties == null) {
-            throw new NullPointerException("knimeProperties must not be null");
-        }
-        if (jdbcProperties == null) {
-            throw new NullPointerException("jdbcProperties must not be null");
-        }
+        Objects.requireNonNull(driverDefinition, "driverDefinition must not be null");
+        Objects.requireNonNull(connProperties, "connProperties must not be null");
+        Objects.requireNonNull(knimeProperties, "knimeProperties must not be null");
+        Objects.requireNonNull(jdbcProperties, "jdbcProperties must not be null");
+
         m_type = type;
         m_dbVersion = dbVersion;
         m_id = id;

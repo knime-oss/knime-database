@@ -56,6 +56,7 @@ import org.apache.commons.lang3.Validate;
  */
 public class DBType {
 
+    public static final DBType DEFAULT = new DBType("default", "Any database");
     public static final DBType H2 = new DBType("h2", "H2 Database");
     public static final DBType POSTGRES = new DBType("postgres", "Postgres Database");
     public static final DBType ORACLE = new DBType("oracle", "Oracle Database");

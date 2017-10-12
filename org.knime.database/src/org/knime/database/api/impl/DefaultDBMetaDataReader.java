@@ -17,7 +17,6 @@
  */
 package org.knime.database.api.impl;
 
-import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
@@ -30,6 +29,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.connection.ConnectionProvider;
 
 /**
  *
@@ -37,18 +37,20 @@ import org.knime.database.api.SQLQuery;
  */
 public class DefaultDBMetaDataReader implements DBMetaDataReader {
 
-    private final Connection m_connection;
-    private final KNIMEDBProperties m_knimeprops;
-    private final Random m_rand = new Random();
+    private ConnectionProvider m_connectionProvider;
+
+    private KNIMEDBProperties m_knimedbProperties;
+
+    private final Random m_random = new Random();
 
     /**
-     * @param connection
-     * @param knimeprops
+     * @param connectionProvider
+     * @param knimedbProperties
      */
-    public DefaultDBMetaDataReader(final Connection connection, final KNIMEDBProperties knimeprops) {
-        super();
-        m_connection = connection;
-        m_knimeprops = knimeprops;
+    public DefaultDBMetaDataReader(final ConnectionProvider connectionProvider,
+        final KNIMEDBProperties knimedbProperties) {
+        m_connectionProvider = connectionProvider;
+        m_knimedbProperties = knimedbProperties;
     }
 
     @Override
@@ -60,7 +62,7 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
     @Override
     public ResultSetMetaData readQueryMetaData(final ExecutionMonitor exec, final SQLQuery query)
         throws CanceledExecutionException, SQLException {
-        final Statement stmt = m_connection.createStatement();
+        final Statement stmt = m_connectionProvider.getConnection().createStatement();
         final ResultSet rs = stmt.executeQuery(forMetadataOnly(query.getQuery()));
         return rs.getMetaData();
     }
@@ -82,7 +84,7 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
      * @return a random table name
      */
     protected final String getTempTableName() {
-        return "tempTable_" + Math.abs(m_rand.nextLong());
+        return "tempTable_" + Math.abs(m_random.nextLong());
     }
 
 }

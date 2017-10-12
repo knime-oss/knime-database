@@ -32,7 +32,7 @@ import org.knime.database.api.DBReader;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.connection.DBConnectionManager;
+import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
@@ -43,17 +43,16 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
  */
 public class DefaultDBReader implements DBReader {
 
-    private KNIMEDBProperties m_knimeDBProperties;
+    private ConnectionProvider m_connectionProvider;
 
-    private DBConnectionManager m_connectionManager;
+    private KNIMEDBProperties m_knimeDBProperties;
 
     /**
      * @param knimeDBProperties
-     * @param connectionManager
+     * @param connectionProvider
      */
-    public DefaultDBReader(final DBConnectionManager connectionManager, final KNIMEDBProperties knimeDBProperties) {
-        super();
-        m_connectionManager = connectionManager;
+    public DefaultDBReader(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimeDBProperties) {
+        m_connectionProvider = connectionProvider;
         m_knimeDBProperties = knimeDBProperties;
     }
 
@@ -69,7 +68,7 @@ public class DefaultDBReader implements DBReader {
 
         exec.checkCanceled();
 
-        Connection connection = m_connectionManager.getConnection();
+        Connection connection = m_connectionProvider.getConnection();
 
         Statement stmt = connection.createStatement();
         ResultSet rs = stmt.executeQuery(query.getQuery());

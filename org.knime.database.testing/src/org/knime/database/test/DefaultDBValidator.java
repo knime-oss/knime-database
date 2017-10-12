@@ -28,12 +28,28 @@ public class DefaultDBValidator implements DBValidator {
 		return "SELECT 1";
 	}
 
+	@Override
+	public void validate(final ValidationConsumer consumer) throws Exception {
+		consumer.validate(m_connection);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */
 	@Override
 	public Boolean hasTable(final String tableNamePattern) throws SQLException {
 		try (final ResultSet resultSet = m_metaData.getTables(null, null, tableNamePattern, null)) {
+			return Boolean.valueOf(resultSet.next());
+		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	//@Override
+	public Boolean checkTableMetadata(final String tableNamePattern) throws SQLException {
+		try (final ResultSet resultSet = m_metaData.getTables(null, null, tableNamePattern, null)) {
+
 			return Boolean.valueOf(resultSet.next());
 		}
 	}

@@ -3,7 +3,9 @@ package org.knime.database.test;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+import org.knime.database.api.DBSession;
 import org.knime.database.api.DBType;
+import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.drivers.DBDriverWrapper;
 
 /**
@@ -27,10 +29,20 @@ public interface Database<V extends DBValidator> {
 
 	V getValidator();
 
+	DBSession getDBSession();
+
 	/**
-	 * Create connection to database
+	 * Create database connection and wrap it to the ConnectionProvider
 	 *
-	 * @return
+	 * @return {@link ConnectionProvider}
+	 * @throws SQLException
+	 */
+	ConnectionProvider connectionProvider() throws SQLException;
+
+	/**
+	 * Create database connection
+	 *
+	 * @return {@link Connection}
 	 * @throws SQLException
 	 */
 	Connection connect() throws SQLException;

@@ -120,12 +120,10 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
     }
 
     /**
-     * @param schema schema of the table
-     * @param tableName name of the table
-     * @param isTempTable <code>true</code> if the table is temporary table, otherwise <code>false</code>
+     * @param schemaObject contains schema and table
+     * @param isTemporal <code>true</code> if the table is temporary table, otherwise <code>false</code>
      * @param ifNotExists <code>true</code> if the "ifNotExists" flag should be used, otherwise <code>false</code>
      * @return create table fragment
-     * @throws Exception if an option is not supported
      */
     protected String getCreateTableFragment(final DBSchemaObject schemaObject, final boolean isTemporal,
         final boolean ifNotExists) {
@@ -179,8 +177,7 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
         return builder.substring(0, builder.lastIndexOf(","));
     }
 
-    public static Builder builder(final SqlDialect sqlDialect,
-        final DBStatementManipulator statementManipulator) {
+    public static Builder builder(final SqlDialect sqlDialect, final DBStatementManipulator statementManipulator) {
         return new DefaultDBTableStatmentCreator.DefaultBuilder(sqlDialect, statementManipulator);
     }
 
@@ -269,7 +266,6 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
             // TK_TODO Auto-generated method stub
             return null;
         }
-
 
     }
 

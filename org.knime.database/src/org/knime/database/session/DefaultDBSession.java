@@ -50,6 +50,7 @@ package org.knime.database.session;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Objects;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
@@ -57,11 +58,15 @@ import org.knime.database.api.DBReader;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBSessionProvider;
+import org.knime.database.api.DBSessionProviderFactory;
+import org.knime.database.api.DBSessionProviderParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.TransactionHandler;
+import org.knime.database.api.impl.DefaultTransactionHandler;
 import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.DefaultDBConnectionManager;
@@ -74,30 +79,36 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * Default {@link DBSession} implementation that brings together all required modules of a {@link DBSession}.
+ *
  * @see DBSessionFactory to create a new {@link DBSession}
  * @author Tobias Koetter, KNIME
  */
 public class DefaultDBSession implements DBSession {
 
-
     private final DBSessionInformation m_sessionInfo;
+
+    private final DBConnectionManager m_connectionManager;
+
     private final DBSessionProvider m_dbSessionProvider;
-    private final DBConnectionManager m_connManager;
-    private DBDriverWrapper m_driverWrapper;
 
     /**
      * @param sessionInfo {@link DBSessionInformation}
      */
     DefaultDBSession(final DBSessionInformation sessionInfo) {
-        if (sessionInfo == null) {
-            throw new NullPointerException("sessionInfo must not be null");
-        }
+        Objects.requireNonNull("sessionInfo must not be null");
         m_sessionInfo = sessionInfo;
-        m_dbSessionProvider =
-                DBSessionProviderRegistry.getInstance().get(sessionInfo.getDBType(), sessionInfo.getDBVersion());
-        m_driverWrapper = DefaultDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
-        m_connManager = new DefaultDBConnectionManager(m_sessionInfo.getConnectionParameter(),
-            m_sessionInfo.getKNIMEDBProperties(), m_sessionInfo.getJDBCProperties(), m_driverWrapper);
+
+        final DBDriverWrapper driverWrapper =
+            DefaultDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
+        m_connectionManager = new DefaultDBConnectionManager(m_sessionInfo.getConnectionParameter(),
+            m_sessionInfo.getKNIMEDBProperties(), m_sessionInfo.getJDBCProperties(), driverWrapper);
+
+        final TransactionHandler transactionHandler = new DefaultTransactionHandler();
+        final DBSessionProviderParameters sessionProviderParameters = new DBSessionProviderParameters(
+            m_connectionManager, sessionInfo.getKNIMEDBProperties(), transactionHandler);
+        final DBSessionProviderFactory providerFactory =
+            DBSessionProviderRegistry.getInstance().getProvider(sessionInfo.getDBType(), sessionInfo.getDBVersion());
+        m_dbSessionProvider = providerFactory.createSessionProvider(sessionProviderParameters);
     }
 
     /**
@@ -225,7 +236,7 @@ public class DefaultDBSession implements DBSession {
      */
     @Override
     public Connection getConnection() throws SQLException {
-        return m_connManager.getConnection();
+        return m_connectionManager.getConnection();
     }
 
     /**
@@ -233,6 +244,6 @@ public class DefaultDBSession implements DBSession {
      */
     @Override
     public void close() throws Exception {
-        m_connManager.close();
+        m_connectionManager.close();
     }
 }

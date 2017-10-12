@@ -48,20 +48,10 @@
  */
 package org.knime.database.connection;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-
 /**
  * Manages the existing connections which could be a connection pool or a single connection.
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DBConnectionManager extends AutoCloseable {
-
-    /**
-     * @return an existing {@link DBConnection}
-     * @throws SQLException
-     */
-    Connection getConnection() throws SQLException;
-
+public interface DBConnectionManager extends ConnectionProvider, AutoCloseable {
 }

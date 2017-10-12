@@ -61,8 +61,6 @@ import org.knime.core.node.ExecutionMonitor;
  */
 public interface DBMetaDataReader {
 
-    //constructor with DBConnection, KNIMEProperties
-
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @return the {@link DatabaseMetaData}

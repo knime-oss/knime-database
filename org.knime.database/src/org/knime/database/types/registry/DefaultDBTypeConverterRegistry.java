@@ -88,8 +88,9 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
             new KNIME2DBTypeConverterFactory[] {DefaultKNIME2DBTypeConverter.INSTANCE};
 
     /**
-     * @param factories the {@link KNIME2DBTypeConverterFactory} to add to the registry
+     * {@inheritDoc}
      */
+    @Override
     public void add(final KNIME2DBTypeConverterFactory... factories) {
         for (KNIME2DBTypeConverterFactory factory : factories) {
             DefaultDBTypeConverterRegistry.<DataType, KNIME2DBTypeConverterFactory>add(m_knime, factory,
@@ -98,8 +99,9 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
     }
 
     /**
-     * @param factories the {@link DB2KNIMETypeConverterFactory} to add to the registry
+     * {@inheritDoc}
      */
+    @Override
     public void add(final DB2KNIMETypeConverterFactory... factories) {
         for (DB2KNIMETypeConverterFactory factory : factories) {
             DefaultDBTypeConverterRegistry.<SQLType, DB2KNIMETypeConverterFactory>add(m_db, factory,
@@ -119,26 +121,10 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverterFactory[] getConverter(final KNIMEDBProperties con, final DataTableSpec dataTableSpec,
-        final String dbSchema, final String dbTable) {
+    public KNIME2DBTypeConverterFactory[] getConverter(final KNIMEDBProperties con, final DataTableSpec dataTableSpec) {
         if (dataTableSpec == null) {
             return null;
         }
-//TK_TODO: Check out this bug to see what we need to do
-        /* FROM DBWWriterImpl!!!
-        // this is a (temporary) workaround for bug #5802: if there is a DataValue column in the input table
-        // we need to use the SQL type for creating the insert statements.
-
-        // this is a (temporary) workaround for bug #5802: if there is a DataValue column in the input table
-        // we need to use the SQL type for creating the insert statements.
-        Map<Integer, Integer> columnTypes = null;
-        for (DataColumnSpec cs : spec) {
-            if (cs.getType().getPreferredValueClass() == DataValue.class) {
-                columnTypes = getColumnTypes(conn, table);
-                break;
-            }
-        }*/
-
         final KNIME2DBTypeConverterFactory[] converter =
                 new KNIME2DBTypeConverterFactory[dataTableSpec.getNumColumns()];
         int idx = 0;

@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
@@ -15,6 +16,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
+import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
@@ -37,6 +39,8 @@ public class DefaultDBStructureManipulatorTest {
 	private DefaultDBStructureManipulator structureManipulator;
 
 	@Mock
+	private ConnectionProvider m_connectionProvider;
+	@Mock
 	private Connection m_connection;
 	@Mock
 	private TransactionHandler m_transactionHandler;
@@ -55,8 +59,14 @@ public class DefaultDBStructureManipulatorTest {
 	@Mock
 	private SQLQuery m_query;
 
+	@Before
+	public void setUp() throws SQLException {
+		when(m_connectionProvider.getConnection()).thenReturn(m_connection);
+	}
+
 	@Test(expected = CanceledExecutionException.class)
-	public void shouldThrowException_whenDropTableAndExecutionCanceled() throws CanceledExecutionException {
+	public void shouldThrowException_whenDropTableAndExecutionCanceled()
+			throws CanceledExecutionException, SQLException {
 		// given
 		doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
@@ -67,7 +77,7 @@ public class DefaultDBStructureManipulatorTest {
 		verify(m_executionMonitor).checkCanceled();
 	}
 
-	@Test(expected = CanceledExecutionException.class)
+	@Test(expected = SQLException.class)
 	public void shouldRollback_whenDropTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
 		// given
 		when(m_connection.createStatement()).thenReturn(m_statement);
@@ -82,7 +92,8 @@ public class DefaultDBStructureManipulatorTest {
 	}
 
 	@Test(expected = CanceledExecutionException.class)
-	public void shouldThrowException_whenCreateTableAndExecutionCanceled() throws CanceledExecutionException {
+	public void shouldThrowException_whenCreateTableAndExecutionCanceled()
+			throws CanceledExecutionException, SQLException {
 		// given
 		doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
@@ -93,7 +104,7 @@ public class DefaultDBStructureManipulatorTest {
 		verify(m_executionMonitor).checkCanceled();
 	}
 
-	@Test(expected = CanceledExecutionException.class)
+	@Test(expected = SQLException.class)
 	public void shouldRollback_whenCreateTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
 		// given
 		when(m_connection.createStatement()).thenReturn(m_statement);

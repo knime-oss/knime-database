@@ -48,18 +48,21 @@
  */
 package org.knime.database.session;
 
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionProvider;
+import org.knime.database.api.DBSessionProviderFactory;
 import org.knime.database.api.DBType;
+import org.knime.database.common.session.DefaultDBSessionProviderFactory;
 import org.knime.database.helper.DBTypeProviderRegistry;
 
 /**
@@ -67,100 +70,92 @@ import org.knime.database.helper.DBTypeProviderRegistry;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBSessionProviderRegistry extends DBTypeProviderRegistry<DBSessionProvider> {
+public class DBSessionProviderRegistry extends DBTypeProviderRegistry<DBSessionProviderFactory> {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSessionProviderRegistry.class);
 
     private static final String EXT_POINT_ID = "org.knime.database.DBSessionProvider";
 
-    private static volatile DBSessionProviderRegistry instance;
+    private static final DefaultDBSessionProviderFactory DEFAULT_PROVIDER = new DefaultDBSessionProviderFactory();
 
-    private final Map<DBType, SortedSet<DBSessionProvider>> m_provider = new HashMap<>();
+    private static class LazyHolder {
+        public static final DBSessionProviderRegistry INSTANCE = new DBSessionProviderRegistry();
+        static {
+            // Initialize registry
+            INSTANCE.addProvider(DEFAULT_PROVIDER);
+            INSTANCE.registerExtensions(EXT_POINT_ID);
+        }
+    }
 
-    private DBSessionProviderRegistry() {
+    private final Map<DBType, SortedSet<DBSessionProviderFactory>> m_provider = new HashMap<>();
+
+    DBSessionProviderRegistry() {
         //avoid object creation
     }
 
     /**
      * Returns the only instance of this class.
+     *
      * @return the only instance
-    */
+     */
     public synchronized static DBSessionProviderRegistry getInstance() {
-        if (instance == null) {
-            if (instance == null) {
-                instance = new DBSessionProviderRegistry();
-                instance.registerExtensions(EXT_POINT_ID);
-            }
-        }
-        return instance;
+        return LazyHolder.INSTANCE;
     }
 
     /**
-     * @param type {@link DBType}
-     * @return all {@link DBSessionProvider} for the given {@link DBType}
+     * @param dbType {@link DBType}
+     * @return all {@link DBSessionProviderFactory} for the given {@link DBType}
      */
-    public Collection<DBSessionProvider> get(final DBType type) {
-        return m_provider.get(type);
+    public Collection<DBSessionProviderFactory> getProviders(final DBType dbType) {
+        return m_provider.getOrDefault(dbType, Collections.emptySortedSet());
     }
 
     /**
      * @param type {@link DBType}
      * @param version {@link Version}
-     * @return the {@link DBSessionProvider} for the given {@link DBType} and {link Version} or if none exists
-     * the default provider for the {@link DBType}
+     * @return the {@link DBSessionProvider} for the given {@link DBType} and {link Version} or if none exists the
+     *         default provider for the {@link DBType}
      */
-    public DBSessionProvider get(final DBType type, final Version version) {
-        Collection<DBSessionProvider> providers = get(type);
-        for (DBSessionProvider provider : providers) {
+    public DBSessionProviderFactory getProvider(final DBType type, final Version version) {
+        Collection<DBSessionProviderFactory> providers = getProviders(type);
+        for (DBSessionProviderFactory provider : providers) {
             if (provider.getSupportedDBVersion().equals(version)) {
                 return provider;
             }
         }
-        return getDefault(type);
+        return getDefaultProvider(type);
     }
 
     /**
      * @param type the {@link DBType} to get the provider for
      * @return the default provider to use
      */
-    public DBSessionProvider getDefault(final DBType type) {
-        return m_provider.get(type).first();
+    public DBSessionProviderFactory getDefaultProvider(final DBType type) {
+        final SortedSet<DBSessionProviderFactory> providers =
+            m_provider.getOrDefault(type, Collections.emptySortedSet());
+        return providers.isEmpty() ? DEFAULT_PROVIDER : providers.first();
     }
 
     /**
      * @return a {@link Collection} of all registered {@link DBType}s
      */
-    public Collection<DBType> getRegisteredDBTypes(){
-        return new ArrayList<>(m_provider.keySet());
+    public Collection<DBType> getRegisteredDBTypes() {
+        return Collections.unmodifiableCollection(m_provider.keySet());
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected void addProvider(final DBSessionProvider provider) {
-        SortedSet<DBSessionProvider> converterCollection = m_provider.get(provider.getDBType());
-        if (converterCollection == null) {
-            converterCollection = new TreeSet<>(new Comparator<DBSessionProvider>() {
-                @Override
-                public int compare(final DBSessionProvider o1, final DBSessionProvider o2) {
-                    if (o1 == o2) {
-                        return 0;
-                    }
-                    if (o1 == null) {
-                        return -1;
-                    }
-                    if (o2 == null) {
-                        return 1;
-                    }
-                    return o1.getSupportedDBVersion().compareTo(o2.getSupportedDBVersion());
-                }
-            });
-            m_provider.put(provider.getDBType(), converterCollection);
-        }
-        if (!converterCollection.add(provider)) {
+    protected void addProvider(final DBSessionProviderFactory providerFactory) {
+        Objects.requireNonNull(providerFactory, DBSessionProviderFactory.class.getSimpleName() + " must not be null");
+
+        final SortedSet<DBSessionProviderFactory> converterCollection =
+            m_provider.computeIfAbsent(providerFactory.getDBType(),
+                (k) -> new TreeSet<>(Comparator.comparing(DBSessionProviderFactory::getSupportedDBVersion)));
+        if (!converterCollection.add(providerFactory)) {
             LOGGER.warn("Duplicate converter factory found. Duplicate entry class: "
-                    + provider.getClass().getCanonicalName());
+                + providerFactory.getClass().getCanonicalName());
         }
     }
 }

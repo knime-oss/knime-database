@@ -48,11 +48,10 @@
  */
 package org.knime.database.session;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBSession;
@@ -64,11 +63,11 @@ import org.knime.database.api.DBSessionInformation;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBSessionCache {
+public final class DBSessionCache {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSessionCache.class);
 
-    private final Map<String, DBSession> m_cache = new HashMap<>();
+    private static final Map<String, DBSession> m_cache = new ConcurrentHashMap<>();
 
     private static final DBSessionCache instance = new DBSessionCache();
 
@@ -77,19 +76,11 @@ public class DBSessionCache {
     }
 
     /**
-     * Returns the only instance of this class.
-     * @return the only instance
-    */
-    public static DBSessionCache getInstance() {
-        return instance;
-    }
-
-    /**
      * @param id the unique {@link DBSession} id that is returned by the {@link DBSession#getID()} method.
      * @return {@link Optional} with {@link DBSession} if present or empty if not present
      */
     public static Optional<DBSession> get(final String id) {
-        return Optional.ofNullable(getInstance().m_cache.get(id));
+        return Optional.ofNullable(DBSessionCache.m_cache.get(id));
     }
 
     /**
@@ -97,13 +88,10 @@ public class DBSessionCache {
      * @return the {@link DBSession} created from the provided {@link DBSessionInformation}
      */
     public static DBSession getOrCreate(final DBSessionInformation sessionInfo) {
-        return get(sessionInfo.getID()).orElseGet(new Supplier<DBSession>() {
-            @Override
-            public DBSession get() {
-                final DBSession session = DBSessionFactory.create(sessionInfo);
-                getInstance().m_cache.put(session.getID(), session);
-                return session;
-            }
+        return get(sessionInfo.getID()).orElseGet(() -> {
+            final DBSession session = DBSessionFactory.create(sessionInfo);
+            DBSessionCache.m_cache.put(session.getID(), session);
+            return session;
         });
     }
 
@@ -113,12 +101,13 @@ public class DBSessionCache {
     public static void destroy(final DBSessionInformation sessionInfo) {
         get(sessionInfo.getID()).ifPresent(new Consumer<DBSession>() {
             @Override
-            public void accept(final DBSession s) {
+            public void accept(final DBSession session) {
                 try {
-                    s.destroy();
+                    DBSessionCache.m_cache.remove(session.getID());
+                    session.destroy();
                 } catch (Exception e) {
-                    LOGGER.warn("Exception destroying DB session with id: " + s.getID() + " of db type: "
-                            + s.getDBType() + ". Exception: " + e.getMessage());
+                    LOGGER.warn("Exception destroying DB session with id: " + session.getID() + " of db type: "
+                        + session.getDBType() + ". Exception: " + e.getMessage());
                 }
             }
         });

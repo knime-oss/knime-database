@@ -26,13 +26,25 @@ import org.knime.database.metadata.model.DBSchemaObject;
  */
 public class DefaultDBSchemaObject implements DBSchemaObject {
 
+    private final String m_name;
+    private final String m_schema;
+
+    /**
+     * @param name
+     * @param schema
+     */
+    public DefaultDBSchemaObject(final String name, final String schema) {
+        super();
+        m_name = name;
+        m_schema = schema;
+    }
+
     /**
      * {@inheritDoc}
      */
     @Override
     public String getName() {
-        // TODO Auto-generated method stub
-        return null;
+        return m_name;
     }
 
     /**
@@ -40,8 +52,8 @@ public class DefaultDBSchemaObject implements DBSchemaObject {
      */
     @Override
     public String getSchemaName() {
-        // TODO Auto-generated method stub
-        return null;
+        return m_schema;
     }
+
 
 }

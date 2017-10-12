@@ -64,13 +64,24 @@ import org.knime.database.types.KNIME2DBTypeConverterFactory;
  */
 public interface DBTypeConverterRegistry {
 
+
+    /**
+     * @param factories the {@link KNIME2DBTypeConverterFactory} to add to the registry
+     */
+    void add(KNIME2DBTypeConverterFactory... factories);
+
+    /**
+     * @param factories the {@link DB2KNIMETypeConverterFactory} to add to the registry
+     */
+    void add(DB2KNIMETypeConverterFactory... factories);
+
     /**
      * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param type the {@link SQLType} to get the converter for
      * @return the {@link DB2KNIMETypeConverterFactory}
      */
-    public DB2KNIMETypeConverterFactory getConverter(final KNIMEDBProperties con, final SQLType type);
+    DB2KNIMETypeConverterFactory getConverter(final KNIMEDBProperties con, final SQLType type);
 
     /**
      * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
@@ -78,16 +89,13 @@ public interface DBTypeConverterRegistry {
      * @param knimeType the KNIME {@link DataType} to get the converter for
      * @return the {@link KNIME2DBTypeConverterFactory}
      */
-    public KNIME2DBTypeConverterFactory getConverter(KNIMEDBProperties con, DataType knimeType);
+    KNIME2DBTypeConverterFactory getConverter(KNIMEDBProperties con, DataType knimeType);
 
     /**
      * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param dataTableSpec {@link DataTableSpec} to get the converter for
-     * @param dbSchema the database schema name to write to. Might be <code>null</code>.
-     * @param dbTable the database table name to write to
      * @return {@link KNIME2DBTypeConverterFactory} for the given {@link DataTableSpec}
      */
-    public KNIME2DBTypeConverterFactory[] getConverter(KNIMEDBProperties con, DataTableSpec dataTableSpec,
-        final String dbSchema, final String dbTable);
+    KNIME2DBTypeConverterFactory[] getConverter(KNIMEDBProperties con, DataTableSpec dataTableSpec);
 }

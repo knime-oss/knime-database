@@ -59,6 +59,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
+import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.core.AutoRollback;
 import org.knime.database.core.AutoSetAutoCommit;
 import org.knime.database.metadata.model.DBSchemaObject;
@@ -69,44 +70,42 @@ import org.knime.database.metadata.model.DBSchemaObject;
  */
 public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
-    private Connection m_connection;
-
-    private TransactionHandler m_transactionHandler;
+    private ConnectionProvider m_connection;
 
     private KNIMEDBProperties m_knimedbProperties;
 
-    public DefaultDBStructureManipulator(final Connection connection, final TransactionHandler transactionHandler,
-        final KNIMEDBProperties knimedbProperties) {
-        requireNonNull(connection);
-        requireNonNull(transactionHandler);
-        requireNonNull(knimedbProperties);
+    private TransactionHandler m_transactionHandler;
 
-        m_connection = connection;
-        m_transactionHandler = transactionHandler;
+    public DefaultDBStructureManipulator(final ConnectionProvider connectionProvider,
+        final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler) {
+        requireNonNull(connectionProvider);
+        requireNonNull(knimedbProperties);
+        requireNonNull(transactionHandler);
+
+        m_connection = connectionProvider;
         m_knimedbProperties = knimedbProperties;
+        m_transactionHandler = transactionHandler;
     }
 
     /**
      * {@inheritDoc}
+     *
+     * @throws SQLException
      */
     @Override
     public void dropTable(final ExecutionMonitor executionMonitor, final DBSchemaObject schemaObject)
-        throws CanceledExecutionException {
+        throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
 
-        try (final Statement statement = m_connection.createStatement();
-                final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(m_connection, false);
-                final AutoRollback autoRollback = new AutoRollback(m_connection)) {
-
+        final Connection connection = m_connection.getConnection();
+        try (final Statement statement = connection.createStatement();
+                final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                final AutoRollback autoRollback = new AutoRollback(connection)) {
             final String query =
                 String.format("DROP TABLE %s.%s", schemaObject.getSchemaName(), schemaObject.getName());
             statement.execute(query);
             autoRollback.commit();
-
-        } catch (SQLException ex) {
-            throw new CanceledExecutionException(ex.getMessage());
         }
-
     }
 
     /**
@@ -114,16 +113,15 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      */
     @Override
     public void createTable(final ExecutionMonitor executionMonitor, final DBTableStatmentCreator statmentCreator)
-        throws CanceledExecutionException {
+        throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (final Statement statement = m_connection.createStatement();
-                final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(m_connection, false);
-                final AutoRollback autoRollback = new AutoRollback(m_connection)) {
+        final Connection connection = m_connection.getConnection();
+        try (final Statement statement = connection.createStatement();
+                final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                final AutoRollback autoRollback = new AutoRollback(connection)) {
             final SQLQuery query = statmentCreator.getCreateTableStatment();
             statement.execute(query.getQuery());
-            m_connection.commit();
-        } catch (SQLException ex) {
-            throw new CanceledExecutionException(ex.getMessage());
+            connection.commit();
         }
     }
 
@@ -132,7 +130,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      */
     @Override
     public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DBSchemaObject schemaObject,
-        final SQLQuery query) throws CanceledExecutionException {
+        final SQLQuery query) throws CanceledExecutionException, SQLException {
         // TODO Auto-generated method stub
     }
 

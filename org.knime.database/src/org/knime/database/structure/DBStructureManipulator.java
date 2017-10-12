@@ -48,6 +48,8 @@
  */
 package org.knime.database.structure;
 
+import java.sql.SQLException;
+
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.SQLQuery;
@@ -68,23 +70,26 @@ public interface DBStructureManipulator {
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
      * @param schemaObject the {@link DBSchemaObject} that describes the table that should be deleted
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
      */
-    void dropTable(ExecutionMonitor executionMonitor, DBSchemaObject schemaObject) throws CanceledExecutionException;
+    void dropTable(ExecutionMonitor executionMonitor, DBSchemaObject schemaObject) throws CanceledExecutionException, SQLException;
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
      * @param creator the {@link DBTableStatmentCreator}
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
      */
-    void createTable(ExecutionMonitor executionMonitor, DBTableStatmentCreator creator) throws CanceledExecutionException;
+    void createTable(ExecutionMonitor executionMonitor, DBTableStatmentCreator creator) throws CanceledExecutionException, SQLException;
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
      * @param schemaObject the {@link DBSchemaObject} that describes the table that should be created
      * @param query the {@link SQLQuery} that should be used to create the table
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
      */
     void createTableAsSelect(ExecutionMonitor executionMonitor, DBSchemaObject schemaObject, SQLQuery query)
-            throws CanceledExecutionException;
+            throws CanceledExecutionException, SQLException;
 
 }

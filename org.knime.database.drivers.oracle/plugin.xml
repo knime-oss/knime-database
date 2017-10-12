@@ -16,7 +16,7 @@
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.drivers.oracle.session.OracleDBSessionProvider">
+            ProviderClass="org.knime.database.drivers.oracle.session.OracleDBSessionProviderFactory">
       </DBSessionProvider>
    </extension>
 </plugin>

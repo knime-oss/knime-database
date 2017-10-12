@@ -26,16 +26,12 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
-//@RunWith(MockitoJUnitRunner.class)
-
 /**
  *
  * @author Mor Kalla, KNIME.com
  */
 public class DBReaderDBTest {
 
-	// @Rule
-	// public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
 	@Mock
 	private DBSession m_dbSession;
@@ -106,19 +102,26 @@ public class DBReaderDBTest {
 		final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
 		final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
+
+
 		// when
-		final DBRowOutput dbRowOutput = dbReader.readTable(m_executionMonitor, sqlQuery, blobFactory,
-				db2KNIMETypeConverterFactories);
+		try(final DBRowOutput dbRowOutput = dbReader.readTable(m_executionMonitor, sqlQuery, blobFactory, db2KNIMETypeConverterFactories)){
 
-		// then
-		final List<String> dataRowList = new ArrayList<>();
+			// then
+			final List<String> dataRowList = new ArrayList<>();
 
-		while (dbRowOutput.hasNext()) {
-			final DataRow dataRow = dbRowOutput.next();
-			dataRowList.add(dataRow.getCell(0).toString());
+			dbRowOutput.hasNext();
+			dbRowOutput.hasNext();
+
+			while (dbRowOutput.hasNext()) {
+				final DataRow dataRow = dbRowOutput.next();
+				dataRowList.add(dataRow.getCell(0).toString());
+			}
+
+			dbRowOutput.hasNext();
+
+			Assert.assertThat(dataRowList, CoreMatchers.hasItems("John", "Sarah"));
 		}
-
-		Assert.assertThat(dataRowList, CoreMatchers.hasItems("John", "Sarah"));
 
 	}
 

@@ -192,7 +192,7 @@ public class DefaultDBWriterDBTest {
 	}
 
 
-	@Test(expected = Exception.class)
+	@Test(expected = SQLException.class)
 	public void failOnInsertRowsToH2DatabaseWithFailOnErrorBatchMode() throws Exception{
 		commonInsertInit();
 
@@ -208,7 +208,7 @@ public class DefaultDBWriterDBTest {
 
 
 
-	@Test(expected = Exception.class)
+	@Test(expected = SQLException.class)
 	public void failOnInsertRowsToH2DatabaseWithInvalidColumn() throws Exception {
 		//given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
@@ -228,7 +228,7 @@ public class DefaultDBWriterDBTest {
 
 	}
 
-	@Test(expected = Exception.class)
+	@Test(expected = CanceledExecutionException.class)
 	public void canInsertRowsToH2DatabaseWithBatchModeCancelException() throws Exception {
 		//given
 		commonInsertInit();
@@ -245,7 +245,7 @@ public class DefaultDBWriterDBTest {
 		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
 	}
 
-	@Test(expected = Exception.class)
+	@Test(expected = CanceledExecutionException.class)
 	public void canInsertRowsToH2DatabaseWithBatchModeFailOnErrorCancelException() throws Exception {
 		//given
 		commonInsertInit();
@@ -415,7 +415,7 @@ public class DefaultDBWriterDBTest {
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
-	@Test(expected = Exception.class)
+	@Test(expected = SQLException.class)
 	public void failMergeWithEmptySetColumns() throws Exception {
 		//given
 		commonMergeDatabaseInit();
@@ -432,7 +432,7 @@ public class DefaultDBWriterDBTest {
 		dbWriter.merge(m_executionMonitor, m_dbSchemaObject, m_mergeParameters);
 	}
 
-	@Test(expected = Exception.class)
+	@Test(expected = SQLException.class)
 	public void failMergeWithEmptyWhereColumns() throws Exception {
 		//given
 		commonMergeDatabaseInit();

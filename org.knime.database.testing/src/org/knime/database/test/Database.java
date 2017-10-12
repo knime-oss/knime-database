@@ -6,7 +6,7 @@ import java.sql.SQLException;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBType;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.drivers.DBDriverWrapper;
+import org.knime.database.driver.DBDriverWrapper;
 
 /**
  *

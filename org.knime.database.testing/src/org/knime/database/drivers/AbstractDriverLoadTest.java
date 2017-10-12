@@ -18,6 +18,9 @@
 
 package org.knime.database.drivers;
 
+import org.knime.database.driver.DefaultDriverRegistry;
+import org.knime.database.driver.DriverRegistry;
+
 /**
 *
 * @author Viktor Buria, KNIME.com

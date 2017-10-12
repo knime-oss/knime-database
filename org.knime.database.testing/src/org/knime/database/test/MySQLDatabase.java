@@ -13,7 +13,7 @@ import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.database.api.DBType;
-import org.knime.database.drivers.DBDriverWrapper;
+import org.knime.database.driver.DBDriverWrapper;
 
 /**
  *

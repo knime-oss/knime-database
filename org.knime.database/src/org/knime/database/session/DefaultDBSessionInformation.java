@@ -58,7 +58,7 @@ import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
-import org.knime.database.drivers.DriverDefinition;
+import org.knime.database.driver.DriverDefinition;
 
 /**
  *

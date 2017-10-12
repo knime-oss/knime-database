@@ -61,8 +61,8 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
-import org.knime.database.drivers.DBDriverWrapper;
-import org.knime.database.drivers.DefaultDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DefaultDriverRegistry;
 import org.knime.database.node.AbstractDBConnectorNodeModel;
 import org.knime.database.session.DefaultDBSessionInformation;
 

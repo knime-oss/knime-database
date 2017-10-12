@@ -71,9 +71,9 @@ import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.DefaultDBConnectionManager;
 import org.knime.database.connection.JdbcProperties;
-import org.knime.database.drivers.DBDriverWrapper;
-import org.knime.database.drivers.DefaultDriverRegistry;
-import org.knime.database.drivers.DriverDefinition;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DefaultDriverRegistry;
+import org.knime.database.driver.DriverDefinition;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 

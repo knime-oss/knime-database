@@ -46,7 +46,7 @@
  * History
  *   Sep 28, 2017 (Tamas_Pacsay): created
  */
-package org.knime.database.drivers;
+package org.knime.database.driver;
 
 import java.net.URL;
 import java.net.URLClassLoader;

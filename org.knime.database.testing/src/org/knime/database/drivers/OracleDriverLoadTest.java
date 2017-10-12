@@ -29,6 +29,8 @@ import org.hamcrest.CoreMatchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBType;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DriverDefinition;
 
 /**
 *

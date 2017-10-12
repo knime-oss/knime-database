@@ -51,7 +51,7 @@ package org.knime.database.api;
 import org.knime.core.util.Version;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
-import org.knime.database.drivers.DriverDefinition;
+import org.knime.database.driver.DriverDefinition;
 
 /**
  * Container for DB session related information such as UUID, JDBC URL, username, password,

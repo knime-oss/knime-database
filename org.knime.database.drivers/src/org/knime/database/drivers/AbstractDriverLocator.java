@@ -23,6 +23,7 @@ import java.util.Properties;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DBDriverLocator;
 
 public abstract class AbstractDriverLocator implements DBDriverLocator {
 

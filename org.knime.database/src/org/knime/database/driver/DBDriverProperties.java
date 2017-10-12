@@ -44,43 +44,30 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 21, 2017 (Tobias): created
+ *   Oct 5, 2017 (Viktor_Buria): created
  */
-package org.knime.database.drivers;
+package org.knime.database.driver;
 
-import java.util.List;
-
-import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.connection.JdbcProperties;
 
 /**
- * Interface of the JDBC driver registry that manages all JDBC drivers.
  *
- * @author Tobias Koetter, KNIME
+ * @author Viktor Buria, KNIME
  */
-public interface DriverRegistry {
+public interface DBDriverProperties {
 
     /**
-     * @param definition
-     */
-    void registerDriver(DriverDefinition definition);
-
-    /**
-     * Searches for a driver following the rules of the driver lookup tree.
      *
-     * @param definition the {@link DriverDefinition}
-     * @return {@link DBDriverWrapper}
+     * @return {@link KNIMEDBProperties} the KNIME specific properties
      */
-    DBDriverWrapper getDriver(DriverDefinition definition);
+    KNIMEDBProperties getKNIMEDBProperties();
+
 
     /**
-     * @param type the {@link DBType}
-     * @return all {@link DriverDefinition}s that are compatible with the given {@link DBType}
+     *
+     * @return {@link JdbcProperties} the JDBC properties
      */
-    List<DBDriverWrapper> getDrivers(DBType type);
+    JdbcProperties getJdbcProperties();
 
-    /**
-     * @param type the {@link DBType}
-     * @return the {@link DriverDefinition} with the highest version that is compatible with the given {@link DBType}
-     */
-    DBDriverWrapper getLatestDriver(DBType type);
 }

@@ -44,30 +44,31 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 5, 2017 (Viktor_Buria): created
+ *   Sep 27, 2017 (Tamas_Pacsay): created
  */
-package org.knime.database.drivers;
+package org.knime.database.driver;
 
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.connection.JdbcProperties;
+import org.knime.database.api.DBTypeProvider;
 
 /**
+ * The interface for the extension point / extensions
  *
- * @author Viktor Buria, KNIME
+ * @author Tamas_Pacsay
  */
-public interface DBDriverProperties {
+public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
 
     /**
-     *
-     * @return {@link KNIMEDBProperties} the KNIME specific properties
+     * @return the name of the database driver
      */
-    KNIMEDBProperties getKNIMEDBProperties();
-
+    String getDriverName();
 
     /**
-     *
-     * @return {@link JdbcProperties} the JDBC properties
+     * @return the relative path of the driver files
      */
-    JdbcProperties getJdbcProperties();
+    String[] getDriverFiles();
 
+    /**
+     * @return The name of the driver class
+     */
+    String getDriverClassName();
 }

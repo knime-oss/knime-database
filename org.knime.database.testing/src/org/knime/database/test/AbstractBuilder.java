@@ -22,8 +22,8 @@ import java.util.Objects;
 import java.util.Properties;
 
 import org.knime.database.api.DBType;
-import org.knime.database.drivers.DefaultDriverRegistry;
-import org.knime.database.drivers.DriverRegistry;
+import org.knime.database.driver.DefaultDriverRegistry;
+import org.knime.database.driver.DriverRegistry;
 import org.knime.database.test.Database.DatabaseBuilder;
 
 @SuppressWarnings({ "unchecked", "rawtypes" })

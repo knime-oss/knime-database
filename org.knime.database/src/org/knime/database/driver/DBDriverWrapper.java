@@ -46,7 +46,7 @@
  * History
  *   Sep 26, 2017 (Tobias): created
  */
-package org.knime.database.drivers;
+package org.knime.database.driver;
 
 import java.sql.Driver;
 import java.util.Objects;

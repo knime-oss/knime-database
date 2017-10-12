@@ -46,7 +46,7 @@
  * History
  *   Oct 3, 2017 (Tamas_Pacsay): created
  */
-package org.knime.database.drivers;
+package org.knime.database.driver;
 
 import java.util.Comparator;
 import java.util.List;

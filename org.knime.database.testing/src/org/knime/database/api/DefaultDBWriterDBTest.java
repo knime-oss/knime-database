@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 import org.hamcrest.Matchers;
 import org.junit.After;
@@ -34,6 +35,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
@@ -65,9 +67,11 @@ public class DefaultDBWriterDBTest {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBWriterDBTest.class);
 
-
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
+
+	@Rule
+	public ExpectedException thrown= ExpectedException.none();
 
 	@Mock
 	private ExecutionMonitor m_executionMonitor;
@@ -108,7 +112,6 @@ public class DefaultDBWriterDBTest {
 
 	@Before
 	public void setUp() throws SQLException {
-
 	}
 
 	@After
@@ -316,6 +319,79 @@ public class DefaultDBWriterDBTest {
 		//then
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
+	}
+
+	@Test(expected=ExecutionException.class)
+	public void failDeleteFromH2Database_whenInterruptTheRowPollingWithoutFailOnError() throws Exception {
+		//given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
+						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
+							  "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\delete.csv");
+
+		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_deleteParameters.batchSize()).thenReturn(1);
+		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
+		Mockito.when(m_deleteParameters.failOnError()).thenReturn(false);
+
+		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
+		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
+		Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0), dataRowList.get(1)).thenThrow(InterruptedException.class);
+		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
+		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
+
+		final DBWriter dbWriter = createWriter();
+
+		//when
+		try {
+			dbWriter.delete(m_executionMonitor, m_dbSchemaObject, m_deleteParameters);
+		}catch(final ExecutionException e){
+			//then
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			Assert.assertThat(actualRowNumbers, Matchers.is(1));
+			throw e;
+		}
+	}
+
+	@Test(expected=ExecutionException.class)
+	public void failDeleteFromH2Database_whenInterruptTheRowPollingWithFailOnError() throws Exception {
+		//given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
+						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
+							  "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\delete.csv");
+
+		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_deleteParameters.batchSize()).thenReturn(1);
+		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
+		Mockito.when(m_deleteParameters.failOnError()).thenReturn(true);
+
+		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
+		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
+		Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0), dataRowList.get(1)).thenThrow(InterruptedException.class);
+		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
+		Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
+
+		final DBWriter dbWriter = createWriter();
+
+		//when
+		try {
+			dbWriter.delete(m_executionMonitor, m_dbSchemaObject, m_deleteParameters);
+		}catch(final ExecutionException e){
+			//then
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			Assert.assertThat(actualRowNumbers, Matchers.is(2));
+			throw e;
+		}
+
 	}
 
 

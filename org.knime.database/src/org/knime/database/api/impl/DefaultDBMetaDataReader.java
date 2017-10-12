@@ -54,9 +54,8 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
     }
 
     @Override
-    public DatabaseMetaData readDatabaseMetaData(final ExecutionMonitor exec) throws CanceledExecutionException {
-        // TODO Auto-generated method stub
-        return null;
+    public DatabaseMetaData readDatabaseMetaData(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
+        return m_connectionProvider.getConnection().getMetaData();
     }
 
     @Override

@@ -65,14 +65,16 @@ public interface DBMetaDataReader {
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @return the {@link DatabaseMetaData}
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
      */
-    DatabaseMetaData readDatabaseMetaData(ExecutionMonitor exec) throws CanceledExecutionException;
+    DatabaseMetaData readDatabaseMetaData(ExecutionMonitor exec) throws CanceledExecutionException,  SQLException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param query the {@link SQLQuery} to retrieve the {@link ResultSetMetaData} for
      * @return the {@link DatabaseMetaData}
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
      */
     ResultSetMetaData readQueryMetaData(ExecutionMonitor exec, SQLQuery query) throws CanceledExecutionException, SQLException;
 

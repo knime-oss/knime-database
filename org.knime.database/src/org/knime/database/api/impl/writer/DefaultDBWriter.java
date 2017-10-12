@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.commons.lang3.ArrayUtils;
@@ -53,6 +54,7 @@ import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
+
 /**
  *
  * @author Mor Kalla, KNIME.com
@@ -62,28 +64,23 @@ public class DefaultDBWriter implements DBWriter {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBWriter.class);
 
     private ConnectionProvider m_connectionProvider;
-
     private DBTypeConverterRegistry m_dbTypeConverterRegistry;
-
-    private KNIMEDBProperties m_knimeDbProps;
-
+    private KNIMEDBProperties m_knimedbProperties;
     private DMLMethodCreator m_dmlMethodCreator;
 
     final List<DMLStatusListener> m_dmlStatusListenerList = new ArrayList<>();
-
     final List<DMLWarningListener> m_dmlWarningListenerList = new ArrayList<>();
 
     /**
      * @param connectionProvider
-     * @param knimeDbProps
+     * @param knimedbProperties
      * @param dbTypeConverterRegistry
      * @param dmlMethodCreator
      */
-    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimeDbProps,
-        final DBTypeConverterRegistry dbTypeConverterRegistry, final DMLMethodCreator dmlMethodCreator) {
+    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties, final DBTypeConverterRegistry dbTypeConverterRegistry, final DMLMethodCreator dmlMethodCreator ) {
         super();
         m_connectionProvider = connectionProvider;
-        m_knimeDbProps = knimeDbProps;
+        m_knimedbProperties = knimedbProperties;
         m_dbTypeConverterRegistry = dbTypeConverterRegistry;
         m_dmlMethodCreator = dmlMethodCreator;
     }
@@ -106,12 +103,9 @@ public class DefaultDBWriter implements DBWriter {
 
     /**
      * {@inheritDoc}
-     *
-     * @throws Exception
      */
     @Override
-    public DMLResult insert(final ExecutionMonitor exec, final DBSchemaObject table, final InsertParameters params)
-        throws Exception {
+    public DMLResult insert(final ExecutionMonitor exec, final DBSchemaObject table, final InsertParameters params) throws SQLException, CanceledExecutionException, ExecutionException {
         Connection connection = m_connectionProvider.getConnection();
 
         exec.setMessage("Start writing rows in database...");
@@ -120,7 +114,7 @@ public class DefaultDBWriter implements DBWriter {
         final boolean failOnError = params.failOnError();
         final int batchSize = params.batchSize();
 
-        FillProperties fillProperties = new FillProperties(m_dbTypeConverterRegistry, m_knimeDbProps, rowInput);
+        FillProperties fillProperties = new FillProperties(m_dbTypeConverterRegistry, m_knimedbProperties, rowInput);
 
         String insertStmt = m_dmlMethodCreator.createInsertStatement(table, dataTableSpec.getColumnNames());
         ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, insertStmt);
@@ -132,12 +126,9 @@ public class DefaultDBWriter implements DBWriter {
 
     /**
      * {@inheritDoc}
-     *
-     * @throws Exception
      */
     @Override
-    public DMLResult update(final ExecutionMonitor exec, final DBSchemaObject table, final UpdateParameters params)
-        throws Exception {
+    public DMLResult update(final ExecutionMonitor exec, final DBSchemaObject table, final UpdateParameters params)throws SQLException, CanceledExecutionException, ExecutionException {
         Connection connection = m_connectionProvider.getConnection();
 
         exec.setMessage("Start updating rows in database...");
@@ -148,8 +139,7 @@ public class DefaultDBWriter implements DBWriter {
         final String[] setColumns = params.setColumns();
         final String[] whereColumns = params.whereColumns();
         final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-        FillProperties fillProperties =
-            new FillProperties(m_dbTypeConverterRegistry, m_knimeDbProps, rowInput, columns);
+        FillProperties fillProperties = new FillProperties(m_dbTypeConverterRegistry, m_knimedbProperties, rowInput, columns);
 
         final String stmtUpdate = m_dmlMethodCreator.createUpdateStatement(table, setColumns, whereColumns);
         ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate);
@@ -160,12 +150,9 @@ public class DefaultDBWriter implements DBWriter {
 
     /**
      * {@inheritDoc}
-     *
-     * @throws Exception
      */
     @Override
-    public DMLResult merge(final ExecutionMonitor exec, final DBSchemaObject table, final MergeParameters params)
-        throws Exception {
+    public DMLResult merge(final ExecutionMonitor exec, final DBSchemaObject table, final MergeParameters params) throws SQLException, CanceledExecutionException, ExecutionException {
         Connection connection = m_connectionProvider.getConnection();
 
         exec.setMessage("Start merging rows in database...");
@@ -176,13 +163,11 @@ public class DefaultDBWriter implements DBWriter {
         final String[] setColumns = params.setColumns();
         final String[] whereColumns = params.whereColumns();
         final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-        FillProperties fillProperties =
-            new FillProperties(m_dbTypeConverterRegistry, m_knimeDbProps, rowInput, columns);
+        FillProperties fillProperties = new FillProperties(m_dbTypeConverterRegistry, m_knimedbProperties, rowInput, columns);
 
         final String stmtUpdate = m_dmlMethodCreator.createUpdateStatement(table, setColumns, whereColumns);
         final String stmtInsert = m_dmlMethodCreator.createInsertStatement(table, columns);
-        ExecutionData executionData =
-            new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, stmtInsert);
+        ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, stmtInsert);
 
         DMLResult dmlResult = executeToDatabaseWithBatchSupport(executionData, fillProperties);
         return dmlResult;
@@ -190,12 +175,10 @@ public class DefaultDBWriter implements DBWriter {
 
     /**
      * {@inheritDoc}
-     *
      * @throws Exception
      */
     @Override
-    public DMLResult delete(final ExecutionMonitor exec, final DBSchemaObject table, final DeleteParameters params)
-        throws Exception {
+    public DMLResult delete(final ExecutionMonitor exec, final DBSchemaObject table, final DeleteParameters params)  throws SQLException, CanceledExecutionException, ExecutionException {
         Connection connection = m_connectionProvider.getConnection();
 
         exec.setMessage("Start deleting rows in database...");
@@ -204,8 +187,7 @@ public class DefaultDBWriter implements DBWriter {
         final int batchSize = params.batchSize();
 
         final String[] whereColumns = params.whereColumns();
-        FillProperties fillProperties =
-            new FillProperties(m_dbTypeConverterRegistry, m_knimeDbProps, rowInput, whereColumns);
+        FillProperties fillProperties = new FillProperties(m_dbTypeConverterRegistry, m_knimedbProperties, rowInput, whereColumns );
 
         final String deleteStmt = m_dmlMethodCreator.createDeleteStatement(table, whereColumns);
         ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt);
@@ -214,14 +196,12 @@ public class DefaultDBWriter implements DBWriter {
         return dmlResult;
     }
 
-    private DMLResult executeToDatabaseWithBatchSupport(final ExecutionData executionData,
-        final FillProperties fillProperties) throws Exception {
+    private DMLResult executeToDatabaseWithBatchSupport(final ExecutionData executionData, final FillProperties fillProperties) throws SQLException, CanceledExecutionException, ExecutionException {
         DMLResult dmlResult;
         Connection connection = executionData.getConnection();
-        try (AutoSetAutoCommit autoSetConnection = new AutoSetAutoCommit(connection, false);
-                PreparedStatement ps = executionData.createPreparedStatementFromStatement();
-                PreparedStatement psMergeInsert = executionData.isMerge()
-                    ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null;) {
+        try(AutoSetAutoCommit autoSetConnection = new AutoSetAutoCommit(connection, false);
+            PreparedStatement ps = executionData.createPreparedStatementFromStatement();
+            PreparedStatement psMergeInsert = executionData.isMerge() ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null;   ){
 
             dmlResult = executeAllRowsWithBatchAndMergeSupport(executionData, fillProperties);
             connection.commit();
@@ -231,8 +211,7 @@ public class DefaultDBWriter implements DBWriter {
         return dmlResult;
     }
 
-    private DMLResult executeAllRowsWithBatchAndMergeSupport(final ExecutionData executionData,
-        final FillProperties fillProperties) throws Exception {
+    private DMLResult executeAllRowsWithBatchAndMergeSupport(final ExecutionData executionData, final FillProperties fillProperties) throws SQLException, CanceledExecutionException, ExecutionException {
 
         PreparedStatement ps = executionData.getPreparedStatement();
         RowInput rowInput = fillProperties.getRowInput();
@@ -242,28 +221,32 @@ public class DefaultDBWriter implements DBWriter {
 
         DataRow[] cachedDataRows = new DataRow[executionData.getBatchSize()];
         DataRow row;
-        while ((row = rowInput.poll()) != null) {
-            try {
-                cachedDataRows = processARowWithBatchAndMergeSupport(executionData, fillProperties, count, batchAdded,
-                    cachedDataRows, row);
-            } catch (CanceledExecutionException e) {
-                throw new CanceledExecutionException("over");
-            } catch (Throwable t) {
-                String errorMsg = addErrorMessage(executionData, count.intValue(), row, t);
-                errorHandlingWithDMLWarningSend(executionData, dmlResult, t, errorMsg);
+        try {
+            while ((row = rowInput.poll()) != null) {
+                try {
+                    cachedDataRows = processARowWithBatchAndMergeSupport(executionData, fillProperties, count, batchAdded, cachedDataRows, row);
+                }catch (CanceledExecutionException e) {
+                    throw e;
+                }catch(SQLException sqlException) {
+                    String errorMsg = addErrorMessage(executionData, count.intValue(), row, sqlException);
+                    errorHandlingWithDMLWarningSend(executionData, dmlResult, sqlException, errorMsg);
+                }
             }
-        }
 
-        if (executionData.isBatchMode()) {
-            executeLeftOverRows(executionData, fillProperties, batchAdded, cachedDataRows, count, dmlResult);
+            if (executionData.isBatchMode()) {
+                executeLeftOverRows(executionData, fillProperties, batchAdded, cachedDataRows, count, dmlResult);
+            }
+        }catch(InterruptedException e) {
+            rollBackOrCommitBasedOnFailOnError(executionData);
+            throw new ExecutionException(e);
         }
 
         return dmlResult;
     }
 
-    private DataRow[] processARowWithBatchAndMergeSupport(final ExecutionData executionData,
-        final FillProperties fillProperties, final AtomicInteger count, final AtomicInteger batchAdded,
-        DataRow[] cachedDataRows, final DataRow row) throws CanceledExecutionException, SQLException {
+
+    private DataRow[] processARowWithBatchAndMergeSupport(final ExecutionData executionData, final FillProperties fillProperties, final AtomicInteger count,
+                                                 final AtomicInteger batchAdded, DataRow[] cachedDataRows, final DataRow row) throws CanceledExecutionException, SQLException {
 
         PreparedStatement ps = executionData.getPreparedStatement();
         executionData.getExecutionMonitor().checkCanceled();
@@ -294,8 +277,7 @@ public class DefaultDBWriter implements DBWriter {
         return false;
     }
 
-    private void fillValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row,
-        final FillProperties fillProperties) throws SQLException {
+    private void fillValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row, final FillProperties fillProperties) throws SQLException {
         int[] columnMaping = fillProperties.getColumnMapping();
         KNIME2DBTypeConverter[] knime2DBTypeConverters = fillProperties.getKnime2DBConverterArray();
 
@@ -305,8 +287,7 @@ public class DefaultDBWriter implements DBWriter {
         }
     }
 
-    private void executeBatchAndSendStatusesWithMergeSupport(final ExecutionData executionData,
-        final FillProperties fillProperties, final DataRow[] cachedDataRows) throws SQLException {
+    private void executeBatchAndSendStatusesWithMergeSupport(final ExecutionData executionData, final FillProperties fillProperties, final DataRow[] cachedDataRows) throws SQLException {
         PreparedStatement ps = executionData.getPreparedStatement();
         int[] results = ps.executeBatch();
 
@@ -318,8 +299,8 @@ public class DefaultDBWriter implements DBWriter {
         sendToDMLStatusListeners(results, cachedDataRows);
     }
 
-    private void executeInsertForNonUpdatedRowsAndUpdateResults(final PreparedStatement psInsert,
-        final FillProperties fillProperties, final DataRow[] cachedDataRows, final int[] results) throws SQLException {
+    private void executeInsertForNonUpdatedRowsAndUpdateResults(final PreparedStatement psInsert, final FillProperties fillProperties, final DataRow[] cachedDataRows,
+                                                                final int[] results) throws SQLException {
         Set<DataCellGroup> alreadyInsertedRowsInThisBatch = new HashSet<>();
         for (int i = 0; i < results.length; i++) {
             if (results[i] == 0) {
@@ -333,8 +314,7 @@ public class DefaultDBWriter implements DBWriter {
         }
     }
 
-    private DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties,
-        final DataRow[] cachedDataRows, final int currentRowIdx) {
+    private DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties, final DataRow[] cachedDataRows, final int currentRowIdx) {
         int dataLenght = fillProperties.getColumnMapping().length;
         DataCell[] dataCells = new DataCell[dataLenght];
         for (int j = 0; j < dataLenght; j++) {
@@ -344,38 +324,36 @@ public class DefaultDBWriter implements DBWriter {
         return dataCellGroup;
     }
 
-    private void executeSingleRowAndSendStatusWithMergeSupport(final PreparedStatement ps,
-        final ExecutionData executionData, final FillProperties fillProperties, final DataRow row) throws SQLException {
+    private void executeSingleRowAndSendStatusWithMergeSupport(final PreparedStatement ps, final ExecutionData executionData, final FillProperties fillProperties,
+                                                               final DataRow row) throws SQLException {
         int result = ps.executeUpdate();
         if (executionData.isMerge() && result == 0) {
             PreparedStatement psInsertForMerge = executionData.getInsertForMergePreparedStatement();
-            result = insertExecuteAndReturnOne(psInsertForMerge, fillProperties, row);
+            result = insertExecuteAndReturnOne(psInsertForMerge,fillProperties, row);
         }
-        sendSingleStatusToStatusListeners(row, result);
+        sendSingleStatusToStatusListeners(row,result);
     }
 
-    private int insertExecuteAndReturnOne(final PreparedStatement psInsertForMerge, final FillProperties fillProperties,
-        final DataRow row) throws SQLException {
+    private int insertExecuteAndReturnOne(final PreparedStatement psInsertForMerge, final FillProperties fillProperties, final DataRow row) throws SQLException {
         fillValuesToPreparedStatementWithMapping(psInsertForMerge, row, fillProperties);
         psInsertForMerge.executeUpdate();
         return 1;
     }
 
     private void executeLeftOverRows(final ExecutionData executionData, final FillProperties fillProperties,
-        final AtomicInteger batchAdded, final DataRow[] cachedDataRows, final AtomicInteger count,
-        final DefaultDMLResult dmlResult) throws SQLException, Exception {
+        final AtomicInteger batchAdded, final DataRow[] cachedDataRows, final AtomicInteger count, final DefaultDMLResult dmlResult) throws SQLException, CanceledExecutionException {
         try {
             executionData.getExecutionMonitor().checkCanceled();
             if (isAnythingLeftInBatch(batchAdded)) {
                 executeBatchAndSendStatusesWithMergeSupport(executionData, fillProperties, cachedDataRows);
                 batchAdded.set(0);
             }
-        } catch (CanceledExecutionException e) {
-            throw new CanceledExecutionException("over");
-        } catch (Throwable t) {
-            String errorMsg = "Error while adding rows #" + (count.intValue() - executionData.getBatchSize()) + " - #"
-                + count.intValue() + ", reason: " + t.getMessage();
-            errorHandlingWithDMLWarningSend(executionData, dmlResult, t, errorMsg);
+        }catch (CanceledExecutionException e) {
+            throw e;
+        }catch(SQLException sqlException) {
+            String errorMsg = "Error while adding rows #" + (count.intValue() - executionData.getBatchSize()) + " - #" + count.intValue()
+            + ", reason: " + sqlException.getMessage();
+            errorHandlingWithDMLWarningSend(executionData, dmlResult, sqlException , errorMsg);
         }
     }
 
@@ -383,8 +361,8 @@ public class DefaultDBWriter implements DBWriter {
         return batchAdded.intValue() != 0;
     }
 
-    private void errorHandlingWithDMLWarningSend(final ExecutionData executionData, final DefaultDMLResult dmlResult,
-        final Throwable exception, final String errorMsg) throws SQLException, Exception {
+    private void errorHandlingWithDMLWarningSend(final ExecutionData executionData, final DefaultDMLResult dmlResult, final SQLException exception,
+                               final String errorMsg) throws SQLException {
         LOGGER.info(errorMsg);
 
         sendDMLWarningListener(errorMsg);
@@ -393,18 +371,18 @@ public class DefaultDBWriter implements DBWriter {
 
         if (executionData.isFailOnError()) {
             rollBack(executionData);
-            throw new Exception(errorMsg, exception);
+            throw new SQLException(errorMsg, exception);
         }
     }
 
-    private String addErrorMessage(final ExecutionData executionData, final int count, final DataRow row,
-        final Throwable t) {
+    private String addErrorMessage(final ExecutionData executionData, final int count, final DataRow row, final Throwable t) {
         String errorMsg;
         if (executionData.isBatchMode()) {
             errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) + " - #" + count
                 + ", reason: " + t.getMessage();
         } else {
-            errorMsg = "Error while adding row #" + count + " (" + row.getKey() + "), reason: " + t.getMessage();
+            errorMsg = "Error while adding row #" + count + " (" + row.getKey() + "), reason: "
+                + t.getMessage();
         }
         return errorMsg;
     }
@@ -415,17 +393,25 @@ public class DefaultDBWriter implements DBWriter {
             executionData.getConnection().rollback();
             LOGGER.debug("Rollback complete transaction with auto commit=" + autoCommit);
         } catch (Throwable ex) {
-            LOGGER.info("Failed rollback after db exception with auto commit=" + autoCommit + ". Rollback error: "
-                + ex.getMessage(), ex);
+            LOGGER.info("Failed rollback after db exception with auto commit=" + autoCommit
+                + ". Rollback error: " + ex.getMessage(), ex);
+        }
+    }
+
+    private void rollBackOrCommitBasedOnFailOnError(final ExecutionData executionData) throws SQLException {
+        if(executionData.isFailOnError()) {
+            rollBack(executionData);
+        }else{
+            executionData.getConnection().commit();
         }
     }
 
     private void sendToDMLStatusListeners(final int[] results, final DataRow[] cachedDataRows) throws SQLException {
-        DMLStatus[] dmlStatusArray = new DMLStatus[results.length];
-        for (int i = 0; i < results.length; i++) {
-            dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows[i], results[i]);
-        }
-        sendToDMLStatusListeners(dmlStatusArray);
+          DMLStatus[] dmlStatusArray = new DMLStatus[results.length];
+          for (int i=0;i<results.length;i++) {
+              dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows[i], results[i]);
+          }
+          sendToDMLStatusListeners(dmlStatusArray);
     }
 
     private void sendSingleStatusToStatusListeners(final DataRow row, final int result) {
@@ -434,9 +420,9 @@ public class DefaultDBWriter implements DBWriter {
     }
 
     private void sendToDMLStatusListeners(final DMLStatus[] dmlStatusArray) {
-        for (DMLStatusListener dmlStatusListener : m_dmlStatusListenerList) {
-            dmlStatusListener.accept(dmlStatusArray);
-        }
+          for (DMLStatusListener dmlStatusListener : m_dmlStatusListenerList) {
+              dmlStatusListener.accept(dmlStatusArray);
+          }
     }
 
     private void sendDMLWarningListener(final String warning) {

@@ -57,6 +57,10 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
+/**
+ *
+ * @author Mor Kalla, KNIME.com
+ */
 public class DefaultDBWriterDBTest {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBWriterDBTest.class);
@@ -148,7 +152,7 @@ public class DefaultDBWriterDBTest {
 	}
 
 	@Test
-	public void canInsertRowsToH2DatabaseWithoutFailOnErrorBatchMode() throws Exception {
+	public void canInsertRowsToH2Database_whenModeIsBatchWithoutFailOnError() throws Exception {
 		//given
 		commonInsertInit();
 
@@ -170,7 +174,7 @@ public class DefaultDBWriterDBTest {
 	}
 
 	@Test
-	public void canInsertRowsToH2DatabaseWithoutFailOnErrorSingleMode() throws Exception {
+	public void canInsertRowsToH2Database_whenModeIsSingleWithoutFailOnError() throws Exception {
 		//given
 		commonInsertInit();
 
@@ -192,8 +196,8 @@ public class DefaultDBWriterDBTest {
 	}
 
 
-	@Test(expected = Exception.class)
-	public void failOnInsertRowsToH2DatabaseWithFailOnErrorBatchMode() throws Exception{
+	@Test(expected = SQLException.class)
+	public void failOnInsertRowsToH2Database_whenModeIsBatchWithFailOnError() throws Exception{
 		commonInsertInit();
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -208,8 +212,8 @@ public class DefaultDBWriterDBTest {
 
 
 
-	@Test(expected = Exception.class)
-	public void failOnInsertRowsToH2DatabaseWithInvalidColumn() throws Exception {
+	@Test(expected = SQLException.class)
+	public void failOnInsertRowsToH2Database_whenThereIsAnInvalidColumn() throws Exception {
 		//given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
@@ -228,8 +232,8 @@ public class DefaultDBWriterDBTest {
 
 	}
 
-	@Test(expected = Exception.class)
-	public void canInsertRowsToH2DatabaseWithBatchModeCancelException() throws Exception {
+	@Test(expected = CanceledExecutionException.class)
+	public void failInsertRowsToH2Database_whenModeIsBatchAndExecutionCanceled() throws Exception {
 		//given
 		commonInsertInit();
 
@@ -245,7 +249,7 @@ public class DefaultDBWriterDBTest {
 		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
 	}
 
-	@Test(expected = Exception.class)
+	@Test(expected = CanceledExecutionException.class)
 	public void canInsertRowsToH2DatabaseWithBatchModeFailOnErrorCancelException() throws Exception {
 		//given
 		commonInsertInit();
@@ -263,7 +267,7 @@ public class DefaultDBWriterDBTest {
 	}
 
 	@Test
-	public void canDeleteFromH2Database() throws Exception {
+	public void canDeleteFromH2Database_whenModeIsBatch() throws Exception {
 		//given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
 						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
@@ -289,7 +293,7 @@ public class DefaultDBWriterDBTest {
 	}
 
 	@Test
-	public void canDeleteFromH2DatabaseSingleMode() throws Exception {
+	public void canDeleteFromH2Database_whenModeisSingle() throws Exception {
 		//given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
 						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
@@ -362,7 +366,7 @@ public class DefaultDBWriterDBTest {
 
 
 	@Test
-	public void canMergeH2DatabaseBatchMode() throws Exception {
+	public void canMergeH2Database_whenModeisBatch() throws Exception {
 		//given
 		commonMergeDatabaseInit();
 
@@ -389,7 +393,7 @@ public class DefaultDBWriterDBTest {
 	}
 
 	@Test
-	public void canMergeH2DatabaseSingleMode() throws Exception {
+	public void canMergeH2Database_whenModeIsSingle() throws Exception {
 		//given
 		commonMergeDatabaseInit();
 
@@ -415,8 +419,8 @@ public class DefaultDBWriterDBTest {
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
-	@Test(expected = Exception.class)
-	public void failMergeWithEmptySetColumns() throws Exception {
+	@Test(expected = SQLException.class)
+	public void failMerge_whenSetColumnsAreEmpty() throws Exception {
 		//given
 		commonMergeDatabaseInit();
 
@@ -432,8 +436,8 @@ public class DefaultDBWriterDBTest {
 		dbWriter.merge(m_executionMonitor, m_dbSchemaObject, m_mergeParameters);
 	}
 
-	@Test(expected = Exception.class)
-	public void failMergeWithEmptyWhereColumns() throws Exception {
+	@Test(expected = SQLException.class)
+	public void failMerge_whenWhereColumnsAreEmpty() throws Exception {
 		//given
 		commonMergeDatabaseInit();
 
@@ -450,9 +454,14 @@ public class DefaultDBWriterDBTest {
 	}
 
 	@Test
-	public void canSendStatusesAndWarningsWhileInsertBatchMode() throws Exception {
+	public void canSendStatusesAndWarnings_whenInsertBatchModeWithoutFailOnError() throws Exception {
 		//given
-		commonInsertInit();
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertDuplicateErrors.csv");
+		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
@@ -464,17 +473,51 @@ public class DefaultDBWriterDBTest {
 		dbWriter.addWarningListener(m_dmlWarningListener);
 
 		//when
-		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
 
 		//then
-		verify(m_dmlStatusListener, times(1)).accept(any(DMLStatus[].class));
-		verify(m_dmlWarningListener, times(1)).accept(any(DMLWarning.class));
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		Assert.assertThat(actualRowNumbers, Matchers.is(8));
+
+		verify(m_dmlStatusListener, times(2)).accept(any(DMLStatus[].class));
+		verify(m_dmlWarningListener, times(3)).accept(any(DMLWarning.class));
+
+		Assert.assertThat(dmlResult.hasWarning(), Matchers.is(true));
+		Assert.assertThat(dmlResult.getWarning().length, Matchers.is(3));
+	}
+
+	@Test(expected=SQLException.class)
+	public void canSendStatusesAndWarnings_whenInsertBatchModeWithFailOnError() throws Exception {
+		//given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertDuplicateErrors.csv");
+		mockCommonParameters(dataTableFromCSV);
+
+		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(true);
+
+		final DBWriter dbWriter = createWriter();
+
+		dbWriter.addStatusListener(m_dmlStatusListener);
+		dbWriter.addWarningListener(m_dmlWarningListener);
+
+		//when
+		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
 	}
 
 	@Test
-	public void canSendStatusesAndWarningsWhileInsertSingleMode() throws Exception {
+	public void canSendStatusesAndWarnings_whenInsertSingleMode() throws Exception {
 		//given
-		commonInsertInit();
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertDuplicateErrors.csv");
+		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_insertParameters.batchSize()).thenReturn(1);
@@ -486,11 +529,17 @@ public class DefaultDBWriterDBTest {
 		dbWriter.addWarningListener(m_dmlWarningListener);
 
 		//when
-		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
 
 		//then
-		verify(m_dmlStatusListener, times(5)).accept(any(DMLStatus[].class));
-		verify(m_dmlWarningListener, times(1)).accept(any(DMLWarning.class));
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		Assert.assertThat(actualRowNumbers, Matchers.is(8));
+
+		verify(m_dmlStatusListener, times(8)).accept(any(DMLStatus[].class));
+		verify(m_dmlWarningListener, times(6)).accept(any(DMLWarning.class));
+
+		Assert.assertThat(dmlResult.hasWarning(), Matchers.is(true));
+		Assert.assertThat(dmlResult.getWarning().length, Matchers.is(6));
 	}
 
 }

@@ -26,17 +26,17 @@ import org.knime.database.metadata.model.DBSchemaObject;
  */
 public class DefaultDBSchemaObject implements DBSchemaObject {
 
-    private final String m_name;
-    private final String m_schema;
 
-    /**
-     * @param name
-     * @param schema
+    private String m_tableName;
+    private String m_schemaName;
+
+    /**Constructor for class DefaultDBSchemaObject.
+     * @param tableName
+     * @param schemaName
      */
-    public DefaultDBSchemaObject(final String name, final String schema) {
-        super();
-        m_name = name;
-        m_schema = schema;
+    public DefaultDBSchemaObject(final String tableName, final String schemaName) {
+        m_tableName = tableName;
+        m_schemaName = schemaName;
     }
 
     /**
@@ -44,7 +44,7 @@ public class DefaultDBSchemaObject implements DBSchemaObject {
      */
     @Override
     public String getName() {
-        return m_name;
+        return m_tableName;
     }
 
     /**
@@ -52,8 +52,7 @@ public class DefaultDBSchemaObject implements DBSchemaObject {
      */
     @Override
     public String getSchemaName() {
-        return m_schema;
+        return m_schemaName;
     }
-
 
 }

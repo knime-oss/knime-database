@@ -48,7 +48,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
     private DB2KNIMETypeConverter[] m_db2KNIMETypeConverters;
     private long m_rowCounter = 0;
 
-    private boolean m_rowReadSinceHasNext = true;
+    private boolean m_rowReadSinceLastHasNext = true;
     private boolean m_hasNext = false;
 
     /**
@@ -81,10 +81,10 @@ public class DefaultDBRowOutput implements DBRowOutput {
         boolean ret;
 
         try {
-            if (m_rowReadSinceHasNext) {
+            if (m_rowReadSinceLastHasNext) {
                 m_hasNext = m_resultSet.next();
                 ret = m_hasNext;
-                m_rowReadSinceHasNext = false;
+                m_rowReadSinceLastHasNext = false;
             }else {
                 ret = m_hasNext;
             }
@@ -113,7 +113,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
                 LOGGER.error("Exception reading value in column " + i + " of row" + m_rowCounter, ex);
             }
         }
-        m_rowReadSinceHasNext = true;
+        m_rowReadSinceLastHasNext = true;
         return new DefaultRow("Row" + m_rowCounter++, cells);
     }
 

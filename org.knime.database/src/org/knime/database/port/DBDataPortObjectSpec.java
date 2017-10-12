@@ -52,12 +52,15 @@ import java.io.IOException;
 
 import javax.swing.JComponent;
 
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBSessionInformation;
 
 /**
+ *{@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database
+ * and a {@link DBDataObject} that represents a data object within the database.
  *
  * @author Tobias Koetter, KNIME
  */

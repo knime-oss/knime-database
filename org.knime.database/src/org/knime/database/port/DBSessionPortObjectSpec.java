@@ -66,6 +66,7 @@ import org.knime.database.api.DBSessionInformation;
 import org.knime.database.session.DBSessionCache;
 
 /**
+ * {@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -79,7 +80,7 @@ public class DBSessionPortObjectSpec implements PortObjectSpec {
      */
     public static class Serializer extends PortObjectSpecSerializer<DBSessionPortObjectSpec> {
         /**
-         * 
+         *
          */
         private static final String ZIP_ENTRY = "DBSessionInfo";
 

@@ -61,6 +61,7 @@ import org.knime.core.node.port.PortTypeRegistry;
 import org.knime.database.api.DBSessionInformation;
 
 /**
+ * {@link PortObject} implementation that contains {@link DBSessionInformation} to connect to a database.
  *
  * @author Tobias Koetter, KNIME
  */

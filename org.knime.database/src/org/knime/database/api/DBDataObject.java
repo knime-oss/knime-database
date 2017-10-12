@@ -56,23 +56,45 @@ import org.knime.database.metadata.model.DBColumnContainer;
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DBDataObject {
+public class DBDataObject {
+
+    private final SQLQuery m_query;
+    private final DataTableSpec m_knimeSpec;
+    private final DBColumnContainer m_dbSpec;
+
+    /**
+     * @param query {@link SQLQuery}
+     * @param knimeSpec {@link DataTableSpec}
+     * @param dbSpec {@link DBColumnContainer}
+     *
+     */
+    public DBDataObject(final SQLQuery query, final DataTableSpec knimeSpec, final DBColumnContainer dbSpec) {
+        m_query = query;
+        m_knimeSpec = knimeSpec;
+        m_dbSpec = dbSpec;
+    }
 
     /**
      * @return the {@link SQLQuery} of this {@link DBDataObject}
      */
-    SQLQuery getQuery();
+    public SQLQuery getQuery() {
+        return m_query;
+    }
 
     /**
      * @return the KNIME {@link DataTableSpec} that represents the result of the query
      * @see #getQuery()
      */
-    DataTableSpec getKNIMETableSpec();
+    public DataTableSpec getKNIMETableSpec() {
+        return m_knimeSpec;
+    }
 
     /**
      * @return the {@link DBColumnContainer} that represents the result of the query
      */
-    DBColumnContainer getDBTableSpec();
-    //TK_TODO: We should replace the DBColumnContainer with a new interface e.g. DBDataObjectSpec also see DBRowOutput class
+    DBColumnContainer getDBTableSpec() {
+        //TK_TODO: We should replace the DBColumnContainer with a new interface e.g. DBDataObjectSpec also see DBRowOutput class
+        return m_dbSpec;
+    }
 
 }

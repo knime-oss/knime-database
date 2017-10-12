@@ -44,58 +44,58 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 13, 2017 (Tobias): created
+ *   Sep 14, 2017 (Tobias): created
  */
-package org.knime.database.node;
+package org.knime.database.node.read.tableselector;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
+import org.knime.database.metadata.DBMetadataProvider;
+import org.knime.database.metadata.dialog.DBTableSelectorDialogComponent;
+import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
+import org.knime.database.metadata.filter.selected.SelectedTableFilter;
+import org.knime.database.metadata.filter.selection.SelectionTableFilter;
 
 /**
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBTableSelectorNodeFactory extends NodeFactory<DBTableSelectorNodeModel> {
+public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
+
+    private final SettingsModelDBMetadata m_model = DBTableSelectorNodeModel.createModel();
+    final DBTableSelectorDialogComponent m_comp =
+            new DBTableSelectorDialogComponent(m_model, null, new SelectionTableFilter(true), new SelectedTableFilter());
+
 
     /**
-     * {@inheritDoc}
+     *
      */
-    @Override
-    public DBTableSelectorNodeModel createNodeModel() {
-        return new DBTableSelectorNodeModel();
+    public DBTableSelectorNodeDialog() {
+        addDialogComponent(m_comp);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected int getNrNodeViews() {
-        return 0;
+    public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
+        throws NotConfigurableException {
+        super.loadAdditionalSettingsFrom(settings, specs);
+        if (specs[0] instanceof DatabaseConnectionPortObjectSpec) {
+            try {
+                DatabaseConnectionPortObjectSpec dbSpec = (DatabaseConnectionPortObjectSpec) specs[0];
+                DBMetadataProvider metadataProvider;
+                metadataProvider = new DBMetadataProvider(getCredentialsProvider(),
+                    dbSpec.getConnectionSettings(getCredentialsProvider()));
+                m_comp.updateMetadataProvider(metadataProvider);
+                m_comp.loadSettingsFrom(settings, specs);
+            } catch (InvalidSettingsException e) {
+                throw new NotConfigurableException(e.getMessage(), e);
+            }
+        }
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public NodeView<DBTableSelectorNodeModel> createNodeView(final int viewIndex, final DBTableSelectorNodeModel nodeModel) {
-        return null;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected boolean hasDialog() {
-        return true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected NodeDialogPane createNodeDialogPane() {
-        return new DBTableSelectorNodeDialog();
-    }
-
 }

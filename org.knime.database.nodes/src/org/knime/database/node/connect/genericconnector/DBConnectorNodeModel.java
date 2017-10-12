@@ -44,58 +44,87 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 14, 2017 (Tobias): created
+ *   Oct 9, 2017 (Tobias): created
  */
-package org.knime.database.node;
+package org.knime.database.node.connect.genericconnector;
 
+import java.util.Properties;
+
+import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
-import org.knime.database.metadata.DBMetadataProvider;
-import org.knime.database.metadata.dialog.DBTableSelectorDialogComponent;
-import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
-import org.knime.database.metadata.filter.selected.SelectedTableFilter;
-import org.knime.database.metadata.filter.selection.SelectionTableFilter;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.util.Version;
+import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.SQLQuery;
+import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.drivers.DBDriverWrapper;
+import org.knime.database.drivers.DefaultDriverRegistry;
+import org.knime.database.node.AbstractDBConnectorNodeModel;
+import org.knime.database.session.DefaultDBSessionInformation;
 
 /**
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
-
-    private final SettingsModelDBMetadata m_model = DBTableSelectorNodeModel.createModel();
-    final DBTableSelectorDialogComponent m_comp =
-            new DBTableSelectorDialogComponent(m_model, null, new SelectionTableFilter(true), new SelectedTableFilter());
-
+public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
 
     /**
-     *
+     * {@inheritDoc}
      */
-    public DBTableSelectorNodeDialog() {
-        addDialogComponent(m_comp);
+    @Override
+    protected DBSessionInformation configure() throws InvalidSettingsException {
+        return createSession();
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
-        throws NotConfigurableException {
-        super.loadAdditionalSettingsFrom(settings, specs);
-        if (specs[0] instanceof DatabaseConnectionPortObjectSpec) {
-            try {
-                DatabaseConnectionPortObjectSpec dbSpec = (DatabaseConnectionPortObjectSpec) specs[0];
-                DBMetadataProvider metadataProvider;
-                metadataProvider = new DBMetadataProvider(getCredentialsProvider(),
-                    dbSpec.getConnectionSettings(getCredentialsProvider()));
-                m_comp.updateMetadataProvider(metadataProvider);
-                m_comp.loadSettingsFrom(settings, specs);
-            } catch (InvalidSettingsException e) {
-                throw new NotConfigurableException(e.getMessage(), e);
-            }
-        }
+    protected DBSessionInformation execute(final ExecutionContext exec) throws Exception {
+        return createSession();
     }
+
+    /**
+     * @return
+     */
+    private static DBSessionInformation createSession() {
+        DBConnectionProperties connectionProperties = new DBConnectionProperties("", "", "");
+        KNIMEDBProperties knimeProperties = new KNIMEDBProperties(1, "\"", new SQLQuery("Select 1"));
+        JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
+        DBDriverWrapper driver = DefaultDriverRegistry.getInstance().getLatestDriver(DBType.H2);
+        return new DefaultDBSessionInformation(DBType.H2, new Version(1,0,0), driver.getDriverDefinition(),
+            connectionProperties, knimeProperties, jdbcProperties);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
+        // TK_TODO Auto-generated method stub
+
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        // TK_TODO Auto-generated method stub
+
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        // TK_TODO Auto-generated method stub
+
+    }
+
 }

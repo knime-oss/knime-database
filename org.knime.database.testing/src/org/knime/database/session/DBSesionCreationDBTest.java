@@ -34,11 +34,6 @@ import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;
 import org.knime.database.test.H2Database;
-import org.knime.database.test.MSSQLServerDatabase;
-import org.knime.database.test.MySQLDatabase;
-import org.knime.database.test.OracleDatabase;
-import org.knime.database.test.PostgresDatabase;
-import org.knime.database.test.SQLiteDatabase;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
@@ -57,12 +52,12 @@ public class DBSesionCreationDBTest {
 	@Parameters(name = "{index}: {0}")
 	public static Iterable<Object[]> data() throws SQLException {
 		return Arrays.asList(new Object[][] { { createTestName(DBType.H2), H2Database.builder().build(), "H2" },
-				{ createTestName(DBType.SQL_LITE), SQLiteDatabase.builder().build(), "SQLite" },
+				/*{ createTestName(DBType.SQL_LITE), SQLiteDatabase.builder().build(), "SQLite" },
 				{ createTestName(DBType.MY_SQL), MySQLDatabase.builder().build(), "MySQL" },
 				{ createTestName(DBType.POSTGRES), PostgresDatabase.builder().build(), "PostgreSQL" },
 				{ createTestName(DBType.ORACLE), OracleDatabase.builder().build(), "Oracle" },
 				{ createTestName(DBType.MS_SQL_SERVER), MSSQLServerDatabase.builder().build(),
-						"Microsoft SQL Server" } });
+						"Microsoft SQL Server" }*/ });
 	}
 
 	public static String createTestName(final DBType type) {

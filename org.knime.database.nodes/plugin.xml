@@ -6,7 +6,12 @@
       <node
             category-path="/labs/db"
             deprecated="false"
-            factory-class="org.knime.database.node.DBTableSelectorNodeFactory">
+            factory-class="org.knime.database.node.read.tableselector.DBTableSelectorNodeFactory">
+      </node>
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.connect.genericconnector.DBConnectorNodeFactory">
       </node>
    </extension>
    <extension

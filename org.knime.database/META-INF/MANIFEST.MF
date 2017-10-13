@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: KNIME databases core functionality
 Bundle-SymbolicName: org.knime.database;singleton:=true
-Bundle-Version: 3.5.0.qualifier
+Bundle-Version: 0.9.0.qualifier
 Bundle-ClassPath: knime-db-core.jar,
  lib/schemacrawler/schemacrawler-14.16.01.jar,
  lib/tomcatJDBC/tomcat-jdbc-8.5.15.jar,

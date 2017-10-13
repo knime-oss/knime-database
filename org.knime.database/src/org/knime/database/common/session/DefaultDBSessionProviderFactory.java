@@ -30,29 +30,28 @@ import org.knime.database.api.DBType;
  */
 public class DefaultDBSessionProviderFactory implements DBSessionProviderFactory {
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBType getDBType() {
-		return DBType.DEFAULT;
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBType getDBType() {
+        return DBType.DEFAULT;
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public Version getSupportedDBVersion() {
-		return new Version(1, 0, 0);
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Version getSupportedDBVersion() {
+        return new Version(1, 0, 0);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
-
-		return new DefaultDBSessionProvider(getDBType(), getSupportedDBVersion(), sessionParameters);
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
+        return DefaultDBSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
+    }
 
 }

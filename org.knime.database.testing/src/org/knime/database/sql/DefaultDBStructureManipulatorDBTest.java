@@ -88,7 +88,8 @@ public class DefaultDBStructureManipulatorDBTest {
 		m_database = H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build();
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
-		final DBStructureManipulator structureManipulator = m_database.getDBSession().getDBStructureManipulator();
+		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(
+				m_database.connectionProvider(), m_knimedbProperties, m_transactionHandler);
 
 		final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("TEST_TABLE", "PUBLIC");
 		// when
@@ -97,7 +98,7 @@ public class DefaultDBStructureManipulatorDBTest {
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 	}
 
-	//@Test
+	// @Test
 	public void canCreateDatabaseTable() throws CanceledExecutionException, SQLException, SchemaCrawlerException {
 		// given
 		m_database = H2Database.builder().build();
@@ -133,15 +134,16 @@ public class DefaultDBStructureManipulatorDBTest {
 		final Catalog catalog = SchemaCrawlerUtility.getCatalog(connection, options);
 
 		final Schema schema = first(catalog.getSchemas());
-		final Table table  = first(catalog.getTables(schema));
+		final Table table = first(catalog.getTables(schema));
 		table.getColumns().forEach(column -> {
 			assertThat(column.getName(), is("USER_NAME"));
 			assertThat(column.getType().getName(), is("VARCHAR"));
 		});
 	}
 
-	//@Test
-	public void canCreateDatabaseTable2() throws CanceledExecutionException, SQLException, SchemaCrawlerException, IOException {
+	// @Test
+	public void canCreateDatabaseTable2()
+			throws CanceledExecutionException, SQLException, SchemaCrawlerException, IOException {
 		// given
 		m_database = H2Database.builder().build();
 		final DefaultDBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(
@@ -152,16 +154,15 @@ public class DefaultDBStructureManipulatorDBTest {
 
 		final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("TEST_TABLE", "PUBLIC");
 
-		final DataTableFromCSV dataTableFromCSV = DataTableFromCSV.createDataTableMockFromCSV("src/org/knime/database/sql/insert.csv");
-
-
+		final DataTableFromCSV dataTableFromCSV = DataTableFromCSV
+				.createDataTableMockFromCSV("src/org/knime/database/sql/insert.csv");
 
 		final DBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();
-		final KNIME2DBTypeConverterFactory[] knime2DBConverterFactories = {new DBTypeConverterInteger(), new DefaultKNIME2DBTypeConverter()};
+		final KNIME2DBTypeConverterFactory[] knime2DBConverterFactories = { new DBTypeConverterInteger(),
+				new DefaultKNIME2DBTypeConverter() };
 		converterRegistry.add(knime2DBConverterFactories);
 
-
-		//dataTableFromCSV.get
+		// dataTableFromCSV.get
 
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
 		final DBKey[] keys = new DBKey[] {};
@@ -188,14 +189,14 @@ public class DefaultDBStructureManipulatorDBTest {
 		final Catalog catalog = SchemaCrawlerUtility.getCatalog(connection, options);
 
 		final Schema schema = first(catalog.getSchemas());
-		final Table table  = first(catalog.getTables(schema));
+		final Table table = first(catalog.getTables(schema));
 		table.getColumns().forEach(column -> {
 			assertThat(column.getName(), is("USER_NAME"));
 			assertThat(column.getType().getName(), is("VARCHAR"));
 		});
 	}
 
-	public static <T> T first (final Collection<T> collection) {
+	public static <T> T first(final Collection<T> collection) {
 		return collection.iterator().next();
 	}
 

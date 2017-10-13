@@ -16,26 +16,27 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.drivers.h2.session;
+package org.knime.database.drivers.sqlite.session;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
 import org.knime.database.api.DBSessionProviderParameters;
 import org.knime.database.api.DBType;
+import org.knime.database.common.session.DefaultDBSessionProvider;
 
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
-public class H2DBSessionProviderFactory implements DBSessionProviderFactory {
+public class SqlLiteSessionProviderFactory implements DBSessionProviderFactory {
 
 	/**
 	 * {@inheritDoc}
 	 */
 	@Override
 	public DBType getDBType() {
-		return DBType.H2;
+		return DBType.SQL_LITE;
 	}
 
 	/**
@@ -43,7 +44,7 @@ public class H2DBSessionProviderFactory implements DBSessionProviderFactory {
 	 */
 	@Override
 	public Version getSupportedDBVersion() {
-		return new Version(1, 4, 0);
+		return new Version(3, 8, 0);
 	}
 
 	/**
@@ -52,7 +53,7 @@ public class H2DBSessionProviderFactory implements DBSessionProviderFactory {
 	@Override
 	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
 
-		return new H2DBSessionProvider(getDBType(), getSupportedDBVersion(), sessionParameters);
+		return DefaultDBSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
 	}
 
 }

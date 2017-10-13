@@ -6,9 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
-import org.knime.core.util.Version;
-import org.knime.database.api.DBSession;
-import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
@@ -18,9 +15,6 @@ import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.DefaultDBConnectionManager;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
-import org.knime.database.session.DBSessionFactory;
-import org.knime.database.session.DefaultDBSessionInformation;
 import org.knime.database.test.DBValidator.DBValidatorSupplier;
 
 /**
@@ -46,8 +40,6 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
 	private final V m_dbValidator;
 
-	private final DBSession m_dbSession;
-
 	private final DBConnectionManager m_connectionManager;
 
 	private final List<Connection> m_openConnections = new ArrayList<>();
@@ -65,12 +57,11 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		m_jdbcProperties = jdbcProperties;
 		m_hasConnectionPool = databaseVO.hasConnectionPool();
 		m_connectionPoolSize = connectionPoolSize;
-		m_janitorConnection = createSimpleConnection( driver, getJanitorConnectionUrl(databaseVO), jdbcProperties);
+		m_janitorConnection = createSimpleConnection(driver, getJanitorConnectionUrl(databaseVO), jdbcProperties);
 		m_dbValidator = dbValidatorSupplier.createValidator(m_janitorConnection);
 		final KNIMEDBProperties knimedbProperties = new KNIMEDBProperties(connectionPoolSize, "\"",
 				new SQLQuery(m_dbValidator.getValidateConnectionQuery()));
 		m_connectionManager = createConnectionManager(knimedbProperties, jdbcProperties, driver);
-		m_dbSession = createDBSession(jdbcProperties, driver);
 	}
 
 	abstract protected void cleanDatabase(Connection connection) throws SQLException;
@@ -85,22 +76,12 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		return clonedProperties;
 	}
 
-	private DBConnectionManager createConnectionManager(final KNIMEDBProperties knimedbProperties, final Properties jdbcProperties, final DBDriverWrapper driver) {
+	private DBConnectionManager createConnectionManager(final KNIMEDBProperties knimedbProperties,
+			final Properties jdbcProperties, final DBDriverWrapper driver) {
 		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_url, getUser(), getPassword());
 		final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProperties,
 				new JdbcProperties(jdbcProperties), driver);
 		return connectionManager;
-	}
-
-	private DBSession createDBSession(final Properties jdbcProperties, final DBDriverWrapper driver) {
-		final DBType type = getDbType();
-		final Version dbVersion = driver.getDriverDefinition().getVersion();
-		final DriverDefinition driverDefinition = driver.getDriverDefinition();
-		final DBConnectionProperties connProperties = new DBConnectionProperties(getUrl(), getUser(), getPassword());
-		final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT;
-		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(type, dbVersion, driverDefinition,
-				connProperties, knimeProperties, new JdbcProperties(jdbcProperties));
-		return DBSessionFactory.create(sessionInfo);
 	}
 
 	@Override
@@ -131,11 +112,6 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	@Override
 	public V getValidator() {
 		return m_dbValidator;
-	}
-
-	@Override
-	public DBSession getDBSession() {
-		return m_dbSession;
 	}
 
 	/**
@@ -188,13 +164,8 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	@Override
 	public synchronized void dispose() throws SQLException {
 		reset();
-		m_disposed = true;
 		m_janitorConnection.close();
-		try {
-			m_dbSession.close();
-		} catch (final Exception e) {
-			throw new SQLException(e);
-		}
+		m_disposed = true;
 	}
 
 	private void checkDisposed() {

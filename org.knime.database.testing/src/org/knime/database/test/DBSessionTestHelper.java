@@ -1,0 +1,73 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME.com, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.test;
+
+import java.util.Properties;
+
+import org.knime.core.util.Version;
+import org.knime.database.api.DBSession;
+import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.SQLQuery;
+import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DriverDefinition;
+import org.knime.database.session.DBSessionFactory;
+import org.knime.database.session.DefaultDBSessionInformation;
+
+/**
+ *
+ *
+ * @author Viktor Buria, KNIME.com
+ */
+public class DBSessionTestHelper {
+
+	public static final KNIMEDBProperties DEFAULT_PROPERTIES = new KNIMEDBProperties(10, "\"",
+			new SQLQuery("SELECT 1"));
+
+	private static final KNIMEDBProperties ORACLE_PROPERTIES = new KNIMEDBProperties(10, "\"",
+			new SQLQuery("SELECT 1 FROM dual"));
+
+	public static DBSession createDBSession(final Database<?> database) {
+
+		final DBType dbType = database.getDbType();
+
+		final KNIMEDBProperties knimedbProperties = DBType.ORACLE.equals(dbType) ? ORACLE_PROPERTIES
+				: DEFAULT_PROPERTIES;
+
+		final DBDriverWrapper driver = database.getDriver();
+
+		final Version dbVersion = driver.getDriverDefinition().getVersion();
+
+		final DriverDefinition driverDefinition = driver.getDriverDefinition();
+
+		final DBConnectionProperties connProperties = new DBConnectionProperties(database.getUrl(), database.getUser(),
+				database.getPassword());
+
+		final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
+
+		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, dbVersion, driverDefinition,
+				connProperties, knimedbProperties, jdbcProperties);
+
+		return DBSessionFactory.create(sessionInfo);
+	}
+
+}

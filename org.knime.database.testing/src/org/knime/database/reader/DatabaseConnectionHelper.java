@@ -16,6 +16,7 @@ import org.knime.database.connection.DefaultDBConnectionManager;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
+import org.knime.database.test.DBSessionTestHelper;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
@@ -38,11 +39,12 @@ public class DatabaseConnectionHelper {
 
 	protected DBConnectionManager m_connectionManager;
 
-	protected DatabaseConnectionHelper(){
+	protected DatabaseConnectionHelper() {
 
 	}
 
-	public DatabaseConnectionHelper(final DBConnectionProperties connectionProps, final KNIMEDBProperties knimedbProps, final JdbcProperties jdbcProps, final String driverFullClassName, final String driverPath){
+	public DatabaseConnectionHelper(final DBConnectionProperties connectionProps, final KNIMEDBProperties knimedbProps,
+			final JdbcProperties jdbcProps, final String driverFullClassName, final String driverPath) {
 		m_connectionProps = connectionProps;
 		m_knimedbProps = knimedbProps;
 		m_jdbcProps = jdbcProps;
@@ -50,11 +52,13 @@ public class DatabaseConnectionHelper {
 		m_driverPath = driverPath;
 	}
 
-	public DatabaseConnectionHelper(final String databaseURL, final String databaseUser, final String databasePasswd,  final String driverFullClassName, final String driverPath){
-		this(new DBConnectionProperties(databaseURL, databaseUser, databasePasswd) ,driverFullClassName, driverPath);
+	public DatabaseConnectionHelper(final String databaseURL, final String databaseUser, final String databasePasswd,
+			final String driverFullClassName, final String driverPath) {
+		this(new DBConnectionProperties(databaseURL, databaseUser, databasePasswd), driverFullClassName, driverPath);
 	}
 
-	public DatabaseConnectionHelper(final DBConnectionProperties connectionProps, final String driverFullClassName, final String driverPath){
+	public DatabaseConnectionHelper(final DBConnectionProperties connectionProps, final String driverFullClassName,
+			final String driverPath) {
 		m_connectionProps = connectionProps;
 		m_knimedbProps = getDefaultKNIMEDBProperties();
 		m_jdbcProps = getDefaultJdbcProperties();
@@ -62,41 +66,42 @@ public class DatabaseConnectionHelper {
 		m_driverPath = driverPath;
 	}
 
-	private KNIMEDBProperties getDefaultKNIMEDBProperties(){
+	private KNIMEDBProperties getDefaultKNIMEDBProperties() {
 		return new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
 	}
 
-	private JdbcProperties getDefaultJdbcProperties(){
+	private JdbcProperties getDefaultJdbcProperties() {
 		return new JdbcProperties(new Properties());
 	}
 
-
-	public Connection getConnectionFromConnectionManager() throws Exception{
+	public Connection getConnectionFromConnectionManager() throws Exception {
 		final DBConnectionManager connectionManager = createOrGetConnectionManager();
 		return connectionManager.getConnection();
 	}
 
-	protected DBConnectionManager createOrGetConnectionManager() throws Exception{
-		if (m_connectionManager == null){
+	protected DBConnectionManager createOrGetConnectionManager() throws Exception {
+		if (m_connectionManager == null) {
 			final DBDriverWrapper driverWrapper = getDriverWrapper(m_driverFullClassName, m_driverPath);
-			m_connectionManager = new DefaultDBConnectionManager(m_connectionProps, m_knimedbProps, m_jdbcProps,driverWrapper);
+			m_connectionManager = new DefaultDBConnectionManager(m_connectionProps, m_knimedbProps, m_jdbcProps,
+					driverWrapper);
 		}
 		return m_connectionManager;
 	}
 
-	private DBDriverWrapper getDriverWrapper(final String classFullName, final String driverPath) throws Exception{
+	private DBDriverWrapper getDriverWrapper(final String classFullName, final String driverPath) throws Exception {
 
 		Mockito.when(m_driverDefinition.getDriverClass()).thenReturn(classFullName);
 		final Driver driver = loadDriver(classFullName, driverPath);
 		final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
-		final DBDriverWrapper driverWrapper = new DBDriverWrapper(m_driverDefinition, driver, KNIMEDBProperties.DEFAULT, jdbcProperties);
+		final DBDriverWrapper driverWrapper = new DBDriverWrapper(m_driverDefinition, driver,
+				DBSessionTestHelper.DEFAULT_PROPERTIES, jdbcProperties);
 
 		return driverWrapper;
 	}
 
 	private Driver loadDriver(final String className, final String pathToJar)
 			throws MalformedURLException, ClassNotFoundException, InstantiationException, IllegalAccessException {
-		if (pathToJar.equals("") || pathToJar == null){
+		if (pathToJar.equals("") || pathToJar == null) {
 			return null;
 		}
 
@@ -107,8 +112,5 @@ public class DatabaseConnectionHelper {
 		final Driver driver = (Driver) driverClass.newInstance();
 		return driver;
 	}
-
-
-
 
 }

@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?eclipse version="3.4"?>
 <plugin>
-   <extension
-         point="org.knime.database.DBDriverLocatorExtensionPoint">
-      <DBDriverLocator
-            driverLocator="org.knime.database.drivers.PostgresDriverLocator">
-      </DBDriverLocator>
-   </extension>
-   <extension
+	<!-- H2 -->	
+	<extension
          point="org.knime.database.DBDriverLocatorExtensionPoint">
       <DBDriverLocator
             driverLocator="org.knime.database.drivers.H2DriverLocator">
@@ -16,9 +11,25 @@
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.drivers.h2.session.H2DBSessionProviderFactory">            
+            ProviderClass="org.knime.database.drivers.h2.session.H2SessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>
+   
+   <!-- SQLite -->
+   <extension
+         point="org.knime.database.DBDriverLocatorExtensionPoint">
+      <DBDriverLocator
+            driverLocator="org.knime.database.drivers.SqlLiteDriverLocator">
+      </DBDriverLocator>
+   </extension>   
+   <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.drivers.sqlite.session.SqlLiteSessionProviderFactory">            
       </DBSessionProvider>
    </extension>   
+   
+   <!-- MySQL -->
    <extension
          point="org.knime.database.DBDriverLocatorExtensionPoint">
       <DBDriverLocator
@@ -26,15 +37,37 @@
       </DBDriverLocator>
    </extension>
    <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.drivers.mysql.session.MySqlSessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>
+   
+   <!-- Postgres -->
+   <extension
+         point="org.knime.database.DBDriverLocatorExtensionPoint">
+      <DBDriverLocator
+            driverLocator="org.knime.database.drivers.PostgresDriverLocator">
+      </DBDriverLocator>
+   </extension>
+   <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.drivers.postgres.session.PostgresSessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>   
+        
+	<!-- MSSQL Server -->
+   <extension
          point="org.knime.database.DBDriverLocatorExtensionPoint">
       <DBDriverLocator
             driverLocator="org.knime.database.drivers.MsSqlServerLocator">
       </DBDriverLocator>
    </extension>
    <extension
-         point="org.knime.database.DBDriverLocatorExtensionPoint">
-      <DBDriverLocator
-            driverLocator="org.knime.database.drivers.SqlLiteDriverLocator">
-      </DBDriverLocator>
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.drivers.mssqlserver.session.MsSqlServerSessionProviderFactory">            
+      </DBSessionProvider>
    </extension>   
 </plugin>

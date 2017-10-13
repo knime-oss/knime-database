@@ -43,7 +43,7 @@ public class OracleDBSessionProviderFactory implements DBSessionProviderFactory 
 	 */
 	@Override
 	public Version getSupportedDBVersion() {
-		return new Version(12, 0, 0);
+		return new Version(12, 1, 0);
 	}
 
 	/**
@@ -52,7 +52,7 @@ public class OracleDBSessionProviderFactory implements DBSessionProviderFactory 
 	@Override
 	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
 
-		return new OracleDBSessionProvider(getDBType(), getSupportedDBVersion(), sessionParameters);
+		return OracleDBSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
 	}
 
 }

@@ -100,12 +100,15 @@ public class DefaultDBSession implements DBSession {
 
         final DBDriverWrapper driverWrapper =
             DefaultDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
+
         m_connectionManager = new DefaultDBConnectionManager(m_sessionInfo.getConnectionParameter(),
             m_sessionInfo.getKNIMEDBProperties(), m_sessionInfo.getJDBCProperties(), driverWrapper);
 
         final TransactionHandler transactionHandler = new DefaultTransactionHandler();
+
         final DBSessionProviderParameters sessionProviderParameters = new DBSessionProviderParameters(
             m_connectionManager, sessionInfo.getKNIMEDBProperties(), transactionHandler);
+
         final DBSessionProviderFactory providerFactory =
             DBSessionProviderRegistry.getInstance().getProvider(sessionInfo.getDBType(), sessionInfo.getDBVersion());
         m_dbSessionProvider = providerFactory.createSessionProvider(sessionProviderParameters);
@@ -179,14 +182,6 @@ public class DefaultDBSession implements DBSession {
      * {@inheritDoc}
      */
     @Override
-    public DBType getDBType() {
-        return m_sessionInfo.getDBType();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public String getID() {
         return m_sessionInfo.getID();
     }
@@ -195,8 +190,16 @@ public class DefaultDBSession implements DBSession {
      * {@inheritDoc}
      */
     @Override
+    public DBType getDBType() {
+        return m_dbSessionProvider.getDBType();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public Version getDBVersion() {
-        return m_sessionInfo.getDBVersion();
+        return m_dbSessionProvider.getSupportedDBVersion();
     }
 
     /**

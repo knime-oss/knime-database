@@ -59,8 +59,6 @@ import java.sql.DatabaseMetaData;
  */
 public class KNIMEDBProperties {
 
-    public static final KNIMEDBProperties DEFAULT = new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
-
     private final int m_connectionPoolSize;
 
     private final String m_identifierQuoteString;

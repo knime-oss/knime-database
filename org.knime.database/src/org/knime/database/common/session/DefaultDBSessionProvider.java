@@ -48,79 +48,104 @@ import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
  */
 public class DefaultDBSessionProvider implements DBSessionProvider {
 
-	private final DBType m_dbType;
-	private final Version m_supportedDBVersion;
-	private final DBMetaDataReader m_dbMetaDataReader;
-	private final DBReader m_dbReader;
-	private final DBStructureManipulator m_dbStructureManipulator;
-	private final DBWriter m_dbWriter;
-	private final DBStatementManipulator m_dbStatementManipulator;
-	private final DBStatementGenerator m_dbStatementGenerator;
-	private final DBTypeConverterRegistry m_typeConverterRegistry;
+    private final DBType m_dbType;
 
-	public DefaultDBSessionProvider(final DBType dbType, final Version supportedDBVersion,
-			final DBSessionProviderParameters sessionParameters) {
-		final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
-		final KNIMEDBProperties knimedbProperties = sessionParameters.getKnimedbProperties();
-		final TransactionHandler transactionHandler = sessionParameters.getTransactionHandler();
-		m_dbType = dbType;
-		m_supportedDBVersion = supportedDBVersion;
-		m_dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, knimedbProperties);
-		m_dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
-		m_dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider, knimedbProperties,
-				transactionHandler);
-		m_dbStatementManipulator = new DefaultDBStatementManipulator();
-		m_dbStatementGenerator = new DefaultDBStatementGenerator();
-		final DMLMethodCreator dmlMethodCreator = new DefaultDMLMethodCreator(m_dbStatementManipulator);
-		m_typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		m_dbWriter = new DefaultDBWriter(connectionProvider, knimedbProperties, m_typeConverterRegistry,
-				dmlMethodCreator);
+    private final Version m_supportedDBVersion;
 
-	}
+    private final DBMetaDataReader m_dbMetaDataReader;
 
-	@Override
-	public DBType getDBType() {
-		return m_dbType;
-	}
+    private final DBReader m_dbReader;
 
-	@Override
-	public Version getSupportedDBVersion() {
-		return m_supportedDBVersion;
-	}
+    private final DBStructureManipulator m_dbStructureManipulator;
 
-	@Override
-	public DBMetaDataReader getDBMetaDataReader() {
-		return m_dbMetaDataReader;
-	}
+    private final DBWriter m_dbWriter;
 
-	@Override
-	public DBReader getDBReader() {
-		return m_dbReader;
-	}
+    private final DBStatementManipulator m_dbStatementManipulator;
 
-	@Override
-	public DBStructureManipulator getDBStructureManipulator() {
-		return m_dbStructureManipulator;
-	}
+    private final DBStatementGenerator m_dbStatementGenerator;
 
-	@Override
-	public DBWriter getDBWriter() {
-		return m_dbWriter;
-	}
+    private final DBTypeConverterRegistry m_typeConverterRegistry;
 
-	@Override
-	public DBStatementManipulator getDBStatmentManipulator() {
-		return m_dbStatementManipulator;
-	}
+    protected DefaultDBSessionProvider(final DBType dbType, final Version supportedDBVersion,
+        final DBMetaDataReader dbMetaDataReader, final DBReader dbReader,
+        final DBStructureManipulator dbStructureManipulator, final DBWriter dbWriter,
+        final DBStatementManipulator dbStatementManipulator, final DBStatementGenerator dbStatementGenerator,
+        final DBTypeConverterRegistry typeConverterRegistry) {
+        m_dbType = dbType;
+        m_supportedDBVersion = supportedDBVersion;
+        m_dbMetaDataReader = dbMetaDataReader;
+        m_dbReader = dbReader;
+        m_dbStructureManipulator = dbStructureManipulator;
+        m_dbWriter = dbWriter;
+        m_dbStatementManipulator = dbStatementManipulator;
+        m_dbStatementGenerator = dbStatementGenerator;
+        m_typeConverterRegistry = typeConverterRegistry;
+    }
 
-	@Override
-	public DBStatementGenerator getDBStatmentGenerator() {
-		return m_dbStatementGenerator;
-	}
+    @Override
+    public DBType getDBType() {
+        return m_dbType;
+    }
 
-	@Override
-	public DBTypeConverterRegistry getTypeConverterRegistry() {
-		return m_typeConverterRegistry;
-	}
+    @Override
+    public Version getSupportedDBVersion() {
+        return m_supportedDBVersion;
+    }
+
+    @Override
+    public DBMetaDataReader getDBMetaDataReader() {
+        return m_dbMetaDataReader;
+    }
+
+    @Override
+    public DBReader getDBReader() {
+        return m_dbReader;
+    }
+
+    @Override
+    public DBStructureManipulator getDBStructureManipulator() {
+        return m_dbStructureManipulator;
+    }
+
+    @Override
+    public DBWriter getDBWriter() {
+        return m_dbWriter;
+    }
+
+    @Override
+    public DBStatementManipulator getDBStatmentManipulator() {
+        return m_dbStatementManipulator;
+    }
+
+    @Override
+    public DBStatementGenerator getDBStatmentGenerator() {
+        return m_dbStatementGenerator;
+    }
+
+    @Override
+    public DBTypeConverterRegistry getTypeConverterRegistry() {
+        return m_typeConverterRegistry;
+    }
+
+    public static DefaultDBSessionProvider create(final DBType dbType, final Version supportedDBVersion,
+        final DBSessionProviderParameters sessionParameters) {
+        final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
+        final KNIMEDBProperties knimedbProperties = sessionParameters.getKnimedbProperties();
+        final TransactionHandler transactionHandler = sessionParameters.getTransactionHandler();
+
+        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, knimedbProperties);
+        final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
+        final DBStructureManipulator dbStructureManipulator =
+            new DefaultDBStructureManipulator(connectionProvider, knimedbProperties, transactionHandler);
+        final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();
+        final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator();
+        final DMLMethodCreator dmlMethodCreator = new DefaultDMLMethodCreator(dbStatementManipulator);
+        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBWriter dbWriter =
+            new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry, dmlMethodCreator);
+
+        return new DefaultDBSessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader,
+            dbStructureManipulator, dbWriter, dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);
+    }
 
 }

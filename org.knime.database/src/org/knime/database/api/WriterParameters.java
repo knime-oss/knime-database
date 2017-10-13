@@ -57,27 +57,54 @@ import org.knime.core.node.streamable.RowInput;
  *
  * @author Tobias Koetter, KNIME
  */
-public interface WriterParameters {
+public class WriterParameters {
+
+    private int m_batchSize;
+    private boolean m_failOnError;
+    private Optional<Long> m_rowCount;
+    private RowInput m_rowInput;
+
+    /**Constructor for class WriterParameters.
+     * @param batchSize
+     * @param failOnError
+     * @param rowCount
+     * @param rowInput
+     */
+    public WriterParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount, final RowInput rowInput) {
+        super();
+        m_batchSize = batchSize;
+        m_failOnError = failOnError;
+        m_rowCount = rowCount;
+        m_rowInput = rowInput;
+    }
 
     /**
      * @return the batch size to use when write to the DB or 1 if batching sholdn't be used
      */
-    int batchSize();
+    public int batchSize() {
+        return m_batchSize;
+    }
 
     /**
      * @return true if the DB operation should fail if an error occurs otherwise the operation will continue and try to
      * update as many rows as possible
      */
-    boolean failOnError();
+    public boolean failOnError() {
+        return m_failOnError;
+    }
 
     /**
      * @return the number of input rows if known
      * @see #getRowInput()
      */
-    Optional<Long> rowCount();
+    public Optional<Long> rowCount(){
+        return m_rowCount;
+    }
 
     /**
      * @return the {@link RowInput} with the rows that contain the information which rows to manipulate
      */
-    RowInput getRowInput();
+    public RowInput getRowInput() {
+        return m_rowInput;
+    }
 }

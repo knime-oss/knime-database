@@ -48,6 +48,8 @@
  */
 package org.knime.database.api;
 
+import java.sql.SQLException;
+
 /**
  * Container for a DB warning
  * @author Tobias Koetter, KNIME
@@ -58,5 +60,10 @@ public interface DMLWarning {
      * @return the warning
      */
     String getWarning();
+
+    /**
+     * @return the cause
+     */
+    SQLException getCause();
 
 }

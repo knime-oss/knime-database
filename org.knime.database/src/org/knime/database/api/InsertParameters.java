@@ -48,11 +48,24 @@
  */
 package org.knime.database.api;
 
+import java.util.Optional;
+
+import org.knime.core.node.streamable.RowInput;
+
 /**
  * Container for all information to insert data into a DB.
  * @author Tobias Koetter, KNIME
  */
-public interface InsertParameters extends WriterParameters {
+public class InsertParameters extends WriterParameters {
 
+    /**Constructor for class InsertParameters.
+     * @param batchSize
+     * @param failOnError
+     * @param rowCount
+     * @param rowInput
+     */
+    public InsertParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount, final RowInput rowInput) {
+        super(batchSize, failOnError, rowCount, rowInput);
+    }
 
 }

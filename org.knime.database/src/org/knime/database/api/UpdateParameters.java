@@ -48,24 +48,50 @@
  */
 package org.knime.database.api;
 
+import java.util.Optional;
+
+import org.knime.core.node.streamable.RowInput;
+
 /**
  *
  * @author Tobias Koetter, KNIME
  */
-public interface UpdateParameters extends WriterParameters {
+public class UpdateParameters extends WriterParameters {
+
+    private String[] m_setColumns;
+    private String[] m_whereColumns;
+
+
+    /**Constructor for class UpdateParameters.
+     * @param batchSize
+     * @param failOnError
+     * @param rowCount
+     * @param rowInput
+     * @param setColumns
+     * @param whereColumns
+     */
+    public UpdateParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount, final RowInput rowInput, final String[] setColumns, final String[] whereColumns) {
+        super(batchSize, failOnError, rowCount, rowInput);
+        m_setColumns = setColumns;
+        m_whereColumns = whereColumns;
+    }
 
     /**
      * @return the name of the columns that should be used in the SET part of the statement e.g. to identify the rows
      * to update
      * @see #getRowInput()
      */
-    String[] setColumns();
+    public String[] setColumns() {
+        return m_setColumns;
+    }
 
     /**
      * @return the name of the columns that should be used in the WHERE part of the statement e.g. to identify the rows
      * to update
      * @see #getRowInput()
      */
-    String[] whereColumns();
+    public String[] whereColumns() {
+        return m_whereColumns;
+    }
 
 }

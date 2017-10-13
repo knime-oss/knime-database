@@ -219,13 +219,14 @@ public class DefaultDBWriter implements DBWriter {
         AtomicInteger batchAdded = new AtomicInteger();
         DefaultDMLResult dmlResult = new DefaultDMLResult();
 
-        DataRow[] cachedDataRows = new DataRow[executionData.getBatchSize()];
+        List<DataRow> cachedDataRows = new ArrayList<>();
         DataRow row;
         try {
             while ((row = rowInput.poll()) != null) {
                 try {
                     cachedDataRows = processARowWithBatchAndMergeSupport(executionData, fillProperties, count, batchAdded, cachedDataRows, row);
                 }catch (CanceledExecutionException e) {
+                    rollBackOrCommitBasedOnFailOnError(executionData);
                     throw e;
                 }catch(SQLException sqlException) {
                     String errorMsg = addErrorMessage(executionData, count.intValue(), row, sqlException);
@@ -245,8 +246,8 @@ public class DefaultDBWriter implements DBWriter {
     }
 
 
-    private DataRow[] processARowWithBatchAndMergeSupport(final ExecutionData executionData, final FillProperties fillProperties, final AtomicInteger count,
-                                                 final AtomicInteger batchAdded, DataRow[] cachedDataRows, final DataRow row) throws CanceledExecutionException, SQLException {
+    private List<DataRow> processARowWithBatchAndMergeSupport(final ExecutionData executionData, final FillProperties fillProperties, final AtomicInteger count,
+                                                 final AtomicInteger batchAdded, final List<DataRow> cachedDataRows, final DataRow row) throws CanceledExecutionException, SQLException {
 
         PreparedStatement ps = executionData.getPreparedStatement();
         executionData.getExecutionMonitor().checkCanceled();
@@ -257,10 +258,9 @@ public class DefaultDBWriter implements DBWriter {
 
         if (executionData.isBatchMode()) {
             ps.addBatch();
-            cachedDataRows[batchAdded.intValue()] = row;
+            cachedDataRows.add(batchAdded.intValue(), row);
             if (canExecuteBatchWithIncrease(batchSize, batchAdded)) {
-                executeBatchAndSendStatusesWithMergeSupport(executionData, fillProperties, cachedDataRows);
-                cachedDataRows = new DataRow[batchSize];
+                executeBatchAndSendStatusesWithMergeSupportAndTruncateCacheDataRows(executionData, fillProperties, cachedDataRows);
             }
         } else {
             executeSingleRowAndSendStatusWithMergeSupport(ps, executionData, fillProperties, row);
@@ -287,19 +287,29 @@ public class DefaultDBWriter implements DBWriter {
         }
     }
 
-    private void executeBatchAndSendStatusesWithMergeSupport(final ExecutionData executionData, final FillProperties fillProperties, final DataRow[] cachedDataRows) throws SQLException {
+    private void executeBatchAndSendStatusesWithMergeSupportAndTruncateCacheDataRows(final ExecutionData executionData, final FillProperties fillProperties, final List<DataRow> cachedDataRows) throws SQLException {
         PreparedStatement ps = executionData.getPreparedStatement();
-        int[] results = ps.executeBatch();
+        int[] results = null;
+        try {
+            results = ps.executeBatch();
 
-        if (executionData.isMerge()) {
-            PreparedStatement psInsert = executionData.getInsertForMergePreparedStatement();
-            executeInsertForNonUpdatedRowsAndUpdateResults(psInsert, fillProperties, cachedDataRows, results);
+            if (executionData.isMerge()) {
+                PreparedStatement psInsert = executionData.getInsertForMergePreparedStatement();
+                executeInsertForNonUpdatedRowsAndUpdateResults(psInsert, fillProperties, cachedDataRows, results);
+            }
+        }catch(SQLException e) {
+            senStatusesAndTruncateCacRows(cachedDataRows, results, e);
+            throw e;
         }
-
-        sendToDMLStatusListeners(results, cachedDataRows);
+        senStatusesAndTruncateCacRows(cachedDataRows, results, null);
     }
 
-    private void executeInsertForNonUpdatedRowsAndUpdateResults(final PreparedStatement psInsert, final FillProperties fillProperties, final DataRow[] cachedDataRows,
+    private void senStatusesAndTruncateCacRows(final List<DataRow> cachedDataRows, final int[] results, final SQLException e) throws SQLException {
+        sendToDMLStatusListeners(results, cachedDataRows, e);
+        cachedDataRows.clear();
+    }
+
+    private void executeInsertForNonUpdatedRowsAndUpdateResults(final PreparedStatement psInsert, final FillProperties fillProperties, final List<DataRow> cachedDataRows,
                                                                 final int[] results) throws SQLException {
         Set<DataCellGroup> alreadyInsertedRowsInThisBatch = new HashSet<>();
         for (int i = 0; i < results.length; i++) {
@@ -307,18 +317,18 @@ public class DefaultDBWriter implements DBWriter {
                 DataCellGroup currentRowDataCellGroup =
                     getDataCellGroupFromWhereAndSetColumns(fillProperties, cachedDataRows, i);
                 if (alreadyInsertedRowsInThisBatch.add(currentRowDataCellGroup)) {
-                    fillValuesToPreparedStatementWithMapping(psInsert, cachedDataRows[i], fillProperties);
+                    fillValuesToPreparedStatementWithMapping(psInsert, cachedDataRows.get(i), fillProperties);
                     results[i] = psInsert.executeUpdate();
                 }
             }
         }
     }
 
-    private DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties, final DataRow[] cachedDataRows, final int currentRowIdx) {
+    private DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties, final List<DataRow>  cachedDataRows, final int currentRowIdx) {
         int dataLenght = fillProperties.getColumnMapping().length;
         DataCell[] dataCells = new DataCell[dataLenght];
         for (int j = 0; j < dataLenght; j++) {
-            dataCells[j] = cachedDataRows[currentRowIdx].getCell(j);
+            dataCells[j] = cachedDataRows.get(currentRowIdx).getCell(j);
         }
         DataCellGroup dataCellGroup = new DataCellGroup(dataCells);
         return dataCellGroup;
@@ -341,11 +351,11 @@ public class DefaultDBWriter implements DBWriter {
     }
 
     private void executeLeftOverRows(final ExecutionData executionData, final FillProperties fillProperties,
-        final AtomicInteger batchAdded, final DataRow[] cachedDataRows, final AtomicInteger count, final DefaultDMLResult dmlResult) throws SQLException, CanceledExecutionException {
+        final AtomicInteger batchAdded, final List<DataRow> cachedDataRows, final AtomicInteger count, final DefaultDMLResult dmlResult) throws SQLException, CanceledExecutionException {
         try {
             executionData.getExecutionMonitor().checkCanceled();
             if (isAnythingLeftInBatch(batchAdded)) {
-                executeBatchAndSendStatusesWithMergeSupport(executionData, fillProperties, cachedDataRows);
+                executeBatchAndSendStatusesWithMergeSupportAndTruncateCacheDataRows(executionData, fillProperties, cachedDataRows);
                 batchAdded.set(0);
             }
         }catch (CanceledExecutionException e) {
@@ -363,10 +373,9 @@ public class DefaultDBWriter implements DBWriter {
 
     private void errorHandlingWithDMLWarningSend(final ExecutionData executionData, final DefaultDMLResult dmlResult, final SQLException exception,
                                final String errorMsg) throws SQLException {
+
         LOGGER.info(errorMsg);
-
-        sendDMLWarningListener(errorMsg);
-
+        sendDMLWarningListener(errorMsg, exception);
         dmlResult.addWarning(errorMsg);
 
         if (executionData.isFailOnError()) {
@@ -406,10 +415,15 @@ public class DefaultDBWriter implements DBWriter {
         }
     }
 
-    private void sendToDMLStatusListeners(final int[] results, final DataRow[] cachedDataRows) throws SQLException {
-          DMLStatus[] dmlStatusArray = new DMLStatus[results.length];
-          for (int i=0;i<results.length;i++) {
-              dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows[i], results[i]);
+    private void sendToDMLStatusListeners(final int[] results, final List<DataRow> cachedDataRows, final SQLException sqlException) throws SQLException {
+          int dataSize = cachedDataRows.size();
+          DMLStatus[] dmlStatusArray = new DMLStatus[dataSize];
+          for (int i=0; i<dataSize; i++) {
+              if (results!=null) {
+                  dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows.get(i), results[i]);
+              }else {
+                  dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows.get(i), sqlException.getMessage());
+              }
           }
           sendToDMLStatusListeners(dmlStatusArray);
     }
@@ -425,9 +439,9 @@ public class DefaultDBWriter implements DBWriter {
           }
     }
 
-    private void sendDMLWarningListener(final String warning) {
+    private void sendDMLWarningListener(final String warning, final SQLException sqlException) {
         for (DMLWarningListener dmlWarningListener : m_dmlWarningListenerList) {
-            dmlWarningListener.accept(new DefaultDMLWarning(warning));
+            dmlWarningListener.accept(new DefaultDMLWarning(warning, sqlException));
         }
     }
 

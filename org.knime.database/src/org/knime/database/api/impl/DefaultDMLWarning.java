@@ -17,6 +17,8 @@
  */
 package org.knime.database.api.impl;
 
+import java.sql.SQLException;
+
 import org.knime.database.api.DMLWarning;
 
 /**
@@ -26,13 +28,16 @@ import org.knime.database.api.DMLWarning;
 public class DefaultDMLWarning implements DMLWarning {
 
     private String m_warning;
+    private SQLException m_cause;
 
     /**Constructor for class DefaultDMLWarning.
      * @param warning
+     * @param cause
      */
-    public DefaultDMLWarning(final String warning) {
+    public DefaultDMLWarning(final String warning, final SQLException cause) {
         super();
         m_warning = warning;
+        m_cause = cause;
     }
 
     /**
@@ -43,7 +48,12 @@ public class DefaultDMLWarning implements DMLWarning {
         return m_warning;
     }
 
-
-
+    /**
+     * @return the cause
+     */
+    @Override
+    public SQLException getCause() {
+        return m_cause;
+    }
 
 }

@@ -139,6 +139,7 @@ public class DefaultDBWriterDBTest {
 	private void mockCommonParameters(final DataTableFromCSV dataTableFromCSV) throws InterruptedException {
 		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
 		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+
 		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
 		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
 		Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
@@ -210,7 +211,14 @@ public class DefaultDBWriterDBTest {
 		final DBWriter dbWriter = createWriter();
 
 		//when
-		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+		try {
+			dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+		}catch(final SQLException e) {
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			Assert.assertThat(actualRowNumbers, Matchers.is(0));
+
+			throw e;
+		}
 	}
 
 
@@ -236,7 +244,7 @@ public class DefaultDBWriterDBTest {
 	}
 
 	@Test(expected = CanceledExecutionException.class)
-	public void failInsertRowsToH2Database_whenModeIsBatchAndExecutionCanceled() throws Exception {
+	public void canInsertRowsUntilErrorToH2Database_whenModeIsBatchAndExecutionCanceledWithoutFailOnError() throws Exception {
 		//given
 		commonInsertInit();
 
@@ -249,11 +257,17 @@ public class DefaultDBWriterDBTest {
 		Mockito.doNothing().doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
 		//when
-		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+		try {
+			dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+		}catch(final CanceledExecutionException e) {
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			Assert.assertThat(actualRowNumbers, Matchers.is(3));
+			throw e;
+		}
 	}
 
 	@Test(expected = CanceledExecutionException.class)
-	public void canInsertRowsToH2DatabaseWithBatchModeFailOnErrorCancelException() throws Exception {
+	public void failInsertRowsToH2Database_whenModeIsBatchAndExecutionCanceledWithFailOnError() throws Exception {
 		//given
 		commonInsertInit();
 
@@ -266,7 +280,13 @@ public class DefaultDBWriterDBTest {
 		Mockito.doNothing().doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
 		//when
-		dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+		try {
+			dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+		}catch(final CanceledExecutionException e) {
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			Assert.assertThat(actualRowNumbers, Matchers.is(0));
+			throw e;
+		}
 	}
 
 	@Test
@@ -504,7 +524,7 @@ public class DefaultDBWriterDBTest {
 		Mockito.when(m_mergeParameters.batchSize()).thenReturn(2);
 		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {});
 		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age", "userid"});
-		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
+		Mockito.when(m_mergeParameters.failOnError()).thenReturn(false);
 
 		final DBWriter dbWriter = createWriter();
 
@@ -521,11 +541,12 @@ public class DefaultDBWriterDBTest {
 		Mockito.when(m_mergeParameters.batchSize()).thenReturn(2);
 		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {"username", "height"});
 		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {});
-		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
+		Mockito.when(m_mergeParameters.failOnError()).thenReturn(false);
 
 		final DBWriter dbWriter = createWriter();
 
 		//when
+
 		dbWriter.merge(m_executionMonitor, m_dbSchemaObject, m_mergeParameters);
 	}
 
@@ -555,7 +576,7 @@ public class DefaultDBWriterDBTest {
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(8));
 
-		verify(m_dmlStatusListener, times(2)).accept(any(DMLStatus[].class));
+		verify(m_dmlStatusListener, times(5)).accept(any(DMLStatus[].class));
 		verify(m_dmlWarningListener, times(3)).accept(any(DMLWarning.class));
 
 		Assert.assertThat(dmlResult.hasWarning(), Matchers.is(true));
@@ -582,7 +603,17 @@ public class DefaultDBWriterDBTest {
 		dbWriter.addWarningListener(m_dmlWarningListener);
 
 		//when
-		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+		try {
+			dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+		}catch (final SQLException e) {
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			Assert.assertThat(actualRowNumbers, Matchers.is(0));
+
+			verify(m_dmlStatusListener, times(2)).accept(any(DMLStatus[].class));
+			verify(m_dmlWarningListener, times(1)).accept(any(DMLWarning.class));
+
+			throw e;
+		}
 	}
 
 	@Test

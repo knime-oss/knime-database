@@ -80,12 +80,13 @@ public class DBSesionCreationDBTest extends AbstractParametrizedDBTest {
 
 			// DBConnectionManager
 
-			final Connection connection = session.getConnection();
-			assertThat(connection, notNullValue());
-			assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
-			try (final Statement statement = connection.createStatement()) {
-				assertThat(statement.execute(knimedbProperties.getValidateConnectionQuery().getQuery()),
-						is(Boolean.TRUE));
+			try (final Connection connection = session.getConnection()) {
+				assertThat(connection, notNullValue());
+				assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
+				try (final Statement statement = connection.createStatement()) {
+					assertThat(statement.execute(knimedbProperties.getValidateConnectionQuery().getQuery()),
+							is(Boolean.TRUE));
+				}
 			}
 
 			// DBSessionProvider

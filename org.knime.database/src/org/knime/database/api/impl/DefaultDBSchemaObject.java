@@ -26,11 +26,22 @@ import org.knime.database.metadata.model.DBSchemaObject;
  */
 public class DefaultDBSchemaObject implements DBSchemaObject {
 
+    private final String m_tableName;
 
-    private String m_tableName;
-    private String m_schemaName;
+    private final String m_schemaName;
 
-    /**Constructor for class DefaultDBSchemaObject.
+    /**
+     * Constructor for class DefaultDBSchemaObject.
+     *
+     * @param tableName
+     */
+    public DefaultDBSchemaObject(final String tableName) {
+        this(tableName, null);
+    }
+
+    /**
+     * Constructor for class DefaultDBSchemaObject.
+     *
      * @param tableName
      * @param schemaName
      */

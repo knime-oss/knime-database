@@ -18,6 +18,8 @@
 
 package org.knime.database.test;
 
+import static org.knime.database.test.DBProperties.IN_MEMORY_ONLY;
+
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.function.Function;
@@ -32,17 +34,31 @@ public abstract class AbstractParametrizedDBTest {
 
 	private static Database<?>[] supportedDatabases;
 
-	protected static synchronized Database<?>[] getSupportedDatabases() throws SQLException {
-		return supportedDatabases != null ? supportedDatabases : new Database<?>[] {
-			//@formatter:off
-			H2Database.builder().build(),
-			/*SQLiteDatabase.builder().build(),
-			MySQLDatabase.builder().build(),
-			PostgresDatabase.builder().build(),
-			OracleDatabase.builder().build(),
-			MSSQLServerDatabase.builder().build(),*/
-			//@formatter:on
-		};
+	@SuppressWarnings("boxing")
+	private static synchronized Database<?>[] getSupportedDatabases() throws SQLException {
+		final Database<?>[] databases;
+		if (supportedDatabases != null) {
+			databases = supportedDatabases;
+		} else if (Boolean.valueOf(DBProperties.get(IN_MEMORY_ONLY, null))) {
+			databases = new Database<?>[] {
+				//@formatter:off
+				H2Database.builder().build(),
+				SQLiteDatabase.builder().build(),
+				//@formatter:on
+			};
+		} else {
+			databases = new Database<?>[] {
+				//@formatter:off
+				H2Database.builder().build(),
+				SQLiteDatabase.builder().build(),
+				MySQLDatabase.builder().build(),
+				PostgresDatabase.builder().build(),
+				OracleDatabase.builder().build(),
+				MSSQLServerDatabase.builder().build()
+				//@formatter:on
+			};
+		}
+		return databases;
 	}
 
 	protected static Iterable<Object[]> generateData() throws SQLException {
@@ -80,10 +96,9 @@ public abstract class AbstractParametrizedDBTest {
 	}
 
 	@After
-	public void resetDatabse() throws SQLException {
+	public void resetDatabses() throws SQLException {
 		if (m_database != null) {
 			m_database.reset();
 		}
 	}
-
 }

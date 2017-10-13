@@ -97,8 +97,8 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
 
-        final Connection connection = m_connection.getConnection();
-        try (final Statement statement = connection.createStatement();
+        try (final Connection connection = m_connection.getConnection();
+                final Statement statement = connection.createStatement();
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 final AutoRollback autoRollback = new AutoRollback(connection)) {
             final String query =
@@ -115,8 +115,8 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void createTable(final ExecutionMonitor executionMonitor, final DBTableStatmentCreator statmentCreator)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        final Connection connection = m_connection.getConnection();
-        try (final Statement statement = connection.createStatement();
+        try (final Connection connection = m_connection.getConnection();
+                final Statement statement = connection.createStatement();
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 final AutoRollback autoRollback = new AutoRollback(connection)) {
             final SQLQuery query = statmentCreator.getCreateTableStatment();

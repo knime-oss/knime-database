@@ -5,7 +5,7 @@ import org.knime.database.api.DBType;
 /*
  * Class providing information about the SQL Lite driver for fetching the driver over extension point
  */
-public class SqlLiteDriverLocator extends AbstractDriverLocator {
+public class SQLiteDriverLocator extends AbstractDriverLocator {
 
 	@Override
 	public String getDriverName() {

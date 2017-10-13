@@ -52,6 +52,7 @@ import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.SQLDialect;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.metadata.model.DBSchemaObject;
 
@@ -63,7 +64,7 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
 
     private final DBStatementManipulator m_statementManipulator;
 
-    private final SqlDialect m_dialect;
+    private final SQLDialect m_dialect;
 
     private final DBSchemaObject m_schemaObject;
 
@@ -77,8 +78,8 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
 
     private final String m_additionalSQLStatement;
 
-    public DefaultDBTableStatmentCreator(final SqlDialect dialect, final DBStatementManipulator statementManipulator,
-        final CreateTableParameters parameters, final String additionalSQLStatement) {
+    public DefaultDBTableStatmentCreator(final SQLDialect dialect, final DBStatementManipulator statementManipulator,
+        final CreateTableParameters parameters) {
         m_statementManipulator = statementManipulator;
         m_dialect = dialect;
         m_schemaObject = parameters.getSchemaObject();
@@ -86,7 +87,7 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
         m_keys = parameters.getKeys();
         m_temporary = parameters.isTemporary();
         m_ifNotExists = parameters.isIfNotExists();
-        m_additionalSQLStatement = additionalSQLStatement;
+        m_additionalSQLStatement = parameters.getAdditionalSQLStatement();
     }
 
     /**
@@ -175,98 +176,6 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
 
         // removes the tailing ", "
         return builder.substring(0, builder.lastIndexOf(","));
-    }
-
-    public static Builder builder(final SqlDialect sqlDialect, final DBStatementManipulator statementManipulator) {
-        return new DefaultDBTableStatmentCreator.DefaultBuilder(sqlDialect, statementManipulator);
-    }
-
-    public static class DefaultBuilder implements Builder {
-
-        private final SqlDialect m_dialect;
-
-        private final DBStatementManipulator m_statementManipulator;
-
-        private DBSchemaObject m_schemaObject;
-
-        private DBColumn[] m_columns;
-
-        private DBKey[] m_keys;
-
-        private boolean m_temporary = false;
-
-        private boolean m_ifNotExists = false;
-
-        private String m_additionalSQLStatement;
-
-        public DefaultBuilder(final SqlDialect sqlDialect, final DBStatementManipulator statementManipulator) {
-            m_dialect = sqlDialect;
-            m_statementManipulator = statementManipulator;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public DefaultBuilder build(final SqlDialect sqlDialect, final DBStatementManipulator statementManipulator) {
-            // TK_TODO Auto-generated method stub
-            return null;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public DefaultBuilder withTable(final DBSchemaObject schemaObject) {
-            // TK_TODO Auto-generated method stub
-            return null;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public DefaultBuilder withColumns(final DBColumn[] columns) {
-            // TK_TODO Auto-generated method stub
-            return null;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public DefaultBuilder withKeys(final DBKey[] keys) {
-            // TK_TODO Auto-generated method stub
-            return null;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public DefaultBuilder withTemporary() {
-            // TK_TODO Auto-generated method stub
-            return null;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public DefaultBuilder withNotExists() {
-            // TK_TODO Auto-generated method stub
-            return null;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public DefaultBuilder withAdditionalSQLStatement(final String additionalStatement) {
-            // TK_TODO Auto-generated method stub
-            return null;
-        }
-
     }
 
 }

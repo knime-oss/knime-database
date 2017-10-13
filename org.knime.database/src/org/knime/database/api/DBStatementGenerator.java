@@ -48,6 +48,7 @@
  */
 package org.knime.database.api;
 
+import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBTableStatmentCreator;
 
 /**
@@ -57,10 +58,9 @@ import org.knime.database.structure.DBTableStatmentCreator;
  */
 public interface DBStatementGenerator {
 
-    //constructor with DBStatmentManipulator
-
     /**
+     * @param parameters
      * @return the {@link DBTableStatmentCreator}
      */
-    DBTableStatmentCreator getDBTableStatmentCreator();
+    DBTableStatmentCreator getDBTableStatmentCreatorBy(CreateTableParameters parameters);
 }

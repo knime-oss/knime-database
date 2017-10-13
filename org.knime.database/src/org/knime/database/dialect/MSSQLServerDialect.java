@@ -46,13 +46,15 @@
  * History
  *   Oct 6, 2017 (Viktor_Buria): created
  */
-package org.knime.database.structure;
+package org.knime.database.dialect;
+
+import org.knime.database.api.SQLDialect;
 
 /**
  *
  * @author Viktor_Buria
  */
-public class SQLServerDialect implements SqlDialect {
+public class MSSQLServerDialect implements SQLDialect {
 
     /**
      *

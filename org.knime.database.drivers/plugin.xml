@@ -19,13 +19,13 @@
    <extension
          point="org.knime.database.DBDriverLocatorExtensionPoint">
       <DBDriverLocator
-            driverLocator="org.knime.database.drivers.SqlLiteDriverLocator">
+            driverLocator="org.knime.database.drivers.SQLiteDriverLocator">
       </DBDriverLocator>
    </extension>   
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.drivers.sqlite.session.SqlLiteSessionProviderFactory">            
+            ProviderClass="org.knime.database.drivers.sqlite.session.SQLiteSessionProviderFactory">            
       </DBSessionProvider>
    </extension>   
    
@@ -33,13 +33,13 @@
    <extension
          point="org.knime.database.DBDriverLocatorExtensionPoint">
       <DBDriverLocator
-            driverLocator="org.knime.database.drivers.MySqlLocator">
+            driverLocator="org.knime.database.drivers.MySQLocator">
       </DBDriverLocator>
    </extension>
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.drivers.mysql.session.MySqlSessionProviderFactory">            
+            ProviderClass="org.knime.database.drivers.mysql.session.MySQLSessionProviderFactory">            
       </DBSessionProvider>
    </extension>
    
@@ -61,13 +61,13 @@
    <extension
          point="org.knime.database.DBDriverLocatorExtensionPoint">
       <DBDriverLocator
-            driverLocator="org.knime.database.drivers.MsSqlServerLocator">
+            driverLocator="org.knime.database.drivers.MSSQLServerLocator">
       </DBDriverLocator>
    </extension>
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.drivers.mssqlserver.session.MsSqlServerSessionProviderFactory">            
+            ProviderClass="org.knime.database.drivers.mssqlserver.session.MSSQLServerSessionProviderFactory">            
       </DBSessionProvider>
    </extension>   
 </plugin>

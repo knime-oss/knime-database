@@ -16,32 +16,44 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.drivers;
+package org.knime.database.drivers.mysql.session;
 
+import org.knime.core.util.Version;
+import org.knime.database.api.DBSessionProvider;
+import org.knime.database.api.DBSessionProviderFactory;
+import org.knime.database.api.DBSessionProviderParameters;
 import org.knime.database.api.DBType;
+import org.knime.database.common.session.DefaultDBSessionProvider;
 
-/*
- * Class providing information about the MS SQL driver for fetching the driver over extension point
+/**
+ *
+ * @author Viktor Buria, KNIME.com
  */
-public class MsSqlServerLocator extends AbstractDriverLocator {
+public class MySQLSessionProviderFactory implements DBSessionProviderFactory {
 
-	@Override
-	public String getDriverName() {
-		return "Embedded MS SQL Server driver";
-	}
-
-	@Override
-	public String[] getDriverFiles() {
-		return new String[] { "lib/jtds-1.3.1.jar" };
-	}
-
-	@Override
-	public String getDriverClassName() {
-		return "net.sourceforge.jtds.jdbc.Driver";
-	}
-
+	/**
+	 * {@inheritDoc}
+	 */
 	@Override
 	public DBType getDBType() {
-		return DBType.MS_SQL_SERVER;
+		return DBType.MY_SQL;
 	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public Version getSupportedDBVersion() {
+		return new Version(5, 1, 0);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
+
+		return DefaultDBSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
+	}
+
 }

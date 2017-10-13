@@ -34,6 +34,8 @@ public class DBProperties {
 	public static final String PASSWORD = "password";
 	public static final String SCRIPT_RESET_DB = "script.reset_db";
 
+	public static final String IN_MEMORY_ONLY = "databases.in_memory_only";
+
 	private static final Map<DBType, String> DB_TYPE_TO_PREFIX = new HashMap<>();
 	static {
 		DB_TYPE_TO_PREFIX.put(DBType.H2, "h2.");

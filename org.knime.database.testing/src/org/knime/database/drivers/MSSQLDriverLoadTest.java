@@ -32,7 +32,7 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
 
 @SuppressWarnings("javadoc")
-public class MsSqlDriverLoadTest extends AbstractDriverLoadTest {
+public class MSSQLDriverLoadTest extends AbstractDriverLoadTest {
 
 	@Test
 	public void canLoadH2Driver() {

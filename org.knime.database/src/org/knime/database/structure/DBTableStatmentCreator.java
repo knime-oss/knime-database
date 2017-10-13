@@ -51,6 +51,7 @@ package org.knime.database.structure;
 import java.util.Optional;
 
 import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.SQLDialect;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.metadata.model.DBSchemaObject;
 
@@ -81,7 +82,7 @@ public interface DBTableStatmentCreator {
      */
     interface Builder {
 
-        Builder build(SqlDialect sqlDialect, DBStatementManipulator statementManipulator);
+        Builder build(SQLDialect sqlDialect, DBStatementManipulator statementManipulator);
 
         Builder withTable(DBSchemaObject schemaObject);
 

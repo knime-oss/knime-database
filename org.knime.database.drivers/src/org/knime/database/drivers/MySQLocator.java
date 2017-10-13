@@ -16,44 +16,32 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.drivers.sqlite.session;
+package org.knime.database.drivers;
 
-import org.knime.core.util.Version;
-import org.knime.database.api.DBSessionProvider;
-import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionProviderParameters;
 import org.knime.database.api.DBType;
-import org.knime.database.common.session.DefaultDBSessionProvider;
 
-/**
- *
- * @author Viktor Buria, KNIME.com
+/*
+ * Class providing information about the My SQL driver for fetching the driver over extension point
  */
-public class SqlLiteSessionProviderFactory implements DBSessionProviderFactory {
+public class MySQLocator extends AbstractDriverLocator {
 
-	/**
-	 * {@inheritDoc}
-	 */
+	@Override
+	public String getDriverName() {
+		return "Embedded MySql driver";
+	}
+
+	@Override
+	public String[] getDriverFiles() {
+		return new String[] { "lib/mysql-connector-java-5.1.39-bin.jar" };
+	}
+
+	@Override
+	public String getDriverClassName() {
+		return "com.mysql.jdbc.Driver";
+	}
+
 	@Override
 	public DBType getDBType() {
-		return DBType.SQL_LITE;
+		return DBType.MY_SQL;
 	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public Version getSupportedDBVersion() {
-		return new Version(3, 8, 0);
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
-
-		return DefaultDBSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
-	}
-
 }

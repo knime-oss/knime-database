@@ -21,27 +21,27 @@ package org.knime.database.drivers;
 import org.knime.database.api.DBType;
 
 /*
- * Class providing information about the My SQL driver for fetching the driver over extension point
+ * Class providing information about the MS SQL driver for fetching the driver over extension point
  */
-public class MySqlLocator extends AbstractDriverLocator {
+public class MSSQLServerLocator extends AbstractDriverLocator {
 
 	@Override
 	public String getDriverName() {
-		return "Embedded MySql driver";
+		return "Embedded MS SQL Server driver";
 	}
 
 	@Override
 	public String[] getDriverFiles() {
-		return new String[] { "lib/mysql-connector-java-5.1.39-bin.jar" };
+		return new String[] { "lib/jtds-1.3.1.jar" };
 	}
 
 	@Override
 	public String getDriverClassName() {
-		return "com.mysql.jdbc.Driver";
+		return "net.sourceforge.jtds.jdbc.Driver";
 	}
 
 	@Override
 	public DBType getDBType() {
-		return DBType.MY_SQL;
+		return DBType.MS_SQL_SERVER;
 	}
 }

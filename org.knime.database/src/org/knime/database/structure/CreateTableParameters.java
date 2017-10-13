@@ -52,7 +52,7 @@ import org.knime.database.metadata.model.DBSchemaObject;
 
 /**
  *
- * @author Viktor_Buria
+ * @author Viktor Buria, KNIME.com
  */
 public class CreateTableParameters {
 
@@ -66,23 +66,29 @@ public class CreateTableParameters {
 
     private final boolean m_ifNotExists;
 
+    private final String m_additionalSQLStatement;
+
+    public static Builder builder(final DBSchemaObject schemaObject, final DBColumn[] columns, final DBKey[] keys) {
+        return new Builder(schemaObject, columns, keys);
+    }
+
     /**
      * @param columns
      * @param keys
      * @param temporary
      * @param ifNotExists
      */
-    public CreateTableParameters(final DBSchemaObject schemaObject, final DBColumn[] columns, final DBKey[] keys,
-        final boolean temporary, final boolean ifNotExists) {
+    private CreateTableParameters(final DBSchemaObject schemaObject, final DBColumn[] columns, final DBKey[] keys,
+        final boolean temporary, final boolean ifNotExists, final String additionalSQLStatement) {
         if (columns == null || columns.length == 0) {
             throw new IllegalArgumentException("At least one column must be defined");
         }
-
         m_schemaObject = schemaObject;
-        this.m_columns = columns;
-        this.m_keys = keys;
-        this.m_temporary = temporary;
-        this.m_ifNotExists = ifNotExists;
+        m_columns = columns;
+        m_keys = keys;
+        m_temporary = temporary;
+        m_ifNotExists = ifNotExists;
+        m_additionalSQLStatement = additionalSQLStatement;
     }
 
     public DBSchemaObject getSchemaObject() {
@@ -103,6 +109,52 @@ public class CreateTableParameters {
 
     public boolean isIfNotExists() {
         return m_ifNotExists;
+    }
+
+    public String getAdditionalSQLStatement() {
+        return m_additionalSQLStatement;
+    }
+
+    public static final class Builder {
+
+        private final DBSchemaObject m_schemaObject;
+
+        private final DBColumn[] m_columns;
+
+        private final DBKey[] m_keys;
+
+        private boolean m_temporary;
+
+        private boolean m_ifNotExists;
+
+        private String m_additionalSQLStatement;
+
+        private Builder(final DBSchemaObject schemaObject, final DBColumn[] columns, final DBKey[] keys) {
+            m_schemaObject = schemaObject;
+            m_columns = columns;
+            m_keys = keys;
+        }
+
+        public Builder withTemporary(final boolean temporary) {
+            m_temporary = temporary;
+            return this;
+        }
+
+        public Builder withIfNotExists(final boolean ifNotExists) {
+            m_ifNotExists = ifNotExists;
+            return this;
+        }
+
+        public Builder withAdditionalSQLStatement(final String sqlStatement) {
+            m_additionalSQLStatement = sqlStatement;
+            return this;
+        }
+
+        public CreateTableParameters build() {
+            return new CreateTableParameters(m_schemaObject, m_columns, m_keys, m_temporary, m_ifNotExists,
+                m_additionalSQLStatement);
+        }
+
     }
 
 }

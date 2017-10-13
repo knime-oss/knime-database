@@ -6,7 +6,6 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runners.Parameterized.Parameters;
 import org.knime.core.data.DataRow;
@@ -17,7 +16,11 @@ import org.knime.database.api.DBSession;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.DataTableFromCSV;
 import org.knime.database.api.InsertParameters;
+import org.knime.database.api.impl.DefaultDBSchemaObject;
 import org.knime.database.api.impl.writer.DefaultRowInput;
+import org.knime.database.structure.CreateTableParameters;
+import org.knime.database.structure.DBColumn;
+import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.test.AbstractParametrizedDBTest;
@@ -31,7 +34,6 @@ import org.knime.database.test.Database;
 @SuppressWarnings("javadoc")
 public class SessionFunctionTest extends AbstractParametrizedDBTest {
 
-
 	@Parameters(name = "{index}: {0}")
 	public static Iterable<Object[]> data() throws SQLException {
 		return generateData();
@@ -41,9 +43,7 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 		super(testName, database);
 	}
 
-
 	@Test
-	@Ignore
 	public void canWorkInFlow() throws Exception {
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
@@ -51,8 +51,13 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
+			final CreateTableParameters tableParameters = CreateTableParameters
+					.builder(new DefaultDBSchemaObject("sample_table"),
+							new DBColumn[] { new DBColumn("sample_column", "varchar(255)", false) }, new DBKey[0])
+					.build();
+			final DBTableStatmentCreator dbTableStatmentCreator = session.getDBStatmentGenerator()
+					.getDBTableStatmentCreatorBy(tableParameters);
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			final DBTableStatmentCreator dbTableStatmentCreator = session.getDBStatmentGenerator().getDBTableStatmentCreator();
 			structureManipulator.createTable(executionMonitor, dbTableStatmentCreator);
 
 			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertDuplicateErrors.csv");
@@ -66,13 +71,12 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 
 			final DBWriter dbWriter = session.getDBWriter();
 
+			// dbWriter.insert(executionMonitor, table, insertParameters);
 
-			//dbWriter.insert(executionMonitor, table, insertParameters);
-
-//			Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-//			Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
-//			Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
-//			Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
+			// Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
+			// Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
+			// Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
+			// Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
 
 		}
 	}

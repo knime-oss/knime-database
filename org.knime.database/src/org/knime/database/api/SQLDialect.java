@@ -44,24 +44,22 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 6, 2017 (Viktor_Buria): created
+ *   Oct 5, 2017 (Viktor_Buria): created
  */
-package org.knime.database.structure;
+package org.knime.database.api;
 
 /**
  *
- * @author Viktor_Buria
+ * @author Viktor Buria, KNIME
  */
-public class DB2Dialect implements SqlDialect {
+public interface SQLDialect {
 
-    @Override
-    public String terminalCharacter() {
-        return "";
+    default String terminalCharacter() {
+        return ";";
     }
 
-    @Override
-    public String temporary() {
-        return "USER TEMPORARY";
+    default String temporary() {
+        return "TEMPORARY";
     }
 
 }

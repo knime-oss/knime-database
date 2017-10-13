@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.drivers.mssqlserver.session;
+package org.knime.database.drivers.sqlite.session;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionProvider;
@@ -29,14 +29,14 @@ import org.knime.database.common.session.DefaultDBSessionProvider;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class MsSqlServerSessionProviderFactory implements DBSessionProviderFactory {
+public class SQLiteSessionProviderFactory implements DBSessionProviderFactory {
 
 	/**
 	 * {@inheritDoc}
 	 */
 	@Override
 	public DBType getDBType() {
-		return DBType.MS_SQL_SERVER;
+		return DBType.SQL_LITE;
 	}
 
 	/**
@@ -44,7 +44,7 @@ public class MsSqlServerSessionProviderFactory implements DBSessionProviderFacto
 	 */
 	@Override
 	public Version getSupportedDBVersion() {
-		return new Version(1, 3, 0);
+		return new Version(3, 8, 0);
 	}
 
 	/**
@@ -53,7 +53,7 @@ public class MsSqlServerSessionProviderFactory implements DBSessionProviderFacto
 	@Override
 	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
 
-        return DefaultDBSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
+		return DefaultDBSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
 	}
 
 }

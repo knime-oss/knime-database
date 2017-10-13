@@ -16,27 +16,26 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.drivers.mysql.session;
+package org.knime.database.drivers.mssqlserver.session;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
 import org.knime.database.api.DBSessionProviderParameters;
 import org.knime.database.api.DBType;
-import org.knime.database.common.session.DefaultDBSessionProvider;
 
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
-public class MySqlSessionProviderFactory implements DBSessionProviderFactory {
+public class MSSQLServerSessionProviderFactory implements DBSessionProviderFactory {
 
 	/**
 	 * {@inheritDoc}
 	 */
 	@Override
 	public DBType getDBType() {
-		return DBType.MY_SQL;
+		return DBType.MS_SQL_SERVER;
 	}
 
 	/**
@@ -44,7 +43,7 @@ public class MySqlSessionProviderFactory implements DBSessionProviderFactory {
 	 */
 	@Override
 	public Version getSupportedDBVersion() {
-		return new Version(5, 1, 0);
+		return new Version(1, 3, 0);
 	}
 
 	/**
@@ -53,7 +52,7 @@ public class MySqlSessionProviderFactory implements DBSessionProviderFactory {
 	@Override
 	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
 
-		return DefaultDBSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
+        return MSSQLServerSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
 	}
 
 }

@@ -18,9 +18,11 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DataTableFromCSV;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.SQLDialect;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBSchemaObject;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.dialect.DefaultDialect;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
@@ -29,8 +31,6 @@ import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
-import org.knime.database.structure.DefaultSqlDialect;
-import org.knime.database.structure.SqlDialect;
 import org.knime.database.test.H2Database;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
@@ -105,20 +105,16 @@ public class DefaultDBStructureManipulatorDBTest {
 		final DefaultDBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(
 				m_database.connectionProvider(), m_knimedbProperties, m_transactionHandler);
 
-		final SqlDialect dialect = new DefaultSqlDialect();
+		final SQLDialect dialect = new DefaultDialect();
 		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
 
 		final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("TEST_TABLE", "PUBLIC");
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
 		final DBKey[] keys = new DBKey[] {};
-		final boolean temporary = false;
-		final boolean ifNotExists = false;
-		final CreateTableParameters tableParameters = new CreateTableParameters(dbSchemaObject, columns, keys,
-				temporary, ifNotExists);
-		final String additionalSQLStatement = null;
-
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(dbSchemaObject, columns, keys)
+				.build();
 		final DBTableStatmentCreator statmentCreator = new DefaultDBTableStatmentCreator(dialect, statementManipulator,
-				tableParameters, additionalSQLStatement);
+				tableParameters);
 
 		// when
 		structureManipulator.createTable(m_executionMonitor, statmentCreator);
@@ -149,7 +145,7 @@ public class DefaultDBStructureManipulatorDBTest {
 		final DefaultDBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(
 				m_database.connectionProvider(), m_knimedbProperties, m_transactionHandler);
 
-		final SqlDialect dialect = new DefaultSqlDialect();
+		final SQLDialect dialect = new DefaultDialect();
 		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
 
 		final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("TEST_TABLE", "PUBLIC");
@@ -166,19 +162,16 @@ public class DefaultDBStructureManipulatorDBTest {
 
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
 		final DBKey[] keys = new DBKey[] {};
-		final boolean temporary = false;
-		final boolean ifNotExists = false;
-		final CreateTableParameters tableParameters = new CreateTableParameters(dbSchemaObject, columns, keys,
-				temporary, ifNotExists);
-		final String additionalSQLStatement = null;
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(dbSchemaObject, columns, keys)
+				.build();
 
 		final DBTableStatmentCreator statmentCreator = new DefaultDBTableStatmentCreator(dialect, statementManipulator,
-				tableParameters, additionalSQLStatement);
+				tableParameters);
 
 		// when
 		structureManipulator.createTable(m_executionMonitor, statmentCreator);
 
-		// thenp
+		// then
 		final Connection connection = m_database.connect();
 		final SchemaCrawlerOptions options = new SchemaCrawlerOptions();
 		options.setSchemaInfoLevel(SchemaInfoLevelBuilder.standard());

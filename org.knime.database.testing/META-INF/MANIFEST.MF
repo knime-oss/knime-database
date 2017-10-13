@@ -1,7 +1,7 @@
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Unit-Tests for org.knime.database
-Bundle-SymbolicName: org.knime.database.testing
+Bundle-SymbolicName: org.knime.database.testing;singleton:=true
 Bundle-Version: 0.9.0.qualifier
 Bundle-Vendor: KNIME GmbH, Konstanz, Germany
 Fragment-Host: org.knime.database;bundle-version="0.9.0"

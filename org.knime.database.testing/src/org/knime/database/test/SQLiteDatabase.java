@@ -10,6 +10,7 @@ import java.sql.Statement;
 
 import org.knime.database.api.DBType;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.test.validator.DefaultDBValidator;
 
 /**
  *

@@ -35,14 +35,17 @@ public interface DBValidator {
 
 	int queryRowNumbers(String query) throws SQLException;
 
+	String getDatabaseProductName() throws SQLException;
 
 	@FunctionalInterface
 	public interface DBValidatorSupplier<V extends DBValidator> {
+
 		V createValidator(Connection connection) throws SQLException;
 	}
 
 	@FunctionalInterface
 	public interface ValidationConsumer {
+
 		void validate(Connection connection) throws Exception;
 	}
 

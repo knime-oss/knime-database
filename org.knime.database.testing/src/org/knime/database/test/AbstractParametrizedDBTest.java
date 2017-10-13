@@ -1,0 +1,75 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME.com, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.test;
+
+import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.function.Function;
+
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
+
+@SuppressWarnings("javadoc")
+@RunWith(Parameterized.class)
+public abstract class AbstractParametrizedDBTest extends AbstractDBTest {
+
+	protected static Database<?>[] getSupportedDatabases() throws SQLException {
+		return new Database<?>[] {
+			//@formatter:off
+			H2Database.builder().build(),
+			/*SQLiteDatabase.builder().build(),
+			MySQLDatabase.builder().build(),
+			PostgresDatabase.builder().build(),
+			OracleDatabase.builder().build(),
+			MSSQLServerDatabase.builder().build(),*/
+			//@formatter:on
+		};
+	}
+
+	protected static Iterable<Object[]> generateData() throws SQLException {
+		return generateData(database -> database.getDbType().getName());
+	}
+
+	protected static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction)
+			throws SQLException {
+		final Database<?>[] databases = getSupportedDatabases();
+		final Object[][] data = new Object[databases.length][2];
+		for (int i = 0; i < databases.length; i++) {
+			final Database<?> database = databases[i];
+			data[i][0] = testsetNameFunction.apply(database);
+			data[i][1] = database;
+		}
+
+		return Arrays.asList(data);
+	}
+
+	private final String m_testsetName;
+
+	/**
+	 * Constructor for class AbstractParametrizedDBTest.
+	 *
+	 * @param testsetName
+	 */
+	public AbstractParametrizedDBTest(final String testsetName, final Database<?> database) {
+		super(database);
+		m_testsetName = testsetName;
+
+	}
+
+}

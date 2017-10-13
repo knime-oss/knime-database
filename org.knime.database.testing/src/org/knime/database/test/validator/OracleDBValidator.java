@@ -1,4 +1,4 @@
-package org.knime.database.test;
+package org.knime.database.test.validator;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -12,6 +12,14 @@ public class OracleDBValidator extends DefaultDBValidator {
 
 	public OracleDBValidator(final Connection connection) throws SQLException {
 		super(connection);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public String getValidateConnectionQuery() {
+		return "SELECT 1 FROM dual";
 	}
 
 	/**

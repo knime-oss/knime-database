@@ -9,14 +9,9 @@ import static org.junit.Assert.assertThat;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Arrays;
 
 import org.hamcrest.Matchers;
-import org.junit.After;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameter;
 import org.junit.runners.Parameterized.Parameters;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
@@ -31,9 +26,9 @@ import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DriverDefinition;
 import org.knime.database.structure.DBStructureManipulator;
+import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;
-import org.knime.database.test.H2Database;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
@@ -41,41 +36,15 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  * @author Viktor Buria, KNIME.com
  */
 @SuppressWarnings("javadoc")
-@RunWith(Parameterized.class)
-public class DBSesionCreationDBTest {
-
-	@FunctionalInterface
-	interface DBSupplier {
-		Database<?> getDatabase() throws SQLException;
-	}
+public class DBSesionCreationDBTest extends AbstractParametrizedDBTest {
 
 	@Parameters(name = "{index}: {0}")
 	public static Iterable<Object[]> data() throws SQLException {
-		return Arrays.asList(new Object[][] { { createTestName(DBType.H2), H2Database.builder().build(), "H2" },
-				/*{ createTestName(DBType.SQL_LITE), SQLiteDatabase.builder().build(), "SQLite" },
-				{ createTestName(DBType.MY_SQL), MySQLDatabase.builder().build(), "MySQL" },
-				{ createTestName(DBType.POSTGRES), PostgresDatabase.builder().build(), "PostgreSQL" },
-				{ createTestName(DBType.ORACLE), OracleDatabase.builder().build(), "Oracle" },
-				{ createTestName(DBType.MS_SQL_SERVER), MSSQLServerDatabase.builder().build(),
-						"Microsoft SQL Server" }*/ });
+		return generateData();
 	}
 
-	public static String createTestName(final DBType type) {
-		return type.getName();
-	}
-
-	@Parameter(0)
-	public String m_testName;
-	@Parameter(1)
-	public Database<?> m_database;
-	@Parameter(2)
-	public String m_expectedProductName;
-
-	@After
-	public void tearDown() throws SQLException {
-		if (m_database != null) {
-			m_database.reset();
-		}
+	public DBSesionCreationDBTest(final String testName, final Database<?> database) {
+		super(testName, database);
 	}
 
 	@Test
@@ -113,7 +82,7 @@ public class DBSesionCreationDBTest {
 
 			final Connection connection = session.getConnection();
 			assertThat(connection, notNullValue());
-			assertThat(connection.getMetaData().getDatabaseProductName(), is(m_expectedProductName));
+			assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
 			try (final Statement statement = connection.createStatement()) {
 				assertThat(statement.execute(knimedbProperties.getValidateConnectionQuery().getQuery()),
 						is(Boolean.TRUE));

@@ -1,10 +1,12 @@
-package org.knime.database.test;
+package org.knime.database.test.validator;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+
+import org.knime.database.test.DBValidator;
 
 /**
  *
@@ -67,6 +69,11 @@ public class DefaultDBValidator implements DBValidator {
 			}
 			return count;
 		}
+	}
+
+	@Override
+	public String getDatabaseProductName() throws SQLException {
+		return m_metaData.getDatabaseProductName();
 	}
 
 }

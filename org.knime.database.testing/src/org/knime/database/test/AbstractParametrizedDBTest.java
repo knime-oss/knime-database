@@ -22,15 +22,18 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.function.Function;
 
+import org.junit.After;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
 @SuppressWarnings("javadoc")
 @RunWith(Parameterized.class)
-public abstract class AbstractParametrizedDBTest extends AbstractDBTest {
+public abstract class AbstractParametrizedDBTest {
 
-	protected static Database<?>[] getSupportedDatabases() throws SQLException {
-		return new Database<?>[] {
+	private static Database<?>[] supportedDatabases;
+
+	protected static synchronized Database<?>[] getSupportedDatabases() throws SQLException {
+		return supportedDatabases != null ? supportedDatabases : new Database<?>[] {
 			//@formatter:off
 			H2Database.builder().build(),
 			/*SQLiteDatabase.builder().build(),
@@ -61,15 +64,26 @@ public abstract class AbstractParametrizedDBTest extends AbstractDBTest {
 
 	private final String m_testsetName;
 
+	protected final Database<?> m_database;
+
+	protected final DBValidator m_validator;
+
 	/**
 	 * Constructor for class AbstractParametrizedDBTest.
 	 *
 	 * @param testsetName
 	 */
 	public AbstractParametrizedDBTest(final String testsetName, final Database<?> database) {
-		super(database);
+		m_database = database;
+		m_validator = m_database.getValidator();
 		m_testsetName = testsetName;
+	}
 
+	@After
+	public void resetDatabse() throws SQLException {
+		if (m_database != null) {
+			m_database.reset();
+		}
 	}
 
 }

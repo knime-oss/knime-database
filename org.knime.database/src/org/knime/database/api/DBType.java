@@ -63,6 +63,7 @@ public class DBType {
     public static final DBType MS_SQL_SERVER = new DBType("mssqlserver", "MS SQL Database");
     public static final DBType MY_SQL = new DBType("mysql", "My SQL Database");
     public static final DBType SQL_LITE = new DBType("sqllite", "SQL Lite Database");
+    public static final DBType IBM_DB2 = new DBType("db2", "IBM DB2 Database");
 
     private final String m_type;
     private final String m_name;

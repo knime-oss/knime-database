@@ -18,6 +18,8 @@
 
 package org.knime.database.test;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Properties;
 
 import org.knime.core.util.Version;
@@ -43,15 +45,24 @@ public class DBSessionTestHelper {
 	public static final KNIMEDBProperties DEFAULT_PROPERTIES = new KNIMEDBProperties(10, "\"",
 			new SQLQuery("SELECT 1"));
 
+	private static final KNIMEDBProperties IBM_DB2_PROPERTIES = new KNIMEDBProperties(10, "\"",
+			new SQLQuery("VALUES 1"));
+
 	private static final KNIMEDBProperties ORACLE_PROPERTIES = new KNIMEDBProperties(10, "\"",
 			new SQLQuery("SELECT 1 FROM dual"));
+
+	private static final Map<DBType, KNIMEDBProperties> DB_TYPE_TO_PROPERTIES_MAP = new HashMap<>();
+	static {
+		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.DEFAULT, DEFAULT_PROPERTIES);
+		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.ORACLE, ORACLE_PROPERTIES);
+		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.IBM_DB2, IBM_DB2_PROPERTIES);
+	}
 
 	public static DBSession createDBSession(final Database<?> database) {
 
 		final DBType dbType = database.getDbType();
 
-		final KNIMEDBProperties knimedbProperties = DBType.ORACLE.equals(dbType) ? ORACLE_PROPERTIES
-				: DEFAULT_PROPERTIES;
+		final KNIMEDBProperties knimedbProperties = DB_TYPE_TO_PROPERTIES_MAP.getOrDefault(dbType, DEFAULT_PROPERTIES);
 
 		final DBDriverWrapper driver = database.getDriver();
 

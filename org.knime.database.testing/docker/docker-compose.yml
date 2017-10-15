@@ -23,6 +23,7 @@ services:
             - POSTGRES_USER=knime01
             - POSTGRES_PASSWORD=password
     oracle-xe-11g:
+        # SID: XE
         # USER: knime01
         # PASSWORD: password    
         build:
@@ -45,3 +46,16 @@ services:
             - MSSQL_DB=knime01
             - MSSQL_USER=knime01
             - MSSQL_PASSWORD=My@Super@Secret
+    db2express:
+        # DATABASE: knime01
+        # USER: knime01
+        # PASSWORD: password     
+        build:
+            context: db2
+        image: knime/db2express
+        container_name: db2express
+        ports:
+          - "50000:50000"
+        environment:
+            - LICENSE=accept
+            - DB2INST1_PASSWORD=@SaPassword123

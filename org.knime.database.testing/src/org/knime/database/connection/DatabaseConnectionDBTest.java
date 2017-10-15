@@ -23,7 +23,7 @@ import org.knime.database.test.Database;
 @RunWith(Parameterized.class)
 public class DatabaseConnectionDBTest extends AbstractParametrizedDBTest {
 
-	private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE admin_emp ( name VARCHAR(15) PRIMARY KEY, job VARCHAR(10) NOT NULL)";
+	private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE admin_emp ( name VARCHAR(15) PRIMARY KEY NOT NULL, job VARCHAR(10) NOT NULL)";
 
 	@Parameters(name = "{index}: {0}")
 	public static Iterable<Object[]> data() throws SQLException {
@@ -37,20 +37,22 @@ public class DatabaseConnectionDBTest extends AbstractParametrizedDBTest {
 	@Test
 	public void canCreateDatabaseConnection() throws Exception {
 		// when
-		final Connection actualConnection = m_database.connect();
-		try (final Statement statement = actualConnection.createStatement()) {
-			statement.execute(CREATE_TABLE_SCRIPT);
-		}
+		try (final Connection actualConnection = m_database.connect();
+				final Statement actualStatement = actualConnection.createStatement()) {
+			actualStatement.execute(CREATE_TABLE_SCRIPT);
 
-		// then
-		try {
-			assertThat(actualConnection.isValid(5), CoreMatchers.is(Boolean.TRUE));
-		} catch (final AbstractMethodError e) {
-			try (final Statement statement = actualConnection.createStatement()) {
-				assertThat(statement.execute(m_database.getValidator().getValidateConnectionQuery()), is(Boolean.TRUE));
+			// then
+			try {
+				assertThat(actualConnection.isValid(5), CoreMatchers.is(Boolean.TRUE));
+			} catch (final AbstractMethodError e) {
+				try (final Statement statement = actualConnection.createStatement()) {
+					assertThat(statement.execute(m_database.getValidator().getValidateConnectionQuery()),
+							is(Boolean.TRUE));
+				}
 			}
+			assertThat(actualConnection.getMetaData().getDatabaseProductName(),
+					is(m_validator.getDatabaseProductName()));
 		}
-		assertThat(actualConnection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
 	}
 
 }

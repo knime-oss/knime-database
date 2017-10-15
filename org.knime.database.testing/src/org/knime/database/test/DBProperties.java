@@ -44,6 +44,7 @@ public class DBProperties {
 		DB_TYPE_TO_PREFIX.put(DBType.POSTGRES, "postgres.");
 		DB_TYPE_TO_PREFIX.put(DBType.ORACLE, "oracle.");
 		DB_TYPE_TO_PREFIX.put(DBType.MS_SQL_SERVER, "mssql_server.");
+		DB_TYPE_TO_PREFIX.put(DBType.IBM_DB2, "db2.");
 	}
 
 	private static final String PROPERTIES_FILE = "/databases.properties";

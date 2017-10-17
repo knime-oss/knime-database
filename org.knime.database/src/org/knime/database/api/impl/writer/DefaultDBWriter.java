@@ -17,6 +17,7 @@
  */
 package org.knime.database.api.impl.writer;
 
+import java.sql.BatchUpdateException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -298,13 +299,17 @@ public class DefaultDBWriter implements DBWriter {
                 executeInsertForNonUpdatedRowsAndUpdateResults(psInsert, fillProperties, cachedDataRows, results);
             }
         }catch(SQLException e) {
-            senStatusesAndTruncateCacRows(cachedDataRows, results, e);
+
+            if (e instanceof BatchUpdateException) {
+                results = ((BatchUpdateException) e).getUpdateCounts();
+            }
+            senStatusesAndTruncateCachedRows(cachedDataRows, results, e);
             throw e;
         }
-        senStatusesAndTruncateCacRows(cachedDataRows, results, null);
+        senStatusesAndTruncateCachedRows(cachedDataRows, results, null);
     }
 
-    private void senStatusesAndTruncateCacRows(final List<DataRow> cachedDataRows, final int[] results, final SQLException e) throws SQLException {
+    private void senStatusesAndTruncateCachedRows(final List<DataRow> cachedDataRows, final int[] results, final SQLException e) throws SQLException {
         sendToDMLStatusListeners(results, cachedDataRows, e);
         cachedDataRows.clear();
     }
@@ -420,13 +425,23 @@ public class DefaultDBWriter implements DBWriter {
           DMLStatus[] dmlStatusArray = new DMLStatus[dataSize];
           for (int i=0; i<dataSize; i++) {
               if (results!=null) {
-                  dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows.get(i), results[i]);
+                  dmlStatusArray[i] = getDMLStatusFromResult(results[i], cachedDataRows.get(i), sqlException);
               }else {
                   dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows.get(i), sqlException.getMessage());
               }
           }
           sendToDMLStatusListeners(dmlStatusArray);
     }
+
+    private DefaultDMLStatus getDMLStatusFromResult(final int result, final DataRow cachedDataRow, final SQLException sqlException ) {
+        if (result < 0) {
+            return new DefaultDMLStatus(cachedDataRow, sqlException.getMessage());
+        } else {
+            return new DefaultDMLStatus(cachedDataRow, result);
+        }
+    }
+
+
 
     private void sendSingleStatusToStatusListeners(final DataRow row, final int result) {
         DMLStatus[] dmlStatus = {new DefaultDMLStatus(row, result)};

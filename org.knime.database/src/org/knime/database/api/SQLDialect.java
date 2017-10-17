@@ -62,4 +62,8 @@ public interface SQLDialect {
         return "TEMPORARY";
     }
 
+    default boolean supportsIfNotExists() {
+        return true;
+    }
+
 }

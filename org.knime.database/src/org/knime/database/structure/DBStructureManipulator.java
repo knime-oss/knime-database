@@ -76,11 +76,11 @@ public interface DBStructureManipulator {
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
-     * @param creator the {@link DBTableStatmentCreator}
+     * @param parameters {@link CreateTableParameters} contains required information to create new DB table
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
-    void createTable(ExecutionMonitor executionMonitor, DBTableStatmentCreator creator) throws CanceledExecutionException, SQLException;
+    void createTable(ExecutionMonitor executionMonitor, CreateTableParameters parameters) throws CanceledExecutionException, SQLException;
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation

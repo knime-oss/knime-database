@@ -17,6 +17,8 @@
  */
 package org.knime.database.api.impl;
 
+import java.util.Random;
+
 import org.knime.database.api.DBStatementManipulator;
 
 /**
@@ -25,6 +27,8 @@ import org.knime.database.api.DBStatementManipulator;
  */
 public class DefaultDBStatementManipulator implements DBStatementManipulator {
 
+    private final Random m_rand = new Random();
+
     /**
      * {@inheritDoc}
      */
@@ -32,5 +36,23 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
     public String quoteIdentifier(final String identifier) {
         return identifier;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String forMetadataOnly(final String sql) {
+        return "SELECT * FROM (" + sql + ") " + getTempTableName() + " WHERE (1 = 0)";
+    }
+
+    /**
+     * Returns a random name for a temporary table.
+     *
+     * @return a random table name
+     */
+    protected final String getTempTableName() {
+        return "tempTable_" + Math.abs(m_rand.nextLong());
+    }
+
 
 }

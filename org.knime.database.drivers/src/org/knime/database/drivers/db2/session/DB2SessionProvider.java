@@ -66,20 +66,28 @@ public class DB2SessionProvider extends DefaultDBSessionProvider {
 		final TransactionHandler transactionHandler = sessionParameters.getTransactionHandler();
 
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, knimedbProperties);
+
 		final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
-		final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
-				knimedbProperties, transactionHandler);
+
 		final SQLDialect sqlDialect = new DB2Dialect();
+
 		final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();
+
 		final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator(sqlDialect,
 				dbStatementManipulator);
+
+		final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
+				knimedbProperties, transactionHandler, sqlDialect, dbStatementGenerator.getDBTableStatmentCreator());
+
 		final DMLMethodCreator dmlMethodCreator = new DefaultDMLMethodCreator(dbStatementManipulator);
+
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+
 		final DBWriter dbWriter = new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
 				dmlMethodCreator);
 
-		return new DB2SessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader,
-				dbStructureManipulator, dbWriter, dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);
+		return new DB2SessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader, dbStructureManipulator,
+				dbWriter, dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);
 	}
 
 }

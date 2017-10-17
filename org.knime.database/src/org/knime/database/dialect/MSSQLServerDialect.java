@@ -65,6 +65,23 @@ public class MSSQLServerDialect implements SQLDialect {
         return "";
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String temporary() {
+        // TK_TODO Auto-generated method stub
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean supportsIfNotExists() {
+        return false;
+    }
+
     //TODO: implement it!!!
 
     /*@Override

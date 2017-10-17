@@ -22,7 +22,6 @@ import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
-import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;
@@ -55,10 +54,8 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 					.builder(new DefaultDBSchemaObject("sample_table"),
 							new DBColumn[] { new DBColumn("sample_column", "varchar(255)", false) }, new DBKey[0])
 					.build();
-			final DBTableStatmentCreator dbTableStatmentCreator = session.getDBStatmentGenerator()
-					.getDBTableStatmentCreatorBy(tableParameters);
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, dbTableStatmentCreator);
+			structureManipulator.createTable(executionMonitor, tableParameters);
 
 			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertDuplicateErrors.csv");
 			final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();

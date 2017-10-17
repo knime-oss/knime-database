@@ -14,10 +14,12 @@ import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.SQLDialect;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.mockito.InjectMocks;
@@ -52,6 +54,10 @@ public class DefaultDBStructureManipulatorTest {
 	@Mock
 	private DBTableStatmentCreator m_statmentCreator;
 	@Mock
+	private SQLDialect dialect;
+	@Mock
+	private CreateTableParameters m_createTableParameters;
+	@Mock
 	private DBSchemaObject m_dbSchemaObject;
 
 	@Mock
@@ -81,7 +87,7 @@ public class DefaultDBStructureManipulatorTest {
 	public void shouldRollback_whenDropTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
 		// given
 		when(m_connection.createStatement()).thenReturn(m_statement);
-		when(m_statmentCreator.getCreateTableStatment()).thenReturn(m_query);
+		when(m_statmentCreator.getCreateTableStatment(m_createTableParameters)).thenReturn(m_query);
 		doThrow(SQLException.class).when(m_connection).commit();
 
 		// when
@@ -98,7 +104,7 @@ public class DefaultDBStructureManipulatorTest {
 		doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
 		// when
-		structureManipulator.createTable(m_executionMonitor, m_statmentCreator);
+		structureManipulator.createTable(m_executionMonitor, m_createTableParameters);
 
 		// then
 		verify(m_executionMonitor).checkCanceled();
@@ -108,11 +114,11 @@ public class DefaultDBStructureManipulatorTest {
 	public void shouldRollback_whenCreateTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
 		// given
 		when(m_connection.createStatement()).thenReturn(m_statement);
-		when(m_statmentCreator.getCreateTableStatment()).thenReturn(m_query);
+		when(m_statmentCreator.getCreateTableStatment(m_createTableParameters)).thenReturn(m_query);
 		doThrow(SQLException.class).when(m_connection).commit();
 
 		// when
-		structureManipulator.createTable(m_executionMonitor, m_statmentCreator);
+		structureManipulator.createTable(m_executionMonitor, m_createTableParameters);
 
 		// then
 		verify(m_connection).rollback();

@@ -62,4 +62,13 @@ public interface DBStatementManipulator {
      */
     String quoteIdentifier(String identifier);
 
+    /**
+     * Modifies the query so that it does not return any rows. This is usually used for just getting the result's
+     * metadata from the database.
+     *
+     * @param sql any valid SQL query
+     * @return an SQL query
+     */
+    String forMetadataOnly(final String sql);
+
 }

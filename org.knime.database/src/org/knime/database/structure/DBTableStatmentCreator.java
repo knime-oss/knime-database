@@ -50,8 +50,6 @@ package org.knime.database.structure;
 
 import java.util.Optional;
 
-import org.knime.database.api.DBStatementManipulator;
-import org.knime.database.api.SQLDialect;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.metadata.model.DBSchemaObject;
 
@@ -61,40 +59,18 @@ import org.knime.database.metadata.model.DBSchemaObject;
  */
 public interface DBTableStatmentCreator {
 
-
     /**
      * Returns the {@link SQLQuery} to check if a table exists if no query is returned the DB provides means to deal
      * with existing tables in the create table statement e.g. CREAT TABLE IF NOT EXISTS.
+     * @param schemaObject
      * @return the optional {@link SQLQuery} to check if a table exists
      */
-    Optional<SQLQuery> getTableExistsStatment();
+    Optional<SQLQuery> getTableExistsStatment(DBSchemaObject schemaObject);
 
     /**
+     * @param parameters
      * @return the {@link SQLQuery} that creates a new table
      */
-    SQLQuery getCreateTableStatment();
+    SQLQuery getCreateTableStatment(CreateTableParameters parameters);
 
-
-    /**
-     * Builder interface to produce the {@link DBTableStatmentCreator} object.
-     *
-     * @author Viktor Buria, KNIME
-     */
-    interface Builder {
-
-        Builder build(SQLDialect sqlDialect, DBStatementManipulator statementManipulator);
-
-        Builder withTable(DBSchemaObject schemaObject);
-
-        Builder withColumns(DBColumn[] columns);
-
-        Builder withKeys(DBKey[] keys);
-
-        Builder withTemporary();
-
-        Builder withNotExists();
-
-        Builder withAdditionalSQLStatement(String additionalStatement);
-
-    }
 }

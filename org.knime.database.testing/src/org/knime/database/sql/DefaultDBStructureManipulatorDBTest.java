@@ -5,23 +5,24 @@ import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
 
-import java.io.IOException;
-import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Collection;
+import java.util.Arrays;
+import java.util.HashSet;
 
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBStatementManipulator;
-import org.knime.database.api.DataTableFromCSV;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLDialect;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBSchemaObject;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.DefaultDialect;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.CreateTableParameters;
@@ -31,25 +32,11 @@ import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
+import org.knime.database.test.DBValidator;
 import org.knime.database.test.H2Database;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
-import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
-import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
-import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
-
-import schemacrawler.schema.Catalog;
-import schemacrawler.schema.Schema;
-import schemacrawler.schema.Table;
-import schemacrawler.schemacrawler.ExcludeAll;
-import schemacrawler.schemacrawler.RegularExpressionInclusionRule;
-import schemacrawler.schemacrawler.SchemaCrawlerException;
-import schemacrawler.schemacrawler.SchemaCrawlerOptions;
-import schemacrawler.schemacrawler.SchemaInfoLevelBuilder;
-import schemacrawler.utility.SchemaCrawlerUtility;
 
 /**
  *
@@ -58,22 +45,33 @@ import schemacrawler.utility.SchemaCrawlerUtility;
 @SuppressWarnings("javadoc")
 public class DefaultDBStructureManipulatorDBTest {
 
-	private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE PUBLIC.TEST_TABLE\r\n"
-			+ "(COL1 INTEGER NOT NULL,\r\n" + "COL2 CHAR(25),\r\n" + "COL3 VARCHAR(25) NOT NULL,\r\n" + "COL4 DATE,\r\n"
-			+ "PRIMARY KEY (COL1))";
+	private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE PUBLIC.TEST_TABLE (COL1 INTEGER NOT NULL, COL2 CHAR(25), "
+			+ "COL3 VARCHAR(25) NOT NULL, COL4 DATE, PRIMARY KEY (COL1))";
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
 	@Mock
-	private TransactionHandler m_transactionHandler;
-	@Mock
 	private KNIMEDBProperties m_knimedbProperties;
-
+	@Mock
+	private TransactionHandler m_transactionHandler;
 	@Mock
 	private ExecutionMonitor m_executionMonitor;
 
+	private SQLDialect m_dialect;
+
+	private DBStatementManipulator m_statementManipulator;
+
+	private DBTableStatmentCreator m_statmentCreator;
+
 	private H2Database m_database;
+
+	@Before
+	public void setUp() {
+		m_dialect = new DefaultDialect();
+		m_statementManipulator = new DefaultDBStatementManipulator();
+		m_statmentCreator = new DefaultDBTableStatmentCreator(m_dialect, m_statementManipulator);
+	}
 
 	@After
 	public void tearDown() throws SQLException {
@@ -82,131 +80,87 @@ public class DefaultDBStructureManipulatorDBTest {
 		}
 	}
 
+	private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
+		return new DefaultDBStructureManipulator(connectionProvider, m_knimedbProperties, m_transactionHandler,
+				m_dialect, m_statmentCreator);
+	}
+
 	@Test
-	public void canDropDatabaseTable() throws CanceledExecutionException, SQLException {
+	public void canDropTable() throws CanceledExecutionException, SQLException {
 		// given
 		m_database = H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build();
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
-		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(
-				m_database.connectionProvider(), m_knimedbProperties, m_transactionHandler);
-
+		final DBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 		final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("TEST_TABLE", "PUBLIC");
+
 		// when
 		structureManipulator.dropTable(m_executionMonitor, dbSchemaObject);
+
 		// then
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 	}
 
-	// @Test
-	public void canCreateDatabaseTable() throws CanceledExecutionException, SQLException, SchemaCrawlerException {
+	@Test
+	public void canCreateTable() throws Exception {
 		// given
 		m_database = H2Database.builder().build();
-		final DefaultDBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(
-				m_database.connectionProvider(), m_knimedbProperties, m_transactionHandler);
+		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(
+				m_database.connectionProvider());
 
-		final SQLDialect dialect = new DefaultDialect();
-		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
+		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
 		final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("TEST_TABLE", "PUBLIC");
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
 		final DBKey[] keys = new DBKey[] {};
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(dbSchemaObject, columns, keys)
-				.build();
-		final DBTableStatmentCreator statmentCreator = new DefaultDBTableStatmentCreator(dialect, statementManipulator,
-				tableParameters);
 
-		// when
-		structureManipulator.createTable(m_executionMonitor, statmentCreator);
-
-		// thenp
-		final Connection connection = m_database.connect();
-		final SchemaCrawlerOptions options = new SchemaCrawlerOptions();
-		options.setSchemaInfoLevel(SchemaInfoLevelBuilder.standard());
-		options.setRoutineInclusionRule(new ExcludeAll());
-		options.setSchemaInclusionRule(new RegularExpressionInclusionRule(".*PUBLIC"));
-
-		// Get the schema definition
-		final Catalog catalog = SchemaCrawlerUtility.getCatalog(connection, options);
-
-		final Schema schema = first(catalog.getSchemas());
-		final Table table = first(catalog.getTables(schema));
-		table.getColumns().forEach(column -> {
-			assertThat(column.getName(), is("USER_NAME"));
-			assertThat(column.getType().getName(), is("VARCHAR"));
-		});
-	}
-
-	// @Test
-	public void canCreateDatabaseTable2()
-			throws CanceledExecutionException, SQLException, SchemaCrawlerException, IOException {
-		// given
-		m_database = H2Database.builder().build();
-		final DefaultDBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(
-				m_database.connectionProvider(), m_knimedbProperties, m_transactionHandler);
-
-		final SQLDialect dialect = new DefaultDialect();
-		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
-
-		final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("TEST_TABLE", "PUBLIC");
-
-		final DataTableFromCSV dataTableFromCSV = DataTableFromCSV
-				.createDataTableMockFromCSV("src/org/knime/database/sql/insert.csv");
-
-		final DBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();
-		final KNIME2DBTypeConverterFactory[] knime2DBConverterFactories = { new DBTypeConverterInteger(),
-				new DefaultKNIME2DBTypeConverter() };
-		converterRegistry.add(knime2DBConverterFactories);
-
-		// dataTableFromCSV.get
-
-		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
-		final DBKey[] keys = new DBKey[] {};
 		final CreateTableParameters tableParameters = CreateTableParameters.builder(dbSchemaObject, columns, keys)
 				.build();
 
-		final DBTableStatmentCreator statmentCreator = new DefaultDBTableStatmentCreator(dialect, statementManipulator,
-				tableParameters);
-
 		// when
-		structureManipulator.createTable(m_executionMonitor, statmentCreator);
+		structureManipulator.createTable(m_executionMonitor, tableParameters);
 
 		// then
-		final Connection connection = m_database.connect();
-		final SchemaCrawlerOptions options = new SchemaCrawlerOptions();
-		options.setSchemaInfoLevel(SchemaInfoLevelBuilder.standard());
-		options.setRoutineInclusionRule(new ExcludeAll());
-		options.setSchemaInclusionRule(new RegularExpressionInclusionRule(".*PUBLIC"));
-
-		// Get the schema definition
-		final Catalog catalog = SchemaCrawlerUtility.getCatalog(connection, options);
-
-		final Schema schema = first(catalog.getSchemas());
-		final Table table = first(catalog.getTables(schema));
-		table.getColumns().forEach(column -> {
-			assertThat(column.getName(), is("USER_NAME"));
-			assertThat(column.getType().getName(), is("VARCHAR"));
+		m_database.getValidator().hasTable("TEST_TABLE");
+		m_database.getValidator().verifyMetadata(metadata -> {
+			try (final ResultSet rs = metadata.getColumns(null, null, "TEST_TABLE", null)) {
+				rs.next();
+				assertThat(rs.getString(DBValidator.COLUMN_NAME), is("USER_NAME"));
+				assertThat(rs.getString(DBValidator.TYPE_NAME), is("VARCHAR"));
+				assertThat(rs.getInt(DBValidator.COLUMN_SIZE), is(250));
+				assertThat(rs.getBoolean(DBValidator.NULLABLE), is(FALSE));
+			}
 		});
 	}
 
-	public static <T> T first(final Collection<T> collection) {
-		return collection.iterator().next();
-	}
+	@Test
+	public void canCreateTableWithPK() throws Exception {
+		// given
+		m_database = H2Database.builder().build();
+		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(
+				m_database.connectionProvider());
 
-	// @Test
-	/*
-	 * public void canCreateTableAsSelect() throws CanceledExecutionException,
-	 * SQLException { // given m_database = H2Database.builder().build();
-	 * structureManipulator = new
-	 * DefaultDBStructureManipulator(m_database.connect(), m_transactionHandler,
-	 * m_knimedbProperties);
-	 *
-	 * when(m_statmentCreator.getCreateTableStatment()).thenReturn(new
-	 * SQLQuery(CREATE_TABLE_SCRIPT)); // when
-	 * structureManipulator.createTable(m_executionMonitor, m_statmentCreator);
-	 *
-	 * // then assertThat(m_database.getValidator().hasTable("TEST_TABLE"),
-	 * is(TRUE)); }
-	 */
+		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
+
+		final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("TEST_TABLE", "PUBLIC");
+		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
+		final DBKey[] keys = { new DBKey("pk", new HashSet<>(Arrays.asList(columns)), true) };
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(dbSchemaObject, columns, keys)
+				.build();
+
+		// when
+		structureManipulator.createTable(m_executionMonitor, tableParameters);
+
+		// then
+		m_database.getValidator().hasTable("TEST_TABLE");
+		m_database.getValidator().verifyMetadata(metadata -> {
+			try (final ResultSet rs = metadata.getPrimaryKeys(null, null, "TEST_TABLE")) {
+				rs.next();
+				assertThat(rs.getString(DBValidator.PK_NAME), is("PK"));
+				assertThat(rs.getString(DBValidator.TABLE_NAME), is("TEST_TABLE"));
+				assertThat(rs.getString(DBValidator.COLUMN_NAME), is("USER_NAME"));
+			}
+		});
+	}
 
 }

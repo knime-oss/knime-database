@@ -66,54 +66,39 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
 
     private final SQLDialect m_dialect;
 
-    private final DBSchemaObject m_schemaObject;
-
-    private final DBColumn[] m_columns;
-
-    private final DBKey[] m_keys;
-
-    private final boolean m_temporary;
-
-    private final boolean m_ifNotExists;
-
-    private final String m_additionalSQLStatement;
-
-    public DefaultDBTableStatmentCreator(final SQLDialect dialect, final DBStatementManipulator statementManipulator,
-        final CreateTableParameters parameters) {
+    /**
+     * @param dialect
+     * @param statementManipulator
+     */
+    public DefaultDBTableStatmentCreator(final SQLDialect dialect, final DBStatementManipulator statementManipulator) {
         m_statementManipulator = statementManipulator;
         m_dialect = dialect;
-        m_schemaObject = parameters.getSchemaObject();
-        m_columns = parameters.getColumns();
-        m_keys = parameters.getKeys();
-        m_temporary = parameters.isTemporary();
-        m_ifNotExists = parameters.isIfNotExists();
-        m_additionalSQLStatement = parameters.getAdditionalSQLStatement();
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public Optional<SQLQuery> getTableExistsStatment() {
-        return Optional.of(new SQLQuery("SELECT 1 as tmpcol FROM " + m_schemaObject.getFullName()));
+    public Optional<SQLQuery> getTableExistsStatment(final DBSchemaObject schemaObject) {
+        return Optional.of(new SQLQuery(m_statementManipulator.forMetadataOnly("SELECT 1 as tmpcol FROM " + schemaObject.getFullName())));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery getCreateTableStatment() {
-
+    public SQLQuery getCreateTableStatment(final CreateTableParameters parameters) {
         final StringBuilder builder = new StringBuilder();
-        builder.append(getCreateTableFragment(m_schemaObject, m_temporary, m_ifNotExists)).append(" (")
-            .append(getColumnDefinitionFragment(m_columns));
-        if (m_keys.length == 0) {
+        builder.append(
+            getCreateTableFragment(parameters.getSchemaObject(), parameters.isTemporary(), parameters.isIfNotExists()))
+            .append(" (").append(getColumnDefinitionFragment(parameters.getColumns()));
+        if (parameters.getKeys().length == 0) {
             builder.append(")");
         } else {
-            builder.append(", ").append(getTableConstraintsFragment(m_keys)).append(")");
+            builder.append(", ").append(getTableConstraintsFragment(parameters.getKeys())).append(")");
         }
-        if (!StringUtils.isBlank(m_additionalSQLStatement)) {
-            builder.append(" ").append(m_additionalSQLStatement);
+        if (!StringUtils.isBlank(parameters.getAdditionalSQLStatement())) {
+            builder.append(" ").append(parameters.getAdditionalSQLStatement());
         }
         builder.append(m_dialect.terminalCharacter());
         return new SQLQuery(builder.toString());

@@ -22,17 +22,17 @@ public class DefaultDBValidator implements DBValidator {
 		m_metaData = m_connection.getMetaData();
 	}
 
+	@Override
+	public void verifyMetadata(final MetadataConsumer consumer) throws SQLException {
+		consumer.verify(m_metaData);
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */
 	@Override
 	public String getValidateConnectionQuery() {
 		return "SELECT 1";
-	}
-
-	@Override
-	public void validate(final ValidationConsumer consumer) throws Exception {
-		consumer.validate(m_connection);
 	}
 
 	/**

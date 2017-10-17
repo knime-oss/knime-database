@@ -51,7 +51,6 @@ package org.knime.database.api.impl;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLDialect;
-import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
 
@@ -78,8 +77,8 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
-    public DBTableStatmentCreator getDBTableStatmentCreatorBy(final CreateTableParameters parameters) {
-        return new DefaultDBTableStatmentCreator(m_dialect, m_statementManipulator, parameters);
+    public DBTableStatmentCreator getDBTableStatmentCreator() {
+        return new DefaultDBTableStatmentCreator(m_dialect, m_statementManipulator);
     }
 
 }

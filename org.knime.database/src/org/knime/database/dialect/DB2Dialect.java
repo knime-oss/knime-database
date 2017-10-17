@@ -66,4 +66,12 @@ public class DB2Dialect implements SQLDialect {
         return "USER TEMPORARY";
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean supportsIfNotExists() {
+        return false;
+    }
+
 }

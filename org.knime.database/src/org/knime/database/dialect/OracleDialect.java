@@ -57,7 +57,7 @@ import org.knime.database.api.SQLDialect;
 public class OracleDialect implements SQLDialect {
 
     /**
-     * 
+     *
      * {@inheritDoc}
      */
     @Override
@@ -66,12 +66,20 @@ public class OracleDialect implements SQLDialect {
     }
 
     /**
-     * 
+     *
      * {@inheritDoc}
      */
     @Override
     public String temporary() {
         return "GLOBAL TEMPORARY";
     }
-    
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean supportsIfNotExists() {
+        return false;
+    }
+
 }

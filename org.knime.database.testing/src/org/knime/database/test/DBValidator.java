@@ -19,6 +19,7 @@
 package org.knime.database.test;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 
 /**
@@ -27,15 +28,14 @@ import java.sql.SQLException;
  */
 public interface DBValidator {
 
-	String getValidateConnectionQuery();
-
-	void validate(final ValidationConsumer consumer) throws Exception;
-
-	Boolean hasTable(String tableNamePattern) throws SQLException;
-
-	int queryRowNumbers(String query) throws SQLException;
-
-	String getDatabaseProductName() throws SQLException;
+	// Metadata constants
+	String TABLE_NAME = "TABLE_NAME";
+	String TABLE_TYPE = "TABLE_TYPE";
+	String COLUMN_NAME = "COLUMN_NAME";
+	String TYPE_NAME = "TYPE_NAME";
+	String COLUMN_SIZE = "COLUMN_SIZE";
+	String NULLABLE = "NULLABLE";
+	String PK_NAME = "PK_NAME";
 
 	@FunctionalInterface
 	public interface DBValidatorSupplier<V extends DBValidator> {
@@ -44,9 +44,18 @@ public interface DBValidator {
 	}
 
 	@FunctionalInterface
-	public interface ValidationConsumer {
-
-		void validate(Connection connection) throws Exception;
+	public interface MetadataConsumer {
+		void verify(DatabaseMetaData metaData) throws SQLException;
 	}
+
+	void verifyMetadata(final MetadataConsumer consumer) throws Exception;
+
+	String getValidateConnectionQuery();
+
+	Boolean hasTable(String tableNamePattern) throws SQLException;
+
+	int queryRowNumbers(String query) throws SQLException;
+
+	String getDatabaseProductName() throws SQLException;
 
 }

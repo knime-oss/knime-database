@@ -46,7 +46,7 @@ import org.knime.database.api.impl.writer.DefaultDMLMethodCreator;
 import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.test.AbstractDBTest;
-import org.knime.database.test.H2Database;
+import org.knime.database.test.db.H2Database;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
 import org.knime.database.types.converter.numeric.DBTypeConverterInteger;

@@ -1,4 +1,4 @@
-package org.knime.database.test;
+package org.knime.database.test.db;
 
 import static org.knime.database.test.DBProperties.PASSWORD;
 import static org.knime.database.test.DBProperties.SCRIPT_RESET_DB;
@@ -10,6 +10,8 @@ import java.sql.Statement;
 
 import org.knime.database.api.DBType;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.test.DBProperties;
+import org.knime.database.test.db.AbstractDatabase.DatabaseVO;
 import org.knime.database.test.validator.DefaultDBValidator;
 
 /**

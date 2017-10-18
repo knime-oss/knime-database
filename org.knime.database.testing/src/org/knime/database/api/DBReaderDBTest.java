@@ -19,7 +19,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.test.AbstractDBTest;
-import org.knime.database.test.H2Database;
+import org.knime.database.test.db.H2Database;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.mockito.Mock;

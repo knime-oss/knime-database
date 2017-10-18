@@ -1,4 +1,4 @@
-package org.knime.database.test;
+package org.knime.database.test.db;
 
 import static org.knime.database.test.DBProperties.DATABASE;
 import static org.knime.database.test.DBProperties.HOST;
@@ -14,44 +14,46 @@ import java.util.Objects;
 
 import org.knime.database.api.DBType;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.test.DBProperties;
+import org.knime.database.test.db.AbstractDatabase.DatabaseVO;
 import org.knime.database.test.validator.DefaultDBValidator;
 
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
-public class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidator> {
+public class PostgresDatabase extends AbstractDatabase<DefaultDBValidator> {
 
-	private static final DBProperties PROPERTIES = new DBProperties(DBType.MS_SQL_SERVER);
+	private static final DBProperties PROPERTIES = new DBProperties(DBType.POSTGRES);
 
-	public static MSSQLServerBuilder builder() {
-		return new MSSQLServerBuilder();
+	public static PostgresBuilder builder() {
+		return new PostgresBuilder();
 	}
 
-	private MSSQLServerDatabase(final DatabaseVO databaseVO) throws SQLException {
+	private PostgresDatabase(final DatabaseVO databaseVO) throws SQLException {
 		super(databaseVO, connection -> new DefaultDBValidator(connection));
 	}
 
 	@Override
 	protected void cleanDatabase(final Connection connection) throws SQLException {
 		try (final Statement statement = connection.createStatement()) {
-			statement.execute(PROPERTIES.get(SCRIPT_RESET_DB));
+			statement.execute(String.format(PROPERTIES.get(SCRIPT_RESET_DB), getUser()));
 		}
 	}
 
-	public static class MSSQLServerBuilder extends AbstractRemoteBuilder<MSSQLServerBuilder, MSSQLServerDatabase> {
+	public static class PostgresBuilder extends AbstractRemoteBuilder<PostgresBuilder, PostgresDatabase> {
 
-		private static final String DB_URL_PREFIX = "jdbc:jtds:sqlserver://";
+		private static final String DB_URL_PREFIX = "jdbc:postgresql://";
 
 		private String m_database = PROPERTIES.get(DATABASE);
 
 		@SuppressWarnings("boxing")
-		private MSSQLServerBuilder() {
-			super(DBType.MS_SQL_SERVER, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST),
+		private PostgresBuilder() {
+			super(DBType.POSTGRES, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST),
 					Integer.valueOf(PROPERTIES.get(PORT)));
 		}
 
-		public MSSQLServerBuilder withDatabase(final String database) {
+		public PostgresBuilder withDatabase(final String database) {
 			Objects.requireNonNull(database);
 			m_database = database;
 			return this;
@@ -59,10 +61,10 @@ public class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidator> {
 
 		@Override
 		@SuppressWarnings("resource")
-		public MSSQLServerDatabase build() throws SQLException {
+		public PostgresDatabase build() throws SQLException {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;
-			return new MSSQLServerDatabase(
+			return new PostgresDatabase(
 					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript));
 		}
 

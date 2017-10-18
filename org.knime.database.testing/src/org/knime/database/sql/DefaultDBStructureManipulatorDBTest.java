@@ -32,7 +32,7 @@ import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
 import org.knime.database.test.AbstractDBTest;
 import org.knime.database.test.DBValidator;
-import org.knime.database.test.H2Database;
+import org.knime.database.test.db.H2Database;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;

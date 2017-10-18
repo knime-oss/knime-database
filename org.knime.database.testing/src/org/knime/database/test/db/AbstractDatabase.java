@@ -1,4 +1,4 @@
-package org.knime.database.test;
+package org.knime.database.test.db;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -16,6 +16,8 @@ import org.knime.database.connection.DefaultDBConnectionManager;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.logger.DBLoggerHelper;
+import org.knime.database.test.DBValidator;
+import org.knime.database.test.Database;
 import org.knime.database.test.DBValidator.DBValidatorSupplier;
 
 /**

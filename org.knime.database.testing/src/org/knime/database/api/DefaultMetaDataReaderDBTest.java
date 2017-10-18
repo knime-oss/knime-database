@@ -26,7 +26,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
 import org.knime.database.test.AbstractDBTest;
-import org.knime.database.test.H2Database;
+import org.knime.database.test.db.H2Database;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 import org.mockito.Mock;

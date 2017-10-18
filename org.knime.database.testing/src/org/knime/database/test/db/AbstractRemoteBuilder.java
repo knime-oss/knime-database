@@ -16,11 +16,12 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.test;
+package org.knime.database.test.db;
 
 import java.util.Objects;
 
 import org.knime.database.api.DBType;
+import org.knime.database.test.Database;
 import org.knime.database.test.Database.RemoteDatabaseBuilder;
 
 @SuppressWarnings({ "unchecked", "rawtypes" })

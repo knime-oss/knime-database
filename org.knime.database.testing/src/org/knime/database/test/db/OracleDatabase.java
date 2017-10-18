@@ -1,4 +1,4 @@
-package org.knime.database.test;
+package org.knime.database.test.db;
 
 import static org.knime.database.test.DBProperties.DATABASE;
 import static org.knime.database.test.DBProperties.HOST;
@@ -14,6 +14,8 @@ import java.util.Objects;
 
 import org.knime.database.api.DBType;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.test.DBProperties;
+import org.knime.database.test.db.AbstractDatabase.DatabaseVO;
 import org.knime.database.test.validator.OracleDBValidator;
 
 /**

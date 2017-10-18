@@ -28,6 +28,12 @@ import org.junit.After;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
+import org.knime.database.test.db.H2Database;
+import org.knime.database.test.db.MSSQLServerDatabase;
+import org.knime.database.test.db.MySQLDatabase;
+import org.knime.database.test.db.OracleDatabase;
+import org.knime.database.test.db.PostgresDatabase;
+import org.knime.database.test.db.SQLiteDatabase;
 
 @SuppressWarnings("javadoc")
 @RunWith(Parameterized.class)

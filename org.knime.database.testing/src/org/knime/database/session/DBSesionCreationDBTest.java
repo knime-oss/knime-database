@@ -7,16 +7,15 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
 
 import java.sql.Connection;
-import java.sql.SQLException;
 import java.sql.Statement;
 
 import org.hamcrest.Matchers;
 import org.junit.Test;
-import org.junit.runners.Parameterized.Parameters;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBReader;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
@@ -38,11 +37,6 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 @SuppressWarnings("javadoc")
 public class DBSesionCreationDBTest extends AbstractParametrizedDBTest {
 
-	@Parameters(name = "{index}: {0}")
-	public static Iterable<Object[]> data() throws SQLException {
-		return generateData();
-	}
-
 	public DBSesionCreationDBTest(final String testName, final Database<?> database) {
 		super(testName, database);
 	}
@@ -53,8 +47,8 @@ public class DBSesionCreationDBTest extends AbstractParametrizedDBTest {
 
 			// DBSessionInformation
 
-			final String id = session.getID();
-			assertThat(id, not(isEmptyOrNullString()));
+			final DBSessionID id = session.getID();
+			assertThat(id.getID(), not(isEmptyOrNullString()));
 
 			final DBType type = session.getDBType();
 			assertThat(type, is(m_database.getDbType()));

@@ -62,7 +62,7 @@ public interface DBSessionInformation extends DBTypeProvider {
     /**
      * @return the unique ID of this {@link DBSession}
      */
-    String getID();
+    DBSessionID getID();
 
     /**
      * @return the {@link Version} of the {@link DBSessionProvider} to use

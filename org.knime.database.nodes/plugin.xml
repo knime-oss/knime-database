@@ -13,6 +13,11 @@
             deprecated="false"
             factory-class="org.knime.database.node.connect.genericconnector.DBConnectorNodeFactory">
       </node>
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.io.reader.DBReaderNodeFactory">
+      </node>
    </extension>
    <extension
          point="org.knime.workbench.repository.categories">

@@ -49,28 +49,27 @@
 package org.knime.database.port;
 
 import java.io.IOException;
-import java.util.Optional;
 import java.util.zip.ZipEntry;
 
 import javax.swing.JComponent;
 
 import org.knime.core.data.util.NonClosableInputStream;
 import org.knime.core.data.util.NonClosableOutputStream;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.ModelContent;
 import org.knime.core.node.ModelContentRO;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
-import org.knime.database.api.DBSession;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
-import org.knime.database.session.DBSessionCache;
 
 /**
  * {@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database.
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBSessionPortObjectSpec implements PortObjectSpec {
+public class DBSessionPortObjectSpec extends AbstractDBSessionPortObject implements PortObjectSpec {
 
     /**
      * A serializer for {@link DBSessionPortObjectSpec}s.
@@ -79,11 +78,9 @@ public class DBSessionPortObjectSpec implements PortObjectSpec {
      * @noreference This class is not intended to be referenced by clients.
      */
     public static class Serializer extends PortObjectSpecSerializer<DBSessionPortObjectSpec> {
-        /**
-         *
-         */
         private static final String ZIP_ENTRY = "DBSessionInfo";
 
+        @SuppressWarnings("resource")
         @Override
         public DBSessionPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in)
             throws IOException {
@@ -91,36 +88,32 @@ public class DBSessionPortObjectSpec implements PortObjectSpec {
             if (!ze.getName().equals(ZIP_ENTRY)) {
                 throw new IOException("Key \"" + ze.getName() + "\" does not " + " match expected zip entry name");
             }
-            ModelContentRO model = ModelContent.loadFromXML(new NonClosableInputStream.Zip(in));
-            String id = model.getString("ID", "");
-            Optional<DBSession> optional = DBSessionCache.get(id);
-            return new DBSessionPortObjectSpec(optional.orElse(null));
+            final ModelContentRO model = ModelContent.loadFromXML(new NonClosableInputStream.Zip(in));
+            DBSessionID sessionID;
+            try {
+                sessionID = DBSessionID.fromConfigRO(model);
+                return new DBSessionPortObjectSpec(sessionID);
+            } catch (InvalidSettingsException e) {
+                throw new IOException(e);
+            }
         }
 
+        @SuppressWarnings("resource")
         @Override
         public void savePortObjectSpec(final DBSessionPortObjectSpec portObjectSpec,
             final PortObjectSpecZipOutputStream out) throws IOException {
-            ModelContent model = new ModelContent("DBSession");
-            model.addString("ID", portObjectSpec.getSessionInformation().getID());
+            final ModelContent model = new ModelContent("DBSession");
+            portObjectSpec.getSessionID().saveToConfigWO(model);
             out.putNextEntry(new ZipEntry(ZIP_ENTRY));
             model.saveToXML(new NonClosableOutputStream.Zip(out));
         }
     }
 
-    private final DBSessionInformation m_sessionInfo;
-
     /**
-     * @param sessionInfo {@link DBSessionInformation}
+     * @param sessionID the unique db session id
      */
-    public DBSessionPortObjectSpec(final DBSessionInformation sessionInfo) {
-        m_sessionInfo = sessionInfo;
-    }
-
-    /**
-     * @return the sessionInfo
-     */
-    public DBSessionInformation getSessionInformation() {
-        return m_sessionInfo;
+    public DBSessionPortObjectSpec(final DBSessionID sessionID) {
+        super(sessionID);
     }
 
     /**
@@ -130,12 +123,4 @@ public class DBSessionPortObjectSpec implements PortObjectSpec {
     public JComponent[] getViews() {
         return new JComponent[] {getDBSessionInfoView()};
     }
-
-    /**
-     * @return
-     */
-    protected DBSessionInformationView getDBSessionInfoView() {
-        return new DBSessionInformationView(getSessionInformation());
-    }
-
 }

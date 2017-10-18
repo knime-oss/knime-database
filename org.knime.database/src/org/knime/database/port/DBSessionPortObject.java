@@ -50,6 +50,8 @@ package org.knime.database.port;
 
 import java.io.IOException;
 
+import javax.swing.JComponent;
+
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.port.PortObject;
@@ -58,6 +60,7 @@ import org.knime.core.node.port.PortObjectZipInputStream;
 import org.knime.core.node.port.PortObjectZipOutputStream;
 import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.PortTypeRegistry;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 
 /**
@@ -65,7 +68,7 @@ import org.knime.database.api.DBSessionInformation;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBSessionPortObject extends DBSessionPortObjectSpec implements PortObject {
+public class DBSessionPortObject extends AbstractDBSessionPortObject implements PortObject {
 
     /**
      * Database port type.
@@ -78,7 +81,6 @@ public class DBSessionPortObject extends DBSessionPortObjectSpec implements Port
     public static final PortType TYPE_OPTIONAL =
         PortTypeRegistry.getInstance().getPortType(DBSessionPortObject.class, true);
 
-
     /**
      * A serializer for {@link DBSessionPortObject}s.
      *
@@ -86,7 +88,6 @@ public class DBSessionPortObject extends DBSessionPortObjectSpec implements Port
      * @noreference This class is not intended to be referenced by clients.
      */
     public static class Serializer extends PortObjectSerializer<DBSessionPortObject> {
-
         /**
          * {@inheritDoc}
          */
@@ -103,16 +104,16 @@ public class DBSessionPortObject extends DBSessionPortObjectSpec implements Port
         @Override
         public DBSessionPortObject loadPortObject(final PortObjectZipInputStream in, final PortObjectSpec spec,
             final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
-            return new DBSessionPortObject(((DBSessionPortObjectSpec)spec).getSessionInformation());
+            return new DBSessionPortObject(((DBSessionPortObjectSpec)spec).getSessionID());
         }
 
     }
 
     /**
-     * @param sessionInfo
+     * @param sessionID
      */
-    public DBSessionPortObject(final DBSessionInformation sessionInfo) {
-        super(sessionInfo);
+    public DBSessionPortObject(final DBSessionID sessionID) {
+        super(sessionID);
     }
 
     /**
@@ -128,6 +129,14 @@ public class DBSessionPortObject extends DBSessionPortObjectSpec implements Port
      */
     @Override
     public PortObjectSpec getSpec() {
-        return this;
+        return new DBSessionPortObjectSpec(getSessionID());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public JComponent[] getViews() {
+        return new JComponent[] {getDBSessionInfoView()};
     }
 }

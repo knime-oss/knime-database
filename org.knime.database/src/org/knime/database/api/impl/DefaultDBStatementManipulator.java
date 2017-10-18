@@ -19,7 +19,10 @@ package org.knime.database.api.impl;
 
 import java.util.Random;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.SQLQuery;
+import org.knime.database.metadata.model.DBSchemaObject;
 
 /**
  *
@@ -27,7 +30,7 @@ import org.knime.database.api.DBStatementManipulator;
  */
 public class DefaultDBStatementManipulator implements DBStatementManipulator {
 
-    private final Random m_rand = new Random();
+    private final Random m_random = new Random();
 
     /**
      * {@inheritDoc}
@@ -41,18 +44,33 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
      * {@inheritDoc}
      */
     @Override
-    public String forMetadataOnly(final String sql) {
-        return "SELECT * FROM (" + sql + ") " + getTempTableName() + " WHERE (1 = 0)";
+    public String getSQLTableName(final String schema, final String table) {
+        return StringUtils.isBlank(schema) ? quoteIdentifier(table) :
+            quoteIdentifier(schema) + "." + quoteIdentifier(table);
     }
 
     /**
-     * Returns a random name for a temporary table.
-     *
-     * @return a random table name
+     * @param table {@link DBSchemaObject}
+     * @return the full name of the table that can be used in SQL statements
      */
-    protected final String getTempTableName() {
-        return "tempTable_" + Math.abs(m_rand.nextLong());
+    @Override
+    public String getSQLTableName(final DBSchemaObject table) {
+        return getSQLTableName(table.getSchemaName(), table.getName());
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery forMetadataOnly(final SQLQuery sql) {
+        return new SQLQuery("SELECT * FROM (" + sql.getQuery() + ") " + getTempTableName() + " WHERE (1 = 0)");
+    }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getTempTableName() {
+        return "tempTable_" + Math.abs(m_random.nextLong());
+    }
 }

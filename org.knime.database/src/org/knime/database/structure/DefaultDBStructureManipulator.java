@@ -56,10 +56,10 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Optional;
 
-import org.apache.commons.lang3.NotImplementedException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
+import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLDialect;
 import org.knime.database.api.SQLQuery;
@@ -75,6 +75,9 @@ import org.knime.database.metadata.model.DBSchemaObject;
  */
 public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
+    private static final NodeLogger LOGGER =
+            NodeLogger.getLogger(DefaultDBStructureManipulator.class);
+
     private final ConnectionProvider m_connectionProvider;
 
     private KNIMEDBProperties m_knimedbProperties;
@@ -85,20 +88,25 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private final DBTableStatmentCreator m_statmentCreator;
 
+    private DBStatementManipulator m_statementManipulator;
+
     public DefaultDBStructureManipulator(final ConnectionProvider connectionProvider,
         final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler,
-        final SQLDialect dialect, final DBTableStatmentCreator statmentCreator) {
+        final SQLDialect dialect, final DBTableStatmentCreator statementCreator,
+        final DBStatementManipulator statementManipulator) {
         requireNonNull(connectionProvider);
         requireNonNull(knimedbProperties);
         requireNonNull(transactionHandler);
         requireNonNull(dialect);
-        requireNonNull(statmentCreator);
+        requireNonNull(statementCreator);
+        requireNonNull(statementManipulator);
 
         m_connectionProvider = connectionProvider;
         m_knimedbProperties = knimedbProperties;
         m_transactionHandler = transactionHandler;
         m_dialect = dialect;
-        m_statmentCreator = statmentCreator;
+        m_statmentCreator = statementCreator;
+        m_statementManipulator = statementManipulator;
     }
 
     /**
@@ -114,7 +122,8 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 final Statement statement = connection.createStatement();
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 final AutoRollback autoRollback = new AutoRollback(connection)) {
-            final String query = String.format("DROP TABLE %s", schemaObject.getFullName());
+            final String tableName = m_statementManipulator.getSQLTableName(schemaObject);
+            final String query = String.format("DROP TABLE %s", tableName);
             statement.execute(query);
             autoRollback.commit();
         }
@@ -138,6 +147,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
             final SQLQuery query = m_statmentCreator.getCreateTableStatment(parameters);
             try (final Statement statement = connection.createStatement()) {
+                LOGGER.debug("Executing SQL statement \"" + query.getQuery() + "\"");
                 statement.execute(query.getQuery());
             }
             autoRollback.commit();
@@ -155,7 +165,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     protected boolean isTableExists(final Connection connection, final DBSchemaObject schemaObject)
         throws SQLException {
         final NodeLogger logger = NodeLogger.getLogger(getClass());
-        final String tableName = schemaObject.getFullName();
+        final String tableName = m_statementManipulator.getSQLTableName(schemaObject);
         logger.debug("Checking if table " + tableName + " exists");
         final Optional<SQLQuery> ifExistsQuery = m_statmentCreator.getTableExistsStatment(schemaObject);
         if (ifExistsQuery.isPresent()) {
@@ -179,9 +189,17 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     @Override
     public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DBSchemaObject schemaObject,
         final SQLQuery query) throws CanceledExecutionException, SQLException {
+        executionMonitor.checkCanceled();
+        try (final Connection connection = m_connectionProvider.getConnection();
+                final Statement statement = connection.createStatement();
+                final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                final AutoRollback autoRollback = new AutoRollback(connection)) {
 
-        // TODO Implement when it will be needed
-        throw new NotImplementedException("Not implemented yet!");
+            final String tableName = m_statementManipulator.getSQLTableName(schemaObject);
+            final String queryStatement = String.format("CREATE TABLE %s AS (%s)", tableName, query.getQuery());
+            statement.execute(queryStatement);
+            autoRollback.commit();
+        }
     }
 
 }

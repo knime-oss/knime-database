@@ -50,8 +50,8 @@ package org.knime.database.session;
 
 import java.util.Objects;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.util.Version;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBType;
@@ -70,7 +70,7 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
 
     private final Version m_dbVersion;
 
-    private final String m_id;
+    private final DBSessionID m_id;
 
     private final DriverDefinition m_driverDefinition;
 
@@ -92,15 +92,9 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     public DefaultDBSessionInformation(final DBType type, final Version dbVersion,
         final DriverDefinition driverDefinition, final DBConnectionProperties connProperties,
         final KNIMEDBProperties knimeProperties, final JdbcProperties jdbcProperties) {
-        this(type, dbVersion, createID(), driverDefinition, connProperties, knimeProperties, jdbcProperties);
+        this(type, dbVersion, new DBSessionID(), driverDefinition, connProperties, knimeProperties, jdbcProperties);
     }
 
-    /**
-     * @return a unique id
-     */
-    private static String createID() {
-        return java.util.UUID.randomUUID().toString();
-    }
 
     /**
      * @param type {@link DBType}
@@ -112,14 +106,11 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * @param jdbcProperties {@link JdbcProperties}
      *
      */
-    public DefaultDBSessionInformation(final DBType type, final Version dbVersion, final String id,
+    public DefaultDBSessionInformation(final DBType type, final Version dbVersion, final DBSessionID id,
         final DriverDefinition driverDefinition, final DBConnectionProperties connProperties,
         final KNIMEDBProperties knimeProperties, final JdbcProperties jdbcProperties) {
         Objects.requireNonNull(type, "type must not be null");
         Objects.requireNonNull(dbVersion, "dbVersion must not be null");
-        if (StringUtils.isBlank(id)) {
-            throw new IllegalArgumentException("id must not be empty");
-        }
         Objects.requireNonNull(driverDefinition, "driverDefinition must not be null");
         Objects.requireNonNull(connProperties, "connProperties must not be null");
         Objects.requireNonNull(knimeProperties, "knimeProperties must not be null");
@@ -146,7 +137,7 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * {@inheritDoc}
      */
     @Override
-    public String getID() {
+    public DBSessionID getID() {
         return m_id;
     }
 

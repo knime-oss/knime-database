@@ -17,12 +17,13 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLDialect;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
+import org.knime.database.api.impl.DefaultDBSchemaObject;
+import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -37,8 +38,9 @@ public class DefaultDBStructureManipulatorTest {
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
-	@InjectMocks
 	private DefaultDBStructureManipulator structureManipulator;
+
+	private DBSchemaObject m_dbSchemaObject;
 
 	@Mock
 	private ConnectionProvider m_connectionProvider;
@@ -57,8 +59,6 @@ public class DefaultDBStructureManipulatorTest {
 	private SQLDialect dialect;
 	@Mock
 	private CreateTableParameters m_createTableParameters;
-	@Mock
-	private DBSchemaObject m_dbSchemaObject;
 
 	@Mock
 	private Statement m_statement;
@@ -68,6 +68,9 @@ public class DefaultDBStructureManipulatorTest {
 	@Before
 	public void setUp() throws SQLException {
 		when(m_connectionProvider.getConnection()).thenReturn(m_connection);
+		m_dbSchemaObject = new DefaultDBSchemaObject("myTable");
+		structureManipulator = new DefaultDBStructureManipulator(m_connectionProvider, m_knimedbProperties,
+				m_transactionHandler, dialect, m_statmentCreator, new DefaultDBStatementManipulator());
 	}
 
 	@Test(expected = CanceledExecutionException.class)

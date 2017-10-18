@@ -65,8 +65,6 @@ public class MSSQLServerSessionProvider extends DefaultDBSessionProvider {
 		final KNIMEDBProperties knimedbProperties = sessionParameters.getKnimedbProperties();
 		final TransactionHandler transactionHandler = sessionParameters.getTransactionHandler();
 
-		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, knimedbProperties);
-
 		final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
 
 		final SQLDialect sqlDialect = new MSSQLServerDialect();
@@ -77,11 +75,14 @@ public class MSSQLServerSessionProvider extends DefaultDBSessionProvider {
 				dbStatementManipulator);
 
 		final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
-				knimedbProperties, transactionHandler, sqlDialect, dbStatementGenerator.getDBTableStatmentCreator());
+				knimedbProperties, transactionHandler, sqlDialect, dbStatementGenerator.getDBTableStatmentCreator(),
+	            dbStatementManipulator);
 
 		final DMLMethodCreator dmlMethodCreator = new DefaultDMLMethodCreator(dbStatementManipulator);
 
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
+				dbStatementManipulator, knimedbProperties, typeConverterRegistry);
 
 		final DBWriter dbWriter = new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
 				dmlMethodCreator);

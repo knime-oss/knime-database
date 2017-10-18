@@ -27,27 +27,27 @@ import java.util.function.Function;
 import org.junit.After;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
+import org.junit.runners.Parameterized.Parameters;
 
 @SuppressWarnings("javadoc")
 @RunWith(Parameterized.class)
-public abstract class AbstractParametrizedDBTest {
+public abstract class AbstractParametrizedDBTest extends AbstractTest {
 
 	private static Database<?>[] supportedDatabases;
 
 	@SuppressWarnings("boxing")
 	private static synchronized Database<?>[] getSupportedDatabases() throws SQLException {
-		final Database<?>[] databases;
 		if (supportedDatabases != null) {
-			databases = supportedDatabases;
+			return supportedDatabases;
 		} else if (Boolean.valueOf(DBProperties.get(IN_MEMORY_ONLY, null))) {
-			databases = new Database<?>[] {
+			supportedDatabases = new Database<?>[] {
 				//@formatter:off
 				H2Database.builder().build(),
 				SQLiteDatabase.builder().build(),
 				//@formatter:on
 			};
 		} else {
-			databases = new Database<?>[] {
+			supportedDatabases = new Database<?>[] {
 				//@formatter:off
 				H2Database.builder().build(),
 				SQLiteDatabase.builder().build(),
@@ -58,14 +58,15 @@ public abstract class AbstractParametrizedDBTest {
 				//@formatter:on
 			};
 		}
-		return databases;
+		return supportedDatabases;
 	}
 
-	protected static Iterable<Object[]> generateData() throws SQLException {
+	@Parameters(name = "{index}: {0}")
+	public static Iterable<Object[]> data() throws SQLException {
 		return generateData(database -> database.getDbType().getName());
 	}
 
-	protected static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction)
+	private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction)
 			throws SQLException {
 		final Database<?>[] databases = getSupportedDatabases();
 		final Object[][] data = new Object[databases.length][2];
@@ -101,4 +102,5 @@ public abstract class AbstractParametrizedDBTest {
 			m_database.reset();
 		}
 	}
+
 }

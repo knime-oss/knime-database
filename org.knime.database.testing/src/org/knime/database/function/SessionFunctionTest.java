@@ -3,33 +3,23 @@ package org.knime.database.function;
 import static org.knime.database.api.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
-import java.sql.JDBCType;
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import org.hamcrest.CoreMatchers;
-import org.junit.Assert;
 import org.junit.Ignore;
 import org.junit.Test;
-import org.junit.runners.Parameterized.Parameters;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBReader;
-import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.DataTableFromCSV;
 import org.knime.database.api.InsertParameters;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.UpdateParameters;
 import org.knime.database.api.impl.DefaultDBSchemaObject;
 import org.knime.database.api.impl.writer.DefaultRowInput;
 import org.knime.database.metadata.model.DBSchemaObject;
@@ -54,11 +44,6 @@ import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 public class SessionFunctionTest extends AbstractParametrizedDBTest {
 
 
-	@Parameters(name = "{index}: {0}")
-	public static Iterable<Object[]> data() throws SQLException {
-		return generateData();
-	}
-
 	public SessionFunctionTest(final String testName, final Database<?> database) {
 		super(testName, database);
 	}
@@ -81,7 +66,7 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-			ExecuteParameters executeParameters = makeDataFromCSVFile("src\\csv\\functional\\insertDuplicateErrors.csv");
+			final ExecuteParameters executeParameters = makeDataFromCSVFile("src\\csv\\functional\\insertDuplicateErrors.csv");
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
@@ -98,7 +83,7 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 			final DBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();
 			converterRegistry.add( new DB2KNIMETypeConverterFactory[] {new DefaultDB2KNIMETypeConverter(), new DBTypeConverterInteger()} );
 
-			final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
+			 /*final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
 			final ResultSetMetaData metaData = metaDataReader.readQueryMetaData(executionMonitor, sqlQuery);
 
 
@@ -146,7 +131,7 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 			dbRowOutput.hasNext();
 
 			Assert.assertThat(dataRowUserIdResultList, CoreMatchers.hasItems(1, 2, 3, 4, 5, 6, 7, 8));
-			Assert.assertThat(dataRowUserNameResultList, CoreMatchers.hasItems("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia"));
+			Assert.assertThat(dataRowUserNameResultList, CoreMatchers.hasItems("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia")); */
 
 
 			// Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
@@ -199,12 +184,6 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 		public Optional<Long> getRowCount() {
 			return m_rowCount;
 		}
-	}
-
-	private class ReadingData{
-
-
-
 	}
 
 

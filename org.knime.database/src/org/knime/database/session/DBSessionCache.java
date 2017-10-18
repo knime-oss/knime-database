@@ -55,6 +55,7 @@ import java.util.function.Consumer;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 
 /**
@@ -67,7 +68,7 @@ public final class DBSessionCache {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSessionCache.class);
 
-    private static final Map<String, DBSession> m_cache = new ConcurrentHashMap<>();
+    private final Map<DBSessionID, DBSession> m_cache = new ConcurrentHashMap<>();
 
     private static final DBSessionCache instance = new DBSessionCache();
 
@@ -76,34 +77,45 @@ public final class DBSessionCache {
     }
 
     /**
-     * @param id the unique {@link DBSession} id that is returned by the {@link DBSession#getID()} method.
-     * @return {@link Optional} with {@link DBSession} if present or empty if not present
+     * @return the instance
      */
-    public static Optional<DBSession> get(final String id) {
-        return Optional.ofNullable(DBSessionCache.m_cache.get(id));
+    public static DBSessionCache getInstance() {
+        return instance;
     }
 
     /**
+     * Returns the {@link DBSession} for the given id if available.
+     * @param sessionID the unique {@link DBSessionID} that is returned by the {@link DBSession#getID()} method.
+     * @return {@link Optional} with {@link DBSession} if present or empty if not present
+     */
+    public Optional<DBSession> get(final DBSessionID sessionID) {
+        return Optional.ofNullable(m_cache.get(sessionID));
+    }
+
+    /**
+     * This method returns an existing {@link DBSession} or creates a new {@link DBSession} that matches the given
+     * {@link DBSessionInformation}
      * @param sessionInfo {@link DBSessionInformation}
      * @return the {@link DBSession} created from the provided {@link DBSessionInformation}
      */
-    public static DBSession getOrCreate(final DBSessionInformation sessionInfo) {
+    public DBSession getOrCreate(final DBSessionInformation sessionInfo) {
         return get(sessionInfo.getID()).orElseGet(() -> {
             final DBSession session = DBSessionFactory.create(sessionInfo);
-            DBSessionCache.m_cache.put(session.getID(), session);
+            m_cache.put(session.getID(), session);
             return session;
         });
     }
 
     /**
-     * @param sessionInfo
+     *
+     * @param sessionID the unique {@link DBSessionID} that should be destroyed and removed from the cache
      */
-    public static void destroy(final DBSessionInformation sessionInfo) {
-        get(sessionInfo.getID()).ifPresent(new Consumer<DBSession>() {
+    public void destroy(final DBSessionID sessionID) {
+        get(sessionID).ifPresent(new Consumer<DBSession>() {
             @Override
             public void accept(final DBSession session) {
                 try {
-                    DBSessionCache.m_cache.remove(session.getID());
+                    m_cache.remove(session.getID());
                     session.destroy();
                 } catch (Exception e) {
                     LOGGER.warn("Exception destroying DB session with id: " + session.getID() + " of db type: "

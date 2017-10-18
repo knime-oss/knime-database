@@ -48,6 +48,8 @@
  */
 package org.knime.database.api;
 
+import java.util.Objects;
+
 import org.knime.core.data.DataTableSpec;
 import org.knime.database.metadata.model.DBColumnContainer;
 
@@ -60,7 +62,7 @@ public class DBDataObject {
 
     private final SQLQuery m_query;
     private final DataTableSpec m_knimeSpec;
-    private final DBColumnContainer m_dbSpec;
+    private final DBTableSpec m_dbSpec;
 
     /**
      * @param query {@link SQLQuery}
@@ -68,7 +70,10 @@ public class DBDataObject {
      * @param dbSpec {@link DBColumnContainer}
      *
      */
-    public DBDataObject(final SQLQuery query, final DataTableSpec knimeSpec, final DBColumnContainer dbSpec) {
+    public DBDataObject(final SQLQuery query, final DataTableSpec knimeSpec, final DBTableSpec dbSpec) {
+        Objects.nonNull(query);
+        Objects.nonNull(knimeSpec);
+        Objects.nonNull(dbSpec);
         m_query = query;
         m_knimeSpec = knimeSpec;
         m_dbSpec = dbSpec;
@@ -90,10 +95,9 @@ public class DBDataObject {
     }
 
     /**
-     * @return the {@link DBColumnContainer} that represents the result of the query
+     * @return the {@link DBTableSpec} that represents the result of the query
      */
-    DBColumnContainer getDBTableSpec() {
-        //TK_TODO: We should replace the DBColumnContainer with a new interface e.g. DBDataObjectSpec also see DBRowOutput class
+    public DBTableSpec getDBTableSpec() {
         return m_dbSpec;
     }
 

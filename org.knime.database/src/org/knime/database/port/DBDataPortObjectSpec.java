@@ -49,14 +49,24 @@
 package org.knime.database.port;
 
 import java.io.IOException;
+import java.util.zip.ZipEntry;
 
 import javax.swing.JComponent;
 
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.util.NonClosableInputStream;
+import org.knime.core.data.util.NonClosableOutputStream;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.ModelContent;
+import org.knime.core.node.ModelContentRO;
+import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
 import org.knime.database.api.DBDataObject;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.SQLQuery;
 
 /**
  *{@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database
@@ -73,26 +83,56 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
      * @noreference This class is not intended to be referenced by clients.
      */
     public static class Serializer extends PortObjectSpecSerializer<DBDataPortObjectSpec> {
+        private static final String ZIP_ENTRY = "DBData";
+        @SuppressWarnings("resource")
         @Override
         public DBDataPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in)
             throws IOException {
-            return new DBDataPortObjectSpec(null, null);
+            ZipEntry ze = in.getNextEntry();
+            if (!ze.getName().equals(ZIP_ENTRY)) {
+                throw new IOException("Key \"" + ze.getName() + "\" does not " + " match expected zip entry name");
+            }
+            final ModelContentRO model = ModelContent.loadFromXML(new NonClosableInputStream.Zip(in));
+            try {
+                final DBSessionID sessionID = DBSessionID.fromConfigRO(model);
+                Config dataConfig = model.getConfig("DBData");
+                final String sql = dataConfig.getString("sqlQuery");
+                final Config knimeSpecConfig = dataConfig.getConfig("knimeSpec");
+                final DataTableSpec knimeSpec = DataTableSpec.load(knimeSpecConfig);
+                return new DBDataPortObjectSpec(sessionID, new DBDataObject(new SQLQuery(sql), knimeSpec, null));
+            } catch (InvalidSettingsException e) {
+                throw new IOException(e);
+            }
         }
 
+        @SuppressWarnings("resource")
         @Override
         public void savePortObjectSpec(final DBDataPortObjectSpec portObjectSpec,
             final PortObjectSpecZipOutputStream out) throws IOException {
+            final ModelContent model = new ModelContent("DBSession");
+            portObjectSpec.getSessionID().saveToConfigWO(model);
+            final DBDataObject dbDataObject = portObjectSpec.getData();
+            final Config dataConfig = model.addConfig("DBData");
+            dataConfig.addString("sqlQuery", dbDataObject.getQuery().getQuery());
+            final Config knimeSpecConfig = dataConfig.addConfig("knimeSpec");
+            final DataTableSpec tableSpec = dbDataObject.getKNIMETableSpec();
+            tableSpec.save(knimeSpecConfig);
+            out.putNextEntry(new ZipEntry(ZIP_ENTRY));
+            model.saveToXML(new NonClosableOutputStream.Zip(out));
         }
     }
 
-    private DBDataObject m_data;
+    private final DBDataObject m_data;
 
     /**
-     * @param sessionInfo {@link DBSessionInformation}
+     * @param sessionID {@link DBSessionInformation}
      * @param data {@link DBDataObject}
      */
-    public DBDataPortObjectSpec(final DBSessionInformation sessionInfo, final DBDataObject data) {
-        super(sessionInfo);
+    public DBDataPortObjectSpec(final DBSessionID sessionID, final DBDataObject data) {
+        super(sessionID);
+        if (data == null) {
+            throw new NullPointerException("data must not be null");
+        }
         m_data = data;
     }
 
@@ -107,7 +147,7 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
     /**
      * @return the data
      */
-    public DBDataObject getDBDataObject() {
+    public DBDataObject getData() {
         return m_data;
     }
 
@@ -115,7 +155,6 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
      * @return {@link DBDataObjectView}
      */
     protected DBDataObjectView getDBDataObjectView() {
-        return new DBDataObjectView(getDBDataObject());
+        return new DBDataObjectView(getData());
     }
-
 }

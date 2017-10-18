@@ -48,23 +48,12 @@
  */
 package org.knime.database.node.connect.genericconnector;
 
-import java.util.Properties;
-
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionInformation;
-import org.knime.database.api.DBType;
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DefaultDriverRegistry;
 import org.knime.database.node.AbstractDBConnectorNodeModel;
-import org.knime.database.session.DefaultDBSessionInformation;
 
 /**
  *
@@ -86,18 +75,6 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
     @Override
     protected DBSessionInformation execute(final ExecutionContext exec) throws Exception {
         return createSession();
-    }
-
-    /**
-     * @return
-     */
-    private static DBSessionInformation createSession() {
-        DBConnectionProperties connectionProperties = new DBConnectionProperties("", "", "");
-        KNIMEDBProperties knimeProperties = new KNIMEDBProperties(1, "\"", new SQLQuery("Select 1"));
-        JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
-        DBDriverWrapper driver = DefaultDriverRegistry.getInstance().getLatestDriver(DBType.H2);
-        return new DefaultDBSessionInformation(DBType.H2, new Version(1,0,0), driver.getDriverDefinition(),
-            connectionProperties, knimeProperties, jdbcProperties);
     }
 
     /**
@@ -126,5 +103,4 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         // TK_TODO Auto-generated method stub
 
     }
-
 }

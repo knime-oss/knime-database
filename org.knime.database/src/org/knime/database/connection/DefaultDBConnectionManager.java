@@ -56,6 +56,7 @@ import org.apache.tomcat.jdbc.pool.PoolProperties;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.core.AutoSetContextClassLoader;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.logger.DBLoggerHelper;
 
 /**
  *
@@ -126,7 +127,7 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
     public Connection getConnection() throws SQLException {
         try (final AutoSetContextClassLoader setContextClassLoader =
             new AutoSetContextClassLoader(m_driverWrapper.getClassLoader())) {
-            return m_dataSource.getConnection();
+            return DBLoggerHelper.wrapToConnectionSpy(m_dataSource.getConnection());
         }
     }
 

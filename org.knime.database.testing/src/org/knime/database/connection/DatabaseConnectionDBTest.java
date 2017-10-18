@@ -4,14 +4,12 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
 
 import java.sql.Connection;
-import java.sql.SQLException;
 import java.sql.Statement;
 
 import org.hamcrest.CoreMatchers;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
 import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.Database;
 
@@ -24,11 +22,6 @@ import org.knime.database.test.Database;
 public class DatabaseConnectionDBTest extends AbstractParametrizedDBTest {
 
 	private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE admin_emp ( name VARCHAR(15) PRIMARY KEY NOT NULL, job VARCHAR(10) NOT NULL)";
-
-	@Parameters(name = "{index}: {0}")
-	public static Iterable<Object[]> data() throws SQLException {
-		return generateData();
-	}
 
 	public DatabaseConnectionDBTest(final String testsetName, final Database<?> database) {
 		super(testsetName, database);

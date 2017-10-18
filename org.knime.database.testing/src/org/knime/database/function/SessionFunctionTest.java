@@ -2,12 +2,10 @@ package org.knime.database.function;
 
 import static org.knime.database.api.DataTableFromCSV.createDataTableMockFromCSV;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
 import org.junit.Test;
-import org.junit.runners.Parameterized.Parameters;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionMonitor;
@@ -32,11 +30,6 @@ import org.knime.database.test.Database;
  */
 @SuppressWarnings("javadoc")
 public class SessionFunctionTest extends AbstractParametrizedDBTest {
-
-	@Parameters(name = "{index}: {0}")
-	public static Iterable<Object[]> data() throws SQLException {
-		return generateData();
-	}
 
 	public SessionFunctionTest(final String testName, final Database<?> database) {
 		super(testName, database);

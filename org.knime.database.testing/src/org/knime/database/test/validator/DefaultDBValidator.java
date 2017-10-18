@@ -48,17 +48,6 @@ public class DefaultDBValidator implements DBValidator {
 	/**
 	 * {@inheritDoc}
 	 */
-	//@Override
-	public Boolean checkTableMetadata(final String tableNamePattern) throws SQLException {
-		try (final ResultSet resultSet = m_metaData.getTables(null, null, tableNamePattern, null)) {
-
-			return Boolean.valueOf(resultSet.next());
-		}
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public int queryRowNumbers(final String query) throws SQLException {
 		try(Statement stmt = m_connection.createStatement();

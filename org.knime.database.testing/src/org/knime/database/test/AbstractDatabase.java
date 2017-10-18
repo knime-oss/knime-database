@@ -15,6 +15,7 @@ import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.DefaultDBConnectionManager;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.logger.DBLoggerHelper;
 import org.knime.database.test.DBValidator.DBValidatorSupplier;
 
 /**
@@ -33,8 +34,6 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	private final Properties m_jdbcProperties;
 
 	private final boolean m_hasConnectionPool;
-
-	private final int m_connectionPoolSize;
 
 	private final Connection m_janitorConnection;
 
@@ -56,7 +55,6 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		m_url = databaseVO.getUrl();
 		m_jdbcProperties = jdbcProperties;
 		m_hasConnectionPool = databaseVO.hasConnectionPool();
-		m_connectionPoolSize = connectionPoolSize;
 		m_janitorConnection = createSimpleConnection(driver, getJanitorConnectionUrl(databaseVO), jdbcProperties);
 		m_dbValidator = dbValidatorSupplier.createValidator(m_janitorConnection);
 		final KNIMEDBProperties knimedbProperties = new KNIMEDBProperties(connectionPoolSize, "\"",
@@ -128,7 +126,8 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	@Override
 	public synchronized Connection connect() throws SQLException {
 		checkDisposed();
-		final Connection connection = createConnection(m_driver, m_url, m_jdbcProperties, m_hasConnectionPool);
+		final Connection connection = DBLoggerHelper
+				.wrapToConnectionSpy(createConnection(m_driver, m_url, m_jdbcProperties, m_hasConnectionPool));
 		m_openConnections.add(connection);
 		return connection;
 	}
@@ -209,6 +208,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		 * @param url
 		 * @param jdbcProperties
 		 * @param connectionPool
+		 * @param connectionPoolSize
 		 * @param initialScript
 		 */
 		public DatabaseVO(final DBType dbType, final DBDriverWrapper driver, final String url,

@@ -56,7 +56,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Optional;
 
-import org.apache.commons.lang3.NotImplementedException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
@@ -75,6 +74,9 @@ import org.knime.database.metadata.model.DBSchemaObject;
  * @author Viktor Buria, KNIME
  */
 public class DefaultDBStructureManipulator implements DBStructureManipulator {
+
+    private static final NodeLogger LOGGER =
+            NodeLogger.getLogger(DefaultDBStructureManipulator.class);
 
     private final ConnectionProvider m_connectionProvider;
 
@@ -145,6 +147,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
             final SQLQuery query = m_statmentCreator.getCreateTableStatment(parameters);
             try (final Statement statement = connection.createStatement()) {
+                LOGGER.debug("Executing SQL statement \"" + query.getQuery() + "\"");
                 statement.execute(query.getQuery());
             }
             autoRollback.commit();
@@ -186,9 +189,17 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     @Override
     public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DBSchemaObject schemaObject,
         final SQLQuery query) throws CanceledExecutionException, SQLException {
+        executionMonitor.checkCanceled();
+        try (final Connection connection = m_connectionProvider.getConnection();
+                final Statement statement = connection.createStatement();
+                final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                final AutoRollback autoRollback = new AutoRollback(connection)) {
 
-        // TODO Implement when it will be needed
-        throw new NotImplementedException("Not implemented yet!");
+            final String tableName = m_statementManipulator.getSQLTableName(schemaObject);
+            final String queryStatement = String.format("CREATE TABLE %s AS (%s)", tableName, query.getQuery());
+            statement.execute(queryStatement);
+            autoRollback.commit();
+        }
     }
 
 }

@@ -24,7 +24,6 @@ import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -39,8 +38,9 @@ public class DefaultDBStructureManipulatorTest {
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
-	@InjectMocks
 	private DefaultDBStructureManipulator structureManipulator;
+
+	private DBSchemaObject m_dbSchemaObject;
 
 	@Mock
 	private ConnectionProvider m_connectionProvider;
@@ -59,8 +59,6 @@ public class DefaultDBStructureManipulatorTest {
 	private SQLDialect dialect;
 	@Mock
 	private CreateTableParameters m_createTableParameters;
-
-	private DBSchemaObject m_dbSchemaObject;
 
 	@Mock
 	private Statement m_statement;

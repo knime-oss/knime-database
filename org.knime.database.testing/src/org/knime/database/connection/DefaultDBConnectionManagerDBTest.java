@@ -1,24 +1,18 @@
 package org.knime.database.connection;
 
+import static org.hamcrest.CoreMatchers.is;
+import static org.junit.Assert.assertThat;
+
 import java.sql.Connection;
-import java.sql.SQLException;
-import java.util.Arrays;
 import java.util.Properties;
 
-import org.hamcrest.CoreMatchers;
-import org.junit.After;
-import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameter;
-import org.junit.runners.Parameterized.Parameters;
-import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.Database;
-import org.knime.database.test.H2Database;
-import org.knime.database.test.SQLiteDatabase;
 
 /**
  *
@@ -26,30 +20,10 @@ import org.knime.database.test.SQLiteDatabase;
  */
 @SuppressWarnings("javadoc")
 @RunWith(Parameterized.class)
-public class DefaultDBConnectionManagerDBTest {
+public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest {
 
-	@Parameters(name = "{index}: {0}")
-	public static Iterable<Object[]> data() throws SQLException {
-		return Arrays.asList(new Object[][] { { createTestName(DBType.H2), H2Database.builder().build(), "H2" },
-				{ createTestName(DBType.SQL_LITE), SQLiteDatabase.builder().build(), "SQLite" } });
-	}
-
-	public static String createTestName(final DBType type) {
-		return type.getName() + " connection test";
-	}
-
-	@Parameter(0)
-	public String m_testName;
-	@Parameter(1)
-	public Database<?> m_database;
-	@Parameter(2)
-	public String m_expectedProductName;
-
-	@After
-	public void tearDown() throws SQLException {
-		if (m_database != null) {
-			m_database.dispose();
-		}
+	public DefaultDBConnectionManagerDBTest(final String testsetName, final Database<?> database) {
+		super(testsetName, database);
 	}
 
 	@Test
@@ -62,13 +36,14 @@ public class DefaultDBConnectionManagerDBTest {
 		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
 
 		// when
-		final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps,
-				jdbcProps, m_database.getDriver());
-		final Connection actual = connectionManager.getConnection();
+		try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps,
+				jdbcProps, m_database.getDriver())) {
 
-		// then
-		Assert.assertThat(actual.isValid(5), CoreMatchers.is(Boolean.TRUE));
-		Assert.assertThat(actual.getMetaData().getDatabaseProductName(), CoreMatchers.is(m_expectedProductName));
+			// then
+			try (final Connection connection = connectionManager.getConnection()) {
+				assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
+			}
+		}
 	}
 
 }

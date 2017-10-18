@@ -61,4 +61,12 @@ public interface DBStatementGenerator {
      * @return the {@link DBTableStatmentCreator}
      */
     DBTableStatmentCreator getDBTableStatmentCreator();
+
+    /**
+     * @param schema the optional schema of the table
+     * @param table the table to select
+     * @return {@link SQLQuery} with the select statement
+     */
+    SQLQuery createSelectTableStatement(String schema, String table);
+    //TK_TODO: We might want to introduce a table name container that contains schema and table
 }

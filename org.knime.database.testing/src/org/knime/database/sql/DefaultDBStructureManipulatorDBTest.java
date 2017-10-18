@@ -82,7 +82,7 @@ public class DefaultDBStructureManipulatorDBTest {
 
 	private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
 		return new DefaultDBStructureManipulator(connectionProvider, m_knimedbProperties, m_transactionHandler,
-				m_dialect, m_statmentCreator);
+				m_dialect, m_statmentCreator, m_statementManipulator);
 	}
 
 	@Test

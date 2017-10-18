@@ -50,6 +50,8 @@ package org.knime.database.port;
 
 import java.io.IOException;
 
+import javax.swing.JComponent;
+
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.port.PortObject;
@@ -59,6 +61,7 @@ import org.knime.core.node.port.PortObjectZipOutputStream;
 import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.PortTypeRegistry;
 import org.knime.database.api.DBDataObject;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 
 /**
@@ -66,17 +69,18 @@ import org.knime.database.api.DBSessionInformation;
  * and a {@link DBDataObject} that represents a data object within the database.
  * @author Tobias Koetter, KNIME
  */
-public class DBDataPortObject extends DBDataPortObjectSpec implements PortObject {
-
+public class DBDataPortObject extends DBSessionPortObject {
 
     /**
      * Database port type.
      */
+    @SuppressWarnings("hiding")
     public static final PortType TYPE = PortTypeRegistry.getInstance().getPortType(DBDataPortObject.class);
 
     /**
      * Database type for optional ports.
      */
+    @SuppressWarnings("hiding")
     public static final PortType TYPE_OPTIONAL =
         PortTypeRegistry.getInstance().getPortType(DBDataPortObject.class, true);
 
@@ -105,20 +109,31 @@ public class DBDataPortObject extends DBDataPortObjectSpec implements PortObject
         public DBDataPortObject loadPortObject(final PortObjectZipInputStream in, final PortObjectSpec spec,
             final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
             final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)spec;
-            return new DBDataPortObject(dbSpec.getSessionInformation(), dbSpec.getDBDataObject());
+            return new DBDataPortObject(dbSpec.getSessionID(), dbSpec.getData());
         }
 
     }
 
+    private final DBDataObject m_data;
 
     /**
-     * @param sessionInfo {@link DBSessionInformation}
+     * @param sessionID {@link DBSessionID}
      * @param data {@link DBDataObject}
      */
-    public DBDataPortObject(final DBSessionInformation sessionInfo, final DBDataObject data) {
-        super(sessionInfo, data);
+    public DBDataPortObject(final DBSessionID sessionID, final DBDataObject data) {
+        super(sessionID);
+        if (data == null) {
+            throw new NullPointerException("data must not be null");
+        }
+        m_data = data;
     }
 
+    /**
+     * @return the data
+     */
+    public DBDataObject getData() {
+        return m_data;
+    }
 
     /**
      * {@inheritDoc}
@@ -134,6 +149,14 @@ public class DBDataPortObject extends DBDataPortObjectSpec implements PortObject
      */
     @Override
     public PortObjectSpec getSpec() {
-        return this;
+        return new DBDataPortObjectSpec(getSessionID(), getData());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public JComponent[] getViews() {
+        return new JComponent[] {getDBSessionInfoView(), new DBDataObjectView(m_data)};
     }
 }

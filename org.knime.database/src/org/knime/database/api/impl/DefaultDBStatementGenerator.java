@@ -51,6 +51,7 @@ package org.knime.database.api.impl;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLDialect;
+import org.knime.database.api.SQLQuery;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
 
@@ -81,4 +82,11 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         return new DefaultDBTableStatmentCreator(m_dialect, m_statementManipulator);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery createSelectTableStatement(final String schema, final String table) {
+        return new SQLQuery("SELECT * FROM " + m_statementManipulator.getSQLTableName(schema, table) + "");
+    }
 }

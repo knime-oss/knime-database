@@ -18,7 +18,6 @@
 
 package org.knime.database.api;
 
-import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 
 import org.hamcrest.Matchers;
@@ -29,7 +28,10 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
+import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.test.H2Database;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -48,6 +50,9 @@ public class DefaultMetaDataReaderDBTest {
 	@Mock
 	private ExecutionMonitor executionMonitor;
 
+	private DBStatementManipulator m_dbStatmentManipulator;
+
+	private DBTypeConverterRegistry m_typeRegistry;
 
 	@Before
 	public void setUp() throws SQLException {
@@ -63,21 +68,25 @@ public class DefaultMetaDataReaderDBTest {
 
 
 	@Test
-	public void canReadQueryMetaData() throws Exception {
+	public void canGetDBDataObject() throws Exception {
 
 		//given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
 		m_database = H2Database.builder().withInitialScript(script).build();
+		m_dbStatmentManipulator = new DefaultDBStatementManipulator();
+		m_typeRegistry = new DefaultDBTypeConverterRegistry();
 
 		//when
-		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader( m_database.connectionProvider(), m_knimeprops);
+		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader( m_database.connectionProvider(),
+				m_dbStatmentManipulator, m_knimeprops, m_typeRegistry);
 
 		final SQLQuery query = new SQLQuery("SELECT * FROM users");
-		final ResultSetMetaData actual = metaDataReader.readQueryMetaData(executionMonitor, query);
+		final DBDataObject actual = metaDataReader.getDBDataObject(executionMonitor, query);
 
 		//then
-		Assert.assertThat(actual.getColumnCount(), Matchers.is(2));
-		Assert.assertThat(actual.getColumnName(2), Matchers.is("USERNAME"));
+		final DBTableSpec dbTableSpec = actual.getDBTableSpec();
+		Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
+		Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.is("USERNAME"));
 
 	}
 

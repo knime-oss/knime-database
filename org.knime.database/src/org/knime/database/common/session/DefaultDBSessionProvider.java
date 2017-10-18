@@ -135,7 +135,6 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
         final KNIMEDBProperties knimedbProperties = sessionParameters.getKnimedbProperties();
         final TransactionHandler transactionHandler = sessionParameters.getTransactionHandler();
 
-        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, knimedbProperties);
 
         final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
 
@@ -147,12 +146,14 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
             new DefaultDBStatementGenerator(sqlDialect, dbStatementManipulator);
 
         final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
-            knimedbProperties, transactionHandler, sqlDialect, dbStatementGenerator.getDBTableStatmentCreator());
+            knimedbProperties, transactionHandler, sqlDialect, dbStatementGenerator.getDBTableStatmentCreator(),
+            dbStatementManipulator);
 
         final DMLMethodCreator dmlMethodCreator = new DefaultDMLMethodCreator(dbStatementManipulator);
 
         final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-
+        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
+            dbStatementManipulator, knimedbProperties, typeConverterRegistry);
         final DBWriter dbWriter =
             new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry, dmlMethodCreator);
 

@@ -50,6 +50,7 @@ package org.knime.database.node;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Properties;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -58,12 +59,23 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
+import org.knime.core.util.Version;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.SQLQuery;
+import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DefaultDriverRegistry;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSessionCache;
+import org.knime.database.session.DefaultDBSessionInformation;
 
 /**
+ * Abstract class that all db connector nodes should implement.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -72,7 +84,7 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
     private DBSessionInformation m_sessionInfo;
 
     /**
-     *
+     * Constructor.
      */
     protected AbstractDBConnectorNodeModel() {
         super(new PortType[] {}, new PortType[] {DBSessionPortObject.TYPE});
@@ -83,10 +95,15 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        DBSessionInformation sessionInfo = configure();
-        return new PortObjectSpec[] {new DBSessionPortObjectSpec(sessionInfo)};
+        m_sessionInfo = configure();
+        cacheSession();
+        return new PortObjectSpec[] {new DBSessionPortObjectSpec(m_sessionInfo.getID())};
     }
 
+    /**
+     * @return {@link DBSessionInformation} of the db session that this node will create
+     * @throws InvalidSettingsException if the settings are invalid
+     */
     protected abstract DBSessionInformation configure() throws InvalidSettingsException;
 
     /**
@@ -95,10 +112,30 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         m_sessionInfo = execute(exec);
-        return new PortObject[] {new DBSessionPortObject(m_sessionInfo)};
+        cacheSession();
+        return new PortObject[] {new DBSessionPortObject(m_sessionInfo.getID())};
     }
 
+    /**
+     * @param exec {@link ExecutionContext}
+     * @return {@link DBSessionInformation} to use in subsequent nodes
+     * @throws Exception if an exception occurs
+     */
     protected abstract DBSessionInformation execute(final ExecutionContext exec) throws Exception;
+
+
+    /**
+     * @return dummy {@link DBSessionInformation}
+     */
+    protected DBSessionInformation createSession() {
+        DBConnectionProperties connectionProperties = new DBConnectionProperties("jdbc:h2:c:\\temp\\h2.db", "", "");
+        KNIMEDBProperties knimeProperties = new KNIMEDBProperties(1, "\"", new SQLQuery("Select 1"));
+        JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
+        DBDriverWrapper driver = DefaultDriverRegistry.getInstance().getLatestDriver(DBType.H2);
+        return new DefaultDBSessionInformation(DBType.H2, new Version(1,0,0), new DBSessionID("myID"),
+            driver.getDriverDefinition(), connectionProperties, knimeProperties, jdbcProperties);
+    }
+
 
     /**
      * {@inheritDoc}
@@ -106,17 +143,12 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
     @Override
     protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
-        // TK_TODO load the session
-
+        m_sessionInfo = createSession();
+        cacheSession();
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void saveAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
-        throws IOException, CanceledExecutionException {
-        // TK_TODO save the session
+    private void cacheSession() {
+        DBSessionCache.getInstance().getOrCreate(m_sessionInfo);
     }
 
     /**
@@ -141,7 +173,7 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
      */
     private void destroySession() {
         if (m_sessionInfo != null) {
-            DBSessionCache.destroy(m_sessionInfo);
+            DBSessionCache.getInstance().destroy(m_sessionInfo.getID());
         }
     }
 

@@ -59,13 +59,15 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.api.DBDataObject;
-import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.DBSession;
+import org.knime.database.port.AbstractDBSessionPortObject;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
+ * Abstract class that expects a {@link DBSessionPortObject} and returns a {@link DBDataPortObject}.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -81,28 +83,41 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
     /**
      * {@inheritDoc}
      */
+    @SuppressWarnings("resource")
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        final DBSessionPortObjectSpec session = (DBSessionPortObject) inSpecs[0];
-        final DBSessionInformation sessionInfo = session.getSessionInformation();
-        final DBDataObject data = configure(sessionInfo);
-        return new PortObjectSpec[] {new DBDataPortObjectSpec(sessionInfo, data)};
+        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec) inSpecs[0];
+        final DBSession session = sessionSpec.getDBSession();
+        final DBDataObject data = configure(session);
+        return new PortObjectSpec[] {new DBDataPortObjectSpec(session.getID(), data)};
     }
 
-    protected abstract DBDataObject configure(DBSessionInformation sessionInfo) throws InvalidSettingsException;
+    /**
+     * @param session {@link DBSession} to use
+     * @return {@link DBDataObject} or <code>null</code> if not available
+     * @throws InvalidSettingsException if the settings are invalid
+     */
+    protected abstract DBDataObject configure(DBSession session) throws InvalidSettingsException;
 
     /**
      * {@inheritDoc}
      */
+    @SuppressWarnings("resource")
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        final DBSessionPortObject session = (DBSessionPortObject) inObjects[0];
-        final DBSessionInformation sessionInfo = session.getSessionInformation();
-        final DBDataObject data = execute(exec, sessionInfo);
-        return new PortObject[] {new DBDataPortObject(sessionInfo, data)};
+        final AbstractDBSessionPortObject sessionPortObject = (AbstractDBSessionPortObject) inObjects[0];
+        final DBSession session = sessionPortObject.getDBSession();
+        final DBDataObject data = execute(exec, session);
+        return new PortObject[] {new DBDataPortObject(session.getID(), data)};
     }
 
-    protected abstract DBDataObject execute(final ExecutionContext exec, DBSessionInformation sessionInfo) throws Exception;
+    /**
+     * @param exec {@link ExecutionContext} to provide progress
+     * @param session {@link DBSession} to use
+     * @return {@link DBDataObject} representing the result of the db query
+     * @throws Exception if an exception occurs
+     */
+    protected abstract DBDataObject execute(final ExecutionContext exec, DBSession session) throws Exception;
 
     /**
      * {@inheritDoc}

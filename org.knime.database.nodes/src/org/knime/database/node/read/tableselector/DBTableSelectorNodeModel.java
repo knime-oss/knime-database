@@ -48,19 +48,19 @@
  */
 package org.knime.database.node.read.tableselector;
 
+import java.sql.SQLException;
+
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.port.database.DatabaseUtility;
-import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBSession;
-import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
 import org.knime.database.node.AbstractDBDataCreatorNodeModel;
-import org.knime.database.session.DBSessionCache;
 
 /**
  *
@@ -78,87 +78,31 @@ public class DBTableSelectorNodeModel extends AbstractDBDataCreatorNodeModel {
      * {@inheritDoc}
      */
     @Override
-    protected DBDataObject configure(final DBSessionInformation sessionInfo) throws InvalidSettingsException {
+    protected DBDataObject configure(final DBSession session) throws InvalidSettingsException {
         if ((m_model.getTable() == null) || m_model.getTable().isEmpty()) {
             throw new InvalidSettingsException("No query configured");
         }
-        return createDBDataObject();
-//        DatabaseConnectionPortObjectSpec incomingConnection = (DatabaseConnectionPortObjectSpec)inSpecs[0];
-//        DatabaseConnectionSettings connSettings = incomingConnection.getConnectionSettings(getCredentialsProvider());
-//        if (!connSettings.getRetrieveMetadataInConfigure()) {
-//            return new PortObjectSpec[1];
-//        }
-//
-//        DatabaseUtility utility = connSettings.getUtility();
-//        String sql = getSQL(utility, m_model);
-//        DatabaseQueryConnectionSettings querySettings = new DatabaseQueryConnectionSettings(connSettings, sql);
-//        final DBReader conn = utility.getReader(querySettings);
-//
-//        try {
-//            DataTableSpec tableSpec = conn.getDataTableSpec(getCredentialsProvider());
-//            return new PortObjectSpec[] {new DatabasePortObjectSpec(tableSpec, querySettings)};
-//        } catch (SQLException ex) {
-//            Throwable cause = ExceptionUtils.getRootCause(ex);
-//            if (cause == null) {
-//                cause = ex;
-//            }
-//            throw new InvalidSettingsException(
-//                "Error while validating SQL query '" + sql + "' : " + cause.getMessage(), ex);
-//        }
+        try {
+            return createDBDataObject(new ExecutionMonitor(), session);
+        } catch (CanceledExecutionException | SQLException e) {
+            throw new InvalidSettingsException(e);
+        }
     }
 
-    /**
-     * @return
-     */
-    private DBDataObject createDBDataObject() {
-        return new DBDataObject(new SQLQuery("SELECT * FROM TABLE"), null, null);
+    private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session)
+            throws CanceledExecutionException, SQLException {
+        final SQLQuery selectTableStatement =
+                session.getDBStatmentGenerator().createSelectTableStatement(m_model.getSchema(), m_model.getTable());
+        final DBDataObject data = session.getDBMetaDataReader().getDBDataObject(exec, selectTableStatement);
+        return data;
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSessionInformation sessionInfo) throws Exception {
-        exec.setMessage("Retrieving metadata from database");
-        final DBSession session = DBSessionCache.getOrCreate(sessionInfo);
-        return createDBDataObject();
-//        session.get
-//        DatabaseConnectionPortObject incomingConnection = (DatabaseConnectionPortObject)inObjects[0];
-//        DatabaseConnectionSettings connSettings = incomingConnection.getConnectionSettings(getCredentialsProvider());
-//
-//        final DatabaseUtility utility = connSettings.getUtility();
-//        String sqlStmt = getSQL(utility, m_model);
-//
-//        DatabaseQueryConnectionSettings querySettings = new DatabaseQueryConnectionSettings(connSettings, sqlStmt);
-//
-//        DBReader conn = utility.getReader(querySettings);
-//        try {
-//            DataTableSpec tableSpec = conn.getDataTableSpec(getCredentialsProvider());
-//
-//            return new PortObject[] {new DatabasePortObject(new DatabasePortObjectSpec(tableSpec, querySettings))};
-//        } catch (SQLException ex) {
-//            Throwable cause = org.apache.commons.lang3.exception.ExceptionUtils.getRootCause(ex);
-//            if (cause == null) {
-//                cause = ex;
-//            }
-//            throw new InvalidSettingsException("Error while validating SQL query: " + cause.getMessage(), ex);
-//        }
-    }
-
-    private static String getSQL(final DatabaseUtility utility, final SettingsModelDBMetadata model) {
-        //TODO: Move statement generation to DBSession
-        StatementManipulator manipulator = utility.getStatementManipulator();
-        String schema = model.getSchema();
-        String table = model.getTable();
-
-        StringBuilder sql = new StringBuilder("SELECT * FROM ");
-        if (schema != null && ! schema.isEmpty()) {
-            sql.append(manipulator.quoteIdentifier(schema));
-            sql.append(".");
-        }
-        sql.append(manipulator.quoteIdentifier(table));
-        String sqlStmt = sql.toString();
-        return sqlStmt;
+    protected DBDataObject execute(final ExecutionContext exec, final DBSession session) throws Exception {
+        return createDBDataObject(exec, session);
     }
 
     /**

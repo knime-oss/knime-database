@@ -52,7 +52,9 @@ import java.sql.SQLType;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.database.api.DBTableSpec;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.metadata.model.DBColumnContainer;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 
@@ -82,6 +84,15 @@ public interface DBTypeConverterRegistry {
      * @return the {@link DB2KNIMETypeConverterFactory}
      */
     DB2KNIMETypeConverterFactory getConverter(final KNIMEDBProperties con, final SQLType type);
+
+
+    /**
+     * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
+     * converter will be used in
+     * @param dbTableSpec the {@link DBColumnContainer} to get the converter for
+     * @return the {@link DB2KNIMETypeConverterFactory}
+     */
+    DB2KNIMETypeConverterFactory[] getConverter(final KNIMEDBProperties con, final DBTableSpec dbTableSpec);
 
     /**
      * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the

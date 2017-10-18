@@ -56,6 +56,7 @@ import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBReader;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
@@ -182,7 +183,7 @@ public class DefaultDBSession implements DBSession {
      * {@inheritDoc}
      */
     @Override
-    public String getID() {
+    public DBSessionID getID() {
         return m_sessionInfo.getID();
     }
 

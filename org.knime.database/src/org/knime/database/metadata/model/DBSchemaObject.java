@@ -64,12 +64,4 @@ public interface DBSchemaObject extends DBObject {
      */
     String getSchemaName();
 
-    /**
-     * Get full name
-     * @return the combination of table name and schema name
-     */
-    public default String getFullName() {
-        return StringUtils.isBlank(getSchemaName()) ? getName() : getSchemaName() + "." + getName();
-    }
-
 }

@@ -48,6 +48,8 @@
  */
 package org.knime.database.api;
 
+import org.knime.database.metadata.model.DBSchemaObject;
+
 /**
  * Interface that provides basic methods to create an SQL statement e.g. identifier quoting
  * @author Tobias Koetter, KNIME
@@ -62,6 +64,23 @@ public interface DBStatementManipulator {
      */
     String quoteIdentifier(String identifier);
 
+
+    /**
+     * @param schema the optional schema of the table
+     * @param table the table to select
+     * @return the table representation for a query including schema if present and with quoting if necessary
+     */
+    String getSQLTableName(String schema, String table);
+
+    /**
+     * @param table {@link DBSchemaObject}
+     * @return the full name of the table that can be used in SQL statements
+     */
+    String getSQLTableName(DBSchemaObject table);
+
+
+    //TK_TODO: We might want to introduce a table name container that contains schema and table
+
     /**
      * Modifies the query so that it does not return any rows. This is usually used for just getting the result's
      * metadata from the database.
@@ -69,6 +88,16 @@ public interface DBStatementManipulator {
      * @param sql any valid SQL query
      * @return an SQL query
      */
-    String forMetadataOnly(final String sql);
+    public SQLQuery forMetadataOnly(final SQLQuery sql);
+
+
+    //TK_TODO: We might want to introduce a table name container that contains schema and table
+    
+    /**
+     * Returns a random name for a temporary table.
+     *
+     * @return a random table name
+     */
+    public String getTempTableName();
 
 }

@@ -49,8 +49,10 @@
 package org.knime.database.types.registry;
 
 import java.sql.SQLType;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -60,7 +62,9 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
+import org.knime.database.api.DBTableSpec;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
@@ -140,6 +144,19 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
     @Override
     public DB2KNIMETypeConverterFactory getConverter(final KNIMEDBProperties con, final SQLType type) {
         return getFactory(con, m_db, type, DEFAULT_DB2KNIME);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DB2KNIMETypeConverterFactory[] getConverter(final KNIMEDBProperties con,
+        final DBTableSpec dbTableSpec) {
+        List<DB2KNIMETypeConverterFactory> factories = new ArrayList<>();
+        for (DBColumn dbColumn : dbTableSpec) {
+            factories.add(getConverter(con, dbColumn.getColumnType()));
+        }
+        return factories.toArray(new DB2KNIMETypeConverterFactory[0]);
     }
 
     private static <K, F extends DBTypeConverterFactory> F getFactory(

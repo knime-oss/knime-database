@@ -17,6 +17,8 @@
  */
 package org.knime.database.api.impl;
 
+import java.sql.SQLException;
+
 import org.knime.core.data.DataRow;
 import org.knime.database.api.DMLStatus;
 
@@ -28,7 +30,7 @@ public class DefaultDMLStatus implements DMLStatus {
 
     private DataRow m_row;
     private long m_noOfRowsAffected;
-    private String m_warning;
+    private SQLException m_warning;
 
     /**
      * @param row
@@ -44,9 +46,21 @@ public class DefaultDMLStatus implements DMLStatus {
      * @param row
      * @param warning
      */
-    public DefaultDMLStatus(final DataRow row, final String warning) {
+    public DefaultDMLStatus(final DataRow row, final SQLException warning) {
         super();
         m_row = row;
+        m_warning = warning;
+    }
+
+    /**Constructor for class DefaultDMLStatus.
+     * @param row
+     * @param noOfRowsAffected
+     * @param warning
+     */
+    public DefaultDMLStatus(final DataRow row, final long noOfRowsAffected, final SQLException warning) {
+        super();
+        m_row = row;
+        m_noOfRowsAffected = noOfRowsAffected;
         m_warning = warning;
     }
 
@@ -67,7 +81,7 @@ public class DefaultDMLStatus implements DMLStatus {
     }
 
 
-    public String getWarning() {
+    public SQLException getWarning() {
         return m_warning;
     }
 

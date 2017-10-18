@@ -21,10 +21,12 @@ import java.sql.BatchUpdateException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Stack;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -298,20 +300,36 @@ public class DefaultDBWriter implements DBWriter {
                 PreparedStatement psInsert = executionData.getInsertForMergePreparedStatement();
                 executeInsertForNonUpdatedRowsAndUpdateResults(psInsert, fillProperties, cachedDataRows, results);
             }
-        }catch(SQLException e) {
 
+            sendToDMLStatusListeners(results, cachedDataRows, null);
+        }catch(SQLException e) {
+            final Stack<SQLException> exceptions = new Stack<>();
             if (e instanceof BatchUpdateException) {
                 results = ((BatchUpdateException) e).getUpdateCounts();
+                e = e.getNextException();
+                e.forEach( ex -> { exceptions.add((SQLException)ex); } );
+
+                if (exceptions.size() != getFailedRowNumber(results)) {
+                    exceptions.clear();
+                }
+
             }
-            senStatusesAndTruncateCachedRows(cachedDataRows, results, e);
+            sendToDMLStatusListeners(results, cachedDataRows, exceptions);
             throw e;
+        }finally {
+            cachedDataRows.clear();
         }
-        senStatusesAndTruncateCachedRows(cachedDataRows, results, null);
     }
 
-    private void senStatusesAndTruncateCachedRows(final List<DataRow> cachedDataRows, final int[] results, final SQLException e) throws SQLException {
-        sendToDMLStatusListeners(results, cachedDataRows, e);
-        cachedDataRows.clear();
+    private Integer getFailedRowNumber(final int[] results) {
+        int count = 0;
+        for (int i=0;i<results.length;i++) {
+            if (results[i] == Statement.EXECUTE_FAILED) {
+                count++;
+            }
+        }
+        return count;
+
     }
 
     private void executeInsertForNonUpdatedRowsAndUpdateResults(final PreparedStatement psInsert, final FillProperties fillProperties, final List<DataRow> cachedDataRows,
@@ -420,28 +438,33 @@ public class DefaultDBWriter implements DBWriter {
         }
     }
 
-    private void sendToDMLStatusListeners(final int[] results, final List<DataRow> cachedDataRows, final SQLException sqlException) throws SQLException {
+    private void sendToDMLStatusListeners(final int[] results, final List<DataRow> cachedDataRows, final Stack<SQLException> sqlExceptions) throws SQLException {
           int dataSize = cachedDataRows.size();
           DMLStatus[] dmlStatusArray = new DMLStatus[dataSize];
           for (int i=0; i<dataSize; i++) {
-              if (results!=null) {
-                  dmlStatusArray[i] = getDMLStatusFromResult(results[i], cachedDataRows.get(i), sqlException);
+              if (results!=null && results.length == dataSize) {
+                  dmlStatusArray[i] = getDMLStatusFromResult(results[i], cachedDataRows.get(i), sqlExceptions);
               }else {
-                  dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows.get(i), sqlException.getMessage());
+                  //TODO check message
+                  dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows.get(i), new SQLException("Something happened while batch insert, some rows could be executed."));
               }
           }
           sendToDMLStatusListeners(dmlStatusArray);
     }
 
-    private DefaultDMLStatus getDMLStatusFromResult(final int result, final DataRow cachedDataRow, final SQLException sqlException ) {
-        if (result < 0) {
-            return new DefaultDMLStatus(cachedDataRow, sqlException.getMessage());
+    private DefaultDMLStatus getDMLStatusFromResult(final int result, final DataRow cachedDataRow, final Stack<SQLException> sqlExceptions ) {
+        if (result == java.sql.Statement.EXECUTE_FAILED) {
+            if (sqlExceptions.empty()) {
+                //TODO check message
+                return new DefaultDMLStatus(cachedDataRow, result, new SQLException("Batch execution failed on this row.") );
+            }else {
+                return new DefaultDMLStatus(cachedDataRow, result, sqlExceptions.pop());
+
+            }
         } else {
             return new DefaultDMLStatus(cachedDataRow, result);
         }
     }
-
-
 
     private void sendSingleStatusToStatusListeners(final DataRow row, final int result) {
         DMLStatus[] dmlStatus = {new DefaultDMLStatus(row, result)};

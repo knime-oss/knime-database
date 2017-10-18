@@ -54,6 +54,7 @@ import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
 import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 import org.mockito.AdditionalAnswers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
@@ -147,7 +148,7 @@ public class DefaultDBWriterDBTest {
 	}
 
 	private void commonInsertInit() throws SQLException, IOException, InterruptedException {
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
+		final String script = "CREATE TABLE asd (id NUMBER(8), CONSTRAINT asd_pk PRIMARY KEY (id)); CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, asd NUMBER(8),  CONSTRAINT users_pk PRIMARY KEY (userid),CONSTRAINT asd_fk FOREIGN KEY (asd) REFERENCES asd(id)); INSERT INTO asd VALUES(1);";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -647,6 +648,67 @@ public class DefaultDBWriterDBTest {
 
 		Assert.assertThat(dmlResult.hasWarning(), Matchers.is(true));
 		Assert.assertThat(dmlResult.getWarning().length, Matchers.is(6));
+	}
+
+
+	@Test
+	public void sendValidStatusesAndWarnings_whenInsertBatchMode() throws Exception {
+		//given
+		final String script = "CREATE TABLE asd (id NUMBER(8), CONSTRAINT asd_pk PRIMARY KEY (id)); "
+							+ "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, asd NUMBER(8),  CONSTRAINT users_pk PRIMARY KEY (userid),CONSTRAINT asd_fk FOREIGN KEY (asd) REFERENCES asd(id)); "
+							+ "INSERT INTO asd VALUES(1);";
+
+
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertExceptions.csv");
+		mockCommonParameters(dataTableFromCSV);
+
+		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
+
+		final DBWriter dbWriter = createWriter();
+
+		final ArgumentCaptor<DMLStatus[]> dmlStatusCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
+
+		dbWriter.addStatusListener(m_dmlStatusListener);
+		dbWriter.addWarningListener(m_dmlWarningListener);
+
+		//when
+		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbSchemaObject, m_insertParameters);
+
+		//then
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		Assert.assertThat(actualRowNumbers, Matchers.is(7));
+
+		verify(m_dmlStatusListener, times(5)).accept(dmlStatusCaptor.capture());
+		verify(m_dmlWarningListener, times(5)).accept(any(DMLWarning.class));
+
+		final List<DMLStatus[]> capturedStatuses = dmlStatusCaptor.getAllValues();
+
+		Assert.assertThat(capturedStatuses.get(0)[0].getNoOfRowsAffected(), Matchers.is(1L));
+		Assert.assertThat(capturedStatuses.get(0)[1].getNoOfRowsAffected(), Matchers.is(1L));
+		Assert.assertThat(capturedStatuses.get(0)[2].getNoOfRowsAffected(), Matchers.is(-3L));
+
+		Assert.assertThat(capturedStatuses.get(1)[0].getNoOfRowsAffected(), Matchers.is(1L));
+		Assert.assertThat(capturedStatuses.get(1)[1].getNoOfRowsAffected(), Matchers.is(-3L));
+		Assert.assertThat(capturedStatuses.get(1)[2].getNoOfRowsAffected(), Matchers.is(1L));
+
+		Assert.assertThat(capturedStatuses.get(2)[0].getNoOfRowsAffected(), Matchers.is(-3L));
+		Assert.assertThat(capturedStatuses.get(2)[1].getNoOfRowsAffected(), Matchers.is(-3L));
+		Assert.assertThat(capturedStatuses.get(2)[2].getNoOfRowsAffected(), Matchers.is(-3L));
+
+		Assert.assertThat(capturedStatuses.get(3)[0].getNoOfRowsAffected(), Matchers.is(1L));
+		Assert.assertThat(capturedStatuses.get(3)[1].getNoOfRowsAffected(), Matchers.is(-3L));
+		Assert.assertThat(capturedStatuses.get(3)[2].getNoOfRowsAffected(), Matchers.is(1L));
+
+		Assert.assertThat(capturedStatuses.get(4)[0].getNoOfRowsAffected(), Matchers.is(-3L));
+		Assert.assertThat(capturedStatuses.get(4)[1].getNoOfRowsAffected(), Matchers.is(1L));
+
+		Assert.assertThat(dmlResult.hasWarning(), Matchers.is(true));
+		Assert.assertThat(dmlResult.getWarning().length, Matchers.is(5));
 	}
 
 }

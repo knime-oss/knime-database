@@ -1,4 +1,4 @@
-package org.knime.database.sql;
+package org.knime.database.stucture;
 
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;

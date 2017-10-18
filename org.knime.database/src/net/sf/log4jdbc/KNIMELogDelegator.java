@@ -134,7 +134,7 @@ public class KNIMELogDelegator implements SpyLogDelegator {
             sqlTimingLogger.error(header, e);*/
         } else {
             sql = processSql(sql);
-            jdbcLogger.error(header + " " + sql + "\nCAUSE\t " + e.getMessage() + "'n");
+            jdbcLogger.error(header + " " + sql + "\nCAUSE\t " + e.getMessage() + "\n");
 /*            jdbcLogger.error(header + " " + sql, e);
             // if at debug level, display debug info to error log
             if (sqlOnlyLogger.isDebugEnabled()) {

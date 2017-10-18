@@ -81,6 +81,7 @@ public interface DBStatementManipulator {
 
     //TK_TODO: We might want to introduce a table name container that contains schema and table
 
+
     /**
      * Modifies the query so that it does not return any rows. This is usually used for just getting the result's
      * metadata from the database.
@@ -107,10 +108,24 @@ public interface DBStatementManipulator {
     String terminalCharacter();
 
     /**
+     * Enrich a name of temporary table if it is needed. For example the # symbol will be added to the name for the MSSQLServre database.
+     *
+     * @param tempTable temporary table name
+     * @return the enriched name of temporary table that can be used in SQL statements
+     */
+    String enrichTempTableName(String tempTable);
+
+    /**
      *
      * @return representation of TEMPORARY SQL keyword
      */
     String temporary();
+
+    /**
+    *
+    * @return representation of IF NOT EXISTS SQL keywords
+    */
+    String ifNotExists();
 
     /**
      *

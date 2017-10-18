@@ -50,8 +50,7 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
     }
 
     /**
-     * @param table {@link DBSchemaObject}
-     * @return the full name of the table that can be used in SQL statements
+     * {@inheritDoc}
      */
     @Override
     public String getSQLTableName(final DBSchemaObject table) {
@@ -86,8 +85,24 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
      * {@inheritDoc}
      */
     @Override
+    public String enrichTempTableName(final String tempTable) {
+        return tempTable;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public String temporary() {
         return "TEMPORARY";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String ifNotExists() {
+        return "IF NOT EXISTS";
     }
 
     /**
@@ -97,4 +112,5 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
     public boolean supportsIfNotExists() {
         return true;
     }
+
 }

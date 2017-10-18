@@ -76,8 +76,8 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
     @Override
     public Optional<SQLQuery> getTableExistsStatment(final DBSchemaObject schemaObject) {
         final String tableName = m_statementManipulator.getSQLTableName(schemaObject);
-        return Optional.of(m_statementManipulator.forMetadataOnly(new SQLQuery(
-            "SELECT 1 as tmpcol FROM " + tableName)));
+        return Optional
+            .of(m_statementManipulator.forMetadataOnly(new SQLQuery("SELECT 1 as tmpcol FROM " + tableName)));
     }
 
     /**
@@ -110,10 +110,12 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
      */
     protected String getCreateTableFragment(final DBSchemaObject schemaObject, final boolean isTemporal,
         final boolean ifNotExists) {
-        final String tableName = m_statementManipulator.getSQLTableName(schemaObject);
+        final String tableName =
+            isTemporal ? m_statementManipulator.enrichTempTableName(schemaObject.getName()) : schemaObject.getName();
+        final String fullTableName = m_statementManipulator.getSQLTableName(schemaObject.getSchemaName(), tableName);
         final String temporaryFragment = isTemporal ? m_statementManipulator.temporary() : "";
-        final String ifNotExistsFragment = ifNotExists ? "IF NOT EXISTS" : "";
-        return String.format("CREATE %s TABLE %s %s", temporaryFragment, ifNotExistsFragment, tableName);
+        final String ifNotExistsFragment = ifNotExists ? m_statementManipulator.ifNotExists() : "";
+        return String.format("CREATE %s TABLE %s %s", temporaryFragment, ifNotExistsFragment, fullTableName);
     }
 
     /**

@@ -35,8 +35,28 @@ public class MSSQLServerStatementManipulator extends DefaultDBStatementManipulat
      * {@inheritDoc}
      */
     @Override
+    public String enrichTempTableName(final String tempTable) {
+        //TODO: Legacy implementation.
+        /*if (tempTable.startsWith("#")) {
+            setWarning("Leading # does not have to be set manually. This might have an unexpected effect.");
+        }*/
+        return "#" + tempTable;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public String temporary() {
-        return "USER TEMPORARY";
+        return "";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String ifNotExists() {
+        return "";
     }
 
     /**

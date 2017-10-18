@@ -18,17 +18,14 @@
 
 package org.knime.database.api;
 
-import java.sql.SQLException;
-
 import org.hamcrest.Matchers;
-import org.junit.After;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
+import org.knime.database.test.AbstractDBTest;
 import org.knime.database.test.H2Database;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
@@ -36,13 +33,11 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
-public class DefaultMetaDataReaderDBTest {
+public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
-
-	private H2Database m_database;
 
 	@Mock
 	private KNIMEDBProperties m_knimeprops;
@@ -53,19 +48,6 @@ public class DefaultMetaDataReaderDBTest {
 	private DBStatementManipulator m_dbStatmentManipulator;
 
 	private DBTypeConverterRegistry m_typeRegistry;
-
-	@Before
-	public void setUp() throws SQLException {
-
-	}
-
-	@After
-	public void tearDown() throws SQLException {
-		if (m_database != null) {
-			m_database.dispose();
-		}
-	}
-
 
 	@Test
 	public void canGetDBDataObject() throws Exception {

@@ -128,13 +128,14 @@ public class KNIMELogDelegator implements SpyLogDelegator {
         Integer spyNo = spy.getConnectionNumber();
         String header = spyNo + ". " + classType + "." + methodCall;
         if (sql == null) {
-            jdbcLogger.error(header, e);
+            jdbcLogger.error(header + "\n\nCAUSE\t " + e.getMessage() + "\n");
+/*            jdbcLogger.error(header, e);
             sqlOnlyLogger.error(header, e);
-            sqlTimingLogger.error(header, e);
+            sqlTimingLogger.error(header, e);*/
         } else {
             sql = processSql(sql);
-            jdbcLogger.error(header + " " + sql, e);
-
+            jdbcLogger.error(header + " " + sql + "\nCAUSE\t " + e.getMessage() + "\n");
+/*            jdbcLogger.error(header + " " + sql, e);
             // if at debug level, display debug info to error log
             if (sqlOnlyLogger.isDebugEnabled()) {
                 sqlOnlyLogger.error(getDebugInfo() + nl + spyNo + ". " + sql, e);
@@ -148,7 +149,7 @@ public class KNIMELogDelegator implements SpyLogDelegator {
                     .error(getDebugInfo() + nl + spyNo + ". " + sql + " {FAILED after " + execTime + " msec}", e);
             } else {
                 sqlTimingLogger.error(header + " FAILED! " + sql + " {FAILED after " + execTime + " msec}", e);
-            }
+            }*/
         }
     }
 
@@ -458,7 +459,8 @@ public class KNIMELogDelegator implements SpyLogDelegator {
      */
     @Override
     public void debug(final String msg) {
-        debugLogger.debug(msg);
+        //ignore the log4jdbc debug output
+        //debugLogger.debug(msg);
     }
 
     /**

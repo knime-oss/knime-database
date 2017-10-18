@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.hamcrest.CoreMatchers;
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -19,6 +18,7 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.connection.DBConnectionManager;
+import org.knime.database.test.AbstractDBTest;
 import org.knime.database.test.H2Database;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
@@ -30,7 +30,7 @@ import org.mockito.MockitoAnnotations;
  *
  * @author Mor Kalla, KNIME.com
  */
-public class DBReaderDBTest {
+public class DBReaderDBTest extends AbstractDBTest {
 
 
 	@Mock
@@ -51,19 +51,10 @@ public class DBReaderDBTest {
 	@Mock
 	private DBConnectionManager m_dbConnectionManager;
 
-	private H2Database m_database;
-
 	@Before
 	public void setUp() throws SQLException {
 		MockitoAnnotations.initMocks(this);
 		m_database = H2Database.builder().build();
-	}
-
-	@After
-	public void tearDown() throws SQLException {
-		if (m_database != null) {
-			m_database.dispose();
-		}
 	}
 
 	@Test

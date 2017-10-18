@@ -23,6 +23,7 @@ import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
+import org.knime.database.test.AbstractTest;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -32,7 +33,7 @@ import org.mockito.junit.MockitoRule;
  * @author Viktor Buria, KNIME.com
  */
 @SuppressWarnings("javadoc")
-public class DefaultDBStructureManipulatorTest {
+public class DefaultDBStructureManipulatorTest extends AbstractTest {
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();

@@ -30,9 +30,7 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 import org.hamcrest.Matchers;
-import org.junit.After;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -40,7 +38,6 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
 import org.knime.database.api.impl.writer.DMLMethodCreator;
@@ -48,6 +45,7 @@ import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.api.impl.writer.DefaultDMLMethodCreator;
 import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.test.AbstractDBTest;
 import org.knime.database.test.H2Database;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
@@ -64,9 +62,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
-public class DefaultDBWriterDBTest {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBWriterDBTest.class);
+public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
@@ -106,21 +102,8 @@ public class DefaultDBWriterDBTest {
 
 	private Connection m_connection;
 
-	private H2Database m_database;
-
 	@Mock
 	private DBConnectionManager m_dbConnectionManager;
-
-	@Before
-	public void setUp() throws SQLException {
-	}
-
-	@After
-	public void tearDown() throws SQLException {
-		if (m_database != null) {
-			m_database.dispose();
-		}
-	}
 
 	private DBWriter createWriter() throws SQLException {
 		final DefaultDBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();

@@ -25,9 +25,10 @@ import java.net.URL;
 import java.net.URLClassLoader;
 
 import org.junit.Test;
+import org.knime.database.test.AbstractTest;
 
 @SuppressWarnings("javadoc")
-public class AutoSetContextClassLoaderTest {
+public class AutoSetContextClassLoaderTest extends AbstractTest {
 
 	@Test
 	public void canRestoreContextClassLoader() throws Exception {

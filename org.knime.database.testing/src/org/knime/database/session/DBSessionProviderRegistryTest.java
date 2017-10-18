@@ -39,12 +39,13 @@ import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.test.AbstractTest;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
-public class DBSessionProviderRegistryTest {
+public class DBSessionProviderRegistryTest extends AbstractTest {
 
 	private static final DBType UNKNOWN_DB_TYPE = new DBType("UNKNOWN");
 

@@ -16,10 +16,10 @@ Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
 Export-Package: org.knime.database.api,
  org.knime.database.api.impl,
+ org.knime.database.api.impl.statement,
  org.knime.database.api.impl.writer,
  org.knime.database.common.session,
  org.knime.database.connection,
- org.knime.database.dialect,
  org.knime.database.driver,
  org.knime.database.metadata,
  org.knime.database.metadata.dialog,

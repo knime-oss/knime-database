@@ -61,7 +61,6 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.SQLDialect;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.connection.ConnectionProvider;
@@ -84,27 +83,21 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private TransactionHandler m_transactionHandler;
 
-    private final SQLDialect m_dialect;
-
     private final DBTableStatmentCreator m_statmentCreator;
 
     private DBStatementManipulator m_statementManipulator;
 
     public DefaultDBStructureManipulator(final ConnectionProvider connectionProvider,
-        final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler,
-        final SQLDialect dialect, final DBTableStatmentCreator statementCreator,
-        final DBStatementManipulator statementManipulator) {
+        final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler, final DBStatementManipulator statementManipulator,
+        final DBTableStatmentCreator statementCreator) {
         requireNonNull(connectionProvider);
         requireNonNull(knimedbProperties);
         requireNonNull(transactionHandler);
-        requireNonNull(dialect);
         requireNonNull(statementCreator);
         requireNonNull(statementManipulator);
-
         m_connectionProvider = connectionProvider;
         m_knimedbProperties = knimedbProperties;
         m_transactionHandler = transactionHandler;
-        m_dialect = dialect;
         m_statmentCreator = statementCreator;
         m_statementManipulator = statementManipulator;
     }
@@ -140,7 +133,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 final AutoRollback autoRollback = new AutoRollback(connection)) {
 
-            if (parameters.isIfNotExists() && !m_dialect.supportsIfNotExists()
+            if (parameters.isIfNotExists() && !m_statementManipulator.supportsIfNotExists()
                 && isTableExists(connection, parameters.getSchemaObject())) {
                 return;
             }

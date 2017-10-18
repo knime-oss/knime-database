@@ -15,7 +15,7 @@
  * email: contact@knime.com
  * ---------------------------------------------------------------------
  */
-package org.knime.database.api.impl;
+package org.knime.database.api.impl.statement;
 
 import java.util.Random;
 
@@ -72,5 +72,29 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
     @Override
     public String getTempTableName() {
         return "tempTable_" + Math.abs(m_random.nextLong());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String terminalCharacter() {
+        return ";";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String temporary() {
+        return "TEMPORARY";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean supportsIfNotExists() {
+        return true;
     }
 }

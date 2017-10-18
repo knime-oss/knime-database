@@ -92,12 +92,30 @@ public interface DBStatementManipulator {
 
 
     //TK_TODO: We might want to introduce a table name container that contains schema and table
-    
+
     /**
      * Returns a random name for a temporary table.
      *
      * @return a random table name
      */
     public String getTempTableName();
+
+    /**
+     *
+     * @return terminal character
+     */
+    String terminalCharacter();
+
+    /**
+     *
+     * @return representation of TEMPORARY SQL keyword
+     */
+    String temporary();
+
+    /**
+     *
+     * @return is database support IF NOT EXISTS statement
+     */
+    boolean supportsIfNotExists();
 
 }

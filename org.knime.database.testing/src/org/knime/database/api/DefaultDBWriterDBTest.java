@@ -42,7 +42,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
 import org.knime.database.api.impl.writer.DMLMethodCreator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.api.impl.writer.DefaultDMLMethodCreator;

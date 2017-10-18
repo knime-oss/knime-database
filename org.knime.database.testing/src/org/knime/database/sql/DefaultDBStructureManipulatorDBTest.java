@@ -17,13 +17,11 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.SQLDialect;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBSchemaObject;
-import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.dialect.DefaultDialect;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
@@ -59,22 +57,19 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 	@Mock
 	private ExecutionMonitor m_executionMonitor;
 
-	private SQLDialect m_dialect;
-
 	private DBStatementManipulator m_statementManipulator;
 
 	private DBTableStatmentCreator m_statmentCreator;
 
 	@Before
 	public void setUp() {
-		m_dialect = new DefaultDialect();
 		m_statementManipulator = new DefaultDBStatementManipulator();
-		m_statmentCreator = new DefaultDBTableStatmentCreator(m_dialect, m_statementManipulator);
+		m_statmentCreator = new DefaultDBTableStatmentCreator(m_statementManipulator);
 	}
 
 	private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
 		return new DefaultDBStructureManipulator(connectionProvider, m_knimedbProperties, m_transactionHandler,
-				m_dialect, m_statmentCreator, m_statementManipulator);
+				m_statementManipulator, m_statmentCreator);
 	}
 
 	@Test

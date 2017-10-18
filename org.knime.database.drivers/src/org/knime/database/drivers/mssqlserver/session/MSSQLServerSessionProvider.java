@@ -27,18 +27,16 @@ import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.SQLDialect;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
-import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.statement.MSSQLServerStatementManipulator;
 import org.knime.database.api.impl.writer.DMLMethodCreator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.api.impl.writer.DefaultDMLMethodCreator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.dialect.MSSQLServerDialect;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
@@ -67,16 +65,13 @@ public class MSSQLServerSessionProvider extends DefaultDBSessionProvider {
 
 		final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
 
-		final SQLDialect sqlDialect = new MSSQLServerDialect();
+		final DBStatementManipulator dbStatementManipulator = new MSSQLServerStatementManipulator();
 
-		final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();
-
-		final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator(sqlDialect,
-				dbStatementManipulator);
+		final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator(dbStatementManipulator);
 
 		final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
-				knimedbProperties, transactionHandler, sqlDialect, dbStatementGenerator.getDBTableStatmentCreator(),
-	            dbStatementManipulator);
+				knimedbProperties, transactionHandler, dbStatementManipulator,
+	            dbStatementGenerator.getDBTableStatmentCreator());
 
 		final DMLMethodCreator dmlMethodCreator = new DefaultDMLMethodCreator(dbStatementManipulator);
 

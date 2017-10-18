@@ -52,7 +52,6 @@ import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBStatementManipulator;
-import org.knime.database.api.SQLDialect;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.metadata.model.DBSchemaObject;
 
@@ -64,15 +63,11 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
 
     private final DBStatementManipulator m_statementManipulator;
 
-    private final SQLDialect m_dialect;
-
     /**
-     * @param dialect
      * @param statementManipulator
      */
-    public DefaultDBTableStatmentCreator(final SQLDialect dialect, final DBStatementManipulator statementManipulator) {
+    public DefaultDBTableStatmentCreator(final DBStatementManipulator statementManipulator) {
         m_statementManipulator = statementManipulator;
-        m_dialect = dialect;
     }
 
     /**
@@ -102,7 +97,7 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
         if (!StringUtils.isBlank(parameters.getAdditionalSQLStatement())) {
             builder.append(" ").append(parameters.getAdditionalSQLStatement());
         }
-        builder.append(m_dialect.terminalCharacter());
+        builder.append(m_statementManipulator.terminalCharacter());
         return new SQLQuery(builder.toString());
 
     }
@@ -116,7 +111,7 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
     protected String getCreateTableFragment(final DBSchemaObject schemaObject, final boolean isTemporal,
         final boolean ifNotExists) {
         final String tableName = m_statementManipulator.getSQLTableName(schemaObject);
-        final String temporaryFragment = isTemporal ? m_dialect.temporary() : "";
+        final String temporaryFragment = isTemporal ? m_statementManipulator.temporary() : "";
         final String ifNotExistsFragment = ifNotExists ? "IF NOT EXISTS" : "";
         return String.format("CREATE %s TABLE %s %s", temporaryFragment, ifNotExistsFragment, tableName);
     }

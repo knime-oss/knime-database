@@ -50,7 +50,6 @@ package org.knime.database.api.impl;
 
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
-import org.knime.database.api.SQLDialect;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
@@ -61,16 +60,12 @@ import org.knime.database.structure.DefaultDBTableStatmentCreator;
  */
 public class DefaultDBStatementGenerator implements DBStatementGenerator {
 
-    private final SQLDialect m_dialect;
-
     private final DBStatementManipulator m_statementManipulator;
 
     /**
-     * @param dialect
      * @param statementManipulator
      */
-    public DefaultDBStatementGenerator(final SQLDialect dialect, final DBStatementManipulator statementManipulator) {
-        m_dialect = dialect;
+    public DefaultDBStatementGenerator(final DBStatementManipulator statementManipulator) {
         m_statementManipulator = statementManipulator;
     }
 
@@ -79,7 +74,7 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      */
     @Override
     public DBTableStatmentCreator getDBTableStatmentCreator() {
-        return new DefaultDBTableStatmentCreator(m_dialect, m_statementManipulator);
+        return new DefaultDBTableStatmentCreator(m_statementManipulator);
     }
 
     /**

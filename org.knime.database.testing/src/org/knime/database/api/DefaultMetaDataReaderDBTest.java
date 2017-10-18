@@ -28,7 +28,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
-import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
 import org.knime.database.test.H2Database;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;

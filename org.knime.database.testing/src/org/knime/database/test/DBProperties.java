@@ -77,7 +77,8 @@ public class DBProperties {
 	public static String get(final String key, final DBType dbType) {
 		final String prefix = DB_TYPE_TO_PREFIX.get(dbType);
 		final String propertyKey = prefix == null ? key : prefix + key;
-		return System.getProperty(propertyKey, DB_PROPERTIES.getProperty(propertyKey));
+		final String systemProperty = System.getProperty(propertyKey, System.getenv().get(propertyKey));
+		return systemProperty != null ? systemProperty : DB_PROPERTIES.getProperty(propertyKey);
 	}
 
 }

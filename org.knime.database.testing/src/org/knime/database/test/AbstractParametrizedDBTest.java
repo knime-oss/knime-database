@@ -28,6 +28,7 @@ import org.junit.After;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
+import org.knime.database.api.DBType;
 import org.knime.database.test.db.H2Database;
 import org.knime.database.test.db.MSSQLServerDatabase;
 import org.knime.database.test.db.MySQLDatabase;
@@ -86,9 +87,9 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
 		return Arrays.asList(data);
 	}
 
-	private final String m_testsetName;
-
 	protected final Database<?> m_database;
+
+	protected final DBType m_type;
 
 	protected final DBValidator m_validator;
 
@@ -96,11 +97,12 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
 	 * Constructor for class AbstractParametrizedDBTest.
 	 *
 	 * @param testsetName
+	 * @param database
 	 */
 	public AbstractParametrizedDBTest(final String testsetName, final Database<?> database) {
 		m_database = database;
+		m_type = database.getDbType();
 		m_validator = m_database.getValidator();
-		m_testsetName = testsetName;
 	}
 
 	@After

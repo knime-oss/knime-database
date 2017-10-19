@@ -34,9 +34,7 @@ public class DBProperties {
 	public static final String USER = "user";
 	public static final String PASSWORD = "password";
 	public static final String DRIVER_PATH = "driver.path";
-
 	public static final String SCRIPT_RESET_DB = "script.reset_db";
-
 
 	public static final String IN_MEMORY_ONLY = "databases.in_memory_only";
 
@@ -79,7 +77,7 @@ public class DBProperties {
 	public static String get(final String key, final DBType dbType) {
 		final String prefix = DB_TYPE_TO_PREFIX.get(dbType);
 		final String propertyKey = prefix == null ? key : prefix + key;
-		return DB_PROPERTIES.getProperty(propertyKey);
+		return System.getProperty(propertyKey, DB_PROPERTIES.getProperty(propertyKey));
 	}
 
 }

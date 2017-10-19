@@ -1,17 +1,16 @@
 package org.knime.database.test.db;
 
 import static org.knime.database.test.DBProperties.PASSWORD;
-import static org.knime.database.test.DBProperties.SCRIPT_RESET_DB;
 import static org.knime.database.test.DBProperties.USER;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
 import org.knime.database.api.DBType;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.test.DBProperties;
-import org.knime.database.test.db.AbstractDatabase.DatabaseVO;
 import org.knime.database.test.validator.DefaultDBValidator;
 
 /**
@@ -32,15 +31,17 @@ public class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 
 	@Override
 	protected void cleanDatabase(final Connection connection) throws SQLException {
-		try (final Statement statement = connection.createStatement()) {
-			statement.execute(PROPERTIES.get(SCRIPT_RESET_DB));
+		try (final Statement statement = connection.createStatement();
+				final ResultSet rs = statement.executeQuery(PROPERTIES.get(DBProperties.SCRIPT_RESET_DB));) {
+			while (rs.next()) {
+				statement.execute(rs.getString(1));
+			}
 		}
 	}
 
 	public static class SQLiteBuilder extends AbstractBuilder<SQLiteBuilder, SQLiteDatabase> {
 
-		//private static final String DB_URL_PREFIX = "jdbc:sqlite:file:memdb1?mode=memory&cache=shared";
-		private static final String DB_URL_PREFIX = "jdbc:sqlite::memory:";
+		private static final String DB_URL_PREFIX = "jdbc:sqlite:file:memdb1?mode=memory&cache=shared";
 
 		private SQLiteBuilder() {
 			super(DBType.SQL_LITE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD));
@@ -51,8 +52,8 @@ public class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 		public SQLiteDatabase build() throws SQLException {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX;
-			return new SQLiteDatabase(
-					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript));
+			return new SQLiteDatabase(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool,
+					m_connectionPoolSize, m_initialScript));
 		}
 
 	}

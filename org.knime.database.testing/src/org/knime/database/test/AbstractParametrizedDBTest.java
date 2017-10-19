@@ -49,7 +49,7 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
 			supportedDatabases = new Database<?>[] {
 				//@formatter:off
 				H2Database.builder().build(),
-				//SQLiteDatabase.builder().build(),
+				SQLiteDatabase.builder().build(),
 				//@formatter:on
 			};
 		} else {
@@ -60,7 +60,8 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
 				MySQLDatabase.builder().build(),
 				PostgresDatabase.builder().build(),
 				OracleDatabase.builder().build(),
-				MSSQLServerDatabase.builder().build()
+				MSSQLServerDatabase.builder().build(),
+				//DB2Database.builder().build(),
 				//@formatter:on
 			};
 		}

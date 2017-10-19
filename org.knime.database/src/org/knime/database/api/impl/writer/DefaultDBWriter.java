@@ -40,7 +40,6 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.DMLResult;
-import org.knime.database.api.DMLStatus;
 import org.knime.database.api.DMLStatusListener;
 import org.knime.database.api.DMLWarningListener;
 import org.knime.database.api.DeleteParameters;
@@ -49,8 +48,6 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.MergeParameters;
 import org.knime.database.api.UpdateParameters;
 import org.knime.database.api.impl.DefaultDMLResult;
-import org.knime.database.api.impl.DefaultDMLStatus;
-import org.knime.database.api.impl.DefaultDMLWarning;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.core.AutoSetAutoCommit;
 import org.knime.database.metadata.model.DBSchemaObject;
@@ -71,8 +68,7 @@ public class DefaultDBWriter implements DBWriter {
     private KNIMEDBProperties m_knimedbProperties;
     private DMLMethodCreator m_dmlMethodCreator;
 
-    final List<DMLStatusListener> m_dmlStatusListenerList = new ArrayList<>();
-    final List<DMLWarningListener> m_dmlWarningListenerList = new ArrayList<>();
+    final DefaultDMLStatusAndWarningSender m_dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 
     /**
      * @param connectionProvider
@@ -93,7 +89,7 @@ public class DefaultDBWriter implements DBWriter {
      */
     @Override
     public void addStatusListener(final DMLStatusListener listener) {
-        m_dmlStatusListenerList.add(listener);
+        m_dmlStatusAndWarningSender.addStatusListener(listener);
     }
 
     /**
@@ -101,7 +97,7 @@ public class DefaultDBWriter implements DBWriter {
      */
     @Override
     public void addWarningListener(final DMLWarningListener listener) {
-        m_dmlWarningListenerList.add(listener);
+        m_dmlStatusAndWarningSender.addWarningListener(listener);
     }
 
     /**
@@ -214,7 +210,7 @@ public class DefaultDBWriter implements DBWriter {
         return dmlResult;
     }
 
-    private DMLResult executeAllRowsWithBatchAndMergeSupport(final ExecutionData executionData, final FillProperties fillProperties) throws SQLException, CanceledExecutionException, ExecutionException {
+     DMLResult executeAllRowsWithBatchAndMergeSupport(final ExecutionData executionData, final FillProperties fillProperties) throws SQLException, CanceledExecutionException, ExecutionException {
 
         PreparedStatement ps = executionData.getPreparedStatement();
         RowInput rowInput = fillProperties.getRowInput();
@@ -301,7 +297,7 @@ public class DefaultDBWriter implements DBWriter {
                 executeInsertForNonUpdatedRowsAndUpdateResults(psInsert, fillProperties, cachedDataRows, results);
             }
 
-            sendToDMLStatusListeners(results, cachedDataRows, null);
+            m_dmlStatusAndWarningSender.sendStatusesToListeners(cachedDataRows, results, null);
         }catch(SQLException e) {
             final Stack<SQLException> exceptions = new Stack<>();
             if (e instanceof BatchUpdateException) {
@@ -314,7 +310,7 @@ public class DefaultDBWriter implements DBWriter {
                 }
 
             }
-            sendToDMLStatusListeners(results, cachedDataRows, exceptions);
+            m_dmlStatusAndWarningSender.sendStatusesToListeners(cachedDataRows, results, exceptions);
             throw e;
         }finally {
             cachedDataRows.clear();
@@ -364,7 +360,7 @@ public class DefaultDBWriter implements DBWriter {
             PreparedStatement psInsertForMerge = executionData.getInsertForMergePreparedStatement();
             result = insertExecuteAndReturnOne(psInsertForMerge,fillProperties, row);
         }
-        sendSingleStatusToStatusListeners(row,result);
+        m_dmlStatusAndWarningSender.sendStatusToListeners(row,result);
     }
 
     private int insertExecuteAndReturnOne(final PreparedStatement psInsertForMerge, final FillProperties fillProperties, final DataRow row) throws SQLException {
@@ -398,7 +394,7 @@ public class DefaultDBWriter implements DBWriter {
                                final String errorMsg) throws SQLException {
 
         LOGGER.info(errorMsg);
-        sendDMLWarningListener(errorMsg, exception);
+        m_dmlStatusAndWarningSender.sendWarningToListeners(errorMsg, exception);
         dmlResult.addWarning(errorMsg);
 
         if (executionData.isFailOnError()) {
@@ -435,51 +431,6 @@ public class DefaultDBWriter implements DBWriter {
             rollBack(executionData);
         }else{
             executionData.getConnection().commit();
-        }
-    }
-
-    private void sendToDMLStatusListeners(final int[] results, final List<DataRow> cachedDataRows, final Stack<SQLException> sqlExceptions) throws SQLException {
-          int dataSize = cachedDataRows.size();
-          DMLStatus[] dmlStatusArray = new DMLStatus[dataSize];
-          for (int i=0; i<dataSize; i++) {
-              if (results!=null && results.length == dataSize) {
-                  dmlStatusArray[i] = getDMLStatusFromResult(results[i], cachedDataRows.get(i), sqlExceptions);
-              }else {
-                  //TODO check message
-                  dmlStatusArray[i] = new DefaultDMLStatus(cachedDataRows.get(i), new SQLException("Something happened while batch insert, some rows could be executed."));
-              }
-          }
-          sendToDMLStatusListeners(dmlStatusArray);
-    }
-
-    private DefaultDMLStatus getDMLStatusFromResult(final int result, final DataRow cachedDataRow, final Stack<SQLException> sqlExceptions ) {
-        if (result == java.sql.Statement.EXECUTE_FAILED) {
-            if (sqlExceptions.empty()) {
-                //TODO check message
-                return new DefaultDMLStatus(cachedDataRow, result, new SQLException("Batch execution failed on this row.") );
-            }else {
-                return new DefaultDMLStatus(cachedDataRow, result, sqlExceptions.pop());
-
-            }
-        } else {
-            return new DefaultDMLStatus(cachedDataRow, result);
-        }
-    }
-
-    private void sendSingleStatusToStatusListeners(final DataRow row, final int result) {
-        DMLStatus[] dmlStatus = {new DefaultDMLStatus(row, result)};
-        sendToDMLStatusListeners(dmlStatus);
-    }
-
-    private void sendToDMLStatusListeners(final DMLStatus[] dmlStatusArray) {
-          for (DMLStatusListener dmlStatusListener : m_dmlStatusListenerList) {
-              dmlStatusListener.accept(dmlStatusArray);
-          }
-    }
-
-    private void sendDMLWarningListener(final String warning, final SQLException sqlException) {
-        for (DMLWarningListener dmlWarningListener : m_dmlWarningListenerList) {
-            dmlWarningListener.accept(new DefaultDMLWarning(warning, sqlException));
         }
     }
 

@@ -98,7 +98,7 @@ public class DB2Database extends AbstractDatabase<DefaultDBValidator> {
 
 		public DB2DriverLocator(final String[] driverFiles) {
 			m_driverFiles = driverFiles;
-			m_knimedbProperties = KNIMEDBProperties.IBM_DB2_PROPERTIES;
+			m_knimedbProperties = KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
 			m_jdbcProperties = new JdbcProperties(new Properties());
 		}
 

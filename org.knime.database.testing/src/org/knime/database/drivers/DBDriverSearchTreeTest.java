@@ -32,11 +32,11 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverSearchTree;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
-import org.knime.database.test.DBSessionTestHelper;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -85,7 +85,7 @@ public class DBDriverSearchTreeTest {
 			final DBType dbType) {
 		final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
 		return new DBDriverWrapper(new DriverDefinition(name, version, driverClass, dbType), m_dummyDriverMock,
-				DBSessionTestHelper.DEFAULT_PROPERTIES, jdbcProperties);
+				KNIMEDBProperties.DEFAULT_PROPERTIES, jdbcProperties);
 	}
 
 	@Test

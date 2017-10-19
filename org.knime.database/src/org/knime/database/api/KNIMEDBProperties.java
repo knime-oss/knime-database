@@ -63,10 +63,10 @@ public class KNIMEDBProperties {
     public static final KNIMEDBProperties DEFAULT_PROPERTIES =
         new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
 
-    public static final KNIMEDBProperties ORACLE_PROPERTIES =
+    public static final KNIMEDBProperties ORACLE_DEFAULT_PROPERTIES =
         new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1 FROM dual"));
 
-    public static final KNIMEDBProperties IBM_DB2_PROPERTIES =
+    public static final KNIMEDBProperties IBM_DB2_DEFAULT_PROPERTIES =
         new KNIMEDBProperties(10, "\"", new SQLQuery("VALUES 1"));
 
     private final int m_connectionPoolSize;

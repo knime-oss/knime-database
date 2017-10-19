@@ -18,6 +18,10 @@
 
 package org.knime.database.test;
 
+import static org.knime.database.api.KNIMEDBProperties.DEFAULT_PROPERTIES;
+import static org.knime.database.api.KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
+import static org.knime.database.api.KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -27,7 +31,6 @@ import org.knime.database.api.DBSession;
 import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.SQLQuery;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
@@ -42,20 +45,11 @@ import org.knime.database.session.DefaultDBSessionInformation;
  */
 public class DBSessionTestHelper {
 
-	public static final KNIMEDBProperties DEFAULT_PROPERTIES = new KNIMEDBProperties(10, "\"",
-			new SQLQuery("SELECT 1"));
-
-	private static final KNIMEDBProperties IBM_DB2_PROPERTIES = new KNIMEDBProperties(10, "\"",
-			new SQLQuery("VALUES 1"));
-
-	private static final KNIMEDBProperties ORACLE_PROPERTIES = new KNIMEDBProperties(10, "\"",
-			new SQLQuery("SELECT 1 FROM dual"));
-
 	private static final Map<DBType, KNIMEDBProperties> DB_TYPE_TO_PROPERTIES_MAP = new HashMap<>();
 	static {
 		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.DEFAULT, DEFAULT_PROPERTIES);
-		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.ORACLE, ORACLE_PROPERTIES);
-		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.IBM_DB2, IBM_DB2_PROPERTIES);
+		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.ORACLE, ORACLE_DEFAULT_PROPERTIES);
+		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.IBM_DB2, IBM_DB2_DEFAULT_PROPERTIES);
 	}
 
 	public static DBSession createDBSession(final Database<?> database) {

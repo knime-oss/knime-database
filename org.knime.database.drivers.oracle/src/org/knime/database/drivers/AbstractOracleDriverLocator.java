@@ -31,7 +31,7 @@ public abstract class AbstractOracleDriverLocator implements DBDriverLocator {
 	private final JdbcProperties m_jdbcProperties;
 
 	public AbstractOracleDriverLocator() {
-		m_knimedbProperties = KNIMEDBProperties.ORACLE_PROPERTIES;
+		m_knimedbProperties = KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES;
 		m_jdbcProperties = new JdbcProperties(new Properties());
 	}
 

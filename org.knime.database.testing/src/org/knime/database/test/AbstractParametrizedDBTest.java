@@ -49,7 +49,7 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
 			supportedDatabases = new Database<?>[] {
 				//@formatter:off
 				H2Database.builder().build(),
-				SQLiteDatabase.builder().build(),
+				//SQLiteDatabase.builder().build(),
 				//@formatter:on
 			};
 		} else {

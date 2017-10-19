@@ -3,38 +3,59 @@ package org.knime.database.function;
 import static org.knime.database.api.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TimeZone;
+import java.util.stream.Collectors;
 
-import org.junit.Ignore;
+import org.hamcrest.CoreMatchers;
+import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.api.DBDataObject;
+import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBReader;
+import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.DataTableFromCSV;
 import org.knime.database.api.InsertParameters;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.api.UpdateParameters;
 import org.knime.database.api.impl.DefaultDBSchemaObject;
 import org.knime.database.api.impl.writer.DefaultRowInput;
+import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.CreateTableParameters;
-import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
-import org.knime.database.types.converter.DefaultDB2KNIMETypeConverter;
+import org.knime.database.types.KNIME2DBTypeConverterFactory;
+import org.knime.database.types.converter.binary.DBTypeConverterBinary;
+import org.knime.database.types.converter.bit.DBTypeConverterBoolean;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterDuration;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDate;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDateTime;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalTime;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterPeriod;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterZonedDateTime;
+import org.knime.database.types.converter.numeric.DBTypeConverterDouble;
 import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
+import org.knime.database.types.converter.numeric.DBTypeConverterLong;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
-import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 
 /**
  *
@@ -49,20 +70,22 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 	}
 
 	@Test
-	@Ignore
-	public void canWorkInFlow() throws Exception {
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+	public void canInsertToDatabase() throws Exception {
 
-			// DBSessionInformation
+		//given
+		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			final DBSchemaObject table = new DefaultDBSchemaObject("user1", "");
+	        addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
 
-			final CreateTableParameters tableParameters = CreateTableParameters
-					.builder(table,
-							new DBColumn[] { new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false) }, new DBKey[0])
-					.build();
+			final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("user1", "");
+			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] {
+					new org.knime.database.structure.DBColumn("userid", "INTEGER", false),
+					new org.knime.database.structure.DBColumn("username", "varchar(20)", false)
+			};
+
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(dbSchemaObject, dbColumns, new DBKey[0]).build();
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
@@ -70,78 +93,114 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
-			final DBReader dbReader = session.getDBReader();
 
-			final KNIMEDBProperties knimeProps = session.getKNIMEDBProperties();
+			//when
+			dbWriter.insert(executionMonitor, dbSchemaObject, insertParameters);
 
-			dbWriter.insert(executionMonitor, table, insertParameters);
+			//then
+			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
+			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+			final List<String> userNameColumnData = readedData.get(1);
 
-			//reader
-			final SQLQuery sqlQuery = new SQLQuery("SELECT userid, username FROM user1");
-			final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
-
-			final DBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();
-			converterRegistry.add( new DB2KNIMETypeConverterFactory[] {new DefaultDB2KNIMETypeConverter(), new DBTypeConverterInteger()} );
-
-			 /*final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
-			final ResultSetMetaData metaData = metaDataReader.readQueryMetaData(executionMonitor, sqlQuery);
+			Assert.assertThat(userIdColumnData, CoreMatchers.hasItems(1, 2, 3, 4, 5, 6, 7, 8));
+			Assert.assertThat(userNameColumnData, CoreMatchers.hasItems("John", "Sarah", "Monica", "Steve", "Tiffany", "John", "Monica", "Sarah"));
+		}
+	}
 
 
-			final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[metaData.getColumnCount()];
-			for (int i=0;i <metaData.getColumnCount();i++) {
-				converterFactories[i] = converterRegistry.getConverter(knimeProps, JDBCType.valueOf(metaData.getColumnType(i+1)) );
-			}
+	@Test
+	public void canUpdateDatabase() throws Exception {
 
-			DBRowOutput dbRowOutput = dbReader.readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
+		//given
+		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			List<String> dataRowUserNameResultList = new ArrayList<>();
-			List<Integer> dataRowUserIdResultList = new ArrayList<>();
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			dbRowOutput.hasNext();
-			dbRowOutput.hasNext();
+	        addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
 
-			while (dbRowOutput.hasNext()) {
-				final DataRow dataRow = dbRowOutput.next();
-				dataRowUserIdResultList.add(Integer.parseInt(dataRow.getCell(0).toString()));
-				dataRowUserNameResultList.add(dataRow.getCell(1).toString());
-			}
+			final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("user1", "");
+			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] {
+					new org.knime.database.structure.DBColumn("userid", "INTEGER", false),
+					new org.knime.database.structure.DBColumn("username", "varchar(20)", false)
+			};
 
-			dbRowOutput.hasNext();
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(dbSchemaObject, dbColumns, new DBKey[0]).build();
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+			structureManipulator.createTable(executionMonitor, tableParameters);
 
-			Assert.assertThat(dataRowUserIdResultList, CoreMatchers.hasItems(1, 2, 3, 4, 5, 6, 7, 8));
-			Assert.assertThat(dataRowUserNameResultList, CoreMatchers.hasItems("John", "Sarah", "Monica", "Steve", "Tiffany", "John", "Monica", "Sarah"));
+			ExecuteParameters executeParameters = makeDataFromCSVFile("src\\csv\\functional\\insertDuplicateErrors.csv");
+			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput());
+
+			final DBWriter dbWriter = session.getDBWriter();
+			dbWriter.insert(executionMonitor, dbSchemaObject, insertParameters);
 
 			executeParameters = makeDataFromCSVFile("src\\csv\\functional\\update.csv");
 			final UpdateParameters updateParameters = new UpdateParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput(), new String[] {"username"}, new String[] {"userid"} );
-			dbWriter.update(executionMonitor, table, updateParameters);
-			dbRowOutput = dbReader.readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
 
-			dataRowUserNameResultList = new ArrayList<>();
-			dataRowUserIdResultList = new ArrayList<>();
+			//when
+			dbWriter.update(executionMonitor, dbSchemaObject, updateParameters);
 
-			dbRowOutput.hasNext();
-			dbRowOutput.hasNext();
-
-			while (dbRowOutput.hasNext()) {
-				final DataRow dataRow = dbRowOutput.next();
-				dataRowUserIdResultList.add(Integer.parseInt(dataRow.getCell(0).toString()));
-				dataRowUserNameResultList.add(dataRow.getCell(1).toString());
-			}
-
-			dbRowOutput.hasNext();
-
-			Assert.assertThat(dataRowUserIdResultList, CoreMatchers.hasItems(1, 2, 3, 4, 5, 6, 7, 8));
-			Assert.assertThat(dataRowUserNameResultList, CoreMatchers.hasItems("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia")); */
-
-
-			// Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-			// Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
-			// Mockito.when(m_dbSchemaObject.getName()).thenReturn("users");
-			// Mockito.when(m_dbSchemaObject.getSchemaName()).thenReturn("schemaName");
+			//then
+			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
+			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+			final List<String> userNameColumnData = readedData.get(1);
+			Assert.assertThat(userIdColumnData, CoreMatchers.hasItems(1, 2, 3, 4, 5, 6, 7, 8));
+			Assert.assertThat(userNameColumnData, CoreMatchers.hasItems("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia"));
 
 		}
 	}
 
+
+	private void addConverterFactoriesToTypeRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
+
+		//FIXME typeregister add converters somewhere else, and binary converter const param
+		 typeConverterRegistry.add( new KNIME2DBTypeConverterFactory[] {
+				 						new DBTypeConverterInteger(),
+				 						new DBTypeConverterBoolean(),
+				 						new DBTypeConverterDuration(),
+				 						new DBTypeConverterLocalDate(),
+				 						new DBTypeConverterLocalDateTime(),
+				 						new DBTypeConverterLocalTime(),
+				 						new DBTypeConverterZonedDateTime(TimeZone.getDefault()),
+				 						new DBTypeConverterPeriod(),
+				 						new DBTypeConverterDouble(),
+				 						new DBTypeConverterLong(),
+				 						new DBTypeConverterBinary(null)
+		 							} );
+	}
+
+	private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt) throws CanceledExecutionException, SQLException, IOException {
+
+		final DBReader dbReader = session.getDBReader();
+		final SQLQuery sqlQuery = new SQLQuery(sqlSelectStmt);
+		final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
+
+		final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
+		final DBDataObject dbDataOBject = metaDataReader.getDBDataObject(executionMonitor, sqlQuery);
+
+		final DBColumn[] columns = dbDataOBject.getDBTableSpec().getColumns();
+		final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
+		final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
+		final KNIMEDBProperties knimeProps = session.getKNIMEDBProperties();
+		final DBTypeConverterRegistry typeConverterRegistry =  session.getTypeConverterRegistry();
+
+		final Map<Integer, List<String>> readDataMap = new HashMap<>();
+
+		for (int i=0;i < columnCount; i++) {
+			converterFactories[i] = typeConverterRegistry.getConverter(knimeProps, columns[i].getColumnType() );
+			readDataMap.put(i, new ArrayList<>());
+		}
+
+		final DBRowOutput dbRowOutput = dbReader.readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
+
+		while (dbRowOutput.hasNext()) {
+			final DataRow dataRow = dbRowOutput.next();
+			for (int i=0; i<columnCount; i++) {
+				readDataMap.get(i).add(dataRow.getCell(i).toString());
+			}
+		}
+		return readDataMap;
+	}
 
 	private ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {
 

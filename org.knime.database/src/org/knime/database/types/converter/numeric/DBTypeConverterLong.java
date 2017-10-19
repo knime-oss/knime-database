@@ -68,7 +68,7 @@ public class DBTypeConverterLong extends AbstractBidirectionalDBTypeConverter<Lo
     /**Single instance.*/
     public static final DB2KNIMETypeConverter INSTANCE = new DBTypeConverterLong();
 
-    private DBTypeConverterLong() {
+    public DBTypeConverterLong() {
         super("Long converter", DBTypeConverterFactory.V_3_3_0, LongCell.TYPE, JDBCType.BIGINT);
     }
 

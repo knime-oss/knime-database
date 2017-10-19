@@ -50,6 +50,7 @@ package org.knime.database.api;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.util.Properties;
 
 /**
  * Container for KNIME specific DB properties that influence the behavior of KNIME methods that work with the DB e.g.
@@ -65,6 +66,9 @@ public class KNIMEDBProperties {
 
     private final SQLQuery m_validateConnectionQuery;
 
+    private final Properties m_dbSpecificProperties;
+
+
     /**
      * @param m_connectionPoolSize the size of the connection pool
      * @param m_identifierQuoteString the DB identifier quote character
@@ -72,10 +76,21 @@ public class KNIMEDBProperties {
      */
     public KNIMEDBProperties(final int connectionPoolSize, final String identifierQuoteString,
         final SQLQuery validateConnectionQuery) {
+        this(connectionPoolSize, identifierQuoteString, validateConnectionQuery, null);
+    }
+
+    /**
+     * @param m_connectionPoolSize the size of the connection pool
+     * @param m_identifierQuoteString the DB identifier quote character
+     * @param m_validateConnectionQuery that can be executed to check if a DB connection is still valid
+     */
+    public KNIMEDBProperties(final int connectionPoolSize, final String identifierQuoteString,
+        final SQLQuery validateConnectionQuery, final Properties dbSpecificProperties) {
         super();
         m_connectionPoolSize = connectionPoolSize;
         m_identifierQuoteString = identifierQuoteString;
         m_validateConnectionQuery = validateConnectionQuery;
+        m_dbSpecificProperties = new Properties(dbSpecificProperties);
     }
 
     /**
@@ -99,5 +114,14 @@ public class KNIMEDBProperties {
      */
     public SQLQuery getValidateConnectionQuery() {
         return  m_validateConnectionQuery;
+    }
+
+    /**
+     * Container for db specific properties. This way a db specific connector node can pass on db specific settings
+     * to the {@link DBSession}.
+     * @return the dbSpecificProperties
+     */
+    public Properties getDBSpecificProperties() {
+        return m_dbSpecificProperties;
     }
 }

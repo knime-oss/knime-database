@@ -72,6 +72,7 @@ public class TableCreatorFunctionalTest extends AbstractParametrizedDBTest {
 			{
 				expectedTableNames.put(DBType.H2, "USER_TABLE");
 				expectedTableNames.put(DBType.ORACLE, "USER_TABLE");
+				expectedTableNames.put(DBType.IBM_DB2, "USER_TABLE");
 			}
 			Assert.assertThat(m_database.getValidator().hasTable(expectedTableNames.getOrDefault(m_type, "user_table")),
 					is(TRUE));

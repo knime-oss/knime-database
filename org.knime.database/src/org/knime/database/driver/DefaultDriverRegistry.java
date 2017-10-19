@@ -48,9 +48,11 @@
  */
 package org.knime.database.driver;
 
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.sql.Driver;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -71,10 +73,8 @@ import org.osgi.framework.Bundle;
 import org.osgi.framework.wiring.BundleWiring;
 
 /**
- * This singleton class contains information about available database drivers.
- * The information will be loaded from
- *  - extension point : EXTENSION_POINT_NAME
- *  - executable extension : EXECUTABLE_EXTENSION_NAME
+ * This singleton class contains information about available database drivers. The information will be loaded from -
+ * extension point : EXTENSION_POINT_NAME - executable extension : EXECUTABLE_EXTENSION_NAME
  *
  * @author Tamas_Pacsay
  */
@@ -113,7 +113,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      * @return the single instance available
      */
     public static DefaultDriverRegistry getInstance() {
-        if ( m_defaultDriverRegistry == null ) {
+        if (m_defaultDriverRegistry == null) {
             m_defaultDriverRegistry = new DefaultDriverRegistry();
         }
 
@@ -122,11 +122,40 @@ public final class DefaultDriverRegistry implements DriverRegistry {
 
     /**
      * {@inheritDoc}
+     *
      */
     @Override
-    public void registerDriver(final DriverDefinition definition) {
-        //TODO: Implement me!
-        throw new UnsupportedOperationException();
+    public void registerDriver(final DBDriverLocator driverLocator) {
+        try {
+            final List<URL> urls = new ArrayList<>();
+            for (String file : driverLocator.getDriverFiles()) {
+                urls.add(new URL("jar:file:" + file + "!/"));
+            }
+            final URLClassLoader classLoader = URLClassLoader.newInstance(urls.toArray(new URL[urls.size()]));
+            final DBDriverWrapper driverWrapper = createDriverWrapper(driverLocator, classLoader);
+
+            m_dbDriverSearchTree.addDriver(driverWrapper);
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | MalformedURLException e) {
+            LOGGER.error("::registerDriver() unable to register " + driverLocator.getDriverName(), e);
+        }
+    }
+
+    private DBDriverWrapper createDriverWrapper(final DBDriverLocator driverLocator, final URLClassLoader classLoader)
+        throws ClassNotFoundException, InstantiationException, IllegalAccessException {
+        final String name = driverLocator.getDriverName();
+        final String driverClassName = driverLocator.getDriverClassName();
+        final DBType dbType = driverLocator.getDBType();
+        final KNIMEDBProperties knimedbProperties = driverLocator.getKNIMEDBProperties();
+        final JdbcProperties jdbcProperties = driverLocator.getJdbcProperties();
+
+        Class<?> driverClass = classLoader.loadClass(driverClassName);
+        Driver driver = (Driver)driverClass.newInstance();
+        Version version = new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0);
+
+        DriverDefinition driverDefinition = new DriverDefinition(name, version, driverClassName, dbType);
+        DBDriverWrapper dBDriverWrapper =
+            new DBDriverWrapper(driverDefinition, driver, knimedbProperties, jdbcProperties);
+        return dBDriverWrapper;
     }
 
     /**
@@ -172,28 +201,31 @@ public final class DefaultDriverRegistry implements DriverRegistry {
                         configurationElement.createExecutableExtension(EXECUTABLE_EXTENSION_NAME);
 
                     if (dBDriverLocatorObject != null) {
-                        LOGGER.debug( "::loadDriversFromExtensionPoint() dBDriverLocatorObject != null");
+                        LOGGER.debug("::loadDriversFromExtensionPoint() dBDriverLocatorObject != null");
                         if (dBDriverLocatorObject instanceof DBDriverLocator) {
-                            LOGGER.debug( "::loadDriversFromExtensionPoint() dBDriverLocatorObject instanceof DBDriverLocator");
+                            LOGGER.debug(
+                                "::loadDriversFromExtensionPoint() dBDriverLocatorObject instanceof DBDriverLocator");
 
-                            final DBDriverLocator dBDriverLocator = (DBDriverLocator)dBDriverLocatorObject;
+                            final DBDriverLocator driverLocator = (DBDriverLocator)dBDriverLocatorObject;
 
                             LOGGER.debug("::loadDriversFromExtensionPoint() dBDriverLocator =  getDriverName="
-                                + dBDriverLocator.getDriverName() + " getDriverFileURLs="
-                                + Arrays.toString(dBDriverLocator.getDriverFiles()) + " getDriverClassName="
-                                + dBDriverLocator.getDriverClassName());
+                                + driverLocator.getDriverName() + " getDriverFileURLs="
+                                + Arrays.toString(driverLocator.getDriverFiles()) + " getDriverClassName="
+                                + driverLocator.getDriverClassName());
 
                             final Bundle bundle = findBundle(configurationElement);
                             try {
-                                DBDriverWrapper dBDriverWrapper = loadDBDriverWrapper(dBDriverLocator, bundle);
+                                final DBDriverWrapper driverWrapper = loadDBDriverWrapper(driverLocator, bundle);
+                                m_dbDriverSearchTree.addDriver(driverWrapper);
 
-                                m_dbDriverSearchTree.addDriver(dBDriverWrapper);
                             } catch (ClassNotFoundException | IllegalAccessException
-                                    | InstantiationException classNotFoundException) {
-                                LOGGER.error("::loadDriversFromExtensionPoint() dBDriverLocatorObject NOT instanceof DBDriverLocator");
+                                    | InstantiationException e) {
+                                LOGGER.error(
+                                    "::loadDriversFromExtensionPoint() dBDriverLocatorObject NOT instanceof DBDriverLocator", e);
                             }
                         } else {
-                            LOGGER.warn( "::loadDriversFromExtensionPoint() dBDriverLocatorObject NOT instanceof DBDriverLocator");
+                            LOGGER.warn(
+                                "::loadDriversFromExtensionPoint() dBDriverLocatorObject NOT instanceof DBDriverLocator");
                         }
                     } else {
                         LOGGER.warn("::loadDriversFromExtensionPoint() dBDriverLocatorObject == null");
@@ -212,30 +244,17 @@ public final class DefaultDriverRegistry implements DriverRegistry {
     }
 
     @SuppressWarnings("resource")
-    private DBDriverWrapper loadDBDriverWrapper(final DBDriverLocator dBDriverLocator, final Bundle bundle)
+    private DBDriverWrapper loadDBDriverWrapper(final DBDriverLocator driverLocator, final Bundle bundle)
         throws ClassNotFoundException, IllegalAccessException, InstantiationException {
 
-        final String name = dBDriverLocator.getDriverName();
-        final String driverClassName = dBDriverLocator.getDriverClassName();
-        final DBType dbType = dBDriverLocator.getDBType();
-        final KNIMEDBProperties knimedbProperties = dBDriverLocator.getKNIMEDBProperties();
-        final JdbcProperties jdbcProperties = dBDriverLocator.getJdbcProperties();
-        final URL[] dbDriverURLs = createDriverURLs(dBDriverLocator, bundle);
+        final URL[] driverURLs = createDriverURLs(driverLocator.getDriverFiles(), bundle);
 
-        URLClassLoader classLoader = URLClassLoader.newInstance(dbDriverURLs, getBundleClassLoader(bundle));
+        URLClassLoader classLoader = URLClassLoader.newInstance(driverURLs, getBundleClassLoader(bundle));
 
-        Class<?> driverClass = classLoader.loadClass(driverClassName);
-        Driver driver = (Driver)driverClass.newInstance();
-        Version version = new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0);
-
-        DriverDefinition driverDefinition = new DriverDefinition(name, version, driverClassName, dbType);
-        DBDriverWrapper dBDriverWrapper = new DBDriverWrapper(driverDefinition, driver, knimedbProperties, jdbcProperties);
-
-        return dBDriverWrapper;
+        return createDriverWrapper(driverLocator, classLoader);
     }
 
-    private URL[] createDriverURLs(final DBDriverLocator dBDriverLocator, final Bundle bundle) {
-        final String[] driverFiles = dBDriverLocator.getDriverFiles();
+    private URL[] createDriverURLs(final String[] driverFiles, final Bundle bundle) {
         if (driverFiles == null) {
             return new URL[0];
         } else {

@@ -18,9 +18,32 @@
 
 package org.knime.database.drivers;
 
-import org.knime.database.api.DBType;
+import java.util.Properties;
 
-public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator {
+import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DBDriverLocator;
+
+public abstract class AbstractOracleDriverLocator implements DBDriverLocator {
+
+	private final KNIMEDBProperties m_knimedbProperties;
+	private final JdbcProperties m_jdbcProperties;
+
+	public AbstractOracleDriverLocator() {
+		m_knimedbProperties = KNIMEDBProperties.ORACLE_PROPERTIES;
+		m_jdbcProperties = new JdbcProperties(new Properties());
+	}
+
+	@Override
+	public KNIMEDBProperties getKNIMEDBProperties() {
+		return m_knimedbProperties;
+	}
+
+	@Override
+	public JdbcProperties getJdbcProperties() {
+		return m_jdbcProperties;
+	}
 
 	@Override
 	public String getDriverClassName() {

@@ -12,11 +12,16 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
+import java.util.Properties;
 
 import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DBDriverLocator;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DefaultDriverRegistry;
+import org.knime.database.driver.DriverRegistry;
 import org.knime.database.test.DBProperties;
-import org.knime.database.test.db.AbstractDatabase.DatabaseVO;
 import org.knime.database.test.validator.DefaultDBValidator;
 
 /**
@@ -26,6 +31,16 @@ import org.knime.database.test.validator.DefaultDBValidator;
 public class DB2Database extends AbstractDatabase<DefaultDBValidator> {
 
 	private static final DBProperties PROPERTIES = new DBProperties(DBType.IBM_DB2);
+
+	private static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
+	static {
+		if (Boolean.valueOf(PROPERTIES.get(DBProperties.ENABLE))) {
+			final String[] driverFiles = { PROPERTIES.get(DBProperties.DRIVER_PATH) };
+			final DB2DriverLocator driverLocator = new DB2DriverLocator(driverFiles);
+
+			DRIVER_REGISTRY.registerDriver(driverLocator);
+		}
+	}
 
 	public static DB2Builder builder() {
 		return new DB2Builder();
@@ -71,6 +86,50 @@ public class DB2Database extends AbstractDatabase<DefaultDBValidator> {
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;
 			return new DB2Database(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool,
 					m_connectionPoolSize, m_initialScript));
+		}
+
+	}
+
+	private static class DB2DriverLocator implements DBDriverLocator {
+
+		private final String[] m_driverFiles;
+		private final KNIMEDBProperties m_knimedbProperties;
+		private final JdbcProperties m_jdbcProperties;
+
+		public DB2DriverLocator(final String[] driverFiles) {
+			m_driverFiles = driverFiles;
+			m_knimedbProperties = KNIMEDBProperties.IBM_DB2_PROPERTIES;
+			m_jdbcProperties = new JdbcProperties(new Properties());
+		}
+
+		@Override
+		public DBType getDBType() {
+			return DBType.IBM_DB2;
+		}
+
+		@Override
+		public KNIMEDBProperties getKNIMEDBProperties() {
+			return m_knimedbProperties;
+		}
+
+		@Override
+		public JdbcProperties getJdbcProperties() {
+			return m_jdbcProperties;
+		}
+
+		@Override
+		public String getDriverName() {
+			return "IBM DB2 driver";
+		}
+
+		@Override
+		public String[] getDriverFiles() {
+			return m_driverFiles;
+		}
+
+		@Override
+		public String getDriverClassName() {
+			return "com.ibm.db2.jcc.DB2Driver";
 		}
 
 	}

@@ -60,9 +60,9 @@ import org.knime.database.api.DBType;
 public interface DriverRegistry {
 
     /**
-     * @param definition
+     * @param driverLocator
      */
-    void registerDriver(DriverDefinition definition);
+    void registerDriver(DBDriverLocator driverLocator);
 
     /**
      * Searches for a driver following the rules of the driver lookup tree.

@@ -72,12 +72,6 @@
    </extension>   
    
 	<!-- IBM DB2 -->
-   <!-- <extension
-         point="org.knime.database.DBDriverLocatorExtensionPoint">
-      <DBDriverLocator
-            driverLocator="org.knime.database.drivers.DB2DriverLocator">
-      </DBDriverLocator>
-   </extension> -->
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider

@@ -60,6 +60,15 @@ import java.util.Properties;
  */
 public class KNIMEDBProperties {
 
+    public static final KNIMEDBProperties DEFAULT_PROPERTIES =
+        new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
+
+    public static final KNIMEDBProperties ORACLE_PROPERTIES =
+        new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1 FROM dual"));
+
+    public static final KNIMEDBProperties IBM_DB2_PROPERTIES =
+        new KNIMEDBProperties(10, "\"", new SQLQuery("VALUES 1"));
+
     private final int m_connectionPoolSize;
 
     private final String m_identifierQuoteString;
@@ -67,7 +76,6 @@ public class KNIMEDBProperties {
     private final SQLQuery m_validateConnectionQuery;
 
     private final Properties m_dbSpecificProperties;
-
 
     /**
      * @param m_connectionPoolSize the size of the connection pool
@@ -113,12 +121,13 @@ public class KNIMEDBProperties {
      *         {@link Connection#isValid(int)} method is used.
      */
     public SQLQuery getValidateConnectionQuery() {
-        return  m_validateConnectionQuery;
+        return m_validateConnectionQuery;
     }
 
     /**
-     * Container for db specific properties. This way a db specific connector node can pass on db specific settings
-     * to the {@link DBSession}.
+     * Container for db specific properties. This way a db specific connector node can pass on db specific settings to
+     * the {@link DBSession}.
+     *
      * @return the dbSpecificProperties
      */
     public Properties getDBSpecificProperties() {

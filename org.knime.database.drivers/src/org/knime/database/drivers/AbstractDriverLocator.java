@@ -21,7 +21,6 @@ package org.knime.database.drivers;
 import java.util.Properties;
 
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.SQLQuery;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverLocator;
 
@@ -31,7 +30,7 @@ public abstract class AbstractDriverLocator implements DBDriverLocator {
 	private final JdbcProperties m_jdbcProperties;
 
 	public AbstractDriverLocator() {
-		m_knimedbProperties = new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
+		m_knimedbProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
 		m_jdbcProperties = new JdbcProperties(new Properties());
 	}
 
@@ -44,6 +43,5 @@ public abstract class AbstractDriverLocator implements DBDriverLocator {
 	public JdbcProperties getJdbcProperties() {
 		return m_jdbcProperties;
 	}
-
 
 }

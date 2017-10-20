@@ -1,10 +1,14 @@
 package org.knime.database.test.validator;
 
+import static java.lang.Boolean.FALSE;
+import static java.lang.Boolean.TRUE;
+
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Random;
 
 import org.knime.database.test.DBValidator;
 
@@ -16,6 +20,8 @@ public class DefaultDBValidator implements DBValidator {
 
 	final protected Connection m_connection;
 	final protected DatabaseMetaData m_metaData;
+
+	private final Random m_random = new Random();
 
 	public DefaultDBValidator(final Connection connection) throws SQLException {
 		m_connection = connection;
@@ -39,10 +45,23 @@ public class DefaultDBValidator implements DBValidator {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public Boolean hasTable(final String tableNamePattern) throws SQLException {
-		try (final ResultSet resultSet = m_metaData.getTables(null, null, tableNamePattern, null)) {
-			return Boolean.valueOf(resultSet.next());
+	public Boolean hasTable(final String tableName) throws SQLException {
+		final String sql = forMetadataOnly("SELECT 1 as tmpcol FROM " + tableName);
+		try (Statement statement = m_connection.createStatement();
+				ResultSet rs = m_connection.createStatement().executeQuery(sql)) {
+			return TRUE;
+		} catch (final Exception e) {
+			return FALSE;
 		}
+
+	}
+
+	protected String forMetadataOnly(final String sql) {
+		return "SELECT * FROM (" + sql + ") " + getTempTableName() + " WHERE (1 = 0)";
+	}
+
+	protected final String getTempTableName() {
+		return "tempTable_" + Math.abs(m_random.nextLong());
 	}
 
 	/**
@@ -50,8 +69,7 @@ public class DefaultDBValidator implements DBValidator {
 	 */
 	@Override
 	public int queryRowNumbers(final String query) throws SQLException {
-		try(Statement stmt = m_connection.createStatement();
-			ResultSet rs = stmt.executeQuery(query) ){
+		try (Statement stmt = m_connection.createStatement(); ResultSet rs = stmt.executeQuery(query)) {
 			int count = 0;
 			while (rs.next()) {
 				count++;

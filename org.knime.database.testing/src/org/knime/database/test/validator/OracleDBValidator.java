@@ -1,7 +1,6 @@
 package org.knime.database.test.validator;
 
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
@@ -20,16 +19,6 @@ public class OracleDBValidator extends DefaultDBValidator {
 	@Override
 	public String getValidateConnectionQuery() {
 		return "SELECT 1 FROM dual";
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public Boolean hasTable(final String tableNamePattern) throws SQLException {
-		try (final ResultSet resultSet = m_metaData.getTables(null, m_connection.getSchema(), tableNamePattern, null)) {
-			return Boolean.valueOf(resultSet.next());
-		}
 	}
 
 }

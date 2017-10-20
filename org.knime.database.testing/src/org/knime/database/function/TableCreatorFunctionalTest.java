@@ -22,6 +22,7 @@ import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 import static org.hamcrest.Matchers.is;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -52,16 +53,44 @@ public class TableCreatorFunctionalTest extends AbstractParametrizedDBTest {
 		// given
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			Assert.assertThat(m_database.getValidator().hasTable("user_table"), is(FALSE));
+			final String userTable = "user_table";
+
+			Assert.assertThat(m_database.getValidator().hasTable(userTable), is(FALSE));
 
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
-			final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("user_table", "");
+			final DBSchemaObject schemaObject = new DefaultDBSchemaObject(userTable, "");
 			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
 					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false) };
 
 			final CreateTableParameters tableParameters = CreateTableParameters
-					.builder(dbSchemaObject, dbColumns, new DBKey[0]).build();
+					.builder(schemaObject, dbColumns, new DBKey[0]).build();
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			// when
+			structureManipulator.createTable(executionMonitor, tableParameters);
+
+			// then
+			Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+		}
+	}
+
+	@Test
+	public void canCreateTableWithPrimaryKey() throws Exception {
+		// given
+		final String tableWithPK = "table_with_pk";
+		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			Assert.assertThat(m_database.getValidator().hasTable(tableWithPK), is(FALSE));
+
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+
+			final DBSchemaObject schemaObject = new DefaultDBSchemaObject(tableWithPK, "");
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
+					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true) };
+
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(schemaObject, dbColumns,
+					new DBKey[] { new DBKey("pk01", Collections.singleton(dbColumns[0]), true) }).build();
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
 			// when
@@ -70,12 +99,77 @@ public class TableCreatorFunctionalTest extends AbstractParametrizedDBTest {
 			// then
 			final Map<DBType, String> expectedTableNames = new HashMap<>();
 			{
+				expectedTableNames.put(DBType.H2, "TABLE_WITH_PK");
+				expectedTableNames.put(DBType.ORACLE, "TABLE_WITH_PK");
+				expectedTableNames.put(DBType.IBM_DB2, "TABLE_WITH_PK");
+			}
+			Assert.assertThat(m_validator.hasTable(expectedTableNames.getOrDefault(m_type, tableWithPK)), is(TRUE));
+		}
+	}
+
+	@Test
+	public void canCreateTemporaryTable() throws Exception {
+		// given
+		final String tempTable = "temp_table";
+		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			Assert.assertThat(m_database.getValidator().hasTable(tempTable), is(FALSE));
+
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+
+			final DBSchemaObject schemaObject = new DefaultDBSchemaObject(tempTable, "");
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
+					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true) };
+
+			final CreateTableParameters tableParameters = CreateTableParameters
+					.builder(schemaObject, dbColumns, new DBKey[0]).withTemporary(true).build();
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			// when
+			structureManipulator.createTable(executionMonitor, tableParameters);
+
+			// then
+			if (DBType.H2.equals(m_type) || DBType.ORACLE.equals(m_type)) {
+				Assert.assertThat(m_validator.hasTable(tempTable), is(TRUE));
+			} else {
+				m_logger.warnWithFormat("Can't test the creation of Temporary Table in case of the %s", m_type);
+			}
+		}
+	}
+
+	@Test
+	public void canHandleIfNotExistsCase() throws Exception {
+		// given
+		final String userTable = "user_table";
+		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			Assert.assertThat(m_database.getValidator().hasTable(userTable), is(FALSE));
+
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+
+			final DBSchemaObject schemaObject = new DefaultDBSchemaObject(userTable, "");
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
+					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true) };
+
+			final CreateTableParameters.Builder builder = CreateTableParameters.builder(schemaObject, dbColumns,
+					new DBKey[0]);
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			structureManipulator.createTable(executionMonitor, builder.build());
+
+			Assert.assertThat(m_database.getValidator().hasTable(userTable), is(TRUE));
+
+			// when
+			structureManipulator.createTable(executionMonitor, builder.withIfNotExists(true).build());
+
+			// then
+			final Map<DBType, String> expectedTableNames = new HashMap<>();
+			{
 				expectedTableNames.put(DBType.H2, "USER_TABLE");
 				expectedTableNames.put(DBType.ORACLE, "USER_TABLE");
 				expectedTableNames.put(DBType.IBM_DB2, "USER_TABLE");
 			}
-			Assert.assertThat(m_database.getValidator().hasTable(expectedTableNames.getOrDefault(m_type, "user_table")),
-					is(TRUE));
+			Assert.assertThat(m_validator.hasTable(expectedTableNames.getOrDefault(m_type, userTable)), is(TRUE));
 		}
 	}
 

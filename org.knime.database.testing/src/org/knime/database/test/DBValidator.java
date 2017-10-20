@@ -52,7 +52,15 @@ public interface DBValidator {
 
 	String getValidateConnectionQuery();
 
-	Boolean hasTable(String tableNamePattern) throws SQLException;
+	/**
+	 * Returns whether the given table name exists in the database denoted by the
+	 * connection.
+	 *
+	 * @param tableName
+	 * @return
+	 * @throws SQLException
+	 */
+	Boolean hasTable(String tableName) throws SQLException;
 
 	int queryRowNumbers(String query) throws SQLException;
 

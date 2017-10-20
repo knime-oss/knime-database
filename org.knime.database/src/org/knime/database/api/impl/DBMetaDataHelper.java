@@ -51,7 +51,6 @@ package org.knime.database.api.impl;
 import java.sql.JDBCType;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.SQLType;
 
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataColumnSpecCreator;
@@ -94,23 +93,7 @@ public class DBMetaDataHelper {
             final String colName = rs.getColumnName(i + 1);
             final String typeName = rs.getColumnTypeName(i + 1);
             JDBCType columnType = JDBCType.valueOf(rs.getColumnType(i + 1));
-            cols[i] = new DBColumn() {
-
-                @Override
-                public String getName() {
-                    return colName;
-                }
-
-                @Override
-                public String getColumnTypeName() {
-                    return typeName;
-                }
-
-                @Override
-                public SQLType getColumnType() {
-                    return columnType;
-                }
-            };
+            cols[i] = new DefaultDBColumn(colName, columnType, typeName);
         }
         return cols;
     }

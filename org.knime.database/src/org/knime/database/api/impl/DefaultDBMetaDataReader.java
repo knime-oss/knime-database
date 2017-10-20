@@ -33,6 +33,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.util.Pair;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBStatementManipulator;
@@ -40,6 +41,7 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.model.DBColumn;
+import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
@@ -76,7 +78,8 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
     }
 
     @Override
-    public DatabaseMetaData readDatabaseMetaData(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
+    public DatabaseMetaData readDatabaseMetaData(final ExecutionMonitor exec)
+            throws CanceledExecutionException, SQLException {
         try (Connection connection = m_connectionProvider.getConnection();) {
             return connection.getMetaData();
         }
@@ -92,22 +95,36 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
         try(Connection connection = m_connectionProvider.getConnection();
                 final Statement stmt = connection.createStatement();
                 final ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
-            final ResultSetMetaData metaData = rs.getMetaData();
-            final int columnCount = metaData.getColumnCount();
-            final DBColumn[] dbCols = new DBColumn[columnCount];
-            final DataColumnSpec[] knimeCols = new DataColumnSpec[columnCount];
-            final DataColumnSpecCreator knimeSpecCreator = new DataColumnSpecCreator("DUMMY", StringCell.TYPE);
-            for (int i = 0; i < columnCount; i++) {
-                final int dbColIdx = i + 1;
-                final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
-                final String columnName = metaData.getColumnName(dbColIdx);
-                dbCols[i] = new DefaultDBColumn(columnName, sqlType, metaData.getColumnTypeName(dbColIdx));
-                knimeSpecCreator.setName(columnName);
-                knimeSpecCreator.setType(m_typeConverter.getConverter(m_knimedbProperties, sqlType).getKNIMEType());
-                knimeCols[i] = knimeSpecCreator.createSpec();
-            }
-            return new DBDataObject(query, new DataTableSpec(knimeCols), new DefaultDBTableSpec(dbCols));
+            final Pair<DBColumn[], DataColumnSpec[]> specs = getDBAndKNIMETableSpec(rs, null);
+            return new DBDataObject(query, new DataTableSpec(specs.getSecond()),
+                new DefaultDBTableSpec(specs.getFirst()));
         }
     }
 
+    //TK_TODO: Have a look at the DBMetaDataHelper class which does somethign similar!!!
+
+    private Pair<DBColumn[], DataColumnSpec[]> getDBAndKNIMETableSpec(final ResultSet rs,
+        final DB2KNIMETypeConverterFactory[] converterFactories) throws SQLException {
+        final ResultSetMetaData metaData = rs.getMetaData();
+        final int columnCount = metaData.getColumnCount();
+        final DBColumn[] dbCols = new DBColumn[columnCount];
+        final DataColumnSpec[] knimeCols = new DataColumnSpec[columnCount];
+        final DataColumnSpecCreator knimeSpecCreator = new DataColumnSpecCreator("DUMMY", StringCell.TYPE);
+        for (int i = 0; i < columnCount; i++) {
+            final int dbColIdx = i + 1;
+            final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
+            final String columnName = metaData.getColumnName(dbColIdx);
+            dbCols[i] = new DefaultDBColumn(columnName, sqlType, metaData.getColumnTypeName(dbColIdx));
+            knimeSpecCreator.setName(columnName);
+            final DB2KNIMETypeConverterFactory converter;
+            if (converterFactories == null) {
+                converter = m_typeConverter.getConverter(m_knimedbProperties, sqlType);
+            } else {
+                converter = converterFactories[i];
+            }
+            knimeSpecCreator.setType(converter.getKNIMEType());
+            knimeCols[i] = knimeSpecCreator.createSpec();
+        }
+        return new Pair<>(dbCols, knimeCols);
+    }
 }

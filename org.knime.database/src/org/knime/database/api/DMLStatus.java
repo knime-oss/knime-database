@@ -48,6 +48,8 @@
  */
 package org.knime.database.api;
 
+import java.sql.SQLException;
+
 import org.knime.core.data.DataRow;
 
 /**
@@ -55,6 +57,8 @@ import org.knime.core.data.DataRow;
  * @author Tobias Koetter, KNIME
  */
 public interface DMLStatus {
+
+    //TODO add getwarning and haswarning
 
     /**
      * @return the number of rows affected by the operation
@@ -65,5 +69,16 @@ public interface DMLStatus {
      * @return the input {@link DataRow} that contained the values for the operation
      */
     DataRow getRow();
+
+    /**
+     * @return
+     */
+    SQLException getWarning();
+
+    /**
+     * @return
+     */
+    boolean hasWarning();
+
 
 }

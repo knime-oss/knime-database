@@ -80,11 +80,18 @@ public class DefaultDMLStatus implements DMLStatus {
         return m_row;
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public SQLException getWarning() {
         return m_warning;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public boolean hasWarning() {
         return m_warning != null;
     }

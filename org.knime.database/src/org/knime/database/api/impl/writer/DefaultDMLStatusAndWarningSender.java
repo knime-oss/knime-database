@@ -79,17 +79,47 @@ public class DefaultDMLStatusAndWarningSender {
     /**
      * @param dataRows
      * @param results
-     * @param sqlExcpetions
+     * @param sqlException
      */
-    public void sendStatusesToListeners(final List<DataRow> dataRows, final int[] results, final Stack<SQLException> sqlExcpetions) {
+    public void sendStatusesToListeners(final List<DataRow> dataRows, final int[] results, final SQLException sqlException) {
+
+        Stack<SQLException> sqlExceptions = checkExceptionNumberAndMakeStackOrClear(results, sqlException);
+
         int count = dataRows.size();
         if (results != null && results.length == count) {
-            DMLStatus[] dmlStatuses = makeStatusForEveryRow(dataRows, results, sqlExcpetions);
+            DMLStatus[] dmlStatuses = makeStatusForEveryRow(dataRows, results, sqlExceptions);
             sendStatusesToListeners(dmlStatuses);
         } else {
             DMLStatus[] dmlStatusArray =  makeDMLStatusesWithTheSameWarning(dataRows);
             sendStatusesToListeners(dmlStatusArray);
         }
+    }
+
+    private Stack<SQLException> checkExceptionNumberAndMakeStackOrClear(final int[] results, final SQLException sqlException) {
+        if (sqlException != null) {
+
+            Stack<SQLException> sqlExceptions= new Stack<>();
+            SQLException sqlEx = sqlException.getNextException();
+            sqlEx.forEach( ex -> { sqlExceptions.add((SQLException)ex); } );
+
+            if (sqlExceptions.size() != getFailedRowNumber(results)) {
+                return null;
+            }
+            return sqlExceptions;
+
+        }else {
+            return null;
+        }
+    }
+
+    private Integer getFailedRowNumber(final int[] results) {
+        int count = 0;
+        for (int i=0;i<results.length;i++) {
+            if (results[i] == Statement.EXECUTE_FAILED) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private DMLStatus[] makeStatusForEveryRow(final List<DataRow> dataRows, final int[] results, final Stack<SQLException> sqlExcpetions) {

@@ -27,7 +27,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Stack;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -64,7 +63,6 @@ public class DefaultDMLStatusAndWarningSenderTest {
 
 	@Mock
 	private DMLWarningListener m_secondDMLWarningListener;
-
 
 	@Test
 	public void givenZeroListener_canSendDMLStatus() {
@@ -208,22 +206,29 @@ public class DefaultDMLStatusAndWarningSenderTest {
 		dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
 		final List<DataRow> dataRows = Arrays.asList(new DataRow[] {m_dataRow, m_dataRow, m_dataRow});
 		final int[] results = new int[] { 1, -3, -3 };
-		final Stack<SQLException> sqlExceptions = new Stack<>();
-		sqlExceptions.push(new SQLException("a"));
-		sqlExceptions.push(new SQLException("b"));
+
+		//m_sqlException = mock(SQLException.class);
+
+		final SQLException firstException = new SQLException("b");
+		final SQLException secondException = new SQLException("b");
+		final SQLException thirdException = new SQLException("a");
+		firstException.setNextException(secondException);
+		secondException.setNextException(thirdException);
 
 		final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
 
 		//when
-		dmlStatusAndWarningSender.sendStatusesToListeners(dataRows, results, sqlExceptions);
+		dmlStatusAndWarningSender.sendStatusesToListeners(dataRows, results, firstException);
 
 		//then
 		verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
 		final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
 
 		assertEquals(1L, firstCapturedStatuses.get(0)[0].getNoOfRowsAffected());
-		assertEquals(Statement.EXECUTE_FAILED, firstCapturedStatuses.get(0)[1].getNoOfRowsAffected());
-		assertEquals(Statement.EXECUTE_FAILED, firstCapturedStatuses.get(0)[1].getNoOfRowsAffected());
+		assertEquals("a", firstCapturedStatuses.get(0)[1].getWarning().getMessage());
+		assertEquals("b", firstCapturedStatuses.get(0)[2].getWarning().getMessage());
 	}
+
+
 
 }

@@ -36,8 +36,8 @@ public class ExecutionData {
     private Connection m_connection;
     private ExecutionMonitor m_exec;
     private String m_statement;
-    private String m_insertForMergeStatement;
     private PreparedStatement m_preparedStatement;
+    private String m_insertForMergeStatement;
     private PreparedStatement m_insertForMergePreparedStatement;
     private int m_batchSize;
     private boolean m_failOnError;
@@ -63,15 +63,14 @@ public class ExecutionData {
      * @param batchSize
      * @param failOnError
      * @param statement
-     * @param mergeInsertStatement
      */
-    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize, final boolean failOnError, final String statement, final String mergeInsertStatement) {
+    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize, final boolean failOnError, final String statement, final String insertForMergeStatement) {
         m_connection = connection;
         m_exec = exec;
         m_batchSize = batchSize;
         m_failOnError = failOnError;
         m_statement = statement;
-        m_insertForMergeStatement = mergeInsertStatement;
+        m_insertForMergeStatement = insertForMergeStatement;
     }
 
     /**
@@ -79,13 +78,6 @@ public class ExecutionData {
      */
     public String getStatement() {
         return m_statement;
-    }
-
-    /**
-     * @return the insertForMergeStatement
-     */
-    public String getInsertForMergeStatement() {
-        return m_insertForMergeStatement;
     }
 
     /**
@@ -106,7 +98,14 @@ public class ExecutionData {
     }
 
     /**
-     * @return the insertForMergePreparedStatement
+     * @return the statement
+     */
+    public String getInsertMergeStatement() {
+        return m_insertForMergeStatement;
+    }
+
+    /**
+     * @return the preparedStatement
      */
     public PreparedStatement getInsertForMergePreparedStatement() {
         return m_insertForMergePreparedStatement;
@@ -117,9 +116,9 @@ public class ExecutionData {
      * @throws SQLException
      */
     public PreparedStatement createInsertPreparedStatementFromInsertForMergeStatement() throws SQLException {
-        LOGGER.debug("Create SQL statement for merge insert as prepareStatement: " + getInsertForMergeStatement());
+        LOGGER.debug("Create SQL statement for merge insert as prepareStatement: " + getStatement());
         m_insertForMergePreparedStatement = m_connection.prepareStatement(m_insertForMergeStatement);
-        return m_insertForMergePreparedStatement;
+        return m_preparedStatement;
     }
 
     /**
@@ -154,13 +153,6 @@ public class ExecutionData {
     /**
      * @return
      */
-    public boolean isMerge() {
-        return m_insertForMergeStatement != null;
-    }
-
-    /**
-     * @return
-     */
     public boolean isBatchMode() {
         return m_batchSize > 1;
     }
@@ -171,6 +163,13 @@ public class ExecutionData {
      */
     public boolean getAutoCommit() throws SQLException {
         return m_connection.getAutoCommit();
+    }
+
+    /**
+     * @return
+     */
+    public boolean isMerge() {
+        return m_insertForMergeStatement != null;
     }
 
 }

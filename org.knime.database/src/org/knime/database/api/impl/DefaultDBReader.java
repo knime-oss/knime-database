@@ -59,7 +59,7 @@ public class DefaultDBReader implements DBReader {
     /**
      * {@inheritDoc}
      */
-    @SuppressWarnings("resource")
+    @SuppressWarnings("resource") // the connection is closed in DefaultDBRowOutput
     @Override
     public DBRowOutput readTable(final ExecutionMonitor exec, final SQLQuery query,
         final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory[] converterFactories)

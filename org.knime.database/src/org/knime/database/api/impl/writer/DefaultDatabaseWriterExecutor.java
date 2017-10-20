@@ -77,12 +77,13 @@ public class DefaultDatabaseWriterExecutor {
         }
     }
 
+    @SuppressWarnings("resource") // resources are in ExecutionData and closed in the execute method
     private DMLResult executeSingle(final ExecutionData executionData, final FillProperties fillProperties,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
                 throws SQLException, CanceledExecutionException, ExecutionException {
 
         DefaultDMLResult dmlResult = new DefaultDMLResult();
-        PreparedStatement ps = executionData.createPreparedStatementFromStatement();
+        PreparedStatement ps = executionData.getPreparedStatement();
         RowInput rowInput = fillProperties.getRowInput();
         ExecutionMonitor exec = executionData.getExecutionMonitor();
 
@@ -116,14 +117,14 @@ public class DefaultDatabaseWriterExecutor {
         return dmlResult;
     }
 
-
+    @SuppressWarnings("resource") // resources are in ExecutionData and closed in the execute method
     private DMLResult executeBatch(final ExecutionData executionData, final FillProperties fillProperties,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
                 throws SQLException, CanceledExecutionException, ExecutionException {
 
         DefaultDMLResult dmlResult = new DefaultDMLResult();
 
-        PreparedStatement ps = executionData.createPreparedStatementFromStatement();
+        PreparedStatement ps = executionData.getPreparedStatement();
         RowInput rowInput = fillProperties.getRowInput();
         ExecutionMonitor exec = executionData.getExecutionMonitor();
 
@@ -169,6 +170,7 @@ public class DefaultDatabaseWriterExecutor {
         return dmlResult;
     }
 
+    @SuppressWarnings("resource") // resources are in ExecutionData and closed in the execute method
     private void executeBatchAndSendStatuses(final ExecutionData executionData,final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
                 throws SQLException {

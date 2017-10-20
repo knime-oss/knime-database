@@ -24,9 +24,10 @@ import java.sql.SQLException;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
+import org.knime.database.api.SQLQuery;
 
 /**
- *
+ * This is a container for DBWriter execution.
  * @author Mor Kalla, KNIME.com
  */
 public class ExecutionData {
@@ -35,9 +36,9 @@ public class ExecutionData {
 
     private Connection m_connection;
     private ExecutionMonitor m_exec;
-    private String m_statement;
+    private SQLQuery m_statement;
     private PreparedStatement m_preparedStatement;
-    private String m_insertForMergeStatement;
+    private SQLQuery m_insertForMergeStatement;
     private PreparedStatement m_insertForMergePreparedStatement;
     private int m_batchSize;
     private boolean m_failOnError;
@@ -49,7 +50,9 @@ public class ExecutionData {
      * @param failOnError
      * @param statement
      */
-    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize, final boolean failOnError, final String statement) {
+    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize, final
+        boolean failOnError, final SQLQuery statement) {
+
         m_connection = connection;
         m_exec = exec;
         m_batchSize = batchSize;
@@ -63,8 +66,11 @@ public class ExecutionData {
      * @param batchSize
      * @param failOnError
      * @param statement
+     * @param insertForMergeStatement
      */
-    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize, final boolean failOnError, final String statement, final String insertForMergeStatement) {
+    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
+        final boolean failOnError, final SQLQuery statement, final SQLQuery insertForMergeStatement) {
+
         m_connection = connection;
         m_exec = exec;
         m_batchSize = batchSize;
@@ -76,7 +82,7 @@ public class ExecutionData {
     /**
      * @return the statement
      */
-    public String getStatement() {
+    public SQLQuery getStatement() {
         return m_statement;
     }
 
@@ -88,19 +94,19 @@ public class ExecutionData {
     }
 
     /**
-     * @return
+     * @return a new prepared statement from statement
      * @throws SQLException
      */
     public PreparedStatement createPreparedStatementFromStatement() throws SQLException {
         LOGGER.debug("Create SQL statement as prepareStatement: " + getStatement());
-        m_preparedStatement = m_connection.prepareStatement(m_statement);
+        m_preparedStatement = m_connection.prepareStatement(m_statement.getQuery());
         return m_preparedStatement;
     }
 
     /**
      * @return the statement
      */
-    public String getInsertMergeStatement() {
+    public SQLQuery getInsertMergeStatement() {
         return m_insertForMergeStatement;
     }
 
@@ -112,12 +118,12 @@ public class ExecutionData {
     }
 
     /**
-     * @return
+     * @return a new prepared statement from insert statement for merge
      * @throws SQLException
      */
     public PreparedStatement createInsertPreparedStatementFromInsertForMergeStatement() throws SQLException {
         LOGGER.debug("Create SQL statement for merge insert as prepareStatement: " + getStatement());
-        m_insertForMergePreparedStatement = m_connection.prepareStatement(m_insertForMergeStatement);
+        m_insertForMergePreparedStatement = m_connection.prepareStatement(m_insertForMergeStatement.getQuery());
         return m_preparedStatement;
     }
 
@@ -129,7 +135,7 @@ public class ExecutionData {
     }
 
     /**
-     * @return
+     * @return the execution monitor
      */
     public ExecutionMonitor getExecutionMonitor() {
         return m_exec;
@@ -151,14 +157,14 @@ public class ExecutionData {
 
 
     /**
-     * @return
+     * @return if it's batch mode or not
      */
     public boolean isBatchMode() {
         return m_batchSize > 1;
     }
 
     /**
-     * @return
+     * @return the connection's auto commit value
      * @throws SQLException
      */
     public boolean getAutoCommit() throws SQLException {
@@ -166,7 +172,7 @@ public class ExecutionData {
     }
 
     /**
-     * @return
+     * @return true if it's a merge
      */
     public boolean isMerge() {
         return m_insertForMergeStatement != null;

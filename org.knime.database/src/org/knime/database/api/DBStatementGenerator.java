@@ -48,6 +48,7 @@
  */
 package org.knime.database.api;
 
+import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.DBTableStatmentCreator;
 
 /**
@@ -69,4 +70,26 @@ public interface DBStatementGenerator {
      */
     SQLQuery createSelectTableStatement(String schema, String table);
     //TK_TODO: We might want to introduce a table name container that contains schema and table
+
+    /**
+     * @param schema  the optional schema of the table
+     * @param columnNames column names where to insert
+     * @return the insert statement
+     */
+    SQLQuery createInsertStatement(DBSchemaObject schema, String[] columnNames);
+
+    /**
+     * @param schema the optional schema of the table
+     * @param setColumns columns to set in update statement
+     * @param whereColumns where columns in update statement
+     * @return the update statement
+     */
+    SQLQuery createUpdateStatement(DBSchemaObject schema, String[] setColumns, String[] whereColumns);
+
+    /**
+     * @param schema the optional schema of the table
+     * @param whereColumns where columns in delete statement
+     * @return the delete statement
+     */
+    SQLQuery createDeleteStatement(DBSchemaObject schema, String[] whereColumns);
 }

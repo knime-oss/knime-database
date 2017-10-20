@@ -51,6 +51,7 @@ package org.knime.database.api.impl;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
 
@@ -83,5 +84,69 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
     @Override
     public SQLQuery createSelectTableStatement(final String schema, final String table) {
         return new SQLQuery("SELECT * FROM " + m_statementManipulator.getSQLTableName(schema, table) + "");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery createInsertStatement(final DBSchemaObject schema, final String[] columnNames) {
+
+        final StringBuilder wildcard = new StringBuilder("(");
+        boolean first = true;
+        for (int i = 0; i < columnNames.length; i++) {
+            if (first) {
+                first = false;
+            } else {
+                wildcard.append(", ");
+            }
+            wildcard.append("?");
+        }
+        wildcard.append(")");
+
+        String columnNameString = "(" + String.join(",", columnNames) + ")";
+        final String query = "INSERT INTO " + schema.getName() + " " + columnNameString + " VALUES " + wildcard;
+
+        return new SQLQuery(query.toString());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery createUpdateStatement(final DBSchemaObject schema, final String[] setColumns, final String[] whereColumns) {
+        final StringBuilder query = new StringBuilder("UPDATE " + schema.getName() + " SET");
+        for (int i = 0; i < setColumns.length; i++) {
+            if (i > 0) {
+                query.append(",");
+            }
+            final String newColumnName = m_statementManipulator.quoteIdentifier(setColumns[i]);
+            query.append(" " + newColumnName + " = ?");
+        }
+        query.append(" WHERE");
+        for (int i = 0; i < whereColumns.length; i++) {
+            if (i > 0) {
+                query.append(" AND");
+            }
+            final String newColumnName = m_statementManipulator.quoteIdentifier(whereColumns[i]);
+            query.append(" " + newColumnName + " = ?");
+        }
+        return new SQLQuery(query.toString());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery createDeleteStatement(final DBSchemaObject schema, final String[] whereColumns) {
+        final StringBuilder query = new StringBuilder("DELETE FROM " + schema.getName() + " WHERE");
+        for (int i = 0; i < whereColumns.length; i++) {
+            if (i > 0) {
+                query.append(" AND");
+            }
+            final String newColumnName = m_statementManipulator.quoteIdentifier(whereColumns[i]);
+            query.append(" " + newColumnName + " = ?");
+        }
+        return new SQLQuery(query.toString());
     }
 }

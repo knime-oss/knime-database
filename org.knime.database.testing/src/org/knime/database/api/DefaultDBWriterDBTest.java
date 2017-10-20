@@ -39,10 +39,9 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
-import org.knime.database.api.impl.writer.DMLMethodCreator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
-import org.knime.database.api.impl.writer.DefaultDMLMethodCreator;
 import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.test.AbstractDBTest;
@@ -112,10 +111,11 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
         final KNIMEDBProperties dbprops = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
 
         final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();
-        final DMLMethodCreator dmlMethodCreator = new DefaultDMLMethodCreator(dbStatementManipulator);
+		final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator(dbStatementManipulator);
+
         Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(m_connection);
 
-		return new DefaultDBWriter(m_dbConnectionManager, dbprops, converterRegistry, dmlMethodCreator);
+		return new DefaultDBWriter(m_dbConnectionManager, dbprops, converterRegistry, dbStatementGenerator);
 	}
 
 
@@ -673,21 +673,21 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		Assert.assertThat(capturedStatuses.get(0)[0].getNoOfRowsAffected(), Matchers.is(1L));
 		Assert.assertThat(capturedStatuses.get(0)[1].getNoOfRowsAffected(), Matchers.is(1L));
-		Assert.assertThat(capturedStatuses.get(0)[2].getNoOfRowsAffected(), Matchers.is(-3L));
+		Assert.assertThat(capturedStatuses.get(0)[2].getWarning().getMessage(), Matchers.containsString("ASD_FK"));
 
 		Assert.assertThat(capturedStatuses.get(1)[0].getNoOfRowsAffected(), Matchers.is(1L));
-		Assert.assertThat(capturedStatuses.get(1)[1].getNoOfRowsAffected(), Matchers.is(-3L));
+		Assert.assertThat(capturedStatuses.get(1)[1].getWarning().getMessage(), Matchers.containsString("Unique index or primary key violation"));
 		Assert.assertThat(capturedStatuses.get(1)[2].getNoOfRowsAffected(), Matchers.is(1L));
 
-		Assert.assertThat(capturedStatuses.get(2)[0].getNoOfRowsAffected(), Matchers.is(-3L));
-		Assert.assertThat(capturedStatuses.get(2)[1].getNoOfRowsAffected(), Matchers.is(-3L));
-		Assert.assertThat(capturedStatuses.get(2)[2].getNoOfRowsAffected(), Matchers.is(-3L));
+		Assert.assertThat(capturedStatuses.get(2)[1].getWarning().getMessage(), Matchers.containsString("ASD_FK"));
+		Assert.assertThat(capturedStatuses.get(2)[1].getWarning().getMessage(), Matchers.containsString("ASD_FK"));
+		Assert.assertThat(capturedStatuses.get(2)[2].getWarning().getMessage(), Matchers.containsString("Unique index or primary key violation"));
 
 		Assert.assertThat(capturedStatuses.get(3)[0].getNoOfRowsAffected(), Matchers.is(1L));
-		Assert.assertThat(capturedStatuses.get(3)[1].getNoOfRowsAffected(), Matchers.is(-3L));
+		Assert.assertThat(capturedStatuses.get(3)[1].getWarning().getMessage(), Matchers.containsString("ASD_FK"));
 		Assert.assertThat(capturedStatuses.get(3)[2].getNoOfRowsAffected(), Matchers.is(1L));
 
-		Assert.assertThat(capturedStatuses.get(4)[0].getNoOfRowsAffected(), Matchers.is(-3L));
+		Assert.assertThat(capturedStatuses.get(4)[0].getWarning().getMessage(), Matchers.containsString("Unique index or primary key violation"));
 		Assert.assertThat(capturedStatuses.get(4)[1].getNoOfRowsAffected(), Matchers.is(1L));
 
 		Assert.assertThat(dmlResult.hasWarning(), Matchers.is(true));

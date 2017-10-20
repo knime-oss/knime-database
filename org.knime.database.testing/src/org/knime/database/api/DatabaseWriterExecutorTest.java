@@ -36,7 +36,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.api.impl.writer.DatabaseWriterExecutor;
+import org.knime.database.api.impl.writer.DefaultDatabaseWriterExecutor;
 import org.knime.database.api.impl.writer.DefaultDMLStatusAndWarningSender;
 import org.knime.database.api.impl.writer.ExecutionData;
 import org.knime.database.api.impl.writer.FillProperties;
@@ -106,12 +106,12 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		m_connection = m_database.connect();
 		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\databasewriterexecutor\\singleInsertWithProblem.csv");
 		initCommonParameters(dataTableFromCSV);
-		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false, "INSERT INTO users (username, userid) VALUES (? , ? )");
+		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
 		final DBTypeConverterRegistry dbTypeConverterRegistry = getDBTypeConverterRegistryWithFactories();
 		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
-		final DatabaseWriterExecutor databaseWriterExecutor = new DatabaseWriterExecutor();
+		final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
 		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 
@@ -132,12 +132,12 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		m_connection = m_database.connect();
 		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\databasewriterexecutor\\singleInsertWithProblem.csv");
 		initCommonParameters(dataTableFromCSV);
-		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, "INSERT INTO users (username, userid) VALUES (? , ? )");
+		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
 		final DBTypeConverterRegistry dbTypeConverterRegistry = getDBTypeConverterRegistryWithFactories();
 		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
-		final DatabaseWriterExecutor databaseWriterExecutor = new DatabaseWriterExecutor();
+		final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
 		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 

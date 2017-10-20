@@ -33,7 +33,7 @@ import org.knime.database.api.impl.DefaultDMLStatus;
 import org.knime.database.api.impl.DefaultDMLWarning;
 
 /**
- *
+ * This is the default Status and Warning Sender implementation for DBWriter.
  * @author Mor Kalla, KNIME.com
  */
 public class DefaultDMLStatusAndWarningSender {
@@ -81,7 +81,8 @@ public class DefaultDMLStatusAndWarningSender {
      * @param results
      * @param sqlException
      */
-    public void sendStatusesToListeners(final List<DataRow> dataRows, final int[] results, final SQLException sqlException) {
+    public void sendStatusesToListeners(final List<DataRow> dataRows, final int[] results,
+        final SQLException sqlException) {
 
         Stack<SQLException> sqlExceptions = checkExceptionNumberAndMakeStackOrClear(results, sqlException);
 
@@ -95,7 +96,9 @@ public class DefaultDMLStatusAndWarningSender {
         }
     }
 
-    private Stack<SQLException> checkExceptionNumberAndMakeStackOrClear(final int[] results, final SQLException sqlException) {
+    private Stack<SQLException> checkExceptionNumberAndMakeStackOrClear(final int[] results,
+        final SQLException sqlException) {
+
         if (sqlException != null) {
 
             Stack<SQLException> sqlExceptions= new Stack<>();
@@ -122,7 +125,9 @@ public class DefaultDMLStatusAndWarningSender {
         return count;
     }
 
-    private DMLStatus[] makeStatusForEveryRow(final List<DataRow> dataRows, final int[] results, final Stack<SQLException> sqlExcpetions) {
+    private DMLStatus[] makeStatusForEveryRow(final List<DataRow> dataRows, final int[] results,
+        final Stack<SQLException> sqlExcpetions) {
+
         DMLStatus[] dmlStatuses = new DefaultDMLStatus[dataRows.size()];
         int i = 0;
         for (DataRow row : dataRows) {
@@ -139,7 +144,8 @@ public class DefaultDMLStatusAndWarningSender {
     private DMLStatus makeStatusWithRealOrFakeWarning(final DataRow row, final Stack<SQLException> sqlExcpetions) {
         DMLStatus dmlStatus;
         if (sqlExcpetions == null) {
-            dmlStatus = new DefaultDMLStatus(row, Statement.EXECUTE_FAILED, new SQLException("Something happened while batch execution."));
+            dmlStatus = new DefaultDMLStatus(row, Statement.EXECUTE_FAILED,
+                 new SQLException("Something happened with this row while batch execution."));
         }else {
             dmlStatus = new DefaultDMLStatus(row, Statement.EXECUTE_FAILED, sqlExcpetions.pop());
         }

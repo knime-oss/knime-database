@@ -32,9 +32,7 @@ import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.statement.DB2StatementManipulator;
-import org.knime.database.api.impl.writer.DMLMethodCreator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
-import org.knime.database.api.impl.writer.DefaultDMLMethodCreator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.structure.DBStructureManipulator;
@@ -74,14 +72,12 @@ public class DB2SessionProvider extends DefaultDBSessionProvider {
 				knimedbProperties, transactionHandler, dbStatementManipulator,
 	            dbStatementGenerator.getDBTableStatmentCreator());
 
-		final DMLMethodCreator dmlMethodCreator = new DefaultDMLMethodCreator(dbStatementManipulator);
-
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
 				dbStatementManipulator, knimedbProperties, typeConverterRegistry);
 		final DBWriter dbWriter = new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
-				dmlMethodCreator);
+				dbStatementGenerator);
 
 		return new DB2SessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader, dbStructureManipulator,
 				dbWriter, dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);

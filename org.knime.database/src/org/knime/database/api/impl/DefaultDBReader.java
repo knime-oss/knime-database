@@ -59,6 +59,7 @@ public class DefaultDBReader implements DBReader {
     /**
      * {@inheritDoc}
      */
+    @SuppressWarnings("resource")
     @Override
     public DBRowOutput readTable(final ExecutionMonitor exec, final SQLQuery query,
         final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory[] converterFactories)
@@ -66,11 +67,11 @@ public class DefaultDBReader implements DBReader {
 
         exec.checkCanceled();
 
-        try (Connection connection = m_connectionProvider.getConnection();
-                Statement stmt = connection.createStatement();
-                ResultSet rs = stmt.executeQuery(query.getQuery())) {
-            return readResult(exec, rs, blobFactory, converterFactories);
-        }
+        Connection connection = m_connectionProvider.getConnection();
+        Statement stmt = connection.createStatement();
+        ResultSet rs = stmt.executeQuery(query.getQuery());
+
+        return readResult(exec, rs, blobFactory, converterFactories);
     }
 
     /**

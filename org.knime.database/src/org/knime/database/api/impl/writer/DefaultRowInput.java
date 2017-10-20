@@ -41,7 +41,6 @@ public class DefaultRowInput extends RowInput {
      * @param dataRowList
      */
     public DefaultRowInput(final DataTableSpec dataTableSpec, final List<DataRow> dataRowList) {
-        super();
         m_dataTableSpec = dataTableSpec;
         m_dataRowList = dataRowList;
     }

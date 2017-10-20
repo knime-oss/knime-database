@@ -26,6 +26,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.DMLResult;
 import org.knime.database.api.DMLStatusListener;
@@ -34,6 +35,7 @@ import org.knime.database.api.DeleteParameters;
 import org.knime.database.api.InsertParameters;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.MergeParameters;
+import org.knime.database.api.SQLQuery;
 import org.knime.database.api.UpdateParameters;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.model.DBSchemaObject;
@@ -41,31 +43,114 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 
 /**
- *
+ * This is the default implementation of the {@link DBWriter} interface.
  * @author Mor Kalla, KNIME.com
  */
 public class DefaultDBWriter implements DBWriter {
 
-    private ConnectionProvider m_connectionProvider;
-    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
-    private KNIMEDBProperties m_knimedbProperties;
-    private DMLMethodCreator m_dmlMethodCreator;
+    private final ConnectionProvider m_connectionProvider;
+    private final DBTypeConverterRegistry m_typeConverterRegistry;
+    private final KNIMEDBProperties m_knimedbProps;
+    private final DBStatementGenerator m_statementGenerator;
+    private final DefaultDatabaseWriterExecutor m_writerExecutor;
 
-    final DefaultDMLStatusAndWarningSender m_dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+    final DefaultDMLStatusAndWarningSender m_dmlStatusAndWarningSender;
+
 
     /**
      * @param connectionProvider
      * @param knimedbProperties
      * @param dbTypeConverterRegistry
-     * @param dmlMethodCreator
+     * @param statementGenerator
      */
-    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties, final DBTypeConverterRegistry dbTypeConverterRegistry, final DMLMethodCreator dmlMethodCreator ) {
-        super();
+    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
+        final DBTypeConverterRegistry dbTypeConverterRegistry, final DBStatementGenerator statementGenerator) {
+
         m_connectionProvider = connectionProvider;
-        m_knimedbProperties = knimedbProperties;
-        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
-        m_dmlMethodCreator = dmlMethodCreator;
+        m_knimedbProps = knimedbProperties;
+        m_typeConverterRegistry = dbTypeConverterRegistry;
+        m_statementGenerator = statementGenerator;
+        m_writerExecutor = new DefaultDatabaseWriterExecutor();
+        m_dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
     }
+
+    /**
+     * @param connectionProvider
+     * @param knimedbProperties
+     * @param dbTypeConverterRegistry
+     * @param statementGenerator
+     * @param writerExecutor
+     */
+    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
+        final DBTypeConverterRegistry dbTypeConverterRegistry, final DBStatementGenerator statementGenerator,
+        final DefaultDatabaseWriterExecutor writerExecutor ) {
+
+        m_connectionProvider = connectionProvider;
+        m_knimedbProps = knimedbProperties;
+        m_typeConverterRegistry = dbTypeConverterRegistry;
+        m_statementGenerator = statementGenerator;
+        m_writerExecutor = writerExecutor;
+        m_dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+    }
+
+    /**
+     * @param connectionProvider
+     * @param knimedbProperties
+     * @param dbTypeConverterRegistry
+     * @param statementGenerator
+     * @param writerExecutor
+     * @param dmlStatusAndWarningSender
+     */
+    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
+        final DBTypeConverterRegistry dbTypeConverterRegistry, final DBStatementGenerator statementGenerator,
+        final DefaultDatabaseWriterExecutor writerExecutor,
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender ) {
+
+        m_connectionProvider = connectionProvider;
+        m_knimedbProps = knimedbProperties;
+        m_typeConverterRegistry = dbTypeConverterRegistry;
+        m_statementGenerator = statementGenerator;
+        m_writerExecutor = writerExecutor;
+        m_dmlStatusAndWarningSender = dmlStatusAndWarningSender;
+    }
+
+    /**
+     * @param connectionProvider
+     * @param knimedbProperties
+     * @param dbTypeConverterRegistry
+     * @param statementGenerator
+     * @param dmlStatusAndWarningSender
+     */
+    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
+        final DBTypeConverterRegistry dbTypeConverterRegistry, final DBStatementGenerator statementGenerator,
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender ) {
+
+        m_connectionProvider = connectionProvider;
+        m_knimedbProps = knimedbProperties;
+        m_typeConverterRegistry = dbTypeConverterRegistry;
+        m_statementGenerator = statementGenerator;
+        m_writerExecutor = new DefaultDatabaseWriterExecutor();
+        m_dmlStatusAndWarningSender = dmlStatusAndWarningSender;
+    }
+
+
+    /**
+     * @param rowInput
+     * @return a new FillProperties
+     */
+    protected FillProperties getFillProperties(final RowInput rowInput) {
+        return new FillProperties(m_typeConverterRegistry, m_knimedbProps, rowInput);
+    }
+
+    /**
+     * @param rowInput
+     * @param columns only where columns, or set and where columns combined
+     * @return a new FillProperties
+     */
+    protected FillProperties getFillProperties(final RowInput rowInput, final String[] columns) {
+        return new FillProperties(m_typeConverterRegistry, m_knimedbProps, rowInput, columns);
+    }
+
 
     /**
      * {@inheritDoc}
@@ -87,99 +172,113 @@ public class DefaultDBWriter implements DBWriter {
      * {@inheritDoc}
      */
     @Override
-    public DMLResult insert(final ExecutionMonitor exec, final DBSchemaObject table, final InsertParameters params) throws SQLException, CanceledExecutionException, ExecutionException {
-        Connection connection = m_connectionProvider.getConnection();
+    public DMLResult insert(final ExecutionMonitor exec, final DBSchemaObject table, final InsertParameters params)
+            throws SQLException, CanceledExecutionException, ExecutionException {
 
-        exec.setMessage("Start writing rows in database...");
-        final RowInput rowInput = params.getRowInput();
-        final DataTableSpec dataTableSpec = rowInput.getDataTableSpec();
-        final boolean failOnError = params.failOnError();
-        final int batchSize = params.batchSize();
+        try (Connection connection = m_connectionProvider.getConnection()){
 
-        FillProperties fillProperties = new FillProperties(m_dbTypeConverterRegistry, m_knimedbProperties, rowInput);
+            exec.setMessage("Start writing rows in database...");
+            final RowInput rowInput = params.getRowInput();
+            final DataTableSpec dataTableSpec = rowInput.getDataTableSpec();
+            final boolean failOnError = params.failOnError();
+            final int batchSize = params.batchSize();
 
-        String insertStmt = m_dmlMethodCreator.createInsertStatement(table, dataTableSpec.getColumnNames());
-        ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, insertStmt);
+            FillProperties fillProperties = getFillProperties(rowInput);
 
-        DatabaseWriterExecutor databaseWriterExecutor = new DatabaseWriterExecutor();
-        DMLResult dmlResult = databaseWriterExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+            final SQLQuery insertStmt =
+                    m_statementGenerator.createInsertStatement(table, dataTableSpec.getColumnNames());
+            ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, insertStmt);
 
-        return dmlResult;
+            DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+
+            return dmlResult;
+
+        }
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public DMLResult update(final ExecutionMonitor exec, final DBSchemaObject table, final UpdateParameters params)throws SQLException, CanceledExecutionException, ExecutionException {
-        Connection connection = m_connectionProvider.getConnection();
+    public DMLResult update(final ExecutionMonitor exec, final DBSchemaObject table, final UpdateParameters params)
+            throws SQLException, CanceledExecutionException, ExecutionException {
 
-        exec.setMessage("Start updating rows in database...");
-        final RowInput rowInput = params.getRowInput();
-        final boolean failOnError = params.failOnError();
-        final int batchSize = params.batchSize();
+        try (Connection connection = m_connectionProvider.getConnection()){
 
-        final String[] setColumns = params.setColumns();
-        final String[] whereColumns = params.whereColumns();
-        final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-        FillProperties fillProperties = new FillProperties(m_dbTypeConverterRegistry, m_knimedbProperties, rowInput, columns);
+            exec.setMessage("Start updating rows in database...");
+            final RowInput rowInput = params.getRowInput();
+            final boolean failOnError = params.failOnError();
+            final int batchSize = params.batchSize();
 
-        final String stmtUpdate = m_dmlMethodCreator.createUpdateStatement(table, setColumns, whereColumns);
-        ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate);
+            final String[] setColumns = params.setColumns();
+            final String[] whereColumns = params.whereColumns();
+            final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
+            FillProperties fillProperties = getFillProperties(rowInput, columns);
 
-        DatabaseWriterExecutor databaseWriterExecutor = new DatabaseWriterExecutor();
-        DMLResult dmlResult = databaseWriterExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
-        return dmlResult;
+            final SQLQuery stmtUpdate = m_statementGenerator.createUpdateStatement(table, setColumns, whereColumns);
+            ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate);
+
+            DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+            return dmlResult;
+
+        }
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public DMLResult merge(final ExecutionMonitor exec, final DBSchemaObject table, final MergeParameters params) throws SQLException, CanceledExecutionException, ExecutionException {
-        Connection connection = m_connectionProvider.getConnection();
+    public DMLResult merge(final ExecutionMonitor exec, final DBSchemaObject table, final MergeParameters params)
+            throws SQLException, CanceledExecutionException, ExecutionException {
 
-        exec.setMessage("Start merging rows in database...");
-        final RowInput rowInput = params.getRowInput();
-        final boolean failOnError = params.failOnError();
-        final int batchSize = params.batchSize();
+        try (Connection connection = m_connectionProvider.getConnection()){
 
-        final String[] setColumns = params.setColumns();
-        final String[] whereColumns = params.whereColumns();
-        final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-        FillProperties fillProperties = new FillProperties(m_dbTypeConverterRegistry, m_knimedbProperties, rowInput, columns);
+            exec.setMessage("Start merging rows in database...");
+            final RowInput rowInput = params.getRowInput();
+            final boolean failOnError = params.failOnError();
+            final int batchSize = params.batchSize();
 
-        final String stmtUpdate = m_dmlMethodCreator.createUpdateStatement(table, setColumns, whereColumns);
-        final String stmtInsert = m_dmlMethodCreator.createInsertStatement(table, columns);
-        ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, stmtInsert);
+            final String[] setColumns = params.setColumns();
+            final String[] whereColumns = params.whereColumns();
+            final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
+            FillProperties fillProperties = getFillProperties(rowInput, columns);
 
-        DatabaseWriterExecutor databaseWriterExecutor = new DatabaseWriterExecutor();
-        DMLResult dmlResult = databaseWriterExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
-        return dmlResult;
+            final SQLQuery stmtUpdate =
+                    m_statementGenerator.createUpdateStatement(table, setColumns, whereColumns);
+            final SQLQuery stmtInsert = m_statementGenerator.createInsertStatement(table, columns);
+            ExecutionData executionData =
+                    new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, stmtInsert);
+
+            DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+            return dmlResult;
+
+        }
     }
 
     /**
      * {@inheritDoc}
-     * @throws Exception
      */
     @Override
-    public DMLResult delete(final ExecutionMonitor exec, final DBSchemaObject table, final DeleteParameters params)  throws SQLException, CanceledExecutionException, ExecutionException {
-        Connection connection = m_connectionProvider.getConnection();
+    public DMLResult delete(final ExecutionMonitor exec, final DBSchemaObject table, final DeleteParameters params)
+            throws SQLException, CanceledExecutionException, ExecutionException {
 
-        exec.setMessage("Start deleting rows in database...");
-        final RowInput rowInput = params.getRowInput();
-        final boolean failOnError = params.failOnError();
-        final int batchSize = params.batchSize();
+        try (Connection connection = m_connectionProvider.getConnection()){
 
-        final String[] whereColumns = params.whereColumns();
-        FillProperties fillProperties = new FillProperties(m_dbTypeConverterRegistry, m_knimedbProperties, rowInput, whereColumns );
+            exec.setMessage("Start deleting rows in database...");
+            final RowInput rowInput = params.getRowInput();
+            final boolean failOnError = params.failOnError();
+            final int batchSize = params.batchSize();
 
-        final String deleteStmt = m_dmlMethodCreator.createDeleteStatement(table, whereColumns);
-        ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt);
+            final String[] whereColumns = params.whereColumns();
+            FillProperties fillProperties = getFillProperties(rowInput, whereColumns);
 
-        DatabaseWriterExecutor databaseWriterExecutor = new DatabaseWriterExecutor();
-        DMLResult dmlResult = databaseWriterExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
-        return dmlResult;
+            final SQLQuery deleteStmt = m_statementGenerator.createDeleteStatement(table, whereColumns);
+            ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt);
+
+            DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+            return dmlResult;
+
+        }
     }
 
 }

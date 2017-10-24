@@ -41,7 +41,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
-import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.test.AbstractDBTest;

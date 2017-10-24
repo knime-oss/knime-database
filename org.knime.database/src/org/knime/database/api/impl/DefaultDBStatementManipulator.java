@@ -15,14 +15,13 @@
  * email: contact@knime.com
  * ---------------------------------------------------------------------
  */
-package org.knime.database.api.impl.statement;
+package org.knime.database.api.impl;
 
 import java.util.Random;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.impl.DBTableName;
 
 /**
  *

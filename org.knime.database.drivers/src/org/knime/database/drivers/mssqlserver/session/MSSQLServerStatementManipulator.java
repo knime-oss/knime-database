@@ -15,7 +15,9 @@
  * email: contact@knime.com
  * ---------------------------------------------------------------------
  */
-package org.knime.database.api.impl.statement;
+package org.knime.database.drivers.mssqlserver.session;
+
+import org.knime.database.api.impl.DefaultDBStatementManipulator;
 
 /**
  *

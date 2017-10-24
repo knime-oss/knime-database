@@ -30,7 +30,6 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBReader;
-import org.knime.database.api.impl.statement.DB2StatementManipulator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.connection.ConnectionProvider;

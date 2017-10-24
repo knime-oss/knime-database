@@ -15,13 +15,15 @@
  * email: contact@knime.com
  * ---------------------------------------------------------------------
  */
-package org.knime.database.api.impl.statement;
+package org.knime.database.drivers.oracle.session;
+
+import org.knime.database.api.impl.DefaultDBStatementManipulator;
 
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
-public class DB2StatementManipulator extends DefaultDBStatementManipulator {
+public class OracleStatementManipulator extends DefaultDBStatementManipulator {
 
     /**
      * {@inheritDoc}
@@ -36,7 +38,7 @@ public class DB2StatementManipulator extends DefaultDBStatementManipulator {
      */
     @Override
     public String temporary() {
-        return "USER TEMPORARY";
+        return "GLOBAL TEMPORARY";
     }
 
     /**

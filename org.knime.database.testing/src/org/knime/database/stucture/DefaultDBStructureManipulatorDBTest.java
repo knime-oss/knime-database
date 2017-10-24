@@ -22,7 +22,7 @@ import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
-import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;

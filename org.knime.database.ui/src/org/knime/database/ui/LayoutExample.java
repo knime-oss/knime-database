@@ -33,7 +33,7 @@ public class LayoutExample {
 
         Label typeLabel = new Label(shell, SWT.NONE);
         typeLabel.setText("Driver Type:");
-        Combo typeCombo = new Combo(shell, SWT.BORDER);
+        Combo typeCombo = new Combo(shell, SWT.BORDER| SWT.READ_ONLY);
         typeCombo.setItems(new String[] { "Oracle", "MySQL", "Postgre" });
         gridData = new GridData();
         gridData.horizontalAlignment = SWT.FILL;

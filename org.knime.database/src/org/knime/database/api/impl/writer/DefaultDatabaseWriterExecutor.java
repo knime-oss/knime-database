@@ -47,14 +47,14 @@ public class DefaultDatabaseWriterExecutor {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDatabaseWriterExecutor.class);
 
-    /**
-     * @param executionData
-     * @param fillProperties
-     * @param dmlStatusAndWarningSender
-     * @return DMLResult
-     * @throws SQLException
-     * @throws CanceledExecutionException
-     * @throws ExecutionException
+    /** Execute database data manipulation statement
+     * @param executionData - properties of execution
+     * @param fillProperties - properties of prepared statement filling
+     * @param dmlStatusAndWarningSender - status and warning sender
+     * @return DMLResult - result of execution
+     * @throws SQLException - database error
+     * @throws CanceledExecutionException - if the user is cancelled the execution
+     * @throws ExecutionException - if something else happen during execution
      */
     public DMLResult execute(final ExecutionData executionData, final FillProperties fillProperties,
                 final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
@@ -69,16 +69,25 @@ public class DefaultDatabaseWriterExecutor {
             DMLResult dmlResult;
 
             if (executionData.isBatchMode()) {
-                dmlResult = executeBatch(executionData, fillProperties, dmlStatusAndWarningSender);
+                dmlResult = executeInBatchMode(executionData, fillProperties, dmlStatusAndWarningSender);
             }else {
-                dmlResult = executeSingle(executionData, fillProperties, dmlStatusAndWarningSender);
+                dmlResult = executeInSingleMode(executionData, fillProperties, dmlStatusAndWarningSender);
             }
             return dmlResult;
         }
     }
 
+    /** Iterate through rows and execute in single mode
+     * @param executionData - properties of execution
+     * @param fillProperties - properties of prepared statement filling
+     * @param dmlStatusAndWarningSender - status and warning sender
+     * @return result of execution
+     * @throws SQLException - database error
+     * @throws CanceledExecutionException - if the user is cancelled the execution
+     * @throws ExecutionException - if something else happen during execution
+     */
     @SuppressWarnings("resource") // resources are in ExecutionData and closed in the execute method
-    private DMLResult executeSingle(final ExecutionData executionData, final FillProperties fillProperties,
+    protected DMLResult executeInSingleMode(final ExecutionData executionData, final FillProperties fillProperties,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
                 throws SQLException, CanceledExecutionException, ExecutionException {
 
@@ -117,8 +126,17 @@ public class DefaultDatabaseWriterExecutor {
         return dmlResult;
     }
 
+    /** Iterate through rows and execute in batch mode
+     * @param executionData - properties of execution
+     * @param fillProperties - properties of prepared statement filling
+     * @param dmlStatusAndWarningSender - status and warning sender
+     * @return result of execution
+     * @throws SQLException - database error
+     * @throws CanceledExecutionException - if the user is cancelled the execution
+     * @throws ExecutionException - if something else happen during execution
+     */
     @SuppressWarnings("resource") // resources are in ExecutionData and closed in the execute method
-    private DMLResult executeBatch(final ExecutionData executionData, final FillProperties fillProperties,
+    protected DMLResult executeInBatchMode(final ExecutionData executionData, final FillProperties fillProperties,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
                 throws SQLException, CanceledExecutionException, ExecutionException {
 
@@ -170,8 +188,15 @@ public class DefaultDatabaseWriterExecutor {
         return dmlResult;
     }
 
+    /** Execute database data manipulation statement in batch mode and send statuses
+     * @param executionData - properties of execution
+     * @param fillProperties - properties of prepared statement filling
+     * @param cachedDataRows - rows to execute in batch mode
+     * @param dmlStatusAndWarningSender
+     * @throws SQLException - database error
+     */
     @SuppressWarnings("resource") // resources are in ExecutionData and closed in the execute method
-    private void executeBatchAndSendStatuses(final ExecutionData executionData,final FillProperties fillProperties,
+    protected void executeBatchAndSendStatuses(final ExecutionData executionData,final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
                 throws SQLException {
 
@@ -196,7 +221,15 @@ public class DefaultDatabaseWriterExecutor {
 
     }
 
-    private int[] executeInsertForNonUpdatedRows(final PreparedStatement psInsert, final FillProperties fillProperties,
+    /** Inserts rows that hadn't been updated while batch execution in merge mode
+     * @param psInsert - {@PreparedStatement} for merge insert
+     * @param fillProperties
+     * @param cachedDataRows - rows that was executed in batch mode
+     * @param results - result array before database execution
+     * @return result array after database execution
+     * @throws SQLException - database error
+     */
+    protected int[] executeInsertForNonUpdatedRows(final PreparedStatement psInsert, final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final int[] results) throws SQLException {
 
         Set<DataCellGroup> alreadyInsertedRowsInThisBatch = new HashSet<>();
@@ -213,7 +246,13 @@ public class DefaultDatabaseWriterExecutor {
         return results;
     }
 
-    private DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties,
+    /** Get data cell group based on current row and selected columns to avoid double insert in batch merge mode
+     * @param fillProperties
+     * @param cachedDataRows - cached data rows in batch mode
+     * @param currentRowIdx - current data row index
+     * @return {@DataCellGroup} based on current row with selected columns
+     */
+    protected DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final int currentRowIdx) {
 
         int dataLenght = fillProperties.getColumnMapping().length;
@@ -225,7 +264,17 @@ public class DefaultDatabaseWriterExecutor {
         return dataCellGroup;
     }
 
-    private void executeLeftOverRows(final ExecutionData executionData, final FillProperties fillProperties,
+    /** Execute rows, which were not executed because the count is less than batch size in batch mode
+     * @param executionData - properties of execution
+     * @param fillProperties - properties of prepared statement filling
+     * @param cachedDataRows - rows that havent's executed yet
+     * @param count - number of rows to execute
+     * @param dmlStatusAndWarningSender
+     * @param dmlResult - result of execution
+     * @throws SQLException - database error
+     * @throws CanceledExecutionException - if the user is cancelled the execution
+     */
+    protected void executeLeftOverRows(final ExecutionData executionData, final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final Integer count,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final DefaultDMLResult dmlResult)
                 throws SQLException, CanceledExecutionException {
@@ -245,7 +294,13 @@ public class DefaultDatabaseWriterExecutor {
     }
 
 
-    private void fillValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row,
+    /** Fill {@PreparedStatement} based on fillProperties from row
+     * @param ps - the preparedStatement to fill
+     * @param row - the DataRow that contains the data
+     * @param fillProperties - fillProperties with converters
+     * @throws SQLException - database error
+     */
+    protected void fillValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row,
         final FillProperties fillProperties) throws SQLException {
 
         int[] columnMaping = fillProperties.getColumnMapping();
@@ -257,7 +312,12 @@ public class DefaultDatabaseWriterExecutor {
         }
     }
 
-    private void rollBackOrCommitBasedOnFailOnError(final ExecutionData executionData) throws SQLException {
+
+    /**
+     * @param executionData - properties of execution
+     * @throws SQLException - database error
+     */
+    protected void rollBackOrCommitBasedOnFailOnError(final ExecutionData executionData) throws SQLException {
         if(executionData.isFailOnError()) {
             rollBack(executionData);
         }else{
@@ -265,7 +325,11 @@ public class DefaultDatabaseWriterExecutor {
         }
     }
 
-    private void rollBack(final ExecutionData executionData) throws SQLException {
+    /** Rollback with error handling and logging.
+     * @param executionData - properties of execution
+     * @throws SQLException - database error
+     */
+    protected void rollBack(final ExecutionData executionData) throws SQLException {
         final boolean autoCommit = executionData.getAutoCommit();
         try {
             executionData.getConnection().rollback();
@@ -276,7 +340,16 @@ public class DefaultDatabaseWriterExecutor {
         }
     }
 
-    private void errorHandlingWithDMLWarningSend(final ExecutionData executionData, final SQLException exception,
+
+    /** Error handling based on fail on error
+     * @param executionData - properties of execution
+     * @param exception - the SQLException that threw
+     * @param errorMsg - the error message to log and add to result
+     * @param dmlStatusAndWarningSender - status and warning sender
+     * @param dmlResult - the result of execution
+     * @throws SQLException - database error
+     */
+    protected void errorHandlingWithDMLWarningSend(final ExecutionData executionData, final SQLException exception,
         final String errorMsg, final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender,
         final DefaultDMLResult dmlResult) throws SQLException {
 

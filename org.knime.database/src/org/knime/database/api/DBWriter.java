@@ -53,7 +53,7 @@ import java.util.concurrent.ExecutionException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.api.impl.DBTableName;
 
 /**
  * Interface that provides methods to insert, update and delete data in the DB.
@@ -79,49 +79,49 @@ public interface DBWriter {
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBSchemaObject} that describes the table where rows should be inserted
+     * @param table the {@link DBTableName} that describes the table where rows should be inserted
      * @param params {@link InsertParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws SQLException
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
-    DMLResult insert(ExecutionMonitor exec, DBSchemaObject table, InsertParameters params)
+    DMLResult insert(ExecutionMonitor exec, DBTableName table, InsertParameters params)
             throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBSchemaObject} that describes the table where rows should be updated
+     * @param table the {@link DBTableName} that describes the table where rows should be updated
      * @param params {@link UpdateParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws SQLException
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
-    DMLResult update(ExecutionMonitor exec, DBSchemaObject table, UpdateParameters params)
+    DMLResult update(ExecutionMonitor exec, DBTableName table, UpdateParameters params)
             throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBSchemaObject} that describes the table where rows should be merged
+     * @param table the {@link DBTableName} that describes the table where rows should be merged
      * @param params {@link MergeParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws SQLException
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
-    DMLResult merge(ExecutionMonitor exec, DBSchemaObject table, MergeParameters params)
+    DMLResult merge(ExecutionMonitor exec, DBTableName table, MergeParameters params)
             throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBSchemaObject} that describes the table where rows should be deleted
+     * @param table the {@link DBTableName} that describes the table where rows should be deleted
      * @param params {@link DeleteParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws SQLException
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
-    DMLResult delete(ExecutionMonitor exec, DBSchemaObject table, DeleteParameters params)
+    DMLResult delete(ExecutionMonitor exec, DBTableName table, DeleteParameters params)
             throws SQLException, CanceledExecutionException, ExecutionException;
 }

@@ -32,10 +32,9 @@ import org.knime.database.api.InsertParameters;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.UpdateParameters;
-import org.knime.database.api.impl.DefaultDBSchemaObject;
+import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.writer.DefaultRowInput;
 import org.knime.database.metadata.model.DBColumn;
-import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
@@ -79,13 +78,13 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 
 	        addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
 
-			final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("user1", "");
+			final DBTableName table = new DBTableName("user1", "");
 			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] {
 					new org.knime.database.structure.DBColumn("userid", "INTEGER", false),
 					new org.knime.database.structure.DBColumn("username", "varchar(20)", false)
 			};
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(dbSchemaObject, dbColumns, new DBKey[0]).build();
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
@@ -95,7 +94,7 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 			final DBWriter dbWriter = session.getDBWriter();
 
 			//when
-			dbWriter.insert(executionMonitor, dbSchemaObject, insertParameters);
+			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			//then
 			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
@@ -118,13 +117,13 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 
 	        addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
 
-			final DBSchemaObject dbSchemaObject = new DefaultDBSchemaObject("user1", "");
+			final DBTableName table = new DBTableName("user1", "");
 			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] {
 					new org.knime.database.structure.DBColumn("userid", "INTEGER", false),
 					new org.knime.database.structure.DBColumn("username", "varchar(20)", false)
 			};
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(dbSchemaObject, dbColumns, new DBKey[0]).build();
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
@@ -132,13 +131,13 @@ public class SessionFunctionTest extends AbstractParametrizedDBTest {
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
-			dbWriter.insert(executionMonitor, dbSchemaObject, insertParameters);
+			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			executeParameters = makeDataFromCSVFile("src\\csv\\functional\\update.csv");
 			final UpdateParameters updateParameters = new UpdateParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput(), new String[] {"username"}, new String[] {"userid"} );
 
 			//when
-			dbWriter.update(executionMonitor, dbSchemaObject, updateParameters);
+			dbWriter.update(executionMonitor, table, updateParameters);
 
 			//then
 			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");

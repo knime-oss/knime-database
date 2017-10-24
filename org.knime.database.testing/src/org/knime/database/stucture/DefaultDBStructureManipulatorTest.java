@@ -16,10 +16,9 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
-import org.knime.database.api.impl.DefaultDBSchemaObject;
+import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
@@ -40,7 +39,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 
 	private DefaultDBStructureManipulator structureManipulator;
 
-	private DBSchemaObject m_dbSchemaObject;
+	private DBTableName m_dbTable;
 
 	@Mock
 	private ConnectionProvider m_connectionProvider;
@@ -66,7 +65,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	@Before
 	public void setUp() throws SQLException {
 		when(m_connectionProvider.getConnection()).thenReturn(m_connection);
-		m_dbSchemaObject = new DefaultDBSchemaObject("myTable");
+		m_dbTable = new DBTableName("myTable");
 		structureManipulator = new DefaultDBStructureManipulator(m_connectionProvider, m_knimedbProperties,
 				m_transactionHandler, new DefaultDBStatementManipulator(), m_statmentCreator);
 	}
@@ -78,7 +77,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 		doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
 		// when
-		structureManipulator.dropTable(m_executionMonitor, m_dbSchemaObject);
+		structureManipulator.dropTable(m_executionMonitor, m_dbTable);
 
 		// then
 		verify(m_executionMonitor).checkCanceled();
@@ -92,7 +91,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 		doThrow(SQLException.class).when(m_connection).commit();
 
 		// when
-		structureManipulator.dropTable(m_executionMonitor, m_dbSchemaObject);
+		structureManipulator.dropTable(m_executionMonitor, m_dbTable);
 
 		// then
 		verify(m_connection).rollback();

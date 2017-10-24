@@ -51,7 +51,6 @@ package org.knime.database.api.impl;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
 
@@ -90,7 +89,7 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery createInsertStatement(final DBSchemaObject schema, final String[] columnNames) {
+    public SQLQuery createInsertStatement(final DBTableName table, final String[] columnNames) {
 
         final StringBuilder wildcard = new StringBuilder("(");
         boolean first = true;
@@ -105,7 +104,7 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         wildcard.append(")");
 
         String columnNameString = "(" + String.join(",", columnNames) + ")";
-        final String query = "INSERT INTO " + schema.getName() + " " + columnNameString + " VALUES " + wildcard;
+        final String query = "INSERT INTO " + m_statementManipulator.getSQLTableName(table) + " " + columnNameString + " VALUES " + wildcard;
 
         return new SQLQuery(query.toString());
     }
@@ -114,8 +113,8 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery createUpdateStatement(final DBSchemaObject schema, final String[] setColumns, final String[] whereColumns) {
-        final StringBuilder query = new StringBuilder("UPDATE " + schema.getName() + " SET");
+    public SQLQuery createUpdateStatement(final DBTableName table, final String[] setColumns, final String[] whereColumns) {
+        final StringBuilder query = new StringBuilder("UPDATE " + m_statementManipulator.getSQLTableName(table) + " SET");
         for (int i = 0; i < setColumns.length; i++) {
             if (i > 0) {
                 query.append(",");
@@ -138,8 +137,8 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery createDeleteStatement(final DBSchemaObject schema, final String[] whereColumns) {
-        final StringBuilder query = new StringBuilder("DELETE FROM " + schema.getName() + " WHERE");
+    public SQLQuery createDeleteStatement(final DBTableName table, final String[] whereColumns) {
+        final StringBuilder query = new StringBuilder("DELETE FROM " + m_statementManipulator.getSQLTableName(table) + " WHERE");
         for (int i = 0; i < whereColumns.length; i++) {
             if (i > 0) {
                 query.append(" AND");

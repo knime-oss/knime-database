@@ -22,7 +22,7 @@ import java.util.Random;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.api.impl.DBTableName;
 
 /**
  *
@@ -53,7 +53,7 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
      * {@inheritDoc}
      */
     @Override
-    public String getSQLTableName(final DBSchemaObject table) {
+    public String getSQLTableName(final DBTableName table) {
         return getSQLTableName(table.getSchemaName(), table.getName());
     }
 

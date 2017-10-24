@@ -53,7 +53,7 @@ import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.api.impl.DBTableName;
 
 /**
  *
@@ -74,8 +74,8 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
      * {@inheritDoc}
      */
     @Override
-    public Optional<SQLQuery> getTableExistsStatment(final DBSchemaObject schemaObject) {
-        final String tableName = m_statementManipulator.getSQLTableName(schemaObject);
+    public Optional<SQLQuery> getTableExistsStatment(final DBTableName table) {
+        final String tableName = m_statementManipulator.getSQLTableName(table);
         return Optional
             .of(m_statementManipulator.forMetadataOnly(new SQLQuery("SELECT 1 as tmpcol FROM " + tableName)));
     }
@@ -87,7 +87,7 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
     public SQLQuery getCreateTableStatment(final CreateTableParameters parameters) {
         final StringBuilder builder = new StringBuilder();
         builder.append(
-            getCreateTableFragment(parameters.getSchemaObject(), parameters.isTemporary(), parameters.isIfNotExists()))
+            getCreateTableFragment(parameters.getTableName(), parameters.isTemporary(), parameters.isIfNotExists()))
             .append(" (").append(getColumnDefinitionFragment(parameters.getColumns()));
         if (parameters.getKeys().length == 0) {
             builder.append(")");
@@ -103,16 +103,16 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
     }
 
     /**
-     * @param schemaObject contains schema and table
+     * @param table contains schema and table
      * @param isTemporal <code>true</code> if the table is temporary table, otherwise <code>false</code>
      * @param ifNotExists <code>true</code> if the "ifNotExists" flag should be used, otherwise <code>false</code>
      * @return create table fragment
      */
-    protected String getCreateTableFragment(final DBSchemaObject schemaObject, final boolean isTemporal,
+    protected String getCreateTableFragment(final DBTableName table, final boolean isTemporal,
         final boolean ifNotExists) {
         final String tableName =
-            isTemporal ? m_statementManipulator.enrichTempTableName(schemaObject.getName()) : schemaObject.getName();
-        final String fullTableName = m_statementManipulator.getSQLTableName(schemaObject.getSchemaName(), tableName);
+            isTemporal ? m_statementManipulator.enrichTempTableName(table.getName()) : table.getName();
+        final String fullTableName = m_statementManipulator.getSQLTableName(table.getSchemaName(), tableName);
         final String temporaryFragment = isTemporal ? m_statementManipulator.temporary() : "";
         final String ifNotExistsFragment = ifNotExists ? m_statementManipulator.ifNotExists() : "";
         return String.format("CREATE %s TABLE %s %s", temporaryFragment, ifNotExistsFragment, fullTableName);

@@ -37,8 +37,8 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.MergeParameters;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.UpdateParameters;
+import org.knime.database.api.impl.DBTableName;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 
@@ -66,12 +66,8 @@ public class DefaultDBWriter implements DBWriter {
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
         final DBTypeConverterRegistry dbTypeConverterRegistry, final DBStatementGenerator statementGenerator) {
 
-        m_connectionProvider = connectionProvider;
-        m_knimedbProps = knimedbProperties;
-        m_typeConverterRegistry = dbTypeConverterRegistry;
-        m_statementGenerator = statementGenerator;
-        m_writerExecutor = new DefaultDatabaseWriterExecutor();
-        m_dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        this(connectionProvider, knimedbProperties, dbTypeConverterRegistry, statementGenerator,
+             new DefaultDatabaseWriterExecutor(), new DefaultDMLStatusAndWarningSender());
     }
 
     /**
@@ -85,12 +81,24 @@ public class DefaultDBWriter implements DBWriter {
         final DBTypeConverterRegistry dbTypeConverterRegistry, final DBStatementGenerator statementGenerator,
         final DefaultDatabaseWriterExecutor writerExecutor ) {
 
-        m_connectionProvider = connectionProvider;
-        m_knimedbProps = knimedbProperties;
-        m_typeConverterRegistry = dbTypeConverterRegistry;
-        m_statementGenerator = statementGenerator;
-        m_writerExecutor = writerExecutor;
-        m_dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        this(connectionProvider, knimedbProperties, dbTypeConverterRegistry, statementGenerator,
+            writerExecutor, new DefaultDMLStatusAndWarningSender());
+    }
+
+
+    /**
+     * @param connectionProvider
+     * @param knimedbProperties
+     * @param dbTypeConverterRegistry
+     * @param statementGenerator
+     * @param dmlStatusAndWarningSender
+     */
+    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
+        final DBTypeConverterRegistry dbTypeConverterRegistry, final DBStatementGenerator statementGenerator,
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender ) {
+
+        this(connectionProvider, knimedbProperties, dbTypeConverterRegistry, statementGenerator,
+            new DefaultDatabaseWriterExecutor(), dmlStatusAndWarningSender);
     }
 
     /**
@@ -113,26 +121,6 @@ public class DefaultDBWriter implements DBWriter {
         m_writerExecutor = writerExecutor;
         m_dmlStatusAndWarningSender = dmlStatusAndWarningSender;
     }
-
-    /**
-     * @param connectionProvider
-     * @param knimedbProperties
-     * @param dbTypeConverterRegistry
-     * @param statementGenerator
-     * @param dmlStatusAndWarningSender
-     */
-    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry dbTypeConverterRegistry, final DBStatementGenerator statementGenerator,
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender ) {
-
-        m_connectionProvider = connectionProvider;
-        m_knimedbProps = knimedbProperties;
-        m_typeConverterRegistry = dbTypeConverterRegistry;
-        m_statementGenerator = statementGenerator;
-        m_writerExecutor = new DefaultDatabaseWriterExecutor();
-        m_dmlStatusAndWarningSender = dmlStatusAndWarningSender;
-    }
-
 
     /**
      * @param rowInput
@@ -172,7 +160,7 @@ public class DefaultDBWriter implements DBWriter {
      * {@inheritDoc}
      */
     @Override
-    public DMLResult insert(final ExecutionMonitor exec, final DBSchemaObject table, final InsertParameters params)
+    public DMLResult insert(final ExecutionMonitor exec, final DBTableName table, final InsertParameters params)
             throws SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection()){
@@ -200,7 +188,7 @@ public class DefaultDBWriter implements DBWriter {
      * {@inheritDoc}
      */
     @Override
-    public DMLResult update(final ExecutionMonitor exec, final DBSchemaObject table, final UpdateParameters params)
+    public DMLResult update(final ExecutionMonitor exec, final DBTableName table, final UpdateParameters params)
             throws SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection()){
@@ -228,7 +216,7 @@ public class DefaultDBWriter implements DBWriter {
      * {@inheritDoc}
      */
     @Override
-    public DMLResult merge(final ExecutionMonitor exec, final DBSchemaObject table, final MergeParameters params)
+    public DMLResult merge(final ExecutionMonitor exec, final DBTableName table, final MergeParameters params)
             throws SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection()){
@@ -259,7 +247,7 @@ public class DefaultDBWriter implements DBWriter {
      * {@inheritDoc}
      */
     @Override
-    public DMLResult delete(final ExecutionMonitor exec, final DBSchemaObject table, final DeleteParameters params)
+    public DMLResult delete(final ExecutionMonitor exec, final DBTableName table, final DeleteParameters params)
             throws SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection()){

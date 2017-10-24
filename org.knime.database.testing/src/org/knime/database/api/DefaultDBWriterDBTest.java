@@ -719,5 +719,30 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		Assert.assertTrue(m_connection.isClosed());
 	}
 
+	@Test(expected=SQLException.class)
+	public void isConnectionClosed_whenInsertBatchModeWithFailOnError() throws Exception {
+		//given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
+		m_database = H2Database.builder().withInitialScript(script).build();
+		m_connection = m_database.connect();
+
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertDuplicateErrors.csv");
+		mockCommonParameters(dataTableFromCSV);
+
+		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
+		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
+		Mockito.when(m_insertParameters.failOnError()).thenReturn(true);
+
+		final DBWriter dbWriter = createWriter();
+
+		//when
+		try {
+			dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
+		}catch (final SQLException e) {
+			Assert.assertTrue(m_connection.isClosed());
+			throw e;
+		}
+	}
+
 
 }

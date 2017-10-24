@@ -223,7 +223,7 @@ public class DefaultDatabaseWriterExecutor {
 
     /** Inserts rows that hadn't been updated while batch execution in merge mode
      * @param psInsert - {@PreparedStatement} for merge insert
-     * @param fillProperties
+     * @param fillProperties - properties of prepared statement filling
      * @param cachedDataRows - rows that was executed in batch mode
      * @param results - result array before database execution
      * @return result array after database execution
@@ -246,13 +246,7 @@ public class DefaultDatabaseWriterExecutor {
         return results;
     }
 
-    /** Get data cell group based on current row and selected columns to avoid double insert in batch merge mode
-     * @param fillProperties
-     * @param cachedDataRows - cached data rows in batch mode
-     * @param currentRowIdx - current data row index
-     * @return {@DataCellGroup} based on current row with selected columns
-     */
-    protected DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties,
+    private DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final int currentRowIdx) {
 
         int dataLenght = fillProperties.getColumnMapping().length;

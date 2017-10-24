@@ -44,58 +44,66 @@
  */
 package org.knime.database.ui.eclipse.preferences;
 
-import org.eclipse.jface.preference.BooleanFieldEditor;
-import org.eclipse.jface.preference.DirectoryFieldEditor;
+import org.eclipse.jface.dialogs.IMessageProvider;
 import org.eclipse.jface.preference.FieldEditorPreferencePage;
-import org.eclipse.jface.preference.RadioGroupFieldEditor;
-import org.eclipse.jface.preference.StringFieldEditor;
+import org.eclipse.jface.preference.IPreferenceStore;
+import org.eclipse.jface.preference.IntegerFieldEditor;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferencePage;
-import org.knime.database.ui.DatabaseUIPlugin;
+import org.knime.core.node.port.database.DatabaseConnectionSettings;
+import org.knime.database.ui.tableeditor.DatabaseDriverTableEditor;
+import org.knime.workbench.core.KNIMECorePlugin;
+import org.knime.workbench.core.preferences.HeadlessPreferencesConstants;
 
 /**
  * @author Tobias Koetter, KNIME.com
  */
 public class DBPreferencePage extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
 
-    /**
-     * Creates a new database preference page.
-     */
-    public DBPreferencePage() {
-        super(FieldEditorPreferencePage.GRID);
-        setPreferenceStore(DatabaseUIPlugin.getDefault().getPreferenceStore());
-        setDescription("Lets you register additional database driver");
-    }
+    private DatabaseDriverTableEditor m_databaseDriverTableEditor;
 
     /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void init(final IWorkbench workbench) {
+    *
+    */
+   public DBPreferencePage() {
+       super("Database preferences", null, GRID);
+       setDescription("Lets you load additional database driver from Jar or Zip archive and set other database "
+           + "related preferences.");
+   }
 
-    }
+   /**
+    * {@inheritDoc}
+    */
+   @Override
+   protected void createFieldEditors() {
+       m_databaseDriverTableEditor = new DatabaseDriverTableEditor( HeadlessPreferencesConstants.P_DATABASE_DRIVERS,
+                                                                    "List of loaded database driver files and directories:",
+                                                                    getFieldEditorParent(),
+                                                                    this);
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void createFieldEditors() {
-        addField(new DirectoryFieldEditor(DBPreferenceConstants.P_PATH,
-            "&Directory preference:", getFieldEditorParent()));
-    addField(
-        new BooleanFieldEditor(
-            DBPreferenceConstants.P_BOOLEAN,
-            "&An example of a boolean preference",
-            getFieldEditorParent()));
+       // TODO : pt++ : data can be created in init() from properties, and passed to dialog here.
+       //               Now this is done by this :
+       m_databaseDriverTableEditor.parseString( "Some dummy string : hardcoded values inside");
 
-    addField(new RadioGroupFieldEditor(
-            DBPreferenceConstants.P_CHOICE,
-        "An example of a multiple-choice preference",
-        1,
-        new String[][] { { "&Choice 1", "choice1" }, {
-            "C&hoice 2", "choice2" }
-    }, getFieldEditorParent()));
-    addField(
-        new StringFieldEditor(DBPreferenceConstants.P_STRING, "A &text preference:", getFieldEditorParent()));
-    }
+       addField( m_databaseDriverTableEditor);
+
+       addField(new IntegerFieldEditor(HeadlessPreferencesConstants.P_DATABASE_TIMEOUT,
+           "Timeout for database operations (in seconds)", getFieldEditorParent(), 5));
+
+       if (DatabaseConnectionSettings.getSystemPropertyDatabaseTimeout() >= 0) {
+           setMessage("Database timeout preference will override system property", IMessageProvider.WARNING);
+       }
+   }
+
+   /**
+    * This will be called prior to createFieldEditors() !
+    *
+    * {@inheritDoc}
+    */
+   @Override
+   public void init(final IWorkbench workbench) {
+       IPreferenceStore corePrefStore = KNIMECorePlugin.getDefault().getPreferenceStore();
+
+       setPreferenceStore(corePrefStore);
+   }
 }

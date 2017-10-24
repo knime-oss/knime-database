@@ -102,6 +102,28 @@ public class KNIMEDBProperties {
     }
 
     /**
+     * Copy constructor.
+     *
+     * @param otherKNIMEDBProperties
+     */
+    public KNIMEDBProperties( final KNIMEDBProperties otherKNIMEDBProperties) {
+        super();
+
+        if ( otherKNIMEDBProperties != null ) {
+            m_connectionPoolSize = otherKNIMEDBProperties.getConnectionPoolSize();
+            m_identifierQuoteString = otherKNIMEDBProperties.getIdentifierQuoteString();
+            m_validateConnectionQuery = new SQLQuery( otherKNIMEDBProperties.getValidateConnectionQuery().getQuery());
+            m_dbSpecificProperties = new Properties( otherKNIMEDBProperties.getDBSpecificProperties());
+        }
+        else {
+            m_connectionPoolSize = 0;
+            m_identifierQuoteString = "";
+            m_validateConnectionQuery = new SQLQuery( "");
+            m_dbSpecificProperties = new Properties();
+        }
+    }
+
+    /**
      * @return the size of the connection pool
      */
     public int getConnectionPoolSize() {

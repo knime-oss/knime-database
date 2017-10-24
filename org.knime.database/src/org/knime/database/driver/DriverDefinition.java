@@ -71,22 +71,26 @@ public class DriverDefinition implements DBTypeProvider {
 
     private final DBType m_dbType;
 
+    private final String m_description;
+
     /**
      * @param name - the name of the configuration
      * @param version - version of the database driver
      * @param driverClass - the interface driver class
      * @param dbType - the database flavor
      */
-    public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType) {
+    public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType, final String description) {
         Validate.notEmpty(name);
         Objects.requireNonNull(version);
         Validate.notEmpty(driverClass);
         Objects.requireNonNull(dbType);
+        Objects.requireNonNull(description);
 
         m_name = name;
         m_version = version;
         m_driverClass = driverClass;
         m_dbType = dbType;
+        m_description =  description;
     }
 
     /**
@@ -118,6 +122,10 @@ public class DriverDefinition implements DBTypeProvider {
         return m_dbType;
     }
 
+    public String getDescription() {
+        return m_description;
+    }
+
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -126,6 +134,7 @@ public class DriverDefinition implements DBTypeProvider {
         result = prime * result + ((m_driverClass == null) ? 0 : m_driverClass.hashCode());
         result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
         result = prime * result + ((m_version == null) ? 0 : m_version.hashCode());
+        result = prime * result + ((m_description == null) ? 0 : m_description.hashCode());
         return result;
     }
 
@@ -168,6 +177,8 @@ public class DriverDefinition implements DBTypeProvider {
             }
         } else if (!m_version.equals(other.m_version)) {
             return false;
+        } else if (!m_description.equals(other.m_description)) {
+            return false;
         }
         return true;
     }
@@ -175,7 +186,6 @@ public class DriverDefinition implements DBTypeProvider {
     @Override
     public String toString() {
         return "DriverDefinition [m_name=" + m_name + ", m_version=" + m_version + ", m_driverClass=" + m_driverClass
-            + ", m_dbType=" + m_dbType + "]";
+            + ", m_dbType=" + m_dbType + ", m_description=" + m_description + "]";
     }
-
 }

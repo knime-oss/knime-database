@@ -1,5 +1,7 @@
 package org.knime.database.stucture;
 
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.anyBoolean;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -23,6 +25,7 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
+import org.knime.database.structure.DropTableParameters;
 import org.knime.database.test.AbstractTest;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -40,7 +43,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 
 	private DefaultDBStructureManipulator structureManipulator;
 
-	private DBTableName m_dbTable;
+	private DropTableParameters m_parameters;
 
 	@Mock
 	private ConnectionProvider m_connectionProvider;
@@ -72,7 +75,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	public void setUp() throws SQLException {
 		when(m_connectionProvider.getConnection()).thenReturn(m_connection);
 		when(m_statementGenerator.getDBTableStatmentCreator()).thenReturn(m_statmentCreator);
-		m_dbTable = new DBTableName("myTable");
+		m_parameters = new DropTableParameters(new DBTableName("myTable"), false);
 		structureManipulator = new DefaultDBStructureManipulator(m_connectionProvider, m_knimedbProperties,
 				m_transactionHandler, m_statementManipulator, m_statementGenerator);
 	}
@@ -84,7 +87,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 		doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
 		// when
-		structureManipulator.dropTable(m_executionMonitor, m_dbTable);
+		structureManipulator.dropTable(m_executionMonitor, m_parameters);
 
 		// then
 		verify(m_executionMonitor).checkCanceled();
@@ -93,12 +96,13 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	@Test(expected = SQLException.class)
 	public void shouldRollback_whenDropTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
 		// given
+		when(m_statementGenerator.getTableExistsStatment(any(DBTableName.class))).thenReturn(m_query);
+		when(m_statementGenerator.getDropTableStatement(any(DBTableName.class), anyBoolean())).thenReturn(m_query);
 		when(m_connection.createStatement()).thenReturn(m_statement);
-		when(m_statmentCreator.getCreateTableStatment(m_createTableParameters)).thenReturn(m_query);
 		doThrow(SQLException.class).when(m_connection).commit();
 
 		// when
-		structureManipulator.dropTable(m_executionMonitor, m_dbTable);
+		structureManipulator.dropTable(m_executionMonitor, m_parameters);
 
 		// then
 		verify(m_connection).rollback();

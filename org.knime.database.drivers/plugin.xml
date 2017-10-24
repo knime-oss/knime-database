@@ -56,6 +56,14 @@
             ProviderClass="org.knime.database.drivers.postgres.session.PostgresSessionProviderFactory">            
       </DBSessionProvider>
    </extension>   
+   
+   <!-- Oracle -->   
+   <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.drivers.oracle.session.OracleDBSessionProviderFactory">
+      </DBSessionProvider>
+   </extension>   
         
 	<!-- MSSQL Server -->
    <extension

@@ -36,7 +36,8 @@ public class MSSQLServerStatementManipulator extends DefaultDBStatementManipulat
      */
     @Override
     public String enrichTempTableName(final String tempTable) {
-        //TODO: Legacy implementation.
+        //TODO: REVIEW IT!
+        //Legacy implementation.
         /*if (tempTable.startsWith("#")) {
             setWarning("Leading # does not have to be set manually. This might have an unexpected effect.");
         }*/

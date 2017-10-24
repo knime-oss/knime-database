@@ -48,8 +48,6 @@
  */
 package org.knime.database.api;
 
-import java.util.Optional;
-
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.structure.DBTableStatmentCreator;
 
@@ -70,9 +68,9 @@ public interface DBStatementGenerator {
      * with existing tables in the create table statement e.g. CREAT TABLE IF NOT EXISTS.
      *
      * @param table
-     * @return the optional {@link SQLQuery} to check if a table exists
+     * @return the {@link SQLQuery} to check if a table exists
      */
-    Optional<SQLQuery> getTableExistsStatment(DBTableName table);
+    SQLQuery getTableExistsStatment(DBTableName table);
 
     /**
      * @param table the {@link DBTableName} that describes the table that should be deleted
@@ -86,7 +84,7 @@ public interface DBStatementGenerator {
      * @param query the {@link SQLQuery} that should be used to create the table
      * @return the {@link SQLQuery} statement that creates a table with the given name from the given sql query
      */
-    SQLQuery getCreateTableAsSelectStatement(DBTableName table, SQLQuery query);
+    SQLQuery getCreateTableAsSelectStatement(DBTableName table, SQLQuery sql);
 
     /**
      * @param schema the optional schema of the table

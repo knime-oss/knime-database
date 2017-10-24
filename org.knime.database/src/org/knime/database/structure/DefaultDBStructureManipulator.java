@@ -54,7 +54,6 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Optional;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -112,16 +111,23 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      * @throws SQLException
      */
     @Override
-    public void dropTable(final ExecutionMonitor executionMonitor, final DBTableName table)
+    public void dropTable(final ExecutionMonitor executionMonitor, final DropTableParameters parameters)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
         try (final Connection connection = m_connectionProvider.getConnection();
                 final Statement statement = connection.createStatement();
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 final AutoRollback autoRollback = new AutoRollback(connection)) {
-            final String tableName = m_statementManipulator.getSQLTableName(table);
-            final String query = String.format("DROP TABLE %s", tableName);
-            statement.execute(query);
+            final SQLQuery dropTableQuery =
+                m_statementGenerator.getDropTableStatement(parameters.getTable(), parameters.isCascade());
+
+            if (parameters.isFailIfNotExists() || isTableExists(connection, parameters.getTable())) {
+                statement.execute(dropTableQuery.getQuery());
+                executionMonitor.setMessage(String.format("Table %s sucessful droped", parameters.getTable()));
+            } else {
+                executionMonitor.setMessage(String.format("Table %s  does not exist in db", parameters.getTable()));
+            }
+
             autoRollback.commit();
         }
     }
@@ -163,20 +169,17 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         final NodeLogger logger = NodeLogger.getLogger(getClass());
         final String tableName = m_statementManipulator.getSQLTableName(table);
         logger.debug("Checking if table " + tableName + " exists");
-        final Optional<SQLQuery> ifExistsQuery = m_statementGenerator.getTableExistsStatment(table);
-        if (ifExistsQuery.isPresent()) {
-            final String query = ifExistsQuery.get().getQuery();
-            logger.debug("Execute query: " + query);
-            try (ResultSet rs = connection.createStatement().executeQuery(query)) {
-                logger.debug("Table " + tableName + " exists");
-                return true;
-            } catch (SQLException ex) {
-                logger.debug(
-                    "Got exception while checking for existence of table '" + tableName + "': " + ex.getMessage(), ex);
-                return false; // we assume this is because the table does not exist; must be fixed!!!
-            }
+        final SQLQuery ifExistsQuery = m_statementGenerator.getTableExistsStatment(table);
+        final String query = ifExistsQuery.getQuery();
+        logger.debug("Execute query: " + query);
+        try (ResultSet rs = connection.createStatement().executeQuery(query)) {
+            logger.debug("Table " + tableName + " exists");
+            return true;
+        } catch (SQLException ex) {
+            logger.debug("Got exception while checking for existence of table '" + tableName + "': " + ex.getMessage(),
+                ex);
+            return false; // we assume this is because the table does not exist; must be fixed!!!
         }
-        return false;
     }
 
     /**
@@ -184,16 +187,18 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      */
     @Override
     public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DBTableName table,
-        final SQLQuery query) throws CanceledExecutionException, SQLException {
+        final SQLQuery sql) throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
         try (final Connection connection = m_connectionProvider.getConnection();
                 final Statement statement = connection.createStatement();
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 final AutoRollback autoRollback = new AutoRollback(connection)) {
 
-            final String tableName = m_statementManipulator.getSQLTableName(table);
-            final String queryStatement = String.format("CREATE TABLE %s AS (%s)", tableName, query.getQuery());
-            statement.execute(queryStatement);
+            final SQLQuery query = m_statementGenerator.getCreateTableAsSelectStatement(table, sql);
+            for (String splittedQuery : query.getQueries()) {
+                statement.execute(splittedQuery);
+            }
+
             autoRollback.commit();
         }
     }

@@ -30,7 +30,6 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBReader;
-import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.statement.OracleStatementManipulator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.common.session.DefaultDBSessionProvider;
@@ -65,7 +64,7 @@ public class OracleDBSessionProvider extends DefaultDBSessionProvider {
 
 		final DBStatementManipulator statementManipulator = new OracleStatementManipulator();
 
-		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator);
+		final DBStatementGenerator statementGenerator = new OracleStatementGenerator(statementManipulator);
 
 		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(connectionProvider,
 				knimedbProperties, transactionHandler, statementManipulator, statementGenerator);

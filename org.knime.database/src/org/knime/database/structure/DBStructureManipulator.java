@@ -68,11 +68,11 @@ public interface DBStructureManipulator {
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBTableName} that describes the table that should be deleted
+     * @param parameters {@link DropTableParameters} that describes the table that should be deleted
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
-    void dropTable(ExecutionMonitor executionMonitor, DBTableName table) throws CanceledExecutionException, SQLException;
+    void dropTable(ExecutionMonitor executionMonitor, DropTableParameters parameters) throws CanceledExecutionException, SQLException;
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
@@ -85,11 +85,11 @@ public interface DBStructureManipulator {
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
      * @param table the {@link DBTableName} that describes the table that should be created
-     * @param query the {@link SQLQuery} that should be used to create the table
+     * @param sql the {@link SQLQuery} that should be used to create the table
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
-    void createTableAsSelect(ExecutionMonitor executionMonitor, DBTableName table, SQLQuery query)
+    void createTableAsSelect(ExecutionMonitor executionMonitor, DBTableName table, SQLQuery sql)
             throws CanceledExecutionException, SQLException;
 
 }

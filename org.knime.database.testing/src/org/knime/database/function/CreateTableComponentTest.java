@@ -23,14 +23,13 @@ import static java.lang.Boolean.TRUE;
 import static org.hamcrest.Matchers.is;
 
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBType;
+import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
@@ -41,14 +40,14 @@ import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;
 
 @SuppressWarnings("javadoc")
-public class TableCreatorFunctionalTest extends AbstractParametrizedDBTest {
+public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 
-	public TableCreatorFunctionalTest(final String testsetName, final Database<?> database) {
+	public CreateTableComponentTest(final String testsetName, final Database<?> database) {
 		super(testsetName, database);
 	}
 
 	@Test
-	public void canCreateSimpleTable() throws Exception {
+	public void canCreateTable() throws Exception {
 		// given
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
@@ -62,8 +61,8 @@ public class TableCreatorFunctionalTest extends AbstractParametrizedDBTest {
 			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
 					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false) };
 
-			final CreateTableParameters tableParameters = CreateTableParameters
-					.builder(table, dbColumns, new DBKey[0]).build();
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0])
+					.build();
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
 			// when
@@ -96,13 +95,7 @@ public class TableCreatorFunctionalTest extends AbstractParametrizedDBTest {
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
 			// then
-			final Map<DBType, String> expectedTableNames = new HashMap<>();
-			{
-				expectedTableNames.put(DBType.H2, "TABLE_WITH_PK");
-				expectedTableNames.put(DBType.ORACLE, "TABLE_WITH_PK");
-				expectedTableNames.put(DBType.IBM_DB2, "TABLE_WITH_PK");
-			}
-			Assert.assertThat(m_validator.hasTable(expectedTableNames.getOrDefault(m_type, tableWithPK)), is(TRUE));
+			Assert.assertThat(m_validator.hasTable(tableWithPK), is(TRUE));
 		}
 	}
 
@@ -120,8 +113,8 @@ public class TableCreatorFunctionalTest extends AbstractParametrizedDBTest {
 			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
 					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true) };
 
-			final CreateTableParameters tableParameters = CreateTableParameters
-					.builder(table, dbColumns, new DBKey[0]).withTemporary(true).build();
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0])
+					.withTemporary(true).build();
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
 			// when
@@ -131,7 +124,7 @@ public class TableCreatorFunctionalTest extends AbstractParametrizedDBTest {
 			if (DBType.H2.equals(m_type) || DBType.ORACLE.equals(m_type)) {
 				Assert.assertThat(m_validator.hasTable(tempTable), is(TRUE));
 			} else {
-				m_logger.warnWithFormat("Can't test the creation of Temporary Table in case of the %s", m_type);
+				m_logger.warnWithFormat("Can't test a creation of Temporary Table for the %s", m_type);
 			}
 		}
 	}
@@ -150,8 +143,7 @@ public class TableCreatorFunctionalTest extends AbstractParametrizedDBTest {
 			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
 					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true) };
 
-			final CreateTableParameters.Builder builder = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[0]);
+			final CreateTableParameters.Builder builder = CreateTableParameters.builder(table, dbColumns, new DBKey[0]);
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
 			structureManipulator.createTable(executionMonitor, builder.build());
@@ -162,13 +154,40 @@ public class TableCreatorFunctionalTest extends AbstractParametrizedDBTest {
 			structureManipulator.createTable(executionMonitor, builder.withIfNotExists(true).build());
 
 			// then
-			final Map<DBType, String> expectedTableNames = new HashMap<>();
-			{
-				expectedTableNames.put(DBType.H2, "USER_TABLE");
-				expectedTableNames.put(DBType.ORACLE, "USER_TABLE");
-				expectedTableNames.put(DBType.IBM_DB2, "USER_TABLE");
-			}
-			Assert.assertThat(m_validator.hasTable(expectedTableNames.getOrDefault(m_type, userTable)), is(TRUE));
+			Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+		}
+	}
+
+	@Test
+	public void canCreateTableAsSelect() throws Exception {
+		// given
+		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			final String oldUserTable = "old_user_table";
+			final String newUserTable = "new_user_table";
+
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+
+			final DBTableName table = new DBTableName(oldUserTable, "");
+			final DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false),
+					new DBColumn("username", "varchar(20)", false) };
+
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0])
+					.build();
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			structureManipulator.createTable(executionMonitor, tableParameters);
+
+			Assert.assertThat(m_validator.hasTable(oldUserTable), is(TRUE));
+			Assert.assertThat(m_validator.hasTable(newUserTable), is(FALSE));
+
+			// when
+			final DBTableName newTable = new DBTableName(newUserTable, "");
+			final SQLQuery query = new SQLQuery("SELECT userid, username FROM " + oldUserTable);
+			structureManipulator.createTableAsSelect(executionMonitor, newTable, query);
+
+			// then
+			Assert.assertThat(m_validator.hasTable(newUserTable), is(TRUE));
 		}
 	}
 

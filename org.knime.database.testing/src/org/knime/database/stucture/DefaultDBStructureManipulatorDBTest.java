@@ -29,6 +29,7 @@ import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
+import org.knime.database.structure.DropTableParameters;
 import org.knime.database.test.AbstractDBTest;
 import org.knime.database.test.DBValidator;
 import org.knime.database.test.db.H2Database;
@@ -67,8 +68,8 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 	}
 
 	private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-		return new DefaultDBStructureManipulator(connectionProvider, m_knimedbProperties, m_transactionHandler, m_statementManipulator,
-				m_statementGenerator);
+		return new DefaultDBStructureManipulator(connectionProvider, m_knimedbProperties, m_transactionHandler,
+				m_statementManipulator, m_statementGenerator);
 	}
 
 	@Test
@@ -79,9 +80,10 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
 		final DBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 		final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
+		final DropTableParameters m_parameters = new DropTableParameters(table, false);
 
 		// when
-		structureManipulator.dropTable(m_executionMonitor, table);
+		structureManipulator.dropTable(m_executionMonitor, m_parameters);
 
 		// then
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
@@ -100,8 +102,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
 		final DBKey[] keys = new DBKey[] {};
 
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys)
-				.build();
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).build();
 
 		// when
 		structureManipulator.createTable(m_executionMonitor, tableParameters);
@@ -132,8 +133,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 		final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
 		final DBKey[] keys = { new DBKey("pk", new HashSet<>(Arrays.asList(columns)), true) };
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys)
-				.build();
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).build();
 
 		// when
 		structureManipulator.createTable(m_executionMonitor, tableParameters);

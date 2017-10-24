@@ -30,7 +30,6 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBReader;
-import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.statement.MSSQLServerStatementManipulator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.common.session.DefaultDBSessionProvider;
@@ -65,7 +64,7 @@ public class MSSQLServerSessionProvider extends DefaultDBSessionProvider {
 
 		final DBStatementManipulator statementManipulator = new MSSQLServerStatementManipulator();
 
-		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator);
+		final DBStatementGenerator statementGenerator = new MSSQLServerStatementGenerator(statementManipulator);
 
 		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(connectionProvider,
 				knimedbProperties, transactionHandler, statementManipulator, statementGenerator);

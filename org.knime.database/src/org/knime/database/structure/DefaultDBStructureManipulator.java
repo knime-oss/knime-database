@@ -59,6 +59,7 @@ import java.util.Optional;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
+import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
@@ -74,32 +75,35 @@ import org.knime.database.core.AutoSetAutoCommit;
  */
 public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
-    private static final NodeLogger LOGGER =
-            NodeLogger.getLogger(DefaultDBStructureManipulator.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBStructureManipulator.class);
 
     private final ConnectionProvider m_connectionProvider;
 
-    private KNIMEDBProperties m_knimedbProperties;
+    private final KNIMEDBProperties m_knimedbProperties;
 
-    private TransactionHandler m_transactionHandler;
+    private final TransactionHandler m_transactionHandler;
+
+    private final DBStatementManipulator m_statementManipulator;
+
+    private final DBStatementGenerator m_statementGenerator;
 
     private final DBTableStatmentCreator m_statmentCreator;
 
-    private DBStatementManipulator m_statementManipulator;
-
     public DefaultDBStructureManipulator(final ConnectionProvider connectionProvider,
-        final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler, final DBStatementManipulator statementManipulator,
-        final DBTableStatmentCreator statementCreator) {
+        final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler,
+        final DBStatementManipulator statementManipulator, final DBStatementGenerator statementGenerator) {
         requireNonNull(connectionProvider);
         requireNonNull(knimedbProperties);
         requireNonNull(transactionHandler);
-        requireNonNull(statementCreator);
         requireNonNull(statementManipulator);
+        requireNonNull(statementGenerator);
         m_connectionProvider = connectionProvider;
         m_knimedbProperties = knimedbProperties;
         m_transactionHandler = transactionHandler;
-        m_statmentCreator = statementCreator;
         m_statementManipulator = statementManipulator;
+        m_statementGenerator = statementGenerator;
+        m_statmentCreator = statementGenerator.getDBTableStatmentCreator();
+        requireNonNull(m_statmentCreator);
     }
 
     /**
@@ -155,12 +159,11 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      * @return <code>true</code> if the table exists, <code>false</code> otherwise
      * @throws SQLException if an DB error occurs
      */
-    protected boolean isTableExists(final Connection connection, final DBTableName table)
-        throws SQLException {
+    protected boolean isTableExists(final Connection connection, final DBTableName table) throws SQLException {
         final NodeLogger logger = NodeLogger.getLogger(getClass());
         final String tableName = m_statementManipulator.getSQLTableName(table);
         logger.debug("Checking if table " + tableName + " exists");
-        final Optional<SQLQuery> ifExistsQuery = m_statmentCreator.getTableExistsStatment(table);
+        final Optional<SQLQuery> ifExistsQuery = m_statementGenerator.getTableExistsStatment(table);
         if (ifExistsQuery.isPresent()) {
             final String query = ifExistsQuery.get().getQuery();
             logger.debug("Execute query: " + query);

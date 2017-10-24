@@ -48,24 +48,13 @@
  */
 package org.knime.database.structure;
 
-import java.util.Optional;
-
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.impl.DBTableName;
 
 /**
  * Interface that provides methods to create a new DB table.
  * @author Tobias Koetter, KNIME
  */
 public interface DBTableStatmentCreator {
-
-    /**
-     * Returns the {@link SQLQuery} to check if a table exists if no query is returned the DB provides means to deal
-     * with existing tables in the create table statement e.g. CREAT TABLE IF NOT EXISTS.
-     * @param table
-     * @return the optional {@link SQLQuery} to check if a table exists
-     */
-    Optional<SQLQuery> getTableExistsStatment(DBTableName table);
 
     /**
      * @param parameters

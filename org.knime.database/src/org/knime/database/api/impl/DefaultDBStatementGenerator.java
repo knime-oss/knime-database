@@ -48,6 +48,8 @@
  */
 package org.knime.database.api.impl;
 
+import java.util.Optional;
+
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
@@ -75,6 +77,34 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
     @Override
     public DBTableStatmentCreator getDBTableStatmentCreator() {
         return new DefaultDBTableStatmentCreator(m_statementManipulator);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Optional<SQLQuery> getTableExistsStatment(final DBTableName table) {
+        final String tableName = m_statementManipulator.getSQLTableName(table);
+        return Optional
+            .of(m_statementManipulator.forMetadataOnly(new SQLQuery("SELECT 1 as tmpcol FROM " + tableName)));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
+        // TK_TODO Auto-generated method stub
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery query) {
+        // TK_TODO Auto-generated method stub
+        return null;
     }
 
     /**
@@ -148,4 +178,13 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         }
         return new SQLQuery(query.toString());
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery forMetadataOnly(final SQLQuery sql) {
+        return new SQLQuery("SELECT * FROM (" + sql.getQuery() + ") " + m_statementManipulator.getTempTableName() + " WHERE (1 = 0)");
+    }
+
 }

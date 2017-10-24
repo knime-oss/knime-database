@@ -13,11 +13,12 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.api.DBStatementGenerator;
+import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DBTableName;
-import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBTableStatmentCreator;
@@ -52,6 +53,11 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 
 	@Mock
 	private ExecutionMonitor m_executionMonitor;
+
+	@Mock
+	private DBStatementManipulator m_statementManipulator;
+	@Mock
+	private DBStatementGenerator m_statementGenerator;
 	@Mock
 	private DBTableStatmentCreator m_statmentCreator;
 	@Mock
@@ -65,9 +71,10 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	@Before
 	public void setUp() throws SQLException {
 		when(m_connectionProvider.getConnection()).thenReturn(m_connection);
+		when(m_statementGenerator.getDBTableStatmentCreator()).thenReturn(m_statmentCreator);
 		m_dbTable = new DBTableName("myTable");
 		structureManipulator = new DefaultDBStructureManipulator(m_connectionProvider, m_knimedbProperties,
-				m_transactionHandler, new DefaultDBStatementManipulator(), m_statmentCreator);
+				m_transactionHandler, m_statementManipulator, m_statementGenerator);
 	}
 
 	@Test(expected = CanceledExecutionException.class)

@@ -48,8 +48,6 @@
  */
 package org.knime.database.structure;
 
-import java.util.Optional;
-
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
@@ -61,23 +59,13 @@ import org.knime.database.api.impl.DBTableName;
  */
 public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
 
-    private final DBStatementManipulator m_statementManipulator;
+    protected final DBStatementManipulator m_statementManipulator;
 
     /**
      * @param statementManipulator
      */
     public DefaultDBTableStatmentCreator(final DBStatementManipulator statementManipulator) {
         m_statementManipulator = statementManipulator;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Optional<SQLQuery> getTableExistsStatment(final DBTableName table) {
-        final String tableName = m_statementManipulator.getSQLTableName(table);
-        return Optional
-            .of(m_statementManipulator.forMetadataOnly(new SQLQuery("SELECT 1 as tmpcol FROM " + tableName)));
     }
 
     /**

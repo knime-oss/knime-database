@@ -131,26 +131,23 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
         final KNIMEDBProperties knimedbProperties = sessionParameters.getKnimedbProperties();
         final TransactionHandler transactionHandler = sessionParameters.getTransactionHandler();
 
-
         final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
 
-        final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();
+        final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
 
-        final DBStatementGenerator dbStatementGenerator =
-            new DefaultDBStatementGenerator(dbStatementManipulator);
+        final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator);
 
         final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
-            knimedbProperties, transactionHandler, dbStatementManipulator,
-            dbStatementGenerator.getDBTableStatmentCreator());
+            knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
 
         final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
         final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
-            dbStatementManipulator, knimedbProperties, typeConverterRegistry);
+            statementManipulator, knimedbProperties, typeConverterRegistry);
         final DBWriter dbWriter =
-            new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry, dbStatementGenerator);
+            new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry, statementGenerator);
 
         return new DefaultDBSessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader,
-            dbStructureManipulator, dbWriter, dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);
+            dbStructureManipulator, dbWriter, statementManipulator, statementGenerator, typeConverterRegistry);
     }
 
 }

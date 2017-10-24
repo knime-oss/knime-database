@@ -15,20 +15,20 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DBTableName;
+import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
-import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
-import org.knime.database.structure.DefaultDBTableStatmentCreator;
 import org.knime.database.test.AbstractDBTest;
 import org.knime.database.test.DBValidator;
 import org.knime.database.test.db.H2Database;
@@ -58,17 +58,17 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
 	private DBStatementManipulator m_statementManipulator;
 
-	private DBTableStatmentCreator m_statmentCreator;
+	private DBStatementGenerator m_statementGenerator;
 
 	@Before
 	public void setUp() {
 		m_statementManipulator = new DefaultDBStatementManipulator();
-		m_statmentCreator = new DefaultDBTableStatmentCreator(m_statementManipulator);
+		m_statementGenerator = new DefaultDBStatementGenerator(m_statementManipulator);
 	}
 
 	private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-		return new DefaultDBStructureManipulator(connectionProvider, m_knimedbProperties, m_transactionHandler,
-				m_statementManipulator, m_statmentCreator);
+		return new DefaultDBStructureManipulator(connectionProvider, m_knimedbProperties, m_transactionHandler, m_statementManipulator,
+				m_statementGenerator);
 	}
 
 	@Test

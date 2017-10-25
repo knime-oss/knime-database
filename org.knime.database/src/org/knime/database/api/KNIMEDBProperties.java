@@ -78,9 +78,9 @@ public class KNIMEDBProperties {
     private final Properties m_dbSpecificProperties;
 
     /**
-     * @param m_connectionPoolSize the size of the connection pool
-     * @param m_identifierQuoteString the DB identifier quote character
-     * @param m_validateConnectionQuery that can be executed to check if a DB connection is still valid
+     * @param connectionPoolSize the size of the connection pool
+     * @param identifierQuoteString the DB identifier quote character
+     * @param validateConnectionQuery that can be executed to check if a DB connection is still valid
      */
     public KNIMEDBProperties(final int connectionPoolSize, final String identifierQuoteString,
         final SQLQuery validateConnectionQuery) {
@@ -88,9 +88,10 @@ public class KNIMEDBProperties {
     }
 
     /**
-     * @param m_connectionPoolSize the size of the connection pool
-     * @param m_identifierQuoteString the DB identifier quote character
-     * @param m_validateConnectionQuery that can be executed to check if a DB connection is still valid
+     * @param connectionPoolSize the size of the connection pool
+     * @param identifierQuoteString the DB identifier quote character
+     * @param validateConnectionQuery that can be executed to check if a DB connection is still valid
+     * @param dbSpecificProperties the bunch of database specific properties maintained by KNIME
      */
     public KNIMEDBProperties(final int connectionPoolSize, final String identifierQuoteString,
         final SQLQuery validateConnectionQuery, final Properties dbSpecificProperties) {

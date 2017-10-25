@@ -119,12 +119,9 @@ public class DriverEditorDialog extends TrayDialog {
      *            change the drivers' name)
      */
     public DriverEditorDialog(final Shell shell, final SettableDriverLocator driverLocator, final boolean iniNewDriver) {
-        super(shell); // pt++ : at first glance shell goes up to Dialog (and not Window) in the inheritance chain : Window::getShell() might not return this
+        super(shell);
 
         m_settableDriverLocator = new SettableDriverLocator(driverLocator);
-
-System.out.println( "DriverEditorDialog() : getJdbcProperties() = " + m_settableDriverLocator.getJdbcProperties().getProperties());
-System.out.println( "DriverEditorDialog() : getKNIMEDBProperties().getDBSpecificProperties() = " + m_settableDriverLocator.getKNIMEDBProperties().getDBSpecificProperties());
 
         m_newDriver = iniNewDriver;
     }
@@ -188,15 +185,15 @@ System.out.println( "DriverEditorDialog() : getKNIMEDBProperties().getDBSpecific
 
     // KNIME PROPERTIES TAB
     private void createKnimePropertiesTab(final TabFolder tabFolder) {
-        TabItem knimePropsTab = new TabItem( tabFolder, SWT.NONE);
-        knimePropsTab.setText( "KNIME properties");
-        knimePropsTab.setToolTipText( "KNIME specific properties");
+        TabItem knimePropsTabItem = new TabItem( tabFolder, SWT.NONE);
+        knimePropsTabItem.setText( "KNIME properties");
+        knimePropsTabItem.setToolTipText( "KNIME specific properties");
 
-        Group knimePropsGroup = GuiHelper.createControlGroup( tabFolder, "KNIME properties", 4, -1, -1); // TODO : pt++ test ONLY / PLACEHOLDER
+        Group knimePropsGroup = GuiHelper.createControlGroup( tabFolder, "", 4, -1, -1);
 
         m_kNimePropertiesEditor = new DatabasePropertiesEditor( "KNIME properties", "KNIME specific properties", knimePropsGroup, m_settableDriverLocator.getKNIMEDBProperties().getDBSpecificProperties());
 
-        knimePropsTab.setControl( knimePropsGroup);
+        knimePropsTabItem.setControl( knimePropsGroup);
     }
 
     // JDBC PROPERTIES TAB
@@ -205,7 +202,7 @@ System.out.println( "DriverEditorDialog() : getKNIMEDBProperties().getDBSpecific
         jdbcPropsTab.setText("JDBC properties");
         jdbcPropsTab.setToolTipText("JDBC specific properties");
 
-        Group jdbcPropsGroup = GuiHelper.createControlGroup(tabFolder, "JDBC properties", 4, -1, -1);
+        Group jdbcPropsGroup = GuiHelper.createControlGroup(tabFolder, "", 4, -1, -1);
 
         m_jDbcPropertiesEditor = new DatabasePropertiesEditor( "KNIME properties", "KNIME specific properties", jdbcPropsGroup, m_settableDriverLocator.getJdbcProperties().getProperties());
 
@@ -233,7 +230,7 @@ System.out.println( "DriverEditorDialog() : getKNIMEDBProperties().getDBSpecific
     private void createSettingsGroup(final Composite parent) {
         // Settings **************************************
         Label driverNameLabel = new Label(parent, SWT.NONE);
-        driverNameLabel.setText("Driver name :"); //$NON-NLS-1$
+        driverNameLabel.setText("Driver name :");
 
         //  They use a lot this constructor :
         //  GridData (int horizontalAlignment, int verticalAlignment, boolean grabExcessHorizontalSpace, boolean grabExcessVerticalSpace)
@@ -285,17 +282,16 @@ System.out.println( "DriverEditorDialog() : getKNIMEDBProperties().getDBSpecific
         // }
         // ---------------------------------------------------------------------------------------------------------------------------------------
         //        Label textLabel = new Label( parent, SWT.NONE);
-        Label comboLabel = new Label(parent, SWT.NONE);
-        comboLabel.setText("Driver Type : "); //$NON-NLS-1$
-        GridData comboLabelGridData = new GridData(); // GridData.FILL_HORIZONTAL
-        //        gridData.horizontalAlignment = GridData.FILL;
+        Label comboLabel = new Label( parent, SWT.NONE);
+        comboLabel.setText( "Driver Type : ");
+        GridData comboLabelGridData = new GridData();
         comboLabelGridData.horizontalSpan = 2;
-        comboLabel.setLayoutData(comboLabelGridData);
+        comboLabel.setLayoutData( comboLabelGridData);
 
-        dBTypeCombo = new Combo(parent, SWT.NONE);
+        dBTypeCombo = new Combo( parent, SWT.NONE | SWT.READ_ONLY);
         GridData dBTypeComboGridData = new GridData();
         dBTypeComboGridData.horizontalSpan = 2;
-        dBTypeCombo.setLayoutData( dBTypeComboGridData); // GridData.HORIZONTAL_ALIGN_BEGINNING
+        dBTypeCombo.setLayoutData( dBTypeComboGridData);
 
         DBType dBType = m_settableDriverLocator.getDBType();
 
@@ -304,28 +300,8 @@ System.out.println( "DriverEditorDialog() : getKNIMEDBProperties().getDBSpecific
         }
 
         //--------------------------------------------------------------------------------------------------------------------------------
-        Label uRlTemplateLabel = new Label(parent, SWT.NONE);
-        uRlTemplateLabel.setText("URL template :"); //$NON-NLS-1$
-        GridData uRlTemplateLabelGridData = new GridData();
-        uRlTemplateLabelGridData.horizontalSpan = 1;
-        uRlTemplateLabelGridData.horizontalAlignment = GridData.FILL;
-        uRlTemplateLabel.setLayoutData( uRlTemplateLabelGridData);
-
-        driverURLText = new Text(parent, SWT.BORDER | SWT.NONE);
-
-        if (m_settableDriverLocator.getDriverName() != null) {
-            driverURLText.setText(" jdbc:oracle:<drivertype>:@<database>"); //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        }
-
-        GridData driverURLTextGridData = new GridData();
-        driverURLTextGridData.horizontalSpan = 7;
-        driverURLTextGridData.horizontalAlignment = GridData.BEGINNING;
-        driverURLTextGridData.grabExcessHorizontalSpace = true;
-        driverURLText.setLayoutData( driverURLTextGridData);
-
-        //--------------------------------------------------------------------------------------------------------------------------------
         Label driverDescLabel = new Label(parent, SWT.NONE);
-        driverDescLabel.setText("Driver description :"); //$NON-NLS-1$
+        driverDescLabel.setText("Driver description :");
         GridData driverDescLabelGridData = new GridData();
         driverDescLabelGridData.horizontalSpan = 1;
         driverDescLabelGridData.horizontalAlignment = GridData.BEGINNING;
@@ -343,6 +319,26 @@ System.out.println( "DriverEditorDialog() : getKNIMEDBProperties().getDBSpecific
         driverDescTextGridData.grabExcessHorizontalSpace = true;
 
         driverDescText.setLayoutData( driverDescTextGridData);
+
+        //--------------------------------------------------------------------------------------------------------------------------------
+        Label uRlTemplateLabel = new Label(parent, SWT.NONE);
+        uRlTemplateLabel.setText("URL template :");
+        GridData uRlTemplateLabelGridData = new GridData();
+        uRlTemplateLabelGridData.horizontalSpan = 1;
+        uRlTemplateLabelGridData.horizontalAlignment = GridData.FILL;
+        uRlTemplateLabel.setLayoutData( uRlTemplateLabelGridData);
+
+        driverURLText = new Text(parent, SWT.BORDER | SWT.NONE);
+
+        if (m_settableDriverLocator.getDriverName() != null) {
+            driverURLText.setText(" jdbc:oracle:<drivertype>:@<database>"); //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+        }
+
+        GridData driverURLTextGridData = new GridData();
+        driverURLTextGridData.horizontalSpan = 7;
+        driverURLTextGridData.horizontalAlignment = GridData.BEGINNING;
+        driverURLTextGridData.grabExcessHorizontalSpace = true;
+        driverURLText.setLayoutData( driverURLTextGridData);
 
         //--------------------------------------------------------------------------------------------------------------------------------
         Label defaultPortLabel = new Label(parent, SWT.NONE);
@@ -414,44 +410,38 @@ System.out.println( "DriverEditorDialog() : getKNIMEDBProperties().getDBSpecific
     private void createLibrariesGroup(final Composite parent) {
 
         LibrarySelectorComposite librarySelectorComposite = new LibrarySelectorComposite( m_settableDriverLocator.getDriverFiles(), "Libraries", parent, SWT.BORDER | SWT.NONE);
-        GridData librarySelectorCompositeGridData = new GridData();
+
+        GridData librarySelectorCompositeGridData = new GridData( GridData.FILL, GridData.FILL, true, true);
         librarySelectorCompositeGridData.horizontalSpan = 8;
-        librarySelectorCompositeGridData.horizontalAlignment = GridData.FILL;
-        librarySelectorCompositeGridData.grabExcessHorizontalSpace = true;
-        librarySelectorCompositeGridData.grabExcessVerticalSpace = true;
 
         librarySelectorComposite.setLayoutData( librarySelectorCompositeGridData);
 
         // Find driver class
-        Composite findClassGroup = new Composite( parent, SWT.TOP);
-        GridLayout gridLayout = new GridLayout(3, false);
-        findClassGroup.setLayout( gridLayout);
-        GridData findClassGroupGridData = new GridData();
-        findClassGroupGridData.horizontalAlignment = GridData.FILL_HORIZONTAL;
-        findClassGroupGridData.horizontalSpan = 8;
-        findClassGroupGridData.grabExcessHorizontalSpace = true;
-        findClassGroup.setLayoutData( findClassGroupGridData);
 
         // Driver class
-        GuiHelper.createLabel(findClassGroup, "Driver class");
-        classListCombo = new Combo(findClassGroup, SWT.DROP_DOWN | SWT.READ_ONLY);
-        GridData classListComboGridData = new GridData();
-        classListComboGridData.horizontalAlignment = GridData.FILL_HORIZONTAL;
-        classListComboGridData.grabExcessHorizontalSpace = true;
+        GuiHelper.createLabel( parent, "Driver class");
+        classListCombo = new Combo( parent, SWT.DROP_DOWN);
+        // ^ will grow only as long : 1.) the layout data enables 2.) the content fits, no longer
+        GridData classListComboGridData = new GridData( GridData.FILL_HORIZONTAL, GridData.CENTER, true, false);
+        classListComboGridData.horizontalSpan = 4;
+
+        classListCombo.add( "XXXX");
+        classListCombo.add( "YYYYYYYY");
+        classListCombo.add( "ZZZZZZZZZZZZ");
         classListCombo.setLayoutData( classListComboGridData);
         classListCombo.addSelectionListener(new SelectionAdapter() {
-            @Override
-            public void widgetSelected(final SelectionEvent e) {
-                int selIndex = classListCombo.getSelectionIndex();
-                if (selIndex >= 0) {
-                    driverClassText.setText(classListCombo.getItem(selIndex));
-                }
-            }
-        });
+                                                                       @Override
+                                                                       public void widgetSelected(final SelectionEvent e) {
+                                                                           int selIndex = classListCombo.getSelectionIndex();
+                                                                           if (selIndex >= 0) {
+                                                                               // driverClassText.setText( classListCombo.getItem(selIndex));
+                                                                           }
+                                                                       }
+                                                                   });
 
-        classListCombo.setEnabled(true);
+//        classListCombo.setEnabled(true);
 
-        findClassButton = new Button(findClassGroup, SWT.PUSH);
+        findClassButton = new Button( parent /*findClassComposite*/, SWT.PUSH);
         findClassButton.setText("Find class");
 //        findClassButton.addListener(SWT.Selection, new Listener() {
 //            @Override

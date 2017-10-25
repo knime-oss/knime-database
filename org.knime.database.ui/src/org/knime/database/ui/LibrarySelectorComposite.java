@@ -133,6 +133,10 @@ public class LibrarySelectorComposite extends Composite {
             GridLayout gridLayout = new GridLayout( NUMBER_OF_GRIDLAYOUT_COLUMNS, false);
             setLayout( gridLayout);
 
+            GridData librarySelectorCompositeGridData = new GridData();
+            librarySelectorCompositeGridData.grabExcessVerticalSpace = true;
+            setLayoutData( librarySelectorCompositeGridData);
+
             createComposite( this);
 
             init( driverNames);

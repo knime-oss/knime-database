@@ -98,7 +98,11 @@ public class KNIMEDBProperties {
         m_connectionPoolSize = connectionPoolSize;
         m_identifierQuoteString = identifierQuoteString;
         m_validateConnectionQuery = validateConnectionQuery;
-        m_dbSpecificProperties = new Properties(dbSpecificProperties);
+        m_dbSpecificProperties = new Properties();
+
+        if ( dbSpecificProperties != null ) {
+            m_dbSpecificProperties.putAll(dbSpecificProperties);
+        }
     }
 
     /**
@@ -112,8 +116,17 @@ public class KNIMEDBProperties {
         if ( otherKNIMEDBProperties != null ) {
             m_connectionPoolSize = otherKNIMEDBProperties.getConnectionPoolSize();
             m_identifierQuoteString = otherKNIMEDBProperties.getIdentifierQuoteString();
-            m_validateConnectionQuery = new SQLQuery( otherKNIMEDBProperties.getValidateConnectionQuery().getQuery());
-            m_dbSpecificProperties = new Properties( otherKNIMEDBProperties.getDBSpecificProperties());
+
+            if ( otherKNIMEDBProperties.getValidateConnectionQuery() != null &&
+                 otherKNIMEDBProperties.getValidateConnectionQuery().getQuery() != null ) {
+                m_validateConnectionQuery = new SQLQuery( otherKNIMEDBProperties.getValidateConnectionQuery().getQuery());
+            }
+            else {
+                m_validateConnectionQuery = new SQLQuery( "");
+            }
+
+            m_dbSpecificProperties = new Properties();
+            m_dbSpecificProperties.putAll( otherKNIMEDBProperties.getDBSpecificProperties());
         }
         else {
             m_connectionPoolSize = 0;

@@ -21,7 +21,7 @@ public class LayoutExample {
         // Set the layout into the composite.
         shell.setLayout(layout);
 
-//First row
+//First row : Driver Name / Driver Type
         Label nameLabel = new Label(shell, SWT.NONE);
         nameLabel.setText("Driver Name:");
         Text nameText = new Text(shell, SWT.BORDER);
@@ -41,7 +41,7 @@ public class LayoutExample {
         typeCombo.setLayoutData(gridData);
 
 
-//Second row
+//Second row : Default port
         Label portLabel = new Label(shell, SWT.NONE);
         portLabel.setText("Default port:");
         Spinner portSpinner = new Spinner(shell, SWT.BORDER);

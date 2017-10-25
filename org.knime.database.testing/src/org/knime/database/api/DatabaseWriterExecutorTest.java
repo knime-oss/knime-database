@@ -104,7 +104,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\databasewriterexecutor\\singleInsertWithProblem.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterexecutor/singleInsertWithProblem.csv");
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
@@ -132,7 +132,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\databasewriterexecutor\\singleInsertWithProblem.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterexecutor/singleInsertWithProblem.csv");
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
@@ -163,7 +163,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\databasewriterexecutor\\singleInsertWithProblem.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterexecutor/singleInsertWithProblem.csv");
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
@@ -194,7 +194,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\databasewriterexecutor\\singleInsert.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterexecutor/singleInsert.csv");
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
@@ -221,7 +221,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 							  "INSERT INTO users (username, userid) VALUES ('Sarah' , 1)";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\databasewriterexecutor\\batchMerge.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterexecutor/batchMerge.csv");
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 2, true, new SQLQuery("UPDATE users SET username = ? WHERE userid = ?") ,
 				new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));

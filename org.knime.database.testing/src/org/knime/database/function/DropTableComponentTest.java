@@ -68,7 +68,7 @@ public class DropTableComponentTest extends AbstractParametrizedDBTest {
 			structureManipulator.dropTable(executionMonitor, parameters);
 
 			// then
-			Assert.assertThat(m_database.getValidator().hasTable(userTable), is(FALSE));
+			Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
 		}
 	}
 
@@ -100,7 +100,7 @@ public class DropTableComponentTest extends AbstractParametrizedDBTest {
 			structureManipulator.dropTable(executionMonitor, parameters);
 
 			// then
-			Assert.assertThat(m_database.getValidator().hasTable(userTable), is(FALSE));
+			Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
 		}
 	}
 
@@ -125,7 +125,7 @@ public class DropTableComponentTest extends AbstractParametrizedDBTest {
 			structureManipulator.dropTable(executionMonitor, parameters);
 
 			// then
-			Assert.assertThat(m_database.getValidator().hasTable(userTable), is(FALSE));
+			Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
 			Mockito.verify(executionMonitor).setMessage(Matchers.contains("sucessful droped"));
 		}
 	}

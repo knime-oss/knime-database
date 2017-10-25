@@ -81,7 +81,7 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery getTableExistsStatment(final DBTableName table) {
+    public SQLQuery getTableExistsStatement(final DBTableName table) {
         final String tableName = m_statementManipulator.getSQLTableName(table);
         return m_statementManipulator.forMetadataOnly(new SQLQuery("SELECT 1 as tmpcol FROM " + tableName));
     }

@@ -20,9 +20,13 @@ package org.knime.database.function;
 
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
-import static org.hamcrest.Matchers.is;
+import static org.hamcrest.CoreMatchers.is;
+import static org.junit.Assert.assertThat;
 
+import java.sql.ResultSet;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -37,6 +41,7 @@ import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.DBSessionTestHelper;
+import org.knime.database.test.DBValidator;
 import org.knime.database.test.Database;
 
 @SuppressWarnings("javadoc")
@@ -53,7 +58,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 
 			final String userTable = "user_table";
 
-			Assert.assertThat(m_database.getValidator().hasTable(userTable), is(FALSE));
+			Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
 
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
@@ -79,7 +84,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 		final String tableWithPK = "table_with_pk";
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			Assert.assertThat(m_database.getValidator().hasTable(tableWithPK), is(FALSE));
+			Assert.assertThat(m_validator.hasTable(tableWithPK), is(FALSE));
 
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
@@ -96,6 +101,26 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 
 			// then
 			Assert.assertThat(m_validator.hasTable(tableWithPK), is(TRUE));
+
+			final Map<DBType, String> expectTableNames = new HashMap<>();
+			expectTableNames.put(DBType.H2, tableWithPK.toUpperCase());
+			expectTableNames.put(DBType.ORACLE, tableWithPK.toUpperCase());
+
+			final Map<DBType, String> expectPKNames = new HashMap<>();
+			expectPKNames.put(DBType.MY_SQL, "primary");
+
+			m_validator.verifyMetadata(metadata -> {
+				try (final ResultSet rs = metadata.getPrimaryKeys(null, null,
+						expectTableNames.getOrDefault(m_type, tableWithPK))) {
+					assertThat(rs.next(), is(TRUE));
+					assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(),
+							is(expectPKNames.getOrDefault(m_type, "pk01")));
+					assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));
+					assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is("userid"));
+					assertThat(rs.next(), is(FALSE));
+				}
+			});
+
 		}
 	}
 
@@ -105,7 +130,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 		final String tempTable = "temp_table";
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			Assert.assertThat(m_database.getValidator().hasTable(tempTable), is(FALSE));
+			Assert.assertThat(m_validator.hasTable(tempTable), is(FALSE));
 
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
@@ -135,7 +160,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 		final String userTable = "user_table";
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			Assert.assertThat(m_database.getValidator().hasTable(userTable), is(FALSE));
+			Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
 
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
@@ -148,7 +173,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 
 			structureManipulator.createTable(executionMonitor, builder.build());
 
-			Assert.assertThat(m_database.getValidator().hasTable(userTable), is(TRUE));
+			Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
 
 			// when
 			structureManipulator.createTable(executionMonitor, builder.withIfNotExists(true).build());

@@ -48,7 +48,7 @@
  */
 package org.knime.database.structure;
 
-import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.api.impl.DBTableName;
 
 /**
  *
@@ -56,7 +56,7 @@ import org.knime.database.metadata.model.DBSchemaObject;
  */
 public class CreateTableParameters {
 
-    private final DBSchemaObject m_schemaObject;
+    private final DBTableName m_table;
 
     private final DBColumn[] m_columns;
 
@@ -68,8 +68,8 @@ public class CreateTableParameters {
 
     private final String m_additionalSQLStatement;
 
-    public static Builder builder(final DBSchemaObject schemaObject, final DBColumn[] columns, final DBKey[] keys) {
-        return new Builder(schemaObject, columns, keys);
+    public static Builder builder(final DBTableName table, final DBColumn[] columns, final DBKey[] keys) {
+        return new Builder(table, columns, keys);
     }
 
     /**
@@ -78,12 +78,12 @@ public class CreateTableParameters {
      * @param temporary
      * @param ifNotExists
      */
-    private CreateTableParameters(final DBSchemaObject schemaObject, final DBColumn[] columns, final DBKey[] keys,
+    private CreateTableParameters(final DBTableName table, final DBColumn[] columns, final DBKey[] keys,
         final boolean temporary, final boolean ifNotExists, final String additionalSQLStatement) {
         if (columns == null || columns.length == 0) {
             throw new IllegalArgumentException("At least one column must be defined");
         }
-        m_schemaObject = schemaObject;
+        m_table = table;
         m_columns = columns;
         m_keys = keys;
         m_temporary = temporary;
@@ -91,8 +91,8 @@ public class CreateTableParameters {
         m_additionalSQLStatement = additionalSQLStatement;
     }
 
-    public DBSchemaObject getSchemaObject() {
-        return m_schemaObject;
+    public DBTableName getTableName() {
+        return m_table;
     }
 
     public DBColumn[] getColumns() {
@@ -117,7 +117,7 @@ public class CreateTableParameters {
 
     public static final class Builder {
 
-        private final DBSchemaObject m_schemaObject;
+        private final DBTableName m_table;
 
         private final DBColumn[] m_columns;
 
@@ -129,8 +129,8 @@ public class CreateTableParameters {
 
         private String m_additionalSQLStatement;
 
-        private Builder(final DBSchemaObject schemaObject, final DBColumn[] columns, final DBKey[] keys) {
-            m_schemaObject = schemaObject;
+        private Builder(final DBTableName table, final DBColumn[] columns, final DBKey[] keys) {
+            m_table = table;
             m_columns = columns;
             m_keys = keys;
         }
@@ -151,7 +151,7 @@ public class CreateTableParameters {
         }
 
         public CreateTableParameters build() {
-            return new CreateTableParameters(m_schemaObject, m_columns, m_keys, m_temporary, m_ifNotExists,
+            return new CreateTableParameters(m_table, m_columns, m_keys, m_temporary, m_ifNotExists,
                 m_additionalSQLStatement);
         }
 

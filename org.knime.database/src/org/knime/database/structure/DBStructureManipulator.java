@@ -53,7 +53,7 @@ import java.sql.SQLException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.api.impl.DBTableName;
 
 /**
  * Interface that provides methods to manipulate objects in the DB e.g. by executing DDL statements such as creat or
@@ -68,11 +68,11 @@ public interface DBStructureManipulator {
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
-     * @param schemaObject the {@link DBSchemaObject} that describes the table that should be deleted
+     * @param parameters {@link DropTableParameters} that describes the table that should be deleted
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
-    void dropTable(ExecutionMonitor executionMonitor, DBSchemaObject schemaObject) throws CanceledExecutionException, SQLException;
+    void dropTable(ExecutionMonitor executionMonitor, DropTableParameters parameters) throws CanceledExecutionException, SQLException;
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
@@ -84,12 +84,12 @@ public interface DBStructureManipulator {
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
-     * @param schemaObject the {@link DBSchemaObject} that describes the table that should be created
-     * @param query the {@link SQLQuery} that should be used to create the table
+     * @param table the {@link DBTableName} that describes the table that should be created
+     * @param sql the {@link SQLQuery} that should be used to create the table
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
-    void createTableAsSelect(ExecutionMonitor executionMonitor, DBSchemaObject schemaObject, SQLQuery query)
+    void createTableAsSelect(ExecutionMonitor executionMonitor, DBTableName table, SQLQuery sql)
             throws CanceledExecutionException, SQLException;
 
 }

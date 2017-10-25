@@ -48,7 +48,7 @@
  */
 package org.knime.database.api;
 
-import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.api.impl.DBTableName;
 
 /**
  * Interface that provides basic methods to create an SQL statement e.g. identifier quoting
@@ -73,10 +73,10 @@ public interface DBStatementManipulator {
     String getSQLTableName(String schema, String table);
 
     /**
-     * @param table {@link DBSchemaObject}
+     * @param table {@link DBTableName}
      * @return the full name of the table that can be used in SQL statements
      */
-    String getSQLTableName(DBSchemaObject table);
+    String getSQLTableName(DBTableName table);
 
 
     //TK_TODO: We might want to introduce a table name container that contains schema and table

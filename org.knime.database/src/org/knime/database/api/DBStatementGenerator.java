@@ -48,7 +48,7 @@
  */
 package org.knime.database.api;
 
-import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.api.impl.DBTableName;
 import org.knime.database.structure.DBTableStatmentCreator;
 
 /**
@@ -64,6 +64,29 @@ public interface DBStatementGenerator {
     DBTableStatmentCreator getDBTableStatmentCreator();
 
     /**
+     * Returns the {@link SQLQuery} to check if a table exists if no query is returned the DB provides means to deal
+     * with existing tables in the create table statement e.g. CREAT TABLE IF NOT EXISTS.
+     *
+     * @param table
+     * @return the {@link SQLQuery} to check if a table exists
+     */
+    SQLQuery getTableExistsStatment(DBTableName table);
+
+    /**
+     * @param table the {@link DBTableName} that describes the table that should be deleted
+     * @param cascade <code>true</code> if the cascade option should be used
+     * @return the {@link SQLQuery} statement to drop the given table
+     */
+    SQLQuery getDropTableStatement(DBTableName table, boolean cascade);
+
+    /**
+     * @param table the {@link DBTableName} name of the table to create
+     * @param query the {@link SQLQuery} that should be used to create the table
+     * @return the {@link SQLQuery} statement that creates a table with the given name from the given sql query
+     */
+    SQLQuery getCreateTableAsSelectStatement(DBTableName table, SQLQuery sql);
+
+    /**
      * @param schema the optional schema of the table
      * @param table the table to select
      * @return {@link SQLQuery} with the select statement
@@ -72,24 +95,34 @@ public interface DBStatementGenerator {
     //TK_TODO: We might want to introduce a table name container that contains schema and table
 
     /**
-     * @param schema  the optional schema of the table
+     * @param table the optional schema of the table
      * @param columnNames column names where to insert
      * @return the insert statement
      */
-    SQLQuery createInsertStatement(DBSchemaObject schema, String[] columnNames);
+    SQLQuery createInsertStatement(DBTableName table, String[] columnNames);
 
     /**
-     * @param schema the optional schema of the table
+     * @param table the optional schema of the table
      * @param setColumns columns to set in update statement
      * @param whereColumns where columns in update statement
      * @return the update statement
      */
-    SQLQuery createUpdateStatement(DBSchemaObject schema, String[] setColumns, String[] whereColumns);
+    SQLQuery createUpdateStatement(DBTableName table, String[] setColumns, String[] whereColumns);
 
     /**
-     * @param schema the optional schema of the table
+     * @param table the optional schema of the table
      * @param whereColumns where columns in delete statement
      * @return the delete statement
      */
-    SQLQuery createDeleteStatement(DBSchemaObject schema, String[] whereColumns);
+    SQLQuery createDeleteStatement(DBTableName table, String[] whereColumns);
+
+    /**
+     * Modifies the query so that it does not return any rows. This is usually used for just getting the result's
+     * metadata from the database.
+     *
+     * @param sql any valid SQL query
+     * @return an SQL query
+     */
+    SQLQuery forMetadataOnly(SQLQuery sql);
+
 }

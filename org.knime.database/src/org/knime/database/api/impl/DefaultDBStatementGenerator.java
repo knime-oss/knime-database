@@ -51,7 +51,6 @@ package org.knime.database.api.impl;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
 
@@ -61,7 +60,7 @@ import org.knime.database.structure.DefaultDBTableStatmentCreator;
  */
 public class DefaultDBStatementGenerator implements DBStatementGenerator {
 
-    private final DBStatementManipulator m_statementManipulator;
+    protected final DBStatementManipulator m_statementManipulator;
 
     /**
      * @param statementManipulator
@@ -82,6 +81,37 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
+    public SQLQuery getTableExistsStatment(final DBTableName table) {
+        final String tableName = m_statementManipulator.getSQLTableName(table);
+        return m_statementManipulator.forMetadataOnly(new SQLQuery("SELECT 1 as tmpcol FROM " + tableName));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
+        final StringBuilder query = new StringBuilder("DROP TABLE ");
+        query.append(m_statementManipulator.getSQLTableName(table));
+        if (cascade) {
+            query.append(" CASCADE");
+        }
+        return new SQLQuery(query.toString());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
+        return new SQLQuery(
+            String.format("CREATE TABLE %s AS (%s)", m_statementManipulator.getSQLTableName(table), sql.getQuery()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public SQLQuery createSelectTableStatement(final String schema, final String table) {
         return new SQLQuery("SELECT * FROM " + m_statementManipulator.getSQLTableName(schema, table) + "");
     }
@@ -90,7 +120,7 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery createInsertStatement(final DBSchemaObject schema, final String[] columnNames) {
+    public SQLQuery createInsertStatement(final DBTableName table, final String[] columnNames) {
 
         final StringBuilder wildcard = new StringBuilder("(");
         boolean first = true;
@@ -105,7 +135,8 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         wildcard.append(")");
 
         String columnNameString = "(" + String.join(",", columnNames) + ")";
-        final String query = "INSERT INTO " + schema.getName() + " " + columnNameString + " VALUES " + wildcard;
+        final String query = "INSERT INTO " + m_statementManipulator.getSQLTableName(table) + " " + columnNameString
+            + " VALUES " + wildcard;
 
         return new SQLQuery(query.toString());
     }
@@ -114,8 +145,10 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery createUpdateStatement(final DBSchemaObject schema, final String[] setColumns, final String[] whereColumns) {
-        final StringBuilder query = new StringBuilder("UPDATE " + schema.getName() + " SET");
+    public SQLQuery createUpdateStatement(final DBTableName table, final String[] setColumns,
+        final String[] whereColumns) {
+        final StringBuilder query =
+            new StringBuilder("UPDATE " + m_statementManipulator.getSQLTableName(table) + " SET");
         for (int i = 0; i < setColumns.length; i++) {
             if (i > 0) {
                 query.append(",");
@@ -138,8 +171,9 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery createDeleteStatement(final DBSchemaObject schema, final String[] whereColumns) {
-        final StringBuilder query = new StringBuilder("DELETE FROM " + schema.getName() + " WHERE");
+    public SQLQuery createDeleteStatement(final DBTableName table, final String[] whereColumns) {
+        final StringBuilder query =
+            new StringBuilder("DELETE FROM " + m_statementManipulator.getSQLTableName(table) + " WHERE");
         for (int i = 0; i < whereColumns.length; i++) {
             if (i > 0) {
                 query.append(" AND");
@@ -149,4 +183,15 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         }
         return new SQLQuery(query.toString());
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery forMetadataOnly(final SQLQuery sql) {
+        final String query = String.format("SELECT * FROM (%s) %s WHERE (1 = 0)", sql.getQuery(),
+            m_statementManipulator.getTempTableName());
+        return new SQLQuery(query);
+    }
+
 }

@@ -1,5 +1,7 @@
 package org.knime.database.stucture;
 
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.anyBoolean;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -13,16 +15,17 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.api.DBStatementGenerator;
+import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
-import org.knime.database.api.impl.DefaultDBSchemaObject;
-import org.knime.database.api.impl.statement.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.DBTableName;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.metadata.model.DBSchemaObject;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
+import org.knime.database.structure.DropTableParameters;
 import org.knime.database.test.AbstractTest;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -40,7 +43,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 
 	private DefaultDBStructureManipulator structureManipulator;
 
-	private DBSchemaObject m_dbSchemaObject;
+	private DropTableParameters m_parameters;
 
 	@Mock
 	private ConnectionProvider m_connectionProvider;
@@ -53,6 +56,11 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 
 	@Mock
 	private ExecutionMonitor m_executionMonitor;
+
+	@Mock
+	private DBStatementManipulator m_statementManipulator;
+	@Mock
+	private DBStatementGenerator m_statementGenerator;
 	@Mock
 	private DBTableStatmentCreator m_statmentCreator;
 	@Mock
@@ -66,9 +74,10 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	@Before
 	public void setUp() throws SQLException {
 		when(m_connectionProvider.getConnection()).thenReturn(m_connection);
-		m_dbSchemaObject = new DefaultDBSchemaObject("myTable");
+		when(m_statementGenerator.getDBTableStatmentCreator()).thenReturn(m_statmentCreator);
+		m_parameters = new DropTableParameters(new DBTableName("myTable"), false);
 		structureManipulator = new DefaultDBStructureManipulator(m_connectionProvider, m_knimedbProperties,
-				m_transactionHandler, new DefaultDBStatementManipulator(), m_statmentCreator);
+				m_transactionHandler, m_statementManipulator, m_statementGenerator);
 	}
 
 	@Test(expected = CanceledExecutionException.class)
@@ -78,7 +87,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 		doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
 		// when
-		structureManipulator.dropTable(m_executionMonitor, m_dbSchemaObject);
+		structureManipulator.dropTable(m_executionMonitor, m_parameters);
 
 		// then
 		verify(m_executionMonitor).checkCanceled();
@@ -87,12 +96,13 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	@Test(expected = SQLException.class)
 	public void shouldRollback_whenDropTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
 		// given
+		when(m_statementGenerator.getTableExistsStatment(any(DBTableName.class))).thenReturn(m_query);
+		when(m_statementGenerator.getDropTableStatement(any(DBTableName.class), anyBoolean())).thenReturn(m_query);
 		when(m_connection.createStatement()).thenReturn(m_statement);
-		when(m_statmentCreator.getCreateTableStatment(m_createTableParameters)).thenReturn(m_query);
 		doThrow(SQLException.class).when(m_connection).commit();
 
 		// when
-		structureManipulator.dropTable(m_executionMonitor, m_dbSchemaObject);
+		structureManipulator.dropTable(m_executionMonitor, m_parameters);
 
 		// then
 		verify(m_connection).rollback();

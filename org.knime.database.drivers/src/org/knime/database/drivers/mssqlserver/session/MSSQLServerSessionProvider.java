@@ -30,8 +30,6 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBReader;
-import org.knime.database.api.impl.DefaultDBStatementGenerator;
-import org.knime.database.api.impl.statement.MSSQLServerStatementManipulator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.connection.ConnectionProvider;
@@ -63,23 +61,22 @@ public class MSSQLServerSessionProvider extends DefaultDBSessionProvider {
 
 		final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
 
-		final DBStatementManipulator dbStatementManipulator = new MSSQLServerStatementManipulator();
+		final DBStatementManipulator statementManipulator = new MSSQLServerStatementManipulator();
 
-		final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator(dbStatementManipulator);
+		final DBStatementGenerator statementGenerator = new MSSQLServerStatementGenerator(statementManipulator);
 
-		final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
-				knimedbProperties, transactionHandler, dbStatementManipulator,
-	            dbStatementGenerator.getDBTableStatmentCreator());
+		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(connectionProvider,
+				knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
 
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
-				dbStatementManipulator, knimedbProperties, typeConverterRegistry);
+		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
+				statementManipulator, knimedbProperties, typeConverterRegistry);
 
 		final DBWriter dbWriter = new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
-				dbStatementGenerator);
+				statementGenerator);
 
 		return new MSSQLServerSessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader,
-				dbStructureManipulator, dbWriter, dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);
+				structureManipulator, dbWriter, statementManipulator, statementGenerator, typeConverterRegistry);
 	}
 
 }

@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.drivers.oracle.session;
+package org.knime.database.drivers.sqlite.session;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
@@ -30,8 +30,7 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBReader;
-import org.knime.database.api.impl.DefaultDBStatementGenerator;
-import org.knime.database.api.impl.statement.OracleStatementManipulator;
+import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.connection.ConnectionProvider;
@@ -44,9 +43,9 @@ import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class OracleDBSessionProvider extends DefaultDBSessionProvider {
+public class SQLiteSessionProvider extends DefaultDBSessionProvider {
 
-	private OracleDBSessionProvider(final DBType dbType, final Version supportedDBVersion,
+	private SQLiteSessionProvider(final DBType dbType, final Version supportedDBVersion,
 			final DBMetaDataReader dbMetaDataReader, final DBReader dbReader,
 			final DBStructureManipulator dbStructureManipulator, final DBWriter dbWriter,
 			final DBStatementManipulator dbStatementManipulator, final DBStatementGenerator dbStatementGenerator,
@@ -55,7 +54,7 @@ public class OracleDBSessionProvider extends DefaultDBSessionProvider {
 				dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);
 	}
 
-	public static OracleDBSessionProvider create(final DBType dbType, final Version supportedDBVersion,
+	public static SQLiteSessionProvider create(final DBType dbType, final Version supportedDBVersion,
 			final DBSessionProviderParameters sessionParameters) {
 		final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
 		final KNIMEDBProperties knimedbProperties = sessionParameters.getKnimedbProperties();
@@ -63,23 +62,22 @@ public class OracleDBSessionProvider extends DefaultDBSessionProvider {
 
 		final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
 
-		final DBStatementManipulator dbStatementManipulator = new OracleStatementManipulator();
+		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
 
-		final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator(dbStatementManipulator);
+		final DBStatementGenerator statementGenerator = new SQLiteStatementGenerator(statementManipulator);
 
-		final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
-				knimedbProperties, transactionHandler, dbStatementManipulator,
-				dbStatementGenerator.getDBTableStatmentCreator());
+		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(connectionProvider,
+				knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
 
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
-				dbStatementManipulator, knimedbProperties, typeConverterRegistry);
 
+		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, statementManipulator,
+				knimedbProperties, typeConverterRegistry);
 		final DBWriter dbWriter = new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
-				dbStatementGenerator);
+				statementGenerator);
 
-		return new OracleDBSessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader,
-				dbStructureManipulator, dbWriter, dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);
+		return new SQLiteSessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader, structureManipulator,
+				dbWriter, statementManipulator, statementGenerator, typeConverterRegistry);
 	}
 
 }

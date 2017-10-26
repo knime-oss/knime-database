@@ -152,7 +152,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
         Driver driver = (Driver)driverClass.newInstance();
         Version version = new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0);
 
-        DriverDefinition driverDefinition = new DriverDefinition(name, version, driverClassName, dbType);
+        DriverDefinition driverDefinition = new DriverDefinition(name, version, driverClassName, dbType, "");
         DBDriverWrapper dBDriverWrapper =
             new DBDriverWrapper(driverDefinition, driver, knimedbProperties, jdbcProperties);
         return dBDriverWrapper;

@@ -54,7 +54,7 @@ public class PostgresDriverLoadTest extends AbstractDriverLoadTest {
 
 	private DriverDefinition createH2DriverDefinition() {
 		return new DriverDefinition("Embedded Postgres driver",
-				new Version(9, 4, 0), "org.postgresql.Driver", DBType.POSTGRES);
+				new Version(9, 4, 0), "org.postgresql.Driver", DBType.POSTGRES, "");
 	}
 
 }

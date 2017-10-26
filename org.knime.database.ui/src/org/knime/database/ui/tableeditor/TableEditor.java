@@ -95,14 +95,13 @@ public abstract class TableEditor extends FieldEditor {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(TableEditor.class);
 
     /**
-     * The table widget; <code>null</code> if none
-     * (before creation or after disposal).
+     * The table widget; <code>null</code> if none (before creation or after disposal).
      */
     private Table table; // pt++ : List -> Table
 
     /**
-     * The button box containing the Add, Remove, Up, and Down buttons;
-     * <code>null</code> if none (before creation or after disposal).
+     * The button box containing the Add, Remove, Up, and Down buttons; <code>null</code> if none (before creation or
+     * after disposal).
      */
     private Composite buttonComposite;
 
@@ -153,7 +152,7 @@ public abstract class TableEditor extends FieldEditor {
      * Notifies that the Add button has been pressed.
      */
     protected void addPressed() {
-LOGGER.debug( "addPressed()");
+        LOGGER.debug("addPressed()");
         setPresentsDefaultValue(false);
 
         selectionChanged();
@@ -162,8 +161,8 @@ LOGGER.debug( "addPressed()");
     @Override
     protected void adjustForNumColumns(final int numColumns) {
         Control control = getLabelControl();
-        ((GridData) control.getLayoutData()).horizontalSpan = numColumns;
-        ((GridData) table.getLayoutData()).horizontalSpan = numColumns - 1;
+        ((GridData)control.getLayoutData()).horizontalSpan = numColumns;
+        ((GridData)table.getLayoutData()).horizontalSpan = numColumns - 1;
     }
 
     /**
@@ -172,10 +171,10 @@ LOGGER.debug( "addPressed()");
      * @param box the box for the buttons
      */
     private void createButtons(final Composite box) {
-        addButton = createPushButton(box, ADD_BUTTON_LABEL);//$NON-NLS-1$
-        removeButton = createPushButton(box, REMOVE_BUTTON_LABEL);//$NON-NLS-1$
-        upButton = createPushButton(box, UP_BUTTON_LABEL);//$NON-NLS-1$
-        downButton = createPushButton(box, DOWN_BUTTON_LABEL);//$NON-NLS-1$
+        addButton = createPushButton(box, ADD_BUTTON_LABEL);
+        removeButton = createPushButton(box, REMOVE_BUTTON_LABEL);
+        upButton = createPushButton(box, UP_BUTTON_LABEL);
+        downButton = createPushButton(box, DOWN_BUTTON_LABEL);
     }
 
     /**
@@ -244,19 +243,18 @@ LOGGER.debug( "addPressed()");
      * Notifies that the Down button has been pressed.
      */
     private void downPressed() {
-LOGGER.debug( "downPressed() : ");
+        LOGGER.debug("downPressed() : ");
         swap(false);
     }
 
     /**
-     * Returns this field editor's button box containing the Add, Remove,
-     * Up, and Down button.
+     * Returns this field editor's button box containing the Add, Remove, Up, and Down button.
      *
      * @param parent the parent control
      * @return the button box
      */
     public Composite getButtonComposite(final Composite parent) {
-LOGGER.debug( "getButtonComposite() : ");
+        LOGGER.debug("getButtonComposite() : ");
         if (buttonComposite == null) {
             buttonComposite = new Composite(parent, SWT.NULL);
             GridLayout layout = new GridLayout();
@@ -286,25 +284,23 @@ LOGGER.debug( "getButtonComposite() : ");
      * @return the table control
      */
     public Table getTableControl(final Composite parent) {
-LOGGER.debug( "getTableControl() : ");
+        LOGGER.debug("getTableControl() : ");
 
         if (table == null) {
-LOGGER.debug( "getTableControl() : table == null -> new Table() ");
-            table = new Table(parent, SWT.BORDER | SWT.SINGLE | SWT.FULL_SELECTION | SWT.V_SCROLL| SWT.H_SCROLL);
+            LOGGER.debug("getTableControl() : table == null -> new Table() ");
+            table = new Table(parent, SWT.BORDER | SWT.SINGLE | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
             table.setHeaderVisible(true);
             table.setFont(parent.getFont());
             table.addSelectionListener(getSelectionListener());
             table.addDisposeListener(event -> table = null);
             table.setHeaderVisible(true);
-        }
-        else {
-LOGGER.debug( "getTableControl() : table != null -> checkParent() ");
+        } else {
+            LOGGER.debug("getTableControl() : table != null -> checkParent() ");
             checkParent(table, parent);
         }
 
         return table;
     }
-
 
     /**
      * Creates and returns a new item for the table.
@@ -322,8 +318,7 @@ LOGGER.debug( "getTableControl() : table != null -> checkParent() ");
     }
 
     /**
-     * Returns this field editor's selection listener.
-     * The listener is created if necessary.
+     * Returns this field editor's selection listener. The listener is created if necessary.
      *
      * @return the selection listener
      */
@@ -337,19 +332,17 @@ LOGGER.debug( "getTableControl() : table != null -> checkParent() ");
     /**
      * Returns this field editor's shell.
      * <p>
-     * This method is internal to the framework; subclasses should not call
-     * this method.
+     * This method is internal to the framework; subclasses should not call this method.
      * </p>
      *
      * @return the shell
      */
     protected Shell getShell() {
-         return PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
+        return PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
     }
 
     /**
-     * Splits the given string into a table of strings.
-     * This method is the converse of <code>createList</code>.
+     * Splits the given string into a table of strings. This method is the converse of <code>createList</code>.
      * <p>
      * Subclasses must implement this method.
      * </p>
@@ -361,8 +354,7 @@ LOGGER.debug( "getTableControl() : table != null -> checkParent() ");
     protected abstract String[][] parseString(String stringList);
 
     /**
-     * Combines the given table of items into a single string.
-     * This method is the converse of <code>parseString</code>.
+     * Combines the given table of items into a single string. This method is the converse of <code>parseString</code>.
      * <p>
      * Subclasses must implement this method.
      * </p>
@@ -373,12 +365,11 @@ LOGGER.debug( "getTableControl() : table != null -> checkParent() ");
      */
     protected abstract String createString(String[][] items); // TODO : pt++ : reflects the state when it was a ListEditor, must be updated
 
-
     /**
      * Notifies that the Remove button has been pressed.
      */
     protected void removePressed() {
-LOGGER.debug( "removePressed()");
+        LOGGER.debug("removePressed()");
 
         setPresentsDefaultValue(false);
 
@@ -394,9 +385,8 @@ LOGGER.debug( "removePressed()");
      * Invoked when the selection in the table has changed.
      *
      * <p>
-     * The default implementation of this method utilizes the selection index
-     * and the size of the table to toggle the enablement of the up, down and
-     * remove buttons.
+     * The default implementation of this method utilizes the selection index and the size of the table to toggle the
+     * enablement of the up, down and remove buttons.
      * </p>
      *
      * <p>
@@ -409,7 +399,7 @@ LOGGER.debug( "removePressed()");
 
         int index = table.getSelectionIndex();
         int size = table.getItemCount();
-LOGGER.debug( "selectionChanged() : index=" + index + " size=" + size);
+        LOGGER.debug("selectionChanged() : index=" + index + " size=" + size);
         removeButton.setEnabled(index >= 0);
         upButton.setEnabled(size > 1 && index > 0);
         downButton.setEnabled(size > 1 && index >= 0 && index < size - 1);
@@ -425,38 +415,37 @@ LOGGER.debug( "selectionChanged() : index=" + index + " size=" + size);
     /**
      * Moves the currently selected item up or down.
      *
-     * @param up <code>true</code> if the item should move up,
-     *  and <code>false</code> if it should move down
+     * @param up <code>true</code> if the item should move up, and <code>false</code> if it should move down
      */
     private void swap(final boolean up) {
-LOGGER.debug( "swap() : up=" + up + " NOT IMPLEMENTED ***********************");
-//TODO : pt++ : unfortunately you cannot specify the index of an item :
-//except when you create a TableItem() with specific index / (appended to end if no index constructor is used)
+        LOGGER.debug("swap() : up=" + up + " NOT IMPLEMENTED ***********************");
+        //TODO : pt++ : unfortunately you cannot specify the index of an item :
+        //except when you create a TableItem() with specific index / (appended to end if no index constructor is used)
 
-// setColumnOrder(int[] order) <<<<<<< what about this ?
+        // setColumnOrder(int[] order) <<<<<<< what about this ?
 
-//        setPresentsDefaultValue(false);
-//        int currentIndex = table.getSelectionIndex();
-//        int targetIndex  = up ? currentIndex - 1 : currentIndex + 1;
-//
-//
-//        if (currentIndex >= 0) {
-//            TableItem[] selection = table.getSelection();
-//
-//            Assert.isTrue(selection.length == 1);
-//            table.remove( currentIndex);
-//            table.add(selection[0], targetIndex);
-//            table. add(selection, targetIndex);
-//            table.setSelection(targetIndex);
-//        }
-//        selectionChanged();
+        //        setPresentsDefaultValue(false);
+        //        int currentIndex = table.getSelectionIndex();
+        //        int targetIndex  = up ? currentIndex - 1 : currentIndex + 1;
+        //
+        //
+        //        if (currentIndex >= 0) {
+        //            TableItem[] selection = table.getSelection();
+        //
+        //            Assert.isTrue(selection.length == 1);
+        //            table.remove( currentIndex);
+        //            table.add(selection[0], targetIndex);
+        //            table. add(selection, targetIndex);
+        //            table.setSelection(targetIndex);
+        //        }
+        //        selectionChanged();
     }
 
     /**
      * Notifies that the Up button has been pressed.
      */
     private void upPressed() {
-LOGGER.debug( "upPressed()");
+        LOGGER.debug("upPressed()");
         swap(true);
     }
 
@@ -465,7 +454,7 @@ LOGGER.debug( "upPressed()");
      */
     @Override
     public void setEnabled(final boolean enabled, final Composite parent) {
-LOGGER.debug( "setEnabled()");
+        LOGGER.debug("setEnabled()");
         super.setEnabled(enabled, parent);
         getTableControl(parent).setEnabled(enabled);
         addButton.setEnabled(enabled);

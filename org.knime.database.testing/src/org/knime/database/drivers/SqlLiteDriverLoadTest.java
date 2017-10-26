@@ -49,6 +49,6 @@ public class SqlLiteDriverLoadTest extends AbstractDriverLoadTest {
 	}
 
 	private DriverDefinition createMySqlDriverDefinition() {
-		return new DriverDefinition("Embedded SQL Lite driver", new Version(3, 8, 0), "org.sqlite.JDBC", DBType.SQL_LITE);
+		return new DriverDefinition("Embedded SQL Lite driver", new Version(3, 8, 0), "org.sqlite.JDBC", DBType.SQL_LITE, "");
 	}
 }

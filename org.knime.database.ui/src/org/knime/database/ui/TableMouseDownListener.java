@@ -78,7 +78,7 @@ public class TableMouseDownListener implements Listener {
     public TableMouseDownListener(final Table table) {
         m_table = table;
 
-        m_editor = new TableEditor( m_table);
+        m_editor = new TableEditor(m_table);
         m_editor.horizontalAlignment = SWT.LEFT;
         m_editor.grabHorizontal = true;
     }
@@ -100,27 +100,27 @@ public class TableMouseDownListener implements Listener {
                     final int column = i;
                     final Text text = new Text(m_table, SWT.NONE);
                     Listener textListener = (evt) -> {
-                                                            switch (evt.type) {
-                                                                case SWT.FocusOut:
-                                                                    item.setText(column, text.getText());
-                                                                    text.dispose();
-                                                                    break;
+                        switch (evt.type) {
+                            case SWT.FocusOut:
+                                item.setText(column, text.getText());
+                                text.dispose();
+                                break;
 
-                                                                case SWT.Traverse:
-                                                                    switch (evt.detail) {
-                                                                        case SWT.TRAVERSE_RETURN:
-                                                                            item.setText(column, text.getText());
-                                                                            // FALL THROUGH
-                                                                        case SWT.TRAVERSE_ESCAPE:
-                                                                            text.dispose();
-                                                                            evt.doit = false;
-                                                                        default:
-                                                                    }
-                                                                    break;
+                            case SWT.Traverse:
+                                switch (evt.detail) {
+                                    case SWT.TRAVERSE_RETURN:
+                                        item.setText(column, text.getText());
+                                        // FALL THROUGH
+                                    case SWT.TRAVERSE_ESCAPE:
+                                        text.dispose();
+                                        evt.doit = false;
+                                    default:
+                                }
+                                break;
 
-                                                                default:
-                                                            };
-                                                        };
+                            default:
+                        }
+                    };
 
                     text.addListener(SWT.FocusOut, textListener);
                     text.addListener(SWT.Traverse, textListener);
@@ -129,7 +129,9 @@ public class TableMouseDownListener implements Listener {
                     text.selectAll();
                     text.setFocus();
 
-                    text.addModifyListener( evt -> { m_contentChanged = true;});
+                    text.addModifyListener(evt -> {
+                        m_contentChanged = true;
+                    });
 
                     return;
                 }

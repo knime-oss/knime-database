@@ -65,12 +65,12 @@ public class OracleDriverLoadTest extends AbstractDriverLoadTest {
 
 	private DriverDefinition createOjdbc6DriverDefinition() {
 		return new DriverDefinition("Embedded Oracle ojdbc6 driver", new Version(11, 2, 0),
-				"oracle.jdbc.driver.OracleDriver", DBType.ORACLE);
+				"oracle.jdbc.driver.OracleDriver", DBType.ORACLE, "");
 	}
 
 	private DriverDefinition createOjdbc7DriverDefinition() {
 		return new DriverDefinition("Embedded Oracle ojdbc7 driver", new Version(12, 1, 0),
-				"oracle.jdbc.driver.OracleDriver", DBType.ORACLE);
+				"oracle.jdbc.driver.OracleDriver", DBType.ORACLE, "");
 	}
 
 }

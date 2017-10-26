@@ -75,7 +75,7 @@ public class KNIMEDBProperties {
 
     private final SQLQuery m_validateConnectionQuery;
 
-    private final Properties m_dbSpecificProperties;
+    private final Properties m_dbSpecificProperties = new Properties();
 
     /**
      * @param connectionPoolSize the size of the connection pool
@@ -99,7 +99,6 @@ public class KNIMEDBProperties {
         m_connectionPoolSize = connectionPoolSize;
         m_identifierQuoteString = identifierQuoteString;
         m_validateConnectionQuery = validateConnectionQuery;
-        m_dbSpecificProperties = new Properties();
 
         if ( dbSpecificProperties != null ) {
             m_dbSpecificProperties.putAll(dbSpecificProperties);
@@ -126,14 +125,12 @@ public class KNIMEDBProperties {
                 m_validateConnectionQuery = new SQLQuery( "");
             }
 
-            m_dbSpecificProperties = new Properties();
             m_dbSpecificProperties.putAll( otherKNIMEDBProperties.getDBSpecificProperties());
         }
         else {
             m_connectionPoolSize = 0;
             m_identifierQuoteString = "";
             m_validateConnectionQuery = new SQLQuery( "");
-            m_dbSpecificProperties = new Properties();
         }
     }
 

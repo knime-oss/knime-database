@@ -49,6 +49,6 @@ public class MSSQLDriverLoadTest extends AbstractDriverLoadTest {
 	}
 
 	private DriverDefinition createMsSqlDriverDefinition() {
-		return new DriverDefinition("Embedded MS SQL Server driver", new Version(1, 3, 0), "net.sourceforge.jtds.jdbc.Driver", DBType.MS_SQL_SERVER);
+		return new DriverDefinition("Embedded MS SQL Server driver", new Version(1, 3, 0), "net.sourceforge.jtds.jdbc.Driver", DBType.MS_SQL_SERVER, "");
 	}
 }

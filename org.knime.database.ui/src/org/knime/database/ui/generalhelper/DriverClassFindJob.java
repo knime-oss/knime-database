@@ -172,8 +172,8 @@ public class DriverClassFindJob implements IRunnableWithProgress {
                     }
                     JarEntry current = (JarEntry)e.nextElement();
                     String fileName = current.getName();
-                    if (fileName.endsWith(CLASS_FILE_EXTENSION) && !fileName.contains("$")) { //$NON-NLS-1$ //$NON-NLS-2$
-                        String className = fileName.replaceAll("/", ".").replace(CLASS_FILE_EXTENSION, ""); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$
+                    if (fileName.endsWith(CLASS_FILE_EXTENSION) && !fileName.contains("$")) {
+                        String className = fileName.replaceAll("/", ".").replace(CLASS_FILE_EXTENSION, "");
                         monitor.subTask(className);
                         try {
                             if (implementsInterface(currentFile, current, 0)) {

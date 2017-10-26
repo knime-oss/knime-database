@@ -49,6 +49,6 @@ public class MySqlDriverLoadTest extends AbstractDriverLoadTest {
 	}
 
 	private DriverDefinition createMySqlDriverDefinition() {
-		return new DriverDefinition("Embedded MySql driver", new Version(5, 1, 0), "com.mysql.jdbc.Driver", DBType.MY_SQL);
+		return new DriverDefinition("Embedded MySql driver", new Version(5, 1, 0), "com.mysql.jdbc.Driver", DBType.MY_SQL, "");
 	}
 }

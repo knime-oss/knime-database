@@ -34,86 +34,100 @@ import org.knime.database.driver.DBDriverLocator;
  */
 public class SettableDriverLocator implements DBDriverLocator {
 
-	private String   m_driverName;
-	private final Set<String> m_driverFiles;
-	private String   m_driverClassName;
-	private DBType   m_dBType;
+    private String m_driverName;
+
+    private final Set<String> m_driverFiles;
+
+    private String m_driverClassName;
+
+    private DBType m_dBType;
 
     // TODO : pt++ : variables introduced without enhancing the implemented IF
-	private String m_driverDescription;
-	private String m_driverDefaultPort;
+    private String m_driverDescription;
 
-	private KNIMEDBProperties m_knimedbProperties;
-	private JdbcProperties m_jdbcProperties;
+    private String m_driverDefaultPort;
 
-	/**
-	 * Constructor for class SettableDriverLocator.
-	 *
-	 * @param driverName
-	 * @param driverFiles
-	 * @param driverClassName
-	 * @param dBType
-	 * @param knimedbProperties
-	 * @param jdbcProperties
-	 */
-	public SettableDriverLocator( final String driverName, final String[] driverFiles, final String driverClassName, final DBType dBType, final String driverDescription, final String driverDefaultPort, final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
-		m_driverName = driverName;
-		m_driverFiles = new HashSet<>();
-		m_driverFiles.addAll( Arrays.asList(driverFiles));
-		m_driverClassName = driverClassName;
-		m_dBType = dBType;
-		m_driverDescription = driverDescription;
-		m_driverDefaultPort = driverDefaultPort;
-		m_knimedbProperties = knimedbProperties;
-		m_jdbcProperties = jdbcProperties;
-	}
+    private KNIMEDBProperties m_knimedbProperties;
 
-	/**
-	 * Copy constructor.
-	 *
-	 * @param otherSettableDriverLocator the object that will be copied
-	 */
-	public SettableDriverLocator( final SettableDriverLocator otherSettableDriverLocator) {
+    private JdbcProperties m_jdbcProperties;
+
+    /**
+     * Constructor for class SettableDriverLocator.
+     *
+     * @param driverName
+     * @param driverFiles
+     * @param driverClassName
+     * @param dBType
+     * @param knimedbProperties
+     * @param jdbcProperties
+     */
+    public SettableDriverLocator(final String driverName, final String[] driverFiles, final String driverClassName,
+        final DBType dBType, final String driverDescription, final String driverDefaultPort,
+        final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
+        m_driverName = driverName;
+        m_driverFiles = new HashSet<>();
+        m_driverFiles.addAll(Arrays.asList(driverFiles));
+        m_driverClassName = driverClassName;
+        m_dBType = dBType;
+        m_driverDescription = driverDescription;
+        m_driverDefaultPort = driverDefaultPort;
+        m_knimedbProperties = new KNIMEDBProperties(knimedbProperties);
+
+        if (jdbcProperties != null) {
+            m_jdbcProperties = new JdbcProperties(jdbcProperties.getProperties());
+        } else {
+            m_jdbcProperties = new JdbcProperties(new Properties());
+        }
+    }
+
+    /**
+     * Copy constructor.
+     *
+     * @param otherSettableDriverLocator the object that will be copied
+     */
+    public SettableDriverLocator(final SettableDriverLocator otherSettableDriverLocator) {
         m_driverFiles = new HashSet<>();
 
-		if ( otherSettableDriverLocator != null ) {
+        if (otherSettableDriverLocator != null) {
             m_driverName = otherSettableDriverLocator.getDriverName();
-            m_driverFiles.addAll( Arrays.asList(otherSettableDriverLocator.getDriverFiles()));
+            m_driverFiles.addAll(Arrays.asList(otherSettableDriverLocator.getDriverFiles()));
 
             m_driverClassName = otherSettableDriverLocator.getDriverClassName();
             m_dBType = otherSettableDriverLocator.getDBType();
             m_driverDescription = otherSettableDriverLocator.getDriverDescription();
-            m_knimedbProperties = new KNIMEDBProperties( otherSettableDriverLocator.getKNIMEDBProperties());
+            m_knimedbProperties = new KNIMEDBProperties(otherSettableDriverLocator.getKNIMEDBProperties());
 
             Properties copiedProperties = new Properties();
-            if ( otherSettableDriverLocator.getJdbcProperties() != null ) {
-                otherSettableDriverLocator.getJdbcProperties().getProperties().forEach( (key, value) -> {copiedProperties.setProperty((String) key, (String) value);} );
-                m_jdbcProperties = new JdbcProperties( copiedProperties);
-		   }
-		}
+            if (otherSettableDriverLocator.getJdbcProperties() != null) {
+                otherSettableDriverLocator.getJdbcProperties().getProperties().forEach((key, value) -> {
+                    copiedProperties.setProperty((String)key, (String)value);
+                });
+                m_jdbcProperties = new JdbcProperties(copiedProperties);
+            }
+        }
     }
 
-	@Override
-	public String getDriverName() {
-		return m_driverName;
-	}
+    @Override
+    public String getDriverName() {
+        return m_driverName;
+    }
 
-	@Override
-	public String[] getDriverFiles() {
-		return m_driverFiles.toArray( new String[m_driverFiles.size()]);
-	}
+    @Override
+    public String[] getDriverFiles() {
+        return m_driverFiles.toArray(new String[m_driverFiles.size()]);
+    }
 
-	@Override
-	public String getDriverClassName() {
-		return m_driverClassName;
-	}
+    @Override
+    public String getDriverClassName() {
+        return m_driverClassName;
+    }
 
-	@Override
-	public DBType getDBType() {
-		return m_dBType;
-	}
+    @Override
+    public DBType getDBType() {
+        return m_dBType;
+    }
 
-	// @Override
+    // @Override
     public String getDriverDescription() {
         return m_driverDescription;
     }
@@ -123,34 +137,34 @@ public class SettableDriverLocator implements DBDriverLocator {
         return m_driverDefaultPort;
     }
 
-	@Override
-	public KNIMEDBProperties getKNIMEDBProperties() {
-		return m_knimedbProperties;
-	}
+    @Override
+    public KNIMEDBProperties getKNIMEDBProperties() {
+        return m_knimedbProperties;
+    }
 
-	@Override
-	public JdbcProperties getJdbcProperties() {
-		return m_jdbcProperties;
-	}
+    @Override
+    public JdbcProperties getJdbcProperties() {
+        return m_jdbcProperties;
+    }
 
-	public void setDriverName(final String driverName) {
-		m_driverName = driverName;
-	}
+    public void setDriverName(final String driverName) {
+        m_driverName = driverName;
+    }
 
-	public void setDriverFiles(final String[] driverFiles) {
-	    m_driverFiles.clear();
-		m_driverFiles.addAll( Arrays.asList(driverFiles));
-	}
+    public void setDriverFiles(final String[] driverFiles) {
+        m_driverFiles.clear();
+        m_driverFiles.addAll(Arrays.asList(driverFiles));
+    }
 
-	public void setDriverClassName(final String driverClassName) {
-		m_driverClassName = driverClassName;
-	}
+    public void setDriverClassName(final String driverClassName) {
+        m_driverClassName = driverClassName;
+    }
 
-	public void setdBType(final DBType dBType) {
-		m_dBType = dBType;
-	}
+    public void setdBType(final DBType dBType) {
+        m_dBType = dBType;
+    }
 
-	public void setDriverDescription(final String driverDescription) {
+    public void setDriverDescription(final String driverDescription) {
         m_driverDescription = driverDescription;
     }
 
@@ -158,18 +172,17 @@ public class SettableDriverLocator implements DBDriverLocator {
         m_driverDefaultPort = driverDefaultPort;
     }
 
+    public void setKnimedbProperties(final KNIMEDBProperties knimedbProperties) {
+        m_knimedbProperties = knimedbProperties;
+    }
 
-	public void setKnimedbProperties(final KNIMEDBProperties knimedbProperties) {
-		m_knimedbProperties = knimedbProperties;
-	}
+    public void setJdbcProperties(final JdbcProperties jdbcProperties) {
+        m_jdbcProperties = jdbcProperties;
+    }
 
-	public void setJdbcProperties(final JdbcProperties jdbcProperties) {
-		m_jdbcProperties = jdbcProperties;
-	}
-
-	public void removeDriverFiles( final String... driverFilesToRemove) {
-       m_driverFiles.removeAll( Arrays.asList( driverFilesToRemove));
-	}
+    public void removeDriverFiles(final String... driverFilesToRemove) {
+        m_driverFiles.removeAll(Arrays.asList(driverFilesToRemove));
+    }
 
     @Override
     public int hashCode() {

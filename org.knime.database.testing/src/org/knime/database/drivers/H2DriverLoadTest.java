@@ -53,7 +53,7 @@ public class H2DriverLoadTest extends AbstractDriverLoadTest {
 	}
 
 	private DriverDefinition createH2DriverDefinition() {
-		return new DriverDefinition("Embedded H2 driver", new Version(1, 4, 0), "org.h2.Driver", DBType.H2);
+		return new DriverDefinition("Embedded H2 driver", new Version(1, 4, 0), "org.h2.Driver", DBType.H2, "");
 	}
 
 }

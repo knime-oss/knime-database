@@ -43,6 +43,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
+@SuppressWarnings("javadoc")
 public class DefaultDMLStatusAndWarningSenderTest {
 
 
@@ -206,8 +207,6 @@ public class DefaultDMLStatusAndWarningSenderTest {
 		dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
 		final List<DataRow> dataRows = Arrays.asList(new DataRow[] {m_dataRow, m_dataRow, m_dataRow});
 		final int[] results = new int[] { 1, -3, -3 };
-
-		//m_sqlException = mock(SQLException.class);
 
 		final SQLException firstException = new SQLException("b");
 		final SQLException secondException = new SQLException("b");

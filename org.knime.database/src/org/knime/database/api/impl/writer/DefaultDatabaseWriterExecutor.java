@@ -73,6 +73,9 @@ public class DefaultDatabaseWriterExecutor {
             }else {
                 dmlResult = executeInSingleMode(executionData, fillProperties, dmlStatusAndWarningSender);
             }
+
+            connection.commit();
+
             return dmlResult;
         }
     }
@@ -111,6 +114,7 @@ public class DefaultDatabaseWriterExecutor {
                     }
 
                     dmlStatusAndWarningSender.sendStatusToListeners(row, result);
+                    commitIfNotFailOnError(executionData);
                 }catch(CanceledExecutionException e) {
                     rollBackOrCommitBasedOnFailOnError(executionData);
                     throw e;
@@ -145,7 +149,6 @@ public class DefaultDatabaseWriterExecutor {
         PreparedStatement ps = executionData.getPreparedStatement();
         RowInput rowInput = fillProperties.getRowInput();
         ExecutionMonitor exec = executionData.getExecutionMonitor();
-
         int batchSize = executionData.getBatchSize();
 
         DataRow row;
@@ -164,7 +167,11 @@ public class DefaultDatabaseWriterExecutor {
                         try {
                             executeBatchAndSendStatuses(executionData, fillProperties, cachedDataRows,
                                 dmlStatusAndWarningSender);
+                            if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
+                                commitIfNotFailOnError(executionData);
+                            }
                         }finally {
+                            ps.clearBatch();
                             cachedDataRows.clear();
                             count = 0;
                         }
@@ -186,6 +193,20 @@ public class DefaultDatabaseWriterExecutor {
             throw new ExecutionException(e);
         }
         return dmlResult;
+    }
+
+
+    /**
+     * @return if  commit is needed after every execution to avoid full rollback in case of error
+     */
+    protected boolean isCommitNeededOnFailOnErrorAfterEveryExecution() {
+        return false;
+    }
+
+    private void commitIfNotFailOnError(final ExecutionData executionData) throws SQLException {
+        if (!executionData.isFailOnError()) {
+            executionData.getConnection().commit();
+        }
     }
 
     /** Execute database data manipulation statement in batch mode and send statuses
@@ -354,6 +375,8 @@ public class DefaultDatabaseWriterExecutor {
         if (executionData.isFailOnError()) {
             rollBack(executionData);
             throw new SQLException(errorMsg, exception);
+        }else {
+            executionData.getConnection().commit();
         }
     }
 

@@ -53,8 +53,7 @@ public class DefaultDBWriter implements DBWriter {
     private final KNIMEDBProperties m_knimedbProps;
     private final DBStatementGenerator m_statementGenerator;
     private final DefaultDatabaseWriterExecutor m_writerExecutor;
-
-    final DefaultDMLStatusAndWarningSender m_dmlStatusAndWarningSender;
+    private final DefaultDMLStatusAndWarningSender m_dmlStatusAndWarningSender;
 
 
     /**
@@ -180,7 +179,6 @@ public class DefaultDBWriter implements DBWriter {
             DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
 
             return dmlResult;
-
         }
     }
 
@@ -207,8 +205,8 @@ public class DefaultDBWriter implements DBWriter {
             ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate);
 
             DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
-            return dmlResult;
 
+            return dmlResult;
         }
     }
 
@@ -238,6 +236,7 @@ public class DefaultDBWriter implements DBWriter {
                     new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, stmtInsert);
 
             DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+
             return dmlResult;
 
         }
@@ -264,6 +263,7 @@ public class DefaultDBWriter implements DBWriter {
             ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt);
 
             DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+
             return dmlResult;
 
         }

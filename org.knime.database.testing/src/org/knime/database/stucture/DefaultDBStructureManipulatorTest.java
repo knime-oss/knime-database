@@ -96,7 +96,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	@Test(expected = SQLException.class)
 	public void shouldRollback_whenDropTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
 		// given
-		when(m_statementGenerator.getTableExistsStatment(any(DBTableName.class))).thenReturn(m_query);
+		when(m_statementGenerator.getTableExistsStatement(any(DBTableName.class))).thenReturn(m_query);
 		when(m_statementGenerator.getDropTableStatement(any(DBTableName.class), anyBoolean())).thenReturn(m_query);
 		when(m_connection.createStatement()).thenReturn(m_statement);
 		doThrow(SQLException.class).when(m_connection).commit();

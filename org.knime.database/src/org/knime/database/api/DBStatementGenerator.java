@@ -70,7 +70,7 @@ public interface DBStatementGenerator {
      * @param table
      * @return the {@link SQLQuery} to check if a table exists
      */
-    SQLQuery getTableExistsStatment(DBTableName table);
+    SQLQuery getTableExistsStatement(DBTableName table);
 
     /**
      * @param table the {@link DBTableName} that describes the table that should be deleted

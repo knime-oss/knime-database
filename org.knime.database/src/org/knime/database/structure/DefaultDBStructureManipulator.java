@@ -169,7 +169,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         final NodeLogger logger = NodeLogger.getLogger(getClass());
         final String tableName = m_statementManipulator.getSQLTableName(table);
         logger.debug("Checking if table " + tableName + " exists");
-        final SQLQuery ifExistsQuery = m_statementGenerator.getTableExistsStatment(table);
+        final SQLQuery ifExistsQuery = m_statementGenerator.getTableExistsStatement(table);
         final String query = ifExistsQuery.getQuery();
         logger.debug("Execute query: " + query);
         try (ResultSet rs = connection.createStatement().executeQuery(query)) {

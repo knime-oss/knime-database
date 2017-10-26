@@ -135,7 +135,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insert.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/insert.csv");
 		mockCommonParameters(dataTableFromCSV);
 	}
 
@@ -214,7 +214,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertInvalidColumn.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/insertInvalidColumn.csv");
 		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -282,7 +282,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\delete.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/delete.csv");
 		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
@@ -308,7 +308,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\delete.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/delete.csv");
 		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
@@ -334,7 +334,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\delete.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/delete.csv");
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_deleteParameters.batchSize()).thenReturn(1);
@@ -370,7 +370,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\delete.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/delete.csv");
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_deleteParameters.batchSize()).thenReturn(1);
@@ -409,7 +409,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\update.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/update.csv");
 		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_updateParameters.getRowInput()).thenReturn(m_rowInput);
@@ -440,7 +440,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\merge.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/merge.csv");
 		mockCommonParameters(dataTableFromCSV);
 	}
 
@@ -541,7 +541,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertDuplicateErrors.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/insertDuplicateErrors.csv");
 		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -574,7 +574,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertDuplicateErrors.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/insertDuplicateErrors.csv");
 		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -607,7 +607,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertDuplicateErrors.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/insertDuplicateErrors.csv");
 		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -645,7 +645,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertExceptions.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/insertExceptions.csv");
 		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -703,7 +703,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\delete.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/delete.csv");
 		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
@@ -726,7 +726,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src\\csv\\insertDuplicateErrors.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/insertDuplicateErrors.csv");
 		mockCommonParameters(dataTableFromCSV);
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);

@@ -41,11 +41,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBRowOutput.class);
 
-    private DataTableSpec m_knimeTableSpec;
-    private DBColumn[] m_dbTableSpec;
+    private final DataTableSpec m_knimeTableSpec;
+    private final DBColumn[] m_dbTableSpec;
 
-    private ResultSet m_resultSet;
-    private DB2KNIMETypeConverter[] m_db2KNIMETypeConverters;
+    private final ResultSet m_resultSet;
+    private final DB2KNIMETypeConverter[] m_db2KNIMETypeConverters;
     private long m_rowCounter = 0;
 
     private boolean m_rowReadSinceLastHasNext = true;

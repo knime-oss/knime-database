@@ -48,6 +48,7 @@
  */
 package org.knime.database.port;
 
+import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.knime.database.api.DBSession;
@@ -67,9 +68,7 @@ public class AbstractDBSessionPortObject {
      * @param sessionID the unique db session id
      */
     public AbstractDBSessionPortObject(final DBSessionID sessionID) {
-        if (sessionID == null) {
-            throw new NullPointerException("sessionID must not be null");
-        }
+        Objects.requireNonNull(sessionID, "sessionID must not be null");
         m_sessionID = sessionID;
     }
 

@@ -43,9 +43,9 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
  */
 public class DefaultDBReader implements DBReader {
 
-    private ConnectionProvider m_connectionProvider;
+    private final ConnectionProvider m_connectionProvider;
 
-    private KNIMEDBProperties m_knimeDBProperties;
+    private final KNIMEDBProperties m_knimeDBProperties;
 
     /**
      * @param knimeDBProperties

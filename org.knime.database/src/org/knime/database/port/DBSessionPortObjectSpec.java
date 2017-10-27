@@ -86,7 +86,7 @@ public class DBSessionPortObjectSpec extends AbstractDBSessionPortObject impleme
             throws IOException {
             ZipEntry ze = in.getNextEntry();
             if (!ze.getName().equals(ZIP_ENTRY)) {
-                throw new IOException("Key \"" + ze.getName() + "\" does not " + " match expected zip entry name");
+                throw new IOException(String.format("Key \"%s\" does not match expected zip entry name", ze.getName()));
             }
             final ModelContentRO model = ModelContent.loadFromXML(new NonClosableInputStream.Zip(in));
             DBSessionID sessionID;

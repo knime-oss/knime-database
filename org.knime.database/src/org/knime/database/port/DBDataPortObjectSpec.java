@@ -49,6 +49,7 @@
 package org.knime.database.port;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.zip.ZipEntry;
 
 import javax.swing.JComponent;
@@ -90,12 +91,12 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
             throws IOException {
             ZipEntry ze = in.getNextEntry();
             if (!ze.getName().equals(ZIP_ENTRY)) {
-                throw new IOException("Key \"" + ze.getName() + "\" does not " + " match expected zip entry name");
+                throw new IOException(String.format( "Key \"%s\" does not match expected zip entry name", ze.getName()));
             }
             final ModelContentRO model = ModelContent.loadFromXML(new NonClosableInputStream.Zip(in));
             try {
                 final DBSessionID sessionID = DBSessionID.fromConfigRO(model);
-                Config dataConfig = model.getConfig("DBData");
+                final Config dataConfig = model.getConfig("DBData");
                 final String sql = dataConfig.getString("sqlQuery");
                 final Config knimeSpecConfig = dataConfig.getConfig("knimeSpec");
                 final DataTableSpec knimeSpec = DataTableSpec.load(knimeSpecConfig);
@@ -130,9 +131,7 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
      */
     public DBDataPortObjectSpec(final DBSessionID sessionID, final DBDataObject data) {
         super(sessionID);
-        if (data == null) {
-            throw new NullPointerException("data must not be null");
-        }
+        Objects.requireNonNull(data, "data must not be null");
         m_data = data;
     }
 

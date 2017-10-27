@@ -51,7 +51,6 @@ package org.knime.database.session;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBSession;
@@ -85,6 +84,7 @@ public final class DBSessionCache {
 
     /**
      * Returns the {@link DBSession} for the given id if available.
+     *
      * @param sessionID the unique {@link DBSessionID} that is returned by the {@link DBSession#getID()} method.
      * @return {@link Optional} with {@link DBSession} if present or empty if not present
      */
@@ -95,6 +95,7 @@ public final class DBSessionCache {
     /**
      * This method returns an existing {@link DBSession} or creates a new {@link DBSession} that matches the given
      * {@link DBSessionInformation}
+     *
      * @param sessionInfo {@link DBSessionInformation}
      * @return the {@link DBSession} created from the provided {@link DBSessionInformation}
      */
@@ -111,16 +112,13 @@ public final class DBSessionCache {
      * @param sessionID the unique {@link DBSessionID} that should be destroyed and removed from the cache
      */
     public void destroy(final DBSessionID sessionID) {
-        get(sessionID).ifPresent(new Consumer<DBSession>() {
-            @Override
-            public void accept(final DBSession session) {
-                try {
-                    m_cache.remove(session.getID());
-                    session.destroy();
-                } catch (Exception e) {
-                    LOGGER.warn("Exception destroying DB session with id: " + session.getID() + " of db type: "
-                        + session.getDBType() + ". Exception: " + e.getMessage());
-                }
+        get(sessionID).ifPresent(session -> {
+            try {
+                m_cache.remove(session.getID());
+                session.destroy();
+            } catch (Exception e) {
+                LOGGER.warn("Exception destroying DB session with id: " + session.getID() + " of db type: "
+                    + session.getDBType() + ". Exception: " + e.getMessage());
             }
         });
     }

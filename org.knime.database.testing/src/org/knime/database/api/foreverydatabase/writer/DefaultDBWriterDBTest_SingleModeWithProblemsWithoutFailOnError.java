@@ -20,6 +20,7 @@ package org.knime.database.api.foreverydatabase.writer;
 
 import static org.knime.database.api.DataTableFromCSV.createDataTableMockFromCSV;
 
+import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -93,15 +94,7 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithoutFailOnError  ext
 			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
-			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
-
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
-
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, tableParameters);
+			createTable(session, executionMonitor, table);
 
 			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insertWithPrimaryKeyDuplication.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
@@ -125,6 +118,19 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithoutFailOnError  ext
 		}
 	}
 
+	private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
+			throws CanceledExecutionException, SQLException {
+		final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+		final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+		final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
+				new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+
+		final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+		structureManipulator.createTable(executionMonitor, tableParameters);
+	}
+
     @Test
 	public void failOnInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
 		//given
@@ -135,15 +141,7 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithoutFailOnError  ext
 			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
-			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
-
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
-
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, tableParameters);
+			createTable(session, executionMonitor, table);
 
 			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insertInvalidColumn.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
@@ -171,15 +169,7 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithoutFailOnError  ext
 			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
-			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
-
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
-
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, tableParameters);
+			createTable(session, executionMonitor, table);
 
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
@@ -220,15 +210,7 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithoutFailOnError  ext
 				DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 				final DBTableName table = new DBTableName("users", "");
-				final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-				final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-				final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
-
-				final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-						new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
-
-				final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-				structureManipulator.createTable(executionMonitor, tableParameters);
+				createTable(session, executionMonitor, table);
 
 				DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
 				DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());

@@ -78,28 +78,28 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public boolean hasNext() {
-        boolean ret;
+        boolean hasNext;
 
         try {
             if (m_rowReadSinceLastHasNext) {
                 m_hasNext = m_resultSet.next();
-                ret = m_hasNext;
+                hasNext = m_hasNext;
                 m_rowReadSinceLastHasNext = false;
 
-                if ( !ret ) {
+                if ( !hasNext ) {
                     closeResultSet();
                 }
 
             }else {
-                ret = m_hasNext;
+                hasNext = m_hasNext;
             }
 
         } catch (SQLException e) {
-            ret = false;
+            hasNext = false;
             closeResultSet();
         }
 
-        return ret;
+        return hasNext;
 
     }
 
@@ -122,6 +122,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
         return new DefaultRow("Row" + m_rowCounter++, cells);
     }
 
+    @SuppressWarnings("resource")
     private void closeResultSet() {
         try {
             Statement stmt = m_resultSet.getStatement();

@@ -108,12 +108,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			final List<String> userNameColumnData = readedData.get(1);
 
 
-			if (DBType.MS_SQL_SERVER.equals(m_type) || DBType.MY_SQL.equals(m_type) || DBType.H2.equals(m_type)) {
-
-				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
-				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "John" ,"Monica", "Sarah"));
-
-			} else if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
+		    if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
 
 				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
 				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Monica", "Sarah"));
@@ -122,6 +117,11 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
 				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
 				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Monica", "Sarah"));
+
+			}else {
+
+				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
+				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "John" ,"Monica", "Sarah"));
 
 			}
 
@@ -166,12 +166,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
 			final List<String> userNameColumnData = readedData.get(1);
 
-			if (DBType.MS_SQL_SERVER.equals(m_type) || DBType.MY_SQL.equals(m_type) || DBType.H2.equals(m_type)) {
-
-				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
-				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia"));
-
-			} else if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
+			if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
 
 				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
 				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Emma", "Mia"));
@@ -180,6 +175,11 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
 				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
 				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Emma", "Mia"));
+
+			} else {
+
+				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
+				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia"));
 
 			}
 
@@ -285,10 +285,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
 
 
-
-
-
-
 	private void addConverterFactoriesToTypeRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
 
 		//FIXME typeregister add converters somewhere else, and binary converter const param
@@ -307,6 +303,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 		 							} );
 	}
 
+	@SuppressWarnings("resource")
 	private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt) throws CanceledExecutionException, SQLException, IOException {
 
 		final DBReader dbReader = session.getDBReader();

@@ -61,6 +61,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
+@SuppressWarnings({"boxing", "javadoc","unchecked"})
 public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Rule
@@ -203,28 +204,6 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 			throw e;
 		}
-	}
-
-
-
-	@Test(expected = SQLException.class)
-	public void failOnInsertRowsToH2Database_whenThereIsAnInvalidColumn() throws Exception {
-		//given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
-		m_database = H2Database.builder().withInitialScript(script).build();
-		m_connection = m_database.connect();
-
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/insertInvalidColumn.csv");
-		mockCommonParameters(dataTableFromCSV);
-
-		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
-		Mockito.when(m_insertParameters.batchSize()).thenReturn(3);
-
-		final DBWriter dbWriter = createWriter();
-
-		//when
-		dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
-
 	}
 
 	@Test(expected = CanceledExecutionException.class)
@@ -499,40 +478,6 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
-	@Test(expected = SQLException.class)
-	public void failMerge_whenSetColumnsAreEmpty() throws Exception {
-		//given
-		commonMergeDatabaseInit();
-
-		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
-		Mockito.when(m_mergeParameters.batchSize()).thenReturn(2);
-		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {});
-		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age", "userid"});
-		Mockito.when(m_mergeParameters.failOnError()).thenReturn(false);
-
-		final DBWriter dbWriter = createWriter();
-
-		//when
-		dbWriter.merge(m_executionMonitor, m_dbTable, m_mergeParameters);
-	}
-
-	@Test(expected = SQLException.class)
-	public void failMerge_whenWhereColumnsAreEmpty() throws Exception {
-		//given
-		commonMergeDatabaseInit();
-
-		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
-		Mockito.when(m_mergeParameters.batchSize()).thenReturn(2);
-		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {"username", "height"});
-		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {});
-		Mockito.when(m_mergeParameters.failOnError()).thenReturn(false);
-
-		final DBWriter dbWriter = createWriter();
-
-		//when
-
-		dbWriter.merge(m_executionMonitor, m_dbTable, m_mergeParameters);
-	}
 
 	@Test
 	public void canSendStatusesAndWarnings_whenInsertBatchModeWithoutFailOnError() throws Exception {

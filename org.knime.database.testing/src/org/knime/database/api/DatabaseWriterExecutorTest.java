@@ -66,6 +66,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
+@SuppressWarnings({"javadoc","boxing"})
 public class DatabaseWriterExecutorTest extends AbstractDBTest{
 
 

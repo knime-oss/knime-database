@@ -67,12 +67,27 @@ public class DefaultDatabaseWriterExecutor {
                             executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
 
             DMLResult dmlResult;
-
             if (executionData.isBatchMode()) {
                 dmlResult = executeInBatchMode(executionData, fillProperties, dmlStatusAndWarningSender);
             }else {
                 dmlResult = executeInSingleMode(executionData, fillProperties, dmlStatusAndWarningSender);
             }
+
+            connection.commit();
+
+            return dmlResult;
+        }catch (SQLException e) {
+            return processErrorWhilePreparation(executionData, dmlStatusAndWarningSender, e);
+        }
+    }
+
+    private DMLResult processErrorWhilePreparation(final ExecutionData executionData,
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final SQLException e) throws SQLException {
+        if (executionData.isFailOnError()){
+            throw e;
+        }else {
+            DefaultDMLResult dmlResult = new DefaultDMLResult();
+            logErrorSendWarningAndAddToResult(e, "Error while preparation", dmlStatusAndWarningSender, dmlResult);
             return dmlResult;
         }
     }
@@ -111,6 +126,9 @@ public class DefaultDatabaseWriterExecutor {
                     }
 
                     dmlStatusAndWarningSender.sendStatusToListeners(row, result);
+                    if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
+                       commitIfNotFailOnError(executionData);
+                    }
                 }catch(CanceledExecutionException e) {
                     rollBackOrCommitBasedOnFailOnError(executionData);
                     throw e;
@@ -145,7 +163,6 @@ public class DefaultDatabaseWriterExecutor {
         PreparedStatement ps = executionData.getPreparedStatement();
         RowInput rowInput = fillProperties.getRowInput();
         ExecutionMonitor exec = executionData.getExecutionMonitor();
-
         int batchSize = executionData.getBatchSize();
 
         DataRow row;
@@ -164,7 +181,11 @@ public class DefaultDatabaseWriterExecutor {
                         try {
                             executeBatchAndSendStatuses(executionData, fillProperties, cachedDataRows,
                                 dmlStatusAndWarningSender);
+                            if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
+                                commitIfNotFailOnError(executionData);
+                            }
                         }finally {
+                            ps.clearBatch();
                             cachedDataRows.clear();
                             count = 0;
                         }
@@ -186,6 +207,20 @@ public class DefaultDatabaseWriterExecutor {
             throw new ExecutionException(e);
         }
         return dmlResult;
+    }
+
+
+    /**
+     * @return if  commit is needed after every execution to avoid full rollback in case of error
+     */
+    protected boolean isCommitNeededOnFailOnErrorAfterEveryExecution() {
+        return false;
+    }
+
+    private void commitIfNotFailOnError(final ExecutionData executionData) throws SQLException {
+        if (!executionData.isFailOnError()) {
+            executionData.getConnection().commit();
+        }
     }
 
     /** Execute database data manipulation statement in batch mode and send statuses
@@ -347,14 +382,21 @@ public class DefaultDatabaseWriterExecutor {
         final String errorMsg, final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender,
         final DefaultDMLResult dmlResult) throws SQLException {
 
-        LOGGER.info(errorMsg);
-        dmlStatusAndWarningSender.sendWarningToListeners(errorMsg, exception);
-        dmlResult.addWarning(errorMsg);
+        logErrorSendWarningAndAddToResult(exception, errorMsg, dmlStatusAndWarningSender, dmlResult);
 
         if (executionData.isFailOnError()) {
             rollBack(executionData);
             throw new SQLException(errorMsg, exception);
+        }else {
+            executionData.getConnection().commit();
         }
+    }
+
+    private void logErrorSendWarningAndAddToResult(final SQLException exception, final String errorMsg,
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final DefaultDMLResult dmlResult) {
+        LOGGER.info(errorMsg);
+        dmlStatusAndWarningSender.sendWarningToListeners(errorMsg, exception);
+        dmlResult.addWarning(errorMsg);
     }
 
 }

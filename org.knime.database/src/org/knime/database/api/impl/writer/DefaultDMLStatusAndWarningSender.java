@@ -84,14 +84,13 @@ public class DefaultDMLStatusAndWarningSender {
     public void sendStatusesToListeners(final List<DataRow> dataRows, final int[] results,
         final SQLException sqlException) {
 
-        Stack<SQLException> sqlExceptions = checkExceptionNumberAndMakeStackOrClear(results, sqlException);
-
         int count = dataRows.size();
         if (results != null && results.length == count) {
+            Stack<SQLException> sqlExceptions = checkExceptionNumberAndMakeStackOrClear(results, sqlException);
             DMLStatus[] dmlStatuses = makeStatusForEveryRow(dataRows, results, sqlExceptions);
             sendStatusesToListeners(dmlStatuses);
         } else {
-            DMLStatus[] dmlStatusArray =  makeDMLStatusesWithTheSameWarning(dataRows);
+            DMLStatus[] dmlStatusArray =  makeDMLStatusesWithTheSameWarning(dataRows,sqlException);
             sendStatusesToListeners(dmlStatusArray);
         }
     }
@@ -100,15 +99,13 @@ public class DefaultDMLStatusAndWarningSender {
         final SQLException sqlException) {
 
         if (sqlException != null) {
-
             Stack<SQLException> sqlExceptions= new Stack<>();
-            SQLException sqlEx = sqlException.getNextException();
-            sqlEx.forEach( ex -> { sqlExceptions.add((SQLException)ex); } );
+            sqlException.forEach( ex -> { sqlExceptions.add((SQLException)ex); } );
 
-            if (sqlExceptions.size() != getFailedRowNumber(results)) {
-                return null;
+            if (sqlExceptions.size() == getFailedRowNumber(results) || sqlExceptions.size()-1 == getFailedRowNumber(results)) {
+                return sqlExceptions;
             }
-            return sqlExceptions;
+            return null;
 
         }else {
             return null;
@@ -152,12 +149,12 @@ public class DefaultDMLStatusAndWarningSender {
         return dmlStatus;
     }
 
-    private DMLStatus[] makeDMLStatusesWithTheSameWarning(final List<DataRow> dataRows) {
+    private DMLStatus[] makeDMLStatusesWithTheSameWarning(final List<DataRow> dataRows, final SQLException sqlException) {
         DMLStatus[] dmlStatuses = new DefaultDMLStatus[dataRows.size()];
         int i = 0;
         for (DataRow row : dataRows) {
             dmlStatuses[i] = ( new DefaultDMLStatus(row, Statement.EXECUTE_FAILED,
-                new SQLException("Something happened while batch execution. Some of the rows could be executed.")) );
+                new SQLException("Something happened while batch execution. Some of the rows could be executed. ")) );
             i++;
         }
         return dmlStatuses;

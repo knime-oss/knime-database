@@ -85,6 +85,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
                 m_hasNext = m_resultSet.next();
                 ret = m_hasNext;
                 m_rowReadSinceLastHasNext = false;
+
+                if ( !ret ) {
+                    closeResultSet();
+                }
+
             }else {
                 ret = m_hasNext;
             }

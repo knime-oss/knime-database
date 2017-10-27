@@ -114,19 +114,6 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithFailOnError  extend
 		}
 	}
 
-	private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
-			throws CanceledExecutionException, SQLException {
-		final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-		final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-		final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
-
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-				new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
-
-		final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-		structureManipulator.createTable(executionMonitor, tableParameters);
-	}
-
 	@Test(expected = SQLException.class)
 	public void failOnInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
 		//given
@@ -163,7 +150,7 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithFailOnError  extend
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
@@ -204,7 +191,7 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithFailOnError  extend
 				final DBTableName table = new DBTableName("users", "");
 				createTable(session, executionMonitor, table);
 
-				DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
+				DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
 				DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 				Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 				final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
@@ -235,5 +222,18 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithFailOnError  extend
 				}
 			}
 		}
+
+	private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
+			throws CanceledExecutionException, SQLException {
+		final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+		final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+		final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
+				new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+
+		final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+		structureManipulator.createTable(executionMonitor, tableParameters);
+	}
 
 }

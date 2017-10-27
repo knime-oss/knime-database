@@ -85,7 +85,7 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithoutFailOnError  ext
 	}
 
 	@Test
-	public void failInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
+	public void canInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
 		//given
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
@@ -118,21 +118,8 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithoutFailOnError  ext
 		}
 	}
 
-	private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
-			throws CanceledExecutionException, SQLException {
-		final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-		final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-		final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
-
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-				new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
-
-		final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-		structureManipulator.createTable(executionMonitor, tableParameters);
-	}
-
     @Test
-	public void failOnInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
+	public void canInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
 		//given
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
@@ -160,7 +147,7 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithoutFailOnError  ext
 	}
 
 	@Test(expected=ExecutionException.class)
-	public void failDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
+	public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
 		//given
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
@@ -171,7 +158,7 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithoutFailOnError  ext
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
@@ -201,47 +188,60 @@ public class DefaultDBWriterDBTest_SingleModeWithProblemsWithoutFailOnError  ext
 	}
 
 	@Test(expected=CanceledExecutionException.class)
-	public void failUpdateDatabase_whenUserCancels() throws Exception {
-			//given
-			try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+	public void canUpdateDatabase_whenUserCancels() throws Exception {
+		//given
+		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
-				final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-				DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
+			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
-				final DBTableName table = new DBTableName("users", "");
-				createTable(session, executionMonitor, table);
+			final DBTableName table = new DBTableName("users", "");
+			createTable(session, executionMonitor, table);
 
-				DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
-				DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-				Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-				final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
+			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
 
-				final DBWriter dbWriter = session.getDBWriter();
+			final DBWriter dbWriter = session.getDBWriter();
 
-				dbWriter.insert(executionMonitor, table, insertParameters);
+			dbWriter.insert(executionMonitor, table, insertParameters);
 
-				dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/update.csv");
-				rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-				rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
+			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/update.csv");
+			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
-				Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
+			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
-				final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
+			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
 
-				//when
-				try {
-				dbWriter.update(m_executionMonitor, table, updateParameters);
-				} catch (final CanceledExecutionException e) {
-					//then
-					int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
-					Assert.assertThat(actualRowNumbers, Matchers.is(5));
+			//when
+			try {
+			dbWriter.update(m_executionMonitor, table, updateParameters);
+			} catch (final CanceledExecutionException e) {
+				//then
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-					actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
-					Assert.assertThat(actualRowNumbers, Matchers.is(2));
-					throw e;
-				}
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
+				Assert.assertThat(actualRowNumbers, Matchers.is(2));
+				throw e;
 			}
 		}
+	}
+
+	private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
+			throws CanceledExecutionException, SQLException {
+		final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+		final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+		final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
+				new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+
+		final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+		structureManipulator.createTable(executionMonitor, tableParameters);
+	}
 
 }

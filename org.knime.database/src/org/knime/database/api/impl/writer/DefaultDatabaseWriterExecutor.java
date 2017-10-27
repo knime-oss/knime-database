@@ -67,7 +67,6 @@ public class DefaultDatabaseWriterExecutor {
                             executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
 
             DMLResult dmlResult;
-
             if (executionData.isBatchMode()) {
                 dmlResult = executeInBatchMode(executionData, fillProperties, dmlStatusAndWarningSender);
             }else {
@@ -76,6 +75,19 @@ public class DefaultDatabaseWriterExecutor {
 
             connection.commit();
 
+            return dmlResult;
+        }catch (SQLException e) {
+            return processErrorWhilePreparation(executionData, dmlStatusAndWarningSender, e);
+        }
+    }
+
+    private DMLResult processErrorWhilePreparation(final ExecutionData executionData,
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final SQLException e) throws SQLException {
+        if (executionData.isFailOnError()){
+            throw e;
+        }else {
+            DefaultDMLResult dmlResult = new DefaultDMLResult();
+            logErrorSendWarningAndAddToResult(e, "Error while preparation", dmlStatusAndWarningSender, dmlResult);
             return dmlResult;
         }
     }
@@ -114,7 +126,9 @@ public class DefaultDatabaseWriterExecutor {
                     }
 
                     dmlStatusAndWarningSender.sendStatusToListeners(row, result);
-                    commitIfNotFailOnError(executionData);
+                    if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
+                       commitIfNotFailOnError(executionData);
+                    }
                 }catch(CanceledExecutionException e) {
                     rollBackOrCommitBasedOnFailOnError(executionData);
                     throw e;
@@ -368,9 +382,7 @@ public class DefaultDatabaseWriterExecutor {
         final String errorMsg, final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender,
         final DefaultDMLResult dmlResult) throws SQLException {
 
-        LOGGER.info(errorMsg);
-        dmlStatusAndWarningSender.sendWarningToListeners(errorMsg, exception);
-        dmlResult.addWarning(errorMsg);
+        logErrorSendWarningAndAddToResult(exception, errorMsg, dmlStatusAndWarningSender, dmlResult);
 
         if (executionData.isFailOnError()) {
             rollBack(executionData);
@@ -378,6 +390,13 @@ public class DefaultDatabaseWriterExecutor {
         }else {
             executionData.getConnection().commit();
         }
+    }
+
+    private void logErrorSendWarningAndAddToResult(final SQLException exception, final String errorMsg,
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final DefaultDMLResult dmlResult) {
+        LOGGER.info(errorMsg);
+        dmlStatusAndWarningSender.sendWarningToListeners(errorMsg, exception);
+        dmlResult.addWarning(errorMsg);
     }
 
 }

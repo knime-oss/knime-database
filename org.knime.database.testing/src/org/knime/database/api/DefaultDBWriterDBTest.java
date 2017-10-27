@@ -61,6 +61,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
+@SuppressWarnings({"boxing", "javadoc","unchecked"})
 public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Rule

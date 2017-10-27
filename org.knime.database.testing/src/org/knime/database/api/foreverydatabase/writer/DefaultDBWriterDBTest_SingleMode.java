@@ -20,12 +20,10 @@ package org.knime.database.api.foreverydatabase.writer;
 
 import static org.knime.database.api.DataTableFromCSV.createDataTableMockFromCSV;
 
-import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.TimeZone;
 import java.util.concurrent.ExecutionException;
 
 import org.hamcrest.Matchers;
@@ -52,19 +50,6 @@ import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
-import org.knime.database.types.converter.binary.DBTypeConverterBinary;
-import org.knime.database.types.converter.bit.DBTypeConverterBoolean;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterDuration;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDate;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDateTime;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalTime;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterPeriod;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterZonedDateTime;
-import org.knime.database.types.converter.numeric.DBTypeConverterDouble;
-import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
-import org.knime.database.types.converter.numeric.DBTypeConverterLong;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
@@ -76,6 +61,10 @@ import org.mockito.junit.MockitoRule;
  */
 @SuppressWarnings({"javadoc", "boxing", "unchecked"})
 public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTest {
+
+
+	private final static int BATCH_SIZE = 1;
+	private final static boolean FAIL_ON_ERROR = false;
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
@@ -90,34 +79,14 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 		super(testsetName, database);
 	}
 
-
-	private void addConverterFactoriesToTypeRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
-
-		//FIXME typeregister add converters somewhere else, and binary converter const param
-		 typeConverterRegistry.add( new KNIME2DBTypeConverterFactory[] {
-				 						new DBTypeConverterInteger(),
-				 						new DBTypeConverterBoolean(),
-				 						new DBTypeConverterDuration(),
-				 						new DBTypeConverterLocalDate(),
-				 						new DBTypeConverterLocalDateTime(),
-				 						new DBTypeConverterLocalTime(),
-				 						new DBTypeConverterZonedDateTime(TimeZone.getDefault()),
-				 						new DBTypeConverterPeriod(),
-				 						new DBTypeConverterDouble(),
-				 						new DBTypeConverterLong(),
-				 						new DBTypeConverterBinary(null)
-		 							} );
-	}
-
-
 	@Test
-	public void canInsertRowsToDatabase_whenFailOnErrorIsFalse() throws Exception {
+	public void canInsertRowsToDatabase() throws Exception {
 		//given
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
+			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
 			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
@@ -130,11 +99,10 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-
 			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(1, false, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -150,40 +118,6 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 		}
 	}
 
-
-	@Test(expected = SQLException.class)
-	public void failOnInsertRowsToDatabase_whenThereIsAnInvalidColumnWhenFailOnError() throws Exception {
-		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
-
-			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-			addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
-
-			final DBTableName table = new DBTableName("users", "");
-			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
-
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
-
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, tableParameters);
-
-
-			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insertInvalidColumn.csv");
-			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			final Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(1, true, rowCount, rowInput);
-
-			final DBWriter dbWriter = session.getDBWriter();
-
-			//when
-			dbWriter.insert(executionMonitor, table, insertParameters);
-		}
-	}
-
 	@Test
 	public void canDeleteFromDatabase() throws Exception {
 		//given
@@ -191,7 +125,7 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
+			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
 			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
@@ -204,11 +138,10 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(1, false, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -217,7 +150,7 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/delete.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final DeleteParameters deleteParameters = new DeleteParameters(1, false, rowCount, rowInput, new String[] {"userid", "username"});
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"userid", "username"});
 
 			//when
 			dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -238,7 +171,7 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
+			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
 			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
@@ -251,11 +184,10 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(1, false, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -268,7 +200,7 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 			Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
 			Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0), dataRowList.get(1)).thenThrow(InterruptedException.class);
 
-			final DeleteParameters deleteParameters = new DeleteParameters(1, false, rowCount, m_rowInput, new String[] {"userid", "username"});
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, m_rowInput, new String[] {"userid", "username"});
 			//when
 			try {
 				dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -282,57 +214,6 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 	}
 
 
-
-	@Test(expected=ExecutionException.class)
-	public void canDeleteFromDatabase_whenInterruptTheRowPollingWithFailOnError() throws Exception {
-		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
-
-			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-			addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
-
-			final DBTableName table = new DBTableName("users", "");
-			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
-
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
-
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, tableParameters);
-
-
-			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
-			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			final Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(1, false, rowCount, rowInput);
-
-			final DBWriter dbWriter = session.getDBWriter();
-
-			dbWriter.insert(executionMonitor, table, insertParameters);
-
-			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/delete.csv");
-
-			final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
-			final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
-			Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-			Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0), dataRowList.get(1)).thenThrow(InterruptedException.class);
-
-			final DeleteParameters deleteParameters = new DeleteParameters(1, true, rowCount, m_rowInput, new String[] {"userid", "username"});
-			//when
-			try {
-				dbWriter.delete(executionMonitor, table, deleteParameters);
-			}catch(final ExecutionException e){
-				//then
-				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
-				Assert.assertThat(actualRowNumbers, Matchers.is(5));
-				throw e;
-			}
-		}
-	}
-
 	@Test
 	public void canUpdateDatabase() throws Exception {
 		//given
@@ -340,7 +221,7 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
+			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
 			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
@@ -353,11 +234,10 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(1, false, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -367,7 +247,7 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
-			final UpdateParameters updateParameters = new UpdateParameters(1, false, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
+			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
 
 			//when
 			dbWriter.update(executionMonitor, table, updateParameters);
@@ -383,13 +263,13 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 
 
 	@Test
-	public void canMergeDatabase_whenModeIsSingle() throws Exception {
+	public void canMergeDatabase() throws Exception {
 		//given
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
+			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
 			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
@@ -402,11 +282,10 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/simpleInsert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(1, false, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -416,7 +295,7 @@ public class DefaultDBWriterDBTest_SingleMode  extends AbstractParametrizedDBTes
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
-			final MergeParameters mergeParameters = new MergeParameters(1, false, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
+			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
 
 			//when
 			dbWriter.merge(executionMonitor, table, mergeParameters);

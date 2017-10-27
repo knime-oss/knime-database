@@ -72,7 +72,7 @@ public class DialogTester {
         JdbcProperties jdbcProperties = new JdbcProperties( dbSpecificProperties);
 
         final SettableDriverLocator driverLocator = new SettableDriverLocator( "Name 3", new String[]{ "File 1", "File 2"}, "Class name 1",
-            new DBType( "DB Type 1"), "Description", "1502",  "url template", knimedbProperties, jdbcProperties);
+            new DBType( "DB Type 1"), "Description", "1502", knimedbProperties, jdbcProperties);
 
 System.out.println( "main() : getJdbcProperties() = " + driverLocator.getJdbcProperties().getProperties());
 System.out.println( "main() : getKNIMEDBProperties().getDBSpecificProperties() = " + driverLocator.getKNIMEDBProperties().getDBSpecificProperties());

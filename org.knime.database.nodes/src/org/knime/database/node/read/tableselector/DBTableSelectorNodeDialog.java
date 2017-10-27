@@ -89,6 +89,11 @@ public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
             try {
                 DatabaseConnectionPortObjectSpec dbSpec = (DatabaseConnectionPortObjectSpec) specs[0];
                 DBMetadataProvider metadataProvider;
+                /* TODO: [AP-8216]
+                 * - Get SessionID from the NodeSettings
+                 * - Get Session from the DBSessionCache by SessionID
+                 * - Get DBMetadataProvider from the DBSession
+                 */
                 //metadataProvider = new DefaultDBMetadataProvider();
                 //m_comp.updateMetadataProvider(metadataProvider);
                 m_comp.loadSettingsFrom(settings, specs);

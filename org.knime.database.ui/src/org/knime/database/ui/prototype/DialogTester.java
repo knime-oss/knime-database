@@ -60,7 +60,7 @@ import org.knime.database.ui.DriverEditorDialog;
 import org.knime.database.ui.data.SettableDriverLocator;
 
 public class DialogTester {
-    public static void main(final String[] args) {
+    public static void main( final String[] args) {
         Display display = new Display();
         Shell shell = new Shell(display);
 

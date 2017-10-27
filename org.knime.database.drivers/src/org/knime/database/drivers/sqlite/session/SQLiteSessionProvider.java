@@ -20,6 +20,7 @@ package org.knime.database.drivers.sqlite.session;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
+import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBReader;
 import org.knime.database.api.DBSessionProviderParameters;
 import org.knime.database.api.DBStatementGenerator;
@@ -29,6 +30,7 @@ import org.knime.database.api.DBWriter;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
+import org.knime.database.api.impl.DefaultDBMetadataProvider;
 import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
@@ -46,11 +48,11 @@ import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 public class SQLiteSessionProvider extends DefaultDBSessionProvider {
 
 	private SQLiteSessionProvider(final DBType dbType, final Version supportedDBVersion,
-			final DBMetaDataReader dbMetaDataReader, final DBReader dbReader,
+			final DBMetaDataReader dbMetaDataReader, final DBMetadataProvider dbMetadataProvider, final DBReader dbReader,
 			final DBStructureManipulator dbStructureManipulator, final DBWriter dbWriter,
 			final DBStatementManipulator dbStatementManipulator, final DBStatementGenerator dbStatementGenerator,
 			final DBTypeConverterRegistry typeConverterRegistry) {
-		super(dbType, supportedDBVersion, dbMetaDataReader, dbReader, dbStructureManipulator, dbWriter,
+		super(dbType, supportedDBVersion, dbMetaDataReader, dbMetadataProvider, dbReader, dbStructureManipulator, dbWriter,
 				dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);
 	}
 
@@ -69,6 +71,8 @@ public class SQLiteSessionProvider extends DefaultDBSessionProvider {
 		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(connectionProvider,
 				knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
 
+		final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(connectionProvider, knimedbProperties);
+
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, statementManipulator,
@@ -76,7 +80,7 @@ public class SQLiteSessionProvider extends DefaultDBSessionProvider {
 		final DBWriter dbWriter = new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
 				statementGenerator);
 
-		return new SQLiteSessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader, structureManipulator,
+		return new SQLiteSessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbMetaDataProvider, dbReader, structureManipulator,
 				dbWriter, statementManipulator, statementGenerator, typeConverterRegistry);
 	}
 

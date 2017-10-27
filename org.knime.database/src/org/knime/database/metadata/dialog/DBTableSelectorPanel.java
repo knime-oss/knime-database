@@ -61,7 +61,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-import org.knime.database.metadata.DBMetadataProvider;
+import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selected.SelectedTableFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;

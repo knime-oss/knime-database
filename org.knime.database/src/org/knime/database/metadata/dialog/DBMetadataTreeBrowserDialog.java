@@ -60,7 +60,7 @@ import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
-import org.knime.database.metadata.DBMetadataProvider;
+import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
 import org.knime.database.metadata.model.DBObject;

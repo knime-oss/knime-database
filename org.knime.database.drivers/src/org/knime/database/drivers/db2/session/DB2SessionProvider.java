@@ -20,6 +20,7 @@ package org.knime.database.drivers.db2.session;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
+import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBReader;
 import org.knime.database.api.DBSessionProviderParameters;
 import org.knime.database.api.DBStatementGenerator;
@@ -29,6 +30,7 @@ import org.knime.database.api.DBWriter;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
+import org.knime.database.api.impl.DefaultDBMetadataProvider;
 import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.common.session.DefaultDBSessionProvider;
@@ -45,12 +47,12 @@ import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 public class DB2SessionProvider extends DefaultDBSessionProvider {
 
 	private DB2SessionProvider(final DBType dbType, final Version supportedDBVersion,
-			final DBMetaDataReader dbMetaDataReader, final DBReader dbReader,
+			final DBMetaDataReader dbMetaDataReader, final DBMetadataProvider dbMetadataProvider, final DBReader dbReader,
 			final DBStructureManipulator dbStructureManipulator, final DBWriter dbWriter,
 			final DBStatementManipulator dbStatementManipulator, final DBStatementGenerator dbStatementGenerator,
 			final DBTypeConverterRegistry typeConverterRegistry) {
-		super(dbType, supportedDBVersion, dbMetaDataReader, dbReader, dbStructureManipulator, dbWriter,
-				dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);
+		super(dbType, supportedDBVersion, dbMetaDataReader, dbMetadataProvider, dbReader, dbStructureManipulator,
+				dbWriter, dbStatementManipulator, dbStatementGenerator, typeConverterRegistry);
 	}
 
 	public static DB2SessionProvider create(final DBType dbType, final Version supportedDBVersion,
@@ -68,6 +70,8 @@ public class DB2SessionProvider extends DefaultDBSessionProvider {
 		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(connectionProvider,
 				knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
 
+		final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(connectionProvider, knimedbProperties);
+
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, statementManipulator,
@@ -75,8 +79,8 @@ public class DB2SessionProvider extends DefaultDBSessionProvider {
 		final DBWriter dbWriter = new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
 				statementGenerator);
 
-		return new DB2SessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader, structureManipulator,
-				dbWriter, statementManipulator, statementGenerator, typeConverterRegistry);
+		return new DB2SessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbMetaDataProvider, dbReader,
+				structureManipulator, dbWriter, statementManipulator, statementGenerator, typeConverterRegistry);
 	}
 
 }

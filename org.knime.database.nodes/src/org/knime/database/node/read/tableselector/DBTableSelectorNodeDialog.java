@@ -54,7 +54,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
-import org.knime.database.metadata.DBMetadataProvider;
+import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.metadata.dialog.DBTableSelectorDialogComponent;
 import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
 import org.knime.database.metadata.filter.selected.SelectedTableFilter;
@@ -89,10 +89,10 @@ public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
             try {
                 DatabaseConnectionPortObjectSpec dbSpec = (DatabaseConnectionPortObjectSpec) specs[0];
                 DBMetadataProvider metadataProvider;
-                metadataProvider = new DBMetadataProvider(getCredentialsProvider(),
-                    dbSpec.getConnectionSettings(getCredentialsProvider()));
-                m_comp.updateMetadataProvider(metadataProvider);
+                //metadataProvider = new DefaultDBMetadataProvider();
+                //m_comp.updateMetadataProvider(metadataProvider);
                 m_comp.loadSettingsFrom(settings, specs);
+                throw new InvalidSettingsException("e");
             } catch (InvalidSettingsException e) {
                 throw new NotConfigurableException(e.getMessage(), e);
             }

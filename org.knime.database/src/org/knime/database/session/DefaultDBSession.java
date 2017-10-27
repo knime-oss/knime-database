@@ -54,6 +54,7 @@ import java.util.Objects;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
+import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBReader;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBSessionID;
@@ -129,6 +130,14 @@ public class DefaultDBSession implements DBSession {
     @Override
     public DBMetaDataReader getDBMetaDataReader() {
         return m_dbSessionProvider.getDBMetaDataReader();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBMetadataProvider getDBMetadataProvider() {
+        return m_dbSessionProvider.getDBMetadataProvider();
     }
 
     /**
@@ -250,4 +259,5 @@ public class DefaultDBSession implements DBSession {
     public void close() throws Exception {
         m_connectionManager.close();
     }
+
 }

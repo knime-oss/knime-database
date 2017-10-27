@@ -86,7 +86,7 @@ import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.util.SwingWorkerWithContext;
-import org.knime.database.metadata.DBMetadataProvider;
+import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.metadata.filter.search.EmptyNodeFilter;
 import org.knime.database.metadata.filter.search.FilteredDBMetadata;
 import org.knime.database.metadata.filter.search.SearchFilter;

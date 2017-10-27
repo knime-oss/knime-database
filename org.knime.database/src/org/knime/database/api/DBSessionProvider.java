@@ -63,6 +63,11 @@ public interface DBSessionProvider extends DBSessionProviderID {
     DBMetaDataReader getDBMetaDataReader();
 
     /**
+     * @return the {@link DBMetadataProvider} that provides meta data information for table creator node
+     */
+    DBMetadataProvider getDBMetadataProvider();
+
+    /**
      * @return the {@link DBReader} that provides methods to execute queries and to read the result from the database
      */
     DBReader getDBReader();

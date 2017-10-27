@@ -46,7 +46,7 @@
  * History
  *   Mar 7, 2017 (adewi): created
  */
-package org.knime.database.metadata;
+package org.knime.database.api.impl;
 
 import java.io.IOException;
 import java.security.InvalidKeyException;
@@ -57,69 +57,58 @@ import javax.crypto.BadPaddingException;
 import javax.crypto.IllegalBlockSizeException;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.port.database.DatabaseConnectionSettings;
-import org.knime.core.node.workflow.CredentialsProvider;
-import org.knime.database.metadata.impl.SchemaCrawlerMetadataImpl;
+import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.model.DBMetadata;
 
 /**
- * DB metadata provider to provide DBMetadata.
+ * Default DB metadata provider to provide DBMetadata.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  * @since 3.4
  */
-public class DBMetadataProvider {
+public class DefaultDBMetadataProvider implements DBMetadataProvider {
 
-    private final CredentialsProvider m_cp;
-
-    private final DatabaseConnectionSettings m_settings;
-
+    private final ConnectionProvider m_connectionProvider;
+    private final KNIMEDBProperties m_knimeDBProperties;
     private DBMetadata m_metadata;
-
     private Timestamp m_timestamp;
 
     /**
      * Create a new DBMetadataProvider.
-     *
-     * @param cp the credentials provider
-     * @param settings the connection settings
+     * @param connectionProvider
+     * @param knimeDBProperties
      */
-    public DBMetadataProvider(final CredentialsProvider cp, final DatabaseConnectionSettings settings) {
-        m_cp = cp;
-        m_settings = settings;
+    public DefaultDBMetadataProvider(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimeDBProperties) {
+        m_connectionProvider = connectionProvider;
+        m_knimeDBProperties = knimeDBProperties;
         m_metadata = null;
     }
 
     /**
-     * Get the metadata.
-     *
-     * @return the DBMetadata
+     * {@inheritDoc}
      */
+    @Override
     public DBMetadata getMetadata() {
         return m_metadata;
     }
 
     /**
-     * Fetch the metadata from the database.
-     *
-     * @throws SQLException
-     * @throws InvalidSettingsException
-     * @throws IOException
-     * @throws IllegalBlockSizeException
-     * @throws BadPaddingException
-     * @throws InvalidKeyException
+     * {@inheritDoc}
      */
+    @Override
     public void refresh() throws SQLException, InvalidSettingsException, IOException, InvalidKeyException,
         BadPaddingException, IllegalBlockSizeException {
-        m_metadata = new SchemaCrawlerMetadataImpl(m_settings, m_cp);
-        m_timestamp = new Timestamp(System.currentTimeMillis());
+
+        /*m_metadata = new SchemaCrawlerMetadataImpl(m_settings, m_cp);
+        m_timestamp = new Timestamp(System.currentTimeMillis());*/
     }
 
     /**
-     * The timestamp when the metadata is last refreshed.
-     *
-     * @return the timestamp
+     * {@inheritDoc}
      */
+    @Override
     public Timestamp getTimestamp() {
         return m_timestamp;
     }

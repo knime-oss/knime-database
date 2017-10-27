@@ -20,6 +20,7 @@ package org.knime.database.drivers.postgres.session;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
+import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBReader;
 import org.knime.database.api.DBSessionProviderParameters;
 import org.knime.database.api.DBStatementGenerator;
@@ -29,6 +30,7 @@ import org.knime.database.api.DBWriter;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
+import org.knime.database.api.impl.DefaultDBMetadataProvider;
 import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
@@ -47,41 +49,44 @@ import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
  */
 public class PostgresSessionProvider extends DefaultDBSessionProvider{
 
-	private PostgresSessionProvider(final DBType dbType, final Version supportedDBVersion, final DBMetaDataReader dbMetaDataReader,
+	private PostgresSessionProvider(final DBType dbType, final Version supportedDBVersion,
+			final DBMetaDataReader dbMetaDataReader, final DBMetadataProvider dbMetadataProvider,
 			final DBReader dbReader, final DBStructureManipulator dbStructureManipulator, final DBWriter dbWriter,
 			final DBStatementManipulator dbStatementManipulator, final DBStatementGenerator dbStatementGenerator,
 			final DBTypeConverterRegistry typeConverterRegistry) {
-		super(dbType, supportedDBVersion, dbMetaDataReader, dbReader, dbStructureManipulator, dbWriter,
+		super(dbType, supportedDBVersion, dbMetaDataReader, dbMetadataProvider, dbReader, dbStructureManipulator, dbWriter,
 				dbStatementManipulator,	dbStatementGenerator, typeConverterRegistry);
 	}
 
 	public static PostgresSessionProvider create(final DBType dbType, final Version supportedDBVersion,
-		        final DBSessionProviderParameters sessionParameters) {
-		        final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
-		        final KNIMEDBProperties knimedbProperties = sessionParameters.getKnimedbProperties();
-		        final TransactionHandler transactionHandler = sessionParameters.getTransactionHandler();
+        final DBSessionProviderParameters sessionParameters) {
+        final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
+        final KNIMEDBProperties knimedbProperties = sessionParameters.getKnimedbProperties();
+        final TransactionHandler transactionHandler = sessionParameters.getTransactionHandler();
 
-		        final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
+        final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
 
-		        final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
+        final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
 
-		        final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator);
+        final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator);
 
-		        final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
-		            knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
+        final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
+            knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
 
-		        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
-		            statementManipulator, knimedbProperties, typeConverterRegistry);
+        final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(connectionProvider, knimedbProperties);
 
-		        final PostgresDatabaseWriterExecutor postgresWriterExecutor = new PostgresDatabaseWriterExecutor();
+        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
+            statementManipulator, knimedbProperties, typeConverterRegistry);
 
-		        final DBWriter dbWriter =
-		            new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
-		            					statementGenerator, postgresWriterExecutor);
+        final PostgresDatabaseWriterExecutor postgresWriterExecutor = new PostgresDatabaseWriterExecutor();
 
-		        return new PostgresSessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbReader,
-		            dbStructureManipulator, dbWriter, statementManipulator, statementGenerator, typeConverterRegistry);
+        final DBWriter dbWriter =
+            new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
+            					statementGenerator, postgresWriterExecutor);
+
+        return new PostgresSessionProvider(dbType, supportedDBVersion, dbMetaDataReader, dbMetaDataProvider, dbReader,
+            dbStructureManipulator, dbWriter, statementManipulator, statementGenerator, typeConverterRegistry);
 		    }
 
 }

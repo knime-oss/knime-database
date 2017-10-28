@@ -28,6 +28,7 @@ import java.util.Properties;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
@@ -35,8 +36,9 @@ import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
-import org.knime.database.session.DBSessionFactory;
+import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DefaultDBSessionInformation;
+import org.mockito.Mockito;
 
 /**
  *
@@ -45,6 +47,8 @@ import org.knime.database.session.DefaultDBSessionInformation;
  */
 public class DBSessionTestHelper {
 
+	private static final DBSessionCache SESSION_CASH = DBSessionCache.getInstance();
+
 	private static final Map<DBType, KNIMEDBProperties> DB_TYPE_TO_PROPERTIES_MAP = new HashMap<>();
 	static {
 		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.DEFAULT, DEFAULT_PROPERTIES);
@@ -52,7 +56,7 @@ public class DBSessionTestHelper {
 		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.IBM_DB2, IBM_DB2_DEFAULT_PROPERTIES);
 	}
 
-	public static DBSession createDBSession(final Database<?> database) {
+	public static DBSession createDBSession(final Database<?> database) throws Exception {
 
 		final DBType dbType = database.getDbType();
 
@@ -69,10 +73,18 @@ public class DBSessionTestHelper {
 
 		final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
 
-		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, dbVersion, driverDefinition,
-				connProperties, knimedbProperties, jdbcProperties);
+		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, dbVersion,
+				new DBSessionID(createSessionID(database)), driverDefinition, connProperties, knimedbProperties,
+				jdbcProperties);
 
-		return DBSessionFactory.create(sessionInfo);
+		final DBSession dbSession = Mockito.spy(SESSION_CASH.getOrCreate(sessionInfo));
+		Mockito.doNothing().when(dbSession).close();
+
+		return dbSession;
+	}
+
+	private static String createSessionID(final Database<?> database) {
+		return database.getUrl() + database.getUser();
 	}
 
 }

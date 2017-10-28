@@ -111,6 +111,7 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
         final KNIMEDBProperties knimeProperties, final JdbcProperties jdbcProperties) {
         Objects.requireNonNull(type, "type must not be null");
         Objects.requireNonNull(dbVersion, "dbVersion must not be null");
+        Objects.requireNonNull(id, "id must not be null");
         Objects.requireNonNull(driverDefinition, "driverDefinition must not be null");
         Objects.requireNonNull(connProperties, "connProperties must not be null");
         Objects.requireNonNull(knimeProperties, "knimeProperties must not be null");

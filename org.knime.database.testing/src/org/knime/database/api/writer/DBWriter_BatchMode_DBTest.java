@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.api.foreverydatabase.writer;
+package org.knime.database.api.writer;
 
 import static org.knime.database.api.DataTableFromCSV.createDataTableMockFromCSV;
 
@@ -64,7 +64,7 @@ import org.mockito.junit.MockitoRule;
  * @author Mor Kalla, KNIME.com
  */
 @SuppressWarnings({"javadoc", "boxing", "unchecked"})
-public class DefaultDBWriterDBTest_BatchMode  extends AbstractParametrizedDBTest {
+public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 
 
 	private final static int BATCH_SIZE = 3;
@@ -79,7 +79,7 @@ public class DefaultDBWriterDBTest_BatchMode  extends AbstractParametrizedDBTest
 	@Mock
 	private RowInput m_rowInput;
 
-	public DefaultDBWriterDBTest_BatchMode(final String testsetName, final Database<?> database) {
+	public DBWriter_BatchMode_DBTest(final String testsetName, final Database<?> database) {
 		super(testsetName, database);
 	}
 

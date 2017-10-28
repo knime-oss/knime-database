@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.api.foreverydatabase.writer;
+package org.knime.database.api.writer;
 
 import java.util.TimeZone;
 

@@ -48,18 +48,13 @@
  */
 package org.knime.database.api.impl;
 
-import java.io.IOException;
-import java.security.InvalidKeyException;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 
-import javax.crypto.BadPaddingException;
-import javax.crypto.IllegalBlockSizeException;
-
-import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.metadata.impl.DefaultDBMetadata;
 import org.knime.database.metadata.model.DBMetadata;
 
 /**
@@ -98,12 +93,11 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
      * {@inheritDoc}
      */
     @Override
-    public void refresh() throws SQLException, InvalidSettingsException, IOException, InvalidKeyException,
-        BadPaddingException, IllegalBlockSizeException {
-
-        /*m_metadata = new SchemaCrawlerMetadataImpl(m_settings, m_cp);
-        m_timestamp = new Timestamp(System.currentTimeMillis());*/
+    public void refresh() throws SQLException{
+        m_metadata = new DefaultDBMetadata(m_connectionProvider, m_knimeDBProperties);
+        m_timestamp = new Timestamp(System.currentTimeMillis());
     }
+
 
     /**
      * {@inheritDoc}

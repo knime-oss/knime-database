@@ -48,21 +48,16 @@
  */
 package org.knime.database.metadata.impl;
 
-import java.io.IOException;
-import java.security.InvalidKeyException;
 import java.sql.Connection;
 import java.sql.JDBCType;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Collection;
 
-import javax.crypto.BadPaddingException;
-import javax.crypto.IllegalBlockSizeException;
-
-import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.port.database.DatabaseConnectionSettings;
-import org.knime.core.node.workflow.CredentialsProvider;
+import org.knime.database.api.DBSchemaObject;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.metadata.model.DBColumnContainer;
 import org.knime.database.metadata.model.DBMetadata;
@@ -93,30 +88,23 @@ public class SchemaCrawlerMetadataImpl implements DBMetadata {
 
     private final SchemaCrawlerCatalog m_catalog;
 
-    private final DatabaseConnectionSettings m_settings;
+    private final ConnectionProvider m_connectionProvider;
 
-    private final CredentialsProvider m_cp;
+    private final KNIMEDBProperties m_knimeDBProperties;
 
     private final Iterable<DBSchema> m_schemas;
 
     /**
-     * Constructor for the DBMetadata. It fetches the new metadata information using SchemaCrawler.
-     *
-     * @param settings the database connection settings
-     * @param cp the credentials provider
+     * Constructor for the DBMetadata. It fetches metadata information.
+     * @param connectionProvider
+     * @param knimeDBProperties
      *
      * @throws SQLException
-     * @throws IOException
-     * @throws InvalidSettingsException
-     * @throws IllegalBlockSizeException
-     * @throws BadPaddingException
-     * @throws InvalidKeyException
      */
-    public SchemaCrawlerMetadataImpl(final DatabaseConnectionSettings settings, final CredentialsProvider cp) throws SQLException,
-        InvalidKeyException, BadPaddingException, IllegalBlockSizeException, InvalidSettingsException, IOException {
-//        Utility.setApplicationLogLevel(Level.OFF);
-        m_settings = settings;
-        m_cp = cp;
+    public SchemaCrawlerMetadataImpl(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimeDBProperties)
+            throws SQLException{
+        m_connectionProvider = connectionProvider;
+        m_knimeDBProperties = knimeDBProperties;
         m_catalog = getCatalog(false, null);
         m_schemas = fetchSchemas();
     }
@@ -128,26 +116,17 @@ public class SchemaCrawlerMetadataImpl implements DBMetadata {
      * @param option if set to null, a default Schemacrawler option will be created, otherwise this will be used
      * @return the DBCatalog
      *
-     * @throws InvalidKeyException
-     * @throws BadPaddingException
-     * @throws IllegalBlockSizeException
-     * @throws InvalidSettingsException
      * @throws SQLException
-     * @throws IOException
      */
     @SuppressWarnings("resource")
-    private SchemaCrawlerCatalog getCatalog(final boolean includeColumns, final SchemaCrawlerOptions option)
-        throws InvalidKeyException, BadPaddingException, IllegalBlockSizeException, InvalidSettingsException,
-        SQLException, IOException {
-        final Connection conn = m_settings.createConnection(m_cp);
+    private SchemaCrawlerCatalog getCatalog(final boolean includeColumns, final SchemaCrawlerOptions option) throws SQLException {
+        final Connection connection = m_connectionProvider.getConnection();
 
-        synchronized (m_settings.syncConnection(conn)) {
-            try {
-                return new SchemaCrawlerCatalog(
-                    SchemaCrawlerUtility.getCatalog(conn, option == null ? getOptions(includeColumns) : option));
-            } catch (SchemaCrawlerException ex) {
-                throw new SQLException("Cannot get catalog from SchemaCrawler. Reason: " + ex.getMessage());
-            }
+        try {
+            return new SchemaCrawlerCatalog(
+                SchemaCrawlerUtility.getCatalog(connection, option == null ? getOptions(includeColumns) : option));
+        } catch (SchemaCrawlerException ex) {
+            throw new SQLException("Cannot get catalog from SchemaCrawler. Reason: " + ex.getMessage());
         }
     }
 
@@ -182,8 +161,9 @@ public class SchemaCrawlerMetadataImpl implements DBMetadata {
      * {@inheritDoc}
      */
     @Override
-    public Iterable<DBSchema> getSchemas() {
-        return m_schemas;
+    public Iterable<DBSchemaObject> getSchemas() {
+        //return m_schemas;
+        return null;
     }
 
     /**
@@ -368,23 +348,12 @@ public class SchemaCrawlerMetadataImpl implements DBMetadata {
                                             return JDBCType.valueOf(
                                                 column.getColumnDataType().getJavaSqlType().getJavaSqlTypeName());
                                         }
-
-//                                        @Override
-//                                        public String getColumnContainerName() {
-//                                            return newTable.getName();
-//                                        }
-//
-//                                        @Override
-//                                        public String getFullColumnContainerName() {
-//                                            return newTable.getFullName();
-//                                        }
                                     };
                                 }
 
                             });
                     }
-                } catch (InvalidKeyException | BadPaddingException | IllegalBlockSizeException
-                        | InvalidSettingsException | SQLException | IOException ex) {
+                } catch ( SQLException ex) {
                     LOGGER.info("Error fetching table columns. Reason: " + ex.getMessage(), ex);
                     m_columns = null;
                 }

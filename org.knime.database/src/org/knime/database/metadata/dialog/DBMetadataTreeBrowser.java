@@ -284,7 +284,7 @@ public class DBMetadataTreeBrowser extends JPanel {
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
         if (dbmetadata != null) {
-            Iterable<DBSchema> schemas = dbmetadata.getSchemas();
+            Iterable<DBSchema> schemas = null;// dbmetadata.getSchemas();
             final DefaultMutableTreeNode schemaNode = new DefaultMutableTreeNode(SCHEMA_LABEL);
             schemaNode.setAllowsChildren(true);
 

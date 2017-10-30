@@ -48,6 +48,7 @@
  */
 package org.knime.database.metadata.filter.search;
 
+import org.knime.database.api.DBSchemaObject;
 import org.knime.database.metadata.impl.ElementWrapper;
 import org.knime.database.metadata.model.DBColumnContainer;
 import org.knime.database.metadata.model.DBMetadata;
@@ -90,8 +91,8 @@ public class FilteredDBMetadata implements DBMetadata {
      * {@inheritDoc}
      */
     @Override
-    public Iterable<DBSchema> getSchemas() {
-        return m_schemas;
+    public Iterable<DBSchemaObject> getSchemas() {
+        return null; //m_schemas;
     }
 
     /**
@@ -100,7 +101,7 @@ public class FilteredDBMetadata implements DBMetadata {
      * @return the Iterable<DBSchema>
      */
     private Iterable<DBSchema> fetchSchemas() {
-        Iterable<DBSchema> schemas = m_metadata.getSchemas();
+        Iterable<DBSchema> schemas = null;//m_metadata.getSchemas();
         return new DBObjectFilterIterator<>(schemas, m_searchFilter, new ElementWrapper<DBSchema, DBSchema>() {
 
             @Override

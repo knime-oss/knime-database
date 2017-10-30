@@ -234,7 +234,6 @@ public class LibrarySelectorComposite extends Composite {
         }
     }
 
-    // TODO : pt++ : Vogella \/
     private static MultiStatus createMultiStatus(final String msg, final Throwable throwable) {
 
         java.util.List<Status> childStatuses = new java.util.ArrayList<>();
@@ -276,8 +275,7 @@ public class LibrarySelectorComposite extends Composite {
 
         GridData pushButtonGridData = new GridData(GridData.FILL_HORIZONTAL);
         pushButtonGridData.horizontalSpan = 1;
-        //            int widthHint = convertHorizontalDLUsToPixels( button, IDialogConstants.BUTTON_WIDTH);
-        //            data.widthHint = Math.max( widthHint, button.computeSize(SWT.DEFAULT, SWT.DEFAULT, true).x);
+
         button.setLayoutData(pushButtonGridData);
         button.addSelectionListener(getSelectionListener());
 

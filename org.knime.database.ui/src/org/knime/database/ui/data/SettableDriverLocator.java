@@ -30,6 +30,8 @@ import org.knime.database.driver.DBDriverLocator;
 
 /**
  *
+ *  equals() / hashCode() uses  m_driverName ONLY as this uniquely identifies the driver
+ *
  * @author Tamas_Pacsay
  */
 public class SettableDriverLocator implements DBDriverLocator {
@@ -44,6 +46,9 @@ public class SettableDriverLocator implements DBDriverLocator {
 
     // TODO : pt++ : variables introduced without enhancing the implemented IF
     private String m_driverDescription;
+
+    // TODO : pt++ : variables introduced without enhancing the implemented IF
+    private String m_urlTemplate;
 
     private String m_driverDefaultPort;
 
@@ -62,7 +67,7 @@ public class SettableDriverLocator implements DBDriverLocator {
      * @param jdbcProperties
      */
     public SettableDriverLocator(final String driverName, final String[] driverFiles, final String driverClassName,
-        final DBType dBType, final String driverDescription, final String driverDefaultPort,
+        final DBType dBType, final String driverDescription, final String urlTemplate, final String driverDefaultPort,
         final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
         m_driverName = driverName;
         m_driverFiles = new HashSet<>();
@@ -70,6 +75,7 @@ public class SettableDriverLocator implements DBDriverLocator {
         m_driverClassName = driverClassName;
         m_dBType = dBType;
         m_driverDescription = driverDescription;
+        m_urlTemplate = urlTemplate;
         m_driverDefaultPort = driverDefaultPort;
         m_knimedbProperties = new KNIMEDBProperties(knimedbProperties);
 
@@ -95,6 +101,8 @@ public class SettableDriverLocator implements DBDriverLocator {
             m_driverClassName = otherSettableDriverLocator.getDriverClassName();
             m_dBType = otherSettableDriverLocator.getDBType();
             m_driverDescription = otherSettableDriverLocator.getDriverDescription();
+            m_urlTemplate = otherSettableDriverLocator.getUrlTemplate();
+            m_driverDefaultPort = otherSettableDriverLocator.getDriverDefaultPort();
             m_knimedbProperties = new KNIMEDBProperties(otherSettableDriverLocator.getKNIMEDBProperties());
 
             Properties copiedProperties = new Properties();
@@ -184,18 +192,27 @@ public class SettableDriverLocator implements DBDriverLocator {
         m_driverFiles.removeAll(Arrays.asList(driverFilesToRemove));
     }
 
+    public String getUrlTemplate() {
+        return m_urlTemplate;
+    }
+
+    public void setUrlTemplate(final String urlTemplate) {
+        m_urlTemplate = urlTemplate;
+    }
+
+    public DBType getdBType() {
+        return m_dBType;
+    }
+
+    public KNIMEDBProperties getKnimedbProperties() {
+        return m_knimedbProperties;
+    }
+
     @Override
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime * result + ((m_dBType == null) ? 0 : m_dBType.hashCode());
-        result = prime * result + ((m_driverClassName == null) ? 0 : m_driverClassName.hashCode());
-        result = prime * result + ((m_driverDefaultPort == null) ? 0 : m_driverDefaultPort.hashCode());
-        result = prime * result + ((m_driverDescription == null) ? 0 : m_driverDescription.hashCode());
-        result = prime * result + ((m_driverFiles == null) ? 0 : m_driverFiles.hashCode());
         result = prime * result + ((m_driverName == null) ? 0 : m_driverName.hashCode());
-        result = prime * result + ((m_jdbcProperties == null) ? 0 : m_jdbcProperties.hashCode());
-        result = prime * result + ((m_knimedbProperties == null) ? 0 : m_knimedbProperties.hashCode());
         return result;
     }
 
@@ -211,41 +228,6 @@ public class SettableDriverLocator implements DBDriverLocator {
             return false;
         }
         SettableDriverLocator other = (SettableDriverLocator)obj;
-        if (m_dBType == null) {
-            if (other.m_dBType != null) {
-                return false;
-            }
-        } else if (!m_dBType.equals(other.m_dBType)) {
-            return false;
-        }
-        if (m_driverClassName == null) {
-            if (other.m_driverClassName != null) {
-                return false;
-            }
-        } else if (!m_driverClassName.equals(other.m_driverClassName)) {
-            return false;
-        }
-        if (m_driverDefaultPort == null) {
-            if (other.m_driverDefaultPort != null) {
-                return false;
-            }
-        } else if (!m_driverDefaultPort.equals(other.m_driverDefaultPort)) {
-            return false;
-        }
-        if (m_driverDescription == null) {
-            if (other.m_driverDescription != null) {
-                return false;
-            }
-        } else if (!m_driverDescription.equals(other.m_driverDescription)) {
-            return false;
-        }
-        if (m_driverFiles == null) {
-            if (other.m_driverFiles != null) {
-                return false;
-            }
-        } else if (!m_driverFiles.equals(other.m_driverFiles)) {
-            return false;
-        }
         if (m_driverName == null) {
             if (other.m_driverName != null) {
                 return false;
@@ -253,21 +235,8 @@ public class SettableDriverLocator implements DBDriverLocator {
         } else if (!m_driverName.equals(other.m_driverName)) {
             return false;
         }
-        if (m_jdbcProperties == null) {
-            if (other.m_jdbcProperties != null) {
-                return false;
-            }
-        } else if (!m_jdbcProperties.equals(other.m_jdbcProperties)) {
-            return false;
-        }
-        if (m_knimedbProperties == null) {
-            if (other.m_knimedbProperties != null) {
-                return false;
-            }
-        } else if (!m_knimedbProperties.equals(other.m_knimedbProperties)) {
-            return false;
-        }
         return true;
     }
+
 
 }

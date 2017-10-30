@@ -56,10 +56,13 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.events.SelectionListener;
+import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
@@ -177,8 +180,6 @@ public class DatabasePropertiesEditor {
 
         TableItem[] items = m_table.getItems();
 
-        Arrays.stream(items).forEach(item -> System.out.println("0:" + item.getText(0) + "1:" + item.getText(1)));
-
         Arrays.stream(items).forEach(item -> propertiesEdited.setProperty(item.getText(0), item.getText(1)));
 
         return propertiesEdited;
@@ -225,21 +226,29 @@ public class DatabasePropertiesEditor {
      */
     protected void addPressed() {
         // LOGGER.debug( "addPressed()");
-        final int NO_ROW_SELECTED = -1;
 
-        int selectedRow = m_table.getSelectionIndex(); // 0 based
-        System.out.println("addPressed() : selectedRow=" + selectedRow);
-
-        if (selectedRow == NO_ROW_SELECTED) {
-            selectedRow = m_table.getItemCount();
-        } else {
-            selectedRow++;
-        }
+        int selectedRow = m_table.getItemCount();
 
         TableItem item = new TableItem(m_table, SWT.NONE, selectedRow);
         item.setText(EMTY_PROPERTY_TABLE_ROW);
 
         selectionChanged();
+
+        triggerTableCellEditForNewLineFirstColumn(item);
+    }
+
+    /**
+     * To show the user the new entry created mimic a click into its first cell,
+     *  so that an editor will be opened.
+     *
+     * @param item the new row just created
+     */
+    protected void triggerTableCellEditForNewLineFirstColumn(final TableItem item) {
+        Event clickEvent = new Event();
+        clickEvent.x = item.getBounds().x + item.getBounds().width/2;
+        clickEvent.y = item.getBounds().y + item.getBounds().height/2;
+
+        m_tableMouseDownListener.handleEvent( clickEvent);
     }
 
     /**
@@ -333,6 +342,12 @@ public class DatabasePropertiesEditor {
             // LOGGER.debug( "createTableControl() : m_table == null -> new Table() ");
             m_table = new Table(parent, SWT.BORDER | SWT.SINGLE | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
             m_table.setHeaderVisible(true);
+            m_table.setLinesVisible(true);
+
+            Display display = Display.getCurrent();
+            Color colorTitleBackground = display.getSystemColor(SWT.COLOR_LIST_BACKGROUND);
+            m_table.setBackground(colorTitleBackground);
+
             m_table.setFont(parent.getFont());
             m_table.addSelectionListener(getSelectionListener());
             m_table.addDisposeListener(event -> m_table = null);
@@ -392,6 +407,8 @@ public class DatabasePropertiesEditor {
 
             m_contentChanged = true;
 
+            log( "DatabasePropertiesEditor::removePressed() : m_contentChanged = true;");
+
             selectionChanged();
         }
     }
@@ -424,5 +441,9 @@ public class DatabasePropertiesEditor {
      */
     protected Table getTable() {
         return m_table;
+    }
+
+    private void log(final String logEntry) {
+        System.out.println( logEntry);
     }
 }

@@ -99,7 +99,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
     private static final String[][] DUMMY_RESULT = {{"Name 1", "DB Type 1", "Version 1"},
         {"Name 2", "DB Type 2", "Version 2"}, {"Name 3", "DB Type 3", "Version 3"}};
 
-    private final Map<String, SettableDriverLocator> m_registeredDriverMap;
+    private final Map<String, SettableDriverLocator> m_registeredDriverMap; // TODO : pt++ : use TableItem::setData(Object);
 
     /**
      * Enum to reference columns + some column specific data in drivers' table
@@ -234,12 +234,12 @@ public class DatabaseDriverTableEditor extends TableEditor {
                         int buttonPressed = driverEditorDialog.open(); // TODO : pt++ : Cancel ? OK
 
                         if (buttonPressed == Window.OK) {
-                            SettableDriverLocator editedSettableDriverLocator =
-                                driverEditorDialog.getSettableDriverLocator();
+                            SettableDriverLocator editedSettableDriverLocator = driverEditorDialog.getSettableDriverLocator();
+// TODO : pt++ : if newly created, check if name is unique. If not pop up dialog once again
+                            LOGGER.debug( "getButtonBoxControl() : editedSettableDriverLocator = " + editedSettableDriverLocator);
 
-                            m_registeredDriverMap.remove(driverName);
-                            m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(),
-                                editedSettableDriverLocator);
+                            m_registeredDriverMap.remove( driverName);
+                            m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(), editedSettableDriverLocator);
                         }
                     }
                 }
@@ -408,7 +408,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
         Stream.of(DUMMY_RESULT)
             .forEach(drvEntry -> m_registeredDriverMap.put(drvEntry[0],
                 new SettableDriverLocator(drvEntry[0], new String[]{"File 1", "File 2"}, "Class name",
-                    new DBType(drvEntry[1]), "Description", "1502", knimedbProperties, jdbcProperties)));
+                    new DBType(drvEntry[1]), "Description", "jdbc:oracle:<drivertype>:@<database>", "1502", knimedbProperties, jdbcProperties)));
 
         return DUMMY_RESULT;
     }

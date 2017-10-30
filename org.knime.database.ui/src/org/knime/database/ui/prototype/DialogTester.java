@@ -50,7 +50,11 @@ package org.knime.database.ui.prototype;
 
 import java.util.Properties;
 
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Listener;
+import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
@@ -64,6 +68,20 @@ public class DialogTester {
         Display display = new Display();
         Shell shell = new Shell(display);
 
+        shell.addListener(SWT.Close, new Listener()
+        {
+            @Override
+            public void handleEvent(final Event event)
+            {
+                int style = SWT.APPLICATION_MODAL | SWT.YES | SWT.NO;
+                MessageBox messageBox = new MessageBox(shell, style);
+                messageBox.setText("Information");
+                messageBox.setMessage("Close the shell?");
+                event.doit = messageBox.open() == SWT.YES;
+            }
+        });
+
+
         Properties dbSpecificProperties = new Properties();
         dbSpecificProperties.put( "propertyKey1", "propertyValue1");
         dbSpecificProperties.put( "propertyKey2", "propertyValue2");
@@ -72,7 +90,7 @@ public class DialogTester {
         JdbcProperties jdbcProperties = new JdbcProperties( dbSpecificProperties);
 
         final SettableDriverLocator driverLocator = new SettableDriverLocator( "Name 3", new String[]{ "File 1", "File 2"}, "Class name 1",
-            new DBType( "DB Type 1"), "Description", "1502", knimedbProperties, jdbcProperties);
+            new DBType( "DB Type 1"), "Description", "1502",  "url template", knimedbProperties, jdbcProperties);
 
 System.out.println( "main() : getJdbcProperties() = " + driverLocator.getJdbcProperties().getProperties());
 System.out.println( "main() : getKNIMEDBProperties().getDBSpecificProperties() = " + driverLocator.getKNIMEDBProperties().getDBSpecificProperties());

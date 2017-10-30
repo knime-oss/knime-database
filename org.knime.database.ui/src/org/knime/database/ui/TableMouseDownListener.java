@@ -130,6 +130,7 @@ public class TableMouseDownListener implements Listener {
                     text.setFocus();
 
                     text.addModifyListener(evt -> {
+                        log( "TableMouseDownListener::removePressed() : m_contentChanged = true;");
                         m_contentChanged = true;
                     });
 
@@ -151,5 +152,9 @@ public class TableMouseDownListener implements Listener {
 
     public boolean isContentChanged() {
         return m_contentChanged;
+    }
+
+    private void log(final String logEntry) {
+        System.out.println( logEntry);
     }
 }

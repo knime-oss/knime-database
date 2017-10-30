@@ -47,7 +47,7 @@ import org.mockito.Mockito;
  */
 public class DBSessionTestHelper {
 
-	private static final DBSessionCache SESSION_CASH = DBSessionCache.getInstance();
+	private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();
 
 	private static final Map<DBType, KNIMEDBProperties> DB_TYPE_TO_PROPERTIES_MAP = new HashMap<>();
 	static {
@@ -77,7 +77,7 @@ public class DBSessionTestHelper {
 				new DBSessionID(createSessionID(database)), driverDefinition, connProperties, knimedbProperties,
 				jdbcProperties);
 
-		final DBSession dbSession = Mockito.spy(SESSION_CASH.getOrCreate(sessionInfo));
+		final DBSession dbSession = Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
 		Mockito.doNothing().when(dbSession).close();
 
 		return dbSession;

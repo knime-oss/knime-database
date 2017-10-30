@@ -133,7 +133,7 @@ public class DriverEditorDialog extends TrayDialog {
         final boolean iniNewDriver) {
         super(shell);
 
-        m_settableDriverLocator = new SettableDriverLocator(driverLocator);
+        m_settableDriverLocator = new SettableDriverLocator( driverLocator);
 
         m_newDriver = iniNewDriver;
     }
@@ -613,7 +613,7 @@ public class DriverEditorDialog extends TrayDialog {
             response = messageBox.open();
         }
 
-        return response;
+        return response ;
     }
 
     /**

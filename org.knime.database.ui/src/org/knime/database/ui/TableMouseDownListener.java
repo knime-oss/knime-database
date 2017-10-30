@@ -153,7 +153,7 @@ public class TableMouseDownListener implements Listener {
     public boolean isContentChanged() {
         return m_contentChanged;
     }
-
+    
     private void log(final String logEntry) {
         System.out.println( logEntry);
     }

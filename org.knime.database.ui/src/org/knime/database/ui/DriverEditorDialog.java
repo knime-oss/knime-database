@@ -109,7 +109,7 @@ public class DriverEditorDialog extends TrayDialog {
 
     private Text m_driverDescText;
 
-    private Text m_driverClassText;
+    //    private Text m_driverClassText;
 
     private Text m_driverURLText;
 
@@ -121,8 +121,10 @@ public class DriverEditorDialog extends TrayDialog {
 
     private DatabasePropertiesEditor m_jDbcPropertiesEditor;
 
-
     private GeneralTabModifyListener m_generalTabModifyListener = new GeneralTabModifyListener();
+
+    private LibrarySelectorComposite m_librarySelectorComposite;
+
     /**
      * @param shell the parent object
      * @param driverLocator the data to create / edit
@@ -133,7 +135,7 @@ public class DriverEditorDialog extends TrayDialog {
         final boolean iniNewDriver) {
         super(shell);
 
-        m_settableDriverLocator = new SettableDriverLocator( driverLocator);
+        m_settableDriverLocator = new SettableDriverLocator(driverLocator);
 
         m_newDriver = iniNewDriver;
     }
@@ -268,8 +270,8 @@ public class DriverEditorDialog extends TrayDialog {
 
         m_driverNameText.setLayoutData(driverNameTextGridData);
 
-        if ( m_newDriver ) {
-            m_driverNameText.addModifyListener( m_generalTabModifyListener);
+        if (m_newDriver) {
+            m_driverNameText.addModifyListener(m_generalTabModifyListener);
         }
 
         // ---------------------------------------------------------------------------------------------------------------------------------------
@@ -284,7 +286,7 @@ public class DriverEditorDialog extends TrayDialog {
         dBTypeComboGridData.horizontalSpan = 2;
         m_dBTypeCombo.setLayoutData(dBTypeComboGridData);
 
-        m_dBTypeCombo.addModifyListener( m_generalTabModifyListener);
+        m_dBTypeCombo.addModifyListener(m_generalTabModifyListener);
 
         //--------------------------------------------------------------------------------------------------------------------------------
         Label driverDescLabel = new Label(parent, SWT.NONE);
@@ -304,7 +306,7 @@ public class DriverEditorDialog extends TrayDialog {
 
         m_driverDescText.setLayoutData(driverDescTextGridData);
 
-        m_driverDescText.addModifyListener( m_generalTabModifyListener);
+        m_driverDescText.addModifyListener(m_generalTabModifyListener);
 
         //--------------------------------------------------------------------------------------------------------------------------------
         Label uRlTemplateLabel = new Label(parent, SWT.NONE);
@@ -322,7 +324,7 @@ public class DriverEditorDialog extends TrayDialog {
         driverURLTextGridData.grabExcessHorizontalSpace = true;
         m_driverURLText.setLayoutData(driverURLTextGridData);
 
-        m_driverURLText.addModifyListener( m_generalTabModifyListener);
+        m_driverURLText.addModifyListener(m_generalTabModifyListener);
 
         //--------------------------------------------------------------------------------------------------------------------------------
         Label defaultPortLabel = new Label(parent, SWT.NONE);
@@ -340,20 +342,20 @@ public class DriverEditorDialog extends TrayDialog {
 
         m_defaultPortText.setLayoutData(defaultPortTextGridData);
 
-        m_defaultPortText.addModifyListener( m_generalTabModifyListener);
+        m_defaultPortText.addModifyListener(m_generalTabModifyListener);
 
         createLibrariesGroup(parent);
     }
 
     private void createLibrariesGroup(final Composite parent) {
 
-        LibrarySelectorComposite librarySelectorComposite = new LibrarySelectorComposite(
-            m_settableDriverLocator.getDriverFiles(), "Libraries", parent, SWT.BORDER | SWT.NONE);
+        m_librarySelectorComposite = new LibrarySelectorComposite(m_settableDriverLocator.getDriverFiles(), "Libraries",
+            parent, SWT.BORDER | SWT.NONE);
 
         GridData librarySelectorCompositeGridData = new GridData(GridData.FILL, GridData.FILL, true, true);
         librarySelectorCompositeGridData.horizontalSpan = 8;
 
-        librarySelectorComposite.setLayoutData(librarySelectorCompositeGridData);
+        m_librarySelectorComposite.setLayoutData(librarySelectorCompositeGridData);
 
         // Find driver class
 
@@ -471,7 +473,7 @@ public class DriverEditorDialog extends TrayDialog {
     }
 
     private void onChangeProperty() {
-        log( "DriverEditorDialog::onChangeProperty()");
+        log("DriverEditorDialog::onChangeProperty()");
         m_contentChanged = true;
     }
 
@@ -484,11 +486,11 @@ public class DriverEditorDialog extends TrayDialog {
 
         if (dBType != null) {
             m_dBTypeCombo.add(GuiHelper.mapNullToEmpty(dBType.getType()));
-            m_dBTypeCombo.select( m_dBTypeCombo.indexOf(dBType.getType()));
+            m_dBTypeCombo.select(m_dBTypeCombo.indexOf(dBType.getType()));
         }
 
         if (m_settableDriverLocator.getDriverDescription() != null) {
-            m_driverDescText.setText( m_settableDriverLocator.getDriverDescription());
+            m_driverDescText.setText(m_settableDriverLocator.getDriverDescription());
         }
 
         if (m_settableDriverLocator.getUrlTemplate() != null) {
@@ -496,7 +498,13 @@ public class DriverEditorDialog extends TrayDialog {
         }
 
         if (m_settableDriverLocator.getDriverDefaultPort() != null) {
-            m_defaultPortText.setText( m_settableDriverLocator.getDriverDefaultPort());
+            m_defaultPortText.setText(m_settableDriverLocator.getDriverDefaultPort());
+        }
+
+        if (m_settableDriverLocator.getDriverClassName() != null) {
+            if (m_classListCombo.indexOf(m_settableDriverLocator.getDriverClassName()) != -1) {
+                m_classListCombo.setText(m_settableDriverLocator.getDriverClassName());
+            }
         }
     }
 
@@ -542,12 +550,16 @@ public class DriverEditorDialog extends TrayDialog {
             contentChanged = contentChanged || m_jDbcPropertiesEditor.isContentChanged();
         }
 
+        if (m_librarySelectorComposite != null) {
+            contentChanged = contentChanged || m_librarySelectorComposite.isContentChanged();
+        }
+
         return contentChanged;
     }
 
     @Override
     protected void okPressed() {
-        log( "DriverEditorDialog::okPressed() ");
+        log("DriverEditorDialog::okPressed() ");
 
         // Set props
         m_settableDriverLocator.setDriverName(m_driverNameText.getText());
@@ -558,9 +570,11 @@ public class DriverEditorDialog extends TrayDialog {
 
         m_settableDriverLocator.setUrlTemplate(m_driverURLText.getText());
 
-        m_settableDriverLocator.setDriverDefaultPort( m_defaultPortText.getText());
+        m_settableDriverLocator.setDriverDefaultPort(m_defaultPortText.getText());
 
-        m_settableDriverLocator.setDriverClassName( m_classListCombo.getText());
+        m_settableDriverLocator.setDriverFiles(m_librarySelectorComposite.getDriverFiles());
+
+        m_settableDriverLocator.setDriverClassName(m_classListCombo.getText());
 
         if (m_kNimePropertiesEditor != null && m_kNimePropertiesEditor.isContentChanged()) {
             Properties changedKnimeProperties = m_kNimePropertiesEditor.getProperties();
@@ -581,20 +595,20 @@ public class DriverEditorDialog extends TrayDialog {
 
     // Dialog::cancelPressed()/Dialog::okPressed() calls this after setting returnCode to Window.CANCEL Window.OK
     @Override
-    public boolean close()
-    {
+    public boolean close() {
         boolean closeDialog = true;
-        log( "DriverEditorDialog::close() " + getReturnCode()); // Window.CANCEL Window.OK
+        log("DriverEditorDialog::close() " + getReturnCode()); // Window.CANCEL Window.OK
 
-        if ( getReturnCode() != Window.OK ) {
+        if (getReturnCode() != Window.OK) {
             int response = handleCancelEvent();
 
-            if ( response != SWT.YES ) {
+            if (response != SWT.YES) {
                 closeDialog = false;
-            }
-            else {
+            } else {
                 closeDialog = super.close();
             }
+        } else {
+            closeDialog = super.close();
         }
 
         return closeDialog;
@@ -603,17 +617,17 @@ public class DriverEditorDialog extends TrayDialog {
     protected int handleCancelEvent() {
         int response = SWT.YES;
 
-        log( "DriverEditorDialog::handleCancelEvent() : isContentChanged()=" + isContentChanged());
+        log("DriverEditorDialog::handleCancelEvent() : isContentChanged()=" + isContentChanged());
 
-        if ( isContentChanged() ) {
-            MessageBox messageBox = new MessageBox( getParentShell(), SWT.ICON_QUESTION | SWT.YES | SWT.NO);
-            messageBox.setMessage( "Data changed. Exit without saving ?");
-            messageBox.setText( "KNIME - Driver editor dialog");
+        if (isContentChanged()) {
+            MessageBox messageBox = new MessageBox(getParentShell(), SWT.ICON_QUESTION | SWT.YES | SWT.NO);
+            messageBox.setMessage("Data changed. Exit without saving ?");
+            messageBox.setText("KNIME - Driver editor dialog");
 
             response = messageBox.open();
         }
 
-        return response ;
+        return response;
     }
 
     /**
@@ -625,7 +639,7 @@ public class DriverEditorDialog extends TrayDialog {
     }
 
     private void log(final String logEntry) {
-        System.out.println( logEntry);
+        System.out.println(logEntry);
     }
 
     class GeneralTabModifyListener implements ModifyListener {

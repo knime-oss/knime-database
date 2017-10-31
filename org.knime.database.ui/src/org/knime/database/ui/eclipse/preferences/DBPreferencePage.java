@@ -65,45 +65,41 @@ public class DBPreferencePage extends FieldEditorPreferencePage implements IWork
     /**
     *
     */
-   public DBPreferencePage() {
-       super("Database preferences", null, GRID);
-       setDescription("Lets you load additional database driver from Jar or Zip archive and set other database "
-           + "related preferences.");
-   }
+    public DBPreferencePage() {
+        super("Database preferences", null, GRID);
+        setDescription("Lets you load additional database driver from Jar or Zip archive and set other database "
+            + "related preferences.");
+    }
 
-   /**
-    * {@inheritDoc}
-    */
-   @Override
-   protected void createFieldEditors() {
-       m_databaseDriverTableEditor = new DatabaseDriverTableEditor( HeadlessPreferencesConstants.P_DATABASE_DRIVERS,
-                                                                    "List of loaded database driver files and directories:",
-                                                                    getFieldEditorParent(),
-                                                                    this);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void createFieldEditors() {
+        m_databaseDriverTableEditor = new DatabaseDriverTableEditor(HeadlessPreferencesConstants.P_DATABASE_DRIVERS,
+            "List of loaded database driver files and directories:", getFieldEditorParent(), this);
 
-       // TODO : pt++ : data can be created in init() from properties, and passed to dialog here.
-       //               Now this is done by this :
-       m_databaseDriverTableEditor.parseString( "Some dummy string : hardcoded values inside");
+        m_databaseDriverTableEditor.parseString("Some dummy string : hardcoded values inside");
 
-       addField( m_databaseDriverTableEditor);
+        addField(m_databaseDriverTableEditor);
 
-       addField(new IntegerFieldEditor(HeadlessPreferencesConstants.P_DATABASE_TIMEOUT,
-           "Timeout for database operations (in seconds)", getFieldEditorParent(), 5));
+        addField(new IntegerFieldEditor(HeadlessPreferencesConstants.P_DATABASE_TIMEOUT,
+            "Timeout for database operations (in seconds)", getFieldEditorParent(), 5));
 
-       if (DatabaseConnectionSettings.getSystemPropertyDatabaseTimeout() >= 0) {
-           setMessage("Database timeout preference will override system property", IMessageProvider.WARNING);
-       }
-   }
+        if (DatabaseConnectionSettings.getSystemPropertyDatabaseTimeout() >= 0) {
+            setMessage("Database timeout preference will override system property", IMessageProvider.WARNING);
+        }
+    }
 
-   /**
-    * This will be called prior to createFieldEditors() !
-    *
-    * {@inheritDoc}
-    */
-   @Override
-   public void init(final IWorkbench workbench) {
-       IPreferenceStore corePrefStore = KNIMECorePlugin.getDefault().getPreferenceStore();
+    /**
+     * This will be called prior to createFieldEditors() !
+     *
+     * {@inheritDoc}
+     */
+    @Override
+    public void init(final IWorkbench workbench) {
+        IPreferenceStore corePrefStore = KNIMECorePlugin.getDefault().getPreferenceStore();
 
-       setPreferenceStore(corePrefStore);
-   }
+        setPreferenceStore(corePrefStore);
+    }
 }

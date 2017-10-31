@@ -76,6 +76,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TabFolder;
 import org.eclipse.swt.widgets.TabItem;
 import org.eclipse.swt.widgets.Text;
+import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBType;
 import org.knime.database.ui.data.SettableDriverLocator;
 import org.knime.database.ui.generalhelper.FindDriverImplementations;
@@ -87,7 +88,7 @@ import org.knime.database.ui.guihelper.GuiHelper;
  */
 public class DriverEditorDialog extends TrayDialog {
 
-    //    private static final NodeLogger LOGGER = NodeLogger.getLogger(DriverEditorDialog.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DriverEditorDialog.class);
 
     /**
      *
@@ -109,8 +110,6 @@ public class DriverEditorDialog extends TrayDialog {
     private Text m_driverNameText;
 
     private Text m_driverDescText;
-
-    //    private Text m_driverClassText;
 
     private Text m_driverURLText;
 
@@ -164,7 +163,7 @@ public class DriverEditorDialog extends TrayDialog {
 
     @Override
     protected Control createDialogArea(final Composite parent) {
-        final Composite rootComposite = (Composite)super.createDialogArea(parent); // TODO : pt++ : if TabFolder is the root element, is this needed ???
+        final Composite rootComposite = (Composite)super.createDialogArea(parent);
 
         GridData gridData = new GridData(GridData.FILL_BOTH);
 
@@ -369,7 +368,7 @@ public class DriverEditorDialog extends TrayDialog {
 
         m_classListCombo.setLayoutData(classListComboGridData);
 
-        m_classListCombo.addKeyListener( new KeyAdapter() {
+        m_classListCombo.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(final KeyEvent e) {
                 m_classListCombo.select(m_classListCombo.indexOf("*" + m_classListCombo.getText() + "*"));
@@ -380,22 +379,23 @@ public class DriverEditorDialog extends TrayDialog {
         m_findClassButton.setText("Find class");
         m_findClassButton.addListener(SWT.Selection, event -> {
             try {
-                FindDriverImplementations classFinder = new FindDriverImplementations(m_librarySelectorComposite.getDriverFiles());
+                FindDriverImplementations classFinder =
+                    new FindDriverImplementations(m_librarySelectorComposite.getDriverFiles());
 
                 new ProgressMonitorDialog(getShell()).run(true, true, classFinder);
 
                 if (m_classListCombo != null && !m_classListCombo.isDisposed()) {
 
                     for (Entry<String, java.util.List<String>> d : classFinder.getFilesToDrivers().entrySet()) {
-                        for (String className : d.getValue() ) {
-                            m_classListCombo.add( className);
+                        for (String className : d.getValue()) {
+                            m_classListCombo.add(className);
                         }
                     }
                 }
             } catch (InvocationTargetException e) {
-                //                    LOGGER.error(e.getTargetException());
+                LOGGER.error(e.getTargetException());
             } catch (InterruptedException e) {
-                //                    LOGGER.error(e);
+                LOGGER.error(e);
             }
         });
 
@@ -409,43 +409,11 @@ public class DriverEditorDialog extends TrayDialog {
     }
 
     private SettableDriverLocator getSelectedLibrary() {
-
-        // TODO : pt++ : get the content of LibrarySelectorComposite
-
-        //        IStructuredSelection selection = (IStructuredSelection) libTable.getSelection();
-        //        if (selection != null && !selection.isEmpty()) {
-        //            final Object element = selection.getFirstElement();
-        //            if (element instanceof DriverLibraryAbstract) {
-        //                return (DriverLibraryAbstract) element;
-        //            }
-        //        }
         return null;
     }
 
     private void changeLibContent() {
-        //        libTable.setInput(driver.getEnabledDriverLibraries());
-        //        boolean hasFiles = false, hasDownloads = false;
-        //        for (DBPDriverLibrary library : driver.getDriverLibraries()) {
-        //            final File localFile = library.getLocalFile();
-        //            hasFiles = hasFiles || (localFile != null && localFile.exists());
-        //            if (!hasFiles) {
-        //                final Collection<DriverDescriptor.DriverFileInfo> files = driver.getLibraryFiles(library);
-        //                if (files != null) {
-        //                    for (DriverDescriptor.DriverFileInfo file : files) {
-        //                        if (file.getFile() != null && file.getFile().exists()) {
-        //                            hasFiles = true;
-        //                        }
-        //                    }
-        //                }
-        //            }
-        //
-        //            if (library.isDownloadable()) {
-        //                hasDownloads = true;
-        //                break;
-        //            }
-        //        }
-
-        m_findClassButton.setEnabled(true); // TODO : pt++ : change depending on the content of LibrarySelectorComposite
+        m_findClassButton.setEnabled(true);
     }
 
     private void onChangeProperty() {
@@ -487,25 +455,11 @@ public class DriverEditorDialog extends TrayDialog {
     @Override
     protected void buttonPressed(final int buttonId) {
         if (buttonId == IDialogConstants.RETRY_ID) {
-            fillControlsFromDataMember(); // TODO : pt++ : will this be ever called (== is there a control : IDialogConstants.RETRY_ID)???
+            fillControlsFromDataMember();
         } else {
             super.buttonPressed(buttonId);
         }
     }
-
-    //    private void resetLibraries(final boolean original) {
-    //        // Set libraries
-    //        Collection<DBPDriverLibrary> newLibList = CommonUtils.copyList(original ? driver.getOrigFiles() : origLibList);
-    //        for (DBPDriverLibrary lib : newLibList) {
-    //            lib.setDisabled(false);
-    //            driver.addDriverLibrary(lib);
-    //        }
-    //        for (DBPDriverLibrary lib : CommonUtils.copyList(driver.getDriverLibraries())) {
-    //            if (!newLibList.contains(lib)) {
-    //                driver.removeDriverLibrary(lib);
-    //            }
-    //        }
-    //    }
 
     /**
      * Returns if whether or not the properties have been changed. The member variable is set when deleting an entry,

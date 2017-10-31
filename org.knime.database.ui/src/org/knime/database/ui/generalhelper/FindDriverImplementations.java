@@ -69,28 +69,24 @@ import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.knime.core.node.NodeLogger;
 
 /**
- * Finds all the non abstract classes in the path/file specified that implement the Driver interface.
- * Can be executed from a IRunnableContext, delivering means to
- *  - cancel processing
- *  - display progress
+ * Finds all the non abstract classes in the path/file specified that implement the Driver interface. Can be executed
+ * from a IRunnableContext, delivering means to - cancel processing - display progress
  *
  * Based on DatabaseDriverLoader.
  *
  * @author Tamas_Pacsay
  */
-public class FindDriverImplementations  implements IRunnableWithProgress {
+public class FindDriverImplementations implements IRunnableWithProgress {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(FindDriverImplementations.class);
 
     private static final String JAR_EXTENSION = ".jar";
+
     private static final String ZIP_EXTENSION = ".zip";
+
     private static final String CLASS_EXTENSION = ".class";
 
-//    private final File m_driverFile;
     private final String[] m_driverFileNames;
-
-//    private final Set<File> m_filesContainingDriver = new HashSet<>();
-//    private final Set<String> m_driversFound = new HashSet<>();
 
     private final Map<String, List<String>> m_filesToDrivers = new HashMap<>();
 
@@ -99,10 +95,10 @@ public class FindDriverImplementations  implements IRunnableWithProgress {
      *
      * @param driverFileNames the names of the library file / directory that is to be searched.
      */
-    public FindDriverImplementations( final String[] driverFileNames) {
+    public FindDriverImplementations(final String[] driverFileNames) {
         m_driverFileNames = new String[driverFileNames.length];
 
-        System.arraycopy( driverFileNames, 0, m_driverFileNames, 0, driverFileNames.length);
+        System.arraycopy(driverFileNames, 0, m_driverFileNames, 0, driverFileNames.length);
     }
 
     public Map<String, List<String>> getFilesToDrivers() {
@@ -115,15 +111,14 @@ public class FindDriverImplementations  implements IRunnableWithProgress {
     @Override
     public void run(final IProgressMonitor progressMonitor) throws InvocationTargetException, InterruptedException {
 
-        SubMonitor subMonitor = SubMonitor.convert( progressMonitor, m_driverFileNames.length);
+        SubMonitor subMonitor = SubMonitor.convert(progressMonitor, m_driverFileNames.length);
 
         try {
             for (String fileName : m_driverFileNames) {
-                loadDriver( new File(fileName), subMonitor);
+                loadDriver(new File(fileName), subMonitor);
             }
-        }
-        catch ( IOException iOException) {
-            LOGGER.error( "run() : " + iOException);
+        } catch (IOException iOException) {
+            LOGGER.error("run() : " + iOException);
 
             subMonitor.done();
 
@@ -141,13 +136,12 @@ public class FindDriverImplementations  implements IRunnableWithProgress {
     private void loadDriver(final File file, final IProgressMonitor progressMonitor) throws IOException {
 
         if ((file == null) || !file.exists()) {
-            throw new IOException( "File \"" + file + "\" does not exist.");
+            throw new IOException("File \"" + file + "\" does not exist.");
         }
 
         if (file.isDirectory()) {
             readZipFiles(progressMonitor, file.listFiles());
-        }
-        else {
+        } else {
             final String fileName = file.getAbsolutePath();
 
             if (!fileName.endsWith(JAR_EXTENSION) && !fileName.endsWith(ZIP_EXTENSION)) {
@@ -159,7 +153,7 @@ public class FindDriverImplementations  implements IRunnableWithProgress {
     }
 
     @SuppressWarnings("resource")
-    private void readZipFiles( final IProgressMonitor progressMonitor, final File... files) throws IOException {
+    private void readZipFiles(final IProgressMonitor progressMonitor, final File... files) throws IOException {
         final List<String> driversFound = new ArrayList<>();
 
         final URL[] classURLs = new URL[files.length];
@@ -192,13 +186,14 @@ public class FindDriverImplementations  implements IRunnableWithProgress {
 
                     if (name.endsWith(CLASS_EXTENSION)) {
                         Class<?> driverClass = loadClass(name, fileClassLoader);
-                        if ((driverClass != null) && Driver.class.isAssignableFrom(driverClass) && ((driverClass.getModifiers() & Modifier.ABSTRACT) == 0)) {
-                            driversFound.add(driverClass.getName()); // maybe : .getCanonicalName()
+                        if ((driverClass != null) && Driver.class.isAssignableFrom(driverClass)
+                            && ((driverClass.getModifiers() & Modifier.ABSTRACT) == 0)) {
+                            driversFound.add(driverClass.getName());
                         }
                     }
                 }
 
-                if ( !driversFound.isEmpty() ) {
+                if (!driversFound.isEmpty()) {
                     m_filesToDrivers.put(fileName, driversFound);
 
                     subMonitor.worked(1);
@@ -206,8 +201,6 @@ public class FindDriverImplementations  implements IRunnableWithProgress {
             }
 
         }
-
-//        subMonitor.done(); TODO : pt++
 
         progressMonitor.done();
     }

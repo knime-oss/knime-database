@@ -97,7 +97,7 @@ public abstract class TableEditor extends FieldEditor {
     /**
      * The m_table widget; <code>null</code> if none (before creation or after disposal).
      */
-    private Table m_table; // pt++ : List -> Table
+    private Table m_table;
 
     /**
      * The button box containing the Add, Remove, Up, and Down buttons; <code>null</code> if none (before creation or
@@ -354,7 +354,8 @@ public abstract class TableEditor extends FieldEditor {
     protected abstract String[][] parseString(String stringList);
 
     /**
-     * Combines the given m_table of items into a single string. This method is the converse of <code>parseString</code>.
+     * Combines the given m_table of items into a single string. This method is the converse of
+     * <code>parseString</code>.
      * <p>
      * Subclasses must implement this method.
      * </p>
@@ -363,7 +364,7 @@ public abstract class TableEditor extends FieldEditor {
      * @return the combined string
      * @see #parseString
      */
-    protected abstract String createString(String[][] items); // TODO : pt++ : reflects the state when it was a ListEditor, must be updated
+    protected abstract String createString(String[][] items);
 
     /**
      * Notifies that the Remove button has been pressed.
@@ -393,7 +394,7 @@ public abstract class TableEditor extends FieldEditor {
      * Sublcasses may override.
      * </p>
      *
-     * @since 3.5
+     *
      */
     protected void selectionChanged() {
 
@@ -419,26 +420,6 @@ public abstract class TableEditor extends FieldEditor {
      */
     private void swap(final boolean up) {
         LOGGER.debug("swap() : up=" + up + " NOT IMPLEMENTED ***********************");
-        //TODO : pt++ : unfortunately you cannot specify the index of an item :
-        //except when you create a TableItem() with specific index / (appended to end if no index constructor is used)
-
-        // setColumnOrder(int[] order) <<<<<<< what about this ?
-
-        //        setPresentsDefaultValue(false);
-        //        int currentIndex = m_table.getSelectionIndex();
-        //        int targetIndex  = up ? currentIndex - 1 : currentIndex + 1;
-        //
-        //
-        //        if (currentIndex >= 0) {
-        //            TableItem[] selection = m_table.getSelection();
-        //
-        //            Assert.isTrue(selection.length == 1);
-        //            m_table.remove( currentIndex);
-        //            m_table.add(selection[0], targetIndex);
-        //            m_table. add(selection, targetIndex);
-        //            m_table.setSelection(targetIndex);
-        //        }
-        //        selectionChanged();
     }
 
     /**
@@ -467,7 +448,7 @@ public abstract class TableEditor extends FieldEditor {
      * Return the Add button.
      *
      * @return the button
-     * @since 3.5
+     *
      */
     protected Button getAddButton() {
         return m_addButton;
@@ -477,7 +458,7 @@ public abstract class TableEditor extends FieldEditor {
      * Return the Remove button.
      *
      * @return the button
-     * @since 3.5
+     *
      */
     protected Button getRemoveButton() {
         return m_removeButton;
@@ -487,7 +468,7 @@ public abstract class TableEditor extends FieldEditor {
      * Return the Up button.
      *
      * @return the button
-     * @since 3.5
+     *
      */
     protected Button getUpButton() {
         return m_upButton;
@@ -497,7 +478,7 @@ public abstract class TableEditor extends FieldEditor {
      * Return the Down button.
      *
      * @return the button
-     * @since 3.5
+     *
      */
     protected Button getDownButton() {
         return m_downButton;
@@ -507,7 +488,7 @@ public abstract class TableEditor extends FieldEditor {
      * Return the Table.
      *
      * @return the m_table
-     * @since 3.5
+     *
      */
     protected Table getTable() {
         return m_table;

@@ -80,6 +80,7 @@ import org.eclipse.swt.widgets.Widget;
 public class LibrarySelectorComposite extends Composite {
 
     private static final String JAR_EXTENSION = ".jar";
+
     private static final String ZIP_EXTENSION = ".zip";
 
     private static final int NUMBER_OF_GRIDLAYOUT_COLUMNS = 4;
@@ -153,7 +154,6 @@ public class LibrarySelectorComposite extends Composite {
         init(driverFiles);
     }
 
-    // TODO : pt++ : FieldEditor
     /**
      * @param parent - the parent composite
      * @param numColumns - in how many columns shall created controls ordered
@@ -199,20 +199,18 @@ public class LibrarySelectorComposite extends Composite {
 
         String newEntry = getNewInputObject();
 
-        addToLibraryList( newEntry);
+        addToLibraryList(newEntry);
     }
 
-
-    private void addToLibraryList( final String newEntry) {
+    private void addToLibraryList(final String newEntry) {
         if (newEntry != null) {
 
-            if ( m_list.indexOf(newEntry) != -1 ) {
+            if (m_list.indexOf(newEntry) != -1) {
                 int index = m_list.getSelectionIndex();
 
                 if (index >= 0) {
                     m_list.add(newEntry, index + 1);
-                }
-                else {
+                } else {
                     m_list.add(newEntry, 0);
                 }
 
@@ -228,7 +226,7 @@ public class LibrarySelectorComposite extends Composite {
 
         final DirectoryDialog dialog = new DirectoryDialog(getShell(), SWT.SHEET);
 
-        dialog.setMessage( "Select a directory with JDBC driver files");
+        dialog.setMessage("Select a directory with JDBC driver files");
 
         if (m_lastPath != null) {
             if (new File(m_lastPath).exists()) {
@@ -242,13 +240,13 @@ public class LibrarySelectorComposite extends Composite {
             directoryName = directoryName.trim();
 
             if (!directoryName.isEmpty()) {
-                File directory = new File( directoryName);
+                File directory = new File(directoryName);
 
-                if (directory.isDirectory() ) {
-                    for (File file :  directory.listFiles()) {
+                if (directory.isDirectory()) {
+                    for (File file : directory.listFiles()) {
                         final String fileName = file.getAbsolutePath();
 
-                        if ( fileName.endsWith(JAR_EXTENSION) || fileName.endsWith(ZIP_EXTENSION)) {
+                        if (fileName.endsWith(JAR_EXTENSION) || fileName.endsWith(ZIP_EXTENSION)) {
                             newInputObject = directoryName;
                             m_lastPath = directoryName;
                             break;
@@ -258,8 +256,10 @@ public class LibrarySelectorComposite extends Composite {
             }
 
             if (newInputObject == null) {
-                Status status = new Status(IStatus.ERROR, "Error", 0, "Directory (" + directoryName + ") contained no JAR or ZIP file.", null);
-                ErrorDialog.openError( Display.getCurrent().getActiveShell(), "Error", "The directory was not added.", status);
+                Status status = new Status(IStatus.ERROR, "Error", 0,
+                    "Directory (" + directoryName + ") contained no JAR or ZIP file.", null);
+                ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error", "The directory was not added.",
+                    status);
             }
         }
 
@@ -269,7 +269,7 @@ public class LibrarySelectorComposite extends Composite {
     private void addFilePressed() {
         String newEntry = getNewJarFile();
 
-        addToLibraryList( newEntry);
+        addToLibraryList(newEntry);
     }
 
     private String getNewJarFile() {
@@ -286,15 +286,14 @@ public class LibrarySelectorComposite extends Composite {
 
         m_lastPath = dialog.getFilterPath();
 
-        if ( fileName != null && m_list.indexOf(fileName) != -1 ) {
+        if (fileName != null && m_list.indexOf(fileName) != -1) {
 
             Status status = new Status(IStatus.ERROR, "Error", 0, "File is already added.", null);
-            ErrorDialog.openError( Display.getCurrent().getActiveShell(), "Error", "File was not added.", status);
+            ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error", "File was not added.", status);
 
             fileName = null;
-        }
-        else {
-            if ( fileName != null ) {
+        } else {
+            if (fileName != null) {
                 m_list.add(fileName);
             }
         }
@@ -329,7 +328,7 @@ public class LibrarySelectorComposite extends Composite {
      */
     private void createButtons(final Composite parentComposite) {
         m_addFileButton = createPushButton(parentComposite, "Add file");
-        m_addDirectoryButton  = createPushButton(parentComposite, "Add directory");
+        m_addDirectoryButton = createPushButton(parentComposite, "Add directory");
         m_removeButton = createPushButton(parentComposite, "Remove");
         m_upButton = createPushButton(parentComposite, "Up");
         m_downButton = createPushButton(parentComposite, "Down");
@@ -397,8 +396,7 @@ public class LibrarySelectorComposite extends Composite {
     private Composite getButtonBoxComposite(final Composite parent) {
         if (m_buttonBoxComposite == null) {
             m_buttonBoxComposite = new Composite(parent, SWT.NULL);
-            GridLayout buttonBoxCompositeLayout = new GridLayout(1, true); // pt++ : buttons are in the same column
-            //                layout.marginWidth = 1;
+            GridLayout buttonBoxCompositeLayout = new GridLayout(1, true);
             m_buttonBoxComposite.setLayout(buttonBoxCompositeLayout);
             createButtons(m_buttonBoxComposite);
             m_buttonBoxComposite.addDisposeListener(event -> {
@@ -456,19 +454,6 @@ public class LibrarySelectorComposite extends Composite {
     }
 
     /**
-     * Returns this field editor's shell.
-     * <p>
-     * This method is internal to the framework; subclassers should not call this method.
-     * </p>
-     *
-     * @return the shell
-     */
-//            @Override
-//            public Shell getShell() {
-//                return PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
-//            }
-
-    /**
      * Notifies that the Remove button has been pressed.
      */
     private void removePressed() {
@@ -496,7 +481,7 @@ public class LibrarySelectorComposite extends Composite {
      * Sublcasses may override.
      * </p>
      *
-
+     *
      */
     protected void selectionChanged() {
 
@@ -575,7 +560,6 @@ public class LibrarySelectorComposite extends Composite {
     public boolean isContentChanged() {
         return m_contentChanged;
     }
-
 
     /**
      * Returns the number of pixels corresponding to the given number of horizontal dialog units.

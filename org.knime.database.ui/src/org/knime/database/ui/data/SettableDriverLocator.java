@@ -44,10 +44,8 @@ public class SettableDriverLocator implements DBDriverLocator {
 
     private DBType m_dBType;
 
-    // TODO : pt++ : variables introduced without enhancing the implemented IF
     private String m_driverDescription;
 
-    // TODO : pt++ : variables introduced without enhancing the implemented IF
     private String m_urlTemplate;
 
     private String m_driverDefaultPort;
@@ -117,7 +115,6 @@ public class SettableDriverLocator implements DBDriverLocator {
             }
         }
     }
-
 
     @Override
     public String getDriverName() {

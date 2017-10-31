@@ -216,44 +216,9 @@ public class DatabaseDriverTableEditor extends TableEditor {
             m_editButton = createPushButton(buttonComposite, EDIT_LABEL);
             m_editButton.setEnabled(true);
 
-            SelectionListener editFileLsnr = new EditListener();/* {
-                @Override
-                public void widgetSelected(final SelectionEvent e) {
-                    LOGGER.debug("getButtonBoxControl() : " + EDIT_LABEL);
+            SelectionListener editFileLsnr = new EditListener();
 
-                    TableItem[] selection = getTable().getSelection();
-
-                    if (selection != null && selection.length == 1) {
-                        String driverName = selection[0].getText(Columns.NAME.getIndex());
-                        LOGGER.debug("getButtonBoxControl() : selected : driverName=" + driverName);
-
-                        SettableDriverLocator selectedSettableDriverLocator = m_registeredDriverMap.get(driverName);
-
-                        Shell someShell = Display.getDefault().getActiveShell();
-                        DriverEditorDialog driverEditorDialog = new DriverEditorDialog(someShell, selectedSettableDriverLocator, false);
-
-                        int buttonPressed = driverEditorDialog.open();
-
-                        if (buttonPressed == Window.OK) {
-                            SettableDriverLocator editedSettableDriverLocator = driverEditorDialog.getSettableDriverLocator();
-                            // TODO : pt++ : if newly created, check if name is unique. If not pop up dialog once again
-                            LOGGER.debug( "getButtonBoxControl() : editedSettableDriverLocator = " + editedSettableDriverLocator);
-
-                            m_registeredDriverMap.remove(driverName);
-                            m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(), editedSettableDriverLocator);
-                        }
-                    }
-                }
-            };*/
-
-            m_editButton.addSelectionListener(editFileLsnr); // TODO : pt++ : in a separate function add listeners to Add / Remove as well
-
-//            Button addButton =  getAddButton();
-//
-//            if ( addButton != null && !addButton.isDisposed() ) {
-//                SelectionListener newFilelistener = new NewListener();
-//                addButton.addSelectionListener( newFilelistener);
-//            }
+            m_editButton.addSelectionListener(editFileLsnr);
 
             Composite buttonBoxControl = super.getButtonComposite(buttonComposite);
 
@@ -405,27 +370,33 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
         // TODO : properties must be set with some reasonable data (from extension point ?).
         Properties emptyroperties = new Properties();
-        KNIMEDBProperties knimedbProperties = new KNIMEDBProperties( 0, "", new SQLQuery( "Some dummy query"), emptyroperties);
-        JdbcProperties jdbcProperties = new JdbcProperties( emptyroperties);
+        KNIMEDBProperties knimedbProperties =
+            new KNIMEDBProperties(0, "", new SQLQuery("Some dummy query"), emptyroperties);
+        JdbcProperties jdbcProperties = new JdbcProperties(emptyroperties);
 
-        SettableDriverLocator newSettableDriverLocator = new SettableDriverLocator( "", new String[0], "", DBType.DEFAULT, "", "", "", knimedbProperties, jdbcProperties);
+        SettableDriverLocator newSettableDriverLocator = new SettableDriverLocator("", new String[0], "",
+            DBType.DEFAULT, "", "", "", knimedbProperties, jdbcProperties);
 
         Shell someShell = Display.getDefault().getActiveShell();
         DriverEditorDialog driverEditorDialog = new DriverEditorDialog(someShell, newSettableDriverLocator, true);
 
         int buttonPressed = driverEditorDialog.open();
 
-        if ( m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName()) ) {
-            while ( buttonPressed == Window.OK && m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName()) ) {
-    //            driverEditorDialog = new DriverEditorDialog(someShell, newSettableDriverLocator, true);
-    //            buttonPressed = driverEditorDialog.open();
-                if(driverEditorDialog.getShell() != null && !driverEditorDialog.getShell().isDisposed()) {
-                    driverEditorDialog.getShell().setVisible( true);
+        if (m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
+            while (buttonPressed == Window.OK
+                && m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
+                if (driverEditorDialog.getShell() != null && !driverEditorDialog.getShell().isDisposed()) {
+                    driverEditorDialog.getShell().setVisible(true);
                 }
 
                 if (m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
-                    Status status = new Status(IStatus.ERROR, "Error", 0, "Driver with name " + driverEditorDialog.getSettableDriverLocator().getDriverName() + " already exists.", null);
-                    ErrorDialog.openError( Display.getCurrent().getActiveShell(), "Error", "The new driver could not be added.", status);
+                    Status status =
+                        new Status(IStatus.ERROR,
+                            "Error", 0, "Driver with name "
+                                + driverEditorDialog.getSettableDriverLocator().getDriverName() + " already exists.",
+                            null);
+                    ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error",
+                        "The new driver could not be added.", status);
 
                 }
             }
@@ -433,16 +404,18 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
         if (buttonPressed == Window.OK) {
             SettableDriverLocator editedSettableDriverLocator = driverEditorDialog.getSettableDriverLocator();
-            // TODO : pt++ : if newly created, check if name is unique. If not pop up dialog once again
-            LOGGER.debug( "NewListener::widgetSelected() : new driver added = " + editedSettableDriverLocator.getDriverName());
 
-            if ( !m_registeredDriverMap.containsKey( editedSettableDriverLocator.getDriverName())) {
+            LOGGER.debug(
+                "NewListener::widgetSelected() : new driver added = " + editedSettableDriverLocator.getDriverName());
+
+            if (!m_registeredDriverMap.containsKey(editedSettableDriverLocator.getDriverName())) {
                 m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(), editedSettableDriverLocator);
 
                 Table table = getTable();
 
                 TableItem tableItem = new TableItem(table, SWT.NONE);
-                tableItem.setText(new String[]{editedSettableDriverLocator.getDriverName(), "???", editedSettableDriverLocator.getDBType().getName()});
+                tableItem.setText(new String[]{editedSettableDriverLocator.getDriverName(), "???",
+                    editedSettableDriverLocator.getDBType().getName()});
             }
         }
 
@@ -525,14 +498,16 @@ public class DatabaseDriverTableEditor extends TableEditor {
                 SettableDriverLocator selectedSettableDriverLocator = m_registeredDriverMap.get(driverName);
 
                 Shell someShell = Display.getDefault().getActiveShell();
-                DriverEditorDialog driverEditorDialog = new DriverEditorDialog(someShell, selectedSettableDriverLocator, false);
+                DriverEditorDialog driverEditorDialog =
+                    new DriverEditorDialog(someShell, selectedSettableDriverLocator, false);
 
                 int buttonPressed = driverEditorDialog.open();
 
                 if (buttonPressed == Window.OK) {
                     SettableDriverLocator editedSettableDriverLocator = driverEditorDialog.getSettableDriverLocator();
 
-                    LOGGER.debug( "EditListener::widgetSelected() : editedSettableDriverLocator = " + editedSettableDriverLocator);
+                    LOGGER.debug("EditListener::widgetSelected() : editedSettableDriverLocator = "
+                        + editedSettableDriverLocator);
 
                     m_registeredDriverMap.remove(driverName);
                     m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(), editedSettableDriverLocator);
@@ -543,49 +518,4 @@ public class DatabaseDriverTableEditor extends TableEditor {
             }
         }
     }
-/*
-    class NewListener extends SelectionAdapter {
-
-        @Override
-        public void widgetSelected(final SelectionEvent e) {
-            LOGGER.debug("NewListener::widgetSelected() : " + EDIT_LABEL);
-
-            // TODO : properties must be set with some reasonable data (from extension point ?).
-            Properties emptyroperties = new Properties();
-            KNIMEDBProperties knimedbProperties = new KNIMEDBProperties( 0, "", new SQLQuery( "Some dummy query"), emptyroperties);
-            JdbcProperties jdbcProperties = new JdbcProperties( emptyroperties);
-
-            SettableDriverLocator newSettableDriverLocator = new SettableDriverLocator( "", new String[0], "", new DBType(""), "", "", "", knimedbProperties, jdbcProperties);
-
-            Shell someShell = Display.getDefault().getActiveShell();
-            DriverEditorDialog driverEditorDialog = new DriverEditorDialog(someShell, newSettableDriverLocator, true);
-
-            int buttonPressed = driverEditorDialog.open();
-
-            while ( buttonPressed == Window.OK && m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName()) ) {
-//                driverEditorDialog = new DriverEditorDialog(someShell, newSettableDriverLocator, true);
-//                buttonPressed = driverEditorDialog.open();
-                if(driverEditorDialog.getShell() != null && !driverEditorDialog.getShell().isDisposed()) {
-                    driverEditorDialog.getShell().setVisible( true);
-                }
-
-                if (m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
-                    Status status = new Status(IStatus.ERROR, "Error", 0, "Driver with name " + driverEditorDialog.getSettableDriverLocator().getDriverName() + " already exists.", null);
-                    ErrorDialog.openError( Display.getCurrent().getActiveShell(), "Error", "The new driver could not be added.", status);
-
-                }
-            }
-
-//            if (buttonPressed == Window.OK) {
-//                SettableDriverLocator editedSettableDriverLocator = driverEditorDialog.getSettableDriverLocator();
-//                // TODO : pt++ : if newly created, check if name is unique. If not pop up dialog once again
-//                LOGGER.debug( "NewListener::widgetSelected() : new driver added = " + editedSettableDriverLocator.getDriverName());
-//
-//                if ( !m_registeredDriverMap.containsKey( editedSettableDriverLocator.getDriverName())) {
-//                    m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(), editedSettableDriverLocator);
-//                }
-//            }
-        }
-    }
-*/
 }

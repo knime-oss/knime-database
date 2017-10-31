@@ -69,6 +69,7 @@ import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Widget;
 import org.eclipse.ui.PlatformUI;
+import org.knime.core.node.NodeLogger;
 
 /**
  *
@@ -76,7 +77,7 @@ import org.eclipse.ui.PlatformUI;
  */
 public class DatabasePropertiesEditor {
 
-    //  private static final NodeLogger LOGGER = NodeLogger.getLogger(TableEditor.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabasePropertiesEditor.class);
 
     /**
      * When adding a new, empty row this is used as content.
@@ -225,7 +226,7 @@ public class DatabasePropertiesEditor {
      * Notifies that the Add button has been pressed.
      */
     protected void addPressed() {
-        // LOGGER.debug( "addPressed()");
+        LOGGER.debug( "addPressed()");
 
         int selectedRow = m_table.getItemCount();
 
@@ -238,17 +239,16 @@ public class DatabasePropertiesEditor {
     }
 
     /**
-     * To show the user the new entry created mimic a click into its first cell,
-     *  so that an editor will be opened.
+     * To show the user the new entry created mimic a click into its first cell, so that an editor will be opened.
      *
      * @param item the new row just created
      */
     protected void triggerTableCellEditForNewLineFirstColumn(final TableItem item) {
         Event clickEvent = new Event();
-        clickEvent.x = item.getBounds().x + item.getBounds().width/2;
-        clickEvent.y = item.getBounds().y + item.getBounds().height/2;
+        clickEvent.x = item.getBounds().x + item.getBounds().width / 2;
+        clickEvent.y = item.getBounds().y + item.getBounds().height / 2;
 
-        m_tableMouseDownListener.handleEvent( clickEvent);
+        m_tableMouseDownListener.handleEvent(clickEvent);
     }
 
     /**
@@ -305,7 +305,7 @@ public class DatabasePropertiesEditor {
      * @return the button box
      */
     private Composite createButtonComposite(final Composite parent) {
-        // LOGGER.debug( "createButtonComposite() : ");
+        LOGGER.debug( "createButtonComposite() : ");
 
         m_buttonComposite = new Composite(parent, SWT.NULL);
         GridLayout layout = new GridLayout();
@@ -336,10 +336,10 @@ public class DatabasePropertiesEditor {
      * @return the m_table control
      */
     public Table createTableControl(final Composite parent) {
-        // LOGGER.debug( "createTableControl() : ");
+        LOGGER.debug( "createTableControl() : ");
 
         if (m_table == null) {
-            // LOGGER.debug( "createTableControl() : m_table == null -> new Table() ");
+            LOGGER.debug( "createTableControl() : m_table == null -> new Table() ");
             m_table = new Table(parent, SWT.BORDER | SWT.SINGLE | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
             m_table.setHeaderVisible(true);
             m_table.setLinesVisible(true);
@@ -398,7 +398,7 @@ public class DatabasePropertiesEditor {
      * Notifies that the Remove button has been pressed.
      */
     protected void removePressed() {
-        // LOGGER.debug( "removePressed()");
+        LOGGER.debug( "removePressed()");
 
         int index = m_table.getSelectionIndex();
         if (index >= 0) {
@@ -407,7 +407,7 @@ public class DatabasePropertiesEditor {
 
             m_contentChanged = true;
 
-            log( "DatabasePropertiesEditor::removePressed() : m_contentChanged = true;");
+            log("DatabasePropertiesEditor::removePressed() : m_contentChanged = true;");
 
             selectionChanged();
         }
@@ -429,7 +429,7 @@ public class DatabasePropertiesEditor {
     protected void selectionChanged() {
         int index = m_table.getSelectionIndex();
 
-        // LOGGER.debug( "selectionChanged() : index=" + index + " size=" + size);
+        LOGGER.debug( "selectionChanged() : index=" + index + " size=" + m_table.getItemCount());
         m_removeButton.setEnabled(index >= 0);
     }
 
@@ -443,6 +443,7 @@ public class DatabasePropertiesEditor {
     }
 
     private void log(final String logEntry) {
-        System.out.println( logEntry);
+//        System.out.println(logEntry);
+        LOGGER.debug( logEntry);
     }
 }

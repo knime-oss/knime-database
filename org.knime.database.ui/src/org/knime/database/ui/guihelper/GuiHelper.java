@@ -64,16 +64,14 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 
 /**
- * Some helper functions for creation of
- * - Label + Text
- * - Label + Combo
- * ...
+ * Some helper functions for creation of - Label + Text - Label + Combo ...
  *
  * @author Tamas_Pacsay
  */
 public class GuiHelper {
 
-    public static Group createControlGroup(final Composite parent, final String label, final int columns, final int layoutStyle, final int widthHint) {
+    public static Group createControlGroup(final Composite parent, final String label, final int columns,
+        final int layoutStyle, final int widthHint) {
         Group group = new Group(parent, SWT.NONE);
         group.setText(label);
 
@@ -137,9 +135,9 @@ public class GuiHelper {
 
     public static Label createLabel(final Composite parent, final String label) {
         Label textLabel = new Label(parent, SWT.NONE);
-        textLabel.setText(label + ": "); //$NON-NLS-1$
+        textLabel.setText(label + ": ");
         GridData gridData = new GridData(GridData.VERTICAL_ALIGN_BEGINNING);
-        //        gridData.horizontalSpan = 1;
+
         textLabel.setLayoutData(gridData);
         return textLabel;
     }
@@ -156,10 +154,9 @@ public class GuiHelper {
     }
 
     public static boolean confirmAction(final String title, final String message) {
-        //        MessageDialog messageDialog;
-        Shell activeShell = Display.getDefault().getActiveShell(); // TODO : pt++ : will do it hopefully Window::shell ???
+        Shell activeShell = Display.getDefault().getActiveShell();
         MessageBox messageBox = new MessageBox(activeShell, SWT.ICON_QUESTION | SWT.YES | SWT.NO);
-        ;
+
         messageBox.setText(title);
         messageBox.setMessage(message);
         int userSelection = messageBox.open();
@@ -167,7 +164,6 @@ public class GuiHelper {
         return userSelection == SWT.YES;
     }
 
-    // TODO : pt++ bad naming SOME COMMON UTILS --------------------------------------------------------------------------------------------------------------------------------------
     public static String mapNullToEmpty(final String value) {
         return value == null ? "" : value;
     }

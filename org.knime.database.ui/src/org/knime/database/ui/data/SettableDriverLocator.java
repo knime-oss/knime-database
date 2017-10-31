@@ -63,6 +63,9 @@ public class SettableDriverLocator implements DBDriverLocator {
      * @param driverFiles
      * @param driverClassName
      * @param dBType
+     * @param driverDescription
+     * @param urlTemplate
+     * @param driverDefaultPort
      * @param knimedbProperties
      * @param jdbcProperties
      */
@@ -114,6 +117,7 @@ public class SettableDriverLocator implements DBDriverLocator {
             }
         }
     }
+
 
     @Override
     public String getDriverName() {

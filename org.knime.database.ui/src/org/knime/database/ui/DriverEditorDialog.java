@@ -49,6 +49,7 @@
 package org.knime.database.ui;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.Map.Entry;
 import java.util.Properties;
 
 import org.eclipse.jface.dialogs.IDialogConstants;
@@ -56,10 +57,10 @@ import org.eclipse.jface.dialogs.ProgressMonitorDialog;
 import org.eclipse.jface.dialogs.TrayDialog;
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.events.KeyAdapter;
+import org.eclipse.swt.events.KeyEvent;
 import org.eclipse.swt.events.ModifyEvent;
 import org.eclipse.swt.events.ModifyListener;
-import org.eclipse.swt.events.SelectionAdapter;
-import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
@@ -77,7 +78,7 @@ import org.eclipse.swt.widgets.TabItem;
 import org.eclipse.swt.widgets.Text;
 import org.knime.database.api.DBType;
 import org.knime.database.ui.data.SettableDriverLocator;
-import org.knime.database.ui.generalhelper.DriverClassFindJob;
+import org.knime.database.ui.generalhelper.FindDriverImplementations;
 import org.knime.database.ui.guihelper.GuiHelper;
 
 /**
@@ -362,60 +363,35 @@ public class DriverEditorDialog extends TrayDialog {
         // Driver class
         GuiHelper.createLabel(parent, "Driver class");
         m_classListCombo = new Combo(parent, SWT.DROP_DOWN);
-        // ^ will grow only as long : 1.) the layout data enables 2.) the content fits, no longer
+
         GridData classListComboGridData = new GridData(GridData.FILL, GridData.CENTER, true, false);
         classListComboGridData.horizontalSpan = DRIVER_NAME_TEXT_FIELD_WIDTH;
 
-        m_classListCombo.add("XXXX");
-        m_classListCombo.add("YYYYYYYY");
-        m_classListCombo.add("ZZZZZZZZZZZZ");
         m_classListCombo.setLayoutData(classListComboGridData);
-        m_classListCombo.addSelectionListener(new SelectionAdapter() {
+
+        m_classListCombo.addKeyListener( new KeyAdapter() {
             @Override
-            public void widgetSelected(final SelectionEvent e) {
-                int selIndex = m_classListCombo.getSelectionIndex();
-                if (selIndex >= 0) {
-                    // m_driverClassText.setText( m_classListCombo.getItem(selIndex));
-                }
+            public void keyPressed(final KeyEvent e) {
+                m_classListCombo.select(m_classListCombo.indexOf("*" + m_classListCombo.getText() + "*"));
             }
         });
 
         m_findClassButton = new Button(parent, SWT.PUSH);
         m_findClassButton.setText("Find class");
-        //        m_findClassButton.addListener(SWT.Selection, new Listener() {
-        //            @Override
-        //            public void handleEvent(final Event event) {
-        //                try { //   \/ TODO : pt++ this is not what I'd expect (wrong)
-        //                    DriverClassFindJob classFinder = new DriverClassFindJob(m_settableDriverLocator.getDriverFiles(), "java/sql/Driver", true);
-        //
-        //                    new ProgressMonitorDialog(getShell()).run(true, true, classFinder);
-        //
-        //                    if (m_classListCombo != null && !m_classListCombo.isDisposed()) {
-        //                        java.util.List<String> classNames = classFinder.getDriverClassNames();
-        //                        m_classListCombo.setItems(classNames.toArray(new String[classNames.size()]));
-        //                        m_classListCombo.setListVisible(true);
-        //                    }
-        //
-        //                } catch (InvocationTargetException e) {
-        //                    //                    LOGGER.error(e.getTargetException());
-        //                } catch (InterruptedException e) {
-        //                    //                    LOGGER.error(e);
-        //                }
-        //            }
-        //        });
         m_findClassButton.addListener(SWT.Selection, event -> {
-            try { //   \/ TODO : pt++ this is not what I'd expect (wrong)
-                DriverClassFindJob classFinder =
-                    new DriverClassFindJob(m_settableDriverLocator.getDriverFiles(), "java/sql/Driver", true);
+            try {
+                FindDriverImplementations classFinder = new FindDriverImplementations(m_librarySelectorComposite.getDriverFiles());
 
                 new ProgressMonitorDialog(getShell()).run(true, true, classFinder);
 
                 if (m_classListCombo != null && !m_classListCombo.isDisposed()) {
-                    java.util.List<String> classNames = classFinder.getDriverClassNames();
-                    m_classListCombo.setItems(classNames.toArray(new String[classNames.size()]));
-                    m_classListCombo.setListVisible(true);
-                }
 
+                    for (Entry<String, java.util.List<String>> d : classFinder.getFilesToDrivers().entrySet()) {
+                        for (String className : d.getValue() ) {
+                            m_classListCombo.add( className);
+                        }
+                    }
+                }
             } catch (InvocationTargetException e) {
                 //                    LOGGER.error(e.getTargetException());
             } catch (InterruptedException e) {

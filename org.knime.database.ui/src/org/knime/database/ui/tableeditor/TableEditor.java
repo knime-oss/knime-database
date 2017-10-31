@@ -95,49 +95,49 @@ public abstract class TableEditor extends FieldEditor {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(TableEditor.class);
 
     /**
-     * The table widget; <code>null</code> if none (before creation or after disposal).
+     * The m_table widget; <code>null</code> if none (before creation or after disposal).
      */
-    private Table table; // pt++ : List -> Table
+    private Table m_table; // pt++ : List -> Table
 
     /**
      * The button box containing the Add, Remove, Up, and Down buttons; <code>null</code> if none (before creation or
      * after disposal).
      */
-    private Composite buttonComposite;
+    private Composite m_buttonComposite;
 
     /**
      * The Add button.
      */
-    private Button addButton;
+    private Button m_addButton;
 
     /**
      * The Remove button.
      */
-    private Button removeButton;
+    private Button m_removeButton;
 
     /**
      * The Up button.
      */
-    private Button upButton;
+    private Button m_upButton;
 
     /**
      * The Down button.
      */
-    private Button downButton;
+    private Button m_downButton;
 
     /**
      * The selection listener.
      */
-    private SelectionListener selectionListener;
+    private SelectionListener m_selectionListener;
 
     /**
-     * Creates a new table field editor
+     * Creates a new m_table field editor
      */
     protected TableEditor() {
     }
 
     /**
-     * Creates a table field editor.
+     * Creates a m_table field editor.
      *
      * @param name the name of the preference this field editor works on
      * @param labelText the label text of the field editor
@@ -162,7 +162,7 @@ public abstract class TableEditor extends FieldEditor {
     protected void adjustForNumColumns(final int numColumns) {
         Control control = getLabelControl();
         ((GridData)control.getLayoutData()).horizontalSpan = numColumns;
-        ((GridData)table.getLayoutData()).horizontalSpan = numColumns - 1;
+        ((GridData)m_table.getLayoutData()).horizontalSpan = numColumns - 1;
     }
 
     /**
@@ -171,10 +171,10 @@ public abstract class TableEditor extends FieldEditor {
      * @param box the box for the buttons
      */
     private void createButtons(final Composite box) {
-        addButton = createPushButton(box, ADD_BUTTON_LABEL);
-        removeButton = createPushButton(box, REMOVE_BUTTON_LABEL);
-        upButton = createPushButton(box, UP_BUTTON_LABEL);
-        downButton = createPushButton(box, DOWN_BUTTON_LABEL);
+        m_addButton = createPushButton(box, ADD_BUTTON_LABEL);
+        m_removeButton = createPushButton(box, REMOVE_BUTTON_LABEL);
+        m_upButton = createPushButton(box, UP_BUTTON_LABEL);
+        m_downButton = createPushButton(box, DOWN_BUTTON_LABEL);
     }
 
     /**
@@ -200,19 +200,19 @@ public abstract class TableEditor extends FieldEditor {
      * Creates a selection listener.
      */
     public void createSelectionListener() {
-        selectionListener = new SelectionAdapter() {
+        m_selectionListener = new SelectionAdapter() {
             @Override
             public void widgetSelected(final SelectionEvent event) {
                 Widget widget = event.widget;
-                if (widget == addButton) {
+                if (widget == m_addButton) {
                     addPressed();
-                } else if (widget == removeButton) {
+                } else if (widget == m_removeButton) {
                     removePressed();
-                } else if (widget == upButton) {
+                } else if (widget == m_upButton) {
                     upPressed();
-                } else if (widget == downButton) {
+                } else if (widget == m_downButton) {
                     downPressed();
-                } else if (widget == table) {
+                } else if (widget == m_table) {
                     selectionChanged();
                 }
             }
@@ -226,17 +226,17 @@ public abstract class TableEditor extends FieldEditor {
         gd.horizontalSpan = numColumns;
         control.setLayoutData(gd);
 
-        table = getTableControl(parent);
+        m_table = getTableControl(parent);
         gd = new GridData(GridData.FILL_HORIZONTAL);
         gd.verticalAlignment = GridData.FILL;
         gd.horizontalSpan = numColumns - 1;
         gd.grabExcessHorizontalSpace = true;
-        table.setLayoutData(gd);
+        m_table.setLayoutData(gd);
 
-        buttonComposite = getButtonComposite(parent);
+        m_buttonComposite = getButtonComposite(parent);
         gd = new GridData();
         gd.verticalAlignment = GridData.BEGINNING;
-        buttonComposite.setLayoutData(gd);
+        m_buttonComposite.setLayoutData(gd);
     }
 
     /**
@@ -255,55 +255,55 @@ public abstract class TableEditor extends FieldEditor {
      */
     public Composite getButtonComposite(final Composite parent) {
         LOGGER.debug("getButtonComposite() : ");
-        if (buttonComposite == null) {
-            buttonComposite = new Composite(parent, SWT.NULL);
+        if (m_buttonComposite == null) {
+            m_buttonComposite = new Composite(parent, SWT.NULL);
             GridLayout layout = new GridLayout();
             layout.marginWidth = 0;
-            buttonComposite.setLayout(layout);
-            createButtons(buttonComposite);
-            buttonComposite.addDisposeListener(event -> {
-                addButton = null;
-                removeButton = null;
-                upButton = null;
-                downButton = null;
-                buttonComposite = null;
+            m_buttonComposite.setLayout(layout);
+            createButtons(m_buttonComposite);
+            m_buttonComposite.addDisposeListener(event -> {
+                m_addButton = null;
+                m_removeButton = null;
+                m_upButton = null;
+                m_downButton = null;
+                m_buttonComposite = null;
             });
 
         } else {
-            checkParent(buttonComposite, parent);
+            checkParent(m_buttonComposite, parent);
         }
 
         selectionChanged();
-        return buttonComposite;
+        return m_buttonComposite;
     }
 
     /**
-     * Returns this field editor's table control.
+     * Returns this field editor's m_table control.
      *
      * @param parent the parent control
-     * @return the table control
+     * @return the m_table control
      */
     public Table getTableControl(final Composite parent) {
         LOGGER.debug("getTableControl() : ");
 
-        if (table == null) {
-            LOGGER.debug("getTableControl() : table == null -> new Table() ");
-            table = new Table(parent, SWT.BORDER | SWT.SINGLE | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
-            table.setHeaderVisible(true);
-            table.setFont(parent.getFont());
-            table.addSelectionListener(getSelectionListener());
-            table.addDisposeListener(event -> table = null);
-            table.setHeaderVisible(true);
+        if (m_table == null) {
+            LOGGER.debug("getTableControl() : m_table == null -> new Table() ");
+            m_table = new Table(parent, SWT.BORDER | SWT.SINGLE | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
+            m_table.setHeaderVisible(true);
+            m_table.setFont(parent.getFont());
+            m_table.addSelectionListener(getSelectionListener());
+            m_table.addDisposeListener(event -> m_table = null);
+            m_table.setHeaderVisible(true);
         } else {
-            LOGGER.debug("getTableControl() : table != null -> checkParent() ");
-            checkParent(table, parent);
+            LOGGER.debug("getTableControl() : m_table != null -> checkParent() ");
+            checkParent(m_table, parent);
         }
 
-        return table;
+        return m_table;
     }
 
     /**
-     * Creates and returns a new item for the table.
+     * Creates and returns a new item for the m_table.
      * <p>
      * Subclasses must implement this method.
      * </p>
@@ -323,10 +323,10 @@ public abstract class TableEditor extends FieldEditor {
      * @return the selection listener
      */
     private SelectionListener getSelectionListener() {
-        if (selectionListener == null) {
+        if (m_selectionListener == null) {
             createSelectionListener();
         }
-        return selectionListener;
+        return m_selectionListener;
     }
 
     /**
@@ -342,7 +342,7 @@ public abstract class TableEditor extends FieldEditor {
     }
 
     /**
-     * Splits the given string into a table of strings. This method is the converse of <code>createList</code>.
+     * Splits the given string into a m_table of strings. This method is the converse of <code>createList</code>.
      * <p>
      * Subclasses must implement this method.
      * </p>
@@ -354,12 +354,12 @@ public abstract class TableEditor extends FieldEditor {
     protected abstract String[][] parseString(String stringList);
 
     /**
-     * Combines the given table of items into a single string. This method is the converse of <code>parseString</code>.
+     * Combines the given m_table of items into a single string. This method is the converse of <code>parseString</code>.
      * <p>
      * Subclasses must implement this method.
      * </p>
      *
-     * @param items the table of items
+     * @param items the m_table of items
      * @return the combined string
      * @see #parseString
      */
@@ -373,19 +373,19 @@ public abstract class TableEditor extends FieldEditor {
 
         setPresentsDefaultValue(false);
 
-        int index = table.getSelectionIndex();
+        int index = m_table.getSelectionIndex();
         if (index >= 0) {
-            table.remove(index);
-            table.select(index >= table.getItemCount() ? index - 1 : index);
+            m_table.remove(index);
+            m_table.select(index >= m_table.getItemCount() ? index - 1 : index);
             selectionChanged();
         }
     }
 
     /**
-     * Invoked when the selection in the table has changed.
+     * Invoked when the selection in the m_table has changed.
      *
      * <p>
-     * The default implementation of this method utilizes the selection index and the size of the table to toggle the
+     * The default implementation of this method utilizes the selection index and the size of the m_table to toggle the
      * enablement of the up, down and remove buttons.
      * </p>
      *
@@ -397,18 +397,18 @@ public abstract class TableEditor extends FieldEditor {
      */
     protected void selectionChanged() {
 
-        int index = table.getSelectionIndex();
-        int size = table.getItemCount();
+        int index = m_table.getSelectionIndex();
+        int size = m_table.getItemCount();
         LOGGER.debug("selectionChanged() : index=" + index + " size=" + size);
-        removeButton.setEnabled(index >= 0);
-        upButton.setEnabled(size > 1 && index > 0);
-        downButton.setEnabled(size > 1 && index >= 0 && index < size - 1);
+        m_removeButton.setEnabled(index >= 0);
+        m_upButton.setEnabled(size > 1 && index > 0);
+        m_downButton.setEnabled(size > 1 && index >= 0 && index < size - 1);
     }
 
     @Override
     public void setFocus() {
-        if (table != null) {
-            table.setFocus();
+        if (m_table != null) {
+            m_table.setFocus();
         }
     }
 
@@ -425,18 +425,18 @@ public abstract class TableEditor extends FieldEditor {
         // setColumnOrder(int[] order) <<<<<<< what about this ?
 
         //        setPresentsDefaultValue(false);
-        //        int currentIndex = table.getSelectionIndex();
+        //        int currentIndex = m_table.getSelectionIndex();
         //        int targetIndex  = up ? currentIndex - 1 : currentIndex + 1;
         //
         //
         //        if (currentIndex >= 0) {
-        //            TableItem[] selection = table.getSelection();
+        //            TableItem[] selection = m_table.getSelection();
         //
         //            Assert.isTrue(selection.length == 1);
-        //            table.remove( currentIndex);
-        //            table.add(selection[0], targetIndex);
-        //            table. add(selection, targetIndex);
-        //            table.setSelection(targetIndex);
+        //            m_table.remove( currentIndex);
+        //            m_table.add(selection[0], targetIndex);
+        //            m_table. add(selection, targetIndex);
+        //            m_table.setSelection(targetIndex);
         //        }
         //        selectionChanged();
     }
@@ -457,10 +457,10 @@ public abstract class TableEditor extends FieldEditor {
         LOGGER.debug("setEnabled()");
         super.setEnabled(enabled, parent);
         getTableControl(parent).setEnabled(enabled);
-        addButton.setEnabled(enabled);
-        removeButton.setEnabled(enabled);
-        upButton.setEnabled(enabled);
-        downButton.setEnabled(enabled);
+        m_addButton.setEnabled(enabled);
+        m_removeButton.setEnabled(enabled);
+        m_upButton.setEnabled(enabled);
+        m_downButton.setEnabled(enabled);
     }
 
     /**
@@ -470,7 +470,7 @@ public abstract class TableEditor extends FieldEditor {
      * @since 3.5
      */
     protected Button getAddButton() {
-        return addButton;
+        return m_addButton;
     }
 
     /**
@@ -480,7 +480,7 @@ public abstract class TableEditor extends FieldEditor {
      * @since 3.5
      */
     protected Button getRemoveButton() {
-        return removeButton;
+        return m_removeButton;
     }
 
     /**
@@ -490,7 +490,7 @@ public abstract class TableEditor extends FieldEditor {
      * @since 3.5
      */
     protected Button getUpButton() {
-        return upButton;
+        return m_upButton;
     }
 
     /**
@@ -500,17 +500,17 @@ public abstract class TableEditor extends FieldEditor {
      * @since 3.5
      */
     protected Button getDownButton() {
-        return downButton;
+        return m_downButton;
     }
 
     /**
      * Return the Table.
      *
-     * @return the table
+     * @return the m_table
      * @since 3.5
      */
     protected Table getTable() {
-        return table;
+        return m_table;
     }
 
 }

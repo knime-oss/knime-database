@@ -406,9 +406,9 @@ public class DatabasePropertiesEditor {
             m_table.select(index >= m_table.getItemCount() ? index - 1 : index);
 
             m_contentChanged = true;
-            
+
             log( "DatabasePropertiesEditor::removePressed() : m_contentChanged = true;");
-            
+
             selectionChanged();
         }
     }
@@ -437,13 +437,12 @@ public class DatabasePropertiesEditor {
      * Return the Table.
      *
      * @return the m_table
-     * @since 3.5
      */
     protected Table getTable() {
         return m_table;
     }
-    
-    private void log(String logEntry) {
+
+    private void log(final String logEntry) {
         System.out.println( logEntry);
     }
 }

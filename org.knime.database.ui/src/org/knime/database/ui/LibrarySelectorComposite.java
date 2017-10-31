@@ -49,7 +49,6 @@
 package org.knime.database.ui;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.stream.Stream;
 
 import org.eclipse.core.runtime.Assert;
@@ -73,13 +72,15 @@ import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Widget;
-import org.knime.core.node.port.database.DatabaseDriverLoader;
 
 /**
  *
  * @author Tamas_Pacsay
  */
 public class LibrarySelectorComposite extends Composite {
+
+    private static final String JAR_EXTENSION = ".jar";
+    private static final String ZIP_EXTENSION = ".zip";
 
     private static final int NUMBER_OF_GRIDLAYOUT_COLUMNS = 4;
 
@@ -204,22 +205,27 @@ public class LibrarySelectorComposite extends Composite {
 
     private void addToLibraryList( final String newEntry) {
         if (newEntry != null) {
-            int index = m_list.getSelectionIndex();
 
-            if (index >= 0) {
-                m_list.add(newEntry, index + 1);
+            if ( m_list.indexOf(newEntry) != -1 ) {
+                int index = m_list.getSelectionIndex();
+
+                if (index >= 0) {
+                    m_list.add(newEntry, index + 1);
+                }
+                else {
+                    m_list.add(newEntry, 0);
+                }
+
+                m_contentChanged = true;
+
+                selectionChanged();
             }
-            else {
-                m_list.add(newEntry, 0);
-            }
-
-            m_contentChanged = true;
-
-            selectionChanged();
         }
     }
 
     private String getNewInputObject() {
+        String newInputObject = null;
+
         final DirectoryDialog dialog = new DirectoryDialog(getShell(), SWT.SHEET);
 
         dialog.setMessage( "Select a directory with JDBC driver files");
@@ -230,30 +236,35 @@ public class LibrarySelectorComposite extends Composite {
             }
         }
 
-        String dir = dialog.open();
-        if (dir != null) {
-            dir = dir.trim();
+        String directoryName = dialog.open();
 
-            if (dir.isEmpty()) {
-                return null;
+        if (directoryName != null) {
+            directoryName = directoryName.trim();
+
+            if (!directoryName.isEmpty()) {
+                File directory = new File( directoryName);
+
+                if (directory.isDirectory() ) {
+                    for (File file :  directory.listFiles()) {
+                        final String fileName = file.getAbsolutePath();
+
+                        if ( fileName.endsWith(JAR_EXTENSION) || fileName.endsWith(ZIP_EXTENSION)) {
+                            newInputObject = directoryName;
+                            m_lastPath = directoryName;
+                            break;
+                        }
+                    }
+                }
             }
 
-            m_lastPath = dir;
+            if (newInputObject == null) {
+                Status status = new Status(IStatus.ERROR, "Error", 0, "Directory (" + directoryName + ") contained no JAR or ZIP file.", null);
+                ErrorDialog.openError( Display.getCurrent().getActiveShell(), "Error", "The directory was not added.", status);
+            }
         }
 
-        try {
-            DatabaseDriverLoader.loadDriver(new File(dir));
-            return dir;
-        }
-        catch (IOException ioException) {
-
-            popUpMultiStatusErrorDialog(ioException);
-
-            return null;
-        }
+        return newInputObject;
     }
-
-// TODO : pt++ : uncomment this \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/
 
     private void addFilePressed() {
         String newEntry = getNewJarFile();
@@ -265,32 +276,36 @@ public class LibrarySelectorComposite extends Composite {
         FileDialog dialog = new FileDialog(Display.getDefault().getActiveShell());
         dialog.setFilterExtensions(new String[]{"*.jar", "*.zip"});
 
+        if (m_lastPath != null) {
+            if (new File(m_lastPath).exists()) {
+                dialog.setFilterPath(m_lastPath);
+            }
+        }
+
         String fileName = dialog.open();
 
         m_lastPath = dialog.getFilterPath();
 
-        if (fileName == null) {
-            return null;
+        if ( fileName != null && m_list.indexOf(fileName) != -1 ) {
+
+            Status status = new Status(IStatus.ERROR, "Error", 0, "File is already added.", null);
+            ErrorDialog.openError( Display.getCurrent().getActiveShell(), "Error", "File was not added.", status);
+
+            fileName = null;
+        }
+        else {
+            if ( fileName != null ) {
+                m_list.add(fileName);
+            }
         }
 
-        try {
-            DatabaseDriverLoader.loadDriver(new File(fileName));
-            return fileName;
-        }
-        catch (IOException ioException) {
-
-            popUpMultiStatusErrorDialog(ioException);
-
-            return null;
-        }
+        return fileName;
     }
 
     private void popUpMultiStatusErrorDialog(final Throwable throwable) {
         MultiStatus multiStatus = createMultiStatus(throwable.getLocalizedMessage(), throwable);
         ErrorDialog.openError(null, "Error while loading driver", throwable.getMessage(), multiStatus);
     }
-// TODO : pt++ : /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\
-
 
     private static MultiStatus createMultiStatus(final String msg, final Throwable throwable) {
 
@@ -448,10 +463,10 @@ public class LibrarySelectorComposite extends Composite {
      *
      * @return the shell
      */
-    //        @Override
-    //        public Shell getShell() {
-    //            return PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
-    //        }
+//            @Override
+//            public Shell getShell() {
+//                return PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
+//            }
 
     /**
      * Notifies that the Remove button has been pressed.
@@ -542,55 +557,6 @@ public class LibrarySelectorComposite extends Composite {
         m_upButton.setEnabled(enabled);
         m_downButton.setEnabled(enabled);
     }
-
-    /**
-     * Return the Add button.
-     *
-     * @return the button
-
-     */
-//    protected Button getAddButton() {
-//        return m_addFileButton;
-//    }
-
-    /**
-     * Return the Remove button.
-     *
-     * @return the button
-
-     */
-//    protected Button getRemoveButton() {
-//        return m_removeButton;
-//    }
-
-    /**
-     * Return the Up button.
-     *
-     * @return the button
-
-     */
-//    protected Button getUpButton() {
-//        return m_upButton;
-//    }
-
-    /**
-     * Return the Down button.
-     *
-     * @return the button
-
-     */
-//    protected Button getDownButton() {
-//        return m_downButton;
-//    }
-
-    /**
-     * Return the List.
-     *
-     * @return the m_list
-     */
-//    protected List getList() {
-//        return m_list;
-//    }
 
     /**
      * Returns the driver files.

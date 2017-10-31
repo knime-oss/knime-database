@@ -77,9 +77,9 @@ public class DriverClassFindJob implements IRunnableWithProgress {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DriverClassFindJob.class);
 
-    public static final String OBJECT_CLASS_NAME = "java/lang/Object";
+    private static final String OBJECT_CLASS_NAME = "java/lang/Object";
 
-    public static final String CLASS_FILE_EXTENSION = ".class";
+    private static final String CLASS_FILE_EXTENSION = ".class";
 
     private List<String> driverClassNames = new ArrayList<>();
 
@@ -136,7 +136,7 @@ public class DriverClassFindJob implements IRunnableWithProgress {
                         }
                     }
                 } else {
-                    // A directory
+                    // A directory is resolved into individual JARs
                     File[] filesInTheDirectory = libFile.listFiles();
 
                     for (File singleFileInTheDirectory : filesInTheDirectory) {
@@ -149,6 +149,7 @@ public class DriverClassFindJob implements IRunnableWithProgress {
             }
         }
 
+        // pt++ : Loads all the JARs at once
         ClassLoader uRlClassLoader = new URLClassLoader(libURLs.toArray(new URL[libURLs.size()]));
 
         for (File libFile : libFiles) {

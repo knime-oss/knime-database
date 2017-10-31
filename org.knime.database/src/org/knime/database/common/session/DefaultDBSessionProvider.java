@@ -37,6 +37,7 @@ import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.metadata.impl.DefaultDBMetadata;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
@@ -169,11 +170,13 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
         final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
             knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
 
-        final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(connectionProvider, knimedbProperties);
-
         final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
         final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
             statementManipulator, knimedbProperties, typeConverterRegistry);
+
+        final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(
+            executionMonitor -> new DefaultDBMetadata(dbMetaDataReader, executionMonitor));
+
         final DBWriter dbWriter =
             new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry, statementGenerator);
 

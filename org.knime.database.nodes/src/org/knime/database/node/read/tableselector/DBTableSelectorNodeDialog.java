@@ -48,17 +48,27 @@
  */
 package org.knime.database.node.read.tableselector;
 
-import org.knime.core.node.InvalidSettingsException;
+import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.HashSet;
+
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
 import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.DBSession;
+import org.knime.database.api.impl.DBTableName;
 import org.knime.database.metadata.dialog.DBTableSelectorDialogComponent;
 import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
 import org.knime.database.metadata.filter.selected.SelectedTableFilter;
 import org.knime.database.metadata.filter.selection.SelectionTableFilter;
+import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.structure.CreateTableParameters;
+import org.knime.database.structure.DBKey;
+import org.knime.database.structure.DBStructureManipulator;
 
 /**
  *
@@ -85,22 +95,31 @@ public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         super.loadAdditionalSettingsFrom(settings, specs);
-        if (specs[0] instanceof DatabaseConnectionPortObjectSpec) {
+        if (specs[0] instanceof DBSessionPortObjectSpec) {
+            DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec) specs[0];
+            DBSession dbSession = dbSpec.getDBSession();
+
+            final DBTableName table = new DBTableName("users", "");
+
+            final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+            final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+            final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+
+            final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
+                    new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+
+            final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
             try {
-                DatabaseConnectionPortObjectSpec dbSpec = (DatabaseConnectionPortObjectSpec) specs[0];
-                DBMetadataProvider metadataProvider;
-                /* TODO: [AP-8216]
-                 * - Get SessionID from the NodeSettings
-                 * - Get Session from the DBSessionCache by SessionID
-                 * - Get DBMetadataProvider from the DBSession
-                 */
-                //metadataProvider = new DefaultDBMetadataProvider();
-                //m_comp.updateMetadataProvider(metadataProvider);
-                m_comp.loadSettingsFrom(settings, specs);
-                throw new InvalidSettingsException("e");
-            } catch (InvalidSettingsException e) {
-                throw new NotConfigurableException(e.getMessage(), e);
+                structureManipulator.createTable(new ExecutionMonitor(), tableParameters);
+            } catch (CanceledExecutionException e) {
+                // TODO Auto-generated catch block
+            } catch (SQLException e) {
+                // TODO Auto-generated catch block
             }
+
+            DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
+            m_comp.updateMetadataProvider(metadataProvider);
+            m_comp.loadSettingsFrom(settings, specs);
         }
     }
 }

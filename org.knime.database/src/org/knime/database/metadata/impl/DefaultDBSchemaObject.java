@@ -70,4 +70,14 @@ public class DefaultDBSchemaObject implements DBSchemaObject {
         return m_views;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return m_name;
+    }
+
+
+
 }

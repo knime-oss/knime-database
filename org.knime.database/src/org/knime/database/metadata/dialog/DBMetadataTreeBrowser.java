@@ -85,8 +85,11 @@ import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.DBSchemaObject;
+import org.knime.database.api.DBTableObject;
 import org.knime.database.metadata.filter.search.EmptyNodeFilter;
 import org.knime.database.metadata.filter.search.FilteredDBMetadata;
 import org.knime.database.metadata.filter.search.SearchFilter;
@@ -284,11 +287,11 @@ public class DBMetadataTreeBrowser extends JPanel {
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
         if (dbmetadata != null) {
-            Iterable<DBSchema> schemas = null;// dbmetadata.getSchemas();
+            Iterable<DBSchemaObject> schemas = dbmetadata.getSchemas();
             final DefaultMutableTreeNode schemaNode = new DefaultMutableTreeNode(SCHEMA_LABEL);
             schemaNode.setAllowsChildren(true);
 
-            for (final DBSchema schema : schemas) {
+            for (final DBSchemaObject schema : schemas) {
                 DefaultMutableTreeNode schemaName;
                 if (schema.getName().isEmpty()) {
                     schemaName = new DefaultMutableTreeNode(UNKNOWN_LABEL);
@@ -304,11 +307,11 @@ public class DBMetadataTreeBrowser extends JPanel {
                     schemaName.add(tableNode);
                 }
 
-                DefaultMutableTreeNode viewNode = createChildrenNodes(VIEW_LABEL, schema.getViews());
-
-                if (viewNode.getChildCount() > 0) {
-                    schemaName.add(viewNode);
-                }
+//                DefaultMutableTreeNode viewNode = createChildrenNodes(VIEW_LABEL, schema.getViews());
+//
+//                if (viewNode.getChildCount() > 0) {
+//                    schemaName.add(viewNode);
+//                }
 
                 schemaNode.add(schemaName);
             }
@@ -336,13 +339,13 @@ public class DBMetadataTreeBrowser extends JPanel {
      * @return the parent node containing its children as sub-nodes as well
      */
     private DefaultMutableTreeNode createChildrenNodes(final DBObject parentNodeName,
-        final Iterable<? extends DBColumnContainer> elements) {
+        final Iterable<DBTableObject> elements) {
         DefaultMutableTreeNode parentNode = new DefaultMutableTreeNode(parentNodeName);
         parentNode.setAllowsChildren(true);
 
-        for (final DBColumnContainer obj : elements) {
+        for (final DBTableObject obj : elements) {
             DefaultMutableTreeNode objName = new DefaultMutableTreeNode(obj);
-            addColumnNodes(objName, obj.getColumns());
+            //addColumnNodes(objName, obj.getColumns()); //TODO
             parentNode.add(objName);
         }
         return parentNode;
@@ -384,7 +387,9 @@ public class DBMetadataTreeBrowser extends JPanel {
                         .setText("Fetching metadata...\n\nPlease note that this might take some time depending "
                             + "on the size of the database.\n\nDouble-clicking on a table/view would load its columns.");
                     m_scrollPane.setViewportView(m_infoMessage);
-                    m_dbmetaProvider.refresh();
+
+                    //TODO change this
+                    m_dbmetaProvider.refresh(new ExecutionMonitor());
                     updateTreeFilter(null);
                 } catch (Exception ex) {
                     m_infoMessage.setText("Error during fetching metadata from database, reason: " + ex.getMessage());

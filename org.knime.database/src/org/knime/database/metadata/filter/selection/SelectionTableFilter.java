@@ -48,9 +48,9 @@
  */
 package org.knime.database.metadata.filter.selection;
 
+import org.knime.database.api.DBTableObject;
+import org.knime.database.api.DBViewObject;
 import org.knime.database.metadata.model.DBObject;
-import org.knime.database.metadata.model.DBTable;
-import org.knime.database.metadata.model.DBView;
 
 /**
  * Implementation of the SelectionFilter for enabling the selection of a table in the tree browser.
@@ -75,9 +75,9 @@ public class SelectionTableFilter implements SelectionFilter {
      */
     @Override
     public boolean filter(final DBObject object) {
-        if (object instanceof DBTable) {
+        if (object instanceof DBTableObject) {
             return true;
-        } else if (m_isViewEnabled && object instanceof DBView) {
+        } else if (m_isViewEnabled && object instanceof DBViewObject) {
             return true;
         }
         return false;

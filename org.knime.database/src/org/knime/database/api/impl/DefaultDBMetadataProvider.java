@@ -51,10 +51,9 @@ package org.knime.database.api.impl;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBMetadataProvider;
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.metadata.impl.DefaultDBMetadata;
 import org.knime.database.metadata.model.DBMetadata;
 
 /**
@@ -65,36 +64,27 @@ import org.knime.database.metadata.model.DBMetadata;
  */
 public class DefaultDBMetadataProvider implements DBMetadataProvider {
 
-    private final ConnectionProvider m_connectionProvider;
-    private final KNIMEDBProperties m_knimeDBProperties;
-    private DBMetadata m_metadata;
     private Timestamp m_timestamp;
+    private DBMetadata m_metadata;
+
+    private DBMetadataCreator m_metadataCreator;
 
     /**
      * Create a new DBMetadataProvider.
-     * @param connectionProvider
-     * @param knimeDBProperties
+     * @param metadataCreator
      */
-    public DefaultDBMetadataProvider(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimeDBProperties) {
-        m_connectionProvider = connectionProvider;
-        m_knimeDBProperties = knimeDBProperties;
+    public DefaultDBMetadataProvider(final DBMetadataCreator metadataCreator) {
+        m_metadataCreator = metadataCreator;
         m_metadata = null;
     }
 
     /**
      * {@inheritDoc}
+     * @throws CanceledExecutionException
      */
     @Override
-    public DBMetadata getMetadata() {
-        return m_metadata;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void refresh() throws SQLException{
-        m_metadata = new DefaultDBMetadata(m_connectionProvider, m_knimeDBProperties);
+    public void refresh(final ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException{
+        m_metadata = m_metadataCreator.getMetadata(executionMonitor);
         m_timestamp = new Timestamp(System.currentTimeMillis());
     }
 
@@ -106,5 +96,15 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
     public Timestamp getTimestamp() {
         return m_timestamp;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBMetadata getMetadata() {
+        return m_metadata;
+    }
+
+
 
 }

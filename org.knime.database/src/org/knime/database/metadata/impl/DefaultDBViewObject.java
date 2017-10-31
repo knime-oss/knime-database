@@ -44,4 +44,12 @@ public class DefaultDBViewObject implements DBViewObject {
         return m_name;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return m_name;
+    }
+
 }

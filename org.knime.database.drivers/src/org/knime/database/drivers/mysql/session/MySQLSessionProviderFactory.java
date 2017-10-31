@@ -23,7 +23,6 @@ import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
 import org.knime.database.api.DBSessionProviderParameters;
 import org.knime.database.api.DBType;
-import org.knime.database.common.session.DefaultDBSessionProvider;
 
 /**
  *
@@ -53,7 +52,7 @@ public class MySQLSessionProviderFactory implements DBSessionProviderFactory {
 	@Override
 	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
 
-		return DefaultDBSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
+		return MySQLSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
 	}
 
 }

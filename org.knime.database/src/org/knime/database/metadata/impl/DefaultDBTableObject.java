@@ -44,4 +44,12 @@ public class DefaultDBTableObject implements DBTableObject {
         return m_name;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return m_name;
+    }
+
 }

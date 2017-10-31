@@ -16,11 +16,12 @@
 
 	<modules>
 		<module>org.knime.database</module>
+		<module>org.knime.database.testing</module>
 		<module>org.knime.database.drivers</module>
 		<module>org.knime.database.drivers.oracle</module>
 		<module>org.knime.database.nodes</module>
 		<module>org.knime.database.ui</module>
-		<module>org.knime.database.testing</module>
+		<module>org.knime.database.nodes.testing</module>
 	</modules>
 
 </project>

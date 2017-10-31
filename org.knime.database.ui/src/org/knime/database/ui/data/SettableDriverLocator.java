@@ -30,7 +30,7 @@ import org.knime.database.driver.DBDriverLocator;
 
 /**
  *
- *  equals() / hashCode() uses  m_driverName ONLY as this uniquely identifies the driver
+ * equals() / hashCode() uses m_driverName ONLY as this uniquely identifies the driver
  *
  * @author Tamas_Pacsay
  */
@@ -237,6 +237,5 @@ public class SettableDriverLocator implements DBDriverLocator {
         }
         return true;
     }
-
 
 }

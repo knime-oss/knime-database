@@ -234,18 +234,21 @@ public class DatabaseDriverTableEditor extends TableEditor {
                         int buttonPressed = driverEditorDialog.open(); // TODO : pt++ : Cancel ? OK
 
                         if (buttonPressed == Window.OK) {
-                            SettableDriverLocator editedSettableDriverLocator = driverEditorDialog.getSettableDriverLocator();
-// TODO : pt++ : if newly created, check if name is unique. If not pop up dialog once again
-                            LOGGER.debug( "getButtonBoxControl() : editedSettableDriverLocator = " + editedSettableDriverLocator);
+                            SettableDriverLocator editedSettableDriverLocator =
+                                driverEditorDialog.getSettableDriverLocator();
+                            // TODO : pt++ : if newly created, check if name is unique. If not pop up dialog once again
+                            LOGGER.debug(
+                                "getButtonBoxControl() : editedSettableDriverLocator = " + editedSettableDriverLocator);
 
-                            m_registeredDriverMap.remove( driverName);
-                            m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(), editedSettableDriverLocator);
+                            m_registeredDriverMap.remove(driverName);
+                            m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(),
+                                editedSettableDriverLocator);
                         }
                     }
                 }
             };
 
-            m_editButton.addSelectionListener(editFileLsnr);
+            m_editButton.addSelectionListener(editFileLsnr); // TODO : pt++ : in a separate function add listeners to Add / Remove as well
 
             Composite buttonBoxControl = super.getButtonComposite(buttonComposite);
 
@@ -407,8 +410,9 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
         Stream.of(DUMMY_RESULT)
             .forEach(drvEntry -> m_registeredDriverMap.put(drvEntry[0],
-                new SettableDriverLocator(drvEntry[0], new String[]{"File 1", "File 2"}, "Class name",
-                    new DBType(drvEntry[1]), "Description", "jdbc:oracle:<drivertype>:@<database>", "1502", knimedbProperties, jdbcProperties)));
+                new SettableDriverLocator(drvEntry[0], new String[]{"File 1", "File 2"}, "XXXX",
+                    new DBType(drvEntry[1]), "Description", "jdbc:oracle:<drivertype>:@<database>", "1502",
+                    knimedbProperties, jdbcProperties)));
 
         return DUMMY_RESULT;
     }

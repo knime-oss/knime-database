@@ -68,6 +68,8 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.DirectoryDialog;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Widget;
@@ -82,52 +84,59 @@ public class LibrarySelectorComposite extends Composite {
     private static final int NUMBER_OF_GRIDLAYOUT_COLUMNS = 4;
 
     /**
-     * The list widget; <code>null</code> if none (before creation or after disposal).
+     * The m_list widget; <code>null</code> if none (before creation or after disposal).
      */
-    private List list;
+    private List m_list;
 
     /**
      * The button box containing the Add, Remove, Up, and Down buttons; <code>null</code> if none (before creation or
      * after disposal).
      */
-    private Composite buttonBoxComposite;
+    private Composite m_buttonBoxComposite;
 
     /**
-     * The Add button.
+     * The Add file button.
      */
-    private Button addButton;
+    private Button m_addFileButton;
+
+    /**
+     * The Add directory button.
+     */
+    private Button m_addDirectoryButton;
 
     /**
      * The Remove button.
      */
-    private Button removeButton;
+    private Button m_removeButton;
 
     /**
      * The Up button.
      */
-    private Button upButton;
+    private Button m_upButton;
 
     /**
      * The Down button.
      */
-    private Button downButton;
+    private Button m_downButton;
 
     /**
      * The selection listener.
      */
-    private SelectionListener selectionListener;
+    private SelectionListener m_selectionListener;
 
-    private String lastPath = ".";
+    private String m_lastPath = ".";
+
+    private boolean m_contentChanged = false;
 
     /**
-     * Creates a list field editor.
+     * Creates a m_list field editor.
      *
-     * @param driverNames - the path names for the given driver
+     * @param driverFiles - the path names for the given driver
      * @param labelText - the label text of the field editor
      * @param parent - the parent of the field editor's control
      * @param style - the usual SWT style
      */
-    public LibrarySelectorComposite(final String[] driverNames, final String labelText, final Composite parent,
+    public LibrarySelectorComposite(final String[] driverFiles, final String labelText, final Composite parent,
         final int style) {
         super(parent, style);
 
@@ -140,7 +149,7 @@ public class LibrarySelectorComposite extends Composite {
 
         createComposite(this);
 
-        init(driverNames);
+        init(driverFiles);
     }
 
     // TODO : pt++ : FieldEditor
@@ -159,55 +168,65 @@ public class LibrarySelectorComposite extends Composite {
         filesLabelGridData.horizontalAlignment = GridData.FILL;
         filesLabel.setLayoutData(filesLabelGridData);
 
-        list = createListControl(parent);
+        m_list = createListControl(parent);
 
         GridData listGridData = new GridData(GridData.FILL_HORIZONTAL);
         listGridData.verticalAlignment = GridData.FILL;
         listGridData.horizontalSpan = NUMBER_OF_GRIDLAYOUT_COLUMNS - 1;
         listGridData.grabExcessHorizontalSpace = true;
         listGridData.grabExcessVerticalSpace = true;
-        list.setLayoutData(listGridData);
+        m_list.setLayoutData(listGridData);
 
-        buttonBoxComposite = getButtonBoxComposite(parent);
+        m_buttonBoxComposite = getButtonBoxComposite(parent);
         GridData buttonBoxCompositeGridData = new GridData();
         buttonBoxCompositeGridData.verticalAlignment = GridData.BEGINNING;
         buttonBoxCompositeGridData.horizontalSpan = 1;
         buttonBoxCompositeGridData.grabExcessHorizontalSpace = false;
-        buttonBoxComposite.setLayoutData(buttonBoxCompositeGridData);
+        m_buttonBoxComposite.setLayoutData(buttonBoxCompositeGridData);
     }
 
-    private void init(final String[] driverNames) {
-        if (driverNames != null && list != null) {
-            Stream.of(driverNames).forEach(driverName -> list.add(driverName));
+    private void init(final String[] driverFiles) {
+        if (driverFiles != null && m_list != null) {
+            Stream.of(driverFiles).forEach(driverFile -> m_list.add(driverFile));
         }
     }
 
     /**
      * Notifies that the Add button has been pressed.
      */
-    private void addPressed() {
+    private void addDirectoryPressed() {
 
-        String input = "getNewInputObject()";
+        String newEntry = getNewInputObject();
 
-        if (input != null) {
-            int index = list.getSelectionIndex();
+        addToLibraryList( newEntry);
+    }
+
+
+    private void addToLibraryList( final String newEntry) {
+        if (newEntry != null) {
+            int index = m_list.getSelectionIndex();
+
             if (index >= 0) {
-                list.add(input, index + 1);
-            } else {
-                list.add(input, 0);
+                m_list.add(newEntry, index + 1);
             }
+            else {
+                m_list.add(newEntry, 0);
+            }
+
+            m_contentChanged = true;
+
             selectionChanged();
         }
     }
 
-    protected String getNewInputObject() {
+    private String getNewInputObject() {
         final DirectoryDialog dialog = new DirectoryDialog(getShell(), SWT.SHEET);
 
-        dialog.setMessage("Select directory with JDBC driver files");
+        dialog.setMessage( "Select a directory with JDBC driver files");
 
-        if (lastPath != null) {
-            if (new File(lastPath).exists()) {
-                dialog.setFilterPath(lastPath);
+        if (m_lastPath != null) {
+            if (new File(m_lastPath).exists()) {
+                dialog.setFilterPath(m_lastPath);
             }
         }
 
@@ -219,20 +238,59 @@ public class LibrarySelectorComposite extends Composite {
                 return null;
             }
 
-            lastPath = dir;
+            m_lastPath = dir;
         }
 
         try {
             DatabaseDriverLoader.loadDriver(new File(dir));
             return dir;
-        } catch (IOException ioException) {
-            //                m_page.setErrorMessage(ioe.getMessage());
-            MultiStatus multiStatus = createMultiStatus(ioException.getLocalizedMessage(), ioException);
-            ErrorDialog.openError(null, "Error while loading driver", ioException.getMessage(), multiStatus);
+        }
+        catch (IOException ioException) {
+
+            popUpMultiStatusErrorDialog(ioException);
 
             return null;
         }
     }
+
+// TODO : pt++ : uncomment this \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/
+
+    private void addFilePressed() {
+        String newEntry = getNewJarFile();
+
+        addToLibraryList( newEntry);
+    }
+
+    private String getNewJarFile() {
+        FileDialog dialog = new FileDialog(Display.getDefault().getActiveShell());
+        dialog.setFilterExtensions(new String[]{"*.jar", "*.zip"});
+
+        String fileName = dialog.open();
+
+        m_lastPath = dialog.getFilterPath();
+
+        if (fileName == null) {
+            return null;
+        }
+
+        try {
+            DatabaseDriverLoader.loadDriver(new File(fileName));
+            return fileName;
+        }
+        catch (IOException ioException) {
+
+            popUpMultiStatusErrorDialog(ioException);
+
+            return null;
+        }
+    }
+
+    private void popUpMultiStatusErrorDialog(final Throwable throwable) {
+        MultiStatus multiStatus = createMultiStatus(throwable.getLocalizedMessage(), throwable);
+        ErrorDialog.openError(null, "Error while loading driver", throwable.getMessage(), multiStatus);
+    }
+// TODO : pt++ : /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\
+
 
     private static MultiStatus createMultiStatus(final String msg, final Throwable throwable) {
 
@@ -255,10 +313,11 @@ public class LibrarySelectorComposite extends Composite {
      * @param box the box for the buttons
      */
     private void createButtons(final Composite parentComposite) {
-        addButton = createPushButton(parentComposite, "Add");
-        removeButton = createPushButton(parentComposite, "Remove");
-        upButton = createPushButton(parentComposite, "Up");
-        downButton = createPushButton(parentComposite, "Down");
+        m_addFileButton = createPushButton(parentComposite, "Add file");
+        m_addDirectoryButton  = createPushButton(parentComposite, "Add directory");
+        m_removeButton = createPushButton(parentComposite, "Remove");
+        m_upButton = createPushButton(parentComposite, "Up");
+        m_downButton = createPushButton(parentComposite, "Down");
     }
 
     /**
@@ -285,20 +344,22 @@ public class LibrarySelectorComposite extends Composite {
     /**
      * Creates a selection listener.
      */
-    public void createSelectionListener() {
-        selectionListener = new SelectionAdapter() {
+    private void createSelectionListener() {
+        m_selectionListener = new SelectionAdapter() {
             @Override
             public void widgetSelected(final SelectionEvent event) {
                 Widget widget = event.widget;
-                if (widget == addButton) {
-                    addPressed();
-                } else if (widget == removeButton) {
+                if (widget == m_addFileButton) {
+                    addFilePressed();
+                } else if (widget == m_addDirectoryButton) {
+                    addDirectoryPressed();
+                } else if (widget == m_removeButton) {
                     removePressed();
-                } else if (widget == upButton) {
+                } else if (widget == m_upButton) {
                     upPressed();
-                } else if (widget == downButton) {
+                } else if (widget == m_downButton) {
                     downPressed();
-                } else if (widget == list) {
+                } else if (widget == m_list) {
                     selectionChanged();
                 }
             }
@@ -318,40 +379,41 @@ public class LibrarySelectorComposite extends Composite {
      * @param parent the parent control
      * @return the button box
      */
-    public Composite getButtonBoxComposite(final Composite parent) {
-        if (buttonBoxComposite == null) {
-            buttonBoxComposite = new Composite(parent, SWT.NULL);
+    private Composite getButtonBoxComposite(final Composite parent) {
+        if (m_buttonBoxComposite == null) {
+            m_buttonBoxComposite = new Composite(parent, SWT.NULL);
             GridLayout buttonBoxCompositeLayout = new GridLayout(1, true); // pt++ : buttons are in the same column
             //                layout.marginWidth = 1;
-            buttonBoxComposite.setLayout(buttonBoxCompositeLayout);
-            createButtons(buttonBoxComposite);
-            buttonBoxComposite.addDisposeListener(event -> {
-                addButton = null;
-                removeButton = null;
-                upButton = null;
-                downButton = null;
-                buttonBoxComposite = null;
+            m_buttonBoxComposite.setLayout(buttonBoxCompositeLayout);
+            createButtons(m_buttonBoxComposite);
+            m_buttonBoxComposite.addDisposeListener(event -> {
+                m_addFileButton = null;
+                m_addDirectoryButton = null;
+                m_removeButton = null;
+                m_upButton = null;
+                m_downButton = null;
+                m_buttonBoxComposite = null;
             });
 
         }
 
         selectionChanged();
 
-        return buttonBoxComposite;
+        return m_buttonBoxComposite;
     }
 
     /**
-     * Returns this field editor's list control.
+     * Returns this field editor's m_list control.
      *
      * @param parent the parent control
-     * @return the list control
+     * @return the m_list control
      */
-    public List getListControl(final Composite parent) {
-        if (list == null) {
-            list = createListControl(parent);
+    private List getListControl(final Composite parent) {
+        if (m_list == null) {
+            m_list = createListControl(parent);
         }
 
-        return list;
+        return m_list;
     }
 
     private List createListControl(final Composite parent) {
@@ -360,7 +422,7 @@ public class LibrarySelectorComposite extends Composite {
         newList = new List(parent, SWT.BORDER | SWT.SINGLE | SWT.V_SCROLL | SWT.H_SCROLL);
         newList.setFont(parent.getFont());
         newList.addSelectionListener(getSelectionListener());
-        newList.addDisposeListener(event -> list = null);
+        newList.addDisposeListener(event -> m_list = null);
 
         return newList;
 
@@ -372,10 +434,10 @@ public class LibrarySelectorComposite extends Composite {
      * @return the selection listener
      */
     private SelectionListener getSelectionListener() {
-        if (selectionListener == null) {
+        if (m_selectionListener == null) {
             createSelectionListener();
         }
-        return selectionListener;
+        return m_selectionListener;
     }
 
     /**
@@ -395,20 +457,23 @@ public class LibrarySelectorComposite extends Composite {
      * Notifies that the Remove button has been pressed.
      */
     private void removePressed() {
-        int index = list.getSelectionIndex();
+        int index = m_list.getSelectionIndex();
 
         if (index >= 0) {
-            list.remove(index);
-            list.select(index >= list.getItemCount() ? index - 1 : index);
+            m_list.remove(index);
+            m_list.select(index >= m_list.getItemCount() ? index - 1 : index);
+
+            m_contentChanged = true;
+
             selectionChanged();
         }
     }
 
     /**
-     * Invoked when the selection in the list has changed.
+     * Invoked when the selection in the m_list has changed.
      *
      * <p>
-     * The default implementation of this method utilizes the selection index and the size of the list to toggle the
+     * The default implementation of this method utilizes the selection index and the size of the m_list to toggle the
      * enablement of the up, down and remove buttons.
      * </p>
      *
@@ -416,22 +481,22 @@ public class LibrarySelectorComposite extends Composite {
      * Sublcasses may override.
      * </p>
      *
-     * @since 3.5
+
      */
     protected void selectionChanged() {
 
-        int index = list.getSelectionIndex();
-        int size = list.getItemCount();
+        int index = m_list.getSelectionIndex();
+        int size = m_list.getItemCount();
 
-        removeButton.setEnabled(index >= 0);
-        upButton.setEnabled(size > 1 && index > 0);
-        downButton.setEnabled(size > 1 && index >= 0 && index < size - 1);
+        m_removeButton.setEnabled(index >= 0);
+        m_upButton.setEnabled(size > 1 && index > 0);
+        m_downButton.setEnabled(size > 1 && index >= 0 && index < size - 1);
     }
 
     @Override
     public boolean setFocus() {
-        if (list != null) {
-            list.setFocus();
+        if (m_list != null) {
+            m_list.setFocus();
         }
 
         return false;
@@ -443,15 +508,17 @@ public class LibrarySelectorComposite extends Composite {
      * @param up <code>true</code> if the item should move up, and <code>false</code> if it should move down
      */
     private void swap(final boolean up) {
-        int index = list.getSelectionIndex();
+        int index = m_list.getSelectionIndex();
         int target = up ? index - 1 : index + 1;
 
         if (index >= 0) {
-            String[] selection = list.getSelection();
+            String[] selection = m_list.getSelection();
             Assert.isTrue(selection.length == 1);
-            list.remove(index);
-            list.add(selection[0], target);
-            list.setSelection(target);
+            m_list.remove(index);
+            m_list.add(selection[0], target);
+            m_list.setSelection(target);
+
+            m_contentChanged = true;
         }
         selectionChanged();
     }
@@ -469,104 +536,80 @@ public class LibrarySelectorComposite extends Composite {
      */
     public void setEnabled(final boolean enabled, final Composite parent) {
         getListControl(parent).setEnabled(enabled);
-        addButton.setEnabled(enabled);
-        removeButton.setEnabled(enabled);
-        upButton.setEnabled(enabled);
-        downButton.setEnabled(enabled);
+        m_addFileButton.setEnabled(enabled);
+        m_addDirectoryButton.setEnabled(enabled);
+        m_removeButton.setEnabled(enabled);
+        m_upButton.setEnabled(enabled);
+        m_downButton.setEnabled(enabled);
     }
 
     /**
      * Return the Add button.
      *
      * @return the button
-     * @since 3.5
+
      */
-    protected Button getAddButton() {
-        return addButton;
-    }
+//    protected Button getAddButton() {
+//        return m_addFileButton;
+//    }
 
     /**
      * Return the Remove button.
      *
      * @return the button
-     * @since 3.5
+
      */
-    protected Button getRemoveButton() {
-        return removeButton;
-    }
+//    protected Button getRemoveButton() {
+//        return m_removeButton;
+//    }
 
     /**
      * Return the Up button.
      *
      * @return the button
-     * @since 3.5
+
      */
-    protected Button getUpButton() {
-        return upButton;
-    }
+//    protected Button getUpButton() {
+//        return m_upButton;
+//    }
 
     /**
      * Return the Down button.
      *
      * @return the button
-     * @since 3.5
+
      */
-    protected Button getDownButton() {
-        return downButton;
-    }
+//    protected Button getDownButton() {
+//        return m_downButton;
+//    }
 
     /**
      * Return the List.
      *
-     * @return the list
-     * @since 3.5
+     * @return the m_list
      */
-    protected List getList() {
-        return list;
+//    protected List getList() {
+//        return m_list;
+//    }
+
+    /**
+     * Returns the driver files.
+     *
+     * @return the driver files
+     */
+    public String[] getDriverFiles() {
+        return m_list.getItems();
     }
 
-    // TODO : pt++ : uncomment this \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/
-    //        private void addLibraryFolder() {
-    //            DirectoryDialog fd = new DirectoryDialog(getShell(), SWT.MULTI);
-    //            fd.setText( "CoreMessages.dialog_edit_driver_dialog_open_driver_directory");
-    //            fd.setFilterPath(curFolder);
-    //            String selected = fd.open();
-    //            if (selected != null) {
-    //                curFolder = fd.getFilterPath();
-    //                driver.addDriverLibrary(DriverLibraryAbstract.createFromPath(
-    //                    driver,
-    //                    DBPDriverLibrary.FileType.jar,
-    //                    selected,
-    //                    null));
-    //                changeLibContent();
-    //            }
-    //        }
-    //
-    //        private void addLibraryFiles() {
-    //            FileDialog fd = new FileDialog(getShell(), SWT.OPEN | SWT.MULTI);
-    //            fd.setText( "CoreMessages.dialog_edit_driver_dialog_open_driver_library");
-    //            fd.setFilterPath(curFolder);
-    //            String[] filterExt = {"*.jar;*.zip", "*.dll;*.so", "*", "*.*"};  //$NON-NLS-2$
-    //            fd.setFilterExtensions(filterExt);
-    //            String selected = fd.open();
-    //            if (selected != null) {
-    //                curFolder = fd.getFilterPath();
-    //                String[] fileNames = fd.getFileNames();
-    //                if (!ArrayUtils.isEmpty(fileNames)) {
-    //                    File folderFile = new File(curFolder);
-    //                    for (String fileName : fileNames) {
-    //                        driver.addDriverLibrary(
-    //                            DriverLibraryAbstract.createFromPath(
-    //                                driver,
-    //                                fileName.endsWith(".jar") || fileName.endsWith(".zip") ? DBPDriverLibrary.FileType.jar : DBPDriverLibrary.FileType.lib,
-    //                                new File(folderFile, fileName).getAbsolutePath(),
-    //                                null));
-    //                    }
-    //                    changeLibContent();
-    //                }
-    //            }
-    //        }
-    // TODO : pt++ : /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\ /\
+    /**
+     * Returns if whether or not the contents of this composite have changed.
+     *
+     * @return if contents have changed ...
+     */
+    public boolean isContentChanged() {
+        return m_contentChanged;
+    }
+
 
     /**
      * Returns the number of pixels corresponding to the given number of horizontal dialog units.

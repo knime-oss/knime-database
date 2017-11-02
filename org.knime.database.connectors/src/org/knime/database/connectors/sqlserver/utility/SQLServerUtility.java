@@ -1,7 +1,7 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
+ *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
@@ -70,7 +70,7 @@ import org.knime.core.node.port.database.tablecreator.DBTableCreator;
 /**
  * Database utility for MS SQL Server.
  *
- * @author Thorsten Meinl, KNIME.com, Zurich, Switzerland
+ * @author Thorsten Meinl, KNIME AG, Zurich, Switzerland
  */
 public class SQLServerUtility extends DatabaseUtility {
     private static class SQLServerStatementManipulator extends StatementManipulator {

@@ -1,6 +1,6 @@
 /*
  * ------------------------------------------------------------------------
- *  Copyright by KNIME GmbH, Konstanz, Germany
+ *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
@@ -65,8 +65,8 @@ import org.knime.core.node.util.FilesHistoryPanel;
 /**
  * Dialog for the SQLite Connector node.
  *
- * @author Thorsten Meinl, KNIME.com, Zurich, Switzerland
- * @author Patrick Winter, KNIME.com, Zurich, Switzerland
+ * @author Thorsten Meinl, KNIME AG, Zurich, Switzerland
+ * @author Patrick Winter, KNIME AG, Zurich, Switzerland
  */
 class SQLiteConnectorNodeDialog extends NodeDialogPane {
     private static class SQLiteConnectionPanel extends JPanel {

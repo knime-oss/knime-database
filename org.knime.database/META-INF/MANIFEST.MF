@@ -7,7 +7,7 @@ Bundle-ClassPath: knime-db-core.jar,
  lib/schemacrawler/schemacrawler-14.16.01.jar,
  lib/tomcatJDBC/tomcat-jdbc-8.5.15.jar,
  lib/tomcatJDBC/tomcat-juli-8.5.15.jar
-Bundle-Vendor: KNIME GmbH, Konstanz, Germany
+Bundle-Vendor: KNIME AG, Zurich, Switzerland
 Require-Bundle: org.knime.core;bundle-version="[3.0.0,4.0.0)",
  org.apache.commons.lang3;bundle-version="3.2.1"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8

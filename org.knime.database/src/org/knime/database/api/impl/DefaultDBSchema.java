@@ -16,24 +16,31 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.metadata.impl;
+package org.knime.database.api.impl;
 
-import org.knime.database.api.DBViewObject;
+import java.util.Collection;
+
+import org.knime.database.metadata.model.DBColumnContainer;
+import org.knime.database.metadata.model.DBSchema;
 
 /**
  *
  * @author Mor Kalla, KNIME.com
  */
-public class DefaultDBViewObject implements DBViewObject {
+public class DefaultDBSchema implements DBSchema {
 
     private final String m_name;
+    private final Collection<DBColumnContainer> m_columnContainers;
 
 
-    /**Constructor for class DefaultDBViewObject.
+    /**Constructor for class DefaultDBSchema.
      * @param name
+     * @param columnContainers
      */
-    public DefaultDBViewObject(final String name) {
+    public DefaultDBSchema(final String name, final Collection<DBColumnContainer> columnContainers) {
+        super();
         m_name = name;
+        m_columnContainers = columnContainers;
     }
 
     /**
@@ -48,8 +55,18 @@ public class DefaultDBViewObject implements DBViewObject {
      * {@inheritDoc}
      */
     @Override
-    public String toString() {
-        return m_name;
+    public Iterable<DBColumnContainer> getColumnContainers() {
+        return m_columnContainers;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return getName();
+    }
+
+
 
 }

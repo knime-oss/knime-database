@@ -28,11 +28,10 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBMetaDataReader;
-import org.knime.database.api.DBSchemaObject;
-import org.knime.database.api.DBTableObject;
-import org.knime.database.api.DBViewObject;
+import org.knime.database.api.impl.DefaultDBSchema;
 import org.knime.database.metadata.impl.DefaultDBMetadata;
-import org.knime.database.metadata.impl.DefaultDBSchemaObject;
+import org.knime.database.metadata.model.DBColumnContainer;
+import org.knime.database.metadata.model.DBSchema;
 
 /**
  *
@@ -60,41 +59,23 @@ public class MySQLDBMetadata extends DefaultDBMetadata {
      * @throws CanceledExecutionException
      */
 	@Override
-	protected List<DBSchemaObject> fetchSchemasAndSetDBName(final ExecutionMonitor executionMonitor)
+	protected List<DBSchema> fetchSchemasAndSetDBName(final ExecutionMonitor executionMonitor)
 			throws SQLException,CanceledExecutionException {
         try {
         	final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(executionMonitor);
         	m_databaseName = dbMetaData.getDatabaseProductName();
-            final List<DBSchemaObject> catalogList = new ArrayList<>();
+            final List<DBSchema> catalogList = new ArrayList<>();
             try (ResultSet rsCatalogs = dbMetaData.getCatalogs()){
                 while (rsCatalogs.next()) {
                     final String catalogName = rsCatalogs.getString("TABLE_CAT");
-                    final List<DBTableObject> tableList = getTablesFromCatalog(catalogName, dbMetaData);
-                    final List<DBViewObject> viewList = getViewsFromCatalog(catalogName, dbMetaData);
-                    catalogList.add(new DefaultDBSchemaObject(catalogName,tableList,viewList));
+                    final List<DBColumnContainer> columnContainerList  = getTablesAndViewsFromCatalog(catalogName, dbMetaData);
+                    catalogList.add(new DefaultDBSchema(catalogName,columnContainerList));
                 }
             }
             return catalogList;
         } catch (final SQLException ex) {
             throw new SQLException("Cannot get catalog from database. Reason: " + ex.getMessage());
         }
-    }
-
-      /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getDatabaseName() {
-        return m_databaseName;
-
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Iterable<DBSchemaObject> getSchemas() {
-        return m_schemas;
     }
 
 

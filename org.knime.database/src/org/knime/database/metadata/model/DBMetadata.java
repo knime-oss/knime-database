@@ -48,8 +48,6 @@
  */
 package org.knime.database.metadata.model;
 
-import org.knime.database.api.DBSchemaObject;
-
 /**
  * Interface for DBMetadata
  *
@@ -69,6 +67,6 @@ public interface DBMetadata {
      *
      * @return an Iterable of DBSchema
      */
-    Iterable<DBSchemaObject> getSchemas();
+    Iterable<DBSchema> getSchemas();
 
 }

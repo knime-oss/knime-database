@@ -55,7 +55,6 @@ import java.sql.SQLType;
 import java.util.Collection;
 
 import org.knime.core.node.NodeLogger;
-import org.knime.database.api.DBSchemaObject;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.model.DBColumn;
@@ -161,9 +160,8 @@ public class SchemaCrawlerMetadataImpl implements DBMetadata {
      * {@inheritDoc}
      */
     @Override
-    public Iterable<DBSchemaObject> getSchemas() {
-        //return m_schemas;
-        return null;
+    public Iterable<DBSchema> getSchemas() {
+        return m_schemas;
     }
 
     /**

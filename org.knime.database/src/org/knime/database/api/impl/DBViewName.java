@@ -16,21 +16,31 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.api;
+package org.knime.database.api.impl;
 
-import java.util.Collection;
-
-import org.knime.database.metadata.model.DBObject;
+import org.knime.database.metadata.model.DBView;
 
 /**
  *
  * @author Mor Kalla, KNIME.com
  */
-public interface DBSchemaObject extends DBObject {
+public class DBViewName extends DefaultDBObject implements DBView {
 
-    public Collection<DBTableObject> getTables();
+    /**Constructor for class DBViewName.
+     * @param viewName
+     */
+    public DBViewName(final String viewName) {
+        super(viewName);
+    }
 
-    public Collection<DBViewObject> getViews();
-
+    /**
+     * Constructor for class DBTableName.
+     *
+     * @param viewName
+     * @param schemaName
+     */
+    public DBViewName(final String viewName, final String schemaName) {
+        super(viewName,schemaName);
+    }
 
 }

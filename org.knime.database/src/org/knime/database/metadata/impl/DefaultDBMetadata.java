@@ -28,10 +28,12 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBMetaDataReader;
-import org.knime.database.api.DBSchemaObject;
-import org.knime.database.api.DBTableObject;
-import org.knime.database.api.DBViewObject;
+import org.knime.database.api.impl.DBTableName;
+import org.knime.database.api.impl.DBViewName;
+import org.knime.database.api.impl.DefaultDBSchema;
+import org.knime.database.metadata.model.DBColumnContainer;
 import org.knime.database.metadata.model.DBMetadata;
+import org.knime.database.metadata.model.DBSchema;
 
 /**
  *
@@ -55,11 +57,12 @@ public class DefaultDBMetadata implements DBMetadata {
     /**
      * Iterable of schemas from database
      */
-    protected final Iterable<DBSchemaObject> m_schemas;
+    protected final Iterable<DBSchema> m_schemas;
 
     /**
      * Constructor for the DBMetadata. It fetches metadata information.
      * @param metadataReader
+     * @param executionMonitor
      *
      * @throws SQLException
      * @throws CanceledExecutionException
@@ -71,30 +74,29 @@ public class DefaultDBMetadata implements DBMetadata {
 
     /**
      * Get the schemas data with table and views includes and set the database name
-     * @return list of @{DBSchemaObject}
+     * @param executionMonitor
+     * @return list of @{DBSchema}
      *
      * @throws SQLException
      * @throws CanceledExecutionException
      */
-    protected List<DBSchemaObject> fetchSchemasAndSetDBName(final ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException {
+    protected List<DBSchema> fetchSchemasAndSetDBName(final ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException {
         try {
             DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(executionMonitor);
             m_databaseName = dbMetaData.getDatabaseProductName();
             try (ResultSet rsSchemas = dbMetaData.getSchemas()){
-                List<DBSchemaObject> schemaList = new ArrayList<>();
+                List<DBSchema> schemaList = new ArrayList<>();
                 while (rsSchemas.next()) {
                     String schemaName = rsSchemas.getString("TABLE_SCHEM");
-                    List<DBTableObject> tableList = getTables(schemaName, dbMetaData);
-                    List<DBViewObject> viewList = getViews(schemaName, dbMetaData);
-                    schemaList.add(new DefaultDBSchemaObject(schemaName,tableList,viewList));
+                    List<DBColumnContainer> columnContainerList = getTablesAndViews(schemaName, dbMetaData);
+                    schemaList.add(new DefaultDBSchema(schemaName,columnContainerList));
                 }
                 if (schemaList.isEmpty()) {
                     try (ResultSet rsCatalogs = dbMetaData.getCatalogs()){
                         while (rsCatalogs.next()) {
                             String catalogName = rsCatalogs.getString("TABLE_CAT");
-                            List<DBTableObject> tableList = getTablesFromCatalog(catalogName, dbMetaData);
-                            List<DBViewObject> viewList = getViewsFromCatalog(catalogName, dbMetaData);
-                            schemaList.add(new DefaultDBSchemaObject(catalogName,tableList,viewList));
+                            List<DBColumnContainer> columnContainerList = getTablesAndViewsFromCatalog(catalogName, dbMetaData);
+                            schemaList.add(new DefaultDBSchema(catalogName,columnContainerList));
                         }
                     }
                 }
@@ -105,78 +107,67 @@ public class DefaultDBMetadata implements DBMetadata {
         }
     }
 
-    /** get the tables from a specific schema
+    /** get the tables and views from a specific schema
      * @param schemaName
      * @param dbMetaData
-     * @return list of @{DBTableObject}
+     * @return list of @{DBColumnContainer}
      * @throws SQLException
      */
-    protected List<DBTableObject> getTables(final String schemaName, final DatabaseMetaData dbMetaData) throws SQLException {
+    protected List<DBColumnContainer> getTablesAndViews(final String schemaName, final DatabaseMetaData dbMetaData) throws SQLException {
+        List<DBColumnContainer> columnContainerList = new ArrayList<>();
+
         try (ResultSet rsTables = dbMetaData.getTables(null, schemaName, "%", new String[] {"TABLE"})){
-            List<DBTableObject> tableList = new ArrayList<>();
             while (rsTables.next()) {
                 String tableName = rsTables.getString("TABLE_NAME");
-                tableList.add(new DefaultDBTableObject(tableName));
+                DBTableName table = new DBTableName(tableName, schemaName);
+                table.setMetadataReader(m_metadataReader);
+                columnContainerList.add(table);
             }
-
-            return tableList;
         }
+
+        try (ResultSet rsTables = dbMetaData.getTables(null, schemaName, "%", new String[] {"VIEW"})){
+            while (rsTables.next()) {
+                String viewName = rsTables.getString("TABLE_NAME");
+                DBViewName view = new DBViewName(viewName, schemaName);
+                view.setMetadataReader(m_metadataReader);
+                columnContainerList.add(view);
+            }
+        }
+
+
+        return columnContainerList;
     }
 
     /** get the tables from a specific catalog
      * @param catalogName
      * @param dbMetaData
-     * @return list of @{DBTableObject}
+     * @return list of @{DBColumnContainer}
      * @throws SQLException
      */
-    protected List<DBTableObject> getTablesFromCatalog(final String catalogName, final DatabaseMetaData dbMetaData) throws SQLException {
+    protected List<DBColumnContainer> getTablesAndViewsFromCatalog(final String catalogName, final DatabaseMetaData dbMetaData) throws SQLException {
+        List<DBColumnContainer> columnContainerList = new ArrayList<>();
+
         try (ResultSet rsTables = dbMetaData.getTables(catalogName, null, "%", new String[] {"TABLE"})){
-            List<DBTableObject> tableList = new ArrayList<>();
             while (rsTables.next()) {
                 String tableName = rsTables.getString("TABLE_NAME");
-                tableList.add(new DefaultDBTableObject(tableName));
+                DBTableName table = new DBTableName(tableName, catalogName);
+                table.setMetadataReader(m_metadataReader);
+                columnContainerList.add(table);
             }
 
-            return tableList;
         }
-    }
 
-
-    /** get the views from a specific schema
-     * @param schemaName
-     * @param dbMetaData
-     * @return list of @{DBViewObject}
-     * @throws SQLException
-     */
-    protected List<DBViewObject> getViews(final String schemaName, final DatabaseMetaData dbMetaData) throws SQLException {
-        try (ResultSet rsTables = dbMetaData.getTables(null, schemaName, "%", new String[] {"VIEW"})){
-            List<DBViewObject> viewList = new ArrayList<>();
-            while (rsTables.next()) {
-                String viewName = rsTables.getString("TABLE_NAME");
-                viewList.add(new DefaultDBViewObject(viewName));
-            }
-
-            return viewList;
-        }
-    }
-
-
-    /** get the views from a specific catalog
-     * @param catalogName
-     * @param dbMetaData
-     * @return list of @{DBViewObject}
-     * @throws SQLException
-     */
-    protected List<DBViewObject> getViewsFromCatalog(final String catalogName, final DatabaseMetaData dbMetaData) throws SQLException {
         try (ResultSet rsTables = dbMetaData.getTables(catalogName, null, "%", new String[] {"VIEW"})){
-            List<DBViewObject> viewList = new ArrayList<>();
             while (rsTables.next()) {
                 String viewName = rsTables.getString("TABLE_NAME");
-                viewList.add(new DefaultDBViewObject(viewName));
+                DBViewName view = new DBViewName(viewName, catalogName);
+                view.setMetadataReader(m_metadataReader);
+                columnContainerList.add(view);
             }
 
-            return viewList;
         }
+
+        return columnContainerList;
     }
 
     /**
@@ -192,7 +183,7 @@ public class DefaultDBMetadata implements DBMetadata {
      * {@inheritDoc}
      */
     @Override
-    public Iterable<DBSchemaObject> getSchemas() {
+    public Iterable<DBSchema> getSchemas() {
         return m_schemas;
     }
 

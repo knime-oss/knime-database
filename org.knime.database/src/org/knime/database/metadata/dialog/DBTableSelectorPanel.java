@@ -66,7 +66,7 @@ import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selected.SelectedTableFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
 import org.knime.database.metadata.model.DBObject;
-import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.metadata.model.DBTable;
 
 /**
  * Panel for the DB table selector.
@@ -144,12 +144,14 @@ public class DBTableSelectorPanel extends JPanel {
                 }
                 m_dialog.open(selElementFilter);
 
-                DBObject selObject = m_dialog.getSelectedObject();
-                if (selObject != null) {
-                    if (selObject instanceof DBSchemaObject) {
-                        m_schemaField.setText(((DBSchemaObject)selObject).getSchemaName());
+
+                DBObject selectedObject =  m_dialog.getSelectedObject();
+                if (selectedObject != null) {
+                    if (selectedObject instanceof DBTable) {
+                        DBTable selObject = (DBTable) selectedObject;
+                        m_schemaField.setText(selObject.getSchemaName());
+                        m_tableField.setText(selObject.getName());
                     }
-                    m_tableField.setText(selObject.getName());
                 }
             }
 

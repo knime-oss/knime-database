@@ -160,7 +160,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
             m_selectedObject = selectedObj;
             closeDialog();
         } else {
-            JOptionPane.showMessageDialog(new JDialog(), m_selectionFilter.getErrorMessage(), "Selection not allowed",
+            JOptionPane.showMessageDialog(m_panel, m_selectionFilter.getErrorMessage(), "Selection not allowed",
                 JOptionPane.ERROR_MESSAGE);
         }
     }

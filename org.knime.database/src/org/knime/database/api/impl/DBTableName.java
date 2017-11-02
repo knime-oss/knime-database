@@ -18,17 +18,13 @@
 
 package org.knime.database.api.impl;
 
-import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.metadata.model.DBTable;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class DBTableName implements DBSchemaObject {
-
-    private final String m_tableName;
-
-    private final String m_schemaName;
+public class DBTableName  extends DefaultDBObject implements DBTable {
 
     /**
      * Constructor for class DBTableName.
@@ -36,7 +32,7 @@ public class DBTableName implements DBSchemaObject {
      * @param tableName
      */
     public DBTableName(final String tableName) {
-        this(tableName, null);
+        super(tableName);
     }
 
     /**
@@ -46,24 +42,8 @@ public class DBTableName implements DBSchemaObject {
      * @param schemaName
      */
     public DBTableName(final String tableName, final String schemaName) {
-        m_tableName = tableName;
-        m_schemaName = schemaName;
+        super(tableName,schemaName);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getName() {
-        return m_tableName;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getSchemaName() {
-        return m_schemaName;
-    }
 
 }

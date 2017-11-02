@@ -88,8 +88,6 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.api.DBMetadataProvider;
-import org.knime.database.api.DBSchemaObject;
-import org.knime.database.api.DBTableObject;
 import org.knime.database.metadata.filter.search.EmptyNodeFilter;
 import org.knime.database.metadata.filter.search.FilteredDBMetadata;
 import org.knime.database.metadata.filter.search.SearchFilter;
@@ -287,11 +285,11 @@ public class DBMetadataTreeBrowser extends JPanel {
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
         if (dbmetadata != null) {
-            Iterable<DBSchemaObject> schemas = dbmetadata.getSchemas();
+            Iterable<DBSchema> schemas = dbmetadata.getSchemas();
             final DefaultMutableTreeNode schemaNode = new DefaultMutableTreeNode(SCHEMA_LABEL);
             schemaNode.setAllowsChildren(true);
 
-            for (final DBSchemaObject schema : schemas) {
+            for (final DBSchema schema : schemas) {
                 DefaultMutableTreeNode schemaName;
                 if (schema.getName().isEmpty()) {
                     schemaName = new DefaultMutableTreeNode(UNKNOWN_LABEL);
@@ -339,11 +337,11 @@ public class DBMetadataTreeBrowser extends JPanel {
      * @return the parent node containing its children as sub-nodes as well
      */
     private DefaultMutableTreeNode createChildrenNodes(final DBObject parentNodeName,
-        final Iterable<DBTableObject> elements) {
+        final Iterable<DBTable> elements) {
         DefaultMutableTreeNode parentNode = new DefaultMutableTreeNode(parentNodeName);
         parentNode.setAllowsChildren(true);
 
-        for (final DBTableObject obj : elements) {
+        for (final DBTable obj : elements) {
             DefaultMutableTreeNode objName = new DefaultMutableTreeNode(obj);
             //addColumnNodes(objName, obj.getColumns()); //TODO
             parentNode.add(objName);

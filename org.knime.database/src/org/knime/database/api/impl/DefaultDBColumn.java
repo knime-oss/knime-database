@@ -102,4 +102,13 @@ public class DefaultDBColumn implements DBColumn {
     public SQLType getColumnType() {
         return m_columnType;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return getName();
+    }
+
 }

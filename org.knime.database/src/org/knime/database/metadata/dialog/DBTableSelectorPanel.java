@@ -65,8 +65,8 @@ import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selected.SelectedTableFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
+import org.knime.database.metadata.model.DBColumnContainer;
 import org.knime.database.metadata.model.DBObject;
-import org.knime.database.metadata.model.DBTable;
 
 /**
  * Panel for the DB table selector.
@@ -92,12 +92,12 @@ public class DBTableSelectorPanel extends JPanel {
     /**
      * Constructor for the table selector panel
      *
-     * @param dbmetaProvider the metadata provider
+     * @param dbMetadataProvider the metadata provider
      * @param borderLabel the label for this panel
      * @param selectionFilter the selection filter
      * @param selElementFilter the selected element filter
      */
-    public DBTableSelectorPanel(final DBMetadataProvider dbmetaProvider, final String borderLabel,
+    public DBTableSelectorPanel(final DBMetadataProvider dbMetadataProvider, final String borderLabel,
         final SelectionFilter selectionFilter, final SelectedElementFilter selElementFilter) {
         if (borderLabel != null && !borderLabel.isEmpty()) {
             setBorder(BorderFactory.createTitledBorder(borderLabel));
@@ -121,6 +121,7 @@ public class DBTableSelectorPanel extends JPanel {
         tablePanel.add(m_tableField, BorderLayout.CENTER);
 
         m_showButton = new JButton("Show browser");
+
         m_showButton.addActionListener(new ActionListener() {
 
             @Override
@@ -147,8 +148,8 @@ public class DBTableSelectorPanel extends JPanel {
 
                 DBObject selectedObject =  m_dialog.getSelectedObject();
                 if (selectedObject != null) {
-                    if (selectedObject instanceof DBTable) {
-                        DBTable selObject = (DBTable) selectedObject;
+                    if (selectedObject instanceof DBColumnContainer) {
+                        DBColumnContainer selObject = (DBColumnContainer) selectedObject;
                         m_schemaField.setText(selObject.getSchemaName());
                         m_tableField.setText(selObject.getName());
                     }

@@ -86,13 +86,13 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
      * Constructor for the metadata tree browser dialog.
      *
      * @param frame the parent frame
-     * @param dbmetaProvider the metadata provider
+     * @param dbmetadataProvider the metadata provider
      * @param label the label for the dialog window
      * @param selectionFilter the selection filter
-     * @param selElementFilter the selected element filter
+     * @param selectedElementFilter the selected element filter
      */
-    public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetaProvider, final String label,
-        final SelectionFilter selectionFilter, final SelectedElementFilter selElementFilter) {
+    public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetadataProvider, final String label,
+        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter) {
         super(frame);
         m_selectionFilter = selectionFilter;
 
@@ -103,7 +103,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         setModalityType(Dialog.DEFAULT_MODALITY_TYPE);
         setAlwaysOnTop(true);
 
-        m_panel = new DBMetadataTreeBrowser(dbmetaProvider, selectionFilter, selElementFilter);
+        m_panel = new DBMetadataTreeBrowser(dbmetadataProvider, selectionFilter, selectedElementFilter);
         DBSearchFilterPanel searchFilter = new DBSearchFilterPanel(m_panel);
 
         add(searchFilter, BorderLayout.NORTH);
@@ -126,10 +126,10 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     /**
      * Open the dialog window and update the selected element filter.
      *
-     * @param selElementFilter the new selected element filter
+     * @param selectedElementFilter the new selected element filter
      */
-    public void open(final SelectedElementFilter selElementFilter) {
-        m_panel.updateSelectedObject(selElementFilter);
+    public void open(final SelectedElementFilter selectedElementFilter) {
+        m_panel.updateSelectedObject(selectedElementFilter);
         m_selectedObject = m_panel.getSelectedObject();
         setVisible(true);
 

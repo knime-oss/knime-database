@@ -18,9 +18,21 @@
 
 package org.knime.database.api;
 
+import java.util.Arrays;
+import java.util.HashSet;
+
 import org.junit.Assert;
 import org.junit.Test;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.api.impl.DBTableName;
 import org.knime.database.metadata.model.DBMetadata;
+import org.knime.database.metadata.model.DBSchema;
+import org.knime.database.metadata.model.DBTable;
+import org.knime.database.metadata.model.DBView;
+import org.knime.database.structure.CreateTableParameters;
+import org.knime.database.structure.DBColumn;
+import org.knime.database.structure.DBKey;
+import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;
@@ -46,19 +58,33 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 
 		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
 			final DBMetadataProvider metadataProvider = session.getDBMetadataProvider();
-			metadataProvider.refresh();
+
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			final DBTableName table = new DBTableName("users", "");
+			final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
+			final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
+			final DBColumn[] dbColumns =  new DBColumn[] { userIdColumn, userNameColumn };
+
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
+					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+			structureManipulator.createTable(executionMonitor, tableParameters);
+
+			metadataProvider.refresh(executionMonitor);
 			final DBMetadata metadata = metadataProvider.getMetadata();
 
 			Assert.assertNotNull(metadata);
 
 			System.out.println("---------------------------------------------");
 			System.out.println("DBNAME: " + metadata.getDatabaseName());
-			for (final DBSchemaObject schema : metadata.getSchemas()) {
+			for (final DBSchema schema : metadata.getSchemas()) {
 				System.out.println("\tschema: "+schema.getName());
-				for (final DBTableObject table : schema.getTables()) {
-					System.out.println("\t\t table: "+table.getName());
+				for (final DBTable dbtable : schema.getTables()) {
+					System.out.println("\t\t table: "+dbtable.getName());
 				}
-				for (final DBViewObject view : schema.getViews()) {
+				for (final DBView view : schema.getViews()) {
 					System.out.println("\t\t view: "+view.getName());
 				}
 			}

@@ -119,7 +119,9 @@ public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
 
             DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
             m_comp.updateMetadataProvider(metadataProvider);
-            m_comp.loadSettingsFrom(settings, specs);
+            //m_comp.loadSettingsFrom(settings, specs);
+        }else {
+            m_comp.updateMetadataProvider(null);
         }
     }
 }

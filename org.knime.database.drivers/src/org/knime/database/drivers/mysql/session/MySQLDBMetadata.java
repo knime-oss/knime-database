@@ -60,15 +60,15 @@ public class MySQLDBMetadata extends DefaultDBMetadata {
         try {
         	final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
         	m_databaseName = dbMetaData.getDatabaseProductName();
-            final List<DBSchema> catalogList = new ArrayList<>();
+            final List<DBSchema> catalogs = new ArrayList<>();
             try (ResultSet rsCatalogs = dbMetaData.getCatalogs()){
                 while (rsCatalogs.next()) {
                     final String catalogName = rsCatalogs.getString("TABLE_CAT");
-                    final List<DBColumnContainer> columnContainerList  = getTablesAndViewsFromCatalog(catalogName, dbMetaData);
-                    catalogList.add(new DefaultDBSchema(catalogName,columnContainerList));
+                    final List<DBColumnContainer> columnContainers  = getTablesAndViewsFromCatalog(catalogName, dbMetaData);
+                    catalogs.add(new DefaultDBSchema(catalogName,columnContainers));
                 }
             }
-            return catalogList;
+            return catalogs;
         } catch (final SQLException ex) {
             throw new SQLException("Cannot get catalog from database. Reason: " + ex.getMessage());
         }

@@ -59,8 +59,8 @@ public class SQLLiteDBMetadata extends DefaultDBMetadata{
         try {
             final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
             m_databaseName = dbMetaData.getDatabaseProductName();
-            final List<DBColumnContainer> columnContainerList  = getTablesAndViewsFromCatalog(null, dbMetaData);
-            return Arrays.asList(new DefaultDBSchema("default", columnContainerList));
+            final List<DBColumnContainer> columnContainers  = getTablesAndViewsFromCatalog(null, dbMetaData);
+            return Arrays.asList(new DefaultDBSchema("default", columnContainers));
 
         } catch (final SQLException ex) {
             throw new SQLException("Cannot get catalog from database. Reason: " + ex.getMessage());

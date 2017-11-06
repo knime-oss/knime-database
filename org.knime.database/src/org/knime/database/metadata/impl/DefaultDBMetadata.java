@@ -40,6 +40,9 @@ import org.knime.database.metadata.model.DBSchema;
  */
 public class DefaultDBMetadata implements DBMetadata {
 
+    final static String[] DATABASE_TABLE_TYPE = new String[] { "VIEW" };
+    final static String[] DATABASE_VIEW_TYPE = new String[] { "VIEW" };
+
     /**
      *
      */
@@ -88,15 +91,15 @@ public class DefaultDBMetadata implements DBMetadata {
                 List<DBSchema> schemaList = new ArrayList<>();
                 while (rsSchemas.next()) {
                     String schemaName = rsSchemas.getString("TABLE_SCHEM");
-                    List<DBColumnContainer> columnContainerList = getTablesAndViews(schemaName, dbMetaData);
-                    schemaList.add(new DefaultDBSchema(schemaName,columnContainerList));
+                    List<DBColumnContainer> columnContainers = getTablesAndViews(schemaName, dbMetaData);
+                    schemaList.add(new DefaultDBSchema(schemaName,columnContainers));
                 }
                 if (schemaList.isEmpty()) {
                     try (ResultSet rsCatalogs = dbMetaData.getCatalogs()){
                         while (rsCatalogs.next()) {
                             String catalogName = rsCatalogs.getString("TABLE_CAT");
-                            List<DBColumnContainer> columnContainerList = getTablesAndViewsFromCatalog(catalogName, dbMetaData);
-                            schemaList.add(new DefaultDBSchema(catalogName,columnContainerList));
+                            List<DBColumnContainer> columnContainers = getTablesAndViewsFromCatalog(catalogName, dbMetaData);
+                            schemaList.add(new DefaultDBSchema(catalogName,columnContainers));
                         }
                     }
                 }
@@ -114,28 +117,28 @@ public class DefaultDBMetadata implements DBMetadata {
      * @throws SQLException
      */
     protected List<DBColumnContainer> getTablesAndViews(final String schemaName, final DatabaseMetaData dbMetaData) throws SQLException {
-        List<DBColumnContainer> columnContainerList = new ArrayList<>();
+        List<DBColumnContainer> columnContainers = new ArrayList<>();
 
-        try (ResultSet rsTables = dbMetaData.getTables(null, schemaName, "%", new String[] {"TABLE"})){
+        try (ResultSet rsTables = dbMetaData.getTables(null, schemaName, "%", DATABASE_TABLE_TYPE)){
             while (rsTables.next()) {
                 String tableName = rsTables.getString("TABLE_NAME");
                 DBTableName table = new DBTableName(tableName, schemaName);
                 table.setMetadataReader(m_metadataReader);
-                columnContainerList.add(table);
+                columnContainers.add(table);
             }
         }
 
-        try (ResultSet rsTables = dbMetaData.getTables(null, schemaName, "%", new String[] {"VIEW"})){
+        try (ResultSet rsTables = dbMetaData.getTables(null, schemaName, "%", DATABASE_VIEW_TYPE)){
             while (rsTables.next()) {
                 String viewName = rsTables.getString("TABLE_NAME");
                 DBViewName view = new DBViewName(viewName, schemaName);
                 view.setMetadataReader(m_metadataReader);
-                columnContainerList.add(view);
+                columnContainers.add(view);
             }
         }
 
 
-        return columnContainerList;
+        return columnContainers;
     }
 
     /** get the tables from a specific catalog
@@ -145,29 +148,29 @@ public class DefaultDBMetadata implements DBMetadata {
      * @throws SQLException
      */
     protected List<DBColumnContainer> getTablesAndViewsFromCatalog(final String catalogName, final DatabaseMetaData dbMetaData) throws SQLException {
-        List<DBColumnContainer> columnContainerList = new ArrayList<>();
+        List<DBColumnContainer> columnContainers = new ArrayList<>();
 
-        try (ResultSet rsTables = dbMetaData.getTables(catalogName, null, "%", new String[] {"TABLE"})){
+        try (ResultSet rsTables = dbMetaData.getTables(catalogName, null, "%", DATABASE_TABLE_TYPE)){
             while (rsTables.next()) {
                 String tableName = rsTables.getString("TABLE_NAME");
                 DBTableName table = new DBTableName(tableName, catalogName);
                 table.setMetadataReader(m_metadataReader);
-                columnContainerList.add(table);
+                columnContainers.add(table);
             }
 
         }
 
-        try (ResultSet rsTables = dbMetaData.getTables(catalogName, null, "%", new String[] {"VIEW"})){
+        try (ResultSet rsTables = dbMetaData.getTables(catalogName, null, "%", DATABASE_VIEW_TYPE)){
             while (rsTables.next()) {
                 String viewName = rsTables.getString("TABLE_NAME");
                 DBViewName view = new DBViewName(viewName, catalogName);
                 view.setMetadataReader(m_metadataReader);
-                columnContainerList.add(view);
+                columnContainers.add(view);
             }
 
         }
 
-        return columnContainerList;
+        return columnContainers;
     }
 
     /**

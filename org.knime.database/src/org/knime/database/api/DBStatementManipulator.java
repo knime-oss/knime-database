@@ -132,5 +132,4 @@ public interface DBStatementManipulator {
      * @return is database support IF NOT EXISTS statement
      */
     boolean supportsIfNotExists();
-
 }

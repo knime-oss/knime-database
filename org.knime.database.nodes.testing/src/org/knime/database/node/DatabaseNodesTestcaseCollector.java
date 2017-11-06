@@ -45,7 +45,7 @@
  * History
  *   20.11.2010 (meinl): created
  */
-package org.knime.database.nodes;
+package org.knime.database.node;
 
 import org.junit.runner.RunWith;
 import org.junit.runners.AllTests;

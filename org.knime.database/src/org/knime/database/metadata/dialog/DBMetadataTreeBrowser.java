@@ -159,6 +159,8 @@ public class DBMetadataTreeBrowser extends JPanel {
 
     private SelectedElementFilter m_selectedElementFilter;
 
+    private final ExecutionMonitor m_executionMonitor;
+
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
      *
@@ -185,13 +187,15 @@ public class DBMetadataTreeBrowser extends JPanel {
      * @param metadataProvider the metadata provider
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
+     * @param executionMonitor from node
      */
     public DBMetadataTreeBrowser(final DBMetadataProvider metadataProvider, final SelectionFilter selectionFilter,
-        final SelectedElementFilter selectedElementFilter) {
+        final SelectedElementFilter selectedElementFilter, final ExecutionMonitor executionMonitor) {
         super(new BorderLayout());
         m_selectionFilter = selectionFilter;
         m_selectedElementFilter = selectedElementFilter;
         m_dbmetaProvider = metadataProvider;
+        m_executionMonitor = executionMonitor;
         m_tree = new JTree(m_root);
         m_tree.setRootVisible(false);
         m_tree.setToggleClickCount(1);
@@ -343,7 +347,7 @@ public class DBMetadataTreeBrowser extends JPanel {
 
         for (final DBColumnContainer obj : elements) {
             DefaultMutableTreeNode objName = new DefaultMutableTreeNode(obj);
-            addColumnNodes(objName, obj.getColumns());
+            addColumnNodes(objName, obj.getColumns(m_executionMonitor));
             parentNode.add(objName);
         }
         return parentNode;
@@ -387,7 +391,7 @@ public class DBMetadataTreeBrowser extends JPanel {
                     m_scrollPane.setViewportView(m_infoMessage);
 
                     //TODO change this
-                    m_dbmetaProvider.refresh(new ExecutionMonitor());
+                    m_dbmetaProvider.refresh(m_executionMonitor);
                     updateTreeFilter(null);
                 } catch (Exception ex) {
                     m_infoMessage.setText("Error during fetching metadata from database, reason: " + ex.getMessage());
@@ -597,7 +601,7 @@ public class DBMetadataTreeBrowser extends JPanel {
         // Lazy loading of table columns
         if (node.getChildCount() == 0 && node.getUserObject() instanceof DBColumnContainer) {
             DBColumnContainer table = (DBColumnContainer)node.getUserObject();
-            Iterable<DBColumn> columns = table.getNewColumnsIfEmpty();
+            Iterable<DBColumn> columns = table.getColumns(m_executionMonitor);
             if (columns != null) {
                 addColumnNodes(node, columns);
                 m_tree.expandPath(new TreePath(node.getPath()));

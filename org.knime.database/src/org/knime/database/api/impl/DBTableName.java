@@ -24,7 +24,7 @@ import org.knime.database.metadata.model.DBTable;
  *
  * @author Mor_Kalla
  */
-public class DBTableName  extends DefaultDBObject implements DBTable {
+public class DBTableName extends DefaultDBColumnContainer implements DBTable {
 
     /**
      * Constructor for class DBTableName.

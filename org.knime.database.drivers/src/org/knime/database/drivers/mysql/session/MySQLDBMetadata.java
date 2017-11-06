@@ -26,7 +26,6 @@ import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBSchema;
 import org.knime.database.metadata.impl.DefaultDBMetadata;
@@ -38,8 +37,6 @@ import org.knime.database.metadata.model.DBSchema;
  * @author Mor Kalla, KNIME.com
  */
 public class MySQLDBMetadata extends DefaultDBMetadata {
-
-	private final static NodeLogger LOGGER = NodeLogger.getLogger(MySQLDBMetadata.class);
 
 	/**Constructor for class MySQLDBMetadata.
 	 * @param metadataReader
@@ -59,10 +56,9 @@ public class MySQLDBMetadata extends DefaultDBMetadata {
      * @throws CanceledExecutionException
      */
 	@Override
-	protected List<DBSchema> fetchSchemasAndSetDBName(final ExecutionMonitor executionMonitor)
-			throws SQLException,CanceledExecutionException {
+	protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException,CanceledExecutionException {
         try {
-        	final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(executionMonitor);
+        	final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
         	m_databaseName = dbMetaData.getDatabaseProductName();
             final List<DBSchema> catalogList = new ArrayList<>();
             try (ResultSet rsCatalogs = dbMetaData.getCatalogs()){

@@ -24,7 +24,7 @@ import org.knime.database.metadata.model.DBView;
  *
  * @author Mor Kalla, KNIME.com
  */
-public class DBViewName extends DefaultDBObject implements DBView {
+public class DBViewName extends DefaultDBColumnContainer implements DBView {
 
     /**Constructor for class DBViewName.
      * @param viewName

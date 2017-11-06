@@ -60,6 +60,7 @@ import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
@@ -82,6 +83,8 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
     private SelectionFilter m_selectionFilter;
 
+    private final ExecutionMonitor m_executionMonitor;
+
     /**
      * Constructor for the metadata tree browser dialog.
      *
@@ -90,11 +93,15 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
      * @param label the label for the dialog window
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
+     * @param executionMonitor
      */
     public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetadataProvider, final String label,
-        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter) {
+        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
+        final ExecutionMonitor executionMonitor) {
         super(frame);
         m_selectionFilter = selectionFilter;
+
+        m_executionMonitor = executionMonitor;
 
         setTitle(label);
         setLocationRelativeTo(frame);
@@ -103,7 +110,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         setModalityType(Dialog.DEFAULT_MODALITY_TYPE);
         setAlwaysOnTop(true);
 
-        m_panel = new DBMetadataTreeBrowser(dbmetadataProvider, selectionFilter, selectedElementFilter);
+        m_panel = new DBMetadataTreeBrowser(dbmetadataProvider, selectionFilter, selectedElementFilter, executionMonitor);
         DBSearchFilterPanel searchFilter = new DBSearchFilterPanel(m_panel);
 
         add(searchFilter, BorderLayout.NORTH);
@@ -166,6 +173,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     }
 
     private void closeDialog() {
+        //TODO add cancel
         m_cancelledJob = !m_panel.closeWorker();
         dispose();
     }

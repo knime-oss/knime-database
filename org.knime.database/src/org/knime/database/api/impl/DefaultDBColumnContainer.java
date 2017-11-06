@@ -33,7 +33,7 @@ import org.knime.database.metadata.model.DBColumnContainer;
  *
  * @author Mor Kalla, KNIME.com
  */
-public class DefaultDBObject implements DBColumnContainer {
+public class DefaultDBColumnContainer implements DBColumnContainer {
 
 
     private Iterable<DBColumn> m_columns;
@@ -48,7 +48,7 @@ public class DefaultDBObject implements DBColumnContainer {
      *
      * @param tableName
      */
-    public DefaultDBObject(final String tableName) {
+    public DefaultDBColumnContainer(final String tableName) {
         this(tableName, null);
     }
 
@@ -58,7 +58,7 @@ public class DefaultDBObject implements DBColumnContainer {
      * @param tableName
      * @param schemaName
      */
-    public DefaultDBObject(final String tableName, final String schemaName) {
+    public DefaultDBColumnContainer(final String tableName, final String schemaName) {
         m_tableName = tableName;
         m_schemaName = schemaName;
     }
@@ -98,28 +98,21 @@ public class DefaultDBObject implements DBColumnContainer {
      * {@inheritDoc}
      */
     @Override
-    public Iterable<DBColumn> getColumns() {
-        return m_columns;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     //TODO implement
-    public Iterable<DBColumn> getNewColumnsIfEmpty() {
+    public synchronized Iterable<DBColumn> getColumns(final ExecutionMonitor executionMonitor) {
+        if (m_columns==null) {
+            DBDataObject dbDataObject = null;
+            try {
+                dbDataObject =
+                        m_metadataReader.getDBDataObject(executionMonitor, new SQLQuery("SELECT * FROM " + getName()));
+            } catch (CanceledExecutionException | SQLException e) {
+                e.printStackTrace();
+            }
 
-        DBDataObject dbDataObject = null;
-        try {
-            dbDataObject =
-                    m_metadataReader.getDBDataObject(new ExecutionMonitor(), new SQLQuery("SELECT * FROM " + getName()));
-        } catch (CanceledExecutionException | SQLException e) {
-            e.printStackTrace();
+            return Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
+        }else {
+            return m_columns;
         }
-
-        return Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
-
     }
-
 
 }

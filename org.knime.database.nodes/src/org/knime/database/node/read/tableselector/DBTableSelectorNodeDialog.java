@@ -78,7 +78,8 @@ public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
 
     private final SettingsModelDBMetadata m_model = DBTableSelectorNodeModel.createModel();
     final DBTableSelectorDialogComponent m_comp =
-            new DBTableSelectorDialogComponent(m_model, null, new SelectionTableFilter(true), new SelectedTableFilter());
+            new DBTableSelectorDialogComponent(m_model, null, new SelectionTableFilter(true),
+                new SelectedTableFilter(), new ExecutionMonitor());
 
 
     /**
@@ -99,14 +100,14 @@ public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
             DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec) specs[0];
             DBSession dbSession = dbSpec.getDBSession();
 
-            final DBTableName table = new DBTableName("users", "");
+            final DBTableName table = new DBTableName("user1", "");
 
             final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
             final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
             final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
 
             final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-                    new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+                    new DBKey[] {new DBKey("primarykey1",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
 
             final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
             try {
@@ -119,7 +120,6 @@ public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
 
             DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
             m_comp.updateMetadataProvider(metadataProvider);
-            //m_comp.loadSettingsFrom(settings, specs);
         }else {
             m_comp.updateMetadataProvider(null);
         }

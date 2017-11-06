@@ -26,7 +26,6 @@ import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.DBViewName;
@@ -41,13 +40,15 @@ import org.knime.database.metadata.model.DBSchema;
  */
 public class DefaultDBMetadata implements DBMetadata {
 
-
-    private final static NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBMetadata.class);
-
     /**
      *
      */
     protected final DBMetaDataReader m_metadataReader;
+
+    /**
+     *
+     */
+    protected final ExecutionMonitor m_executionMonitor;
 
     /**
      * Name of the database
@@ -69,20 +70,19 @@ public class DefaultDBMetadata implements DBMetadata {
      */
     public DefaultDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException{
         m_metadataReader = metadataReader;
-        m_schemas = fetchSchemasAndSetDBName(executionMonitor);
+        m_executionMonitor = executionMonitor;
+        m_schemas = fetchSchemasAndSetDBName();
     }
 
     /**
      * Get the schemas data with table and views includes and set the database name
-     * @param executionMonitor
      * @return list of @{DBSchema}
-     *
      * @throws SQLException
      * @throws CanceledExecutionException
      */
-    protected List<DBSchema> fetchSchemasAndSetDBName(final ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException {
+    protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException, CanceledExecutionException {
         try {
-            DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(executionMonitor);
+            DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
             m_databaseName = dbMetaData.getDatabaseProductName();
             try (ResultSet rsSchemas = dbMetaData.getSchemas()){
                 List<DBSchema> schemaList = new ArrayList<>();

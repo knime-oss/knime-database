@@ -48,6 +48,8 @@
  */
 package org.knime.database.metadata.model;
 
+import org.knime.core.node.ExecutionMonitor;
+
 /**
  * Interface for DBColumnContainer. A DBColumnContainer is a container for any DB Object that has columns.
  *
@@ -57,15 +59,9 @@ public interface DBColumnContainer extends DBSchemaObject {
 
     /**
      * Get the columns.
-     *
-     * @return an Iterable of DBColumn
+     * @param executionMonitor
+     * @return an Iterable of @{DBColumn}
      */
-    Iterable<DBColumn> getColumns();
+    Iterable<DBColumn> getColumns(ExecutionMonitor executionMonitor);
 
-    /**
-     * Fetch the columns if it's empty.
-     *
-     * @return an Iterable of DBColumn
-     */
-    Iterable<DBColumn> getNewColumnsIfEmpty();
 }

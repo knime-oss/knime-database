@@ -40,7 +40,7 @@ import org.knime.database.metadata.model.DBSchema;
  */
 public class DefaultDBMetadata implements DBMetadata {
 
-    final static String[] DATABASE_TABLE_TYPE = new String[] { "VIEW" };
+    final static String[] DATABASE_TABLE_TYPE = new String[] { "TABLE" };
     final static String[] DATABASE_VIEW_TYPE = new String[] { "VIEW" };
 
     /**

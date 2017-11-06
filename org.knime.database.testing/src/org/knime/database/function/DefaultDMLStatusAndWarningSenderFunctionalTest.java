@@ -40,7 +40,7 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
-import org.knime.database.api.DBSession;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBType;
 import org.knime.database.api.DMLStatus;
 import org.knime.database.api.DMLStatusListener;
@@ -95,7 +95,7 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
 	@Ignore
 	public void givenOneWarningListeners_canSendDMLStatusesWithValidWarnings() throws Exception {
 		// given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database);
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database);
 			 final Connection connection = session.getConnection();
 			 final PreparedStatement ps1 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");
 			 final PreparedStatement ps2 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");) {

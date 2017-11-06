@@ -24,6 +24,7 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBReader;
@@ -78,7 +79,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 	public void canInsertToDatabase() throws Exception {
 
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -133,7 +134,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 	public void canUpdateDatabase() throws Exception {
 
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -190,7 +191,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 	public void canDeleteFromDatabase() throws Exception {
 
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -236,7 +237,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 	public void canMergeInDatabase() throws Exception {
 
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 

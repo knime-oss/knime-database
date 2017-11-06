@@ -37,6 +37,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBType;
 import org.knime.database.api.DBWriter;
@@ -87,7 +88,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest  extends A
 	@Test
 	public void canInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -121,7 +122,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest  extends A
     @Test
 	public void canInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -149,7 +150,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest  extends A
 	@Test(expected=ExecutionException.class)
 	public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -190,7 +191,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest  extends A
 	@Test(expected=CanceledExecutionException.class)
 	public void canUpdateDatabase_whenUserCancels() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 

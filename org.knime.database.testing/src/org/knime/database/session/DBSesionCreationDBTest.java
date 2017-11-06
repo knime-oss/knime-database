@@ -12,9 +12,9 @@ import java.sql.Statement;
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBReader;
-import org.knime.database.api.DBSession;
 import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
@@ -43,7 +43,7 @@ public class DBSesionCreationDBTest extends AbstractParametrizedDBTest {
 
 	@Test
 	public void canCreateDBSession() throws Exception {
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			// DBSessionInformation
 

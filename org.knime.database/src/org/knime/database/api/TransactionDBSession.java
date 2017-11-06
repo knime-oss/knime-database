@@ -58,7 +58,7 @@ import org.knime.database.transaction.TransactionalConnection;
  *
  * @author Tobias Koetter, KNIME
  */
-public abstract class TransactionDBSession implements DBSession {
+public abstract class TransactionDBSession implements CloseableDBSession {
 
     private DBSession m_session;
     private TransactionConnection m_transactionalConnection;

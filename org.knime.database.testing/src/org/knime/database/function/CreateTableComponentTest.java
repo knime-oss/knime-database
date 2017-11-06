@@ -31,7 +31,7 @@ import java.util.Map;
 import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.DBSession;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBType;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DBTableName;
@@ -54,7 +54,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 	@Test
 	public void canCreateTable() throws Exception {
 		// given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final String userTable = "user_table";
 
@@ -82,7 +82,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 	public void canCreateTableWithPrimaryKey() throws Exception {
 		// given
 		final String tableWithPK = "table_with_pk";
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			Assert.assertThat(m_validator.hasTable(tableWithPK), is(FALSE));
 
@@ -128,7 +128,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 	public void canCreateTemporaryTable() throws Exception {
 		// given
 		final String tempTable = "temp_table";
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			Assert.assertThat(m_validator.hasTable(tempTable), is(FALSE));
 
@@ -158,7 +158,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 	public void canHandleIfNotExistsCase() throws Exception {
 		// given
 		final String userTable = "user_table";
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
 
@@ -186,7 +186,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 	@Test
 	public void canCreateTableAsSelect() throws Exception {
 		// given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final String oldUserTable = "old_user_table";
 			final String newUserTable = "new_user_table";

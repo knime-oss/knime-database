@@ -53,6 +53,7 @@ import java.sql.SQLException;
 import java.util.Objects;
 
 import org.knime.core.util.Version;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBReader;
@@ -85,7 +86,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  * @see DBSessionFactory to create a new {@link DBSession}
  * @author Tobias Koetter, KNIME
  */
-public class DefaultDBSession implements DBSession {
+public class DefaultDBSession implements CloseableDBSession {
 
     private final DBSessionInformation m_sessionInfo;
 

@@ -43,6 +43,7 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBReader;
@@ -103,7 +104,7 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest  extends Ab
 	@SuppressWarnings("unused")
 	public void canInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -178,7 +179,7 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest  extends Ab
     @Test
 	public void canInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -208,7 +209,7 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest  extends Ab
 	@Test(expected=ExecutionException.class)
 	public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -251,7 +252,7 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest  extends Ab
 	@Test(expected=CanceledExecutionException.class)
 	public void canUpdateDatabase_whenUserCancels() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 

@@ -54,14 +54,6 @@ import org.knime.database.connection.ConnectionProvider;
  * Main entry point to work with a DB. Bundles all interfaces that are necessary to work with the DB.
  * @author Tobias Koetter, KNIME
  */
-public interface DBSession extends DBSessionProvider, DBSessionInformation, ConnectionProvider, AutoCloseable {
-
-    /**
-     * Method that destroys the session and frees up all resources e.g. database connections.
-     * @throws Exception
-     */
-    default void destroy() throws Exception {
-        close();
-    }
+public interface DBSession extends DBSessionProvider, DBSessionInformation, ConnectionProvider {
 
 }

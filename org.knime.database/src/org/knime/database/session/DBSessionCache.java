@@ -53,6 +53,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.knime.core.node.NodeLogger;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
@@ -115,7 +116,9 @@ public final class DBSessionCache {
         get(sessionID).ifPresent(session -> {
             try {
                 m_cache.remove(session.getID());
-                session.destroy();
+                if (session instanceof CloseableDBSession) {
+                    ((CloseableDBSession)session).destroy();
+                }
             } catch (Exception e) {
                 LOGGER.warn("Exception destroying DB session with id: " + session.getID() + " of db type: "
                     + session.getDBType() + ". Exception: " + e.getMessage());

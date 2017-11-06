@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Properties;
 
 import org.knime.core.util.Version;
-import org.knime.database.api.DBSession;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBType;
@@ -56,7 +56,7 @@ public class DBSessionTestHelper {
 		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.IBM_DB2, IBM_DB2_DEFAULT_PROPERTIES);
 	}
 
-	public static DBSession createDBSession(final Database<?> database) throws Exception {
+	public static CloseableDBSession createDBSession(final Database<?> database) throws Exception {
 
 		final DBType dbType = database.getDbType();
 
@@ -77,7 +77,7 @@ public class DBSessionTestHelper {
 				new DBSessionID(createSessionID(database)), driverDefinition, connProperties, knimedbProperties,
 				jdbcProperties);
 
-		final DBSession dbSession = Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
+		final CloseableDBSession dbSession = (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
 		Mockito.doNothing().when(dbSession).close();
 
 		return dbSession;

@@ -33,6 +33,7 @@ import org.junit.rules.ExpectedException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.DataTableFromCSV;
@@ -79,7 +80,7 @@ public class DBWriter_SingleMode_DBTest  extends AbstractParametrizedDBTest {
 	@Test
 	public void canInsertRowsToDatabase() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -110,7 +111,7 @@ public class DBWriter_SingleMode_DBTest  extends AbstractParametrizedDBTest {
 	@Test
 	public void canDeleteFromDatabase() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -148,7 +149,7 @@ public class DBWriter_SingleMode_DBTest  extends AbstractParametrizedDBTest {
 	@Test
 	public void canUpdateDatabase() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -188,7 +189,7 @@ public class DBWriter_SingleMode_DBTest  extends AbstractParametrizedDBTest {
 	@Test
 	public void canMergeDatabase() throws Exception {
 		//given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 

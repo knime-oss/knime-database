@@ -27,7 +27,7 @@ import java.sql.SQLException;
 import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.DBSession;
+import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
@@ -50,7 +50,7 @@ public class DropTableComponentTest extends AbstractParametrizedDBTest {
 	@Test
 	public void canDropTable() throws Exception {
 		// given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final String userTable = "user_table";
 			final DBTableName table = new DBTableName(userTable, "");
@@ -82,7 +82,7 @@ public class DropTableComponentTest extends AbstractParametrizedDBTest {
 	@Test
 	public void canDropTableWithCascade() throws Exception {
 		// given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final String userTable = "user_table";
 			final DBTableName table = new DBTableName(userTable, "");
@@ -107,7 +107,7 @@ public class DropTableComponentTest extends AbstractParametrizedDBTest {
 	@Test
 	public void canDropTableWithFailIfNotExists() throws Exception {
 		// given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final String userTable = "user_table";
 			final DBTableName table = new DBTableName(userTable, "");
@@ -133,7 +133,7 @@ public class DropTableComponentTest extends AbstractParametrizedDBTest {
 	@Test
 	public void canDropTable_whenTableNotExists() throws Exception {
 		// given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final String userTable = "user_table";
 			final DBTableName table = new DBTableName(userTable, "");
@@ -155,7 +155,7 @@ public class DropTableComponentTest extends AbstractParametrizedDBTest {
 	@Test(expected = SQLException.class)
 	public void shouldThrowException_whenDropTableWithFailIfNotExists_andTableNotExists() throws Exception {
 		// given
-		try (final DBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final String userTable = "user_table";
 			final DBTableName table = new DBTableName(userTable, "");

@@ -52,6 +52,7 @@ import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
@@ -73,16 +74,19 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * Constructor for the table selector dialog component.
      *
      * @param model the settingsmodel for the DB metadata
-     * @param dbmetadata the metadata provider
+     * @param dbMetadataProvider the metadata provider
      * @param selFilter the selection filter
-     * @param selElementFilter the selected element filter
+     * @param selectedElementFilter the selected element filter
+     * @param executionMonitor
      */
-    public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final DBMetadataProvider dbmetadata,
-        final SelectionFilter selFilter, final SelectedElementFilter selElementFilter) {
+    public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final DBMetadataProvider dbMetadataProvider,
+        final SelectionFilter selFilter, final SelectedElementFilter selectedElementFilter,
+        final ExecutionMonitor executionMonitor) {
         super(model);
 
         final JPanel existingPanel = getComponentPanel();
-        m_panel = new DBTableSelectorPanel(dbmetadata, "Database Metadata Browser", selFilter, selElementFilter);
+        m_panel = new DBTableSelectorPanel(dbMetadataProvider, "Database Metadata Browser", selFilter,
+            selectedElementFilter, executionMonitor);
         existingPanel.add(m_panel);
 
         model.prependChangeListener(new ChangeListener() {

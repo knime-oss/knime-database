@@ -38,6 +38,7 @@ import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.api.impl.writer.PostgresDatabaseWriterExecutor;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.metadata.impl.DefaultDBMetadata;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
@@ -73,11 +74,12 @@ public class PostgresSessionProvider extends DefaultDBSessionProvider{
         final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
             knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
 
-        final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(connectionProvider, knimedbProperties);
-
         final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
         final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
             statementManipulator, knimedbProperties, typeConverterRegistry);
+
+        final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(
+				executionMonitor -> new DefaultDBMetadata(dbMetaDataReader, executionMonitor));
 
         final PostgresDatabaseWriterExecutor postgresWriterExecutor = new PostgresDatabaseWriterExecutor();
 

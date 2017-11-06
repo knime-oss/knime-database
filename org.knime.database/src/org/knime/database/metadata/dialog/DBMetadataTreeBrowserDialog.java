@@ -60,6 +60,7 @@ import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
@@ -82,19 +83,25 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
     private SelectionFilter m_selectionFilter;
 
+    private final ExecutionMonitor m_executionMonitor;
+
     /**
      * Constructor for the metadata tree browser dialog.
      *
      * @param frame the parent frame
-     * @param dbmetaProvider the metadata provider
+     * @param dbmetadataProvider the metadata provider
      * @param label the label for the dialog window
      * @param selectionFilter the selection filter
-     * @param selElementFilter the selected element filter
+     * @param selectedElementFilter the selected element filter
+     * @param executionMonitor
      */
-    public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetaProvider, final String label,
-        final SelectionFilter selectionFilter, final SelectedElementFilter selElementFilter) {
+    public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetadataProvider, final String label,
+        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
+        final ExecutionMonitor executionMonitor) {
         super(frame);
         m_selectionFilter = selectionFilter;
+
+        m_executionMonitor = executionMonitor;
 
         setTitle(label);
         setLocationRelativeTo(frame);
@@ -103,7 +110,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         setModalityType(Dialog.DEFAULT_MODALITY_TYPE);
         setAlwaysOnTop(true);
 
-        m_panel = new DBMetadataTreeBrowser(dbmetaProvider, selectionFilter, selElementFilter);
+        m_panel = new DBMetadataTreeBrowser(dbmetadataProvider, selectionFilter, selectedElementFilter, executionMonitor);
         DBSearchFilterPanel searchFilter = new DBSearchFilterPanel(m_panel);
 
         add(searchFilter, BorderLayout.NORTH);
@@ -126,10 +133,10 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     /**
      * Open the dialog window and update the selected element filter.
      *
-     * @param selElementFilter the new selected element filter
+     * @param selectedElementFilter the new selected element filter
      */
-    public void open(final SelectedElementFilter selElementFilter) {
-        m_panel.updateSelectedObject(selElementFilter);
+    public void open(final SelectedElementFilter selectedElementFilter) {
+        m_panel.updateSelectedObject(selectedElementFilter);
         m_selectedObject = m_panel.getSelectedObject();
         setVisible(true);
 
@@ -160,12 +167,13 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
             m_selectedObject = selectedObj;
             closeDialog();
         } else {
-            JOptionPane.showMessageDialog(new JDialog(), m_selectionFilter.getErrorMessage(), "Selection not allowed",
+            JOptionPane.showMessageDialog(m_panel, m_selectionFilter.getErrorMessage(), "Selection not allowed",
                 JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void closeDialog() {
+        //TODO add cancel
         m_cancelledJob = !m_panel.closeWorker();
         dispose();
     }

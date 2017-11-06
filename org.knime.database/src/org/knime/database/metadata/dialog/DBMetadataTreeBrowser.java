@@ -85,6 +85,7 @@ import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.metadata.filter.search.EmptyNodeFilter;
@@ -156,7 +157,9 @@ public class DBMetadataTreeBrowser extends JPanel {
 
     private SwingWorker<Void, Void> m_worker;
 
-    private SelectedElementFilter m_selElementFilter;
+    private SelectedElementFilter m_selectedElementFilter;
+
+    private final ExecutionMonitor m_executionMonitor;
 
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
@@ -183,14 +186,16 @@ public class DBMetadataTreeBrowser extends JPanel {
      *
      * @param metadataProvider the metadata provider
      * @param selectionFilter the selection filter
-     * @param selElementFilter the selected element filter
+     * @param selectedElementFilter the selected element filter
+     * @param executionMonitor from node
      */
     public DBMetadataTreeBrowser(final DBMetadataProvider metadataProvider, final SelectionFilter selectionFilter,
-        final SelectedElementFilter selElementFilter) {
+        final SelectedElementFilter selectedElementFilter, final ExecutionMonitor executionMonitor) {
         super(new BorderLayout());
         m_selectionFilter = selectionFilter;
-        m_selElementFilter = selElementFilter;
+        m_selectedElementFilter = selectedElementFilter;
         m_dbmetaProvider = metadataProvider;
+        m_executionMonitor = executionMonitor;
         m_tree = new JTree(m_root);
         m_tree.setRootVisible(false);
         m_tree.setToggleClickCount(1);
@@ -219,7 +224,7 @@ public class DBMetadataTreeBrowser extends JPanel {
                 StringBuffer html = new StringBuffer("<html>");
                 if (node.getUserObject() instanceof DBObject) {
                     DBObject nodeObject = (DBObject)node.getUserObject();
-                    if (m_selElementFilter.filter(nodeObject)) {
+                    if (m_selectedElementFilter.filter(nodeObject)) {
                         html.append("<b>" + text + "</b>");
                     } else {
                         html.append(text);
@@ -342,7 +347,7 @@ public class DBMetadataTreeBrowser extends JPanel {
 
         for (final DBColumnContainer obj : elements) {
             DefaultMutableTreeNode objName = new DefaultMutableTreeNode(obj);
-            addColumnNodes(objName, obj.getColumns());
+            addColumnNodes(objName, obj.getColumns(m_executionMonitor));
             parentNode.add(objName);
         }
         return parentNode;
@@ -384,7 +389,9 @@ public class DBMetadataTreeBrowser extends JPanel {
                         .setText("Fetching metadata...\n\nPlease note that this might take some time depending "
                             + "on the size of the database.\n\nDouble-clicking on a table/view would load its columns.");
                     m_scrollPane.setViewportView(m_infoMessage);
-                    m_dbmetaProvider.refresh();
+
+                    //TODO change this
+                    m_dbmetaProvider.refresh(m_executionMonitor);
                     updateTreeFilter(null);
                 } catch (Exception ex) {
                     m_infoMessage.setText("Error during fetching metadata from database, reason: " + ex.getMessage());
@@ -410,7 +417,7 @@ public class DBMetadataTreeBrowser extends JPanel {
     private void setTreeViewToDefault() {
         m_tree.expandPath(new TreePath(m_root));
         expandSchemas();
-        updateSelectedObject(m_selElementFilter);
+        updateSelectedObject(m_selectedElementFilter);
     }
 
     /**
@@ -476,7 +483,7 @@ public class DBMetadataTreeBrowser extends JPanel {
             && selectedNode == null;) {
             DefaultMutableTreeNode node = e.nextElement();
             if (node.getUserObject() instanceof DBObject) {
-                if (m_selElementFilter.filter((DBObject)node.getUserObject())) {
+                if (m_selectedElementFilter.filter((DBObject)node.getUserObject())) {
                     selectedNode = node;
                 }
             }
@@ -524,7 +531,7 @@ public class DBMetadataTreeBrowser extends JPanel {
      * @param selElementFilter the updated selected element filter that contains the new values
      */
     public void updateSelectedObject(final SelectedElementFilter selElementFilter) {
-        m_selElementFilter = selElementFilter;
+        m_selectedElementFilter = selElementFilter;
         DefaultMutableTreeNode selectedNode = searchSelectedNode();
         if (selectedNode != null) {
             TreePath selectedNodePath = new TreePath(selectedNode.getPath());
@@ -594,7 +601,7 @@ public class DBMetadataTreeBrowser extends JPanel {
         // Lazy loading of table columns
         if (node.getChildCount() == 0 && node.getUserObject() instanceof DBColumnContainer) {
             DBColumnContainer table = (DBColumnContainer)node.getUserObject();
-            Iterable<DBColumn> columns = table.getNewColumnsIfEmpty();
+            Iterable<DBColumn> columns = table.getColumns(m_executionMonitor);
             if (columns != null) {
                 addColumnNodes(node, columns);
                 m_tree.expandPath(new TreePath(node.getPath()));

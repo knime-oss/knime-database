@@ -61,6 +61,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selected.SelectedTableFilter;
@@ -92,13 +93,15 @@ public class DBTableSelectorPanel extends JPanel {
     /**
      * Constructor for the table selector panel
      *
-     * @param dbmetaProvider the metadata provider
+     * @param dbMetadataProvider the metadata provider
      * @param borderLabel the label for this panel
      * @param selectionFilter the selection filter
      * @param selElementFilter the selected element filter
+     * @param executionMonitor
      */
-    public DBTableSelectorPanel(final DBMetadataProvider dbmetaProvider, final String borderLabel,
-        final SelectionFilter selectionFilter, final SelectedElementFilter selElementFilter) {
+    public DBTableSelectorPanel(final DBMetadataProvider dbMetadataProvider, final String borderLabel,
+        final SelectionFilter selectionFilter, final SelectedElementFilter selElementFilter,
+        final ExecutionMonitor executionMonitor) {
         if (borderLabel != null && !borderLabel.isEmpty()) {
             setBorder(BorderFactory.createTitledBorder(borderLabel));
         }
@@ -121,6 +124,7 @@ public class DBTableSelectorPanel extends JPanel {
         tablePanel.add(m_tableField, BorderLayout.CENTER);
 
         m_showButton = new JButton("Show browser");
+
         m_showButton.addActionListener(new ActionListener() {
 
             @Override
@@ -139,16 +143,16 @@ public class DBTableSelectorPanel extends JPanel {
 
                 if (m_dialog == null || m_updateDialog || (m_dialog != null && m_dialog.isJobCancelled())) {
                     m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, borderLabel,
-                        selectionFilter, selElementFilter);
+                        selectionFilter, selElementFilter, executionMonitor);
                     m_updateDialog = false;
                 }
                 m_dialog.open(selElementFilter);
 
-                DBObject selObject = m_dialog.getSelectedObject();
-                if (selObject != null) {
-                    if (selObject instanceof DBSchemaObject) {
-                        m_schemaField.setText(((DBSchemaObject)selObject).getSchemaName());
-                    }
+
+                DBObject selectedObject =  m_dialog.getSelectedObject();
+                if (selectedObject != null && selectionFilter.filter(selectedObject) ) {
+                    DBSchemaObject selObject = (DBSchemaObject) selectedObject;
+                    m_schemaField.setText(selObject.getSchemaName());
                     m_tableField.setText(selObject.getName());
                 }
             }

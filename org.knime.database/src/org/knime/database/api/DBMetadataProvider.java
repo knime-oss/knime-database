@@ -18,15 +18,11 @@
 
 package org.knime.database.api;
 
-import java.io.IOException;
-import java.security.InvalidKeyException;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 
-import javax.crypto.BadPaddingException;
-import javax.crypto.IllegalBlockSizeException;
-
-import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.metadata.model.DBMetadata;
 
 /**
@@ -41,27 +37,30 @@ public interface DBMetadataProvider {
      *
      * @return the DBMetadata
      */
-    public DBMetadata getMetadata();
+    DBMetadata getMetadata();
 
     /**
      * Fetch the metadata from the database.
+     * @param executionMonitor
      *
      * @throws SQLException
-     * @throws InvalidSettingsException
-     * @throws IOException
-     * @throws IllegalBlockSizeException
-     * @throws BadPaddingException
-     * @throws InvalidKeyException
+     * @throws CanceledExecutionException
      */
-    public void refresh() throws SQLException, InvalidSettingsException, IOException, InvalidKeyException,
-        BadPaddingException, IllegalBlockSizeException;
+    void refresh(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
 
     /**
      * The timestamp when the metadata is last refreshed.
      *
      * @return the timestamp
      */
-    public Timestamp getTimestamp();
+    Timestamp getTimestamp();
+
+    @FunctionalInterface
+    interface DBMetadataCreator{
+
+        DBMetadata getMetadata(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
+
+    }
 
 
 }

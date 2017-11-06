@@ -112,4 +112,12 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean supportsRememberingTheExecutedStatements() {
+        return true;
+    }
+
 }

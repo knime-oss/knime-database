@@ -71,12 +71,15 @@ public class SQLiteSessionProvider extends DefaultDBSessionProvider {
 		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(connectionProvider,
 				knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
 
-		final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(connectionProvider, knimedbProperties);
-
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, statementManipulator,
 				knimedbProperties, typeConverterRegistry);
+
+		final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(
+				executionMonitor -> new SQLLiteDBMetadata(dbMetaDataReader,executionMonitor));
+
+
 		final DBWriter dbWriter = new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
 				statementGenerator);
 

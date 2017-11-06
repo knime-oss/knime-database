@@ -88,7 +88,7 @@ public class DBConnectorNodeFactory extends NodeFactory<DBConnectorNodeModel> {
      */
     @Override
     protected boolean hasDialog() {
-        return false;
+        return true;
     }
 
     /**
@@ -96,8 +96,7 @@ public class DBConnectorNodeFactory extends NodeFactory<DBConnectorNodeModel> {
      */
     @Override
     protected NodeDialogPane createNodeDialogPane() {
-        // TK_TODO create dialog
-        return null;
+        return new DBConnectorNodeDialog();
     }
 
 }

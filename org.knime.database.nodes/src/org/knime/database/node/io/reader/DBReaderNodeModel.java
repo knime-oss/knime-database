@@ -115,7 +115,7 @@ public class DBReaderNodeModel extends DBNodeModel {
      */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        // TK_TODO Auto-generated method stub
+        // TK_TODO Auto-generated method stubNodeSettingsWO
 
     }
 

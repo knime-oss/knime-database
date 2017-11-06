@@ -64,7 +64,6 @@ import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.SQLQuery;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
@@ -129,7 +128,7 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
      */
     protected DBSessionInformation createSession() {
         DBConnectionProperties connectionProperties = new DBConnectionProperties("jdbc:h2:c:\\temp\\h2.db", "", "");
-        KNIMEDBProperties knimeProperties = new KNIMEDBProperties(1, "\"", new SQLQuery("Select 1"));
+        KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
         JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
         DBDriverWrapper driver = DefaultDriverRegistry.getInstance().getLatestDriver(DBType.H2);
         return new DefaultDBSessionInformation(DBType.H2, new Version(1,0,0), new DBSessionID("myID"),

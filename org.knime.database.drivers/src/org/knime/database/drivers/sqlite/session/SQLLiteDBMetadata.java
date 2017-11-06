@@ -63,7 +63,7 @@ public class SQLLiteDBMetadata extends DefaultDBMetadata{
             return Arrays.asList(new DefaultDBSchema("default", columnContainers));
 
         } catch (final SQLException ex) {
-            throw new SQLException("Cannot get catalog from database. Reason: " + ex.getMessage());
+            throw new SQLException("Cannot get schemas from database. Reason: " + ex.getMessage());
         }
     }
 

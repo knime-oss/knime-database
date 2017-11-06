@@ -35,7 +35,6 @@ import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.metadata.impl.DefaultDBMetadata;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
@@ -76,7 +75,7 @@ public class OracleDBSessionProvider extends DefaultDBSessionProvider {
 				knimedbProperties, typeConverterRegistry);
 
 		final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(
-				executionMonitor -> new DefaultDBMetadata(dbMetaDataReader, executionMonitor));
+				executionMonitor -> new OracleDBMetadata(dbMetaDataReader, executionMonitor));
 
 		final DBWriter dbWriter = new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry,
 				statementGenerator);

@@ -48,11 +48,6 @@
  */
 package org.knime.database.node.read.tableselector;
 
-import java.sql.SQLException;
-import java.util.Arrays;
-import java.util.HashSet;
-
-import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
@@ -60,15 +55,11 @@ import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBSession;
-import org.knime.database.api.impl.DBTableName;
 import org.knime.database.metadata.dialog.DBTableSelectorDialogComponent;
 import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
-import org.knime.database.metadata.filter.selected.SelectedTableFilter;
+import org.knime.database.metadata.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.metadata.filter.selection.SelectionTableFilter;
 import org.knime.database.port.DBSessionPortObjectSpec;
-import org.knime.database.structure.CreateTableParameters;
-import org.knime.database.structure.DBKey;
-import org.knime.database.structure.DBStructureManipulator;
 
 /**
  *
@@ -79,7 +70,7 @@ public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
     private final SettingsModelDBMetadata m_model = DBTableSelectorNodeModel.createModel();
     final DBTableSelectorDialogComponent m_comp =
             new DBTableSelectorDialogComponent(m_model, null, new SelectionTableFilter(true),
-                new SelectedTableFilter(), new ExecutionMonitor());
+                new SelectedColumnContainerFilter(), new ExecutionMonitor());
 
 
     /**
@@ -99,25 +90,6 @@ public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
         if (specs[0] instanceof DBSessionPortObjectSpec) {
             DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec) specs[0];
             DBSession dbSession = dbSpec.getDBSession();
-
-            final DBTableName table = new DBTableName("user1", "");
-
-            final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-            final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-            final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
-
-            final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-                    new DBKey[] {new DBKey("primarykey1",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
-
-            final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
-            try {
-                structureManipulator.createTable(new ExecutionMonitor(), tableParameters);
-            } catch (CanceledExecutionException e) {
-                // TODO Auto-generated catch block
-            } catch (SQLException e) {
-                // TODO Auto-generated catch block
-            }
-
             DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
             m_comp.updateMetadataProvider(metadataProvider);
         }else {

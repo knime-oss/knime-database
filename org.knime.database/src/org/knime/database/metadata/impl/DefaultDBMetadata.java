@@ -88,25 +88,25 @@ public class DefaultDBMetadata implements DBMetadata {
             DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
             m_databaseName = dbMetaData.getDatabaseProductName();
             try (ResultSet rsSchemas = dbMetaData.getSchemas()){
-                List<DBSchema> schemaList = new ArrayList<>();
+                List<DBSchema> schemas = new ArrayList<>();
                 while (rsSchemas.next()) {
                     String schemaName = rsSchemas.getString("TABLE_SCHEM");
                     List<DBColumnContainer> columnContainers = getTablesAndViews(schemaName, dbMetaData);
-                    schemaList.add(new DefaultDBSchema(schemaName,columnContainers));
+                    schemas.add(new DefaultDBSchema(schemaName,columnContainers));
                 }
-                if (schemaList.isEmpty()) {
+                if (schemas.isEmpty()) {
                     try (ResultSet rsCatalogs = dbMetaData.getCatalogs()){
                         while (rsCatalogs.next()) {
                             String catalogName = rsCatalogs.getString("TABLE_CAT");
                             List<DBColumnContainer> columnContainers = getTablesAndViewsFromCatalog(catalogName, dbMetaData);
-                            schemaList.add(new DefaultDBSchema(catalogName,columnContainers));
+                            schemas.add(new DefaultDBSchema(catalogName,columnContainers));
                         }
                     }
                 }
-                return schemaList;
+                return schemas;
             }
         } catch (SQLException ex) {
-            throw new SQLException("Cannot get catalog from database. Reason: " + ex.getMessage());
+            throw new SQLException("Cannot get schemas from database. Reason: " + ex.getMessage());
         }
     }
 

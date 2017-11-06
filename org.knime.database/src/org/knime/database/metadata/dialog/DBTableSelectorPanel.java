@@ -63,8 +63,8 @@ import javax.swing.JTextField;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.metadata.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
-import org.knime.database.metadata.filter.selected.SelectedTableFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
 import org.knime.database.metadata.model.DBObject;
 import org.knime.database.metadata.model.DBSchemaObject;
@@ -138,8 +138,8 @@ public class DBTableSelectorPanel extends JPanel {
                     container = container.getParent();
                 }
 
-                ((SelectedTableFilter)selElementFilter).setSchema(m_schemaField.getText());
-                ((SelectedTableFilter)selElementFilter).setTable(m_tableField.getText());
+                ((SelectedColumnContainerFilter)selElementFilter).setSchema(m_schemaField.getText());
+                ((SelectedColumnContainerFilter)selElementFilter).setTable(m_tableField.getText());
 
                 if (m_dialog == null || m_updateDialog || (m_dialog != null && m_dialog.isJobCancelled())) {
                     m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, borderLabel,

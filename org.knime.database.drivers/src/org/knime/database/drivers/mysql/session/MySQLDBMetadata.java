@@ -70,7 +70,7 @@ public class MySQLDBMetadata extends DefaultDBMetadata {
             }
             return catalogs;
         } catch (final SQLException ex) {
-            throw new SQLException("Cannot get catalog from database. Reason: " + ex.getMessage());
+            throw new SQLException("Cannot get catalogs from database. Reason: " + ex.getMessage());
         }
     }
 

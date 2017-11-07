@@ -18,20 +18,15 @@
 
 package org.knime.database.api;
 
-import static org.junit.Assert.assertTrue;
-
 import java.util.Arrays;
 import java.util.HashSet;
 
+import org.hamcrest.Matchers;
 import org.junit.Assert;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.metadata.model.DBMetadata;
-import org.knime.database.metadata.model.DBSchema;
-import org.knime.database.metadata.model.DBTable;
-import org.knime.database.metadata.model.DBView;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
@@ -57,12 +52,7 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 	}
 
 	@Test
-	public void test() {
-		assertTrue(true);
-	}
-
-	@Test
-	@Ignore
+	@SuppressWarnings("boxing")
 	public void canFetchMetadata() throws Exception {
 
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
@@ -85,19 +75,7 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 			final DBMetadata metadata = metadataProvider.getMetadata();
 
 			Assert.assertNotNull(metadata);
-
-			System.out.println("---------------------------------------------");
-			System.out.println("DBNAME: " + metadata.getDatabaseName());
-			for (final DBSchema schema : metadata.getSchemas()) {
-				System.out.println("\tschema: "+schema.getName());
-				for (final DBTable dbtable : schema.getTables()) {
-					System.out.println("\t\t table: "+dbtable.getName());
-				}
-				for (final DBView view : schema.getViews()) {
-					System.out.println("\t\t view: "+view.getName());
-				}
-			}
-			System.out.println("---------------------------------------------");
+			Assert.assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));
 
 		}
 

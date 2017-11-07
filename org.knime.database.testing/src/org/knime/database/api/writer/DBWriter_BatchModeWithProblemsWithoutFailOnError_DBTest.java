@@ -204,8 +204,6 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest  extends Ab
 		}
 	}
 
-    //TODO leftovers on exception
-
 	@Test(expected=ExecutionException.class)
 	public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
 		//given
@@ -246,8 +244,6 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest  extends Ab
 			}
 		}
 	}
-
-	//TODO LEFTOVERS batch mode exception
 
 	@Test(expected=CanceledExecutionException.class)
 	public void canUpdateDatabase_whenUserCancels() throws Exception {

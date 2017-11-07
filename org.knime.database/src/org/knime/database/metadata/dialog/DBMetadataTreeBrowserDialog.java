@@ -173,7 +173,6 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     }
 
     private void closeDialog() {
-        m_executionMonitor.getProgressMonitor().setExecuteCanceled();
         m_cancelledJob = !m_panel.closeWorker();
         dispose();
     }

@@ -54,34 +54,43 @@ package org.knime.database.api;
  */
 public class URLTemplate {
 
+    /**
+     * default name
+     */
     public static final String NAME_DEFAULT = "default";
 
-    private final String name;
+    private final String m_name;
 
-    private final String template;
+    private final String m_template;
 
     /**
      * @param name define URL Template name
      * @param template URL Template itself
      */
     public URLTemplate(final String name, final String template) {
-        this.name = name;
-        this.template = template;
+        this.m_name = name;
+        this.m_template = template;
     }
 
+    /**
+     * @return the name
+     */
     public String getName() {
-        return name;
+        return m_name;
     }
 
+    /**
+     * @return the template
+     */
     public String getTemplate() {
-        return template;
+        return m_template;
     }
 
     @Override
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime * result + ((name == null) ? 0 : name.hashCode());
+        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
         return result;
     }
 
@@ -97,11 +106,11 @@ public class URLTemplate {
             return false;
         }
         URLTemplate other = (URLTemplate)obj;
-        if (name == null) {
-            if (other.name != null) {
+        if (m_name == null) {
+            if (other.m_name != null) {
                 return false;
             }
-        } else if (!name.equals(other.name)) {
+        } else if (!m_name.equals(other.m_name)) {
             return false;
         }
         return true;
@@ -109,7 +118,7 @@ public class URLTemplate {
 
     @Override
     public String toString() {
-        return "URLTemplate [name=" + name + ", template=" + template + "]";
+        return "URLTemplate [name=" + m_name + ", template=" + m_template + "]";
     }
 
 }

@@ -78,6 +78,7 @@ public class DBDriverWrapper implements DBDriverProperties {
      * @param driver the driver object itself
      * @param knimedbProperties - the KNIME specific properties
      * @param jdbcProperties - the JDBC properties
+     * @param urlTemplates
      */
     public DBDriverWrapper(final DriverDefinition driverDefinition, final Driver driver,
         final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties,

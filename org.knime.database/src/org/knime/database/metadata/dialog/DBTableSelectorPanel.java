@@ -54,6 +54,8 @@ import java.awt.FlowLayout;
 import java.awt.Frame;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -86,6 +88,8 @@ public class DBTableSelectorPanel extends JPanel {
 
     private DBMetadataProvider m_dbMetadataProvider;
 
+    private final ExecutionMonitor m_executionMonitor;
+
     private DBMetadataTreeBrowserDialog m_dialog = null;
 
     private boolean m_updateDialog = false;
@@ -96,31 +100,33 @@ public class DBTableSelectorPanel extends JPanel {
      * @param dbMetadataProvider the metadata provider
      * @param borderLabel the label for this panel
      * @param selectionFilter the selection filter
-     * @param selElementFilter the selected element filter
+     * @param selectedElementFilter the selected element filter
      * @param executionMonitor
      */
     public DBTableSelectorPanel(final DBMetadataProvider dbMetadataProvider, final String borderLabel,
-        final SelectionFilter selectionFilter, final SelectedElementFilter selElementFilter,
+        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
         final ExecutionMonitor executionMonitor) {
         if (borderLabel != null && !borderLabel.isEmpty()) {
             setBorder(BorderFactory.createTitledBorder(borderLabel));
         }
 
         JLabel schemaLabel = new JLabel("Schema: ");
-        JLabel objectLabel = new JLabel("Table: ");
+        JLabel tableLabel = new JLabel("Table: ");
+
+        m_executionMonitor = executionMonitor;
 
         m_schemaField = new JTextField(15);
         m_tableField = new JTextField(15);
 
         schemaLabel.setLabelFor(m_schemaField);
-        objectLabel.setLabelFor(m_tableField);
+        tableLabel.setLabelFor(m_tableField);
 
         JPanel schemaPanel = new JPanel(new FlowLayout());
         schemaPanel.add(schemaLabel, BorderLayout.WEST);
         schemaPanel.add(m_schemaField, BorderLayout.CENTER);
 
         JPanel tablePanel = new JPanel(new FlowLayout());
-        tablePanel.add(objectLabel, BorderLayout.WEST);
+        tablePanel.add(tableLabel, BorderLayout.WEST);
         tablePanel.add(m_tableField, BorderLayout.CENTER);
 
         m_showButton = new JButton("Show browser");
@@ -138,16 +144,22 @@ public class DBTableSelectorPanel extends JPanel {
                     container = container.getParent();
                 }
 
-                ((SelectedColumnContainerFilter)selElementFilter).setSchema(m_schemaField.getText());
-                ((SelectedColumnContainerFilter)selElementFilter).setTable(m_tableField.getText());
+                ((SelectedColumnContainerFilter)selectedElementFilter).setSchema(m_schemaField.getText());
+                ((SelectedColumnContainerFilter)selectedElementFilter).setTable(m_tableField.getText());
 
                 if (m_dialog == null || m_updateDialog || (m_dialog != null && m_dialog.isJobCancelled())) {
                     m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, borderLabel,
-                        selectionFilter, selElementFilter, executionMonitor);
+                        selectionFilter, selectedElementFilter, executionMonitor);
+                    m_dialog.addWindowListener(new WindowAdapter() {
+                        @Override
+                        public void windowClosing(final WindowEvent windowEvent) {
+                            m_executionMonitor.getProgressMonitor().setExecuteCanceled();
+                        }
+
+                    });
                     m_updateDialog = false;
                 }
-                m_dialog.open(selElementFilter);
-
+                m_dialog.open(selectedElementFilter);
 
                 DBObject selectedObject =  m_dialog.getSelectedObject();
                 if (selectedObject != null && selectionFilter.filter(selectedObject) ) {
@@ -164,14 +176,14 @@ public class DBTableSelectorPanel extends JPanel {
         add(m_showButton, BorderLayout.EAST);
     }
 
-    private void changeButtonVisibility(final boolean enabled) {
-        if (enabled) {
-            m_showButton.setEnabled(true);
-            m_showButton.setToolTipText("Open database metadata browser");
-        } else {
-            m_showButton.setEnabled(false);
-            m_showButton.setToolTipText("Please provide a valid input connection");
-        }
+    private void enableShowButton() {
+        m_showButton.setEnabled(true);
+        m_showButton.setToolTipText("Open database metadata browser");
+    }
+
+    private void disableShowButton() {
+        m_showButton.setEnabled(false);
+        m_showButton.setToolTipText("Please provide a valid input connection");
     }
 
     /**
@@ -182,9 +194,9 @@ public class DBTableSelectorPanel extends JPanel {
     public void updateMetadataProvider(final DBMetadataProvider dbMetadataProvider) {
         m_dbMetadataProvider = dbMetadataProvider;
         if (m_dbMetadataProvider == null) {
-            changeButtonVisibility(false);
+            disableShowButton();
         } else {
-            changeButtonVisibility(true);
+            enableShowButton();
             m_updateDialog = true;
         }
 

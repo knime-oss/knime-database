@@ -56,6 +56,7 @@ public class DefaultDatabaseWriterExecutor {
      * @throws CanceledExecutionException - if the user is cancelled the execution
      * @throws ExecutionException - if something else happen during execution
      */
+    @SuppressWarnings("resource") // closed in DefaultDBWriter
     public DMLResult execute(final ExecutionData executionData, final FillProperties fillProperties,
                 final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
                 throws SQLException, CanceledExecutionException, ExecutionException  {

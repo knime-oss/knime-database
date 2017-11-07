@@ -371,8 +371,8 @@ public class DBMetadataTreeBrowser extends JPanel {
                 node.add(child);
             }
         }
-
     }
+    
 
     /**
      * Fetch the metadata from the database. This process could take a while and will be done in background.
@@ -389,8 +389,6 @@ public class DBMetadataTreeBrowser extends JPanel {
                         .setText("Fetching metadata...\n\nPlease note that this might take some time depending "
                             + "on the size of the database.\n\nDouble-clicking on a table/view would load its columns.");
                     m_scrollPane.setViewportView(m_infoMessage);
-
-                    //TODO change this
                     m_dbmetaProvider.refresh(m_executionMonitor);
                     updateTreeFilter(null);
                 } catch (Exception ex) {

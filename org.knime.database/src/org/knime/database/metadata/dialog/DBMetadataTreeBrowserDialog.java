@@ -83,8 +83,6 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
     private SelectionFilter m_selectionFilter;
 
-    private final ExecutionMonitor m_executionMonitor;
-
     /**
      * Constructor for the metadata tree browser dialog.
      *
@@ -100,8 +98,6 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         final ExecutionMonitor executionMonitor) {
         super(frame);
         m_selectionFilter = selectionFilter;
-
-        m_executionMonitor = executionMonitor;
 
         setTitle(label);
         setLocationRelativeTo(frame);

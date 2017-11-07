@@ -58,7 +58,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBMetadataProvider;
-import org.knime.database.metadata.filter.selected.SelectedElementFilter;
+import org.knime.database.metadata.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
 
 /**
@@ -80,7 +80,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * @param executionMonitor
      */
     public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final DBMetadataProvider dbMetadataProvider,
-        final SelectionFilter selFilter, final SelectedElementFilter selectedElementFilter,
+        final SelectionFilter selFilter, final SelectedColumnContainerFilter selectedElementFilter,
         final ExecutionMonitor executionMonitor) {
         super(model);
 

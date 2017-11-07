@@ -29,7 +29,6 @@ import java.util.concurrent.ExecutionException;
 
 import org.hamcrest.Matchers;
 import org.junit.Assert;
-import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -192,7 +191,6 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 	}
 
 	@Test(expected=ExecutionException.class)
-	@Ignore
 	public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
 		//given
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
@@ -226,9 +224,8 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 				dbWriter.delete(executionMonitor, table, deleteParameters);
 			}catch(final ExecutionException e){
 				//then
-				//TODO LEFTOVERS DELETE SHOULD I DELETE?
 				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
-				Assert.assertThat(actualRowNumbers, Matchers.is(4));
+				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 				throw e;
 			}
 		}
@@ -356,7 +353,6 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 			//when
 			dbWriter.merge(executionMonitor, table, mergeParameters);
 
-			//TODO ORACLE MERGE PROBLEMS
 			//then
 			if (DBType.ORACLE.equals(m_type)) {
 				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
@@ -405,7 +401,6 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 			//when
 			dbWriter.merge(executionMonitor, table, mergeParameters);
 
-			//TODO ORACLE MERGE PROBLEMS
 			//then
 			if (DBType.ORACLE.equals(m_type)) {
 				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");

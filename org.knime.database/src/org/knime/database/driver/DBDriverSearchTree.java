@@ -192,4 +192,12 @@ public class DBDriverSearchTree {
         final DBDriverWrapper driver = (drivers.isEmpty()) ? null : drivers.get(0);
         return driver;
     }
+
+    /**
+     * @return registered DB Types
+     */
+    public List<DBType> getDBTypes() {
+        return m_driverMap.keySet().stream().map(definition -> definition.getDBType()).distinct()
+            .collect(Collectors.toList());
+    }
 }

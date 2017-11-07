@@ -48,18 +48,9 @@
  */
 package org.knime.database.node.read.tableselector;
 
-import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.api.DBMetadataProvider;
-import org.knime.database.api.DBSession;
 import org.knime.database.metadata.dialog.DBTableSelectorDialogComponent;
 import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
-import org.knime.database.metadata.filter.selected.SelectedColumnContainerFilter;
-import org.knime.database.metadata.filter.selection.SelectionTableFilter;
-import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
  *
@@ -68,32 +59,12 @@ import org.knime.database.port.DBSessionPortObjectSpec;
 public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
 
     private final SettingsModelDBMetadata m_model = DBTableSelectorNodeModel.createModel();
-    final DBTableSelectorDialogComponent m_comp =
-            new DBTableSelectorDialogComponent(m_model, null, new SelectionTableFilter(true),
-                new SelectedColumnContainerFilter(), new ExecutionMonitor());
-
+    private final DBTableSelectorDialogComponent m_comp = new DBTableSelectorDialogComponent(m_model, 0, true);
 
     /**
-     *
+     * Constructor.
      */
     public DBTableSelectorNodeDialog() {
         addDialogComponent(m_comp);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
-        throws NotConfigurableException {
-        super.loadAdditionalSettingsFrom(settings, specs);
-        if (specs[0] instanceof DBSessionPortObjectSpec) {
-            DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec) specs[0];
-            DBSession dbSession = dbSpec.getDBSession();
-            DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
-            m_comp.updateMetadataProvider(metadataProvider);
-        }else {
-            m_comp.updateMetadataProvider(null);
-        }
     }
 }

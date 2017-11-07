@@ -58,8 +58,10 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.DBSession;
 import org.knime.database.metadata.filter.selected.SelectedColumnContainerFilter;
-import org.knime.database.metadata.filter.selection.SelectionFilter;
+import org.knime.database.metadata.filter.selection.SelectionTableFilter;
+import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
  * Dialog component for database table selector.
@@ -69,24 +71,25 @@ import org.knime.database.metadata.filter.selection.SelectionFilter;
 public class DBTableSelectorDialogComponent extends DialogComponent {
 
     private final DBTableSelectorPanel m_panel;
+    private int m_portIdx;
 
     /**
      * Constructor for the table selector dialog component.
      *
      * @param model the settingsmodel for the DB metadata
-     * @param dbMetadataProvider the metadata provider
-     * @param selFilter the selection filter
-     * @param selectedElementFilter the selected element filter
-     * @param executionMonitor
+     * @param portIdx the index of the {@link DBSessionPortObjectSpec} to use to retrieve the meta data
+     * @param viewEnabled <code>true</code> if view selection is enabled, false otherwise
      */
-    public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final DBMetadataProvider dbMetadataProvider,
-        final SelectionFilter selFilter, final SelectedColumnContainerFilter selectedElementFilter,
-        final ExecutionMonitor executionMonitor) {
+    public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final int portIdx,
+        final boolean viewEnabled) {
         super(model);
-
+        if (portIdx < 0) {
+            throw new IllegalArgumentException("DBSessionPortObject must not be negative");
+        }
+        m_portIdx = portIdx;
         final JPanel existingPanel = getComponentPanel();
-        m_panel = new DBTableSelectorPanel(dbMetadataProvider, "Database Metadata Browser", selFilter,
-            selectedElementFilter, executionMonitor);
+        m_panel = new DBTableSelectorPanel(null, "Database Metadata Browser", new SelectionTableFilter(viewEnabled),
+            new SelectedColumnContainerFilter(), new ExecutionMonitor());
         existingPanel.add(m_panel);
 
         model.prependChangeListener(new ChangeListener() {
@@ -116,6 +119,15 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      */
     @Override
     protected void updateComponent() {
+        final PortObjectSpec spec = getLastTableSpec(m_portIdx);
+        if (spec instanceof DBSessionPortObjectSpec) {
+            final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec) spec;
+            final DBSession dbSession = dbSpec.getDBSession();
+            DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
+            updateMetadataProvider(metadataProvider);
+        } else {
+            updateMetadataProvider(null);
+        }
         final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
 
         m_panel.setSchema(model.getSchema());

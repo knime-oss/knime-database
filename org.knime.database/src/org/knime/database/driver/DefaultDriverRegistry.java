@@ -68,6 +68,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.URLTemplates;
 import org.knime.database.connection.JdbcProperties;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.wiring.BundleWiring;
@@ -147,6 +148,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
         final DBType dbType = driverLocator.getDBType();
         final KNIMEDBProperties knimedbProperties = driverLocator.getKNIMEDBProperties();
         final JdbcProperties jdbcProperties = driverLocator.getJdbcProperties();
+        final URLTemplates urlTemplates = driverLocator.getURLTemplates();
 
         Class<?> driverClass = classLoader.loadClass(driverClassName);
         Driver driver = (Driver)driverClass.newInstance();
@@ -154,7 +156,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
 
         DriverDefinition driverDefinition = new DriverDefinition(name, version, driverClassName, dbType, "");
         DBDriverWrapper dBDriverWrapper =
-            new DBDriverWrapper(driverDefinition, driver, knimedbProperties, jdbcProperties);
+            new DBDriverWrapper(driverDefinition, driver, knimedbProperties, jdbcProperties, urlTemplates);
         return dBDriverWrapper;
     }
 
@@ -218,10 +220,10 @@ public final class DefaultDriverRegistry implements DriverRegistry {
                                 final DBDriverWrapper driverWrapper = loadDBDriverWrapper(driverLocator, bundle);
                                 m_dbDriverSearchTree.addDriver(driverWrapper);
 
-                            } catch (ClassNotFoundException | IllegalAccessException
-                                    | InstantiationException e) {
+                            } catch (ClassNotFoundException | IllegalAccessException | InstantiationException e) {
                                 LOGGER.error(
-                                    "::loadDriversFromExtensionPoint() dBDriverLocatorObject NOT instanceof DBDriverLocator", e);
+                                    "::loadDriversFromExtensionPoint() dBDriverLocatorObject NOT instanceof DBDriverLocator",
+                                    e);
                             }
                         } else {
                             LOGGER.warn(
@@ -265,6 +267,15 @@ public final class DefaultDriverRegistry implements DriverRegistry {
 
     private ClassLoader getBundleClassLoader(final Bundle bundle) {
         return bundle.adapt(BundleWiring.class).getClassLoader();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<DBType> getDBTypes() {
+
+        return m_dbDriverSearchTree.getDBTypes();
     }
 
 }

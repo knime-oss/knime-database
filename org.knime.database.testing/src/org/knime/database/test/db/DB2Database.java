@@ -1,5 +1,6 @@
 package org.knime.database.test.db;
 
+import static org.knime.database.api.URLTemplate.NAME_DEFAULT;
 import static org.knime.database.test.DBProperties.DATABASE;
 import static org.knime.database.test.DBProperties.HOST;
 import static org.knime.database.test.DBProperties.PASSWORD;
@@ -16,6 +17,8 @@ import java.util.Properties;
 
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.URLTemplate;
+import org.knime.database.api.URLTemplates;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverLocator;
 import org.knime.database.driver.DBDriverWrapper;
@@ -130,6 +133,11 @@ public class DB2Database extends AbstractDatabase<DefaultDBValidator> {
 		@Override
 		public String getDriverClassName() {
 			return "com.ibm.db2.jcc.DB2Driver";
+		}
+
+		@Override
+		public URLTemplates getURLTemplates() {
+			return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:db2://{host::localhost}[:{port::50000}][/{database}]"));
 		}
 
 	}

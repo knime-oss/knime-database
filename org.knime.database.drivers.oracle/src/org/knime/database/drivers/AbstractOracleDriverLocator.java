@@ -18,10 +18,14 @@
 
 package org.knime.database.drivers;
 
+import static org.knime.database.api.URLTemplate.NAME_DEFAULT;
+
 import java.util.Properties;
 
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.URLTemplate;
+import org.knime.database.api.URLTemplates;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverLocator;
 
@@ -53,5 +57,10 @@ public abstract class AbstractOracleDriverLocator implements DBDriverLocator {
 	@Override
 	public DBType getDBType() {
 		return DBType.ORACLE;
+	}
+
+	@Override
+	public URLTemplates getURLTemplates() {
+		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "Oracle URL Template"));
 	}
 }

@@ -49,6 +49,7 @@
 package org.knime.database.driver;
 
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.URLTemplates;
 import org.knime.database.connection.JdbcProperties;
 
 /**
@@ -70,4 +71,8 @@ public interface DBDriverProperties {
      */
     JdbcProperties getJdbcProperties();
 
+    /**
+     * @return URL Templates definition for the given Driver
+     */
+    URLTemplates getURLTemplates();
 }

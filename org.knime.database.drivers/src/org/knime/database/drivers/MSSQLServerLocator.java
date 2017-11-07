@@ -18,7 +18,11 @@
 
 package org.knime.database.drivers;
 
+import static org.knime.database.api.URLTemplate.NAME_DEFAULT;
+
 import org.knime.database.api.DBType;
+import org.knime.database.api.URLTemplate;
+import org.knime.database.api.URLTemplates;
 
 /*
  * Class providing information about the MS SQL driver for fetching the driver over extension point
@@ -44,4 +48,10 @@ public class MSSQLServerLocator extends AbstractDriverLocator {
 	public DBType getDBType() {
 		return DBType.MS_SQL_SERVER;
 	}
+
+	@Override
+	public URLTemplates getURLTemplates() {
+		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:jtds:sqlserver://{host:localhost}[:{port:50000}][/{database}]"));
+	}
+
 }

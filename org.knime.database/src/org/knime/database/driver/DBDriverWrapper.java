@@ -52,6 +52,7 @@ import java.sql.Driver;
 import java.util.Objects;
 
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.URLTemplates;
 import org.knime.database.connection.JdbcProperties;
 
 /**
@@ -69,28 +70,34 @@ public class DBDriverWrapper implements DBDriverProperties {
 
     private final JdbcProperties m_jdbcProperties;
 
+    private final URLTemplates m_urlTemplates;
+
     /**
      *
      * @param driverDefinition - the description of the driver
-     * @param driver  the driver object itself
+     * @param driver the driver object itself
      * @param knimedbProperties - the KNIME specific properties
      * @param jdbcProperties - the JDBC properties
      */
     public DBDriverWrapper(final DriverDefinition driverDefinition, final Driver driver,
-        final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
-        validateInputParameters(driverDefinition, driver, knimedbProperties, jdbcProperties);
+        final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties,
+        final URLTemplates urlTemplates) {
+        validateInputParameters(driverDefinition, driver, knimedbProperties, jdbcProperties, urlTemplates);
         m_driverDefinition = driverDefinition;
         m_driver = driver;
         m_knimedbProperties = knimedbProperties;
         m_jdbcProperties = jdbcProperties;
+        m_urlTemplates = urlTemplates;
     }
 
     private void validateInputParameters(final DriverDefinition driverDefinition, final Driver driver,
-        final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
+        final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties,
+        final URLTemplates urlTemplates) {
         Objects.requireNonNull(driverDefinition);
         Objects.requireNonNull(driver);
         Objects.requireNonNull(knimedbProperties);
         Objects.requireNonNull(jdbcProperties);
+        Objects.requireNonNull(urlTemplates);
     }
 
     /**
@@ -178,6 +185,14 @@ public class DBDriverWrapper implements DBDriverProperties {
     @Override
     public String toString() {
         return "DBDriverWrapper [m_driverDefinition=" + m_driverDefinition + ", m_driver=" + m_driver + "]";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public URLTemplates getURLTemplates() {
+        return m_urlTemplates;
     }
 
 }

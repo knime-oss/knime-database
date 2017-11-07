@@ -83,4 +83,9 @@ public interface DriverRegistry {
      * @return the {@link DriverDefinition} with the highest version that is compatible with the given {@link DBType}
      */
     DBDriverWrapper getLatestDriver(DBType type);
+
+    /**
+     * @return list of registered DB Types
+     */
+    List<DBType> getDBTypes();
 }

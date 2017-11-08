@@ -48,6 +48,8 @@
  */
 package org.knime.database.metadata.filter.search;
 
+import java.util.Objects;
+
 import org.knime.database.metadata.impl.ElementWrapper;
 import org.knime.database.metadata.model.DBColumnContainer;
 import org.knime.database.metadata.model.DBMetadata;
@@ -73,6 +75,8 @@ public class FilteredDBMetadata implements DBMetadata {
      * @param searchFilter the filter to be applied on the metadata
      */
     public FilteredDBMetadata(final DBMetadata metadata, final SearchFilter searchFilter) {
+        Objects.requireNonNull(metadata);
+        Objects.requireNonNull(searchFilter);
         m_metadata = metadata;
         m_searchFilter = searchFilter;
         m_schemas = fetchSchemas();

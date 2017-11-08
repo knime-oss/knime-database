@@ -50,6 +50,7 @@ package org.knime.database.api.impl;
 
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.Objects;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -67,13 +68,14 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
     private Timestamp m_timestamp;
     private DBMetadata m_metadata;
 
-    private DBMetadataCreator m_metadataCreator;
+    private final DBMetadataCreator m_metadataCreator;
 
     /**
      * Create a new DBMetadataProvider.
      * @param metadataCreator
      */
     public DefaultDBMetadataProvider(final DBMetadataCreator metadataCreator) {
+        Objects.requireNonNull(metadataCreator);
         m_metadataCreator = metadataCreator;
         m_metadata = null;
     }

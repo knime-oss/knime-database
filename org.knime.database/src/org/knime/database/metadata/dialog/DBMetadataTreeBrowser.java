@@ -276,7 +276,7 @@ public class DBMetadataTreeBrowser extends JPanel {
     public final void updateTreeFilter(final SearchFilter filter) {
         DBMetadata dbmetadata = m_dbmetaProvider.getMetadata();
 
-        if (filter != null) {
+        if (dbmetadata != null && filter != null) {
             dbmetadata = new FilteredDBMetadata(dbmetadata, filter);
             if (filter instanceof TableSearchFilter) {
                 dbmetadata = new FilteredDBMetadata(dbmetadata, new EmptyNodeFilter(true));
@@ -372,7 +372,7 @@ public class DBMetadataTreeBrowser extends JPanel {
             }
         }
     }
-    
+
 
     /**
      * Fetch the metadata from the database. This process could take a while and will be done in background.

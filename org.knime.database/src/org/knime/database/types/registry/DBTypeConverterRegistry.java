@@ -78,35 +78,35 @@ public interface DBTypeConverterRegistry {
     void add(DB2KNIMETypeConverterFactory... factories);
 
     /**
-     * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
+     * @param knimeDBProperties {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param type the {@link SQLType} to get the converter for
      * @return the {@link DB2KNIMETypeConverterFactory}
      */
-    DB2KNIMETypeConverterFactory getConverter(final KNIMEDBProperties con, final SQLType type);
+    DB2KNIMETypeConverterFactory getConverter(final KNIMEDBProperties knimeDBProperties, final SQLType type);
 
 
     /**
-     * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
+     * @param knimeDBProperties {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param dbTableSpec the {@link DBColumnContainer} to get the converter for
      * @return the {@link DB2KNIMETypeConverterFactory}
      */
-    DB2KNIMETypeConverterFactory[] getConverter(final KNIMEDBProperties con, final DBTableSpec dbTableSpec);
+    DB2KNIMETypeConverterFactory[] getConverter(final KNIMEDBProperties knimeDBProperties, final DBTableSpec dbTableSpec);
 
     /**
-     * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
+     * @param knimeDBProperties {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param knimeType the KNIME {@link DataType} to get the converter for
      * @return the {@link KNIME2DBTypeConverterFactory}
      */
-    KNIME2DBTypeConverterFactory getConverter(KNIMEDBProperties con, DataType knimeType);
+    KNIME2DBTypeConverterFactory getConverter(KNIMEDBProperties knimeDBProperties, DataType knimeType);
 
     /**
-     * @param con {@link KNIMEDBProperties} that contains additional information  about the db session the
+     * @param knimeDBProperties {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param dataTableSpec {@link DataTableSpec} to get the converter for
      * @return {@link KNIME2DBTypeConverterFactory} for the given {@link DataTableSpec}
      */
-    KNIME2DBTypeConverterFactory[] getConverter(KNIMEDBProperties con, DataTableSpec dataTableSpec);
+    KNIME2DBTypeConverterFactory[] getConverter(KNIMEDBProperties knimeDBProperties, DataTableSpec dataTableSpec);
 }

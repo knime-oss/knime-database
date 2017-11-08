@@ -117,15 +117,15 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverterFactory getConverter(final KNIMEDBProperties con, final DataType knimeType) {
-        return getFactory(con, m_knime, knimeType, DEFAULT_KNIME2DB);
+    public KNIME2DBTypeConverterFactory getConverter(final KNIMEDBProperties knimeDBProperties, final DataType knimeType) {
+        return getFactory(knimeDBProperties, m_knime, knimeType, DEFAULT_KNIME2DB);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverterFactory[] getConverter(final KNIMEDBProperties con, final DataTableSpec dataTableSpec) {
+    public KNIME2DBTypeConverterFactory[] getConverter(final KNIMEDBProperties knimeDBProperties, final DataTableSpec dataTableSpec) {
         if (dataTableSpec == null) {
             return null;
         }
@@ -133,7 +133,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
                 new KNIME2DBTypeConverterFactory[dataTableSpec.getNumColumns()];
         int idx = 0;
         for (final DataColumnSpec colSpec : dataTableSpec) {
-            converter[idx++] = getConverter(con, colSpec.getType());
+            converter[idx++] = getConverter(knimeDBProperties, colSpec.getType());
         }
         return converter;
     }
@@ -142,19 +142,19 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverterFactory getConverter(final KNIMEDBProperties con, final SQLType type) {
-        return getFactory(con, m_db, type, DEFAULT_DB2KNIME);
+    public DB2KNIMETypeConverterFactory getConverter(final KNIMEDBProperties knimeDBProperties, final SQLType type) {
+        return getFactory(knimeDBProperties, m_db, type, DEFAULT_DB2KNIME);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverterFactory[] getConverter(final KNIMEDBProperties con,
+    public DB2KNIMETypeConverterFactory[] getConverter(final KNIMEDBProperties knimeDBProperties,
         final DBTableSpec dbTableSpec) {
         List<DB2KNIMETypeConverterFactory> factories = new ArrayList<>();
         for (DBColumn dbColumn : dbTableSpec) {
-            factories.add(getConverter(con, dbColumn.getColumnType()));
+            factories.add(getConverter(knimeDBProperties, dbColumn.getColumnType()));
         }
         return factories.toArray(new DB2KNIMETypeConverterFactory[0]);
     }

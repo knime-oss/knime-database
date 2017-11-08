@@ -52,7 +52,6 @@ import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
@@ -89,7 +88,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
         m_portIdx = portIdx;
         final JPanel existingPanel = getComponentPanel();
         m_panel = new DBTableSelectorPanel(null, "Database Metadata Browser", new SelectionTableFilter(viewEnabled),
-            new SelectedColumnContainerFilter(), new ExecutionMonitor());
+            new SelectedColumnContainerFilter());
         existingPanel.add(m_panel);
 
         model.prependChangeListener(new ChangeListener() {

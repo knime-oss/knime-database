@@ -103,8 +103,7 @@ public class DBTableSelectorPanel extends JPanel {
      * @param executionMonitor
      */
     public DBTableSelectorPanel(final DBMetadataProvider dbMetadataProvider, final String borderLabel,
-        final SelectionFilter selectionFilter, final SelectedColumnContainerFilter selectedElementFilter,
-        final ExecutionMonitor executionMonitor) {
+        final SelectionFilter selectionFilter, final SelectedColumnContainerFilter selectedElementFilter) {
         if (borderLabel != null && !borderLabel.isEmpty()) {
             setBorder(BorderFactory.createTitledBorder(borderLabel));
         }
@@ -112,7 +111,7 @@ public class DBTableSelectorPanel extends JPanel {
         JLabel schemaLabel = new JLabel("Schema: ");
         JLabel tableLabel = new JLabel("Table: ");
 
-        m_executionMonitor = executionMonitor;
+        m_executionMonitor = new ExecutionMonitor();
 
         m_schemaField = new JTextField(15);
         m_tableField = new JTextField(15);
@@ -143,12 +142,14 @@ public class DBTableSelectorPanel extends JPanel {
                     container = container.getParent();
                 }
 
+                m_executionMonitor.getProgressMonitor().reset();
+
                 selectedElementFilter.setSchema(m_schemaField.getText());
                 selectedElementFilter.setTable(m_tableField.getText());
 
                 if (m_dialog == null || m_updateDialog || (m_dialog != null && m_dialog.isJobCancelled())) {
                     m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, borderLabel,
-                        selectionFilter, selectedElementFilter, executionMonitor);
+                        selectionFilter, selectedElementFilter, m_executionMonitor);
                     m_dialog.addWindowListener(new WindowAdapter() {
                         @Override
                         public void windowClosing(final WindowEvent windowEvent) {

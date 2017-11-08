@@ -59,6 +59,6 @@ public interface DBSessionProviderFactory extends DBSessionProviderID {
      * @param sessionParameters {@link: DBSessionProviderParameters}
      * @return {@link: DBSessionProvider} instance
      */
-    DBSessionProvider createSessionProvider(DBSessionProviderParameters sessionParameters);
+    DBSessionProvider createSessionProvider(DBSessionParameters sessionParameters);
 
 }

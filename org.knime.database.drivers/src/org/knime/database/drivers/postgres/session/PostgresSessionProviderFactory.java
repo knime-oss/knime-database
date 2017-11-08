@@ -21,8 +21,18 @@ package org.knime.database.drivers.postgres.session;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionProviderParameters;
+import org.knime.database.api.DBSessionParameters;
+import org.knime.database.api.DBStatementGenerator;
+import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
+import org.knime.database.api.DBWriter;
+import org.knime.database.api.impl.DefaultDBStatementGenerator;
+import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.writer.DefaultDBWriter;
+import org.knime.database.api.impl.writer.PostgresDatabaseWriterExecutor;
+import org.knime.database.common.session.DefaultDBSessionProvider;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 
 /**
  *
@@ -50,9 +60,20 @@ public class PostgresSessionProviderFactory implements DBSessionProviderFactory 
 	 * {@inheritDoc}
 	 */
 	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
+	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
+				getSupportedDBVersion(), sessionParameters);
 
-		return PostgresSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
+		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
+		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator);
+		final PostgresDatabaseWriterExecutor postgresWriterExecutor = new PostgresDatabaseWriterExecutor();
+		final DBWriter dbWriter = new DefaultDBWriter(sessionParameters.getConnectionProvider(),
+				sessionParameters.getKnimedbProperties(), typeConverterRegistry, statementGenerator,
+				postgresWriterExecutor);
+
+		return builder.withTypeConverterRegistry(typeConverterRegistry).withDbStatementManipulator(statementManipulator)
+				.withDbStatementGenerator(statementGenerator).withDbWriter(dbWriter).build();
 	}
 
 }

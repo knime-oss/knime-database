@@ -57,7 +57,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Viktor Buria, KNIME
  */
-public class DBSessionProviderParameters {
+public class DBSessionParameters {
 
     private final ConnectionProvider m_connectionProvider;
 
@@ -71,7 +71,7 @@ public class DBSessionProviderParameters {
      * @param transactionHandler {@link TransactionHandler}
      * @param typeConverterRegistry {@link DBTypeConverterRegistry}
      */
-    public DBSessionProviderParameters(final ConnectionProvider connectionProvider,
+    public DBSessionParameters(final ConnectionProvider connectionProvider,
         final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler) {
         Objects.requireNonNull(connectionProvider);
         Objects.requireNonNull(knimedbProperties);

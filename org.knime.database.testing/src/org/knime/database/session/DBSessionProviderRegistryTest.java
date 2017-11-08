@@ -34,7 +34,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionProviderParameters;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.TransactionHandler;
@@ -53,7 +53,7 @@ public class DBSessionProviderRegistryTest extends AbstractTest {
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
 	@InjectMocks
-	private DBSessionProviderParameters m_sessionProviderParameters;
+	private DBSessionParameters m_sessionProviderParameters;
 
 	@Mock
 	private ConnectionProvider m_connectionProvider;

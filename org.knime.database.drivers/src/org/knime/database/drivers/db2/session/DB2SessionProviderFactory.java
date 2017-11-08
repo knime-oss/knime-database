@@ -21,8 +21,13 @@ package org.knime.database.drivers.db2.session;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionProviderParameters;
+import org.knime.database.api.DBSessionParameters;
+import org.knime.database.api.DBStatementGenerator;
+import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
+import org.knime.database.common.session.DefaultDBSessionProvider;
+import org.knime.database.structure.DBStructureManipulator;
+import org.knime.database.structure.DefaultDBStructureManipulator;
 
 /**
  *
@@ -50,9 +55,17 @@ public class DB2SessionProviderFactory implements DBSessionProviderFactory {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
+	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
+				getSupportedDBVersion(), sessionParameters);
 
-        return DB2SessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
+		final DBStatementManipulator statementManipulator = new DB2StatementManipulator();
+		final DBStatementGenerator statementGenerator = new DB2StatementGenerator(statementManipulator);
+		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(sessionParameters,
+				statementManipulator, statementGenerator);
+
+		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
+				.withDbStructureManipulator(structureManipulator).build();
 	}
 
 }

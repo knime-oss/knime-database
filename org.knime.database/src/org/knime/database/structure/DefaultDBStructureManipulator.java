@@ -58,6 +58,7 @@ import java.sql.Statement;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.KNIMEDBProperties;
@@ -88,17 +89,17 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private final DBTableStatmentCreator m_statmentCreator;
 
-    public DefaultDBStructureManipulator(final ConnectionProvider connectionProvider,
-        final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler,
+    public DefaultDBStructureManipulator(final DBSessionParameters sessionParameters,
         final DBStatementManipulator statementManipulator, final DBStatementGenerator statementGenerator) {
-        requireNonNull(connectionProvider);
-        requireNonNull(knimedbProperties);
-        requireNonNull(transactionHandler);
+        requireNonNull(sessionParameters);
+        requireNonNull(sessionParameters.getConnectionProvider());
+        requireNonNull(sessionParameters.getKnimedbProperties());
+        requireNonNull(sessionParameters.getTransactionHandler());
         requireNonNull(statementManipulator);
         requireNonNull(statementGenerator);
-        m_connectionProvider = connectionProvider;
-        m_knimedbProperties = knimedbProperties;
-        m_transactionHandler = transactionHandler;
+        m_connectionProvider = sessionParameters.getConnectionProvider();
+        m_knimedbProperties = sessionParameters.getKnimedbProperties();
+        m_transactionHandler = sessionParameters.getTransactionHandler();
         m_statementManipulator = statementManipulator;
         m_statementGenerator = statementGenerator;
         m_statmentCreator = statementGenerator.getDBTableStatmentCreator();

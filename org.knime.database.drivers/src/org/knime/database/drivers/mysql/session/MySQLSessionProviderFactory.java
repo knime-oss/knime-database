@@ -19,10 +19,19 @@
 package org.knime.database.drivers.mysql.session;
 
 import org.knime.core.util.Version;
+import org.knime.database.api.DBMetaDataReader;
+import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionProviderParameters;
+import org.knime.database.api.DBSessionParameters;
+import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
+import org.knime.database.api.impl.DefaultDBMetaDataReader;
+import org.knime.database.api.impl.DefaultDBMetadataProvider;
+import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.common.session.DefaultDBSessionProvider;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 
 /**
  *
@@ -50,9 +59,19 @@ public class MySQLSessionProviderFactory implements DBSessionProviderFactory {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
+	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
+				getSupportedDBVersion(), sessionParameters);
 
-		return MySQLSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
+		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
+		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
+				statementManipulator, sessionParameters.getKnimedbProperties(), typeConverterRegistry);
+		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
+				executionMonitor -> new MySQLDBMetadata(dbMetaDataReader, executionMonitor));
+
+		return builder.withDbStatementManipulator(statementManipulator).withTypeConverterRegistry(typeConverterRegistry)
+				.withDbMetadataProvider(dbMetadataProvider).build();
 	}
 
 }

@@ -18,18 +18,20 @@
 
 package org.knime.database.common.session;
 
+import java.util.Objects;
+import java.util.function.Supplier;
+
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBReader;
 import org.knime.database.api.DBSessionProvider;
-import org.knime.database.api.DBSessionProviderParameters;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBMetadataProvider;
 import org.knime.database.api.impl.DefaultDBReader;
@@ -69,8 +71,9 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
 
     private final DBTypeConverterRegistry m_typeConverterRegistry;
 
-
-    /**Constructor for class DefaultDBSessionProvider.
+    /**
+     * Constructor for class DefaultDBSessionProvider.
+     *
      * @param dbType
      * @param supportedDBVersion
      * @param dbMetaDataReader
@@ -153,35 +156,190 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
      * @param dbType
      * @param supportedDBVersion
      * @param sessionParameters
-     * @return
+     * @return new {@link Builder} instance
      */
-    public static DefaultDBSessionProvider create(final DBType dbType, final Version supportedDBVersion,
+    /*public static DBSessionProvider create(final DBType dbType, final Version supportedDBVersion,
         final DBSessionProviderParameters sessionParameters) {
-        final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
-        final KNIMEDBProperties knimedbProperties = sessionParameters.getKnimedbProperties();
-        final TransactionHandler transactionHandler = sessionParameters.getTransactionHandler();
+        final Builder builder = new Builder(dbType, supportedDBVersion, sessionParameters);
+        return builder.build();
+    }*/
 
-        final DBReader dbReader = new DefaultDBReader(connectionProvider, knimedbProperties);
+    public static Builder builder(final DBType dbType, final Version supportedDBVersion,
+        final DBSessionParameters sessionParameters) {
+        return new Builder(dbType, supportedDBVersion, sessionParameters);
+    }
 
-        final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
+    /**
+     * Builder for the {@link DefaultDBSessionProvider}
+     */
+    public static class Builder {
 
-        final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator);
+        /**
+         * Database type
+         */
+        protected final DBType m_dbType;
 
-        final DBStructureManipulator dbStructureManipulator = new DefaultDBStructureManipulator(connectionProvider,
-            knimedbProperties, transactionHandler, statementManipulator, statementGenerator);
+        /**
+         * Session version
+         */
+        protected final Version m_supportedDBVersion;
 
-        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider,
-            statementManipulator, knimedbProperties, typeConverterRegistry);
+        private final DBSessionParameters m_sessionParameters;
 
-        final DBMetadataProvider dbMetaDataProvider = new DefaultDBMetadataProvider(
-            executionMonitor -> new DefaultDBMetadata(dbMetaDataReader, executionMonitor));
+        private DBMetaDataReader m_dbMetaDataReader;
 
-        final DBWriter dbWriter =
-            new DefaultDBWriter(connectionProvider, knimedbProperties, typeConverterRegistry, statementGenerator);
+        private DBMetadataProvider m_dbMetadataProvider;
 
-        return new DefaultDBSessionProvider(dbType, supportedDBVersion, dbMetaDataReader,dbMetaDataProvider, dbReader,
-            dbStructureManipulator, dbWriter, statementManipulator, statementGenerator, typeConverterRegistry);
+        private DBReader m_dbReader;
+
+        private DBStructureManipulator m_dbStructureManipulator;
+
+        private DBWriter m_dbWriter;
+
+        private DBStatementManipulator m_dbStatementManipulator;
+
+        private DBStatementGenerator m_dbStatementGenerator;
+
+        private DBTypeConverterRegistry m_typeConverterRegistry;
+
+        /**
+         * Constructor
+         *
+         * @param dbType
+         * @param supportedDBVersion
+         * @param sessionParameters
+         */
+        protected Builder(final DBType dbType, final Version supportedDBVersion,
+            final DBSessionParameters sessionParameters) {
+            Objects.requireNonNull(dbType, "dbType must not be null");
+            Objects.requireNonNull(supportedDBVersion, "supportedDBVersion must not be null");
+            Objects.requireNonNull(sessionParameters, "sessionParameters must not be null");
+            m_dbType = dbType;
+            m_supportedDBVersion = supportedDBVersion;
+            m_sessionParameters = sessionParameters;
+        }
+
+        /**
+         * @param dbMetaDataReader
+         * @return this
+         */
+        public Builder withDbMetaDataReader(final DBMetaDataReader dbMetaDataReader) {
+            m_dbMetaDataReader = dbMetaDataReader;
+            return this;
+        }
+
+        /**
+         * @param dbMetadataProvider
+         * @return this
+         */
+        public Builder withDbMetadataProvider(final DBMetadataProvider dbMetadataProvider) {
+            m_dbMetadataProvider = dbMetadataProvider;
+            return this;
+        }
+
+        /**
+         * @param dbReader
+         * @return this
+         */
+        public Builder withDbReader(final DBReader dbReader) {
+            m_dbReader = dbReader;
+            return this;
+        }
+
+        /**
+         * @param dbStructureManipulator
+         * @return this
+         */
+        public Builder withDbStructureManipulator(final DBStructureManipulator dbStructureManipulator) {
+            m_dbStructureManipulator = dbStructureManipulator;
+            return this;
+        }
+
+        /**
+         * @param dbWriter
+         * @return this
+         */
+        public Builder withDbWriter(final DBWriter dbWriter) {
+            m_dbWriter = dbWriter;
+            return this;
+        }
+
+        /**
+         * @param dbStatementManipulator
+         * @return this
+         */
+        public Builder withDbStatementManipulator(final DBStatementManipulator dbStatementManipulator) {
+            m_dbStatementManipulator = dbStatementManipulator;
+            return this;
+        }
+
+        /**
+         * @param dbStatementGenerator
+         * @return this
+         */
+        public Builder withDbStatementGenerator(final DBStatementGenerator dbStatementGenerator) {
+            m_dbStatementGenerator = dbStatementGenerator;
+            return this;
+        }
+
+        /**
+         * @param typeConverterRegistry
+         * @return this
+         */
+        public Builder withTypeConverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
+            m_typeConverterRegistry = typeConverterRegistry;
+            return this;
+        }
+
+        /**
+         * @return instance of {@link DBSessionProvider}
+         */
+        public DBSessionProvider build() {
+            final ConnectionProvider connectionProvider = m_sessionParameters.getConnectionProvider();
+            final KNIMEDBProperties knimedbProperties = m_sessionParameters.getKnimedbProperties();
+
+            final DBReader dbReader =
+                getOrCompute(m_dbReader, () -> new DefaultDBReader(connectionProvider, knimedbProperties));
+
+            final DBStatementManipulator statementManipulator =
+                getOrCompute(m_dbStatementManipulator, () -> new DefaultDBStatementManipulator());
+
+            final DBStatementGenerator statementGenerator =
+                getOrCompute(m_dbStatementGenerator, () -> new DefaultDBStatementGenerator(statementManipulator));
+
+            final DBStructureManipulator dbStructureManipulator = getOrCompute(m_dbStructureManipulator,
+                () -> new DefaultDBStructureManipulator(m_sessionParameters, statementManipulator, statementGenerator));
+
+            final DBTypeConverterRegistry typeConverterRegistry =
+                getOrCompute(m_typeConverterRegistry, () -> new DefaultDBTypeConverterRegistry());
+
+            final DBMetaDataReader dbMetaDataReader =
+                getOrCompute(m_dbMetaDataReader, () -> new DefaultDBMetaDataReader(connectionProvider,
+                    statementManipulator, knimedbProperties, typeConverterRegistry));
+
+            final DBMetadataProvider dbMetaDataProvider =
+                getOrCompute(m_dbMetadataProvider, () -> new DefaultDBMetadataProvider(
+                    executionMonitor -> new DefaultDBMetadata(dbMetaDataReader, executionMonitor)));
+
+            final DBWriter dbWriter = getOrCompute(m_dbWriter, () -> new DefaultDBWriter(connectionProvider,
+                knimedbProperties, typeConverterRegistry, statementGenerator));
+
+            return new DefaultDBSessionProvider(m_dbType, m_supportedDBVersion, dbMetaDataReader, dbMetaDataProvider,
+                dbReader, dbStructureManipulator, dbWriter, statementManipulator, statementGenerator,
+                typeConverterRegistry);
+        }
+
+        /**
+         * Return provided "value" if it is not null otherwise create new object by Supplier interface
+         *
+         * @param value provided value
+         * @param supplier create new object when the value is null
+         * @return value or create new one
+         */
+        protected <T> T getOrCompute(final T value, final Supplier<T> supplier) {
+            return value == null ? supplier.get() : value;
+        }
+
     }
 
 }

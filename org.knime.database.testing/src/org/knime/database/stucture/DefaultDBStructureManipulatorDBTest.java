@@ -15,6 +15,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.KNIMEDBProperties;
@@ -68,8 +69,10 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 	}
 
 	private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-		return new DefaultDBStructureManipulator(connectionProvider, m_knimedbProperties, m_transactionHandler,
-				m_statementManipulator, m_statementGenerator);
+		final DBSessionParameters sessionParameters = new DBSessionParameters(
+				connectionProvider, m_knimedbProperties, m_transactionHandler);
+		return new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator,
+				m_statementGenerator);
 	}
 
 	@Test

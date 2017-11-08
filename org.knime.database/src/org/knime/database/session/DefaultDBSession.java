@@ -62,7 +62,7 @@ import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionProviderParameters;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
@@ -109,7 +109,7 @@ public class DefaultDBSession implements CloseableDBSession {
 
         final TransactionHandler transactionHandler = new DefaultTransactionHandler();
 
-        final DBSessionProviderParameters sessionProviderParameters = new DBSessionProviderParameters(
+        final DBSessionParameters sessionProviderParameters = new DBSessionParameters(
             m_connectionManager, sessionInfo.getKNIMEDBProperties(), transactionHandler);
 
         final DBSessionProviderFactory providerFactory =

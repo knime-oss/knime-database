@@ -21,7 +21,7 @@ package org.knime.database.common.session;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionProviderParameters;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBType;
 
 /**
@@ -50,8 +50,8 @@ public class DefaultDBSessionProviderFactory implements DBSessionProviderFactory
      * {@inheritDoc}
      */
     @Override
-    public DBSessionProvider createSessionProvider(final DBSessionProviderParameters sessionParameters) {
-        return DefaultDBSessionProvider.create(getDBType(), getSupportedDBVersion(), sessionParameters);
+    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+        return DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters).build();
     }
 
 }

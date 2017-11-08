@@ -35,7 +35,7 @@ import org.knime.database.metadata.model.DBSchema;
  *
  * @author Mor Kalla, KNIME.com
  */
-public class SQLLiteDBMetadata extends DefaultDBMetadata{
+public class SQLiteDBMetadata extends DefaultDBMetadata{
 
 	/**Constructor for class SQLLiteDBMetadata.
 	 * @param metadataReader
@@ -43,7 +43,7 @@ public class SQLLiteDBMetadata extends DefaultDBMetadata{
 	 * @throws SQLException
 	 * @throws CanceledExecutionException
 	 */
-	public SQLLiteDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
+	public SQLiteDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
 			throws SQLException, CanceledExecutionException {
 		super(metadataReader, executionMonitor);
 	}

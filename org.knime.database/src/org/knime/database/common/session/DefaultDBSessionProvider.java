@@ -25,8 +25,8 @@ import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBReader;
-import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionParameters;
+import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
@@ -152,18 +152,13 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
         return m_typeConverterRegistry;
     }
 
+
     /**
      * @param dbType
      * @param supportedDBVersion
      * @param sessionParameters
-     * @return new {@link Builder} instance
+     * @return a Builder for DBSession
      */
-    /*public static DBSessionProvider create(final DBType dbType, final Version supportedDBVersion,
-        final DBSessionProviderParameters sessionParameters) {
-        final Builder builder = new Builder(dbType, supportedDBVersion, sessionParameters);
-        return builder.build();
-    }*/
-
     public static Builder builder(final DBType dbType, final Version supportedDBVersion,
         final DBSessionParameters sessionParameters) {
         return new Builder(dbType, supportedDBVersion, sessionParameters);

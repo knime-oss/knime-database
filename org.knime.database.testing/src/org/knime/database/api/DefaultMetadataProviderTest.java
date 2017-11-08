@@ -72,7 +72,7 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
 			metadataProvider.refresh(executionMonitor);
-			final DBMetadata metadata = metadataProvider.getMetadata();
+			final DBMetadata metadata = metadataProvider.getMetadata().get();
 
 			Assert.assertNotNull(metadata);
 			Assert.assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));

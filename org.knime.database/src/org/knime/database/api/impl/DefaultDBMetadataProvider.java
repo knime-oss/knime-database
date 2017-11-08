@@ -51,6 +51,7 @@ package org.knime.database.api.impl;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -78,6 +79,7 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
         Objects.requireNonNull(metadataCreator);
         m_metadataCreator = metadataCreator;
         m_metadata = null;
+        m_timestamp = null;
     }
 
     /**
@@ -85,26 +87,27 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
      * @throws CanceledExecutionException
      */
     @Override
-    public void refresh(final ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException{
+    public DBMetadata refresh(final ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException{
         m_metadata = m_metadataCreator.getMetadata(executionMonitor);
         m_timestamp = new Timestamp(System.currentTimeMillis());
-    }
-
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Timestamp getTimestamp() {
-        return m_timestamp;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBMetadata getMetadata() {
         return m_metadata;
+    }
+
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Optional<Timestamp> getTimestamp() {
+        return Optional.ofNullable(m_timestamp);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Optional<DBMetadata> getMetadata() {
+        return Optional.ofNullable(m_metadata);
     }
 
 

@@ -60,6 +60,7 @@ import java.sql.SQLType;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
@@ -274,22 +275,22 @@ public class DBMetadataTreeBrowser extends JPanel {
      * @param filter the DB metadata where the elements will be fetched
      */
     public final void updateTreeFilter(final SearchFilter filter) {
-        DBMetadata dbmetadata = m_dbmetaProvider.getMetadata();
-
-        if (dbmetadata != null && filter != null) {
-            dbmetadata = new FilteredDBMetadata(dbmetadata, filter);
-            if (filter instanceof TableSearchFilter) {
-                dbmetadata = new FilteredDBMetadata(dbmetadata, new EmptyNodeFilter(true));
-            } else {
-                dbmetadata = new FilteredDBMetadata(dbmetadata, new EmptyNodeFilter(false));
-            }
-        }
         m_tree.collapsePath(new TreePath(m_root));
         m_root.removeAllChildren();
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
-        if (dbmetadata != null) {
-            Iterable<DBSchema> schemas = dbmetadata.getSchemas();
+        final Optional<DBMetadata> dbmetadata = m_dbmetaProvider.getMetadata();
+        if (dbmetadata.isPresent()) {
+            DBMetadata metadata = dbmetadata.get();
+            if (filter != null) {
+                metadata = new FilteredDBMetadata(metadata, filter);
+                if (filter instanceof TableSearchFilter) {
+                    metadata = new FilteredDBMetadata(metadata, new EmptyNodeFilter(true));
+                } else {
+                    metadata = new FilteredDBMetadata(metadata, new EmptyNodeFilter(false));
+                }
+            }
+            Iterable<DBSchema> schemas = metadata.getSchemas();
             final DefaultMutableTreeNode schemaNode = new DefaultMutableTreeNode(SCHEMA_LABEL);
             schemaNode.setAllowsChildren(true);
 

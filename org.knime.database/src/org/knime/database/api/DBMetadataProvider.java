@@ -20,6 +20,7 @@ package org.knime.database.api;
 
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.Optional;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -35,26 +36,32 @@ public interface DBMetadataProvider {
     /**
      * Get the metadata.
      *
-     * @return the DBMetadata
+     * @return the {@link DBMetadata} if already fetched from the database.
+     * @see #refresh(ExecutionMonitor)
      */
-    DBMetadata getMetadata();
+    Optional<DBMetadata> getMetadata();
 
     /**
      * Fetch the metadata from the database.
      * @param executionMonitor
+     * @return the {@link DBMetadata}
      *
      * @throws SQLException
      * @throws CanceledExecutionException
      */
-    void refresh(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
+    DBMetadata refresh(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
 
     /**
      * The timestamp when the metadata is last refreshed.
      *
      * @return the timestamp
+     * @see #refresh(ExecutionMonitor)
      */
-    Timestamp getTimestamp();
+    Optional<Timestamp> getTimestamp();
 
+    /**
+     * Interface used to get the {@link DBMetadata}.
+     */
     @FunctionalInterface
     interface DBMetadataCreator{
 

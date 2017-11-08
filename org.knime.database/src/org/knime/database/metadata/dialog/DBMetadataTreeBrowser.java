@@ -283,13 +283,9 @@ public class DBMetadataTreeBrowser extends JPanel {
         if (dbmetadata.isPresent()) {
             DBMetadata metadata = dbmetadata.get();
             if (filter != null) {
-                metadata = new FilteredDBMetadata(metadata, filter);
-                if (filter instanceof TableSearchFilter) {
-                    metadata = new FilteredDBMetadata(metadata, new EmptyNodeFilter(true));
-                } else {
-                    metadata = new FilteredDBMetadata(metadata, new EmptyNodeFilter(false));
-                }
+                metadata = changeToFilteredMetadata(metadata, filter);
             }
+
             Iterable<DBSchema> schemas = metadata.getSchemas();
             final DefaultMutableTreeNode schemaNode = new DefaultMutableTreeNode(SCHEMA_LABEL);
             schemaNode.setAllowsChildren(true);
@@ -331,6 +327,15 @@ public class DBMetadataTreeBrowser extends JPanel {
             m_tree.repaint();
 
             m_scrollPane.setViewportView(m_tree);
+        }
+    }
+
+    private DBMetadata changeToFilteredMetadata(final DBMetadata metadata , final SearchFilter filter) {
+        DBMetadata filteredMetadata = new FilteredDBMetadata(metadata, filter);
+        if (filter instanceof TableSearchFilter) {
+            return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(true));
+        } else {
+            return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(false));
         }
     }
 

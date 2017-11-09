@@ -13,6 +13,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.node.tablecreator.util.DBTableCreatorConfiguration;
 import org.knime.database.port.DBSessionPortObject;
@@ -21,6 +22,7 @@ import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * This is the model implementation of DBTableCreator.
@@ -53,11 +55,16 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
 
         final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec) inSpecs[0];
 
+        DBSession dbSession = dbSpec.getDBSession();
+        final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
+        final KNIMEDBProperties knimeDBProperties = dbSession.getKNIMEDBProperties();
+        final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
+
         m_config.setTableSpec((DataTableSpec) inSpecs[1]);
         final boolean isColumnsEmpty = m_config.getColumns().isEmpty();
 
         if(m_config.getTableSpec() != null && (m_config.useDynamicSettings() || isColumnsEmpty)) {
-            m_config.loadColumnSettingsFromTableSpec(m_config.getTableSpec());
+            m_config.loadColumnSettingsFromTableSpec(m_config.getTableSpec(),knimeDBProperties, dbTypeConverterRegistry);
             m_config.updateKeysWithDynamicSettings();
         }
 
@@ -69,8 +76,6 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("At least one column must be defined.");
         }
 
-        DBSession dbSession = dbSpec.getDBSession();
-        final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
 
         final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
         final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
@@ -121,8 +126,9 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
 
 
 
-        structureManipulator.createTable(new ExecutionMonitor(), tableParameters);
 
+
+        structureManipulator.createTable(new ExecutionMonitor(), tableParameters);
         //pushFlowVariables(tableCreator.getSchema(), tableCreator.getTableName());
         return new PortObject[]{dbSpec};
     }

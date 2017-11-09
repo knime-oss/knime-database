@@ -22,6 +22,8 @@ import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.api.DBSession;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.node.tablecreator.util.AdditionalSQLStatementPanel;
 import org.knime.database.node.tablecreator.util.ColumnsPanel;
 import org.knime.database.node.tablecreator.util.DBTableCreatorConfiguration;
@@ -29,6 +31,8 @@ import org.knime.database.node.tablecreator.util.KNIMEBasedMappingPanel;
 import org.knime.database.node.tablecreator.util.KeysPanel;
 import org.knime.database.node.tablecreator.util.NameBasedKeysPanel;
 import org.knime.database.node.tablecreator.util.NameBasedMappingPanel;
+import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 
 /**
@@ -43,24 +47,16 @@ import org.knime.database.node.tablecreator.util.NameBasedMappingPanel;
 public class DBTableCreatorNodeDialog extends NodeDialogPane {
 
     private static final int PANEL_DEFAULT_WIDTH = 720;
-
     private static final int PANEL_DEFAULT_HEIGHT = 380;
-
     private final DBTableCreatorConfiguration m_config = new DBTableCreatorConfiguration();
-
     private final ColumnsPanel m_columnsPanel;
-
     private final KeysPanel m_keysPanel;
-
     private final AdditionalSQLStatementPanel m_additionalSQLStatementPanel;
-
     private final NameBasedMappingPanel m_nameBasedMappingPanel;
-
     private final KNIMEBasedMappingPanel m_knimeTypeBasedMappingPanel;
-
     private final NameBasedKeysPanel m_nameBasedKeysPanel;
-
     private final JPanel m_dynamicTypePanel;
+    private DBSession m_dbSession;
 
     /**
      * New pane for configuring the DBTableCreator node.
@@ -86,33 +82,37 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         tabs.add(m_columnsPanel.getTitle(), m_columnsPanel);
         tabs.add(m_keysPanel.getTitle(), m_keysPanel);
         tabs.add("Additional Options", m_additionalSQLStatementPanel);
+        if(m_config.useDynamicSettings()) {
+            addDynamicTabs(tabs);
+        }
+
         tabs.addChangeListener(new ChangeListener() {
 
             @Override
             public void stateChanged(final ChangeEvent ev) {
-                if(tabs.getTitleAt(tabs.getSelectedIndex()).equals(m_columnsPanel.getTitle())) {
+                if(m_config.useDynamicSettings() &&
+                   ( isSelectedTabTitleEqualsToGivenValue(m_columnsPanel.getTitle()) ||
+                     isSelectedTabTitleEqualsToGivenValue(m_keysPanel.getTitle()) )){
+
+                    m_config.updateKeysWithDynamicSettings();
+                    m_keysPanel.revalidateTable();
+
                     final DataTableSpec spec = m_config.getTableSpec();
-                    if(m_config.useDynamicSettings() && spec != null) {
-                        m_config.loadColumnSettingsFromTableSpec(spec);
+                    if(spec != null) {
+                        KNIMEDBProperties knimeDBProperties = m_dbSession.getKNIMEDBProperties();
+                        DBTypeConverterRegistry dbTypeConverterRegistry = m_dbSession.getTypeConverterRegistry();
+                        m_config.loadColumnSettingsFromTableSpec(spec,knimeDBProperties,dbTypeConverterRegistry);
                         m_columnsPanel.revalidateTable();
                     }
                 }
-
-                if(tabs.getTitleAt(tabs.getSelectedIndex()).equals(m_keysPanel.getTitle())) {
-                    if(m_config.useDynamicSettings()) {
-                        m_config.updateKeysWithDynamicSettings();
-                        m_keysPanel.revalidateTable();
-                    }
-                }
             }
-        });
 
-        // Only shows the dynamic tabs if the checkbox "UseDynamicSettings" is checked
+            private boolean isSelectedTabTitleEqualsToGivenValue(final String title) {
+                return tabs.getTitleAt(tabs.getSelectedIndex()).equals(title);
+            }
+         });
+
         final SettingsModelBoolean dynamicSettingsModel = m_config.getUseDynamicSettingsModel();
-        if(dynamicSettingsModel.getBooleanValue()) {
-            addDynamicTabs(tabs);
-        }
-
         dynamicSettingsModel.addChangeListener(new ChangeListener() {
 
             @Override
@@ -183,13 +183,14 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
      * @param tabbedPane the tabbedPane where the dynamic tab should be added
      */
     private void addDynamicTabs(final JTabbedPane tabbedPane) {
-        int idx = tabbedPane.indexOfComponent(m_dynamicTypePanel);
+        addTabIfNotExists(tabbedPane,m_dynamicTypePanel, "Dynamic Type Settings");
+        addTabIfNotExists(tabbedPane,m_nameBasedKeysPanel, m_nameBasedKeysPanel.getTitle());
+    }
+
+    private void addTabIfNotExists(final JTabbedPane tabbedPane, final JPanel panel, final String tabTitle) {
+        int idx = tabbedPane.indexOfComponent(panel);
         if(idx < 0) {
-            tabbedPane.add("Dynamic Type Settings", m_dynamicTypePanel);
-        }
-        idx = tabbedPane.indexOfComponent(m_nameBasedKeysPanel);
-        if(idx < 0) {
-            tabbedPane.add(m_nameBasedKeysPanel.getTitle(), m_nameBasedKeysPanel);
+            tabbedPane.add(tabTitle, panel);
         }
     }
 
@@ -198,14 +199,15 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
      * @param tabbedPane the tabbedPane from where the dynamic tabs should be removed
      */
     private void removeDynamicTabs(final JTabbedPane tabbedPane) {
-        int idx = tabbedPane.indexOfComponent(m_dynamicTypePanel);
-        if(idx > -1) {
-            tabbedPane.remove(m_dynamicTypePanel);
-        }
+        removeTabIfExists(tabbedPane, m_dynamicTypePanel);
+        removeTabIfExists(tabbedPane, m_nameBasedKeysPanel);
+    }
 
-        idx = tabbedPane.indexOfComponent(m_nameBasedKeysPanel);
+    private void removeTabIfExists(final JTabbedPane tabbedPane, final JPanel panel) {
+        int idx;
+        idx = tabbedPane.indexOfComponent(panel);
         if(idx > -1) {
-            tabbedPane.remove(m_nameBasedKeysPanel);
+            tabbedPane.remove(panel);
         }
     }
 
@@ -254,11 +256,10 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
-        // Prevents opening the dialog if no valid database connection is available
-        if (specs[0] == null) {
-            throw new NotConfigurableException(
-                "Cannot open database table creator without a valid database connection");
-        }
+        throwExceptionIfTehereIsNoDatabaseConnection(specs[0]);
+
+        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec) specs[0];
+        m_dbSession = dbSpec.getDBSession();
         m_config.loadSettingsForDialog(settings, specs);
         m_additionalSQLStatementPanel.onLoad();
         m_columnsPanel.onLoad();
@@ -266,6 +267,13 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         m_nameBasedMappingPanel.onLoad();
         m_knimeTypeBasedMappingPanel.onLoad();
         m_nameBasedKeysPanel.onLoad();
+    }
+
+    private void throwExceptionIfTehereIsNoDatabaseConnection(final PortObjectSpec specs) throws NotConfigurableException {
+        if (specs == null) {
+            throw new NotConfigurableException(
+                "Cannot open database table creator without a valid database connection");
+        }
     }
 
 }

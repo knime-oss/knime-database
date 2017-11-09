@@ -69,9 +69,13 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.api.DBSession;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
+import org.knime.database.types.KNIME2DBTypeConverterFactory;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * A configuration class to store the settings of DBTable
@@ -402,13 +406,15 @@ public class DBTableCreatorConfiguration {
         try {
             loadSettingsForModel(settings);
 
-            final String dbIdentifier = ((DBSessionPortObjectSpec)specs[0]).getDBSession().getKNIMEDBProperties().getIdentifierQuoteString();
+            final DBSession dbSession = ((DBSessionPortObjectSpec)specs[0]).getDBSession();
+            final KNIMEDBProperties knimeDBProperties =  dbSession.getKNIMEDBProperties();
+            final String dbIdentifier = knimeDBProperties.getIdentifierQuoteString();
             loadSettingsForSqlEditor(dbIdentifier);
 
             m_tableSpec = (DataTableSpec) specs[1];
 
             if(m_tableSpec != null && (useDynamicSettings() || getColumns().isEmpty())) {
-                loadColumnSettingsFromTableSpec(m_tableSpec);
+                loadColumnSettingsFromTableSpec(m_tableSpec,knimeDBProperties, dbSession.getTypeConverterRegistry());
                 if(useDynamicSettings()) {
                     updateKeysWithDynamicSettings();
                 }
@@ -575,8 +581,10 @@ public class DBTableCreatorConfiguration {
      * Load column settings from table spec
      *
      * @param spec DataTableSpec to load from
+     * @param knimeDBProperties
+     * @param dbTypeConverterRegistry
      */
-    public void loadColumnSettingsFromTableSpec(final DataTableSpec spec) {
+    public void loadColumnSettingsFromTableSpec(final DataTableSpec spec, final KNIMEDBProperties knimeDBProperties, final DBTypeConverterRegistry dbTypeConverterRegistry) {
         if(spec == null) {
             throw new IllegalArgumentException("spec cannot be null");
         }
@@ -623,7 +631,10 @@ public class DBTableCreatorConfiguration {
             }
 
             if (!isMatched) { // No match on name-based and knime-based mapping, use default value
-                type = DBUtil.getDefaultSQLType(colSpec.getType());
+                KNIME2DBTypeConverterFactory converterFactory =
+                        dbTypeConverterRegistry.getConverter(knimeDBProperties, colSpec.getType());
+                type = converterFactory.getSQLType().getName();
+
             }
 
             final ColumnElement elem = new ColumnElement(name, type, notNull);

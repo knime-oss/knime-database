@@ -109,8 +109,8 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     public ColumnsPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
         final String removeButtonText, final String removeAllButtonText) {
-        super(key, DEFAULT_TITLE, config, new TableCreatorTableModel(ColumnElement.COLUMN_NAMES,
-            ColumnElement.COLUMN_CLASSES, config.getRowElements(key)) {
+        super(key, DEFAULT_TITLE, config,
+            new TableCreatorTableModel(ColumnElement.COLUMN_NAMES,ColumnElement.COLUMN_CLASSES,config.getRowElements(key)) {
 
             private static final long serialVersionUID = 1L;
 
@@ -189,47 +189,11 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     @Override
     protected void onRemoveAction() {
-
         int[] selectedRows = getTable().getSelectedRows();
-
-        // Directly remove the selected columns if no key is associated with them.
-        if (!columnsInKeys(selectedRows)) {
-            super.onRemoveAction();
-        } else { // Columns are used in key definition, warn user before removing the selected columns
-            int answer = JOptionPane.showConfirmDialog(SwingUtilities.getWindowAncestor(getTable()),
-                "Do you really want to remove the selected columns? \n"
-                    + "All keys that are associated with those columns will also be removed.",
-                "Remove Columns Confirmation", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-            if (answer == JOptionPane.YES_OPTION) {
-                // Remove the corresponding keys if exist
-                List<DBColumn> selectedRowsCollection = new ArrayList<>();
-                for (int row : selectedRows) {
-                    ColumnElement elem = (ColumnElement)getTableModel().getElement(row);
-                    selectedRowsCollection.add(elem.getDBColumn());
-                }
-                removeKeysWithColumns(selectedRowsCollection);
-                super.onRemoveAction(); // Remove the selected columns from the table
-            }
+        if (columnsInKeys(selectedRows) && isUserConfirmedKeyDeleting()) {
+            removeKeys(selectedRows);
         }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void onRemoveAllAction() {
-        List<RowElement> keysElement = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS);
-        if (keysElement.isEmpty()) {
-            super.onRemoveAllAction();
-        } else {
-            int answer = JOptionPane.showConfirmDialog(SwingUtilities.getWindowAncestor(getTable()),
-                "Do you really want to remove all columns? \n" + "All keys will also be removed.",
-                "Remove Columns Confirmation", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-            if (answer == JOptionPane.YES_OPTION) {
-                keysElement.clear();
-                super.onRemoveAllAction();
-            }
-        }
+        super.onRemoveAction();
     }
 
     /**
@@ -265,6 +229,28 @@ public class ColumnsPanel extends AbstractTablePanel {
         return false;
     }
 
+    private boolean isUserConfirmedKeyDeleting() {
+        int answer = JOptionPane.showConfirmDialog(SwingUtilities.getWindowAncestor(getTable()),
+            "Do you really want to remove the selected columns? \n"
+                + "All keys that are associated with those columns will also be removed.",
+            "Remove Columns Confirmation", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        return answer == JOptionPane.YES_OPTION;
+    }
+
+    private void removeKeys(final int[] selectedRows) {
+        List<DBColumn> selectedRowsCollection = getKeysToRemove(selectedRows);
+        removeKeysWithColumns(selectedRowsCollection);
+    }
+
+    private List<DBColumn> getKeysToRemove(final int[] selectedRows) {
+        List<DBColumn> selectedRowsCollection = new ArrayList<>();
+        for (int row : selectedRows) {
+            ColumnElement elem = (ColumnElement)getTableModel().getElement(row);
+            selectedRowsCollection.add(elem.getDBColumn());
+        }
+        return selectedRowsCollection;
+    }
+
     /**
      * Removes all keys that contain at least one column from the column collections
      *
@@ -281,6 +267,25 @@ public class ColumnsPanel extends AbstractTablePanel {
             }
         }
         keyElems.removeAll(keysToRemove);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void onRemoveAllAction() {
+        List<RowElement> keysElement = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS);
+        if (!keysElement.isEmpty() && isUserConfirmedAllKeysDeleting()) {
+            keysElement.clear();
+        }
+        super.onRemoveAllAction();
+    }
+
+    private boolean isUserConfirmedAllKeysDeleting() {
+        int answer = JOptionPane.showConfirmDialog(SwingUtilities.getWindowAncestor(getTable()),
+            "Do you really want to remove all columns? \n" + "All keys will also be removed.",
+            "Remove Columns Confirmation", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        return answer == JOptionPane.YES_OPTION;
     }
 
     /**

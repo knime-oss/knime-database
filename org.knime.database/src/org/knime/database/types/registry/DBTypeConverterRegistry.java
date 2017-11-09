@@ -90,7 +90,7 @@ public interface DBTypeConverterRegistry {
      * @param knimeDBProperties {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param dbTableSpec the {@link DBColumnContainer} to get the converter for
-     * @return the {@link DB2KNIMETypeConverterFactory}
+     * @return the {@link DB2KNIMETypeConverterFactory} array for the given {@link DataTableSpec}
      */
     DB2KNIMETypeConverterFactory[] getConverter(final KNIMEDBProperties knimeDBProperties, final DBTableSpec dbTableSpec);
 
@@ -106,7 +106,7 @@ public interface DBTypeConverterRegistry {
      * @param knimeDBProperties {@link KNIMEDBProperties} that contains additional information  about the db session the
      * converter will be used in
      * @param dataTableSpec {@link DataTableSpec} to get the converter for
-     * @return {@link KNIME2DBTypeConverterFactory} for the given {@link DataTableSpec}
+     * @return {@link KNIME2DBTypeConverterFactory} array for the given {@link DataTableSpec}
      */
     KNIME2DBTypeConverterFactory[] getConverter(KNIMEDBProperties knimeDBProperties, DataTableSpec dataTableSpec);
 }

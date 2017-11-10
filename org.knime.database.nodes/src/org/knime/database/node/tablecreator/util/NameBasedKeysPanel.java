@@ -50,7 +50,6 @@ package org.knime.database.node.tablecreator.util;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseEvent;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -178,42 +177,8 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
      * {@inheritDoc}
      */
     @Override
-    protected Object getDefaultValue(final int columnIndex) {
-        if (columnIndex < 0 || columnIndex >= getTableModel().getColumnCount()) {
-            throw new IllegalArgumentException("invalid column index");
-        }
-
-        switch (columnIndex) {
-            case NameBasedKeysElement.NAME_PATTERN_IDX:
-                return NameBasedKeysElement.DEFAULT_NAME_PATTERN;
-            case NameBasedKeysElement.REGEX_IDX:
-                return NameBasedKeysElement.DEFAULT_IS_REGEX;
-            case NameBasedKeysElement.KEY_NAME_IDX:
-                return getNewIdentifierForColumn(NameBasedKeysElement.KEY_NAME_IDX);
-            case NameBasedKeysElement.PRIMARY_KEY_IDX:
-                return NameBasedKeysElement.DEFAULT_PRIMARY_KEY;
-            default:
-                return null;
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     protected RowElement createRowElement() {
-        return new NameBasedKeysElement((String)getDefaultValue(NameBasedKeysElement.NAME_PATTERN_IDX),
-            (Boolean)getDefaultValue(NameBasedKeysElement.REGEX_IDX),
-            (String)getDefaultValue(NameBasedKeysElement.KEY_NAME_IDX),
-            (Boolean)getDefaultValue(NameBasedKeysElement.PRIMARY_KEY_IDX));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void onClick(final MouseEvent ev) {
-        // TODO Auto-generated method stub
+        return new NameBasedKeysElement(getNewIdentifierForColumn(NameBasedKeysElement.KEY_NAME_IDX));
     }
 
     /**
@@ -232,9 +197,7 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
      * {@inheritDoc}
      */
     @Override
-    protected void createNoRowSelectedMenu(final JPopupMenu menu) {
-        // TODO Auto-generated method stub
-    }
+    protected void createNoRowSelectedMenu(final JPopupMenu menu) {   }
 
     /**
      * Creates pop up menu item to toggle regex options for all selected items.
@@ -281,21 +244,30 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
      * @param index the index of the key to set as primary key
      */
     private void togglePrimaryKey(final int index) {
-        // Set it to false if it is already a primary key
-        if ((Boolean)getTableModel().getValueAt(index, NameBasedKeysElement.PRIMARY_KEY_IDX)) {
-            getTableModel().setValueAt(false, index, NameBasedKeysElement.PRIMARY_KEY_IDX);
+        if (isPrimaryKeyActive(index)) {
+            setPrimaryKeyValueByRowIndex(index, false);
         } else {
-            // Set it to true to indicate that it is a primary key
-            // and on the same time set all other keys to false to indicate
-            // that they are unique keys
-            for (int i = 0; i < getTableModel().getRowCount(); i++) {
-                if (i == index) {
-                    getTableModel().setValueAt(true, i, NameBasedKeysElement.PRIMARY_KEY_IDX);
-                } else {
-                    getTableModel().setValueAt(false, i, NameBasedKeysElement.PRIMARY_KEY_IDX);
-                }
+            activateSelectedIndexAndDisableOthers(index);
+        }
+    }
+
+    private Boolean isPrimaryKeyActive(final int index) {
+        return (Boolean)getTableModel().getValueAt(index, KeyElement.PRIMARY_KEY_IDX);
+    }
+
+    private void activateSelectedIndexAndDisableOthers(final int index) {
+        for (int i = 0; i < getTableModel().getRowCount(); i++) {
+            if (i == index) {
+                setPrimaryKeyValueByRowIndex(i, true);
+            } else {
+                setPrimaryKeyValueByRowIndex(i, false);
             }
         }
     }
+
+    private void setPrimaryKeyValueByRowIndex(final int idx, final boolean value) {
+        getTableModel().setValueAt(value, idx, KeyElement.PRIMARY_KEY_IDX);
+    }
+
 
 }

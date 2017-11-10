@@ -50,7 +50,6 @@ package org.knime.database.node.tablecreator.util;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -86,6 +85,8 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
 
     /** Cell editor used to edit SQL data type in the table **/
     private final SQLTypeCellEditor m_sqlTypeEditor;
+
+    private TypeConverterUtil m_typeConverterUtil;
 
     /**
      * Creates a new instance of NameBasedMappingPanel
@@ -170,6 +171,13 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
     }
 
     /**
+     * @param typeConverterUtil
+     */
+    public void updateTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -195,41 +203,10 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
      * {@inheritDoc}
      */
     @Override
-    protected Object getDefaultValue(final int columnIndex) {
-        if (columnIndex < 0 || columnIndex >= getTableModel().getColumnCount()) {
-            throw new IllegalArgumentException("invalid column index");
-        }
-        switch (columnIndex) {
-            case NameBasedMappingElement.NAME_PATTERN_IDX:
-                return NameBasedMappingElement.DEFAULT_NAME_PATTERN;
-            case NameBasedMappingElement.REGEX_IDX:
-                return NameBasedMappingElement.DEFAULT_IS_REGEX;
-            case NameBasedMappingElement.SQL_TYPE_IDX:
-                return DBUtil.getDefaultSQLType(StringCell.TYPE);
-            case NameBasedMappingElement.NOT_NULL_IDX:
-                return NameBasedMappingElement.DEFAULT_NOT_NULL;
-            default:
-                return null;
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     protected RowElement createRowElement() {
-        return new NameBasedMappingElement((String)getDefaultValue(NameBasedMappingElement.NAME_PATTERN_IDX),
-            (Boolean)getDefaultValue(NameBasedMappingElement.REGEX_IDX),
-            (String)getDefaultValue(NameBasedMappingElement.SQL_TYPE_IDX),
-            (Boolean)getDefaultValue(NameBasedMappingElement.NOT_NULL_IDX));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void onClick(final MouseEvent ev) {
-        // TODO Auto-generated method stub
+        return new NameBasedMappingElement(NameBasedMappingElement.DEFAULT_NAME_PATTERN,
+            NameBasedMappingElement.DEFAULT_IS_REGEX, m_typeConverterUtil.getDefaultSQLType(StringCell.TYPE),
+            NameBasedMappingElement.DEFAULT_NOT_NULL);
     }
 
     /**
@@ -339,7 +316,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
     }
 
     /**
-     * Creates po pup menu to set all selected items to the specified type.
+     * Creates pop pup menu to set all selected items to the specified type.
      *
      * @param menu the parent pop up menu to attach the menu items
      */

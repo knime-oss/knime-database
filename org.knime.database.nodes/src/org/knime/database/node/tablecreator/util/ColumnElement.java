@@ -94,6 +94,17 @@ class ColumnElement extends RowElement {
     private DBColumn m_column;
 
     /**
+     * Creates a new instance of ColumnElement with default null value
+     *
+     * @param name name of the column
+     * @param type SQL data type of the column
+     * @param notNull true if the column cannot be null, otherwise false
+     */
+    ColumnElement(final String name, final String type) {
+        this(name, type, ColumnElement.DEFAULT_NOT_NULL_VALUE);
+    }
+
+    /**
      * Creates a new instance of ColumnElement
      *
      * @param name name of the column

@@ -111,6 +111,7 @@ public class KeysPanel extends AbstractTablePanel {
 
     /**
      * Creates a new instance of KeysPanel
+     *
      * @param key key used to store settings to NodeSettingsWO
      * @param config config to store all of the settings
      * @param addButtonText text of the add button
@@ -137,7 +138,7 @@ public class KeysPanel extends AbstractTablePanel {
                             elem.setName(aValue.toString());
                             break;
                         case KeyElement.KEY_COLUMNS_IDX:
-                            elem.setColumnElements((Set<ColumnElement>) aValue);
+                            elem.setColumnElements((Set<ColumnElement>)aValue);
                             break;
                         case KeyElement.PRIMARY_KEY_IDX:
                             elem.setPrimaryKey((Boolean)aValue);
@@ -150,7 +151,7 @@ public class KeysPanel extends AbstractTablePanel {
 
                 @Override
                 protected boolean isEditable(final int rowIndex, final int columnIndex) {
-                    if(config.useDynamicSettings()) {
+                    if (config.useDynamicSettings()) {
                         return false;
                     }
                     switch (columnIndex) {
@@ -209,11 +210,11 @@ public class KeysPanel extends AbstractTablePanel {
 
     /**
      * Opens a dialog to choose columns for the new key
+     *
      * @param rowIdx
      */
     private void openDialog(final int rowIdx) {
-        // Only shows the dialog if at least one column is defined.
-        if (isColumnAvailable()) {
+        if (isThereAnyColumns()) {
             ColumnsDialog dialog = new ColumnsDialog(SwingUtilities.getWindowAncestor(this), rowIdx);
             dialog.initialize();
         }
@@ -226,8 +227,7 @@ public class KeysPanel extends AbstractTablePanel {
      * @param settings the column settings
      * @return true if columns are defined in Columns Tab, otherwise false
      */
-    private boolean isColumnAvailable() {
-        // No column is defined in 'Columns' tab
+    private boolean isThereAnyColumns() {
         List<RowElement> colElems = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS);
         if (colElems.isEmpty()) {
             JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(getTable()),
@@ -236,29 +236,7 @@ public class KeysPanel extends AbstractTablePanel {
             return false;
         }
 
-        // There are columns defined in 'Columns' tab.
         return true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected Object getDefaultValue(final int columnIndex) {
-        if (columnIndex < 0 || columnIndex >= getTableModel().getColumnCount()) {
-            throw new IllegalArgumentException("invalid column index");
-        }
-
-        switch (columnIndex) {
-            case KeyElement.KEY_NAME_IDX:
-                return getNewIdentifierForColumn(KeyElement.KEY_NAME_IDX);
-            case KeyElement.KEY_COLUMNS_IDX:
-                return ""; // No default value
-            case KeyElement.PRIMARY_KEY_IDX:
-                return KeyElement.DEFAULT_PRIMARY_KEY_VALUE;
-            default:
-                return null;
-        }
     }
 
     /**
@@ -274,7 +252,7 @@ public class KeysPanel extends AbstractTablePanel {
      */
     @Override
     public void onLoad() {
-        if(getConfig().useDynamicSettings()) {
+        if (getConfig().useDynamicSettings()) {
             setEnabledAddButton(false);
             setEnabledRemoveButton(false);
         } else {
@@ -287,7 +265,7 @@ public class KeysPanel extends AbstractTablePanel {
      */
     @Override
     protected void onClick(final MouseEvent ev) {
-        if(getConfig().useDynamicSettings()) {
+        if (getConfig().useDynamicSettings()) {
             return;
         }
 
@@ -309,16 +287,12 @@ public class KeysPanel extends AbstractTablePanel {
      */
     @Override
     protected void createTablePopupMenu(final JPopupMenu menu) {
-        if(getConfig().useDynamicSettings()) {
-            createNotEditableMenu(menu);
-        } else {
-            createNoRowSelectedMenu(menu);
-            if (getTable().getSelectedRowCount() == 1) {
-                menu.addSeparator();
-                createSetAsPrimaryKeyMenu(menu);
-                menu.addSeparator();
-                createChangeKeyColumnsMenu(menu);
-            }
+        createNoRowSelectedMenu(menu);
+        if (getTable().getSelectedRowCount() == 1) {
+            menu.addSeparator();
+            createSetAsPrimaryKeyMenu(menu);
+            menu.addSeparator();
+            createChangeKeyColumnsMenu(menu);
         }
     }
 
@@ -357,39 +331,35 @@ public class KeysPanel extends AbstractTablePanel {
     }
 
     /**
-     * A helper method to set a key as primary key and on the same time set other keys as unique.
-     * Only one primary key is allowed.
+     * A helper method to set a key as primary key and on the same time set other keys as unique. Only one primary key
+     * is allowed.
      *
      * @param index the index of the key to set as primary key
      */
     private void togglePrimaryKey(final int index) {
-        // Set it to false if it is already a primary key
-        if ((Boolean)getTableModel().getValueAt(index, KeyElement.PRIMARY_KEY_IDX)) {
-            getTableModel().setValueAt(false, index, KeyElement.PRIMARY_KEY_IDX);
+        if (isPrimaryKeyActive(index)) {
+            setPrimaryKeyValueByRowIndex(index, false);
         } else {
-            // Set it to true to indicate that it is a primary key
-            // and on the same time set all other keys to false to indicate
-            // that they are unique keys
-            for (int i = 0; i < getTableModel().getRowCount(); i++) {
-                if (i == index) {
-                    getTableModel().setValueAt(true, i, KeyElement.PRIMARY_KEY_IDX);
-                } else {
-                    getTableModel().setValueAt(false, i, KeyElement.PRIMARY_KEY_IDX);
-                }
+            activateSelectedIndexAndDisableOthers(index);
+        }
+    }
+
+    private Boolean isPrimaryKeyActive(final int index) {
+        return (Boolean)getTableModel().getValueAt(index, KeyElement.PRIMARY_KEY_IDX);
+    }
+
+    private void activateSelectedIndexAndDisableOthers(final int index) {
+        for (int i = 0; i < getTableModel().getRowCount(); i++) {
+            if (i == index) {
+                setPrimaryKeyValueByRowIndex(i, true);
+            } else {
+                setPrimaryKeyValueByRowIndex(i, false);
             }
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void createNoRowAvailableMenu(final JPopupMenu menu) {
-        if(getConfig().useDynamicSettings()) {
-            createNotEditableMenu(menu);
-        } else {
-            super.createNoRowAvailableMenu(menu);
-        }
+    private void setPrimaryKeyValueByRowIndex(final int idx, final boolean value) {
+        getTableModel().setValueAt(value, idx, KeyElement.PRIMARY_KEY_IDX);
     }
 
     /**
@@ -397,11 +367,7 @@ public class KeysPanel extends AbstractTablePanel {
      */
     @Override
     protected void createNoRowSelectedMenu(final JPopupMenu menu) {
-        if(getConfig().useDynamicSettings()) {
-            createNotEditableMenu(menu);
-        } else {
-            createSelectKeysContain(menu);
-        }
+        createSelectKeysContain(menu);
     }
 
     /**
@@ -474,13 +440,13 @@ public class KeysPanel extends AbstractTablePanel {
             final JPanel contentPanel = new JPanel(new BorderLayout());
             m_rowIdx = rowIdx;
             m_listModel = new DefaultListModel<>();
-            List<RowElement> colElems = new ArrayList<>(
-                    getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS));
+            List<RowElement> colElems =
+                new ArrayList<>(getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS));
             Collections.sort(colElems, new Comparator<RowElement>() {
                 @Override
                 public int compare(final RowElement o1, final RowElement o2) {
-                    final ColumnElement col1 = (ColumnElement) o1;
-                    final ColumnElement col2 = (ColumnElement) o2;
+                    final ColumnElement col1 = (ColumnElement)o1;
+                    final ColumnElement col2 = (ColumnElement)o2;
                     return col1.getName().compareTo(col2.getName());
                 }
             });
@@ -565,8 +531,7 @@ public class KeysPanel extends AbstractTablePanel {
             } else { // At least one column is selected
                 KeyElement elem = null;
                 if (m_rowIdx < 0) { // New key
-                    elem = new KeyElement((String)getDefaultValue(KeyElement.KEY_NAME_IDX), selectedColumns,
-                        (Boolean)getDefaultValue(KeyElement.PRIMARY_KEY_IDX));
+                    elem = new KeyElement(getNewIdentifierForColumn(KeyElement.KEY_NAME_IDX), selectedColumns);
 
                     addRowElement(elem);
                 } else { // Existing key, update the columns associated with that key

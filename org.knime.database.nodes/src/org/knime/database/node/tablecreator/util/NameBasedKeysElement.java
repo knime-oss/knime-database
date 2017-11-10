@@ -113,6 +113,16 @@ class NameBasedKeysElement extends RowElement {
     private boolean m_PrimaryKey;
 
     /**
+     * Creates a new instance of NameBasedKeysElement with default values
+     *
+     * @param keyName name of the key
+     */
+    NameBasedKeysElement(final String keyName) {
+        this(NameBasedKeysElement.DEFAULT_NAME_PATTERN,NameBasedKeysElement.DEFAULT_IS_REGEX,keyName,
+             NameBasedKeysElement.DEFAULT_PRIMARY_KEY);
+    }
+
+    /**
      * Creates a new instance of NameBasedKeysElement
      *
      * @param namePattern name pattern of the columns used to define the key

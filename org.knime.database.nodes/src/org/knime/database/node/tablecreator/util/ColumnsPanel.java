@@ -50,7 +50,6 @@ package org.knime.database.node.tablecreator.util;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
@@ -58,6 +57,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
@@ -88,6 +89,8 @@ public class ColumnsPanel extends AbstractTablePanel {
     /** Cell editor used to edit SQL data type in the table **/
     private final SQLTypeCellEditor m_sqlTypeEditor;
 
+    private TypeConverterUtil m_typeConverterUtil;
+
     /**
      * Creates a new instance of ColumnsPanel
      *
@@ -109,8 +112,8 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     public ColumnsPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
         final String removeButtonText, final String removeAllButtonText) {
-        super(key, DEFAULT_TITLE, config,
-            new TableCreatorTableModel(ColumnElement.COLUMN_NAMES,ColumnElement.COLUMN_CLASSES,config.getRowElements(key)) {
+        super(key, DEFAULT_TITLE, config, new TableCreatorTableModel(ColumnElement.COLUMN_NAMES,
+            ColumnElement.COLUMN_CLASSES, config.getRowElements(key)) {
 
             private static final long serialVersionUID = 1L;
 
@@ -126,7 +129,7 @@ public class ColumnsPanel extends AbstractTablePanel {
                         break;
                     case ColumnElement.COLUMN_TYPE_IDX:
                         final String val = aValue.toString();
-                        if(!StringUtils.isBlank(val)) {
+                        if (!StringUtils.isBlank(val)) {
                             elem.setType(val);
                         }
                         break;
@@ -140,7 +143,7 @@ public class ColumnsPanel extends AbstractTablePanel {
 
             @Override
             protected boolean isEditable(final int rowIndex, final int columnIndex) {
-                if(config.useDynamicSettings()) {
+                if (config.useDynamicSettings()) {
                     return false;
                 }
                 return true;
@@ -190,10 +193,13 @@ public class ColumnsPanel extends AbstractTablePanel {
     @Override
     protected void onRemoveAction() {
         int[] selectedRows = getTable().getSelectedRows();
-        if (columnsInKeys(selectedRows) && isUserConfirmedKeyDeleting()) {
+
+        if (!columnsInKeys(selectedRows)) {
+            super.onRemoveAction();
+        } else if (isUserConfirmedKeyDeleting()) {
             removeKeys(selectedRows);
+            super.onRemoveAction();
         }
-        super.onRemoveAction();
     }
 
     /**
@@ -238,17 +244,10 @@ public class ColumnsPanel extends AbstractTablePanel {
     }
 
     private void removeKeys(final int[] selectedRows) {
-        List<DBColumn> selectedRowsCollection = getKeysToRemove(selectedRows);
-        removeKeysWithColumns(selectedRowsCollection);
-    }
-
-    private List<DBColumn> getKeysToRemove(final int[] selectedRows) {
-        List<DBColumn> selectedRowsCollection = new ArrayList<>();
-        for (int row : selectedRows) {
-            ColumnElement elem = (ColumnElement)getTableModel().getElement(row);
-            selectedRowsCollection.add(elem.getDBColumn());
-        }
-        return selectedRowsCollection;
+        List<DBColumn> keysToRemove = IntStream.of(selectedRows)
+            .mapToObj(rowIdx -> ((ColumnElement)getTableModel().getElement(rowIdx)).getDBColumn())
+            .collect(Collectors.toList());
+        removeKeysWithColumns(keysToRemove);
     }
 
     /**
@@ -275,10 +274,12 @@ public class ColumnsPanel extends AbstractTablePanel {
     @Override
     protected void onRemoveAllAction() {
         List<RowElement> keysElement = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS);
-        if (!keysElement.isEmpty() && isUserConfirmedAllKeysDeleting()) {
+        if (keysElement.isEmpty()) {
+            super.onRemoveAllAction();
+        } else if (isUserConfirmedAllKeysDeleting()) {
             keysElement.clear();
+            super.onRemoveAllAction();
         }
-        super.onRemoveAllAction();
     }
 
     private boolean isUserConfirmedAllKeysDeleting() {
@@ -292,32 +293,9 @@ public class ColumnsPanel extends AbstractTablePanel {
      * {@inheritDoc}
      */
     @Override
-    protected Object getDefaultValue(final int columnIndex) {
-        if (columnIndex < 0 || columnIndex >= getTableModel().getColumnCount()) {
-            throw new IllegalArgumentException("invalid column index");
-        }
-
-        switch (columnIndex) {
-            case ColumnElement.COLUMN_NAME_IDX:
-                return getNewIdentifierForColumn(ColumnElement.COLUMN_NAME_IDX);
-            case ColumnElement.COLUMN_TYPE_IDX:
-                return DBUtil.getDefaultSQLType(StringCell.TYPE);
-            case ColumnElement.NOT_NULL_IDX:
-                return ColumnElement.DEFAULT_NOT_NULL_VALUE;
-            default:
-                return null;
-        }
-
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     protected RowElement createRowElement() {
-        return new ColumnElement((String)getDefaultValue(ColumnElement.COLUMN_NAME_IDX),
-            (String)getDefaultValue(ColumnElement.COLUMN_TYPE_IDX),
-            (Boolean)getDefaultValue(ColumnElement.NOT_NULL_IDX));
+        return new ColumnElement(getNewIdentifierForColumn(ColumnElement.COLUMN_NAME_IDX),
+                                m_typeConverterUtil.getDefaultSQLType(StringCell.TYPE));
     }
 
     /**
@@ -325,7 +303,7 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     @Override
     public void onLoad() {
-        if(getConfig().useDynamicSettings()) {
+        if (getConfig().useDynamicSettings()) {
             setEnabledAddButton(false);
             setEnabledRemoveButton(false);
         } else {
@@ -334,11 +312,10 @@ public class ColumnsPanel extends AbstractTablePanel {
     }
 
     /**
-     * {@inheritDoc}
+     * @param typeConverterUtil
      */
-    @Override
-    protected void onClick(final MouseEvent ev) {
-        // TODO Auto-generated method stub
+    public void updateTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
     }
 
     /**
@@ -346,11 +323,7 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     @Override
     protected void createNoRowAvailableMenu(final JPopupMenu menu) {
-        if(getConfig().useDynamicSettings()) {
-            createNotEditableMenu(menu);
-        } else {
-            super.createNoRowAvailableMenu(menu);
-        }
+        super.createNoRowAvailableMenu(menu);
     }
 
     /**
@@ -358,16 +331,12 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     @Override
     protected void createTablePopupMenu(final JPopupMenu menu) {
-        if(getConfig().useDynamicSettings()) {
-            createNotEditableMenu(menu);
-        } else {
-            createNoRowSelectedMenu(menu);
-            menu.addSeparator();
-            createToggleNotNullMenu(menu);
-            menu.addSeparator();
-            createSetColumnTypeMenu(menu);
-            createSetToNewTypeMenu(menu);
-        }
+        createNoRowSelectedMenu(menu);
+        menu.addSeparator();
+        createToggleNotNullMenu(menu);
+        menu.addSeparator();
+        createSetColumnTypeMenu(menu);
+        createSetToNewTypeMenu(menu);
     }
 
     /**
@@ -375,11 +344,7 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     @Override
     protected void createNoRowSelectedMenu(final JPopupMenu menu) {
-        if(getConfig().useDynamicSettings()) {
-            createNotEditableMenu(menu);
-        } else {
-            createSelectColumnsFromTypeMenu(menu);
-        }
+        createSelectColumnsFromTypeMenu(menu);
     }
 
     /**

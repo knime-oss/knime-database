@@ -103,6 +103,17 @@ class KNIMEBasedMappingElement extends RowElement {
 
     private boolean m_notNull;
 
+
+    /**
+     * Creates a new instance of KnimeBasedMappingElement with default null value
+     *
+     * @param knimeType the Knime data type to map
+     * @param sqlType the SQL data type to be mapped to
+     */
+    KNIMEBasedMappingElement(final DataType knimeType, final String sqlType) {
+       this(knimeType,sqlType,KNIMEBasedMappingElement.DEFAULT_NOT_NULL);
+    }
+
     /**
      * Creates a new instance of KnimeBasedMappingElement
      *

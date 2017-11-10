@@ -50,7 +50,6 @@ package org.knime.database.node.tablecreator.util;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -85,10 +84,14 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     private static final int NOT_NULL_SIZE = 60;
 
     /** Cell editor used to edit SQL data type in the table **/
-    private final SQLTypeCellEditor m_sqlTypeEditor;
+    private SQLTypeCellEditor m_sqlTypeEditor;
 
     /** Cell editor used to edit Knime data type in the table **/
-    private final KNIMETypeCellEditor m_knimeTypeEditor;
+    private KNIMETypeCellEditor m_knimeTypeEditor;
+
+    private TypeConverterUtil m_typeConverterUtil;
+
+    private final String m_key;
 
     /**
      * Creates a new instance of KnimeBasedMappingPanel
@@ -127,8 +130,8 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
                         elem.setKnimeType(knimeType);
 
                         // Change SQL-Type value to default value according to Knime-Type
-                        setValueAt(DBUtil.getDefaultSQLType(knimeType), rowIndex,
-                            KNIMEBasedMappingElement.SQL_TYPE_IDX);
+//                        setValueAt(TypeConverterUtil.getDefaultSQLType(knimeType), rowIndex,
+//                            KNIMEBasedMappingElement.SQL_TYPE_IDX);
                         break;
                     case KNIMEBasedMappingElement.SQL_TYPE_IDX:
                         elem.setSqlType(aValue.toString());
@@ -162,32 +165,14 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
             }
         }, addButtonText, removeButtonText, removeAllButtonText);
 
-        // Adapts column "SQL-Type"
-        m_sqlTypeEditor = getConfig().getSqlTypeCellEditor(key, KNIMEBasedMappingElement.KNIME_TYPE_IDX);
-        TableColumnModel columnModel = getTable().getColumnModel();
-        columnModel.getColumn(KNIMEBasedMappingElement.SQL_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
+        m_key = key;
+    }
 
-        // Adapts column "Knime-Type"
-        m_knimeTypeEditor = new KNIMETypeCellEditor(DBUtil.getKNIMETypeList(null));
-        columnModel.getColumn(KNIMEBasedMappingElement.KNIME_TYPE_IDX).setCellEditor(m_knimeTypeEditor);
-        columnModel.getColumn(KNIMEBasedMappingElement.KNIME_TYPE_IDX).setCellRenderer(new DefaultTableCellRenderer() {
-
-            private static final long serialVersionUID = 1L;
-
-            /**
-             * {@inheritDoc}
-             */
-            @Override
-            protected void setValue(final Object value) {
-                DataType dt = (DataType)value;
-                if (dt == null) {
-                    setText("");
-                } else {
-                    setText(dt.toString());
-                    setIcon(dt.getIcon());
-                }
-            }
-        });
+    /**
+     * @param typeConverterUtil
+     */
+    public void updateTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
     }
 
     /**
@@ -208,26 +193,6 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
      * {@inheritDoc}
      */
     @Override
-    protected Object getDefaultValue(final int columnIndex) {
-        if (columnIndex < 0 || columnIndex >= getTableModel().getColumnCount()) {
-            throw new IllegalArgumentException("invalid column index");
-        }
-        switch (columnIndex) {
-            case KNIMEBasedMappingElement.KNIME_TYPE_IDX:
-                return KNIMEBasedMappingElement.DEFAULT_KNIME_TYPE;
-            case KNIMEBasedMappingElement.SQL_TYPE_IDX:
-                return KNIMEBasedMappingElement.DEFAULT_SQL_TYPE;
-            case KNIMEBasedMappingElement.NOT_NULL_IDX:
-                return KNIMEBasedMappingElement.DEFAULT_NOT_NULL;
-            default:
-                return null;
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     protected RowElement createRowElement() {
         DataType dt = m_knimeTypeEditor.getNextItem();
         if (dt != null) {
@@ -235,9 +200,8 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
                 setEnabledAddButton(false);
             }
 
-            final String sqlType = DBUtil.getDefaultSQLType(dt);
-            return new KNIMEBasedMappingElement(dt, sqlType,
-                (Boolean)getDefaultValue(KNIMEBasedMappingElement.NOT_NULL_IDX));
+            final String sqlType = m_typeConverterUtil.getDefaultSQLType(dt);
+            return new KNIMEBasedMappingElement(dt, sqlType);
         }
 
         return null;
@@ -249,7 +213,37 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     @Override
     public void onLoad() {
         super.onLoad();
-        m_knimeTypeEditor.setKNIMETypes(DBUtil.getKNIMETypeList(getConfig().getTableSpec()));
+
+        //TODO
+        // Adapts column "SQL-Type"
+        m_sqlTypeEditor = getConfig().getSqlTypeCellEditor(m_key, KNIMEBasedMappingElement.KNIME_TYPE_IDX);
+        TableColumnModel columnModel = getTable().getColumnModel();
+        columnModel.getColumn(KNIMEBasedMappingElement.SQL_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
+
+        // Adapts column "Knime-Type"
+        m_knimeTypeEditor = new KNIMETypeCellEditor(m_typeConverterUtil.getKNIMETypeList(null));
+        columnModel.getColumn(KNIMEBasedMappingElement.KNIME_TYPE_IDX).setCellEditor(m_knimeTypeEditor);
+        columnModel.getColumn(KNIMEBasedMappingElement.KNIME_TYPE_IDX).setCellRenderer(new DefaultTableCellRenderer() {
+
+            private static final long serialVersionUID = 1L;
+
+            /**
+             * {@inheritDoc}
+             */
+            @Override
+            protected void setValue(final Object value) {
+                DataType dt = (DataType)value;
+                if (dt == null) {
+                    setText("");
+                } else {
+                    setText(dt.toString());
+                    setIcon(dt.getIcon());
+                }
+            }
+        });
+        //TODO
+
+        m_knimeTypeEditor.setKNIMETypes(m_typeConverterUtil.getKNIMETypeList(getConfig().getTableSpec()));
         m_knimeTypeEditor.removeAllFromHash();
         for (RowElement elem : getTableModel().getElements()) {
             final DataType dt = ((KNIMEBasedMappingElement)elem).getKnimeType();
@@ -286,14 +280,6 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
             setEnabledAddButton(true);
         }
         super.onRemoveAllAction();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void onClick(final MouseEvent ev) {
-        // TODO Auto-generated method stub
     }
 
     /**

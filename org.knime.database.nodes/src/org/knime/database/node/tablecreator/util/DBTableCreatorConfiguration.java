@@ -139,13 +139,16 @@ public class DBTableCreatorConfiguration {
     private final SettingsModelString m_tableNameSettingsModel = new SettingsModelString(CFG_TABLE_NAME, "");
 
     /** SettingsModel for the temp table */
-    private final SettingsModelBoolean m_tempTableSettingsModel = new SettingsModelBoolean(CFG_TEMP_TABLE, DEF_IS_TEMP_TABLE);
+    private final SettingsModelBoolean m_tempTableSettingsModel =
+        new SettingsModelBoolean(CFG_TEMP_TABLE, DEF_IS_TEMP_TABLE);
 
     /** SettingsModel for the ifNotExisting */
-    private final SettingsModelBoolean m_ifNotExistsSettingsModel = new SettingsModelBoolean(CFG_IF_NOT_EXISTS, DEF_IF_NOT_EXISTS);
+    private final SettingsModelBoolean m_ifNotExistsSettingsModel =
+        new SettingsModelBoolean(CFG_IF_NOT_EXISTS, DEF_IF_NOT_EXISTS);
 
     /** SettingsModel for the useDynamicSettings */
-    private final SettingsModelBoolean m_useDynamicSettingsModel = new SettingsModelBoolean(CFG_USE_DYNAMIC_SETTINGS, DEF_USE_DYNAMIC_SETTINGS);
+    private final SettingsModelBoolean m_useDynamicSettingsModel =
+        new SettingsModelBoolean(CFG_USE_DYNAMIC_SETTINGS, DEF_USE_DYNAMIC_SETTINGS);
 
     /** SettingsModel for the additional SQL statement */
     private final SettingsModelString m_additionalOptionsModel = new SettingsModelString(CFG_ADDITIONAL_OPTIONS, "");
@@ -281,6 +284,7 @@ public class DBTableCreatorConfiguration {
 
     /**
      * Sets the additional options
+     *
      * @param options the additional options to set
      */
     public void setAdditionalOptions(final String options) {
@@ -357,6 +361,7 @@ public class DBTableCreatorConfiguration {
 
     /**
      * Sets the {@link DataTableSpec}
+     *
      * @param spec
      */
     public void setTableSpec(final DataTableSpec spec) {
@@ -368,7 +373,7 @@ public class DBTableCreatorConfiguration {
      * @return <code>true</code> if the given {@link DataTableSpec} is a new one, otherwise <code>false</code>
      */
     public boolean isNewTableSpec(final DataTableSpec spec) {
-        if((spec == null) || (m_tableSpec != null && m_tableSpec.equalStructure(spec))) {
+        if ((spec == null) || (m_tableSpec != null && m_tableSpec.equalStructure(spec))) {
             return false;
         }
 
@@ -407,15 +412,15 @@ public class DBTableCreatorConfiguration {
             loadSettingsForModel(settings);
 
             final DBSession dbSession = ((DBSessionPortObjectSpec)specs[0]).getDBSession();
-            final KNIMEDBProperties knimeDBProperties =  dbSession.getKNIMEDBProperties();
+            final KNIMEDBProperties knimeDBProperties = dbSession.getKNIMEDBProperties();
             final String dbIdentifier = knimeDBProperties.getIdentifierQuoteString();
             loadSettingsForSqlEditor(dbIdentifier);
 
-            m_tableSpec = (DataTableSpec) specs[1];
+            m_tableSpec = (DataTableSpec)specs[1];
 
-            if(m_tableSpec != null && (useDynamicSettings() || getColumns().isEmpty())) {
-                loadColumnSettingsFromTableSpec(m_tableSpec,knimeDBProperties, dbSession.getTypeConverterRegistry());
-                if(useDynamicSettings()) {
+            if (m_tableSpec != null && (useDynamicSettings() || getColumns().isEmpty())) {
+                loadColumnSettingsFromTableSpec(m_tableSpec, knimeDBProperties, dbSession.getTypeConverterRegistry());
+                if (useDynamicSettings()) {
                     updateKeysWithDynamicSettings();
                 }
             } else {
@@ -510,16 +515,17 @@ public class DBTableCreatorConfiguration {
 
     /**
      * Validate settings
+     *
      * @param settings settings to validate
      * @throws InvalidSettingsException
      */
-    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException{
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_schemaSettingsModel.validateSettings(settings);
         m_tableNameSettingsModel.validateSettings(settings);
         m_tempTableSettingsModel.validateSettings(settings);
         m_ifNotExistsSettingsModel.validateSettings(settings);
         m_useDynamicSettingsModel.validateSettings(settings);
-        for(String key : m_tableMap.keySet()){
+        for (String key : m_tableMap.keySet()) {
             settings.getNodeSettings(key);
         }
     }
@@ -584,8 +590,9 @@ public class DBTableCreatorConfiguration {
      * @param knimeDBProperties
      * @param dbTypeConverterRegistry
      */
-    public void loadColumnSettingsFromTableSpec(final DataTableSpec spec, final KNIMEDBProperties knimeDBProperties, final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        if(spec == null) {
+    public void loadColumnSettingsFromTableSpec(final DataTableSpec spec, final KNIMEDBProperties knimeDBProperties,
+        final DBTypeConverterRegistry dbTypeConverterRegistry) {
+        if (spec == null) {
             throw new IllegalArgumentException("spec cannot be null");
         }
 
@@ -601,7 +608,7 @@ public class DBTableCreatorConfiguration {
             String type = null;
             boolean notNull = false;
 
-            if(useDynamicSettings()) {
+            if (useDynamicSettings()) {
                 for (final RowElement el : nameBasedMappingElems) {
                     final NameBasedMappingElement elem = (NameBasedMappingElement)el;
                     final Pattern pattern =
@@ -632,7 +639,7 @@ public class DBTableCreatorConfiguration {
 
             if (!isMatched) { // No match on name-based and knime-based mapping, use default value
                 KNIME2DBTypeConverterFactory converterFactory =
-                        dbTypeConverterRegistry.getConverter(knimeDBProperties, colSpec.getType());
+                    dbTypeConverterRegistry.getConverter(knimeDBProperties, colSpec.getType());
                 type = converterFactory.getSQLType().getName();
 
             }

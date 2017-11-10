@@ -31,8 +31,8 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  */
 public class DBTableCreatorNodeModel extends DBNodeModel {
 
-//    private static final String FLOW_VARIABLE_SCHEMA = "schema";
-//    private static final String FLOW_VARIABLE_TABLE_NAME = "tableName";
+    //    private static final String FLOW_VARIABLE_SCHEMA = "schema";
+    //    private static final String FLOW_VARIABLE_TABLE_NAME = "tableName";
 
     private final DBTableCreatorConfiguration m_config = new DBTableCreatorConfiguration();
 
@@ -53,18 +53,19 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("No valid database connection available.");
         }
 
-        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec) inSpecs[0];
+        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)inSpecs[0];
 
         DBSession dbSession = dbSpec.getDBSession();
         final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
         final KNIMEDBProperties knimeDBProperties = dbSession.getKNIMEDBProperties();
         final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
 
-        m_config.setTableSpec((DataTableSpec) inSpecs[1]);
+        m_config.setTableSpec((DataTableSpec)inSpecs[1]);
         final boolean isColumnsEmpty = m_config.getColumns().isEmpty();
 
-        if(m_config.getTableSpec() != null && (m_config.useDynamicSettings() || isColumnsEmpty)) {
-            m_config.loadColumnSettingsFromTableSpec(m_config.getTableSpec(),knimeDBProperties, dbTypeConverterRegistry);
+        if (m_config.getTableSpec() != null && (m_config.useDynamicSettings() || isColumnsEmpty)) {
+            m_config.loadColumnSettingsFromTableSpec(m_config.getTableSpec(), knimeDBProperties,
+                dbTypeConverterRegistry);
             m_config.updateKeysWithDynamicSettings();
         }
 
@@ -76,28 +77,27 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("At least one column must be defined.");
         }
 
-
         final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
         final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
 
         CreateTableParameters.builder(new DBTableName("asd"), columns, keys);
 
-//        final DBTableCreator tableCreator = conn.getUtility().getTableCreator(m_config.getSchema(), getTableName(),
-//            m_config.isTempTable());
-//
-//
-//
-//
-//        final List<DBColumn> columns = m_config.getColumns();
-//        final List<DBKey> keys = m_config.getKeys();
-//        try {
-//            tableCreator.validateSettings(m_config.ifNotExists(),
-//                columns.toArray(new DBColumn[columns.size()]), keys.toArray(new DBKey[keys.size()]),
-//                m_config.getAdditionalOptions());
-//        } catch (Exception e) {
-//            throw new InvalidSettingsException(e.getMessage());
-//        }
-//        pushFlowVariables(tableCreator.getSchema(), tableCreator.getTableName());
+        //        final DBTableCreator tableCreator = conn.getUtility().getTableCreator(m_config.getSchema(), getTableName(),
+        //            m_config.isTempTable());
+        //
+        //
+        //
+        //
+        //        final List<DBColumn> columns = m_config.getColumns();
+        //        final List<DBKey> keys = m_config.getKeys();
+        //        try {
+        //            tableCreator.validateSettings(m_config.ifNotExists(),
+        //                columns.toArray(new DBColumn[columns.size()]), keys.toArray(new DBKey[keys.size()]),
+        //                m_config.getAdditionalOptions());
+        //        } catch (Exception e) {
+        //            throw new InvalidSettingsException(e.getMessage());
+        //        }
+        //        pushFlowVariables(tableCreator.getSchema(), tableCreator.getTableName());
         return new PortObjectSpec[]{inSpecs[0]};
     }
 
@@ -108,7 +108,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec) throws Exception {
 
         exec.setMessage("Creating table");
-        final DBSessionPortObject dbSpec = (DBSessionPortObject) inData[0];
+        final DBSessionPortObject dbSpec = (DBSessionPortObject)inData[0];
 
         DBSession dbSession = dbSpec.getDBSession();
         final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
@@ -116,17 +116,11 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
         final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
 
-
         DBTableName tableName = new DBTableName(getTableName(), m_config.getSchema());
 
         CreateTableParameters tableParameters = CreateTableParameters.builder(tableName, columns, keys)
-                                                                     .withIfNotExists(m_config.ifNotExists())
-                                                                     .withAdditionalSQLStatement(m_config.getAdditionalOptions())
-                                                                     .withTemporary(m_config.isTempTable()).build();
-
-
-
-
+            .withIfNotExists(m_config.ifNotExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())
+            .withTemporary(m_config.isTempTable()).build();
 
         structureManipulator.createTable(new ExecutionMonitor(), tableParameters);
         //pushFlowVariables(tableCreator.getSchema(), tableCreator.getTableName());
@@ -165,18 +159,18 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         // nothing to reset
     }
 
-//    /**
-//     * Push the schema and table name flow variables
-//     * @param schema the schema to push
-//     * @param tableName the table name to push
-//     */
-//    private void pushFlowVariables(final String schema, final String tableName) {
-//        pushFlowVariableString(FLOW_VARIABLE_SCHEMA, schema);
-//        pushFlowVariableString(FLOW_VARIABLE_TABLE_NAME, tableName);
-//    }
+    //    /**
+    //     * Push the schema and table name flow variables
+    //     * @param schema the schema to push
+    //     * @param tableName the table name to push
+    //     */
+    //    private void pushFlowVariables(final String schema, final String tableName) {
+    //        pushFlowVariableString(FLOW_VARIABLE_SCHEMA, schema);
+    //        pushFlowVariableString(FLOW_VARIABLE_TABLE_NAME, tableName);
+    //    }
 
     private String getTableName() {
-        return (StringUtils.isBlank(m_config.getTableName()))
-                ? DBTableCreatorConfiguration.DEF_TABLE_NAME : m_config.getTableName();
+        return (StringUtils.isBlank(m_config.getTableName())) ? DBTableCreatorConfiguration.DEF_TABLE_NAME
+            : m_config.getTableName();
     }
 }

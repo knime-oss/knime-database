@@ -62,7 +62,6 @@ import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
-
 /**
  *
  * Panel used to define additional SQL statement
@@ -107,9 +106,10 @@ public class AdditionalSQLStatementPanel extends JPanel {
 
     /**
      * Create and initialize an SQL syntax editor
+     *
      * @return the newly created editor
      */
-    private static RSyntaxTextArea createEditor(){
+    private static RSyntaxTextArea createEditor() {
         final RSyntaxTextArea editor = new RSyntaxTextArea();
         editor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_SQL);
         editor.setCodeFoldingEnabled(true);

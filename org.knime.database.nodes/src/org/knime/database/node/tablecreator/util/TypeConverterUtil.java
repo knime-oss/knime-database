@@ -59,30 +59,27 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
-import org.knime.core.data.BooleanValue;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
-import org.knime.core.data.DoubleValue;
-import org.knime.core.data.IntValue;
 import org.knime.core.data.blob.BinaryObjectDataCell;
-import org.knime.core.data.blob.BinaryObjectDataValue;
 import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.collection.SetCell;
 import org.knime.core.data.date.DateAndTimeCell;
-import org.knime.core.data.date.DateAndTimeValue;
 import org.knime.core.data.def.BooleanCell;
 import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
  * @author Budi Yanto, KNIME.com
  */
-public class DBUtil {
+public class TypeConverterUtil {
 
     /** Default SQL-Type for String */
     static final String SQL_TYPE_STRING = "varchar(255)";
@@ -102,12 +99,26 @@ public class DBUtil {
     /** Default SQL-Type for Binary */
     static final String SQL_TYPE_BLOB = "blob";
 
+    private final DBTypeConverterRegistry m_dbBTypeConverterRegistry;
+
+    private final KNIMEDBProperties m_knimeDBProperties;
+
+    /**
+     * @param dbBTypeConverterRegistry
+     * @param knimeDBProperties
+     */
+    public TypeConverterUtil(final DBTypeConverterRegistry dbBTypeConverterRegistry,
+        final KNIMEDBProperties knimeDBProperties) {
+        super();
+        m_dbBTypeConverterRegistry = dbBTypeConverterRegistry;
+        m_knimeDBProperties = knimeDBProperties;
+    }
 
     /**
      * @param spec
      * @return the {@link List} of {@link DataType}s the user can choose from
      */
-    static List<DataType> getKNIMETypeList(final DataTableSpec spec) {
+    public List<DataType> getKNIMETypeList(final DataTableSpec spec) {
         final Set<DataType> basicTypes = new HashSet<>();
         final DataType generalType = DataType.getType(DataCell.class);
         basicTypes.add(generalType);
@@ -140,7 +151,7 @@ public class DBUtil {
         return typeList;
     }
 
-    static Map<DataType, Set<String>> getSqlTypesMap() {
+    public Map<DataType, Set<String>> getSqlTypesMap() {
         Map<DataType, Set<String>> map = new LinkedHashMap<>();
         // BooleanCell
         Set<String> compatibleTypes = new TreeSet<>();
@@ -175,46 +186,20 @@ public class DBUtil {
         return map;
     }
 
-    static Map<DataType, Set<String>> getSqlTypesMap(final String dbIdentifier) {
-        return getSqlTypesMap();
-    }
-
-    static List<String> getSqlTypes(final String dbIdentifier) {
-        return getSqlTypes();
-    }
-
     /**
      * @return all supported SQL types
      */
-    static List<String> getSqlTypes() {
-        return Arrays.asList(new String[] {
-            SQL_TYPE_BOOLEAN,
-            SQL_TYPE_INTEGER,
-            SQL_TYPE_DOUBLE,
-            SQL_TYPE_DATEANDTIME,
-            SQL_TYPE_BLOB,
-            SQL_TYPE_STRING
-        });
+    public List<String> getSqlTypes() {
+        return Arrays.asList(new String[]{SQL_TYPE_BOOLEAN, SQL_TYPE_INTEGER, SQL_TYPE_DOUBLE, SQL_TYPE_DATEANDTIME,
+            SQL_TYPE_BLOB, SQL_TYPE_STRING});
     }
 
     /**
      * @param knimeType the KNIME data type whose default SQL type should be returned
      * @return the default SQL type of the given KNIME data type
      */
-    static String getDefaultSQLType(final DataType knimeType) {
-        if (knimeType.isCompatible(BooleanValue.class)) {
-            return SQL_TYPE_BOOLEAN;
-        } else if (knimeType.isCompatible(IntValue.class)) {
-            return SQL_TYPE_INTEGER;
-        } else if (knimeType.isCompatible(DoubleValue.class)) {
-            return SQL_TYPE_DOUBLE;
-        } else if (knimeType.isCompatible(DateAndTimeValue.class)) {
-            return SQL_TYPE_DATEANDTIME;
-        } else if (knimeType.isCompatible(BinaryObjectDataValue.class)) {
-            return SQL_TYPE_BLOB;
-        } else {
-            return SQL_TYPE_STRING;
-        }
+    public String getDefaultSQLType(final DataType knimeType) {
+        return m_dbBTypeConverterRegistry.getConverter(m_knimeDBProperties, knimeType).getSQLType().getName();
     }
 
 }

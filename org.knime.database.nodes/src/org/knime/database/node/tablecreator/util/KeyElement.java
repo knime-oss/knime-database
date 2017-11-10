@@ -61,7 +61,6 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
 
-
 /**
  * Key row element of the KeysPanel
  *
@@ -101,6 +100,16 @@ class KeyElement extends RowElement {
 
     /** The underlying DBKey element */
     private DBKey m_key;
+
+    /**
+     * Creates a new instance of KeyElement with primary key value
+     *
+     * @param name name of the key
+     * @param columns columns used to define the key
+     */
+    KeyElement(final String name, final Set<ColumnElement> columns) {
+        this(name, columns, KeyElement.DEFAULT_PRIMARY_KEY_VALUE);
+    }
 
     /**
      * Creates a new instance of KeyElement

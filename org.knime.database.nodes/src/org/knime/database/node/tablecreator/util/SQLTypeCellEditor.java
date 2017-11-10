@@ -56,7 +56,6 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Set;
 
 import javax.swing.ComboBoxModel;
 import javax.swing.DefaultCellEditor;
@@ -67,7 +66,6 @@ import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.core.data.DataType;
 import org.knime.core.node.util.StringHistory;
 
 /**
@@ -331,17 +329,18 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         }
 
         // map is empty which means no history is available, thus load from default values
-        if (m_models.size() < 1) {
-            if (m_relatedColumn == NO_RELATED_COLUMN) {
-                SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(DBUtil.getSqlTypes(m_dbIdentifier));
-                m_models.put(DEFAULT_MODEL_KEY, model);
-            } else {
-                for (Entry<DataType, Set<String>> entry : DBUtil.getSqlTypesMap(m_dbIdentifier).entrySet()) {
-                    SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(entry.getValue());
-                    m_models.put(entry.getKey().toString(), model);
-                }
-            }
-        }
+//        if (m_models.size() < 1) {
+//            if (m_relatedColumn == NO_RELATED_COLUMN) {
+//                SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(TypeConverterUtil.getSqlTypes(m_dbIdentifier));
+//                m_models.put(DEFAULT_MODEL_KEY, model);
+//            } else {
+//                for (Entry<DataType, Set<String>> entry : TypeConverterUtil.getSqlTypesMap(m_dbIdentifier).entrySet()) {
+//                    SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(entry.getValue());
+//                    m_models.put(entry.getKey().toString(), model);
+//                }
+//            }
+//        }
+
     }
 
     /**

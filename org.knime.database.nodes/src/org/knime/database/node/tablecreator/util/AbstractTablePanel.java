@@ -78,8 +78,7 @@ abstract class AbstractTablePanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    private static final NodeLogger LOGGER =
-            NodeLogger.getLogger(AbstractTablePanel.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractTablePanel.class);
 
     /** Default text for the add button */
     private static final String ADD_BUTTON_TEXT = "Add";
@@ -87,7 +86,7 @@ abstract class AbstractTablePanel extends JPanel {
     /** Default text for the remove button */
     private static final String REMOVE_BUTTON_TEXT = "Remove";
 
-    /** Default text for the remove all button*/
+    /** Default text for the remove all button */
     private static final String REMOVE_ALL_BUTTON_TEXT = "Remove All";
 
     /** the key of the table panel */
@@ -116,6 +115,7 @@ abstract class AbstractTablePanel extends JPanel {
 
     /**
      * Creates a new instance of AbstractTablePanel
+     *
      * @param key
      * @param tableModel
      * @param addButtonText
@@ -241,7 +241,7 @@ abstract class AbstractTablePanel extends JPanel {
      * @param columnIndex index of the column
      * @return a new identifier of the given column
      */
-    protected Object getNewIdentifierForColumn(final int columnIndex) {
+    protected String getNewIdentifierForColumn(final int columnIndex) {
 
         Set<String> nameHash = new HashSet<>();
         for (int idx = 0; idx < getTableModel().getRowCount(); idx++) {
@@ -284,13 +284,11 @@ abstract class AbstractTablePanel extends JPanel {
         }
 
         getTableModel().add(element);
-
         highlightRow(getTableModel().getRowCount() - 1);
 
         if (!isEnabledRemoveButton()) {
             setEnabledRemoveButton(true);
         }
-
     }
 
     /**
@@ -302,9 +300,7 @@ abstract class AbstractTablePanel extends JPanel {
         if (index > -1) {
             final ListSelectionModel selectionModel = getTable().getSelectionModel();
             if (selectionModel != null) {
-                //select the fresh added rows
                 selectionModel.setSelectionInterval(index, index);
-                //scroll first selected row into view
                 getTable().scrollRectToVisible(new Rectangle(getTable().getCellRect(index, 0, true)));
             }
         }
@@ -314,9 +310,9 @@ abstract class AbstractTablePanel extends JPanel {
      * Invokes actions if the add button is clicked.
      */
     private void onAdd() {
-        try{
+        try {
             stopCellEditing();
-        } catch(InvalidSettingsException ex){
+        } catch (InvalidSettingsException ex) {
             LOGGER.debug(ex.getMessage());
         }
 
@@ -324,10 +320,9 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Invokes actions if the add button is clicked.
-     * Subclass should override this method if another action is needed.
+     * Invokes actions if the add button is clicked. Subclass should override this method if another action is needed.
      */
-    protected void onAddAction(){
+    protected void onAddAction() {
         RowElement elem = createRowElement();
         addRowElement(elem);
     }
@@ -336,9 +331,9 @@ abstract class AbstractTablePanel extends JPanel {
      * Invokes actions if the remove button is clicked.
      */
     private void onRemove() {
-        try{
+        try {
             stopCellEditing();
-        } catch(InvalidSettingsException ex){
+        } catch (InvalidSettingsException ex) {
             LOGGER.debug(ex.getMessage());
         }
 
@@ -346,10 +341,10 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Invokes actions if the remove button is clicked.
-     * Subclass should override this method if another action is needed.
+     * Invokes actions if the remove button is clicked. Subclass should override this method if another action is
+     * needed.
      */
-    protected void onRemoveAction(){
+    protected void onRemoveAction() {
         int[] selectedRows = getTable().getSelectedRows();
         getTableModel().remove(selectedRows);
         if (getTableModel().isEmpty()) {
@@ -370,9 +365,9 @@ abstract class AbstractTablePanel extends JPanel {
      * Invokes actions if the removeAll button is clicked.
      */
     private void onRemoveAll() {
-        try{
+        try {
             stopCellEditing();
-        } catch(InvalidSettingsException ex){
+        } catch (InvalidSettingsException ex) {
             LOGGER.debug(ex.getMessage());
         }
 
@@ -380,16 +375,17 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Invokes actions if the removeAll button is clicked.
-     * Subclass should override this method if another action is needed.
+     * Invokes actions if the removeAll button is clicked. Subclass should override this method if another action is
+     * needed.
      */
-    protected void onRemoveAllAction(){
+    protected void onRemoveAllAction() {
         getTableModel().removeAll();
         setEnabledRemoveButton(false);
     }
 
     /**
      * Enables or disables the add button
+     *
      * @param isEnabled <code>true</code> if the add button should be enabled, otherwise <code>false</code>
      */
     public void setEnabledAddButton(final boolean isEnabled) {
@@ -398,7 +394,9 @@ abstract class AbstractTablePanel extends JPanel {
 
     /**
      * Enables or disables the remove and removeAll button
-     * @param isEnabled <code>true</code> if the remove and removeAll button should be enabled, otherwise <code>false</code>
+     *
+     * @param isEnabled <code>true</code> if the remove and removeAll button should be enabled, otherwise
+     *            <code>false</code>
      */
     public void setEnabledRemoveButton(final boolean isEnabled) {
         m_removeButton.setEnabled(isEnabled);
@@ -445,14 +443,6 @@ abstract class AbstractTablePanel extends JPanel {
     protected abstract void adaptTableColumnModel(final TableColumnModel columnModel);
 
     /**
-     * Returns the default value of the given column
-     *
-     * @param columnIndex the index of the column
-     * @return the default value of the given column
-     */
-    protected abstract Object getDefaultValue(final int columnIndex);
-
-    /**
      * Creates a new row element
      *
      * @return a new row element
@@ -464,7 +454,9 @@ abstract class AbstractTablePanel extends JPanel {
      *
      * @param ev
      */
-    protected abstract void onClick(final MouseEvent ev);
+    protected  void onClick(final MouseEvent ev) {
+
+    }
 
     /**
      * Creates menu items for the given pop up menu
@@ -505,8 +497,7 @@ abstract class AbstractTablePanel extends JPanel {
      *
      * @param menu the pop up menu to attach the menu items
      */
-    private JPopupMenu createSelectAllMenu() {
-        JPopupMenu menu = new JPopupMenu();
+    private JPopupMenu addSelectAllToMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Select all");
         item.addActionListener(new ActionListener() {
 
@@ -537,7 +528,6 @@ abstract class AbstractTablePanel extends JPanel {
      * @param menu the pop up menu to attach the menu items
      */
     protected void createNotEditableMenu(final JPopupMenu menu) {
-        menu.removeAll();
         final JMenuItem item = new JMenuItem("Not editable");
         item.setEnabled(false);
         menu.add(item);
@@ -560,7 +550,7 @@ abstract class AbstractTablePanel extends JPanel {
          */
         @Override
         public void mousePressed(final MouseEvent ev) {
-            maybeShowContextMenu(ev);
+            createAndShowContextMenu(ev);
         }
 
         /**
@@ -568,32 +558,37 @@ abstract class AbstractTablePanel extends JPanel {
          */
         @Override
         public void mouseReleased(final MouseEvent ev) {
-            maybeShowContextMenu(ev);
+            createAndShowContextMenu(ev);
         }
 
         /**
-         * Maybe shows context menu depending on the data in the table
+         * Shows context menu depending on the data in the table
          *
          * @param ev a MouseEvent that triggers the context menu
          */
-        private void maybeShowContextMenu(final MouseEvent ev) {
+        private void createAndShowContextMenu(final MouseEvent ev) {
             if (ev.isPopupTrigger()) {
-                final JPopupMenu menu;
-                //the table contains no rows
-                if (getTableModel().isEmpty()) {
-                    menu = new JPopupMenu();
+                final JPopupMenu menu = new JPopupMenu();
+
+                if (getConfig().useDynamicSettings()) {
+                    createNotEditableMenu(menu);
+                } else if (getTableModel().isEmpty()) {
                     createNoRowAvailableMenu(menu);
-                } else if (getTable().getSelectedRowCount() == 0) { // No row is selected
-                    menu = createSelectAllMenu();
+                } else if (isNoRowSelected()) {
+                    addSelectAllToMenu(menu);
                     createNoRowSelectedMenu(menu);
                 } else {
-                    menu = createSelectAllMenu();
+                    addSelectAllToMenu(menu);
                     createTablePopupMenu(menu);
                 }
-                if (menu != null) {
-                    menu.show(ev.getComponent(), ev.getX(), ev.getY());
-                }
+
+                menu.show(ev.getComponent(), ev.getX(), ev.getY());
             }
         }
+
+        private boolean isNoRowSelected() {
+            return getTable().getSelectedRowCount() == 0;
+        }
     }
+
 }

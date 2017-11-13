@@ -96,6 +96,18 @@ public class DBDriverSearchTree {
     }
 
     /**
+     * Searches for a driver by provided driver name.
+     *
+     * @param driverName The name of registered driver
+     * @return a registered {@link DBDriverWrapper} instance or null otherwise
+     */
+    public DBDriverWrapper getDriverByName(final String driverName) {
+        final Optional<DriverDefinition> driverDefinition =
+            m_driverMap.keySet().stream().filter(df -> driverName.equals(df.getName())).findFirst();
+        return driverDefinition.isPresent() ? m_driverMap.get(driverDefinition.get()) : null;
+    }
+
+    /**
      * Searches for a driver following the rules of the Driver Lookup Tree.
      *
      * @param definition the {@link DriverDefinition} null fields, these field correspond to *.

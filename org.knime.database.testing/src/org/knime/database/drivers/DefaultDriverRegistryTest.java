@@ -41,7 +41,7 @@ public class DefaultDriverRegistryTest {
 		final DefaultDriverRegistry driverRegistry = DefaultDriverRegistry.getInstance();
 
 		//when
-		final List<DBType> dbTypes = driverRegistry.getDBTypes();
+		final List<DBType> dbTypes = driverRegistry.getRegisteredDBTypes();
 
 		//then
 		Assert.assertThat(dbTypes, notNullValue());

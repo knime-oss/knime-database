@@ -78,8 +78,7 @@ public class DBConnectorNodeFactory extends NodeFactory<DBConnectorNodeModel> {
      * {@inheritDoc}
      */
     @Override
-    public NodeView<DBConnectorNodeModel> createNodeView(final int viewIndex,
-        final DBConnectorNodeModel nodeModel) {
+    public NodeView<DBConnectorNodeModel> createNodeView(final int viewIndex, final DBConnectorNodeModel nodeModel) {
         return null;
     }
 

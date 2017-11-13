@@ -65,6 +65,14 @@ public interface DriverRegistry {
     void registerDriver(DBDriverLocator driverLocator);
 
     /**
+     * Searches for a driver by provided driver name.
+     *
+     * @param driverName The name of registered driver
+     * @return a registered {@link DBDriverWrapper} instance or null otherwise
+     */
+    DBDriverWrapper getDriver(final String driverName);
+
+    /**
      * Searches for a driver following the rules of the driver lookup tree.
      *
      * @param definition the {@link DriverDefinition}
@@ -87,5 +95,13 @@ public interface DriverRegistry {
     /**
      * @return list of registered DB Types
      */
-    List<DBType> getDBTypes();
+    List<DBType> getRegisteredDBTypes();
+
+
+    /**
+     * @param name {@link DBType}'s name
+     * @return {@link DBType}
+     */
+    public DBType getRegisteredDBTypeBy(final String name);
+
 }

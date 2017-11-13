@@ -48,12 +48,25 @@
  */
 package org.knime.database.node.connect.connector.generic;
 
-import org.knime.core.node.ExecutionContext;
+import java.util.Properties;
+
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
+import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DefaultDriverRegistry;
 import org.knime.database.node.AbstractDBConnectorNodeModel;
+import org.knime.database.node.connect.connector.generic.domain.DBSessionSettings;
+import org.knime.database.session.DefaultDBSessionInformation;
 
 /**
  *
@@ -61,20 +74,31 @@ import org.knime.database.node.AbstractDBConnectorNodeModel;
  */
 public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected DBSessionInformation configure() throws InvalidSettingsException {
-        return createSession();
-    }
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectorNodeModel.class);
+
+    private final SettingsModelAuthentication m_modelAuthentication =
+        new SettingsModelAuthentication("authentication", AuthenticationType.USER_PWD);
+
+    private final DBSessionSettings m_sessionSettings = new DBSessionSettings();
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected DBSessionInformation execute(final ExecutionContext exec) throws Exception {
-        return createSession();
+    protected DBSessionInformation createSessionInfo() {
+        final Version sessionVersion = new Version(1, 0, 0);
+        final DBType dbType = DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(m_sessionSettings.getDBTypeName());
+        DBDriverWrapper driver = DefaultDriverRegistry.getInstance().getDriver(m_sessionSettings.getDriverName());
+        if (driver == null) {
+            driver = DefaultDriverRegistry.getInstance().getLatestDriver(dbType);
+        }
+        final DBConnectionProperties connectionProperties = new DBConnectionProperties(m_sessionSettings.getDBUrl(),
+            m_modelAuthentication.getUsername(), m_modelAuthentication.getPassword());
+        final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
+        final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
+        return new DefaultDBSessionInformation(dbType, sessionVersion, driver.getDriverDefinition(),
+            connectionProperties, knimeProperties, jdbcProperties);
+
     }
 
     /**
@@ -82,8 +106,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        // TK_TODO Auto-generated method stub
-
+        m_sessionSettings.saveTo(settings);
+        m_modelAuthentication.saveSettingsTo(settings);
     }
 
     /**
@@ -91,8 +115,11 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        // TK_TODO Auto-generated method stub
 
+        //TODO: Implement me!
+
+        //m_sessionSettings.validateSettings(settings);
+        //m_modelAuthentication.validateSettings(settings);
     }
 
     /**
@@ -100,7 +127,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        // TK_TODO Auto-generated method stub
-
+        m_sessionSettings.loadFrom(settings);
+        m_modelAuthentication.loadSettingsFrom(settings);
     }
+
 }

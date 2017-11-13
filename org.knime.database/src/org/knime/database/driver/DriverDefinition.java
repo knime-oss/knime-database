@@ -75,16 +75,16 @@ public class DriverDefinition implements DBTypeProvider {
 
     /**
      * @param name - the name of the configuration
-     * @param version - version of the database driver
-     * @param driverClass - the interface driver class
-     * @param dbType - the database flavor
+     * @param version the version of the database driver
+     * @param driverClass the interface driver class
+     * @param dbType the database flavor
+     * @param description the driver description
      */
     public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType, final String description) {
         Validate.notEmpty(name);
         Objects.requireNonNull(version);
         Validate.notEmpty(driverClass);
         Objects.requireNonNull(dbType);
-        Objects.requireNonNull(description);
 
         m_name = name;
         m_version = version;
@@ -134,7 +134,6 @@ public class DriverDefinition implements DBTypeProvider {
         result = prime * result + ((m_driverClass == null) ? 0 : m_driverClass.hashCode());
         result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
         result = prime * result + ((m_version == null) ? 0 : m_version.hashCode());
-        result = prime * result + ((m_description == null) ? 0 : m_description.hashCode());
         return result;
     }
 
@@ -176,8 +175,6 @@ public class DriverDefinition implements DBTypeProvider {
                 return false;
             }
         } else if (!m_version.equals(other.m_version)) {
-            return false;
-        } else if (!m_description.equals(other.m_description)) {
             return false;
         }
         return true;

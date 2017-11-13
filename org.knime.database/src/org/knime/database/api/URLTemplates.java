@@ -48,7 +48,7 @@
  */
 package org.knime.database.api;
 
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -60,7 +60,7 @@ public class URLTemplates {
 
     private static final URLTemplate EMPTY_DEFAULT_TEMPLATE = new URLTemplate(URLTemplate.NAME_DEFAULT, "");
 
-    private final Map<String, URLTemplate> templateMap = new LinkedHashMap<>();
+    private final Map<String, URLTemplate> templateMap = new HashMap<>();
 
     /**
      * @param templates

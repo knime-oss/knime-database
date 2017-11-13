@@ -164,6 +164,14 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      * {@inheritDoc}
      */
     @Override
+    public DBDriverWrapper getDriver(final String driverName) {
+        return m_dbDriverSearchTree.getDriverByName(driverName);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public DBDriverWrapper getDriver(final DriverDefinition definition) {
         return m_dbDriverSearchTree.getDriver(definition);
     }
@@ -273,9 +281,17 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      * {@inheritDoc}
      */
     @Override
-    public List<DBType> getDBTypes() {
+    public List<DBType> getRegisteredDBTypes() {
 
         return m_dbDriverSearchTree.getDBTypes();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBType getRegisteredDBTypeBy(final String name) {
+        return getRegisteredDBTypes().stream().filter(dbType -> name.equals(dbType.getType())).findFirst().orElse(null);
     }
 
 }

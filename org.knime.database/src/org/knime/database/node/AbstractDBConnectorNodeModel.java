@@ -48,30 +48,17 @@
  */
 package org.knime.database.node;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.Properties;
-
-import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.core.util.Version;
+import org.knime.database.api.DBSession;
 import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
-import org.knime.database.api.DBType;
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DefaultDriverRegistry;
 import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSessionCache;
-import org.knime.database.session.DefaultDBSessionInformation;
 
 /**
  * Abstract class that all db connector nodes should implement.
@@ -80,75 +67,57 @@ import org.knime.database.session.DefaultDBSessionInformation;
  */
 public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBConnectorNodeModel.class);
+
     private DBSessionInformation m_sessionInfo;
 
     /**
      * Constructor.
      */
     protected AbstractDBConnectorNodeModel() {
-        super(new PortType[] {}, new PortType[] {DBSessionPortObject.TYPE});
+        super(new PortType[]{}, new PortType[]{DBSessionPortObject.TYPE});
     }
+
+    /**
+     * @return {@link DBSessionInformation}
+     */
+    abstract protected DBSessionInformation createSessionInfo();
 
     /**
      * {@inheritDoc}
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        m_sessionInfo = configure();
-        cacheSession();
-        return new PortObjectSpec[] {new DBSessionPortObjectSpec(m_sessionInfo.getID())};
+        //        m_sessionInfo = configure();
+        //        cacheSession();
+        //        return new PortObjectSpec[] {new DBSessionPortObjectSpec(m_sessionInfo.getID())};
+        return null;
     }
 
-    /**
-     * @return {@link DBSessionInformation} of the db session that this node will create
-     * @throws InvalidSettingsException if the settings are invalid
-     */
-    protected abstract DBSessionInformation configure() throws InvalidSettingsException;
+    //    /**
+    //     * @return {@link DBSessionInformation} of the db session that this node will create
+    //     * @throws InvalidSettingsException if the settings are invalid
+    //     */
+    //    protected abstract DBSessionInformation configure() throws InvalidSettingsException;
 
     /**
      * {@inheritDoc}
      */
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        m_sessionInfo = execute(exec);
-        cacheSession();
-        return new PortObject[] {new DBSessionPortObject(m_sessionInfo.getID())};
+//        m_sessionInfo = execute(exec);
+//        cacheSession();
+//        return new PortObject[] {new DBSessionPortObject(m_sessionInfo.getID())};
+        DBSessionID sessionID = registerSession();
+        return new PortObject[]{new DBSessionPortObject(sessionID)};
     }
 
-    /**
-     * @param exec {@link ExecutionContext}
-     * @return {@link DBSessionInformation} to use in subsequent nodes
-     * @throws Exception if an exception occurs
-     */
-    protected abstract DBSessionInformation execute(final ExecutionContext exec) throws Exception;
-
-
-    /**
-     * @return dummy {@link DBSessionInformation}
-     */
-    protected DBSessionInformation createSession() {
-        DBConnectionProperties connectionProperties = new DBConnectionProperties("jdbc:h2:c:\\temp\\h2.db", "", "");
-        KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
-        JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
-        DBDriverWrapper driver = DefaultDriverRegistry.getInstance().getLatestDriver(DBType.H2);
-        return new DefaultDBSessionInformation(DBType.H2, new Version(1,0,0), new DBSessionID("myID"),
-            driver.getDriverDefinition(), connectionProperties, knimeProperties, jdbcProperties);
-    }
-
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
-        throws IOException, CanceledExecutionException {
-        m_sessionInfo = createSession();
-        cacheSession();
-    }
-
-    private void cacheSession() {
-        DBSessionCache.getInstance().getOrCreate(m_sessionInfo);
-    }
+    //    /**
+    //     * @param exec {@link ExecutionContext}
+    //     * @return {@link DBSessionInformation} to use in subsequent nodes
+    //     * @throws Exception if an exception occurs
+    //     */
+    //    protected abstract DBSessionInformation execute(final ExecutionContext exec) throws Exception;
 
     /**
      * {@inheritDoc}
@@ -156,7 +125,6 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
     @Override
     protected final void resetInternal() {
         destroySession();
-        m_sessionInfo = null;
     }
 
     /**
@@ -167,12 +135,19 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
         destroySession();
     }
 
-    /**
-     *
-     */
+    private DBSessionID registerSession() {
+        if (m_sessionInfo == null) {
+            m_sessionInfo = createSessionInfo();
+        }
+        final DBSession dbSession = DBSessionCache.getInstance().getOrCreate(m_sessionInfo);
+
+        return dbSession.getID();
+    }
+
     private void destroySession() {
         if (m_sessionInfo != null) {
             DBSessionCache.getInstance().destroy(m_sessionInfo.getID());
+            m_sessionInfo = null;
         }
     }
 

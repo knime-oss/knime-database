@@ -86,10 +86,10 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
     private final Map<SQLType, SortedSet<DB2KNIMETypeConverterFactory>> m_db = new HashMap<>();
 
     private final DB2KNIMETypeConverterFactory[] DEFAULT_DB2KNIME =
-            new DB2KNIMETypeConverterFactory[] {DefaultDB2KNIMETypeConverter.INSTANCE};
+        new DB2KNIMETypeConverterFactory[]{DefaultDB2KNIMETypeConverter.INSTANCE};
 
     private final KNIME2DBTypeConverterFactory[] DEFAULT_KNIME2DB =
-            new KNIME2DBTypeConverterFactory[] {DefaultKNIME2DBTypeConverter.INSTANCE};
+        new KNIME2DBTypeConverterFactory[]{DefaultKNIME2DBTypeConverter.INSTANCE};
 
     /**
      * {@inheritDoc}
@@ -97,7 +97,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
     @Override
     public void add(final KNIME2DBTypeConverterFactory... factories) {
         for (KNIME2DBTypeConverterFactory factory : factories) {
-            DefaultDBTypeConverterRegistry.<DataType, KNIME2DBTypeConverterFactory>add(m_knime, factory,
+            DefaultDBTypeConverterRegistry.<DataType, KNIME2DBTypeConverterFactory> add(m_knime, factory,
                 factory.getSupportedKNIMEType());
         }
     }
@@ -108,8 +108,8 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
     @Override
     public void add(final DB2KNIMETypeConverterFactory... factories) {
         for (DB2KNIMETypeConverterFactory factory : factories) {
-            DefaultDBTypeConverterRegistry.<SQLType, DB2KNIMETypeConverterFactory>add(m_db, factory,
-                    factory.getSupportedSQLType());
+            DefaultDBTypeConverterRegistry.<SQLType, DB2KNIMETypeConverterFactory> add(m_db, factory,
+                factory.getSupportedSQLType());
         }
     }
 
@@ -117,23 +117,26 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverterFactory getConverter(final KNIMEDBProperties knimeDBProperties, final DataType knimeType) {
-        return getFactory(knimeDBProperties, m_knime, knimeType, DEFAULT_KNIME2DB);
+    public KNIME2DBTypeConverterFactory[] getConverters(final KNIMEDBProperties knimeDBProperties,
+        final DataType knimeType) {
+        //TODO return normal array
+        return new KNIME2DBTypeConverterFactory[]{getFactory(knimeDBProperties, m_knime, knimeType, DEFAULT_KNIME2DB)};
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverterFactory[] getConverter(final KNIMEDBProperties knimeDBProperties, final DataTableSpec dataTableSpec) {
+    public KNIME2DBTypeConverterFactory[] getConverters(final KNIMEDBProperties knimeDBProperties,
+        final DataTableSpec dataTableSpec) {
         if (dataTableSpec == null) {
             return null;
         }
         final KNIME2DBTypeConverterFactory[] converter =
-                new KNIME2DBTypeConverterFactory[dataTableSpec.getNumColumns()];
+            new KNIME2DBTypeConverterFactory[dataTableSpec.getNumColumns()];
         int idx = 0;
         for (final DataColumnSpec colSpec : dataTableSpec) {
-            converter[idx++] = getConverter(knimeDBProperties, colSpec.getType());
+            converter[idx++] = getConverters(knimeDBProperties, colSpec.getType())[0];
         }
         return converter;
     }
@@ -142,31 +145,31 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverterFactory getConverter(final KNIMEDBProperties knimeDBProperties, final SQLType type) {
-        return getFactory(knimeDBProperties, m_db, type, DEFAULT_DB2KNIME);
+    public DB2KNIMETypeConverterFactory[] getConverters(final KNIMEDBProperties knimeDBProperties, final SQLType type) {
+        //TODO return normal array
+        return new DB2KNIMETypeConverterFactory[]{getFactory(knimeDBProperties, m_db, type, DEFAULT_DB2KNIME)};
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverterFactory[] getConverter(final KNIMEDBProperties knimeDBProperties,
+    public DB2KNIMETypeConverterFactory[] getConverters(final KNIMEDBProperties knimeDBProperties,
         final DBTableSpec dbTableSpec) {
         List<DB2KNIMETypeConverterFactory> factories = new ArrayList<>();
         for (DBColumn dbColumn : dbTableSpec) {
-            factories.add(getConverter(knimeDBProperties, dbColumn.getColumnType()));
+            factories.add(getConverters(knimeDBProperties, dbColumn.getColumnType())[0]);
         }
         return factories.toArray(new DB2KNIMETypeConverterFactory[0]);
     }
 
-    private static <K, F extends DBTypeConverterFactory> F getFactory(
-        final KNIMEDBProperties con, final Map<K, SortedSet<F>> map, final K key,
-        final F[] defaultFactories) {
+    private static <K, F extends DBTypeConverterFactory> F getFactory(final KNIMEDBProperties knimeDBProperties,
+        final Map<K, SortedSet<F>> map, final K key, final F[] defaultFactories) {
         final SortedSet<F> factories = map.get(key);
         //TK_TODO: get the version from the KNIMEDBProperties
         final Version conVersion = DBTypeConverterFactory.V_3_3_0;
         F factory = null;
-        if (factories!=null) {
+        if (factories != null) {
             for (final F f : factories) {
                 if (f.getVersion().compareTo(conVersion) <= 0) {
                     //the converter was introduced prior the connection creation => return it
@@ -213,8 +216,8 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
             map.put(key, converterCollection);
         }
         if (!converterCollection.add(converter)) {
-            LOGGER.warn("Duplicate converter factory found. Duplicate entry class: "
-                    + converter.getClass().getCanonicalName());
+            LOGGER.warn(
+                "Duplicate converter factory found. Duplicate entry class: " + converter.getClass().getCanonicalName());
         }
     }
 }

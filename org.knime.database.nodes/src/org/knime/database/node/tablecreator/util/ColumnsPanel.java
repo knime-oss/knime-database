@@ -67,7 +67,6 @@ import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.table.TableColumnModel;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.def.StringCell;
 import org.knime.database.structure.DBColumn;
 
@@ -87,7 +86,7 @@ public class ColumnsPanel extends AbstractTablePanel {
     private static final int NOT_NULL_SIZE = 60;
 
     /** Cell editor used to edit SQL data type in the table **/
-    private final SQLTypeCellEditor m_sqlTypeEditor;
+    private SQLTypeCellEditor m_sqlTypeEditor;
 
     private TypeConverterUtil m_typeConverterUtil;
 
@@ -96,9 +95,11 @@ public class ColumnsPanel extends AbstractTablePanel {
      *
      * @param key key used to store settings to NodeSettingsWO
      * @param config config to store all of the settings
+     * @param typeConverterUtil
      */
-    public ColumnsPanel(final String key, final DBTableCreatorConfiguration config) {
-        this(key, config, null, null, null);
+    public ColumnsPanel(final String key, final DBTableCreatorConfiguration config,
+        final TypeConverterUtil typeConverterUtil) {
+        this(key, config, null, null, null, typeConverterUtil);
     }
 
     /**
@@ -109,64 +110,22 @@ public class ColumnsPanel extends AbstractTablePanel {
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
+     * @param typeConverterUtil
      */
     public ColumnsPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
-        final String removeButtonText, final String removeAllButtonText) {
-        super(key, DEFAULT_TITLE, config, new TableCreatorTableModel(ColumnElement.COLUMN_NAMES,
-            ColumnElement.COLUMN_CLASSES, config.getRowElements(key)) {
+        final String removeButtonText, final String removeAllButtonText,final TypeConverterUtil typeConverterUtil) {
+        super(key,
+            DEFAULT_TITLE, config, new TableCreatorColumnsPanelTableModel(ColumnElement.COLUMN_NAMES,
+                ColumnElement.COLUMN_CLASSES, config.getRowElements(key), config),
+            addButtonText, removeButtonText, removeAllButtonText);
 
-            private static final long serialVersionUID = 1L;
+        m_typeConverterUtil = typeConverterUtil;
 
-            @Override
-            protected void setValue(final Object aValue, final int rowIndex, final int columnIndex) {
-                if (aValue == null) {
-                    return;
-                }
-                ColumnElement elem = (ColumnElement)getElement(rowIndex);
-                switch (columnIndex) {
-                    case ColumnElement.COLUMN_NAME_IDX:
-                        elem.setName(aValue.toString());
-                        break;
-                    case ColumnElement.COLUMN_TYPE_IDX:
-                        final String val = aValue.toString();
-                        if (!StringUtils.isBlank(val)) {
-                            elem.setType(val);
-                        }
-                        break;
-                    case ColumnElement.NOT_NULL_IDX:
-                        elem.setNotNull(((Boolean)aValue).booleanValue());
-                        break;
-                    default:
-                        break;
-                }
-            }
+        SQLTypeEditorContainer sqlTypeEditorContainer = config.getSQLTypeEditorContainer();
+        m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(key, SQLTypeCellEditor.NO_RELATED_COLUMN,
+            m_typeConverterUtil);
 
-            @Override
-            protected boolean isEditable(final int rowIndex, final int columnIndex) {
-                if (config.useDynamicSettings()) {
-                    return false;
-                }
-                return true;
-            }
-
-            @Override
-            protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-                ColumnElement elem = (ColumnElement)getElement(rowIndex);
-                switch (columnIndex) {
-                    case ColumnElement.COLUMN_NAME_IDX:
-                        return elem.getName();
-                    case ColumnElement.COLUMN_TYPE_IDX:
-                        return elem.getType();
-                    case ColumnElement.NOT_NULL_IDX:
-                        return elem.isNotNull();
-                    default:
-                        return null;
-                }
-            }
-
-        }, addButtonText, removeButtonText, removeAllButtonText);
-
-        m_sqlTypeEditor = getConfig().getSqlTypeCellEditor(key, SQLTypeCellEditor.NO_RELATED_COLUMN);
+        sqlTypeEditorContainer.loadSettingsForSqlEditor("\"");
 
         // Adapts column "Column Type"
         TableColumnModel columnModel = getTable().getColumnModel();
@@ -185,6 +144,14 @@ public class ColumnsPanel extends AbstractTablePanel {
         // Adapts column "Not Null"
         columnModel.getColumn(ColumnElement.NOT_NULL_IDX).setMinWidth(NOT_NULL_SIZE);
         columnModel.getColumn(ColumnElement.NOT_NULL_IDX).setMaxWidth(NOT_NULL_SIZE);
+    }
+
+
+    /**
+     * @param typeConverterUtil
+     */
+    public void updateTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
     }
 
     /**
@@ -295,7 +262,7 @@ public class ColumnsPanel extends AbstractTablePanel {
     @Override
     protected RowElement createRowElement() {
         return new ColumnElement(getNewIdentifierForColumn(ColumnElement.COLUMN_NAME_IDX),
-                                m_typeConverterUtil.getDefaultSQLType(StringCell.TYPE));
+            m_typeConverterUtil.getDefaultSQLType(StringCell.TYPE));
     }
 
     /**
@@ -309,13 +276,6 @@ public class ColumnsPanel extends AbstractTablePanel {
         } else {
             super.onLoad();
         }
-    }
-
-    /**
-     * @param typeConverterUtil
-     */
-    public void updateTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
     }
 
     /**

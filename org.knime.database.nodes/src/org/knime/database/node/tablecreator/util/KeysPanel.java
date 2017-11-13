@@ -120,68 +120,10 @@ public class KeysPanel extends AbstractTablePanel {
      */
     public KeysPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
         final String removeButtonText, final String removeAllButtonText) {
-        super(key, DEFAULT_TITLE, config,
-            new TableCreatorTableModel(KeyElement.COLUMN_NAMES, KeyElement.COLUMN_CLASSES, config.getRowElements(key)) {
-
-                private static final long serialVersionUID = 1L;
-
-                @SuppressWarnings("unchecked")
-                @Override
-                protected void setValue(final Object aValue, final int rowIndex, final int columnIndex) {
-                    if (aValue == null) {
-                        return;
-                    }
-
-                    KeyElement elem = (KeyElement)getElement(rowIndex);
-                    switch (columnIndex) {
-                        case KeyElement.KEY_NAME_IDX:
-                            elem.setName(aValue.toString());
-                            break;
-                        case KeyElement.KEY_COLUMNS_IDX:
-                            elem.setColumnElements((Set<ColumnElement>)aValue);
-                            break;
-                        case KeyElement.PRIMARY_KEY_IDX:
-                            elem.setPrimaryKey((Boolean)aValue);
-                            break;
-                        default:
-                            break;
-                    }
-
-                }
-
-                @Override
-                protected boolean isEditable(final int rowIndex, final int columnIndex) {
-                    if (config.useDynamicSettings()) {
-                        return false;
-                    }
-                    switch (columnIndex) {
-                        case KeyElement.KEY_NAME_IDX:
-                            return true;
-                        case KeyElement.KEY_COLUMNS_IDX:
-                            return false;
-                        case KeyElement.PRIMARY_KEY_IDX:
-                            return true;
-                        default:
-                            return false;
-                    }
-                }
-
-                @Override
-                protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-                    KeyElement elem = (KeyElement)getElement(rowIndex);
-                    switch (columnIndex) {
-                        case KeyElement.KEY_NAME_IDX:
-                            return elem.getName();
-                        case KeyElement.KEY_COLUMNS_IDX:
-                            return elem.getColumnsString();
-                        case KeyElement.PRIMARY_KEY_IDX:
-                            return elem.isPrimaryKey();
-                        default:
-                            break;
-                    }
-                    return null;
-                }
-            }, addButtonText, removeButtonText, removeAllButtonText);
+        super(key,
+            DEFAULT_TITLE, config, new TableCreatorKeysPanelTableModel(KeyElement.COLUMN_NAMES,
+                KeyElement.COLUMN_CLASSES, config.getRowElements(key), config),
+            addButtonText, removeButtonText, removeAllButtonText);
     }
 
     /**
@@ -328,38 +270,6 @@ public class KeysPanel extends AbstractTablePanel {
             }
         });
         menu.add(item);
-    }
-
-    /**
-     * A helper method to set a key as primary key and on the same time set other keys as unique. Only one primary key
-     * is allowed.
-     *
-     * @param index the index of the key to set as primary key
-     */
-    private void togglePrimaryKey(final int index) {
-        if (isPrimaryKeyActive(index)) {
-            setPrimaryKeyValueByRowIndex(index, false);
-        } else {
-            activateSelectedIndexAndDisableOthers(index);
-        }
-    }
-
-    private Boolean isPrimaryKeyActive(final int index) {
-        return (Boolean)getTableModel().getValueAt(index, KeyElement.PRIMARY_KEY_IDX);
-    }
-
-    private void activateSelectedIndexAndDisableOthers(final int index) {
-        for (int i = 0; i < getTableModel().getRowCount(); i++) {
-            if (i == index) {
-                setPrimaryKeyValueByRowIndex(i, true);
-            } else {
-                setPrimaryKeyValueByRowIndex(i, false);
-            }
-        }
-    }
-
-    private void setPrimaryKeyValueByRowIndex(final int idx, final boolean value) {
-        getTableModel().setValueAt(value, idx, KeyElement.PRIMARY_KEY_IDX);
     }
 
     /**

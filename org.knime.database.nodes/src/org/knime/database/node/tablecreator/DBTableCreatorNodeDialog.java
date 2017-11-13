@@ -23,7 +23,6 @@ import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBSession;
-import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.node.tablecreator.util.AdditionalSQLStatementPanel;
 import org.knime.database.node.tablecreator.util.ColumnsPanel;
 import org.knime.database.node.tablecreator.util.DBTableCreatorConfiguration;
@@ -31,9 +30,9 @@ import org.knime.database.node.tablecreator.util.KNIMEBasedMappingPanel;
 import org.knime.database.node.tablecreator.util.KeysPanel;
 import org.knime.database.node.tablecreator.util.NameBasedKeysPanel;
 import org.knime.database.node.tablecreator.util.NameBasedMappingPanel;
+import org.knime.database.node.tablecreator.util.SQLTypeEditorContainer;
 import org.knime.database.node.tablecreator.util.TypeConverterUtil;
 import org.knime.database.port.DBSessionPortObjectSpec;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * <code>NodeDialog</code> for the "DBTableCreator" Node.
@@ -52,42 +51,106 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
 
     private final DBTableCreatorConfiguration m_config = new DBTableCreatorConfiguration();
 
-    private final ColumnsPanel m_columnsPanel;
+    private ColumnsPanel m_columnsPanel;
 
-    private final KeysPanel m_keysPanel;
+    private KeysPanel m_keysPanel;
 
-    private final AdditionalSQLStatementPanel m_additionalSQLStatementPanel;
+    private AdditionalSQLStatementPanel m_additionalSQLStatementPanel;
 
-    private final NameBasedMappingPanel m_nameBasedMappingPanel;
+    private NameBasedMappingPanel m_nameBasedMappingPanel;
 
-    private final KNIMEBasedMappingPanel m_knimeTypeBasedMappingPanel;
+    private KNIMEBasedMappingPanel m_knimeTypeBasedMappingPanel;
 
-    private final NameBasedKeysPanel m_nameBasedKeysPanel;
+    private NameBasedKeysPanel m_nameBasedKeysPanel;
 
-    private final JPanel m_dynamicTypePanel;
+    private JPanel m_dynamicTypePanel;
 
     private DBSession m_dbSession;
 
+    private JPanel m_panel;
+
+
     /**
-     * New pane for configuring the DBTableCreator node.
+     *
      */
-    protected DBTableCreatorNodeDialog() {
-        final JPanel panel = new JPanel();
-        panel.setLayout(new BorderLayout());
-        panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
+    public DBTableCreatorNodeDialog() {
+        System.out.println("const");
+    }
 
-        final JTabbedPane tabs = new JTabbedPane();
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+        m_additionalSQLStatementPanel.onSave();
+        m_columnsPanel.onSave();
+        m_keysPanel.onSave();
+        m_nameBasedMappingPanel.onSave();
+        m_knimeTypeBasedMappingPanel.onSave();
+        m_nameBasedKeysPanel.onSave();
+        m_config.saveSettingsForDialog(settings);
+    }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
+        throws NotConfigurableException {
+
+        throwExceptionIfTehereIsNoDatabaseConnectionSpecification(specs[0]);
+
+        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)specs[0];
+        m_dbSession = dbSpec.getDBSession();
+
+        TypeConverterUtil typeConverterUtil =
+                new TypeConverterUtil(m_dbSession.getTypeConverterRegistry(), m_dbSession.getKNIMEDBProperties());
+
+        SQLTypeEditorContainer sqlTypeEditorContainer = new SQLTypeEditorContainer();
+        m_config.updateTypeConverter(typeConverterUtil);
+        m_config.updateSQLTypeEditorContainer(sqlTypeEditorContainer);
+
+        createLayoutIfNotExists(typeConverterUtil);
+
+        m_config.loadSettingsForDialog(settings, specs);
+        m_additionalSQLStatementPanel.onLoad();
+        m_columnsPanel.onLoad();
+        m_keysPanel.onLoad();
+        m_nameBasedMappingPanel.onLoad();
+        m_knimeTypeBasedMappingPanel.onLoad();
+        m_nameBasedKeysPanel.onLoad();
+    }
+
+    private void createLayoutIfNotExists(final TypeConverterUtil typeConverterUtil) {
+        if (m_panel == null) {
+            m_panel = new JPanel();
+            m_panel.setLayout(new BorderLayout());
+            m_panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
+            instantiatePanels(typeConverterUtil);
+            JTabbedPane tabs = createTabbedPane(m_panel);
+            m_panel.add(tabs);
+            super.addTab("Table Creator Settings", m_panel);
+            super.setSelected("Table Creator Settings");
+        } else {
+            updateTypeConverterInPanels(typeConverterUtil);
+        }
+    }
+
+    private void instantiatePanels(final TypeConverterUtil typeConverterUtil) {
         m_columnsPanel =
-            new ColumnsPanel(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS, m_config);
+            new ColumnsPanel(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS, m_config, typeConverterUtil);
         m_keysPanel = new KeysPanel(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS, m_config);
         m_additionalSQLStatementPanel = new AdditionalSQLStatementPanel(m_config);
         m_nameBasedMappingPanel = new NameBasedMappingPanel(DBTableCreatorConfiguration.CFG_NAME_BASED_TYPE_MAPPING,
-            m_config);
+            m_config, typeConverterUtil);
         m_knimeTypeBasedMappingPanel = new KNIMEBasedMappingPanel(
-            DBTableCreatorConfiguration.CFG_KNIME_BASED_TYPE_MAPPING, m_config);
+            DBTableCreatorConfiguration.CFG_KNIME_BASED_TYPE_MAPPING, m_config, typeConverterUtil);
         m_dynamicTypePanel = createDynamicPanel();
         m_nameBasedKeysPanel = new NameBasedKeysPanel(DBTableCreatorConfiguration.CFG_NAME_BASED_KEYS, m_config);
+    }
+
+    private JTabbedPane createTabbedPane(final JPanel panel) {
+        final JTabbedPane tabs = new JTabbedPane();
 
         tabs.add("Settings", createTableSettingsPanel());
         tabs.add(m_columnsPanel.getTitle(), m_columnsPanel);
@@ -108,9 +171,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
 
                     final DataTableSpec spec = m_config.getTableSpec();
                     if (spec != null) {
-                        KNIMEDBProperties knimeDBProperties = m_dbSession.getKNIMEDBProperties();
-                        DBTypeConverterRegistry dbTypeConverterRegistry = m_dbSession.getTypeConverterRegistry();
-                        m_config.loadColumnSettingsFromTableSpec(spec, knimeDBProperties, dbTypeConverterRegistry);
+                        m_config.loadColumnSettingsFromTableSpec(spec);
                         m_columnsPanel.revalidateTable();
                     }
                 }
@@ -141,9 +202,32 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
             }
         });
 
-        panel.add(tabs);
-        super.addTab("Table Creator Settings", panel);
+        return tabs;
+    }
 
+    /**
+     * Activates or deactivates the static panel
+     *
+     * @param activate <code>true</code> if the static panel should be activated, otherwise <code>false</code>
+     */
+    private void activateStaticPanel(final boolean activate) {
+        m_columnsPanel.setEnabledAddButton(activate);
+        m_columnsPanel.setEnabledRemoveButton(activate);
+        m_keysPanel.setEnabledAddButton(activate);
+        m_keysPanel.setEnabledRemoveButton(activate);
+
+    }
+
+    /**
+     * @return a newly created dynamic panel
+     */
+    private JPanel createDynamicPanel() {
+        final JPanel panel = new JPanel(new BorderLayout());
+        final JTabbedPane tabs = new JTabbedPane();
+        tabs.add(m_nameBasedMappingPanel.getTitle(), m_nameBasedMappingPanel);
+        tabs.add(m_knimeTypeBasedMappingPanel.getTitle(), m_knimeTypeBasedMappingPanel);
+        panel.add(tabs, BorderLayout.CENTER);
+        return panel;
     }
 
     /**
@@ -225,71 +309,10 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         }
     }
 
-    /**
-     * Activates or deactivates the static panel
-     *
-     * @param activate <code>true</code> if the static panel should be activated, otherwise <code>false</code>
-     */
-    private void activateStaticPanel(final boolean activate) {
-        m_columnsPanel.setEnabledAddButton(activate);
-        m_columnsPanel.setEnabledRemoveButton(activate);
-        m_keysPanel.setEnabledAddButton(activate);
-        m_keysPanel.setEnabledRemoveButton(activate);
-
-    }
-
-    /**
-     * @return a newly created dynamic panel
-     */
-    private JPanel createDynamicPanel() {
-        final JPanel panel = new JPanel(new BorderLayout());
-        final JTabbedPane tabs = new JTabbedPane();
-        tabs.add(m_nameBasedMappingPanel.getTitle(), m_nameBasedMappingPanel);
-        tabs.add(m_knimeTypeBasedMappingPanel.getTitle(), m_knimeTypeBasedMappingPanel);
-        panel.add(tabs, BorderLayout.CENTER);
-        return panel;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        m_additionalSQLStatementPanel.onSave();
-        m_columnsPanel.onSave();
-        m_keysPanel.onSave();
-        m_nameBasedMappingPanel.onSave();
-        m_knimeTypeBasedMappingPanel.onSave();
-        m_nameBasedKeysPanel.onSave();
-        m_config.saveSettingsForDialog(settings);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
-        throws NotConfigurableException {
-
-        throwExceptionIfTehereIsNoDatabaseConnectionSpecification(specs[0]);
-
-        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)specs[0];
-        m_dbSession = dbSpec.getDBSession();
-
-        TypeConverterUtil typeConverterUtil =
-                new TypeConverterUtil(m_dbSession.getTypeConverterRegistry(), m_dbSession.getKNIMEDBProperties());
-
+    private void updateTypeConverterInPanels(final TypeConverterUtil typeConverterUtil) {
         m_columnsPanel.updateTypeConverterUtil(typeConverterUtil);
         m_nameBasedMappingPanel.updateTypeConverterUtil(typeConverterUtil);
         m_knimeTypeBasedMappingPanel.updateTypeConverterUtil(typeConverterUtil);
-
-        m_config.loadSettingsForDialog(settings, specs);
-        m_additionalSQLStatementPanel.onLoad();
-        m_columnsPanel.onLoad();
-        m_keysPanel.onLoad();
-        m_nameBasedMappingPanel.onLoad();
-        m_knimeTypeBasedMappingPanel.onLoad();
-        m_nameBasedKeysPanel.onLoad();
     }
 
     private void throwExceptionIfTehereIsNoDatabaseConnectionSpecification(final PortObjectSpec specs)

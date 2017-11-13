@@ -16,6 +16,7 @@ import org.knime.database.api.DBSession;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.node.tablecreator.util.DBTableCreatorConfiguration;
+import org.knime.database.node.tablecreator.util.TypeConverterUtil;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.structure.CreateTableParameters;
@@ -60,12 +61,14 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final KNIMEDBProperties knimeDBProperties = dbSession.getKNIMEDBProperties();
         final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
 
+        final TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbTypeConverterRegistry, knimeDBProperties);
+
+        m_config.updateTypeConverter(typeConverterUtil);
         m_config.setTableSpec((DataTableSpec)inSpecs[1]);
         final boolean isColumnsEmpty = m_config.getColumns().isEmpty();
 
         if (m_config.getTableSpec() != null && (m_config.useDynamicSettings() || isColumnsEmpty)) {
-            m_config.loadColumnSettingsFromTableSpec(m_config.getTableSpec(), knimeDBProperties,
-                dbTypeConverterRegistry);
+            m_config.loadColumnSettingsFromTableSpec(m_config.getTableSpec());
             m_config.updateKeysWithDynamicSettings();
         }
 
@@ -77,10 +80,8 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("At least one column must be defined.");
         }
 
-        final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
-        final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
-
-        CreateTableParameters.builder(new DBTableName("asd"), columns, keys);
+//        final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
+//        final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
 
         //        final DBTableCreator tableCreator = conn.getUtility().getTableCreator(m_config.getSchema(), getTableName(),
         //            m_config.isTempTable());

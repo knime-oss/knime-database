@@ -151,7 +151,13 @@ public class TypeConverterUtil {
         return typeList;
     }
 
+    /**
+     * @return
+     */
     public Map<DataType, Set<String>> getSqlTypesMap() {
+
+        //return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, null);
+
         Map<DataType, Set<String>> map = new LinkedHashMap<>();
         // BooleanCell
         Set<String> compatibleTypes = new TreeSet<>();
@@ -199,7 +205,7 @@ public class TypeConverterUtil {
      * @return the default SQL type of the given KNIME data type
      */
     public String getDefaultSQLType(final DataType knimeType) {
-        return m_dbBTypeConverterRegistry.getConverter(m_knimeDBProperties, knimeType).getSQLType().getName();
+        return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, knimeType)[0].getSQLType().getName();
     }
 
 }

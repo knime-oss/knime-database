@@ -56,6 +56,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 
 import javax.swing.ComboBoxModel;
 import javax.swing.DefaultCellEditor;
@@ -66,6 +67,7 @@ import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.core.data.DataType;
 import org.knime.core.node.util.StringHistory;
 
 /**
@@ -89,20 +91,23 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
     private String m_dbIdentifier;
 
-    private final Map<String, SQLTypeComboBoxModel> m_models =
-        new HashMap<>();
+    private final Map<String, SQLTypeComboBoxModel> m_models = new HashMap<>();
 
     private static String DEFAULT_MODEL_KEY = "modelKey";
 
     private JTable m_table;
+
     private int m_row;
+
     private int m_col;
+
+    final TypeConverterUtil m_typeConverterUtil;
 
     /**
      * Creates a new instance of SQLTypeCellEditor
      */
-    SQLTypeCellEditor() {
-        this(NO_RELATED_COLUMN);
+    SQLTypeCellEditor(final TypeConverterUtil typeConverterUtil) {
+        this(NO_RELATED_COLUMN, typeConverterUtil);
     }
 
     /**
@@ -110,8 +115,8 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      *
      * @param relatedColumn
      */
-    SQLTypeCellEditor(final int relatedColumn) {
-        this(new JComboBox<String>(), relatedColumn);
+    SQLTypeCellEditor(final int relatedColumn, final TypeConverterUtil typeConverterUtil) {
+        this(new JComboBox<String>(), relatedColumn, typeConverterUtil);
     }
 
     /**
@@ -120,11 +125,13 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      * @param comboBox
      * @param relatedColumn
      */
-    private SQLTypeCellEditor(final JComboBox<String> comboBox, final int relatedColumn) {
+    private SQLTypeCellEditor(final JComboBox<String> comboBox, final int relatedColumn,
+        final TypeConverterUtil typeConverterUtil) {
         super(comboBox);
         initializeComboBox(comboBox);
         m_relatedColumn = relatedColumn;
         m_relatedKey = DEFAULT_MODEL_KEY;
+        m_typeConverterUtil = typeConverterUtil;
     }
 
     /**
@@ -185,6 +192,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
     /**
      * Get the model for the specified row
+     *
      * @param value
      */
     private ComboBoxModel<String> getModelForRow(final JTable table, final int row, final Object value) {
@@ -258,7 +266,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     String getSelectedItem(final String modelKey) {
-        if(m_models.get(modelKey) == null) {
+        if (m_models.get(modelKey) == null) {
             return null;
         }
         return m_models.get(modelKey).getSelectedItem().toString();
@@ -328,18 +336,17 @@ class SQLTypeCellEditor extends DefaultCellEditor {
             addElement(history[0].trim(), history[1].trim());
         }
 
-        // map is empty which means no history is available, thus load from default values
-//        if (m_models.size() < 1) {
-//            if (m_relatedColumn == NO_RELATED_COLUMN) {
-//                SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(TypeConverterUtil.getSqlTypes(m_dbIdentifier));
-//                m_models.put(DEFAULT_MODEL_KEY, model);
-//            } else {
-//                for (Entry<DataType, Set<String>> entry : TypeConverterUtil.getSqlTypesMap(m_dbIdentifier).entrySet()) {
-//                    SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(entry.getValue());
-//                    m_models.put(entry.getKey().toString(), model);
-//                }
-//            }
-//        }
+        if (m_models.size() < 1) {
+            if (m_relatedColumn == NO_RELATED_COLUMN) {
+                SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(m_typeConverterUtil.getSqlTypes());
+                m_models.put(DEFAULT_MODEL_KEY, model);
+            } else {
+                for (Entry<DataType, Set<String>> entry : m_typeConverterUtil.getSqlTypesMap().entrySet()) {
+                    SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(entry.getValue());
+                    m_models.put(entry.getKey().toString(), model);
+                }
+            }
+        }
 
     }
 

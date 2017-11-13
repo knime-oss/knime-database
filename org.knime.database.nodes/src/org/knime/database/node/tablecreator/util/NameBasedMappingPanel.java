@@ -84,7 +84,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
     private static final int NOT_NULL_SIZE = 60;
 
     /** Cell editor used to edit SQL data type in the table **/
-    private final SQLTypeCellEditor m_sqlTypeEditor;
+    private SQLTypeCellEditor m_sqlTypeEditor;
 
     private TypeConverterUtil m_typeConverterUtil;
 
@@ -93,9 +93,11 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
      *
      * @param key key used to store settings to NodeSettingsWO
      * @param config config to store all of the settings
+     * @param typeConverterUtil
      */
-    public NameBasedMappingPanel(final String key, final DBTableCreatorConfiguration config) {
-        this(key, config, null, null, null);
+    public NameBasedMappingPanel(final String key, final DBTableCreatorConfiguration config,
+        final TypeConverterUtil typeConverterUtil) {
+        this(key, config, null, null, null, typeConverterUtil);
     }
 
     /**
@@ -106,76 +108,26 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
+     * @param typeConverterUtil
      */
     public NameBasedMappingPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
-        final String removeButtonText, final String removeAllButtonText) {
-        super(key, DEFAULT_TITLE, config, new TableCreatorTableModel(NameBasedMappingElement.COLUMN_NAMES,
-            NameBasedMappingElement.COLUMN_CLASSES, config.getRowElements(key)) {
+        final String removeButtonText, final String removeAllButtonText, final TypeConverterUtil typeConverterUtil) {
+        super(key, DEFAULT_TITLE, config,
+            new TableCreatorNamedBasedPanelTableModel(NameBasedMappingElement.COLUMN_NAMES,
+                NameBasedMappingElement.COLUMN_CLASSES, config.getRowElements(key)),
+            addButtonText, removeButtonText, removeAllButtonText);
 
-            private static final long serialVersionUID = 1L;
+        m_typeConverterUtil = typeConverterUtil;
 
-            @Override
-            protected void setValue(final Object aValue, final int rowIndex, final int columnIndex) {
-                if (aValue == null) {
-                    return;
-                }
-
-                NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
-                switch (columnIndex) {
-                    case NameBasedMappingElement.NAME_PATTERN_IDX:
-                        elem.setNamePattern(aValue.toString());
-                        break;
-                    case NameBasedMappingElement.REGEX_IDX:
-                        elem.setRegex(((Boolean)aValue).booleanValue());
-                        break;
-                    case NameBasedMappingElement.SQL_TYPE_IDX:
-                        elem.setSqlType(aValue.toString());
-                        break;
-                    case NameBasedMappingElement.NOT_NULL_IDX:
-                        elem.setNotNull(((Boolean)aValue).booleanValue());
-                        break;
-                    default:
-                        break;
-                }
-            }
-
-            @Override
-            protected boolean isEditable(final int rowIndex, final int columnIndex) {
-                return true;
-            }
-
-            @Override
-            protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-                NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
-                switch (columnIndex) {
-                    case NameBasedMappingElement.NAME_PATTERN_IDX:
-                        return elem.getNamePattern();
-                    case NameBasedMappingElement.REGEX_IDX:
-                        return elem.isRegex();
-                    case NameBasedMappingElement.SQL_TYPE_IDX:
-                        return elem.getSqlType();
-                    case NameBasedMappingElement.NOT_NULL_IDX:
-                        return elem.isNotNull();
-                    default:
-                        return null;
-                }
-            }
-        }, addButtonText, removeButtonText, removeAllButtonText);
-
-        m_sqlTypeEditor = getConfig().getSqlTypeCellEditor(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS,
-            SQLTypeCellEditor.NO_RELATED_COLUMN);
+        SQLTypeEditorContainer sqlTypeEditorContainer = config.getSQLTypeEditorContainer();
+        m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS,
+            SQLTypeCellEditor.NO_RELATED_COLUMN, m_typeConverterUtil);
 
         // Adapts column "SQL Type"
         TableColumnModel columnModel = getTable().getColumnModel();
         columnModel.getColumn(NameBasedMappingElement.SQL_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
     }
 
-    /**
-     * @param typeConverterUtil
-     */
-    public void updateTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
-    }
 
     /**
      * {@inheritDoc}
@@ -197,6 +149,13 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         columnModel.getColumn(colIdx).setMinWidth(NOT_NULL_SIZE);
         columnModel.getColumn(colIdx).setMaxWidth(NOT_NULL_SIZE);
 
+    }
+
+    /**
+     * @param typeConverterUtil
+     */
+    public void updateTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
     }
 
     /**
@@ -316,7 +275,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
     }
 
     /**
-     * Creates pop pup menu to set all selected items to the specified type.
+     * Creates pop up menu to set all selected items to the specified type.
      *
      * @param menu the parent pop up menu to attach the menu items
      */

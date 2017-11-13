@@ -130,14 +130,14 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
      * {@inheritDoc}
      */
     @Override
-    public void setValueAt(final Object aValue, final int rowIndex, final int columnIndex) {
+    public void setValueAt(final Object value, final int rowIndex, final int columnIndex) {
         if (rowIndex < 0 || rowIndex >= m_elements.size()) {
             // this might happen if the user removes a row that he also
             // edited e.g. changed the name of the result column
             fireTableDataChanged();
             return;
         }
-        setValue(aValue, rowIndex, columnIndex);
+        setValue(value, rowIndex, columnIndex);
         fireTableCellUpdated(rowIndex, columnIndex);
     }
 
@@ -284,10 +284,10 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     /**
      * Sets the value of the cell at the specified row index and column index
      *
-     * @param aValue a new value to set
+     * @param value a new value to set
      * @param rowIndex row index of the cell
      * @param columnIndex column index of the cell
      */
-    protected abstract void setValue(final Object aValue, final int rowIndex, final int columnIndex);
+    protected abstract void setValue(final Object value, final int rowIndex, final int columnIndex);
 
 }

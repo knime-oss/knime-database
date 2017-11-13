@@ -118,7 +118,7 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
             knimeSpecCreator.setName(columnName);
             final DB2KNIMETypeConverterFactory converter;
             if (converterFactories == null) {
-                converter = m_typeConverter.getConverter(m_knimedbProperties, sqlType);
+                converter = m_typeConverter.getConverters(m_knimedbProperties, sqlType)[0];
             } else {
                 converter = converterFactories[i];
             }

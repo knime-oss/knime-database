@@ -69,13 +69,8 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.api.DBSession;
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * A configuration class to store the settings of DBTable
@@ -155,9 +150,11 @@ public class DBTableCreatorConfiguration {
 
     private final Map<String, List<RowElement>> m_tableMap = new HashMap<>();
 
-    private final Map<String, SQLTypeCellEditor> m_sqlCellEditorMap = new HashMap<>();
-
     private DataTableSpec m_tableSpec;
+
+    private TypeConverterUtil m_typeConverterUtil;
+
+    private SQLTypeEditorContainer m_sqlTypeEditorContainer;
 
     /**
      * Creates a new instance of DBTableCreatorConfiguration
@@ -171,6 +168,22 @@ public class DBTableCreatorConfiguration {
 
         m_schemaSettingsModel.setEnabled(!m_tempTableSettingsModel.getBooleanValue());
     }
+
+
+    /**
+     * @param sqlTypeEditorContainer
+     */
+    public void updateSQLTypeEditorContainer(final SQLTypeEditorContainer sqlTypeEditorContainer) {
+        m_sqlTypeEditorContainer = sqlTypeEditorContainer;
+    }
+
+    /**
+     * @return @{SQLTypeEditorContainer}
+     */
+    public SQLTypeEditorContainer getSQLTypeEditorContainer() {
+        return m_sqlTypeEditorContainer;
+    }
+
 
     /**
      * @return <code>SettingsModelString</code> for schema
@@ -343,21 +356,6 @@ public class DBTableCreatorConfiguration {
         return elems;
     }
 
-    /**
-     * Returns the SQLTypeCellEditor retrieved from the map using the specified key
-     *
-     * @param editorKey key used to retrieve the SQLTypeCellEditor
-     * @param relatedColumn related column for the SQLTypeCellEditor
-     * @return the SQLTypeCellEditor retrieved from the map
-     */
-    public SQLTypeCellEditor getSqlTypeCellEditor(final String editorKey, final int relatedColumn) {
-        SQLTypeCellEditor editor = m_sqlCellEditorMap.get(editorKey);
-        if (editor == null) {
-            editor = new SQLTypeCellEditor(relatedColumn);
-            m_sqlCellEditorMap.put(editorKey, editor);
-        }
-        return editor;
-    }
 
     /**
      * Sets the {@link DataTableSpec}
@@ -366,6 +364,13 @@ public class DBTableCreatorConfiguration {
      */
     public void setTableSpec(final DataTableSpec spec) {
         m_tableSpec = spec;
+    }
+
+    /**
+     * @param typeConverterUtil
+     */
+    public void updateTypeConverter(final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
     }
 
     /**
@@ -410,16 +415,10 @@ public class DBTableCreatorConfiguration {
         throws NotConfigurableException {
         try {
             loadSettingsForModel(settings);
-
-            final DBSession dbSession = ((DBSessionPortObjectSpec)specs[0]).getDBSession();
-            final KNIMEDBProperties knimeDBProperties = dbSession.getKNIMEDBProperties();
-            final String dbIdentifier = knimeDBProperties.getIdentifierQuoteString();
-            loadSettingsForSqlEditor(dbIdentifier);
-
             m_tableSpec = (DataTableSpec)specs[1];
 
             if (m_tableSpec != null && (useDynamicSettings() || getColumns().isEmpty())) {
-                loadColumnSettingsFromTableSpec(m_tableSpec, knimeDBProperties, dbSession.getTypeConverterRegistry());
+                loadColumnSettingsFromTableSpec(m_tableSpec);
                 if (useDynamicSettings()) {
                     updateKeysWithDynamicSettings();
                 }
@@ -560,38 +559,15 @@ public class DBTableCreatorConfiguration {
      */
     public void saveSettingsForDialog(final NodeSettingsWO settings) throws InvalidSettingsException {
         saveSettingsForModel(settings);
-        saveSettingsForSqlEditor();
     }
 
-    /**
-     * A helper method to save settings of SQLTypeCellEditor to StringHistory
-     */
-    private void saveSettingsForSqlEditor() {
-        for (Entry<String, SQLTypeCellEditor> entry : m_sqlCellEditorMap.entrySet()) {
-            entry.getValue().saveSettings();
-        }
-    }
-
-    /**
-     * A helper method to load settings of SQLTypeCellEditor from StringHistory
-     *
-     * @param identifier identifier used to get the corresponding StringHistory
-     */
-    private void loadSettingsForSqlEditor(final String identifier) {
-        for (Entry<String, SQLTypeCellEditor> entry : m_sqlCellEditorMap.entrySet()) {
-            entry.getValue().loadSettings(entry.getKey() + "_" + identifier);
-        }
-    }
 
     /**
      * Load column settings from table spec
      *
      * @param spec DataTableSpec to load from
-     * @param knimeDBProperties
-     * @param dbTypeConverterRegistry
      */
-    public void loadColumnSettingsFromTableSpec(final DataTableSpec spec, final KNIMEDBProperties knimeDBProperties,
-        final DBTypeConverterRegistry dbTypeConverterRegistry) {
+    public void loadColumnSettingsFromTableSpec(final DataTableSpec spec) {
         if (spec == null) {
             throw new IllegalArgumentException("spec cannot be null");
         }
@@ -638,10 +614,7 @@ public class DBTableCreatorConfiguration {
             }
 
             if (!isMatched) { // No match on name-based and knime-based mapping, use default value
-                KNIME2DBTypeConverterFactory converterFactory =
-                    dbTypeConverterRegistry.getConverter(knimeDBProperties, colSpec.getType());
-                type = converterFactory.getSQLType().getName();
-
+                type = m_typeConverterUtil.getDefaultSQLType(colSpec.getType());
             }
 
             final ColumnElement elem = new ColumnElement(name, type, notNull);

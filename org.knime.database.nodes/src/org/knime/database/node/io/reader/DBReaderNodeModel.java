@@ -98,7 +98,7 @@ public class DBReaderNodeModel extends DBNodeModel {
         ////TK_TODO: we no longer need this once we have serialized all information in the DBDataObjectPortObject!!!!!
         final DBDataObject tmpData = session.getDBMetaDataReader().getDBDataObject(exec, data.getQuery());
         final DB2KNIMETypeConverterFactory[] converter =
-                session.getTypeConverterRegistry().getConverter(session.getKNIMEDBProperties(), tmpData.getDBTableSpec());
+                session.getTypeConverterRegistry().getConverters(session.getKNIMEDBProperties(), tmpData.getDBTableSpec());
         try (final DBRowOutput rowOutput =
                 session.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converter);) {
             final BufferedDataContainer container = exec.createDataContainer(rowOutput.getKNIMETableSpec());

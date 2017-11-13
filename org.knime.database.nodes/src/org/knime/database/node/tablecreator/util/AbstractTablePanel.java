@@ -591,4 +591,33 @@ abstract class AbstractTablePanel extends JPanel {
         }
     }
 
+    /**
+     * A helper method to set a key as primary key and on the same time set other keys as unique. Only one primary key
+     * is allowed.
+     *
+     * @param index the index of the key to set as primary key
+     */
+    protected void togglePrimaryKey(final int index) {
+        if (isPrimaryKeyActive(index)) {
+            setPrimaryKeyValueByRowIndex(index, false);
+        } else {
+            activateSelectedIndexAndDisableOthers(index);
+        }
+    }
+
+    private Boolean isPrimaryKeyActive(final int index) {
+        return (Boolean)getTableModel().getValueAt(index, KeyElement.PRIMARY_KEY_IDX);
+    }
+
+    private void activateSelectedIndexAndDisableOthers(final int index) {
+        for (int i = 0; i < getTableModel().getRowCount(); i++) {
+            boolean primaryKeyValue = ( i == index );
+            setPrimaryKeyValueByRowIndex(i, primaryKeyValue);
+        }
+    }
+
+    private void setPrimaryKeyValueByRowIndex(final int idx, final boolean value) {
+        getTableModel().setValueAt(value, idx, KeyElement.PRIMARY_KEY_IDX);
+    }
+
 }

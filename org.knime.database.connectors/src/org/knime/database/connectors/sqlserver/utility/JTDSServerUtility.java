@@ -52,15 +52,16 @@ package org.knime.database.connectors.sqlserver.utility;
  * Utility class for the JTDS Driver for SQL Server
  *
  * @author Ole Ostergaard, KNIME.com
+ * @author David Kolb, KNIME GmbH, Konstanz, Germany
  */
 public class JTDSServerUtility extends SQLServerUtility {
-    @SuppressWarnings("hiding")
+    /** The unique database identifier */
     private static String DATABASE_IDENTIFIER = "jtds";
 
     /**
-     * Default constructor with identifier for jtds
+     * Constructor.
      */
     public JTDSServerUtility() {
-        super(DATABASE_IDENTIFIER);
+        super(DATABASE_IDENTIFIER, new SQLServerJTDSDriverFactory());
     }
 }

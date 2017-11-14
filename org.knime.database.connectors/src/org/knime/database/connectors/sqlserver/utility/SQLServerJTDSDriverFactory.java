@@ -53,14 +53,15 @@ import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 /**
  * The driver factory for the open source JTDS SQL Server driver.
  *
- * @author Ole Ostergaard, KNIME.com
+ * @author Ole Ostergaard, KNIME GmbH, Konstanz, Germany
+ * @author David Kolb, KNIME GmbH, Konstanz, Germany
  */
 class SQLServerJTDSDriverFactory extends DefaultDBDriverFactory {
     /**Driver class name.*/
-    static final String DRIVER = "net.sourceforge.jtds.jdbc.Driver";
+    static final String DRIVER_NAME = "net.sourceforge.jtds.jdbc.Driver";
 
     /**Constructor.*/
     SQLServerJTDSDriverFactory() {
-        super(DRIVER, "lib/jtds-1.3.1.jar");
+        super(DRIVER_NAME, "lib/jtds-1.3.1.jar");
     }
 }

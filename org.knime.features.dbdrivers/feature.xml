@@ -6,8 +6,11 @@
       provider-name="KNIME AG, Zurich, Switzerland">
 
    <description>
-      This features contains connector nodes (including the needed JDBC drivers) for common databases
+      This features contains connector nodes (including the needed
+JDBC drivers) for common databases
 (currentl SQLite, PostgreSQL, and MySQL, ...).
+If you want to use the official Microsoft SQL server driver 
+please install the KNIME Microsoft JDBC Driver For SQL Server feature.
    </description>
 
    <copyright>

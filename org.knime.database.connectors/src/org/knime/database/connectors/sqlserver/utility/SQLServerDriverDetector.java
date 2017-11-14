@@ -54,12 +54,11 @@ import org.knime.core.node.port.database.DatabaseUtility;
 /**
  * Detects registered SQL Server Drivers.
  *
- * @author Ole Ostergaard, KNIME.com
+ * @author Ole Ostergaard, KNIME GmbH, Konstanz, Germany
+ * @author David Kolb, KNIME GmbH, Konstanz, Germany
  */
 public class SQLServerDriverDetector {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(SQLServerDriverDetector.class);
-
-    private static final String MS_DRIVER_NAME = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
 
     /**
      * Searches for drivers and returns preferred driver to use (external drivers are preferred).
@@ -70,11 +69,11 @@ public class SQLServerDriverDetector {
         String driverName;
 
         if (msDriverAvailable()) {
-            driverName = MS_DRIVER_NAME;
+            driverName = SQLServerDriverFactory.DRIVER_NAME;
             LOGGER.debug("Using Microsoft SQL Server Driver: " + driverName);
 
         } else {
-            driverName = SQLServerUtility.DRIVER;
+            driverName = SQLServerJTDSDriverFactory.DRIVER_NAME;
             LOGGER.debug("Using open source SQL Server Driver: " + driverName);
         }
 
@@ -89,9 +88,9 @@ public class SQLServerDriverDetector {
      * @return a pretty driver name for display purposes
      */
     public static String mapToPrettyDriverName(final String driverName) {
-        if (driverName.equals(MS_DRIVER_NAME)) {
+        if (driverName.equals(SQLServerDriverFactory.DRIVER_NAME)) {
             return String.format("Microsoft SQL Server Driver (%s)", driverName);
-        } else if (driverName.equals(SQLServerUtility.DRIVER)) {
+        } else if (driverName.equals(SQLServerJTDSDriverFactory.DRIVER_NAME)) {
             return String.format("Open-Source SQL Server Driver (%s)", driverName);
         } else {
             return driverName;
@@ -104,6 +103,6 @@ public class SQLServerDriverDetector {
      * @return <code>true</code> if the Microsoft driver has been registered, <code>false</code> otherwise
      */
     public static boolean msDriverAvailable() {
-        return DatabaseUtility.getJDBCDriverClasses().contains(MS_DRIVER_NAME);
+        return DatabaseUtility.getJDBCDriverClasses().contains(SQLServerDriverFactory.DRIVER_NAME);
     }
 }

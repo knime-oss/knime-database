@@ -49,73 +49,84 @@
 package org.knime.database.node.tablecreator.util;
 
 import java.util.List;
-
-import org.knime.core.data.DataType;
+import java.util.Set;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class TableCreatorKnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
+public class KeysPanelTableModel extends TableCreatorTableModel {
 
-    private static final long serialVersionUID = -9162709744442352718L;
+    private final DBTableCreatorConfiguration m_config;
 
-    private TypeConverterUtil m_typeConverterUtil;
+    private static final long serialVersionUID = -7732321107684604998L;
 
     /**
      * @param colNames
      * @param colClasses
      * @param elements
      */
-    TableCreatorKnimeBasedMappingPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
-        final List<RowElement> elements, final TypeConverterUtil typeConverterUtil) {
+    KeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
+        final List<RowElement> elements, final DBTableCreatorConfiguration config) {
         super(colNames, colClasses, elements);
-        m_typeConverterUtil = typeConverterUtil;
+        m_config = config;
     }
 
+    @SuppressWarnings("unchecked")
     @Override
-    protected void setValue(final Object aValue, final int rowIndex, final int columnIndex) {
-        if (aValue == null) {
+    protected void setValue(final Object value, final int rowIndex, final int columnIndex) {
+        if (value == null) {
             return;
         }
-        KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getElement(rowIndex);
-        switch (columnIndex) {
-            case KNIMEBasedMappingElement.KNIME_TYPE_IDX:
-                DataType knimeType = (DataType)aValue;
-                elem.setKnimeType(knimeType);
 
-                setValueAt(m_typeConverterUtil.getDefaultSQLType(knimeType), rowIndex,
-                    KNIMEBasedMappingElement.SQL_TYPE_IDX);
+        KeyElement elem = (KeyElement)getElement(rowIndex);
+        switch (columnIndex) {
+            case KeyElement.KEY_NAME_IDX:
+                elem.setName(value.toString());
                 break;
-            case KNIMEBasedMappingElement.SQL_TYPE_IDX:
-                elem.setSqlType(aValue.toString());
+            case KeyElement.KEY_COLUMNS_IDX:
+                elem.setColumnElements((Set<ColumnElement>)value);
                 break;
-            case KNIMEBasedMappingElement.NOT_NULL_IDX:
-                elem.setNotNull((Boolean)aValue);
+            case KeyElement.PRIMARY_KEY_IDX:
+                elem.setPrimaryKey((Boolean)value);
                 break;
             default:
                 break;
         }
+
     }
 
     @Override
     protected boolean isEditable(final int rowIndex, final int columnIndex) {
-        return true;
+        if (m_config.useDynamicSettings()) {
+            return false;
+        }
+        switch (columnIndex) {
+            case KeyElement.KEY_NAME_IDX:
+                return true;
+            case KeyElement.KEY_COLUMNS_IDX:
+                return false;
+            case KeyElement.PRIMARY_KEY_IDX:
+                return true;
+            default:
+                return false;
+        }
     }
 
     @Override
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-        KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getElement(rowIndex);
+        KeyElement elem = (KeyElement)getElement(rowIndex);
         switch (columnIndex) {
-            case KNIMEBasedMappingElement.KNIME_TYPE_IDX:
-                return elem.getKnimeType();
-            case KNIMEBasedMappingElement.SQL_TYPE_IDX:
-                return elem.getSqlType();
-            case KNIMEBasedMappingElement.NOT_NULL_IDX:
-                return elem.isNotNull();
+            case KeyElement.KEY_NAME_IDX:
+                return elem.getName();
+            case KeyElement.KEY_COLUMNS_IDX:
+                return elem.getColumnsString();
+            case KeyElement.PRIMARY_KEY_IDX:
+                return elem.isPrimaryKey();
             default:
-                return null;
+                break;
         }
+        return null;
     }
 
 }

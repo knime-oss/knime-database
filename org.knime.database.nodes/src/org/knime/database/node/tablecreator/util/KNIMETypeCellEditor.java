@@ -79,6 +79,15 @@ class KNIMETypeCellEditor extends DefaultCellEditor {
 
     private DataType m_oldValue;
 
+
+    /**
+     * Creates a new instance of KnimeTypeCellEditor
+     *
+     */
+    KNIMETypeCellEditor() {
+        this(new JComboBox<DataType>(), null);
+    }
+
     /**
      * Creates a new instance of KnimeTypeCellEditor
      *

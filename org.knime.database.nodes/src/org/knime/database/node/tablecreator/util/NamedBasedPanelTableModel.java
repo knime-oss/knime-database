@@ -54,38 +54,38 @@ import java.util.List;
  *
  * @author Mor_Kalla
  */
-public class TableCreatorNameBasedKeysPanelTableModel extends TableCreatorTableModel {
+public class NamedBasedPanelTableModel extends TableCreatorTableModel {
 
-
-    private static final long serialVersionUID = -7682729127945360386L;
+    private static final long serialVersionUID = -2966732087195507962L;
 
     /**
      * @param colNames
      * @param colClasses
      * @param elements
      */
-    TableCreatorNameBasedKeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements) {
+    NamedBasedPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements) {
         super(colNames, colClasses, elements);
     }
 
     @Override
-    protected void setValue(final Object aValue, final int rowIndex, final int columnIndex) {
-        if (aValue == null) {
+    protected void setValue(final Object value, final int rowIndex, final int columnIndex) {
+        if (value == null) {
             return;
         }
-        NameBasedKeysElement elem = (NameBasedKeysElement)getElement(rowIndex);
+
+        NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
-            case NameBasedKeysElement.NAME_PATTERN_IDX:
-                elem.setNamePattern(aValue.toString());
+            case NameBasedMappingElement.NAME_PATTERN_IDX:
+                elem.setNamePattern(value.toString());
                 break;
-            case NameBasedKeysElement.REGEX_IDX:
-                elem.setRegex((Boolean)aValue);
+            case NameBasedMappingElement.REGEX_IDX:
+                elem.setRegex(((Boolean)value).booleanValue());
                 break;
-            case NameBasedKeysElement.KEY_NAME_IDX:
-                elem.setKeyName(aValue.toString());
+            case NameBasedMappingElement.SQL_TYPE_IDX:
+                elem.setSqlType(value.toString());
                 break;
-            case NameBasedKeysElement.PRIMARY_KEY_IDX:
-                elem.setPrimaryKey((Boolean)aValue);
+            case NameBasedMappingElement.NOT_NULL_IDX:
+                elem.setNotNull(((Boolean)value).booleanValue());
                 break;
             default:
                 break;
@@ -99,19 +99,20 @@ public class TableCreatorNameBasedKeysPanelTableModel extends TableCreatorTableM
 
     @Override
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-        NameBasedKeysElement elem = (NameBasedKeysElement)getElement(rowIndex);
+        NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
-            case NameBasedKeysElement.NAME_PATTERN_IDX:
+            case NameBasedMappingElement.NAME_PATTERN_IDX:
                 return elem.getNamePattern();
-            case NameBasedKeysElement.REGEX_IDX:
+            case NameBasedMappingElement.REGEX_IDX:
                 return elem.isRegex();
-            case NameBasedKeysElement.KEY_NAME_IDX:
-                return elem.getKeyName();
-            case NameBasedKeysElement.PRIMARY_KEY_IDX:
-                return elem.isPrimaryKey();
+            case NameBasedMappingElement.SQL_TYPE_IDX:
+                return elem.getSqlType();
+            case NameBasedMappingElement.NOT_NULL_IDX:
+                return elem.isNotNull();
             default:
                 return null;
         }
     }
+
 
 }

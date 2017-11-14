@@ -57,7 +57,6 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)inSpecs[0];
 
         DBSession dbSession = dbSpec.getDBSession();
-        final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
         final KNIMEDBProperties knimeDBProperties = dbSession.getKNIMEDBProperties();
         final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
 

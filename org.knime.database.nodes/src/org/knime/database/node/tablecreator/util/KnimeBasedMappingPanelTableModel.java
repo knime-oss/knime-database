@@ -50,42 +50,46 @@ package org.knime.database.node.tablecreator.util;
 
 import java.util.List;
 
+import org.knime.core.data.DataType;
+
 /**
  *
  * @author Mor_Kalla
  */
-public class TableCreatorNamedBasedPanelTableModel extends TableCreatorTableModel {
+public class KnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
 
-    private static final long serialVersionUID = -2966732087195507962L;
+    private static final long serialVersionUID = -9162709744442352718L;
+
+    private TypeConverterUtil m_typeConverterUtil;
 
     /**
      * @param colNames
      * @param colClasses
      * @param elements
      */
-    TableCreatorNamedBasedPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements) {
+    KnimeBasedMappingPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
+        final List<RowElement> elements) {
         super(colNames, colClasses, elements);
     }
 
     @Override
-    protected void setValue(final Object aValue, final int rowIndex, final int columnIndex) {
-        if (aValue == null) {
+    protected void setValue(final Object value, final int rowIndex, final int columnIndex) {
+        if (value == null) {
             return;
         }
-
-        NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
+        KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
-            case NameBasedMappingElement.NAME_PATTERN_IDX:
-                elem.setNamePattern(aValue.toString());
+            case KNIMEBasedMappingElement.KNIME_TYPE_IDX:
+                DataType knimeType = (DataType)value;
+                elem.setKnimeType(knimeType);
+                setValueAt(m_typeConverterUtil.getDefaultSQLType(knimeType), rowIndex,
+                    KNIMEBasedMappingElement.SQL_TYPE_IDX);
                 break;
-            case NameBasedMappingElement.REGEX_IDX:
-                elem.setRegex(((Boolean)aValue).booleanValue());
+            case KNIMEBasedMappingElement.SQL_TYPE_IDX:
+                elem.setSqlType(value.toString());
                 break;
-            case NameBasedMappingElement.SQL_TYPE_IDX:
-                elem.setSqlType(aValue.toString());
-                break;
-            case NameBasedMappingElement.NOT_NULL_IDX:
-                elem.setNotNull(((Boolean)aValue).booleanValue());
+            case KNIMEBasedMappingElement.NOT_NULL_IDX:
+                elem.setNotNull((Boolean)value);
                 break;
             default:
                 break;
@@ -97,22 +101,26 @@ public class TableCreatorNamedBasedPanelTableModel extends TableCreatorTableMode
         return true;
     }
 
+    /**
+     * @param typeConverterUtil
+     */
+    public void setTypeconverterUtil(final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
+    }
+
     @Override
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-        NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
+        KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
-            case NameBasedMappingElement.NAME_PATTERN_IDX:
-                return elem.getNamePattern();
-            case NameBasedMappingElement.REGEX_IDX:
-                return elem.isRegex();
-            case NameBasedMappingElement.SQL_TYPE_IDX:
+            case KNIMEBasedMappingElement.KNIME_TYPE_IDX:
+                return elem.getKnimeType();
+            case KNIMEBasedMappingElement.SQL_TYPE_IDX:
                 return elem.getSqlType();
-            case NameBasedMappingElement.NOT_NULL_IDX:
+            case KNIMEBasedMappingElement.NOT_NULL_IDX:
                 return elem.isNotNull();
             default:
                 return null;
         }
     }
-
 
 }

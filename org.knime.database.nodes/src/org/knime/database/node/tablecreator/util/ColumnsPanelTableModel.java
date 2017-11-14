@@ -56,7 +56,7 @@ import org.apache.commons.lang3.StringUtils;
  *
  * @author Mor_Kalla
  */
-public class TableCreatorColumnsPanelTableModel extends TableCreatorTableModel {
+public class ColumnsPanelTableModel extends TableCreatorTableModel {
 
     private final DBTableCreatorConfiguration m_config;
 
@@ -65,7 +65,7 @@ public class TableCreatorColumnsPanelTableModel extends TableCreatorTableModel {
      * @param colClasses
      * @param elements
      */
-    TableCreatorColumnsPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
+    ColumnsPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
         final List<RowElement> elements, final DBTableCreatorConfiguration config) {
         super(colNames, colClasses, elements);
         m_config = config;

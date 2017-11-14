@@ -49,84 +49,69 @@
 package org.knime.database.node.tablecreator.util;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class TableCreatorKeysPanelTableModel extends TableCreatorTableModel {
+public class NameBasedKeysPanelTableModel extends TableCreatorTableModel {
 
-    private final DBTableCreatorConfiguration m_config;
 
-    private static final long serialVersionUID = -7732321107684604998L;
+    private static final long serialVersionUID = -7682729127945360386L;
 
     /**
      * @param colNames
      * @param colClasses
      * @param elements
      */
-    TableCreatorKeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
-        final List<RowElement> elements, final DBTableCreatorConfiguration config) {
+    NameBasedKeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements) {
         super(colNames, colClasses, elements);
-        m_config = config;
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     protected void setValue(final Object value, final int rowIndex, final int columnIndex) {
         if (value == null) {
             return;
         }
-
-        KeyElement elem = (KeyElement)getElement(rowIndex);
+        NameBasedKeysElement elem = (NameBasedKeysElement)getElement(rowIndex);
         switch (columnIndex) {
-            case KeyElement.KEY_NAME_IDX:
-                elem.setName(value.toString());
+            case NameBasedKeysElement.NAME_PATTERN_IDX:
+                elem.setNamePattern(value.toString());
                 break;
-            case KeyElement.KEY_COLUMNS_IDX:
-                elem.setColumnElements((Set<ColumnElement>)value);
+            case NameBasedKeysElement.REGEX_IDX:
+                elem.setRegex((Boolean)value);
                 break;
-            case KeyElement.PRIMARY_KEY_IDX:
+            case NameBasedKeysElement.KEY_NAME_IDX:
+                elem.setKeyName(value.toString());
+                break;
+            case NameBasedKeysElement.PRIMARY_KEY_IDX:
                 elem.setPrimaryKey((Boolean)value);
                 break;
             default:
                 break;
         }
-
     }
 
     @Override
     protected boolean isEditable(final int rowIndex, final int columnIndex) {
-        if (m_config.useDynamicSettings()) {
-            return false;
-        }
-        switch (columnIndex) {
-            case KeyElement.KEY_NAME_IDX:
-                return true;
-            case KeyElement.KEY_COLUMNS_IDX:
-                return false;
-            case KeyElement.PRIMARY_KEY_IDX:
-                return true;
-            default:
-                return false;
-        }
+        return true;
     }
 
     @Override
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-        KeyElement elem = (KeyElement)getElement(rowIndex);
+        NameBasedKeysElement elem = (NameBasedKeysElement)getElement(rowIndex);
         switch (columnIndex) {
-            case KeyElement.KEY_NAME_IDX:
-                return elem.getName();
-            case KeyElement.KEY_COLUMNS_IDX:
-                return elem.getColumnsString();
-            case KeyElement.PRIMARY_KEY_IDX:
+            case NameBasedKeysElement.NAME_PATTERN_IDX:
+                return elem.getNamePattern();
+            case NameBasedKeysElement.REGEX_IDX:
+                return elem.isRegex();
+            case NameBasedKeysElement.KEY_NAME_IDX:
+                return elem.getKeyName();
+            case NameBasedKeysElement.PRIMARY_KEY_IDX:
                 return elem.isPrimaryKey();
             default:
-                break;
+                return null;
         }
-        return null;
     }
 
 }

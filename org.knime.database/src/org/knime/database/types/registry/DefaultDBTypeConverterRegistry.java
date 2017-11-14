@@ -50,12 +50,15 @@ package org.knime.database.types.registry;
 
 import java.sql.SQLType;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
@@ -219,5 +222,32 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
             LOGGER.warn(
                 "Duplicate converter factory found. Duplicate entry class: " + converter.getClass().getCanonicalName());
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Set<SQLType> getSqlTypes() {
+                Set<SQLType> sqlTypes =
+                    Arrays.stream(DEFAULT_KNIME2DB).map(converter -> converter.getSQLType()).collect(Collectors.toSet());
+        sqlTypes.addAll(m_db.keySet());
+
+//        Set<SQLType> sqlTypes = m_knime.values().stream()
+//            .map(v -> v.stream().map(converter -> converter.getSQLType()).collect(Collectors.<SQLType>toSet());
+
+        //sqlTypes.addAll(m_db.keySet());
+        return sqlTypes;
+    }
+
+    /**
+     */
+    @Override
+    public Set<DataType> getKnimeTypes() {
+        Set<DataType> dataTypes =
+            Arrays.stream(DEFAULT_DB2KNIME).map(converter -> converter.getKNIMEType()).collect(Collectors.toSet());
+        dataTypes.addAll(m_knime.keySet());
+        return dataTypes;
+
     }
 }

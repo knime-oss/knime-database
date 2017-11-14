@@ -96,10 +96,14 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
      */
     public NameBasedKeysPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
         final String removeButtonText, final String removeAllButtonText) {
-        super(key, DEFAULT_TITLE, config,
-            new TableCreatorNameBasedKeysPanelTableModel(NameBasedKeysElement.COLUMN_NAMES,
-                NameBasedKeysElement.COLUMN_CLASSES, config.getRowElements(key)),
-            addButtonText, removeButtonText, removeAllButtonText);
+        super(key, DEFAULT_TITLE, config, createTableModel(key, config), addButtonText, removeButtonText,
+            removeAllButtonText);
+    }
+
+    private static NameBasedKeysPanelTableModel createTableModel(final String key,
+        final DBTableCreatorConfiguration config) {
+        return new NameBasedKeysPanelTableModel(NameBasedKeysElement.COLUMN_NAMES,
+            NameBasedKeysElement.COLUMN_CLASSES, config.getRowElements(key));
     }
 
     /**

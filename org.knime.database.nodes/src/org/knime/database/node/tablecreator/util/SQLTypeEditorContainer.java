@@ -65,14 +65,12 @@ public class SQLTypeEditorContainer {
      *
      * @param editorKey key used to retrieve the SQLTypeCellEditor
      * @param relatedColumn related column for the SQLTypeCellEditor
-     * @param typeConverterUtil
      * @return the SQLTypeCellEditor retrieved from the map
      */
-    public SQLTypeCellEditor getSqlTypeCellEditor(final String editorKey, final int relatedColumn,
-        final TypeConverterUtil typeConverterUtil) {
+    public SQLTypeCellEditor getSqlTypeCellEditor(final String editorKey, final int relatedColumn) {
         SQLTypeCellEditor editor = m_sqlCellEditorMap.get(editorKey);
         if (editor == null) {
-            editor = new SQLTypeCellEditor(relatedColumn, typeConverterUtil);
+            editor = new SQLTypeCellEditor(relatedColumn);
             m_sqlCellEditorMap.put(editorKey, editor);
         }
         return editor;
@@ -90,11 +88,11 @@ public class SQLTypeEditorContainer {
     /**
      * A helper method to load settings of SQLTypeCellEditor from StringHistory
      *
-     * @param identifier identifier used to get the corresponding StringHistory
+     * @param typeConverterUtil
      */
-    public void loadSettingsForSqlEditor(final String identifier) {
+    public void loadSettingsForSqlEditor(final TypeConverterUtil typeConverterUtil) {
         for (Entry<String, SQLTypeCellEditor> entry : m_sqlCellEditorMap.entrySet()) {
-            entry.getValue().loadSettings(entry.getKey() + "_" + identifier);
+            entry.getValue().loadSettings(entry.getKey(), typeConverterUtil);
         }
     }
 

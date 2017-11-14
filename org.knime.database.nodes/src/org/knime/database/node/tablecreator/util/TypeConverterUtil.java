@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.tablecreator.util;
 
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -56,23 +57,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
-import org.knime.core.data.DataCell;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
-import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.collection.SetCell;
-import org.knime.core.data.date.DateAndTimeCell;
-import org.knime.core.data.def.BooleanCell;
-import org.knime.core.data.def.DoubleCell;
-import org.knime.core.data.def.IntCell;
-import org.knime.core.data.def.LongCell;
-import org.knime.core.data.def.StringCell;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
@@ -80,24 +74,6 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  * @author Budi Yanto, KNIME.com
  */
 public class TypeConverterUtil {
-
-    /** Default SQL-Type for String */
-    static final String SQL_TYPE_STRING = "varchar(255)";
-
-    /** Default SQL-Type for Boolean */
-    static final String SQL_TYPE_BOOLEAN = "boolean";
-
-    /** Default SQL-Type for Integer */
-    static final String SQL_TYPE_INTEGER = "integer";
-
-    /** Default SQL-Type for Double */
-    static final String SQL_TYPE_DOUBLE = "numeric(30,10)";
-
-    /** Default SQL-Type for Timestamps */
-    static final String SQL_TYPE_DATEANDTIME = "timestamp";
-
-    /** Default SQL-Type for Binary */
-    static final String SQL_TYPE_BLOB = "blob";
 
     private final DBTypeConverterRegistry m_dbBTypeConverterRegistry;
 
@@ -115,19 +91,19 @@ public class TypeConverterUtil {
     }
 
     /**
+     * @return the knimeDBProperties
+     */
+    public KNIMEDBProperties getKnimeDBProperties() {
+        return m_knimeDBProperties;
+    }
+
+    /**
      * @param spec
      * @return the {@link List} of {@link DataType}s the user can choose from
      */
     public List<DataType> getKNIMETypeList(final DataTableSpec spec) {
-        final Set<DataType> basicTypes = new HashSet<>();
-        final DataType generalType = DataType.getType(DataCell.class);
-        basicTypes.add(generalType);
-        basicTypes.add(BooleanCell.TYPE);
-        basicTypes.add(IntCell.TYPE);
-        basicTypes.add(LongCell.TYPE);
-        basicTypes.add(DoubleCell.TYPE);
-        basicTypes.add(StringCell.TYPE);
-        basicTypes.add(DateAndTimeCell.TYPE);
+
+        final List<DataType> basicTypes = getAllKnimeTypes();
 
         final Set<DataType> types = new HashSet<>();
         types.addAll(basicTypes);
@@ -151,53 +127,74 @@ public class TypeConverterUtil {
         return typeList;
     }
 
+    //    /**
+    //     * @param spec
+    //     * @return the {@link List} of {@link DataType}s the user can choose from
+    //     */
+    //    public List<DataType> getKNIMETypeList(final DataTableSpec spec) {
+    //        final Set<DataType> basicTypes = new HashSet<>();
+    //        final DataType generalType = DataType.getType(DataCell.class);
+    //        basicTypes.add(generalType);
+    //        basicTypes.add(BooleanCell.TYPE);
+    //        basicTypes.add(IntCell.TYPE);
+    //        basicTypes.add(LongCell.TYPE);
+    //        basicTypes.add(DoubleCell.TYPE);
+    //        basicTypes.add(StringCell.TYPE);
+    //        basicTypes.add(DateAndTimeCell.TYPE);
+    //
+    //        final Set<DataType> types = new HashSet<>();
+    //        types.addAll(basicTypes);
+    //        for (DataType type : basicTypes) {
+    //            types.add(ListCell.getCollectionType(type));
+    //            types.add(SetCell.getCollectionType(type));
+    //        }
+    //        //also add the types from the input spec if available
+    //        if (spec != null) {
+    //            for (DataColumnSpec colSpec : spec) {
+    //                final DataType type = colSpec.getType();
+    //                types.add(type);
+    //                if (!type.isCollectionType()) {
+    //                    types.add(ListCell.getCollectionType(type));
+    //                    types.add(SetCell.getCollectionType(type));
+    //                }
+    //            }
+    //        }
+    //        final List<DataType> typeList = new ArrayList<>(types);
+    //        Collections.sort(typeList, DataTypeNameSorter.getInstance());
+    //        return typeList;
+    //    }
+
     /**
-     * @return
+     * @return @{Map<DataType, Set<String>>} Knime data types with their compatible sql types
      */
     public Map<DataType, Set<String>> getSqlTypesMap() {
 
-        //return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, null);
-
+        List<DataType> knimeTypes = getAllKnimeTypes();
         Map<DataType, Set<String>> map = new LinkedHashMap<>();
-        // BooleanCell
-        Set<String> compatibleTypes = new TreeSet<>();
-        compatibleTypes.add(SQL_TYPE_BOOLEAN);
-        map.put(BooleanCell.TYPE, compatibleTypes);
+        Set<String> compatibleTypes;
 
-        // IntCell
-        compatibleTypes = new TreeSet<>();
-        compatibleTypes.add(SQL_TYPE_INTEGER);
-        map.put(IntCell.TYPE, compatibleTypes);
+        for (DataType knimeType : knimeTypes) {
+            KNIME2DBTypeConverterFactory[] converterFactories =
+                m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, knimeType);
 
-        // DoubleCell
-        compatibleTypes = new TreeSet<>();
-        compatibleTypes.add(SQL_TYPE_DOUBLE);
-        map.put(DoubleCell.TYPE, compatibleTypes);
+            compatibleTypes = Arrays.stream(converterFactories)
+                .map(converterFactory -> converterFactory.getSQLType().getName()).collect(Collectors.toSet());
 
-        // DateAndTimeCell
-        compatibleTypes = new TreeSet<>();
-        compatibleTypes.add(SQL_TYPE_DATEANDTIME);
-        map.put(DateAndTimeCell.TYPE, compatibleTypes);
-
-        // BinaryObjectDataCell
-        compatibleTypes = new TreeSet<>();
-        compatibleTypes.add(SQL_TYPE_BLOB);
-        map.put(BinaryObjectDataCell.TYPE, compatibleTypes);
-
-        // StringCell
-        compatibleTypes = new TreeSet<>();
-        compatibleTypes.add(SQL_TYPE_STRING);
-        map.put(StringCell.TYPE, compatibleTypes);
+            map.put(knimeType, compatibleTypes);
+        }
 
         return map;
+    }
+
+    private List<DataType> getAllKnimeTypes() {
+        return m_dbBTypeConverterRegistry.getKnimeTypes().stream().collect(Collectors.toList());
     }
 
     /**
      * @return all supported SQL types
      */
     public List<String> getSqlTypes() {
-        return Arrays.asList(new String[]{SQL_TYPE_BOOLEAN, SQL_TYPE_INTEGER, SQL_TYPE_DOUBLE, SQL_TYPE_DATEANDTIME,
-            SQL_TYPE_BLOB, SQL_TYPE_STRING});
+        return m_dbBTypeConverterRegistry.getSqlTypes().stream().map(SQLType::getName).collect(Collectors.toList());
     }
 
     /**

@@ -95,11 +95,9 @@ public class ColumnsPanel extends AbstractTablePanel {
      *
      * @param key key used to store settings to NodeSettingsWO
      * @param config config to store all of the settings
-     * @param typeConverterUtil
      */
-    public ColumnsPanel(final String key, final DBTableCreatorConfiguration config,
-        final TypeConverterUtil typeConverterUtil) {
-        this(key, config, null, null, null, typeConverterUtil);
+    public ColumnsPanel(final String key, final DBTableCreatorConfiguration config) {
+        this(key, config, null, null, null);
     }
 
     /**
@@ -110,27 +108,17 @@ public class ColumnsPanel extends AbstractTablePanel {
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
-     * @param typeConverterUtil
      */
     public ColumnsPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
-        final String removeButtonText, final String removeAllButtonText,final TypeConverterUtil typeConverterUtil) {
-        super(key,
-            DEFAULT_TITLE, config, new TableCreatorColumnsPanelTableModel(ColumnElement.COLUMN_NAMES,
-                ColumnElement.COLUMN_CLASSES, config.getRowElements(key), config),
-            addButtonText, removeButtonText, removeAllButtonText);
+        final String removeButtonText, final String removeAllButtonText) {
+        super(key, DEFAULT_TITLE, config, createTableModel(key, config), addButtonText, removeButtonText,
+            removeAllButtonText);
+    }
 
-        m_typeConverterUtil = typeConverterUtil;
-
-        SQLTypeEditorContainer sqlTypeEditorContainer = config.getSQLTypeEditorContainer();
-        m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(key, SQLTypeCellEditor.NO_RELATED_COLUMN,
-            m_typeConverterUtil);
-
-        sqlTypeEditorContainer.loadSettingsForSqlEditor("\"");
-
-        // Adapts column "Column Type"
-        TableColumnModel columnModel = getTable().getColumnModel();
-        columnModel.getColumn(ColumnElement.COLUMN_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
-
+    private static ColumnsPanelTableModel createTableModel(final String key,
+        final DBTableCreatorConfiguration config) {
+        return new ColumnsPanelTableModel(ColumnElement.COLUMN_NAMES, ColumnElement.COLUMN_CLASSES,
+            config.getRowElements(key), config);
     }
 
     /**
@@ -138,20 +126,19 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
+        SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
+        m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(getKey(), SQLTypeCellEditor.NO_RELATED_COLUMN);
+
+        // Adapts column "Column Type"
+        columnModel.getColumn(ColumnElement.COLUMN_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
+
         // Adapts column "Column Name"
         columnModel.getColumn(ColumnElement.COLUMN_NAME_IDX).setCellEditor(new NameCellEditor());
 
         // Adapts column "Not Null"
         columnModel.getColumn(ColumnElement.NOT_NULL_IDX).setMinWidth(NOT_NULL_SIZE);
         columnModel.getColumn(ColumnElement.NOT_NULL_IDX).setMaxWidth(NOT_NULL_SIZE);
-    }
 
-
-    /**
-     * @param typeConverterUtil
-     */
-    public void updateTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
     }
 
     /**
@@ -276,6 +263,15 @@ public class ColumnsPanel extends AbstractTablePanel {
         } else {
             super.onLoad();
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void onLoadAndSetTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
+        super.onLoadAndSetTypeConverterUtil(typeConverterUtil);
     }
 
     /**

@@ -93,11 +93,9 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
      *
      * @param key key used to store settings to NodeSettingsWO
      * @param config config to store all of the settings
-     * @param typeConverterUtil
      */
-    public NameBasedMappingPanel(final String key, final DBTableCreatorConfiguration config,
-        final TypeConverterUtil typeConverterUtil) {
-        this(key, config, null, null, null, typeConverterUtil);
+    public NameBasedMappingPanel(final String key, final DBTableCreatorConfiguration config) {
+        this(key, config, null, null, null);
     }
 
     /**
@@ -108,32 +106,31 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
-     * @param typeConverterUtil
      */
     public NameBasedMappingPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
-        final String removeButtonText, final String removeAllButtonText, final TypeConverterUtil typeConverterUtil) {
-        super(key, DEFAULT_TITLE, config,
-            new TableCreatorNamedBasedPanelTableModel(NameBasedMappingElement.COLUMN_NAMES,
-                NameBasedMappingElement.COLUMN_CLASSES, config.getRowElements(key)),
-            addButtonText, removeButtonText, removeAllButtonText);
-
-        m_typeConverterUtil = typeConverterUtil;
-
-        SQLTypeEditorContainer sqlTypeEditorContainer = config.getSQLTypeEditorContainer();
-        m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS,
-            SQLTypeCellEditor.NO_RELATED_COLUMN, m_typeConverterUtil);
-
-        // Adapts column "SQL Type"
-        TableColumnModel columnModel = getTable().getColumnModel();
-        columnModel.getColumn(NameBasedMappingElement.SQL_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
+        final String removeButtonText, final String removeAllButtonText) {
+        super(key, DEFAULT_TITLE, config, createTableModel(key, config), addButtonText, removeButtonText,
+            removeAllButtonText);
     }
 
+    private static NamedBasedPanelTableModel createTableModel(final String key,
+        final DBTableCreatorConfiguration config) {
+        return new NamedBasedPanelTableModel(NameBasedMappingElement.COLUMN_NAMES,
+            NameBasedMappingElement.COLUMN_CLASSES, config.getRowElements(key));
+    }
 
     /**
      * {@inheritDoc}
      */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
+
+        SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
+        m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS,
+            SQLTypeCellEditor.NO_RELATED_COLUMN);
+
+        // Adapts column "SQL Type"
+        columnModel.getColumn(NameBasedMappingElement.SQL_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
 
         // Adapts column "Regex"
         int colIdx = NameBasedMappingElement.REGEX_IDX;
@@ -166,6 +163,15 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         return new NameBasedMappingElement(NameBasedMappingElement.DEFAULT_NAME_PATTERN,
             NameBasedMappingElement.DEFAULT_IS_REGEX, m_typeConverterUtil.getDefaultSQLType(StringCell.TYPE),
             NameBasedMappingElement.DEFAULT_NOT_NULL);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void onLoadAndSetTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
+        super.onLoadAndSetTypeConverterUtil(typeConverterUtil);
     }
 
     /**

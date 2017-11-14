@@ -101,13 +101,11 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
     private int m_col;
 
-    final TypeConverterUtil m_typeConverterUtil;
-
     /**
      * Creates a new instance of SQLTypeCellEditor
      */
-    SQLTypeCellEditor(final TypeConverterUtil typeConverterUtil) {
-        this(NO_RELATED_COLUMN, typeConverterUtil);
+    SQLTypeCellEditor() {
+        this(NO_RELATED_COLUMN);
     }
 
     /**
@@ -115,8 +113,8 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      *
      * @param relatedColumn
      */
-    SQLTypeCellEditor(final int relatedColumn, final TypeConverterUtil typeConverterUtil) {
-        this(new JComboBox<String>(), relatedColumn, typeConverterUtil);
+    SQLTypeCellEditor(final int relatedColumn) {
+        this(new JComboBox<String>(), relatedColumn);
     }
 
     /**
@@ -125,13 +123,11 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      * @param comboBox
      * @param relatedColumn
      */
-    private SQLTypeCellEditor(final JComboBox<String> comboBox, final int relatedColumn,
-        final TypeConverterUtil typeConverterUtil) {
+    private SQLTypeCellEditor(final JComboBox<String> comboBox, final int relatedColumn) {
         super(comboBox);
         initializeComboBox(comboBox);
         m_relatedColumn = relatedColumn;
         m_relatedKey = DEFAULT_MODEL_KEY;
-        m_typeConverterUtil = typeConverterUtil;
     }
 
     /**
@@ -322,26 +318,27 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     /**
      * Load SQL data types from StringHistory
      *
-     * @param identifier identifier used to get the corresponding StringHistory
+     * @param key identifier used to get the corresponding StringHistory
      */
-    void loadSettings(final String identifier) {
-        m_dbIdentifier = identifier;
+    void loadSettings(final String key, final TypeConverterUtil typeConverterUtil) {
+
+        m_dbIdentifier = key + "_" + typeConverterUtil.getKnimeDBProperties().getIdentifierQuoteString();
         m_models.clear();
 
         // Load from StringHistory if it is available
-        String historyId = createHistoryId(identifier);
+        String historyId = createHistoryId(m_dbIdentifier);
         String[] data = StringHistory.getInstance(historyId, STRING_HISTORY_MAX_ENTRY).getHistory();
         for (String elem : data) {
             String[] history = elem.split("\\" + STRING_HISTORY_DELIMITER);
             addElement(history[0].trim(), history[1].trim());
         }
 
-        if (m_models.size() < 1) {
+        if (m_models.isEmpty()) {
             if (m_relatedColumn == NO_RELATED_COLUMN) {
-                SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(m_typeConverterUtil.getSqlTypes());
+                SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(typeConverterUtil.getSqlTypes());
                 m_models.put(DEFAULT_MODEL_KEY, model);
             } else {
-                for (Entry<DataType, Set<String>> entry : m_typeConverterUtil.getSqlTypesMap().entrySet()) {
+                for (Entry<DataType, Set<String>> entry : typeConverterUtil.getSqlTypesMap().entrySet()) {
                     SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(entry.getValue());
                     m_models.put(entry.getKey().toString(), model);
                 }

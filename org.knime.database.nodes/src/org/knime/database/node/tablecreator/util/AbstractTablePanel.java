@@ -483,6 +483,16 @@ abstract class AbstractTablePanel extends JPanel {
         }
     }
 
+
+    /**
+     * Actions invoked during load with @{TypeConverterUtil}
+     * @param typeConverterUtil
+     */
+    public void onLoadAndSetTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
+        getConfig().getSQLTypeEditorContainer().loadSettingsForSqlEditor(typeConverterUtil);
+        onLoad();
+    }
+
     /**
      * Actions invoked during save
      *

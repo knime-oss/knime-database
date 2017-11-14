@@ -120,10 +120,14 @@ public class KeysPanel extends AbstractTablePanel {
      */
     public KeysPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
         final String removeButtonText, final String removeAllButtonText) {
-        super(key,
-            DEFAULT_TITLE, config, new TableCreatorKeysPanelTableModel(KeyElement.COLUMN_NAMES,
-                KeyElement.COLUMN_CLASSES, config.getRowElements(key), config),
-            addButtonText, removeButtonText, removeAllButtonText);
+        super(key, DEFAULT_TITLE, config, createTableModel(key, config), addButtonText, removeButtonText,
+            removeAllButtonText);
+    }
+
+    private static KeysPanelTableModel createTableModel(final String key,
+        final DBTableCreatorConfiguration config) {
+        return new KeysPanelTableModel(KeyElement.COLUMN_NAMES, KeyElement.COLUMN_CLASSES,
+            config.getRowElements(key), config);
     }
 
     /**
@@ -139,7 +143,6 @@ public class KeysPanel extends AbstractTablePanel {
         columnModel.getColumn(KeyElement.PRIMARY_KEY_IDX).setMaxWidth(PRIMARY_KEY_SIZE);
         columnModel.getColumn(KeyElement.PRIMARY_KEY_IDX).setCellEditor(new RadioButtonCellEditor());
         columnModel.getColumn(KeyElement.PRIMARY_KEY_IDX).setCellRenderer(new RadioButtonCellRenderer());
-
     }
 
     /**

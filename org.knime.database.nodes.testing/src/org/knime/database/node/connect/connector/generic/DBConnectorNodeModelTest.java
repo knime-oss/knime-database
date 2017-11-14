@@ -18,22 +18,31 @@
 
 package org.knime.database.node.connect.connector.generic;
 
-import static org.junit.Assert.assertNotNull;
+import static org.hamcrest.Matchers.arrayWithSize;
+import static org.hamcrest.Matchers.nullValue;
+import static org.junit.Assert.assertThat;
 
 import org.junit.Test;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.node.AbstractNodeModelTest;
 
 @SuppressWarnings("javadoc")
-public class DBConnectorNodeModelTest {
+public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorNodeModel> {
+
+	@Override
+	protected DBConnectorNodeModel createNodeModel() {
+		final DBConnectorNodeFactory factory = new DBConnectorNodeFactory();
+		return factory.createNodeModel();
+	}
 
 	@Test
-	public void canCreateNodeModel() {
-		final DBConnectorNodeModel nodeModel = createNodeModel();
-		assertNotNull(nodeModel);
+	public void canConfigureAfterCreation() throws Throwable {
+		// when
+		final PortObjectSpec[] actual = m_nodeModelInvoker.configureModel(new PortObjectSpec[0]);
+
+		// then
+		assertThat(actual, arrayWithSize(1));
+		assertThat(actual[0], nullValue());
 	}
 
-	private DBConnectorNodeModel createNodeModel() {
-		final DBConnectorNodeFactory factory = new DBConnectorNodeFactory();
-		final DBConnectorNodeModel nodeModel = factory.createNodeModel();
-		return nodeModel;
-	}
 }

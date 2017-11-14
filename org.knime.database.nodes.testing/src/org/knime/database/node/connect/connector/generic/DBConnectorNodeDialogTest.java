@@ -23,7 +23,6 @@ import static org.junit.Assert.assertTrue;
 
 import javax.swing.JFrame;
 
-import org.junit.BeforeClass;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.core.node.NodeSettings;
@@ -31,25 +30,22 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.workflow.NodeContainer;
-import org.knime.core.node.workflow.NodeContext;
+import org.knime.database.node.AbstractNodeDialogTest;
 import org.knime.database.node.connect.connector.generic.domain.DBSessionSettings;
-import org.mockito.Mockito;
 
 @SuppressWarnings("javadoc")
-public class DBConnectorNodeDialogTest {
+public class DBConnectorNodeDialogTest extends AbstractNodeDialogTest<DBConnectorNodeDialog> {
 
-	@BeforeClass
-	public static void setUpContainer() {
-		final NodeContainer nodeContainer = Mockito.mock(NodeContainer.class);
-		NodeContext.pushContext(nodeContainer);
+	@Override
+	public DBConnectorNodeDialog createNodeDialog() {
+		final DBConnectorNodeFactory factory = new DBConnectorNodeFactory();
+		assertTrue(factory.hasDialog());
+		return (DBConnectorNodeDialog) factory.createNodeDialogPane();
 	}
 
 	@Test
 	public void canCreateDialogPane() {
-		final DBConnectorNodeFactory factory = new DBConnectorNodeFactory();
-		assertTrue(factory.hasDialog());
-		final DBConnectorNodeDialog dialogPane = (DBConnectorNodeDialog) factory.createNodeDialogPane();
+		final DBConnectorNodeDialog dialogPane = createNodeDialog();
 		assertNotNull(dialogPane);
 	}
 
@@ -57,7 +53,7 @@ public class DBConnectorNodeDialogTest {
 	@Ignore("For a manual testing only!")
 	public void showDialogPane() throws InterruptedException, NotConfigurableException {
 
-		final DBConnectorNodeDialog dialog = new DBConnectorNodeDialog();
+		final DBConnectorNodeDialog dialog = createNodeDialog();
 
 		final NodeSettings settings = new NodeSettings("some_key");
 		final DBSessionSettings sessionSettings = new DBSessionSettings();
@@ -84,5 +80,6 @@ public class DBConnectorNodeDialogTest {
 		frame.setVisible(true);
 		Thread.sleep(600_000);
 	}
+
 
 }

@@ -375,8 +375,8 @@ public class ColumnsPanel extends AbstractTablePanel {
         final JMenu subMenu = new JMenu("Set type to");
         menu.add(subMenu);
         for (int i = 0; i < m_sqlTypeEditor.getSize(); i++) {
-            String type = m_sqlTypeEditor.getElementAt(i);
-            final JMenuItem item = new JMenuItem(type);
+            SQLTypeUI type = m_sqlTypeEditor.getElementAt(i);
+            final JMenuItem item = new JMenuItem(type.toString());
             item.addActionListener(new ActionListener() {
 
                 @Override
@@ -413,7 +413,7 @@ public class ColumnsPanel extends AbstractTablePanel {
                         JOptionPane.ERROR_MESSAGE);
                 } else { // Everything is okay, set to new type
                     newType = newType.trim();
-                    m_sqlTypeEditor.addElement(newType);
+                    m_sqlTypeEditor.addElement(new SQLTypeUI(newType));
 
                     for (final int row : getTable().getSelectedRows()) {
                         getTableModel().setValueAt(newType, row, ColumnElement.COLUMN_TYPE_IDX);

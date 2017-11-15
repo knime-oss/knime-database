@@ -53,6 +53,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -229,16 +230,48 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      */
     @Override
     public Set<SQLType> getSqlTypes() {
-                Set<SQLType> sqlTypes =
-                    Arrays.stream(DEFAULT_KNIME2DB).map(converter -> converter.getSQLType()).collect(Collectors.toSet());
+        Set<SQLType> sqlTypes =
+            Arrays.stream(DEFAULT_KNIME2DB).map(converter -> converter.getSQLType()).collect(Collectors.toSet());
         sqlTypes.addAll(m_db.keySet());
-
-//        Set<SQLType> sqlTypes = m_knime.values().stream()
-//            .map(v -> v.stream().map(converter -> converter.getSQLType()).collect(Collectors.<SQLType>toSet());
-
-        //sqlTypes.addAll(m_db.keySet());
         return sqlTypes;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<DataType, Set<SQLType>> getSqlTypesMap() {
+
+        Map<DataType, Set<SQLType>> sqlTypesMap = new HashMap<>();
+        for (DataType type : m_knime.keySet()) {
+            Set<SQLType> sqlTypes = new HashSet<>();
+            for (KNIME2DBTypeConverterFactory converterFactory : m_knime.get(type)) {
+                sqlTypes.add(converterFactory.getSQLType());
+            }
+            sqlTypesMap.put(type, sqlTypes);
+        }
+
+        sqlTypesMap = addDefaultSqlTypeToMap(sqlTypesMap);
+
+        return sqlTypesMap;
+    }
+
+    private Map<DataType, Set<SQLType>> addDefaultSqlTypeToMap(final Map<DataType, Set<SQLType>> sqlTypesMap) {
+
+        for (int i=0; i<DEFAULT_KNIME2DB.length;i++) {
+            DataType type = DEFAULT_KNIME2DB[i].getSupportedKNIMEType();
+            SQLType sqlType = DEFAULT_KNIME2DB[i].getSQLType();
+            if (sqlTypesMap.containsKey(type)) {
+                sqlTypesMap.get(type).add(sqlType);
+            }else {
+                Set<SQLType> sqlTypes = new HashSet<>(Arrays.asList(sqlType));
+                sqlTypesMap.put(type, sqlTypes);
+            }
+         }
+
+        return sqlTypesMap;
+    }
+
 
     /**
      */

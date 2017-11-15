@@ -67,7 +67,10 @@ public class DBTypeConverterBit extends AbstractDB2KNIMETypeConverter<BooleanCel
     /**The only instance.*/
     public static final DB2KNIMETypeConverter INSTANCE = new DBTypeConverterBoolean();
 
-    private DBTypeConverterBit() {
+    /**Constructor for class DBTypeConverterBit.
+     *
+     */
+    public DBTypeConverterBit() {
         super("Bit converter", DBTypeConverterFactory.V_3_3_0, BooleanCell.TYPE, JDBCType.BIT);
     }
 

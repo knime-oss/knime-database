@@ -65,7 +65,10 @@ public class DBTypeConverterSmallInt extends AbstractDB2KNIMETypeConverter<IntCe
 
 
 
-    private DBTypeConverterSmallInt() {
+    /**Constructor for class DBTypeConverterSmallInt.
+     *
+     */
+    public DBTypeConverterSmallInt() {
         super("Smallint converter", DBTypeConverterFactory.V_3_3_0, IntCell.TYPE, JDBCType.SMALLINT);
     }
 

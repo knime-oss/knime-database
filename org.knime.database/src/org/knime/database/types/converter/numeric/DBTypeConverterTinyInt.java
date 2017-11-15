@@ -65,7 +65,10 @@ public class DBTypeConverterTinyInt extends AbstractDB2KNIMETypeConverter<IntCel
 
 
 
-    private DBTypeConverterTinyInt() {
+    /**Constructor for class DBTypeConverterTinyInt.
+     *
+     */
+    public DBTypeConverterTinyInt() {
         super("Tinyint converter", DBTypeConverterFactory.V_3_3_0, IntCell.TYPE, JDBCType.TINYINT);
     }
 

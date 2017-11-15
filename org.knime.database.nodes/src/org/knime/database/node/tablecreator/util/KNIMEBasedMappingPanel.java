@@ -347,9 +347,9 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
             final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
             final String modelKey = elem.getKnimeType().toString();
             for (int i = 0; i < m_sqlTypeEditor.getSize(modelKey); i++) {
-                final String type = m_sqlTypeEditor.getElementAt(modelKey, i);
-                if (typeHash.add(type)) {
-                    final JMenuItem item = new JMenuItem(type);
+                final SQLTypeUI type = m_sqlTypeEditor.getElementAt(modelKey, i);
+                if (typeHash.add(type.toString())) {
+                    final JMenuItem item = new JMenuItem(type.toString());
                     item.addActionListener(new ActionListener() {
 
                         @Override
@@ -394,7 +394,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
 
                     for (final int row : getTable().getSelectedRows()) {
                         final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
-                        m_sqlTypeEditor.addElement(elem.getKnimeType().toString(), newType);
+                        m_sqlTypeEditor.addElement(elem.getKnimeType().toString(), new SQLTypeUI(newType));
                         getTableModel().setValueAt(newType, row, KNIMEBasedMappingElement.SQL_TYPE_IDX);
                     }
                 }

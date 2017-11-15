@@ -49,6 +49,7 @@
 package org.knime.database.types.registry;
 
 import java.sql.SQLType;
+import java.util.Map;
 import java.util.Set;
 
 import org.knime.core.data.DataTableSpec;
@@ -115,6 +116,11 @@ public interface DBTypeConverterRegistry {
      * @return all the supported sql types based on converter factories
      */
     Set<SQLType> getSqlTypes();
+
+    /**
+     * @return all the supported sql types based on converter factories
+     */
+    Map<DataType, Set<SQLType>> getSqlTypesMap();
 
     /**
      * @return all the supported knime types based on converter factories

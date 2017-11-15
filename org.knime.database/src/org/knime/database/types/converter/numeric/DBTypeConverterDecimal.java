@@ -67,7 +67,10 @@ public class DBTypeConverterDecimal extends AbstractDB2KNIMETypeConverter<Double
     /**The only instance.*/
     public static final DBTypeConverterDecimal INSTANCE = new DBTypeConverterDecimal();
 
-    private DBTypeConverterDecimal() {
+    /**Constructor for class DBTypeConverterDecimal.
+     *
+     */
+    public DBTypeConverterDecimal() {
         super("Float converter", DBTypeConverterFactory.V_3_3_0, DoubleCell.TYPE, JDBCType.DECIMAL);
     }
 

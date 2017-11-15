@@ -66,7 +66,10 @@ public class DBTypeConverterReal extends AbstractDB2KNIMETypeConverter<DoubleCel
     /**The only instance.*/
     public static final DBTypeConverterReal INSTANCE = new DBTypeConverterReal();
 
-    private DBTypeConverterReal() {
+    /**Constructor for class DBTypeConverterReal.
+     *
+     */
+    public DBTypeConverterReal() {
         super("Float converter", DBTypeConverterFactory.V_3_3_0, DoubleCell.TYPE, JDBCType.REAL);
     }
 

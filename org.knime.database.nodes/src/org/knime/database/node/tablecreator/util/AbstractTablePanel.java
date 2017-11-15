@@ -500,6 +500,7 @@ abstract class AbstractTablePanel extends JPanel {
      */
     public void onSave() throws InvalidSettingsException {
         stopCellEditing();
+        getConfig().getSQLTypeEditorContainer().saveSettingsForSqlEditor();
     }
 
     /**

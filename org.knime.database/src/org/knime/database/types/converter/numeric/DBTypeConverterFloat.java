@@ -66,7 +66,10 @@ public class DBTypeConverterFloat extends AbstractDB2KNIMETypeConverter<DoubleCe
     /**The only instance.*/
     public static final DBTypeConverterFloat INSTANCE = new DBTypeConverterFloat();
 
-    private DBTypeConverterFloat() {
+    /**Constructor for class DBTypeConverterFloat.
+     *
+     */
+    public DBTypeConverterFloat() {
         super("Float converter", DBTypeConverterFactory.V_3_3_0, DoubleCell.TYPE, JDBCType.FLOAT);
     }
 

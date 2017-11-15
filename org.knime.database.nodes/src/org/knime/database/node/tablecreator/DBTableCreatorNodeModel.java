@@ -13,6 +13,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.node.tablecreator.util.DBTableCreatorConfiguration;
@@ -23,6 +24,7 @@ import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
+import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
@@ -32,8 +34,9 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  */
 public class DBTableCreatorNodeModel extends DBNodeModel {
 
-    //    private static final String FLOW_VARIABLE_SCHEMA = "schema";
-    //    private static final String FLOW_VARIABLE_TABLE_NAME = "tableName";
+    private static final String FLOW_VARIABLE_SCHEMA = "schema";
+
+    private static final String FLOW_VARIABLE_TABLE_NAME = "tableName";
 
     private final DBTableCreatorConfiguration m_config = new DBTableCreatorConfiguration();
 
@@ -60,7 +63,8 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final KNIMEDBProperties knimeDBProperties = dbSession.getKNIMEDBProperties();
         final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
 
-        final TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbTypeConverterRegistry, knimeDBProperties);
+        final TypeConverterUtil typeConverterUtil =
+            new TypeConverterUtil(dbTypeConverterRegistry, knimeDBProperties, dbSession.getDBType().getName());
 
         m_config.updateTypeConverter(typeConverterUtil);
         m_config.setTableSpec((DataTableSpec)inSpecs[1]);
@@ -79,25 +83,26 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("At least one column must be defined.");
         }
 
-//        final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
-//        final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
+        final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
+        final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
 
-        //        final DBTableCreator tableCreator = conn.getUtility().getTableCreator(m_config.getSchema(), getTableName(),
-        //            m_config.isTempTable());
-        //
-        //
-        //
-        //
-        //        final List<DBColumn> columns = m_config.getColumns();
-        //        final List<DBKey> keys = m_config.getKeys();
-        //        try {
-        //            tableCreator.validateSettings(m_config.ifNotExists(),
-        //                columns.toArray(new DBColumn[columns.size()]), keys.toArray(new DBKey[keys.size()]),
-        //                m_config.getAdditionalOptions());
-        //        } catch (Exception e) {
-        //            throw new InvalidSettingsException(e.getMessage());
-        //        }
-        //        pushFlowVariables(tableCreator.getSchema(), tableCreator.getTableName());
+        DBTableName tableName = new DBTableName(getTableName(), m_config.getSchema());
+
+        CreateTableParameters tableParameters = CreateTableParameters.builder(tableName, columns, keys)
+            .withIfNotExists(m_config.ifNotExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())
+            .withTemporary(m_config.isTempTable()).build();
+
+        DBStatementGenerator dbStatementGenerator = dbSession.getDBStatmentGenerator();
+        DBTableStatmentCreator dbTableStatmentCreator = dbStatementGenerator.getDBTableStatmentCreator();
+        dbTableStatmentCreator.getCreateTableStatment(tableParameters);
+
+        try {
+            dbTableStatmentCreator.getCreateTableStatment(tableParameters);
+        } catch (Exception e) {
+            throw new InvalidSettingsException(e.getMessage());
+        }
+
+        pushFlowVariables(tableName.getSchemaName(), tableName.getName());
         return new PortObjectSpec[]{inSpecs[0]};
     }
 
@@ -123,7 +128,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             .withTemporary(m_config.isTempTable()).build();
 
         structureManipulator.createTable(new ExecutionMonitor(), tableParameters);
-        //pushFlowVariables(tableCreator.getSchema(), tableCreator.getTableName());
+        pushFlowVariables(tableName.getSchemaName(), tableName.getName());
         return new PortObject[]{dbSpec};
     }
 
@@ -159,15 +164,16 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         // nothing to reset
     }
 
-    //    /**
-    //     * Push the schema and table name flow variables
-    //     * @param schema the schema to push
-    //     * @param tableName the table name to push
-    //     */
-    //    private void pushFlowVariables(final String schema, final String tableName) {
-    //        pushFlowVariableString(FLOW_VARIABLE_SCHEMA, schema);
-    //        pushFlowVariableString(FLOW_VARIABLE_TABLE_NAME, tableName);
-    //    }
+    /**
+     * Push the schema and table name flow variables
+     *
+     * @param schema the schema to push
+     * @param tableName the table name to push
+     */
+    private void pushFlowVariables(final String schema, final String tableName) {
+        pushFlowVariableString(FLOW_VARIABLE_SCHEMA, schema);
+        pushFlowVariableString(FLOW_VARIABLE_TABLE_NAME, tableName);
+    }
 
     private String getTableName() {
         return (StringUtils.isBlank(m_config.getTableName())) ? DBTableCreatorConfiguration.DEF_TABLE_NAME

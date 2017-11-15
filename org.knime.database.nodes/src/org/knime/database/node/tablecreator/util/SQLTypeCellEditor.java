@@ -51,12 +51,14 @@ package org.knime.database.node.tablecreator.util;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.SQLType;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.swing.ComboBoxModel;
 import javax.swing.DefaultCellEditor;
@@ -143,7 +145,8 @@ class SQLTypeCellEditor extends DefaultCellEditor {
             @Override
             public void actionPerformed(final ActionEvent ev) {
                 if (ev.getActionCommand().equals("comboBoxEdited")) {
-                    String elem = ((String)comboBox.getEditor().getItem()).trim();
+                    Object item = comboBox.getEditor().getItem();
+                    SQLTypeUI elem = new SQLTypeUI(item.toString().trim());
                     m_table.setValueAt(elem, m_row, m_col);
                     addElement(m_relatedKey.toString(), elem);
                 }
@@ -175,9 +178,9 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     @Override
     public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean isSelected,
         final int row, final int column) {
-        final ComboBoxModel<String> model = getModelForRow(table, row, value);
+        final ComboBoxModel<SQLTypeUI> model = getModelForRow(table, row, value);
         @SuppressWarnings("unchecked")
-        JComboBox<String> comboBox = (JComboBox<String>)getComponent();
+        JComboBox<SQLTypeUI> comboBox = (JComboBox<SQLTypeUI>)getComponent();
         comboBox.setModel(model);
         comboBox.setSelectedItem(value);
         m_table = table;
@@ -191,7 +194,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      *
      * @param value
      */
-    private ComboBoxModel<String> getModelForRow(final JTable table, final int row, final Object value) {
+    private ComboBoxModel<SQLTypeUI> getModelForRow(final JTable table, final int row, final Object value) {
         if (m_relatedColumn == NO_RELATED_COLUMN) {
             return m_models.get(DEFAULT_MODEL_KEY);
         }
@@ -200,8 +203,8 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         m_relatedKey = table.getModel().getValueAt(row, m_relatedColumn).toString();
         SQLTypeComboBoxModel model = m_models.get(m_relatedKey);
         if (model == null) {
-            final Collection<String> options = new LinkedList<>();
-            options.add(value.toString());
+            final Collection<SQLTypeUI> options = new LinkedList<>();
+            options.add((SQLTypeUI)value);
             model = new SQLTypeComboBoxModel(options);
             m_models.put(m_relatedKey, model);
         }
@@ -214,7 +217,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      * @param modelKey key to retrieve the list from map
      * @param element the SQL data type to add
      */
-    void addElement(final String modelKey, final String element) {
+    void addElement(final String modelKey, final SQLTypeUI element) {
         if (m_models.get(modelKey) == null) {
             m_models.put(modelKey, new SQLTypeComboBoxModel());
         }
@@ -226,7 +229,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      *
      * @param element the SQL data type to add
      */
-    void addElement(final String element) {
+    void addElement(final SQLTypeUI element) {
         validateMethod();
         addElement(DEFAULT_MODEL_KEY, element);
     }
@@ -238,7 +241,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      * @param index index of the SQL data type in the list
      * @return
      */
-    String getElementAt(final String modelKey, final int index) {
+    SQLTypeUI getElementAt(final String modelKey, final int index) {
         if (m_models.get(modelKey) == null) {
             return null;
         }
@@ -251,7 +254,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      * @param index index of the SQL data type in the list
      * @return the SQL data type
      */
-    String getElementAt(final int index) {
+    SQLTypeUI getElementAt(final int index) {
         validateMethod();
         return getElementAt(DEFAULT_MODEL_KEY, index);
     }
@@ -310,7 +313,9 @@ class SQLTypeCellEditor extends DefaultCellEditor {
             String history = entry.getKey() + STRING_HISTORY_DELIMITER;
             final SQLTypeComboBoxModel model = entry.getValue();
             for (int i = 0; i < model.getSize(); i++) {
-                sh.add(history + model.getElementAt(i));
+                if (model.getElementAt(i).isManuallyAdded()) {
+                    sh.add(history + model.getElementAt(i));
+                }
             }
         }
     }
@@ -322,29 +327,56 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      */
     void loadSettings(final String key, final TypeConverterUtil typeConverterUtil) {
 
-        m_dbIdentifier = key + "_" + typeConverterUtil.getKnimeDBProperties().getIdentifierQuoteString();
+        m_dbIdentifier = key + "_" + typeConverterUtil.getDBType();
         m_models.clear();
+        loadItemsFromStringHistoryToModel();
+        loadItemsToModel(typeConverterUtil);
 
-        // Load from StringHistory if it is available
+    }
+
+    private void loadItemsFromStringHistoryToModel() {
         String historyId = createHistoryId(m_dbIdentifier);
         String[] data = StringHistory.getInstance(historyId, STRING_HISTORY_MAX_ENTRY).getHistory();
         for (String elem : data) {
             String[] history = elem.split("\\" + STRING_HISTORY_DELIMITER);
-            addElement(history[0].trim(), history[1].trim());
+            addElement(history[0].trim(), new SQLTypeUI(history[1].trim()));
         }
+    }
 
-        if (m_models.isEmpty()) {
-            if (m_relatedColumn == NO_RELATED_COLUMN) {
-                SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(typeConverterUtil.getSqlTypes());
-                m_models.put(DEFAULT_MODEL_KEY, model);
-            } else {
-                for (Entry<DataType, Set<String>> entry : typeConverterUtil.getSqlTypesMap().entrySet()) {
-                    SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(entry.getValue());
-                    m_models.put(entry.getKey().toString(), model);
-                }
+    private void loadItemsToModel(final TypeConverterUtil typeConverterUtil) {
+        if (m_relatedColumn == NO_RELATED_COLUMN) {
+            Set<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(typeConverterUtil.getSqlTypes());
+            createNewModelOrAddItemsToExisting(DEFAULT_MODEL_KEY, sqlTypesUI);
+        } else {
+            for (Entry<DataType, Set<SQLType>> entry : typeConverterUtil.getSqlTypesMap().entrySet()) {
+                Set<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(entry.getValue());
+                String dataKey = entry.getKey().toString();
+                createNewModelOrAddItemsToExisting(dataKey, sqlTypesUI);
             }
         }
+    }
 
+    private void createNewModelOrAddItemsToExisting(final String dataKey, final Set<SQLTypeUI> sqlTypesUI) {
+        if (m_models.containsKey(dataKey)) {
+            addItemsToExistingModel(dataKey, sqlTypesUI);
+        } else {
+            putModelToModelsMap(dataKey, sqlTypesUI);
+        }
+    }
+
+    private void addItemsToExistingModel(final String dataKey, final Set<SQLTypeUI> sqlTypesUI) {
+        for (SQLTypeUI sqlType : sqlTypesUI) {
+            m_models.get(dataKey).addElement(sqlType);
+        }
+    }
+
+    private void putModelToModelsMap(final String key, final Set<SQLTypeUI> sqlTypesUI) {
+        SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(sqlTypesUI);
+        m_models.put(key, model);
+    }
+
+    public Set<SQLTypeUI> mapSQLTypeToSQLTypeUI(final Set<SQLType> sqlTypes) {
+        return sqlTypes.stream().map(type -> new SQLTypeUI(type)).collect(Collectors.toSet());
     }
 
     /**
@@ -362,7 +394,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      *
      * @author Budi Yanto, KNIME.com
      */
-    private class SQLTypeComboBoxModel extends DefaultComboBoxModel<String> {
+    private class SQLTypeComboBoxModel extends DefaultComboBoxModel<SQLTypeUI> {
 
         private static final long serialVersionUID = 1L;
 
@@ -378,8 +410,8 @@ class SQLTypeCellEditor extends DefaultCellEditor {
          *
          * @param elements elements used to initialize the SQLTypeComboBoxModel
          */
-        private SQLTypeComboBoxModel(final Collection<String> elements) {
-            for (String elem : elements) {
+        private SQLTypeComboBoxModel(final Collection<SQLTypeUI> elements) {
+            for (SQLTypeUI elem : elements) {
                 addElement(elem);
             }
         }
@@ -388,28 +420,27 @@ class SQLTypeCellEditor extends DefaultCellEditor {
          * {@inheritDoc}
          */
         @Override
-        public void addElement(final String anObject) {
-            insertElementAt(anObject, 0);
+        public void addElement(final SQLTypeUI sqlTypeUI) {
+            insertElementAt(sqlTypeUI, 0);
         }
 
         /**
          * {@inheritDoc}
          */
         @Override
-        public void insertElementAt(String anObject, int index) {
-            if (anObject != null && !StringUtils.isBlank(anObject)) {
-                anObject = anObject.toLowerCase();
-                if (getIndexOf(anObject) < 0) { // Object doesn't exist in the list
+        public void insertElementAt(final SQLTypeUI sqlTypeUI, int index) {
+            if (sqlTypeUI != null && !StringUtils.isBlank(sqlTypeUI.toString())) {
+                if (getIndexOf(sqlTypeUI) < 0) { // Object doesn't exist in the list
                     // Determine where to insert element to keep model in sorted order
                     for (index = 0; index < getSize(); index++) {
-                        String elem = getElementAt(index);
-                        if (elem.compareTo(anObject) > 0) {
+                        SQLTypeUI elem = getElementAt(index);
+                        if (elem.compareTo(sqlTypeUI) > 0) {
                             break;
                         }
                     }
-                    super.insertElementAt(anObject, index);
+                    super.insertElementAt(sqlTypeUI, index);
                 }
-                setSelectedItem(anObject);
+                setSelectedItem(sqlTypeUI);
             } else {
                 // Select the first item in the list if the inserted object is null or empty
                 setSelectedItem(getElementAt(0));

@@ -44,6 +44,7 @@ import au.com.bytecode.opencsv.CSVReader;
  *
  * @author Mor Kalla, KNIME.com
  */
+@SuppressWarnings({"javadoc","boxing","unused"})
 public class DataTableFromCSV {
 
 	private final List<String> m_columnNameList;
@@ -65,37 +66,38 @@ public class DataTableFromCSV {
 
 	public static DataTableFromCSV createDataTableMockFromCSV(final String fileName) throws IOException {
 
-		final CSVReader reader = new CSVReader(new FileReader(fileName), ',');
-		final DataTableFromCSV dataTableFromCSV = new DataTableFromCSV();
+		try(final CSVReader reader = new CSVReader(new FileReader(fileName), ',')){
+			final DataTableFromCSV dataTableFromCSV = new DataTableFromCSV();
 
-		final String[] columnSpecifications = reader.readNext();
+			final String[] columnSpecifications = reader.readNext();
 
-		for (final String columnNameAndType : columnSpecifications) {
-			final String[]columnSpecArray = columnNameAndType.split(":");
-			dataTableFromCSV.addColumn(columnSpecArray[0], columnSpecArray[1]);
-		}
-
-		final DataTableSpec databTableSpec = new DataTableSpec(dataTableFromCSV.getColumnNames(), dataTableFromCSV.getColumnTypes());
-
-		final FromSimpleString[] cellFactories = dataTableFromCSV.getCellFactories();
-
-		final List<DataRow> dataRowList = new ArrayList<>();
-
-		String[] data;
-		Integer cnt = 0;
-		while ((data = reader.readNext()) != null) {
-			final DataCell[] dataCells = new DataCell[data.length];
-			for (int i=0; i< data.length;i++) {
-				dataCells[i] = cellFactories[i].createCell(data[i]);
+			for (final String columnNameAndType : columnSpecifications) {
+				final String[]columnSpecArray = columnNameAndType.split(":");
+				dataTableFromCSV.addColumn(columnSpecArray[0], columnSpecArray[1]);
 			}
-			dataRowList.add(new DefaultRow(cnt.toString(), dataCells));
-			cnt++;
+
+			final DataTableSpec databTableSpec = new DataTableSpec(dataTableFromCSV.getColumnNames(), dataTableFromCSV.getColumnTypes());
+
+			final FromSimpleString[] cellFactories = dataTableFromCSV.getCellFactories();
+
+			final List<DataRow> dataRowList = new ArrayList<>();
+
+			String[] data;
+			Integer cnt = 0;
+			while ((data = reader.readNext()) != null) {
+				final DataCell[] dataCells = new DataCell[data.length];
+				for (int i=0; i< data.length;i++) {
+					dataCells[i] = cellFactories[i].createCell(data[i]);
+				}
+				dataRowList.add(new DefaultRow(cnt.toString(), dataCells));
+				cnt++;
+			}
+
+			dataRowList.add(null);
+			dataTableFromCSV.setDataRows(dataRowList);
+
+			return dataTableFromCSV;
 		}
-
-		dataRowList.add(null);
-		dataTableFromCSV.setDataRows(dataRowList);
-
-		return dataTableFromCSV;
 
 	}
 

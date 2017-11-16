@@ -71,12 +71,12 @@ public interface DMLStatus {
     DataRow getRow();
 
     /**
-     * @return
+     * @return the warning
      */
     SQLException getWarning();
 
     /**
-     * @return
+     * @return if the status has warning
      */
     boolean hasWarning();
 

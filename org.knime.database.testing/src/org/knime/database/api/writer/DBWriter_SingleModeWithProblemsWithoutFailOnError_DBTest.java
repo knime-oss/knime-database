@@ -44,6 +44,7 @@ import org.knime.database.api.DBWriter;
 import org.knime.database.api.DataTableFromCSV;
 import org.knime.database.api.DeleteParameters;
 import org.knime.database.api.InsertParameters;
+import org.knime.database.api.MergeParameters;
 import org.knime.database.api.UpdateParameters;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.writer.DefaultRowInput;
@@ -229,6 +230,56 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest  extends A
 				Assert.assertThat(actualRowNumbers, Matchers.is(2));
 				throw e;
 			}
+		}
+	}
+
+
+	@Test
+	public void canMergeDatabase_whenThereIsPrimatyKeyDuplication() throws Exception {
+		//given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
+
+			final DBTableName table = new DBTableName("users", "");
+			createTable(session, executionMonitor, table);
+
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
+			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+
+			final DBWriter dbWriter = session.getDBWriter();
+
+			dbWriter.insert(executionMonitor, table, insertParameters);
+
+			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/mergeUser.csv");
+			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
+
+			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"userid"}, new String[] {"username"});
+
+			//when
+			dbWriter.merge(m_executionMonitor, table, mergeParameters);
+
+			//then
+			//TODO check merge problems with SQLLite
+			if (DBType.SQL_LITE.equals(m_type)) {
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				Assert.assertThat(actualRowNumbers, Matchers.is(5));
+
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Joe'");
+				Assert.assertThat(actualRowNumbers, Matchers.is(0));
+			}else {
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				Assert.assertThat(actualRowNumbers, Matchers.is(6));
+
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Joe'");
+				Assert.assertThat(actualRowNumbers, Matchers.is(1));
+			}
+
 		}
 	}
 

@@ -93,12 +93,9 @@ class NameCellEditor extends DefaultCellEditor {
     public boolean stopCellEditing() {
         String name = ((JTextField)getComponent()).getText().trim();
 
-        // Do some validation on the user input. //
-
         // Shows error message if the name is empty
         if (name == null || name.isEmpty()) {
             showErrorInfo("Empty Name Error", "Name cannot be empty.");
-
             return false; // stay at the editor
         }
 

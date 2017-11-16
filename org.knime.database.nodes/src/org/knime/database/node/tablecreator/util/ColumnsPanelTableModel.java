@@ -65,8 +65,8 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
      * @param colClasses
      * @param elements
      */
-    ColumnsPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
-        final List<RowElement> elements, final DBTableCreatorConfiguration config) {
+    ColumnsPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements,
+        final DBTableCreatorConfiguration config) {
         super(colNames, colClasses, elements);
         m_config = config;
     }

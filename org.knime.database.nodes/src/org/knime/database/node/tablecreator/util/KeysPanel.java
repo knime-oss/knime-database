@@ -54,7 +54,6 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -248,13 +247,9 @@ public class KeysPanel extends AbstractTablePanel {
      */
     private void createSetAsPrimaryKeyMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle primary key option");
-        item.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
+        item.addActionListener((final ActionEvent e) -> {
                 togglePrimaryKey(getTable().getSelectedRow());
-            }
-        });
+            });
         menu.add(item);
     }
 
@@ -265,13 +260,9 @@ public class KeysPanel extends AbstractTablePanel {
      */
     private void createChangeKeyColumnsMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Change key columns");
-        item.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
+        item.addActionListener((final ActionEvent e) -> {
                 openDialog(getTable().getSelectedRow());
-            }
-        });
+            });
         menu.add(item);
     }
 
@@ -310,16 +301,12 @@ public class KeysPanel extends AbstractTablePanel {
 
         for (Entry<String, List<Integer>> entry : columnKeyIdxMapping.entrySet()) {
             final JMenuItem item = new JMenuItem(entry.getKey());
-            item.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent e) {
+            item.addActionListener((final ActionEvent e) -> {
                     getTable().clearSelection();
                     for (int idx : entry.getValue()) {
                         getTable().addRowSelectionInterval(idx, idx);
                     }
-                }
-            });
+                });
             subMenu.add(item);
         }
     }
@@ -400,22 +387,14 @@ public class KeysPanel extends AbstractTablePanel {
 
             final JPanel buttonsPanel = new JPanel(new FlowLayout());
             final JButton okButton = new JButton("OK");
-            okButton.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent e) {
+            okButton.addActionListener((final ActionEvent e) -> {
                     onOK();
-                }
-            });
+                });
             final JButton cancelButton = new JButton("Cancel");
-            cancelButton.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent e) {
+            cancelButton.addActionListener((final ActionEvent e) -> {
                     setVisible(false);
                     dispose();
-                }
-            });
+                });
 
             buttonsPanel.add(okButton);
             buttonsPanel.add(cancelButton);

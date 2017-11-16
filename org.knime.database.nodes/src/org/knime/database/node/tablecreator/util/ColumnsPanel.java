@@ -49,7 +49,6 @@
 package org.knime.database.node.tablecreator.util;
 
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
@@ -330,17 +329,13 @@ public class ColumnsPanel extends AbstractTablePanel {
         // Create menu items for all used data types and add their ActionListener
         for (Entry<String, List<Integer>> entry : typeRowIdxMapping.entrySet()) {
             final JMenuItem item = new JMenuItem(entry.getKey());
-            item.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent e) {
+            item.addActionListener((final ActionEvent e) -> {
                     // Select all columns that has the corresponding type
                     getTable().clearSelection();
                     for (int idx : entry.getValue()) {
                         getTable().addRowSelectionInterval(idx, idx);
                     }
-                }
-            });
+                });
             subMenu.add(item);
         }
     }
@@ -352,16 +347,12 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     private void createToggleNotNullMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle not null options");
-        item.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
+        item.addActionListener((final ActionEvent e) -> {
                 for (final int row : getTable().getSelectedRows()) {
                     ColumnElement elem = (ColumnElement)getTableModel().getElement(row);
                     getTableModel().setValueAt(!elem.isNotNull(), row, ColumnElement.NOT_NULL_IDX);
                 }
-            }
-        });
+            });
 
         menu.add(item);
     }
@@ -377,15 +368,11 @@ public class ColumnsPanel extends AbstractTablePanel {
         for (int i = 0; i < m_sqlTypeEditor.getSize(); i++) {
             SQLTypeUI type = m_sqlTypeEditor.getElementAt(i);
             final JMenuItem item = new JMenuItem(type.toString());
-            item.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent e) {
+            item.addActionListener((final ActionEvent e) -> {
                     for (final int row : getTable().getSelectedRows()) {
                         getTableModel().setValueAt(type, row, ColumnElement.COLUMN_TYPE_IDX);
                     }
-                }
-            });
+                });
             subMenu.add(item);
         }
     }
@@ -397,10 +384,7 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     private void createSetToNewTypeMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Set to a new type");
-        item.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
+        item.addActionListener((final ActionEvent e) -> {
                 // Shows an input dialog to allow user to input a new type
                 String newType = JOptionPane.showInputDialog(menu, "Enter a new type: ", "Create New Type",
                     JOptionPane.PLAIN_MESSAGE);
@@ -419,8 +403,7 @@ public class ColumnsPanel extends AbstractTablePanel {
                         getTableModel().setValueAt(newType, row, ColumnElement.COLUMN_TYPE_IDX);
                     }
                 }
-            }
-        });
+            });
         menu.add(item);
     }
 

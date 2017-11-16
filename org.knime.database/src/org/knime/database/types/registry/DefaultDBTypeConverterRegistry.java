@@ -53,10 +53,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -229,9 +227,9 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public Set<SQLType> getSqlTypes() {
-        Set<SQLType> sqlTypes =
-            Arrays.stream(DEFAULT_KNIME2DB).map(converter -> converter.getSQLType()).collect(Collectors.toSet());
+    public List<SQLType> getSqlTypes() {
+        List<SQLType> sqlTypes =
+            Arrays.stream(DEFAULT_KNIME2DB).map(converter -> converter.getSQLType()).collect(Collectors.toList());
         sqlTypes.addAll(m_db.keySet());
         return sqlTypes;
     }
@@ -240,11 +238,11 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public Map<DataType, Set<SQLType>> getSqlTypesMap() {
+    public Map<DataType, List<SQLType>> getSqlTypesMap() {
 
-        Map<DataType, Set<SQLType>> sqlTypesMap = new HashMap<>();
+        Map<DataType, List<SQLType>> sqlTypesMap = new HashMap<>();
         for (DataType type : m_knime.keySet()) {
-            Set<SQLType> sqlTypes = new HashSet<>();
+            List<SQLType> sqlTypes = new ArrayList<>();
             for (KNIME2DBTypeConverterFactory converterFactory : m_knime.get(type)) {
                 sqlTypes.add(converterFactory.getSQLType());
             }
@@ -256,15 +254,19 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         return sqlTypesMap;
     }
 
-    private Map<DataType, Set<SQLType>> addDefaultSqlTypeToMap(final Map<DataType, Set<SQLType>> sqlTypesMap) {
+    private Map<DataType, List<SQLType>> addDefaultSqlTypeToMap(final Map<DataType, List<SQLType>> sqlTypesMap) {
 
         for (int i=0; i<DEFAULT_KNIME2DB.length;i++) {
             DataType type = DEFAULT_KNIME2DB[i].getSupportedKNIMEType();
             SQLType sqlType = DEFAULT_KNIME2DB[i].getSQLType();
             if (sqlTypesMap.containsKey(type)) {
-                sqlTypesMap.get(type).add(sqlType);
+                List<SQLType> sqlTypes = sqlTypesMap.get(type);
+                if (!sqlTypes.contains(sqlType)) {
+                    sqlTypes.add(sqlType);
+                }
+
             }else {
-                Set<SQLType> sqlTypes = new HashSet<>(Arrays.asList(sqlType));
+                List<SQLType> sqlTypes = new ArrayList<>(Arrays.asList(sqlType));
                 sqlTypesMap.put(type, sqlTypes);
             }
          }
@@ -276,9 +278,9 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
     /**
      */
     @Override
-    public Set<DataType> getKnimeTypes() {
-        Set<DataType> dataTypes =
-            Arrays.stream(DEFAULT_DB2KNIME).map(converter -> converter.getKNIMEType()).collect(Collectors.toSet());
+    public List<DataType> getKnimeTypes() {
+        List<DataType> dataTypes =
+            Arrays.stream(DEFAULT_DB2KNIME).map(converter -> converter.getKNIMEType()).collect(Collectors.toList());
         dataTypes.addAll(m_knime.keySet());
         return dataTypes;
 

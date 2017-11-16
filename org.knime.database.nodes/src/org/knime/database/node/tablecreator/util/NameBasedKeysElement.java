@@ -118,8 +118,8 @@ class NameBasedKeysElement extends RowElement {
      * @param keyName name of the key
      */
     NameBasedKeysElement(final String keyName) {
-        this(NameBasedKeysElement.DEFAULT_NAME_PATTERN,NameBasedKeysElement.DEFAULT_IS_REGEX,keyName,
-             NameBasedKeysElement.DEFAULT_PRIMARY_KEY);
+        this(NameBasedKeysElement.DEFAULT_NAME_PATTERN, NameBasedKeysElement.DEFAULT_IS_REGEX, keyName,
+            NameBasedKeysElement.DEFAULT_PRIMARY_KEY);
     }
 
     /**

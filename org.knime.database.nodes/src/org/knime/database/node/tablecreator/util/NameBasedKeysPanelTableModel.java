@@ -56,7 +56,6 @@ import java.util.List;
  */
 public class NameBasedKeysPanelTableModel extends TableCreatorTableModel {
 
-
     private static final long serialVersionUID = -7682729127945360386L;
 
     /**
@@ -64,7 +63,8 @@ public class NameBasedKeysPanelTableModel extends TableCreatorTableModel {
      * @param colClasses
      * @param elements
      */
-    NameBasedKeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements) {
+    NameBasedKeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
+        final List<RowElement> elements) {
         super(colNames, colClasses, elements);
     }
 

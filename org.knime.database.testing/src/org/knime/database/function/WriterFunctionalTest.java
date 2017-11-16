@@ -323,6 +323,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 		final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
 		for (int i=0;i < columnCount; i++) {
+			//TODO decide if we using only the default
 			converterFactories[i] = typeConverterRegistry.getConverters(knimeProps, columns[i].getColumnType())[0];
 			readDataMap.put(i, new ArrayList<>());
 		}

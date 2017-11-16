@@ -128,6 +128,7 @@ public class FillProperties {
                 new KNIME2DBTypeConverterFactory[columnMappingLength];
         for(int i=0; i < columnMappingLength; i++) {
             DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
+            //TODO decide if we using only the default
             knime2DBTypeConverterFactories[i] = m_dbTypeConverterRegistry.getConverters(m_knimeDbProps,cspec.getType())[0];
         }
         return knime2DBTypeConverterFactories;

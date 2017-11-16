@@ -157,30 +157,18 @@ abstract class AbstractTablePanel extends JPanel {
 
         final JPanel buttonsPanel = new JPanel(new FlowLayout());
         m_addButton = new JButton(addButtonText);
-        m_addButton.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                onAdd();
-            }
+        m_addButton.addActionListener((final ActionEvent e) -> {
+            onAdd();
         });
 
         m_removeButton = new JButton(removeButtonText);
-        m_removeButton.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                onRemove();
-            }
+        m_removeButton.addActionListener((final ActionEvent e) -> {
+            onRemove();
         });
 
         m_removeAllButton = new JButton(removeAllButtonText);
-        m_removeAllButton.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                onRemoveAll();
-            }
+        m_removeAllButton.addActionListener((final ActionEvent e) -> {
+            onRemoveAll();
         });
 
         buttonsPanel.add(m_addButton);
@@ -454,7 +442,7 @@ abstract class AbstractTablePanel extends JPanel {
      *
      * @param ev
      */
-    protected  void onClick(final MouseEvent ev) {
+    protected void onClick(final MouseEvent ev) {
 
     }
 
@@ -483,9 +471,9 @@ abstract class AbstractTablePanel extends JPanel {
         }
     }
 
-
     /**
      * Actions invoked during load with @{TypeConverterUtil}
+     *
      * @param typeConverterUtil
      */
     public void onLoadAndSetTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
@@ -622,7 +610,7 @@ abstract class AbstractTablePanel extends JPanel {
 
     private void activateSelectedIndexAndDisableOthers(final int index) {
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
-            boolean primaryKeyValue = ( i == index );
+            boolean primaryKeyValue = (i == index);
             setPrimaryKeyValueByRowIndex(i, primaryKeyValue);
         }
     }

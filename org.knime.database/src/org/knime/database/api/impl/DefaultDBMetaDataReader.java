@@ -79,7 +79,7 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
 
     @Override
     public DatabaseMetaData readDatabaseMetaData(final ExecutionMonitor exec)
-            throws CanceledExecutionException, SQLException {
+        throws CanceledExecutionException, SQLException {
         try (Connection connection = m_connectionProvider.getConnection();) {
             return connection.getMetaData();
         }
@@ -92,7 +92,7 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query)
         throws CanceledExecutionException, SQLException {
         final SQLQuery forMetadataOnly = m_dbStatementManipulator.forMetadataOnly(query);
-        try(Connection connection = m_connectionProvider.getConnection();
+        try (Connection connection = m_connectionProvider.getConnection();
                 final Statement stmt = connection.createStatement();
                 final ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
             final Pair<DBColumn[], DataColumnSpec[]> specs = getDBAndKNIMETableSpec(rs, null);
@@ -118,6 +118,7 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
             knimeSpecCreator.setName(columnName);
             final DB2KNIMETypeConverterFactory converter;
             if (converterFactories == null) {
+                //TODO decide if we using only the default
                 converter = m_typeConverter.getConverters(m_knimedbProperties, sqlType)[0];
             } else {
                 converter = converterFactories[i];

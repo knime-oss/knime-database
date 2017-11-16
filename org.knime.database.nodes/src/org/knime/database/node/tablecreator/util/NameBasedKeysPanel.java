@@ -49,7 +49,6 @@
 package org.knime.database.node.tablecreator.util;
 
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -164,16 +163,12 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
      */
     private void createToggleRegexMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle regex options");
-        item.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
+        item.addActionListener((final ActionEvent e) -> {
                 for (final int row : getTable().getSelectedRows()) {
                     NameBasedKeysElement elem = (NameBasedKeysElement)getTableModel().getElement(row);
                     getTableModel().setValueAt(!elem.isRegex(), row, NameBasedKeysElement.REGEX_IDX);
                 }
-            }
-        });
+            });
 
         menu.add(item);
     }
@@ -185,13 +180,9 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
      */
     private void createSetAsPrimaryKeyMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle primary key option");
-        item.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
+        item.addActionListener((final ActionEvent e) -> {
                 togglePrimaryKey(getTable().getSelectedRow());
-            }
-        });
+            });
         menu.add(item);
     }
 

@@ -76,7 +76,7 @@ public class DBReaderNodeModel extends DBNodeModel {
      * Constructor.
      */
     protected DBReaderNodeModel() {
-        super(new PortType[] {DBDataPortObject.TYPE}, new PortType[] {BufferedDataTable.TYPE});
+        super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{BufferedDataTable.TYPE});
     }
 
     /**
@@ -84,29 +84,32 @@ public class DBReaderNodeModel extends DBNodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec) inSpecs[0];
-        return new PortObjectSpec[] {sessionSpec.getData().getKNIMETableSpec()};
+        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
+        return new PortObjectSpec[]{sessionSpec.getData().getKNIMETableSpec()};
     }
+
     /**
      * {@inheritDoc}
      */
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        final DBDataPortObject sessionSpec = (DBDataPortObject) inObjects[0];
+        final DBDataPortObject sessionSpec = (DBDataPortObject)inObjects[0];
         final DBSession session = sessionSpec.getDBSession();
         final DBDataObject data = sessionSpec.getData();
         ////TK_TODO: we no longer need this once we have serialized all information in the DBDataObjectPortObject!!!!!
         final DBDataObject tmpData = session.getDBMetaDataReader().getDBDataObject(exec, data.getQuery());
+
+        //TODO decide if we using only the default
         final DB2KNIMETypeConverterFactory[] converter =
-                session.getTypeConverterRegistry().getConverters(session.getKNIMEDBProperties(), tmpData.getDBTableSpec());
+            session.getTypeConverterRegistry().getConverters(session.getKNIMEDBProperties(), tmpData.getDBTableSpec());
         try (final DBRowOutput rowOutput =
-                session.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converter);) {
+            session.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converter);) {
             final BufferedDataContainer container = exec.createDataContainer(rowOutput.getKNIMETableSpec());
             while (rowOutput.hasNext()) {
                 container.addRowToTable(rowOutput.next());
             }
             container.close();
-            return new PortObject[] {container.getTable()};
+            return new PortObject[]{container.getTable()};
         }
     }
 

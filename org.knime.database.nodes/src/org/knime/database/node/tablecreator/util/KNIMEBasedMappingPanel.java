@@ -49,7 +49,6 @@
 package org.knime.database.node.tablecreator.util;
 
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -298,17 +297,13 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         // Create menu items for all used data types and add their ActionListener
         for (Entry<String, List<Integer>> entry : typeRowIdxMapping.entrySet()) {
             final JMenuItem item = new JMenuItem(entry.getKey());
-            item.addActionListener(new ActionListener() {
-
-                @Override
-                public void actionPerformed(final ActionEvent e) {
+            item.addActionListener((final ActionEvent e) -> {
                     // Select all knime types that map to the specified type
                     getTable().clearSelection();
                     for (int idx : entry.getValue()) {
                         getTable().addRowSelectionInterval(idx, idx);
                     }
-                }
-            });
+                });
             subMenu.add(item);
         }
     }
@@ -320,16 +315,12 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
      */
     private void createToggleNotNullMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle not null options");
-        item.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
+        item.addActionListener((final ActionEvent e) -> {
                 for (final int row : getTable().getSelectedRows()) {
                     KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
                     getTableModel().setValueAt(!elem.isNotNull(), row, KNIMEBasedMappingElement.NOT_NULL_IDX);
                 }
-            }
-        });
+            });
 
         menu.add(item);
     }
@@ -350,18 +341,14 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
                 final SQLTypeUI type = m_sqlTypeEditor.getElementAt(modelKey, i);
                 if (typeHash.add(type.toString())) {
                     final JMenuItem item = new JMenuItem(type.toString());
-                    item.addActionListener(new ActionListener() {
-
-                        @Override
-                        public void actionPerformed(final ActionEvent e) {
+                    item.addActionListener((final ActionEvent e) -> {
                             for (final int idx : getTable().getSelectedRows()) {
                                 final KNIMEBasedMappingElement el =
                                     (KNIMEBasedMappingElement)getTableModel().getElement(idx);
                                 m_sqlTypeEditor.addElement(el.getKnimeType().toString(), type);
                                 getTableModel().setValueAt(type, idx, KNIMEBasedMappingElement.SQL_TYPE_IDX);
                             }
-                        }
-                    });
+                        });
                     subMenu.add(item);
                 }
             }
@@ -375,10 +362,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
      */
     private void createSetToNewTypeMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Set to a new type");
-        item.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
+        item.addActionListener((final ActionEvent e) -> {
                 // Shows an input dialog to allow user to input a new type
                 String newType = JOptionPane.showInputDialog(menu, "Enter a new type: ", "Create New Type",
                     JOptionPane.PLAIN_MESSAGE);
@@ -398,8 +382,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
                         getTableModel().setValueAt(newType, row, KNIMEBasedMappingElement.SQL_TYPE_IDX);
                     }
                 }
-            }
-        });
+            });
         menu.add(item);
     }
 }

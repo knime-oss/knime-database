@@ -85,7 +85,7 @@ class KNIMEBasedMappingElement extends RowElement {
     /** Default SQL type */
     static final String DEFAULT_SQL_TYPE = "varchar (255)";
 
-    /** Default not null value*/
+    /** Default not null value */
     static final boolean DEFAULT_NOT_NULL = true;
 
     /** The configuration key for the KNIME type */
@@ -103,7 +103,6 @@ class KNIMEBasedMappingElement extends RowElement {
 
     private boolean m_notNull;
 
-
     /**
      * Creates a new instance of KnimeBasedMappingElement with default null value
      *
@@ -111,7 +110,7 @@ class KNIMEBasedMappingElement extends RowElement {
      * @param sqlType the SQL data type to be mapped to
      */
     KNIMEBasedMappingElement(final DataType knimeType, final String sqlType) {
-       this(knimeType,sqlType,KNIMEBasedMappingElement.DEFAULT_NOT_NULL);
+        this(knimeType, sqlType, KNIMEBasedMappingElement.DEFAULT_NOT_NULL);
     }
 
     /**

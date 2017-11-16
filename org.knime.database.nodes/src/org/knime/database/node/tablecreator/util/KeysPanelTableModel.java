@@ -66,8 +66,8 @@ public class KeysPanelTableModel extends TableCreatorTableModel {
      * @param colClasses
      * @param elements
      */
-    KeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
-        final List<RowElement> elements, final DBTableCreatorConfiguration config) {
+    KeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements,
+        final DBTableCreatorConfiguration config) {
         super(colNames, colClasses, elements);
         m_config = config;
     }

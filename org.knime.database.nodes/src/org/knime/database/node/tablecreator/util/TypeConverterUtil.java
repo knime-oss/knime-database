@@ -101,12 +101,12 @@ public class TypeConverterUtil {
     }
 
     /**
-     * @param spec
+     * @param spec of datatable
      * @return the {@link List} of {@link DataType}s the user can choose from
      */
     public List<DataType> getKNIMETypeList(final DataTableSpec spec) {
 
-        final Set<DataType> basicTypes = m_dbBTypeConverterRegistry.getKnimeTypes();
+        final List<DataType> basicTypes = m_dbBTypeConverterRegistry.getKnimeTypes();
 
         final Set<DataType> types = new HashSet<>();
         types.addAll(basicTypes);
@@ -131,20 +131,20 @@ public class TypeConverterUtil {
     }
 
     /**
-     * @return @{Map<DataType, Set<String>>} Knime data types with their compatible sql types
+     * @return @{Map<DataType, List<SQLType>>} Knime data types with their compatible SQL types
      */
-    public Map<DataType, Set<SQLType>> getSqlTypesMap() {
+    public Map<DataType, List<SQLType>> getSqlTypesMap() {
 
-        Set<DataType> knimeTypes = m_dbBTypeConverterRegistry.getKnimeTypes();
-        Map<DataType, Set<SQLType>> map = new LinkedHashMap<>();
-        Set<SQLType> compatibleTypes;
+        List<DataType> knimeTypes = m_dbBTypeConverterRegistry.getKnimeTypes();
+        Map<DataType, List<SQLType>> map = new LinkedHashMap<>();
+        List<SQLType> compatibleTypes;
 
         for (DataType knimeType : knimeTypes) {
             KNIME2DBTypeConverterFactory[] converterFactories =
                 m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, knimeType);
 
             compatibleTypes = Arrays.stream(converterFactories).map(converterFactory -> converterFactory.getSQLType())
-                .collect(Collectors.toSet());
+                .collect(Collectors.toList());
 
             map.put(knimeType, compatibleTypes);
         }
@@ -155,7 +155,7 @@ public class TypeConverterUtil {
     /**
      * @return all supported SQL types
      */
-    public Set<SQLType> getSqlTypes() {
+    public List<SQLType> getSqlTypes() {
         return m_dbBTypeConverterRegistry.getSqlTypes();
     }
 
@@ -164,6 +164,7 @@ public class TypeConverterUtil {
      * @return the default SQL type of the given KNIME data type
      */
     public String getDefaultSQLType(final DataType knimeType) {
+        //TODO decide if we using only the default
         return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, knimeType)[0].getSQLType().getName()
             .toLowerCase();
     }

@@ -48,7 +48,6 @@
  */
 package org.knime.database.node.tablecreator.util;
 
-
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;

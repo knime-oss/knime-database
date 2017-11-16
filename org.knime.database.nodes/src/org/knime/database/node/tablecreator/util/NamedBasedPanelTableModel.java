@@ -114,5 +114,4 @@ public class NamedBasedPanelTableModel extends TableCreatorTableModel {
         }
     }
 
-
 }

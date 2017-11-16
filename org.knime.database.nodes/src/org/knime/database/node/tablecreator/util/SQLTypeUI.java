@@ -49,6 +49,7 @@
 package org.knime.database.node.tablecreator.util;
 
 import java.sql.SQLType;
+import java.util.Objects;
 
 /**
  *
@@ -61,17 +62,19 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
     private final boolean m_manuallyAdded;
 
     /**
-     * @param sqlType
+     * @param sqlType @{String} manually added value or value from history
      */
     public SQLTypeUI(final String sqlType) {
+        Objects.requireNonNull(sqlType, "sqlType should not be null");
         m_type = sqlType;
         m_manuallyAdded = true;
     }
 
     /**
-     * @param sqlType
+     * @param sqlType @{SQLType} generated data from converters
      */
     public SQLTypeUI(final SQLType sqlType) {
+        Objects.requireNonNull(sqlType, "sqlType should not be null");
         m_type = sqlType.getName();
         m_manuallyAdded = false;
     }

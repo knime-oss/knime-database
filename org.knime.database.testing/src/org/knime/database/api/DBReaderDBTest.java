@@ -30,6 +30,7 @@ import org.mockito.MockitoAnnotations;
  *
  * @author Mor Kalla, KNIME.com
  */
+@SuppressWarnings({"javadoc","static-access"})
 public class DBReaderDBTest extends AbstractDBTest {
 
 

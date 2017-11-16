@@ -33,6 +33,11 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
+/**
+ *
+ * @author Mor Kalla, KNIME AG, Zurich, Switzerland
+ */
+@SuppressWarnings({"javadoc","boxing"})
 public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 
 	@Rule

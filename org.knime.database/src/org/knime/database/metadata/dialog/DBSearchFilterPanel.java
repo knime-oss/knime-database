@@ -53,7 +53,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.regex.Pattern;
 
 import javax.swing.JButton;
@@ -98,28 +97,16 @@ public class DBSearchFilterPanel extends JPanel {
 
         JButton resetButton = new JButton("Reset");
         resetButton.setToolTipText("Reset search results");
-        resetButton.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                doReset(panel);
-            }
+        resetButton.addActionListener((final ActionEvent e) -> {
+            doReset(panel);
         });
 
-        searchButton.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                doSearch(panel);
-            }
+        searchButton.addActionListener((final ActionEvent e) -> {
+            doSearch(panel);
         });
 
-        m_keyword.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                doSearch(panel);
-            }
+        m_keyword.addActionListener((final ActionEvent e) -> {
+            doSearch(panel);
         });
 
         JPanel m_searchBoxContainer = new JPanel();

@@ -63,6 +63,7 @@ import javax.swing.table.TableColumnModel;
 
 import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
 import org.knime.core.data.def.StringCell;
+import org.knime.database.api.impl.TypeConverterUtil;
 
 /**
  * Panel used to map columns to SQL data types based on the name of the columns
@@ -160,7 +161,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
     @Override
     protected RowElement createRowElement() {
         return new NameBasedMappingElement(NameBasedMappingElement.DEFAULT_NAME_PATTERN,
-            NameBasedMappingElement.DEFAULT_IS_REGEX, m_typeConverterUtil.getDefaultSQLType(StringCell.TYPE),
+            NameBasedMappingElement.DEFAULT_IS_REGEX, m_typeConverterUtil.getDefaultSQLTypeString(StringCell.TYPE),
             NameBasedMappingElement.DEFAULT_NOT_NULL);
     }
 

@@ -67,6 +67,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.table.TableColumnModel;
 
 import org.knime.core.data.def.StringCell;
+import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.structure.DBColumn;
 
 /**
@@ -248,7 +249,7 @@ public class ColumnsPanel extends AbstractTablePanel {
     @Override
     protected RowElement createRowElement() {
         return new ColumnElement(getNewIdentifierForColumn(ColumnElement.COLUMN_NAME_IDX),
-            m_typeConverterUtil.getDefaultSQLType(StringCell.TYPE));
+            m_typeConverterUtil.getDefaultSQLTypeString(StringCell.TYPE));
     }
 
     /**

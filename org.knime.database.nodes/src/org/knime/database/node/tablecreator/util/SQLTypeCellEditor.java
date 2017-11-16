@@ -70,6 +70,7 @@ import javax.swing.event.PopupMenuListener;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.util.StringHistory;
+import org.knime.database.api.impl.TypeConverterUtil;
 
 /**
  * Cell editor used the SQL data type in the table

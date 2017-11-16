@@ -62,6 +62,7 @@ import javax.swing.JPanel;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
 import org.knime.database.metadata.model.DBObject;
@@ -81,7 +82,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
     private boolean m_cancelledJob = false;
 
-    private SelectionFilter m_selectionFilter;
+    private final SelectionFilter m_selectionFilter;
 
     /**
      * Constructor for the metadata tree browser dialog.
@@ -91,11 +92,12 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
      * @param label the label for the dialog window
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
-     * @param executionMonitor
+     * @param executionMonitor from the node
+     * @param typeConverterUtil generated from db session data
      */
-    public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetadataProvider, final String label,
-        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
-        final ExecutionMonitor executionMonitor) {
+    public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetadataProvider,
+        final String label, final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
+        final ExecutionMonitor executionMonitor, final TypeConverterUtil typeConverterUtil) {
         super(frame);
         m_selectionFilter = selectionFilter;
 
@@ -106,7 +108,8 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         setModalityType(Dialog.DEFAULT_MODALITY_TYPE);
         setAlwaysOnTop(true);
 
-        m_panel = new DBMetadataTreeBrowser(dbmetadataProvider, selectionFilter, selectedElementFilter, executionMonitor);
+        m_panel = new DBMetadataTreeBrowser(dbmetadataProvider, selectionFilter, selectedElementFilter,
+            executionMonitor, typeConverterUtil);
         DBSearchFilterPanel searchFilter = new DBSearchFilterPanel(m_panel);
 
         add(searchFilter, BorderLayout.NORTH);

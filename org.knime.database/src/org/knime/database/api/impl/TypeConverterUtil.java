@@ -46,12 +46,13 @@
  * History
  *   Nov 20, 2015 (budiyanto): created
  */
-package org.knime.database.node.tablecreator.util;
+package org.knime.database.api.impl;
 
 import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -131,6 +132,26 @@ public class TypeConverterUtil {
     }
 
     /**
+     * @param sqlType the given SQL type
+     * @return knime data type for given SQL type
+     */
+    public DataType getDefaultDataType(final SQLType sqlType) {
+        return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, sqlType)[0].getKNIMEType();
+    }
+
+
+    /**
+     * @return @{Map<SQLType, DataType>} for every supported @{SQLType} with a default @{DataType}
+     */
+    public Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes(){
+        Map<SQLType, DataType> sqlTypesToDefaultDataTypes = new HashMap<>();
+        for (SQLType sqlType: getSqlTypes()) {
+            sqlTypesToDefaultDataTypes.put(sqlType, getDefaultDataType(sqlType));
+        }
+        return sqlTypesToDefaultDataTypes;
+    }
+
+    /**
      * @return @{Map<DataType, List<SQLType>>} Knime data types with their compatible SQL types
      */
     public Map<DataType, List<SQLType>> getSqlTypesMap() {
@@ -163,10 +184,19 @@ public class TypeConverterUtil {
      * @param knimeType the KNIME data type whose default SQL type should be returned
      * @return the default SQL type of the given KNIME data type
      */
-    public String getDefaultSQLType(final DataType knimeType) {
+    public String getDefaultSQLTypeString(final DataType knimeType) {
         //TODO decide if we using only the default
-        return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, knimeType)[0].getSQLType().getName()
-            .toLowerCase();
+        return getDefaultSQLType(knimeType).getName().toLowerCase();
     }
+
+    /**
+     * @param knimeType the KNIME data type whose default SQL type should be returned
+     * @return the default SQL type of the given KNIME data type
+     */
+    public SQLType getDefaultSQLType(final DataType knimeType) {
+        //TODO decide if we using only the default
+        return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, knimeType)[0].getSQLType();
+    }
+
 
 }

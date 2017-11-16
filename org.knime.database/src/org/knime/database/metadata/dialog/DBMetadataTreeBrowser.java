@@ -52,13 +52,10 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.sql.JDBCType;
 import java.sql.SQLType;
 import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -78,17 +75,10 @@ import javax.swing.tree.TreeSelectionModel;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
-import org.knime.core.data.blob.BinaryObjectDataCell;
-import org.knime.core.data.collection.ListCell;
-import org.knime.core.data.date.DateAndTimeCell;
-import org.knime.core.data.def.BooleanCell;
-import org.knime.core.data.def.DoubleCell;
-import org.knime.core.data.def.IntCell;
-import org.knime.core.data.def.LongCell;
-import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.metadata.filter.search.EmptyNodeFilter;
 import org.knime.database.metadata.filter.search.FilteredDBMetadata;
 import org.knime.database.metadata.filter.search.SearchFilter;
@@ -132,7 +122,7 @@ public class DBMetadataTreeBrowser extends JPanel {
     private static final ImageIcon VIEW_CATEGORY_ICON =
         new ImageIcon(DBMetadataTreeBrowser.class.getResource("icons/view_category.png"));
 
-    private static final Map<SQLType, DataType> DATA_TYPE_MAPPING = getTypeMapping();
+    private static Map<SQLType, DataType> DATA_TYPE_MAPPING;
 
     private static final DBObject SCHEMA_LABEL = createDBObject("SCHEMA");
 
@@ -162,6 +152,8 @@ public class DBMetadataTreeBrowser extends JPanel {
 
     private final ExecutionMonitor m_executionMonitor;
 
+    private final TypeConverterUtil m_typeConverterUtil;
+
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
      *
@@ -189,14 +181,17 @@ public class DBMetadataTreeBrowser extends JPanel {
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      * @param executionMonitor from node
+     * @param typeConverterUtil generated from db session data
      */
     public DBMetadataTreeBrowser(final DBMetadataProvider metadataProvider, final SelectionFilter selectionFilter,
-        final SelectedElementFilter selectedElementFilter, final ExecutionMonitor executionMonitor) {
+        final SelectedElementFilter selectedElementFilter, final ExecutionMonitor executionMonitor,
+        final TypeConverterUtil typeConverterUtil) {
         super(new BorderLayout());
         m_selectionFilter = selectionFilter;
         m_selectedElementFilter = selectedElementFilter;
         m_dbmetaProvider = metadataProvider;
         m_executionMonitor = executionMonitor;
+        m_typeConverterUtil = typeConverterUtil;
         m_tree = new JTree(m_root);
         m_tree.setRootVisible(false);
         m_tree.setToggleClickCount(1);
@@ -253,13 +248,8 @@ public class DBMetadataTreeBrowser extends JPanel {
             m_scrollPane.setViewportView(m_tree);
         }
 
-        m_refresh.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                fetchMetadata();
-            }
-
+        m_refresh.addActionListener((final ActionEvent e) -> {
+            fetchMetadata();
         });
 
         m_scrollPane.setPreferredSize(new Dimension(100, 400));
@@ -277,6 +267,7 @@ public class DBMetadataTreeBrowser extends JPanel {
     public final void updateTreeFilter(final SearchFilter filter) {
         m_tree.collapsePath(new TreePath(m_root));
         m_root.removeAllChildren();
+        DATA_TYPE_MAPPING = createSQLTypeToDefaultDataTypeMap();
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
         final Optional<DBMetadata> dbmetadata = m_dbmetaProvider.getMetadata();
@@ -330,7 +321,11 @@ public class DBMetadataTreeBrowser extends JPanel {
         }
     }
 
-    private DBMetadata changeToFilteredMetadata(final DBMetadata metadata , final SearchFilter filter) {
+    private Map<SQLType, DataType> createSQLTypeToDefaultDataTypeMap() {
+        return m_typeConverterUtil.getSQLTypesMapWithDefaultDataTypes();
+    }
+
+    private DBMetadata changeToFilteredMetadata(final DBMetadata metadata, final SearchFilter filter) {
         DBMetadata filteredMetadata = new FilteredDBMetadata(metadata, filter);
         if (filter instanceof TableSearchFilter) {
             return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(true));
@@ -378,7 +373,6 @@ public class DBMetadataTreeBrowser extends JPanel {
             }
         }
     }
-
 
     /**
      * Fetch the metadata from the database. This process could take a while and will be done in background.
@@ -564,7 +558,8 @@ public class DBMetadataTreeBrowser extends JPanel {
             } else if (nodeObject instanceof DBView) {
                 nodeIcon = VIEW_ICON;
             } else if (nodeObject instanceof DBColumn) {
-                DataType dataType = getKnimeDataType(((DBColumn)nodeObject).getColumnType());
+                SQLType sqlType = ((DBColumn)nodeObject).getColumnType();
+                DataType dataType = DATA_TYPE_MAPPING.getOrDefault(sqlType, DataType.getType(DataCell.class));
                 if (dataType != null) {
                     nodeIcon = dataType.getIcon();
                 }
@@ -614,54 +609,5 @@ public class DBMetadataTreeBrowser extends JPanel {
                 node.add(errorNode);
             }
         }
-    }
-
-    private static DataType getKnimeDataType(final SQLType javaSqlType) {
-        return DATA_TYPE_MAPPING.get(javaSqlType);
-    }
-
-    private static Map<SQLType, DataType> getTypeMapping() {
-        Map<SQLType, DataType> map = new HashMap<>();
-        DataType generalDataType = DataType.getType(DataCell.class);
-        map.put(JDBCType.ARRAY, ListCell.getCollectionType(generalDataType));
-        map.put(JDBCType.BIGINT, LongCell.TYPE);
-        map.put(JDBCType.BINARY, BinaryObjectDataCell.TYPE);
-        map.put(JDBCType.BIT, BooleanCell.TYPE);
-        map.put(JDBCType.BLOB, BinaryObjectDataCell.TYPE);
-        map.put(JDBCType.BOOLEAN, BooleanCell.TYPE);
-        map.put(JDBCType.CHAR, StringCell.TYPE);
-        map.put(JDBCType.CLOB, generalDataType);
-        map.put(JDBCType.DATALINK, generalDataType);
-        map.put(JDBCType.DATE, DateAndTimeCell.TYPE);
-        map.put(JDBCType.DECIMAL, DoubleCell.TYPE);
-        map.put(JDBCType.DISTINCT, generalDataType);
-        map.put(JDBCType.DOUBLE, DoubleCell.TYPE);
-        map.put(JDBCType.FLOAT, DoubleCell.TYPE);
-        map.put(JDBCType.INTEGER, IntCell.TYPE);
-        map.put(JDBCType.JAVA_OBJECT, generalDataType);
-        map.put(JDBCType.LONGNVARCHAR, StringCell.TYPE);
-        map.put(JDBCType.LONGVARBINARY, BinaryObjectDataCell.TYPE);
-        map.put(JDBCType.LONGVARCHAR, StringCell.TYPE);
-        map.put(JDBCType.NCHAR, StringCell.TYPE);
-        map.put(JDBCType.NCLOB, generalDataType);
-        map.put(JDBCType.NULL, generalDataType);
-        map.put(JDBCType.NUMERIC, DoubleCell.TYPE);
-        map.put(JDBCType.NVARCHAR, StringCell.TYPE);
-        map.put(JDBCType.OTHER, generalDataType);
-        map.put(JDBCType.REAL, DoubleCell.TYPE);
-        map.put(JDBCType.REF, generalDataType);
-        map.put(JDBCType.REF_CURSOR, generalDataType);
-        map.put(JDBCType.ROWID, generalDataType);
-        map.put(JDBCType.SMALLINT, IntCell.TYPE);
-        map.put(JDBCType.SQLXML, generalDataType);
-        map.put(JDBCType.STRUCT, generalDataType);
-        map.put(JDBCType.TIME, DateAndTimeCell.TYPE);
-        map.put(JDBCType.TIME_WITH_TIMEZONE, DateAndTimeCell.TYPE);
-        map.put(JDBCType.TIMESTAMP, DateAndTimeCell.TYPE);
-        map.put(JDBCType.TIMESTAMP_WITH_TIMEZONE, DateAndTimeCell.TYPE);
-        map.put(JDBCType.TINYINT, IntCell.TYPE);
-        map.put(JDBCType.VARBINARY, BinaryObjectDataCell.TYPE);
-        map.put(JDBCType.VARCHAR, StringCell.TYPE);
-        return map;
     }
 }

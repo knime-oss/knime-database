@@ -66,6 +66,7 @@ import javax.swing.table.TableColumnModel;
 
 import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
 import org.knime.core.data.DataType;
+import org.knime.database.api.impl.TypeConverterUtil;
 
 /**
  * Panel used to map columns to SQL data types based on the Knime data type of the columns
@@ -181,7 +182,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
                 setEnabledAddButton(false);
             }
 
-            final String sqlType = m_typeConverterUtil.getDefaultSQLType(dt);
+            final String sqlType = m_typeConverterUtil.getDefaultSQLTypeString(dt);
             return new KNIMEBasedMappingElement(dt, sqlType);
         }
 

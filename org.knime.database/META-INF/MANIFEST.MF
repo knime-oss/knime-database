@@ -31,3 +31,4 @@ Export-Package: org.knime.database.api,
  org.knime.database.structure,
  org.knime.database.types,
  org.knime.database.types.registry
+Import-Package: org.knime.base.data.aggregation.dialogutil.type

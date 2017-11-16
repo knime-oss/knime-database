@@ -53,7 +53,6 @@ import java.awt.Container;
 import java.awt.FlowLayout;
 import java.awt.Frame;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
@@ -65,6 +64,7 @@ import javax.swing.JTextField;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.metadata.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
 import org.knime.database.metadata.model.DBObject;
@@ -87,6 +87,8 @@ public class DBTableSelectorPanel extends JPanel {
 
     private DBMetadataProvider m_dbMetadataProvider;
 
+    private TypeConverterUtil m_typeConverterUtil;
+
     private final ExecutionMonitor m_executionMonitor;
 
     private DBMetadataTreeBrowserDialog m_dialog = null;
@@ -100,7 +102,6 @@ public class DBTableSelectorPanel extends JPanel {
      * @param borderLabel the label for this panel
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
-     * @param executionMonitor
      */
     public DBTableSelectorPanel(final DBMetadataProvider dbMetadataProvider, final String borderLabel,
         final SelectionFilter selectionFilter, final SelectedColumnContainerFilter selectedElementFilter) {
@@ -129,46 +130,40 @@ public class DBTableSelectorPanel extends JPanel {
 
         m_showButton = new JButton("Show browser");
 
-        m_showButton.addActionListener(new ActionListener() {
+        m_showButton.addActionListener((final ActionEvent e) -> {
 
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-
-                Container container = getParent();
-                while (container != null) {
-                    if (container instanceof Frame) {
-                        break;
-                    }
-                    container = container.getParent();
+            Container container = getParent();
+            while (container != null) {
+                if (container instanceof Frame) {
+                    break;
                 }
-
-                m_executionMonitor.getProgressMonitor().reset();
-
-                selectedElementFilter.setSchema(m_schemaField.getText());
-                selectedElementFilter.setTable(m_tableField.getText());
-
-                if (m_dialog == null || m_updateDialog || (m_dialog != null && m_dialog.isJobCancelled())) {
-                    m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, borderLabel,
-                        selectionFilter, selectedElementFilter, m_executionMonitor);
-                    m_dialog.addWindowListener(new WindowAdapter() {
-                        @Override
-                        public void windowClosing(final WindowEvent windowEvent) {
-                            m_executionMonitor.getProgressMonitor().setExecuteCanceled();
-                        }
-
-                    });
-                    m_updateDialog = false;
-                }
-                m_dialog.open(selectedElementFilter);
-
-                DBObject selectedObject =  m_dialog.getSelectedObject();
-                if (selectedObject != null && selectionFilter.filter(selectedObject) ) {
-                    DBSchemaObject selObject = (DBSchemaObject) selectedObject;
-                    m_schemaField.setText(selObject.getSchemaName());
-                    m_tableField.setText(selObject.getName());
-                }
+                container = container.getParent();
             }
 
+            m_executionMonitor.getProgressMonitor().reset();
+
+            selectedElementFilter.setSchema(m_schemaField.getText());
+            selectedElementFilter.setTable(m_tableField.getText());
+
+            if (m_dialog == null || m_updateDialog || (m_dialog != null && m_dialog.isJobCancelled())) {
+                m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, borderLabel,
+                    selectionFilter, selectedElementFilter, m_executionMonitor,m_typeConverterUtil);
+                m_dialog.addWindowListener(new WindowAdapter() {
+                    @Override
+                    public void windowClosing(final WindowEvent windowEvent) {
+                        m_executionMonitor.getProgressMonitor().setExecuteCanceled();
+                    }
+                });
+                m_updateDialog = false;
+            }
+            m_dialog.open(selectedElementFilter);
+
+            DBObject selectedObject = m_dialog.getSelectedObject();
+            if (selectedObject != null && selectionFilter.filter(selectedObject)) {
+                DBSchemaObject selObject = (DBSchemaObject)selectedObject;
+                m_schemaField.setText(selObject.getSchemaName());
+                m_tableField.setText(selObject.getName());
+            }
         });
 
         add(schemaPanel, BorderLayout.WEST);
@@ -190,8 +185,11 @@ public class DBTableSelectorPanel extends JPanel {
      * Update the metadata provider
      *
      * @param dbMetadataProvider
+     * @param typeConverterUtil
      */
-    public void updateMetadataProvider(final DBMetadataProvider dbMetadataProvider) {
+    public void updateMetadataProviderAndTypeConverterUtil(final DBMetadataProvider dbMetadataProvider,
+        final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
         m_dbMetadataProvider = dbMetadataProvider;
         if (m_dbMetadataProvider == null) {
             disableShowButton();

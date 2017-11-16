@@ -69,6 +69,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
 
@@ -614,7 +615,7 @@ public class DBTableCreatorConfiguration {
             }
 
             if (!isMatched) { // No match on name-based and knime-based mapping, use default value
-                type = m_typeConverterUtil.getDefaultSQLType(colSpec.getType());
+                type = m_typeConverterUtil.getDefaultSQLTypeString(colSpec.getType());
             }
 
             final ColumnElement elem = new ColumnElement(name, type, notNull);

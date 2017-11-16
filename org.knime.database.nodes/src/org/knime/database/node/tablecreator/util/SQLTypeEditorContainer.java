@@ -52,6 +52,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.knime.database.api.impl.TypeConverterUtil;
+
 /**
  *
  * @author Mor_Kalla

@@ -69,6 +69,7 @@ import javax.swing.table.TableColumnModel;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
+import org.knime.database.api.impl.TypeConverterUtil;
 
 /**
  *

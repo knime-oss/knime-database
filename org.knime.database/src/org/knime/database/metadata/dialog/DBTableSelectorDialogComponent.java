@@ -50,7 +50,6 @@ package org.knime.database.metadata.dialog;
 
 import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
@@ -58,6 +57,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.metadata.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.metadata.filter.selection.SelectionTableFilter;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -70,6 +70,7 @@ import org.knime.database.port.DBSessionPortObjectSpec;
 public class DBTableSelectorDialogComponent extends DialogComponent {
 
     private final DBTableSelectorPanel m_panel;
+
     private int m_portIdx;
 
     /**
@@ -91,11 +92,8 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
             new SelectedColumnContainerFilter());
         existingPanel.add(m_panel);
 
-        model.prependChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(final ChangeEvent e) {
-                updateComponent();
-            }
+        model.prependChangeListener((final ChangeEvent e) -> {
+            updateComponent();
         });
 
         updateComponent();
@@ -120,12 +118,16 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
     protected void updateComponent() {
         final PortObjectSpec spec = getLastTableSpec(m_portIdx);
         if (spec instanceof DBSessionPortObjectSpec) {
-            final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec) spec;
+            final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)spec;
             final DBSession dbSession = dbSpec.getDBSession();
             DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
-            updateMetadataProvider(metadataProvider);
+
+            TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbSession.getTypeConverterRegistry(),
+                dbSession.getKNIMEDBProperties(), dbSession.getDBType().getType());
+
+            updateMetadataProviderAndTypeConverterUtil(metadataProvider, typeConverterUtil);
         } else {
-            updateMetadataProvider(null);
+            updateMetadataProviderAndTypeConverterUtil(null, null);
         }
         final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
 
@@ -177,9 +179,11 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * Update metadata provider
      *
      * @param dbMetadata the metadata provider to be updated
+     * @param typeConverterUtil generated from db session data
      */
-    public void updateMetadataProvider(final DBMetadataProvider dbMetadata) {
-        m_panel.updateMetadataProvider(dbMetadata);
+    public void updateMetadataProviderAndTypeConverterUtil(final DBMetadataProvider dbMetadata,
+        final TypeConverterUtil typeConverterUtil) {
+        m_panel.updateMetadataProviderAndTypeConverterUtil(dbMetadata,typeConverterUtil);
     }
 
 }

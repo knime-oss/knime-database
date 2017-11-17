@@ -61,7 +61,9 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.io.reader.util.TableReaderTableModel;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
@@ -71,6 +73,8 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
  * @author Tobias Koetter, KNIME
  */
 public class DBReaderNodeModel extends DBNodeModel {
+
+    private final TableReaderTableModel m_model = new TableReaderTableModel();
 
     /**
      * Constructor.
@@ -94,16 +98,21 @@ public class DBReaderNodeModel extends DBNodeModel {
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final DBDataPortObject sessionSpec = (DBDataPortObject)inObjects[0];
-        final DBSession session = sessionSpec.getDBSession();
+        final DBSession dbSession = sessionSpec.getDBSession();
         final DBDataObject data = sessionSpec.getData();
         ////TK_TODO: we no longer need this once we have serialized all information in the DBDataObjectPortObject!!!!!
-        final DBDataObject tmpData = session.getDBMetaDataReader().getDBDataObject(exec, data.getQuery());
+        final DBDataObject tmpData = dbSession.getDBMetaDataReader().getDBDataObject(exec, data.getQuery());
+
+        TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbSession.getTypeConverterRegistry(),
+            dbSession.getKNIMEDBProperties(), dbSession.getDBType().getType());
+
+        m_model.loadData(tmpData, typeConverterUtil);
 
         //TODO decide if we using only the default
         final DB2KNIMETypeConverterFactory[] converter =
-            session.getTypeConverterRegistry().getConverters(session.getKNIMEDBProperties(), tmpData.getDBTableSpec());
+            dbSession.getTypeConverterRegistry().getConverters(dbSession.getKNIMEDBProperties(), tmpData.getDBTableSpec());
         try (final DBRowOutput rowOutput =
-            session.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converter);) {
+            dbSession.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converter);) {
             final BufferedDataContainer container = exec.createDataContainer(rowOutput.getKNIMETableSpec());
             while (rowOutput.hasNext()) {
                 container.addRowToTable(rowOutput.next());

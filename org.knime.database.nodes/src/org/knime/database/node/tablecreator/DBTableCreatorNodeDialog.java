@@ -67,8 +67,6 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
 
     private final JPanel m_panel;
 
-    private DBSession m_dbSession;
-
     /**
      *
      */
@@ -279,10 +277,10 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         throwExceptionIfTehereIsNoDatabaseConnectionSpecification(specs[0]);
 
         final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)specs[0];
-        m_dbSession = dbSpec.getDBSession();
+        DBSession dbSession = dbSpec.getDBSession();
 
-        TypeConverterUtil typeConverterUtil = new TypeConverterUtil(m_dbSession.getTypeConverterRegistry(),
-            m_dbSession.getKNIMEDBProperties(), m_dbSession.getDBType().getType());
+        TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbSession.getTypeConverterRegistry(),
+            dbSession.getKNIMEDBProperties(), dbSession.getDBType().getType());
 
         m_config.updateTypeConverter(typeConverterUtil);
 

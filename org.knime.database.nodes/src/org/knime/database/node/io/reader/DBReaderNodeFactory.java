@@ -87,7 +87,7 @@ public class DBReaderNodeFactory extends NodeFactory<DBReaderNodeModel> {
      */
     @Override
     protected boolean hasDialog() {
-        return false;
+        return true;
     }
 
     /**
@@ -95,6 +95,6 @@ public class DBReaderNodeFactory extends NodeFactory<DBReaderNodeModel> {
      */
     @Override
     protected NodeDialogPane createNodeDialogPane() {
-        return null;
+        return new DBReaderNodeDialog();
     }
 }

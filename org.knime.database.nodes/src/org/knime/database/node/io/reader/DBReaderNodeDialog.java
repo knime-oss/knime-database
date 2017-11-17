@@ -49,12 +49,19 @@
 package org.knime.database.node.io.reader;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.table.DefaultTableModel;
 
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.api.DBSession;
+import org.knime.database.node.io.reader.util.TableReaderTableModel;
+import org.knime.database.port.DBDataPortObject;
 
 /**
  *
@@ -62,22 +69,45 @@ import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
  */
 public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
+    private static final int PANEL_DEFAULT_WIDTH = 720;
 
-    /**Constructor for class DBReaderNodeDialog.
+    private static final int PANEL_DEFAULT_HEIGHT = 380;
+
+    private final TableReaderTableModel m_model = new TableReaderTableModel();
+
+    private final JTable m_table;
+
+    /**
+     * Constructor for class DBReaderNodeDialog.
      *
      */
     public DBReaderNodeDialog() {
         super();
         final JPanel panel = new JPanel(new BorderLayout());
-        JTable table = new JTable();
+        panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
 
-        table.setModel(new DefaultTableModel(3,3));
-        panel.add(table);
+        m_table = new JTable(m_model);
+        m_table.getTableHeader().setReorderingAllowed(false);
+        final JScrollPane scrollPane = new JScrollPane(m_table);
+
+        panel.add(scrollPane);
 
         super.addTab("Converter Selection", panel);
     }
 
 
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
+        throws NotConfigurableException {
+
+        final DBDataPortObject sessionSpec = (DBDataPortObject)specs[0];
+        final DBSession dbSession = sessionSpec.getDBSession();
+
+        m_table.revalidate();
+    }
 
 }

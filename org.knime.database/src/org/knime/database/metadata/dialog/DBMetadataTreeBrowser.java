@@ -209,7 +209,7 @@ public class DBMetadataTreeBrowser extends JPanel {
             }
         });
 
-        m_tree.setCellRenderer(new DBMetaDataTreeBrowserCellRenderer());
+        m_tree.setCellRenderer(new DBMetaDataTreeBrowserCellRenderer(m_selectedElementFilter));
 
         if (m_dbmetaProvider.getMetadata() == null || !closeWorker()) {
             m_infoMessage.setBackground(m_tree.getBackground());
@@ -549,7 +549,7 @@ public class DBMetadataTreeBrowser extends JPanel {
         }
     }
 
-    private class TreeItemData {
+    private static class TreeItemData {
 
         private Icon m_icon;
 
@@ -583,8 +583,19 @@ public class DBMetadataTreeBrowser extends JPanel {
 
     }
 
-    private class DBMetaDataTreeBrowserCellRenderer extends DefaultTreeCellRenderer  {
+    private static class DBMetaDataTreeBrowserCellRenderer extends DefaultTreeCellRenderer  {
         private static final long serialVersionUID = 2873103713192152036L;
+
+        private SelectedElementFilter m_selectedElementFilter;
+
+
+
+        /**Constructor for class DBMetaDataTreeBrowserCellRenderer.
+         * @param selectedElementFilter
+         */
+        public DBMetaDataTreeBrowserCellRenderer(final SelectedElementFilter selectedElementFilter) {
+            m_selectedElementFilter = selectedElementFilter;
+        }
 
         @Override
         public Component getTreeCellRendererComponent(final JTree tree, final Object value, final boolean sel,

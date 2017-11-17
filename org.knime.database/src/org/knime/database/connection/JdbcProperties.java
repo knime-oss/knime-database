@@ -48,6 +48,9 @@
  */
 package org.knime.database.connection;
 
+import java.util.Collections;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 
 /**
@@ -63,14 +66,22 @@ public class JdbcProperties {
      * @param properties
      */
     public JdbcProperties(final Properties properties) {
+        Objects.requireNonNull(properties, "properties must not be null");
         m_properties = properties;
     }
-
 
     /**
      * @return {@link Properties} that should be passed on to the driver when the connection is created
      */
     public Properties getProperties() {
         return m_properties;
+    }
+
+    /**
+     * @return {@link Map} representation of JDBC {@link Properties}
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Map<String, String> getPropertiesAsMap() {
+        return Collections.unmodifiableMap((Map)m_properties);
     }
 }

@@ -48,6 +48,9 @@
  */
 package org.knime.database.node.connect.connector.generic.domain;
 
+import java.util.Map;
+import java.util.Objects;
+
 import org.knime.database.driver.DBDriverWrapper;
 
 /**
@@ -66,6 +69,7 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
      * @param driver the {@link DBDriverWrapper} instance
      */
     public DBDriverUI(final DBDriverWrapper driver) {
+        Objects.requireNonNull(driver, "driver must not be null");
         m_driver = driver;
         this.m_name = driver.getDriverDefinition().getName();
     }
@@ -76,6 +80,14 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
 
     public String getUrlTemplate() {
         return m_driver.getURLTemplates().getDefault().getTemplate();
+    }
+
+    public Map<String, String> getJdbcParameters() {
+        return m_driver.getJdbcProperties().getPropertiesAsMap();
+    }
+
+    public Map<String, String> getAdvancedParameters() {
+        return m_driver.getKNIMEDBProperties().getProperties();
     }
 
     @Override

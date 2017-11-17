@@ -50,6 +50,10 @@ package org.knime.database.api;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 
 /**
@@ -60,8 +64,22 @@ import java.util.Properties;
  */
 public class KNIMEDBProperties {
 
-    public static final KNIMEDBProperties DEFAULT_PROPERTIES =
-        new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
+    public static final String KEY_QUOTE_IDENTIFIER = "knime.db.quote_identifier";
+
+    public static final String KEY_CONNECTION_POOL_SIZE = "knime.db.connection.pool_size";
+
+    public static final String KEY_VALIDATION_QUERY = "knime.db.connection.validation_query";
+
+    private static final Map<String, String> DEFAULTS = new HashMap<>();
+    static {
+        DEFAULTS.put(KEY_QUOTE_IDENTIFIER, "\"");
+        DEFAULTS.put(KEY_CONNECTION_POOL_SIZE, "10");
+        DEFAULTS.put(KEY_VALIDATION_QUERY, "SELECT 1");
+    }
+
+    private final Map<String, String> m_properties = new HashMap<>(DEFAULTS);
+
+    public static final KNIMEDBProperties DEFAULT_PROPERTIES = new KNIMEDBProperties();
 
     public static final KNIMEDBProperties ORACLE_DEFAULT_PROPERTIES =
         new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1 FROM dual"));
@@ -69,13 +87,13 @@ public class KNIMEDBProperties {
     public static final KNIMEDBProperties IBM_DB2_DEFAULT_PROPERTIES =
         new KNIMEDBProperties(10, "\"", new SQLQuery("VALUES 1"));
 
-    private final int m_connectionPoolSize;
-
-    private final String m_identifierQuoteString;
-
-    private final SQLQuery m_validateConnectionQuery;
-
     private final Properties m_dbSpecificProperties = new Properties();
+
+    /**
+     * Default constructor to provide default KNIME DB properties out of the box
+     */
+    public KNIMEDBProperties() {
+    }
 
     /**
      * @param connectionPoolSize the size of the connection pool
@@ -95,12 +113,12 @@ public class KNIMEDBProperties {
      */
     public KNIMEDBProperties(final int connectionPoolSize, final String identifierQuoteString,
         final SQLQuery validateConnectionQuery, final Properties dbSpecificProperties) {
-        super();
-        m_connectionPoolSize = connectionPoolSize;
-        m_identifierQuoteString = identifierQuoteString;
-        m_validateConnectionQuery = validateConnectionQuery;
 
-        if ( dbSpecificProperties != null ) {
+        m_properties.put(KEY_CONNECTION_POOL_SIZE, String.valueOf(connectionPoolSize));
+        m_properties.put(KEY_QUOTE_IDENTIFIER, identifierQuoteString);
+        m_properties.put(KEY_VALIDATION_QUERY, validateConnectionQuery.getQuery());
+
+        if (dbSpecificProperties != null) {
             m_dbSpecificProperties.putAll(dbSpecificProperties);
         }
     }
@@ -110,35 +128,51 @@ public class KNIMEDBProperties {
      *
      * @param otherKNIMEDBProperties
      */
-    public KNIMEDBProperties( final KNIMEDBProperties otherKNIMEDBProperties) {
-        super();
+    public KNIMEDBProperties(final KNIMEDBProperties otherKNIMEDBProperties) {
+        Objects.requireNonNull(otherKNIMEDBProperties, "Other KNIMEDBProperties must not be null");
 
-        if ( otherKNIMEDBProperties != null ) {
-            m_connectionPoolSize = otherKNIMEDBProperties.getConnectionPoolSize();
-            m_identifierQuoteString = otherKNIMEDBProperties.getIdentifierQuoteString();
+        m_properties.put(KEY_CONNECTION_POOL_SIZE, String.valueOf(otherKNIMEDBProperties.getConnectionPoolSize()));
+        m_properties.put(KEY_QUOTE_IDENTIFIER, otherKNIMEDBProperties.getIdentifierQuoteString());
+        m_properties.put(KEY_VALIDATION_QUERY, otherKNIMEDBProperties.getValidateConnectionQuery().getQuery());
 
-            if ( otherKNIMEDBProperties.getValidateConnectionQuery() != null &&
-                 otherKNIMEDBProperties.getValidateConnectionQuery().getQuery() != null ) {
-                m_validateConnectionQuery = new SQLQuery( otherKNIMEDBProperties.getValidateConnectionQuery().getQuery());
-            }
-            else {
-                m_validateConnectionQuery = new SQLQuery( "");
-            }
+        m_dbSpecificProperties.putAll(otherKNIMEDBProperties.getDBSpecificProperties());
+    }
 
-            m_dbSpecificProperties.putAll( otherKNIMEDBProperties.getDBSpecificProperties());
-        }
-        else {
-            m_connectionPoolSize = 0;
-            m_identifierQuoteString = "";
-            m_validateConnectionQuery = new SQLQuery( "");
-        }
+    /**
+     * Add new KNIME DB specific property
+     *
+     * @param key a property key
+     * @param value a property value
+     */
+    public void setProperty(final String key, final String value) {
+        m_properties.put(key, value);
+    }
+
+    /**
+     * Get KNIME DB specific property
+     *
+     * @param key the key of KNIME DB property
+     * @return KNIME DB property
+     */
+    public String getProperty(final String key) {
+        return m_properties.get(key);
+    }
+
+    /**
+     * Get KNIME DB specific property
+     *
+     * @param key the key of KNIME DB property
+     * @return KNIME DB property
+     */
+    public Map<String, String> getProperties() {
+        return Collections.unmodifiableMap(m_properties);
     }
 
     /**
      * @return the size of the connection pool
      */
     public int getConnectionPoolSize() {
-        return m_connectionPoolSize;
+        return Integer.valueOf(m_properties.get(KEY_CONNECTION_POOL_SIZE));
     }
 
     /**
@@ -146,7 +180,7 @@ public class KNIMEDBProperties {
      * @see DatabaseMetaData#getIdentifierQuoteString()
      */
     public String getIdentifierQuoteString() {
-        return m_identifierQuoteString;
+        return m_properties.get(KEY_QUOTE_IDENTIFIER);
     }
 
     /**
@@ -154,7 +188,7 @@ public class KNIMEDBProperties {
      *         {@link Connection#isValid(int)} method is used.
      */
     public SQLQuery getValidateConnectionQuery() {
-        return m_validateConnectionQuery;
+        return new SQLQuery(m_properties.get(KEY_VALIDATION_QUERY));
     }
 
     /**
@@ -166,4 +200,10 @@ public class KNIMEDBProperties {
     public Properties getDBSpecificProperties() {
         return m_dbSpecificProperties;
     }
+
+    @Override
+    public String toString() {
+        return "KNIMEDBProperties [m_properties=" + m_properties + "]";
+    }
+
 }

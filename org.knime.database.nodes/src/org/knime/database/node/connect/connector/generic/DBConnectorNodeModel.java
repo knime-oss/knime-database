@@ -57,6 +57,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.util.Version;
+import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
@@ -76,8 +77,10 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectorNodeModel.class);
 
+    public static final String CONFIG_AUTHENTICATION = "authentication";
+
     private final SettingsModelAuthentication m_modelAuthentication =
-        new SettingsModelAuthentication("authentication", AuthenticationType.USER_PWD);
+        new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.USER_PWD);
 
     private final DBSessionSettings m_sessionSettings = new DBSessionSettings();
 
@@ -86,8 +89,10 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     @Override
     protected DBSessionInformation createSessionInfo() {
+        final DBSessionID sessionID = new DBSessionID(m_sessionSettings.getSessionID());
         final Version sessionVersion = new Version(1, 0, 0);
-        final DBType dbType = DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(m_sessionSettings.getDBTypeName());
+        final DBType dbType =
+            DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(m_sessionSettings.getDBTypeName());
         DBDriverWrapper driver = DefaultDriverRegistry.getInstance().getDriver(m_sessionSettings.getDriverName());
         if (driver == null) {
             driver = DefaultDriverRegistry.getInstance().getLatestDriver(dbType);
@@ -96,9 +101,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
             m_modelAuthentication.getUsername(), m_modelAuthentication.getPassword());
         final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
         final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
-        return new DefaultDBSessionInformation(dbType, sessionVersion, driver.getDriverDefinition(),
+        return new DefaultDBSessionInformation(dbType, sessionVersion, sessionID, driver.getDriverDefinition(),
             connectionProperties, knimeProperties, jdbcProperties);
-
     }
 
     /**
@@ -106,7 +110,7 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_sessionSettings.saveTo(settings);
+        m_sessionSettings.saveSettingsTo(settings);
         m_modelAuthentication.saveSettingsTo(settings);
     }
 
@@ -115,7 +119,6 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-
         //TODO: Implement me!
 
         //m_sessionSettings.validateSettings(settings);
@@ -127,8 +130,10 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_sessionSettings.loadFrom(settings);
+        m_sessionSettings.loadSettingsFrom(settings);
         m_modelAuthentication.loadSettingsFrom(settings);
+
+        registerSession();
     }
 
 }

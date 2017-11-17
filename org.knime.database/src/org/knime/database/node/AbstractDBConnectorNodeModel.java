@@ -135,7 +135,7 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
         destroySession();
     }
 
-    private DBSessionID registerSession() {
+    protected DBSessionID registerSession() {
         if (m_sessionInfo == null) {
             m_sessionInfo = createSessionInfo();
         }

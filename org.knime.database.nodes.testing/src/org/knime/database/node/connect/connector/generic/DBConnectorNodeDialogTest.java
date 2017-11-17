@@ -21,6 +21,9 @@ package org.knime.database.node.connect.connector.generic;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import javax.swing.JFrame;
 
 import org.junit.Ignore;
@@ -30,6 +33,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.node.AbstractNodeDialogTest;
 import org.knime.database.node.connect.connector.generic.domain.DBSessionSettings;
 
@@ -60,7 +64,15 @@ public class DBConnectorNodeDialogTest extends AbstractNodeDialogTest<DBConnecto
 		sessionSettings.setDbTypeName("h2");
 		sessionSettings.setDriverName("driver");
 		sessionSettings.setDBUrl("jdbc:h2:mem:test");
-		sessionSettings.saveTo(settings);
+
+		final KNIMEDBProperties knimedbProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
+		sessionSettings.setAdvancedProperties(knimedbProperties.getProperties());
+
+		final Map<String, String> jdbcProperties = new HashMap<>();
+		jdbcProperties.put("some_key", "some_value");
+		sessionSettings.setJdbcProperties(jdbcProperties);
+
+		sessionSettings.saveSettingsTo(settings);
 
 		final SettingsModelAuthentication modelAuthentication = new SettingsModelAuthentication("authentication",
 				AuthenticationType.USER_PWD);
@@ -80,6 +92,5 @@ public class DBConnectorNodeDialogTest extends AbstractNodeDialogTest<DBConnecto
 		frame.setVisible(true);
 		Thread.sleep(600_000);
 	}
-
 
 }

@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.connect.connector.generic.domain;
 
+import java.util.Objects;
+
 import org.knime.database.api.DBType;
 
 /**
@@ -61,6 +63,7 @@ public class DBTypeUI implements Comparable<DBTypeUI> {
     private final String m_name;
 
     public DBTypeUI(final DBType dbType) {
+        Objects.requireNonNull(dbType, "dbType must not be null");
         m_dbType = dbType;
         m_name = dbType.getType();
     }

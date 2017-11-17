@@ -18,14 +18,14 @@
 
 package org.knime.database.drivers;
 
-import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.hamcrest.CoreMatchers;
+import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBType;
@@ -33,9 +33,9 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
 
 /**
-*
-* @author Viktor Buria, KNIME.com
-*/
+ *
+ * @author Viktor Buria, KNIME.com
+ */
 @SuppressWarnings("javadoc")
 public class OracleDriverLoadTest extends AbstractDriverLoadTest {
 
@@ -46,31 +46,21 @@ public class OracleDriverLoadTest extends AbstractDriverLoadTest {
 
 		// then
 		assertThat(latestDriver, CoreMatchers.notNullValue());
-		final DriverDefinition odbc7Definition = createOjdbc7DriverDefinition();
-		assertThat(latestDriver.getDriverDefinition(), CoreMatchers.is(odbc7Definition));
+		final DriverDefinition driverDefinition = latestDriver.getDriverDefinition();
+		assertThat(driverDefinition.getName(), containsString("ojdbc7"));
+		assertThat(driverDefinition.getVersion(), is(new Version(12, 1, 0)));
+		assertThat(driverDefinition.getDriverClass(), is("oracle.jdbc.driver.OracleDriver"));
+		assertThat(driverDefinition.getDBType(), is(DBType.ORACLE));
+		assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
 	}
 
 	@Test
-	public void canLoadOjdbc6And7OracleDrivers() {
+	public void canLoadOracleDrivers() {
 		// when
-		final List<DriverDefinition> driverDefinitions = DRIVER_REGISTRY.getDrivers(DBType.ORACLE).stream()
-				.map(driver -> driver.getDriverDefinition()).collect(Collectors.toList());
+		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.ORACLE);
 
 		// then
-		assertThat(driverDefinitions, hasSize(2));
-		final DriverDefinition odbc6Definition = createOjdbc6DriverDefinition();
-		final DriverDefinition odbc7Definition = createOjdbc7DriverDefinition();
-		assertThat(driverDefinitions, containsInAnyOrder(odbc6Definition, odbc7Definition));
-	}
-
-	private DriverDefinition createOjdbc6DriverDefinition() {
-		return new DriverDefinition("Embedded Oracle ojdbc6 driver", new Version(11, 2, 0),
-				"oracle.jdbc.driver.OracleDriver", DBType.ORACLE, "");
-	}
-
-	private DriverDefinition createOjdbc7DriverDefinition() {
-		return new DriverDefinition("Embedded Oracle ojdbc7 driver", new Version(12, 1, 0),
-				"oracle.jdbc.driver.OracleDriver", DBType.ORACLE, "");
+		assertThat(driverWrappers, Matchers.hasSize(2));
 	}
 
 }

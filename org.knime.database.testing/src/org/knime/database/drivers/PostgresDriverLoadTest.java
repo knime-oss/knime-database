@@ -18,6 +18,7 @@
 
 package org.knime.database.drivers;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
@@ -48,13 +49,12 @@ public class PostgresDriverLoadTest extends AbstractDriverLoadTest {
 		final DBDriverWrapper driverWrapper = driverWrappers.get(0);
 		assertThat(driverWrapper, notNullValue());
 		assertThat(driverWrapper.getDriver(), notNullValue());
-		final DriverDefinition expectedDriverDefinition = createH2DriverDefinition();
-		assertThat(driverWrapper.getDriverDefinition(), is(expectedDriverDefinition));
-	}
-
-	private DriverDefinition createH2DriverDefinition() {
-		return new DriverDefinition("Embedded Postgres driver",
-				new Version(9, 4, 0), "org.postgresql.Driver", DBType.POSTGRES, "");
+		final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+		assertThat(driverDefinition.getName(), containsString("PostgreSQL"));
+		assertThat(driverDefinition.getVersion(), is(new Version(9, 4, 0)));
+		assertThat(driverDefinition.getDriverClass(), is("org.postgresql.Driver"));
+		assertThat(driverDefinition.getDBType(), is(DBType.POSTGRES));
+		assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
 	}
 
 }

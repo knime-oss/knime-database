@@ -18,6 +18,7 @@
 
 package org.knime.database.drivers;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
@@ -48,12 +49,12 @@ public class H2DriverLoadTest extends AbstractDriverLoadTest {
 		final DBDriverWrapper driverWrapper = driverWrappers.get(0);
 		assertThat(driverWrapper, notNullValue());
 		assertThat(driverWrapper.getDriver(), notNullValue());
-		final DriverDefinition expectedDriverDefinition = createH2DriverDefinition();
-		assertThat(driverWrapper.getDriverDefinition(), is(expectedDriverDefinition));
-	}
-
-	private DriverDefinition createH2DriverDefinition() {
-		return new DriverDefinition("Embedded H2 driver", new Version(1, 4, 0), "org.h2.Driver", DBType.H2, "");
+		final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+		assertThat(driverDefinition.getName(), containsString("H2"));
+		assertThat(driverDefinition.getVersion(), is(new Version(1, 4, 0)));
+		assertThat(driverDefinition.getDriverClass(), is("org.h2.Driver"));
+		assertThat(driverDefinition.getDBType(), is(DBType.H2));
+		assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
 	}
 
 }

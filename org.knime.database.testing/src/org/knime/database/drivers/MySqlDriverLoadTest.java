@@ -18,6 +18,7 @@
 
 package org.knime.database.drivers;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
@@ -44,11 +45,12 @@ public class MySqlDriverLoadTest extends AbstractDriverLoadTest {
 		final DBDriverWrapper driverWrapper = driverWrappers.get(0);
 		assertThat(driverWrapper, notNullValue());
 		assertThat(driverWrapper.getDriver(), notNullValue());
-		final DriverDefinition expectedDriverDefinition = createMySqlDriverDefinition();
-		assertThat(driverWrapper.getDriverDefinition(), is(expectedDriverDefinition));
+		final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+		assertThat(driverDefinition.getName(), containsString("MySQL"));
+		assertThat(driverDefinition.getVersion(), is(new Version(5, 1, 0)));
+		assertThat(driverDefinition.getDriverClass(), is("com.mysql.jdbc.Driver"));
+		assertThat(driverDefinition.getDBType(), is(DBType.MY_SQL));
+		assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
 	}
 
-	private DriverDefinition createMySqlDriverDefinition() {
-		return new DriverDefinition("Embedded MySql driver", new Version(5, 1, 0), "com.mysql.jdbc.Driver", DBType.MY_SQL, "");
-	}
 }

@@ -22,7 +22,7 @@ public class OracleOjdbc7DriverLocator extends AbstractOracleDriverLocator {
 
 	@Override
 	public String getDriverName() {
-		return "ojdbc6 Oracle driver";
+		return "ojdbc7 Oracle driver";
 	}
 
 	@Override

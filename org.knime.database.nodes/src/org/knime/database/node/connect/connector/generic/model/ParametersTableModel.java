@@ -50,11 +50,13 @@ package org.knime.database.node.connect.connector.generic.model;
 
 import java.util.Map;
 
+import javax.swing.table.TableModel;
+
 /**
  *
  * @author Viktor Buria, KNIME
  */
-public interface ParametersTable {
+public interface ParametersTableModel extends TableModel {
 
     Map<String, String> readData();
 

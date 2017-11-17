@@ -63,7 +63,7 @@ import org.knime.core.node.NodeLogger;
  *
  * @author Viktor Buria, KNIME
  */
-public abstract class AbstractParametersTableModel extends AbstractTableModel implements ParametersTable {
+public abstract class AbstractParametersTableModel extends AbstractTableModel implements ParametersTableModel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractParametersTableModel.class);
 

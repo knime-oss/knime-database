@@ -84,6 +84,7 @@ import org.knime.database.node.connect.connector.generic.domain.DBSessionSetting
 import org.knime.database.node.connect.connector.generic.domain.DBTypeUI;
 import org.knime.database.node.connect.connector.generic.model.AdvancedParametersTableModel;
 import org.knime.database.node.connect.connector.generic.model.JdbcParametersTableModel;
+import org.knime.database.node.connect.connector.generic.model.ParametersTableModel;
 
 /**
  *
@@ -117,7 +118,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     private DialogComponentAuthentication m_componentAuthentication = new DialogComponentAuthentication(
         m_modelAuthentication, "Authentication", AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS);
 
-    private final JdbcParametersTableModel m_jdbcParametersModel = new JdbcParametersTableModel();
+    private final ParametersTableModel m_jdbcParametersModel = new JdbcParametersTableModel();
 
     private final JTable m_jdbcParametersTable = new JTable(m_jdbcParametersModel);
 
@@ -125,7 +126,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     private final JButton m_removeButton = new JButton("Remove");
 
-    private final AdvancedParametersTableModel m_advancedParametersModel = new AdvancedParametersTableModel();
+    private final ParametersTableModel m_advancedParametersModel = new AdvancedParametersTableModel();
 
     private final JTable m_advancedParametersTable = new JTable(m_advancedParametersModel);
 

@@ -31,7 +31,7 @@ public class MSSQLServerLocator extends AbstractDriverLocator {
 
 	@Override
 	public String getDriverName() {
-		return "Embedded MS SQL Server driver";
+		return "MSSQL Server driver";
 	}
 
 	@Override

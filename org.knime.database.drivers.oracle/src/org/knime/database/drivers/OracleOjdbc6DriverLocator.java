@@ -22,7 +22,7 @@ public class OracleOjdbc6DriverLocator extends AbstractOracleDriverLocator {
 
 	@Override
 	public String getDriverName() {
-		return "Embedded Oracle ojdbc6 driver";
+		return "ojdbc6 Oracle driver";
 	}
 
 	@Override

@@ -31,7 +31,7 @@ public class MySQLocator extends AbstractDriverLocator {
 
 	@Override
 	public String getDriverName() {
-		return "Embedded MySql driver";
+		return "MySQL driver";
 	}
 
 	@Override

@@ -13,7 +13,7 @@ public class H2DriverLocator extends AbstractDriverLocator {
 
 	@Override
 	public String getDriverName() {
-		return "Embedded H2 driver";
+		return "H2 driver";
 	}
 
 	@Override

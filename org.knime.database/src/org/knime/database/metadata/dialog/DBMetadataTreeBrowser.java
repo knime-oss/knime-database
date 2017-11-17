@@ -67,6 +67,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTree;
 import javax.swing.SwingWorker;
+import javax.swing.ToolTipManager;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
@@ -193,6 +194,7 @@ public class DBMetadataTreeBrowser extends JPanel {
         m_executionMonitor = executionMonitor;
         m_typeConverterUtil = typeConverterUtil;
         m_tree = new JTree(m_root);
+        ToolTipManager.sharedInstance().registerComponent(m_tree);
         m_tree.setRootVisible(false);
         m_tree.setToggleClickCount(1);
         m_tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
@@ -207,38 +209,7 @@ public class DBMetadataTreeBrowser extends JPanel {
             }
         });
 
-        m_tree.setCellRenderer(new DefaultTreeCellRenderer() {
-            private static final long serialVersionUID = 2873103713192152036L;
-
-            @Override
-            public Component getTreeCellRendererComponent(final JTree tree, final Object value, final boolean sel,
-                final boolean expanded, final boolean leaf, final int row, final boolean hasfocus) {
-
-                String text = value.toString();
-                DefaultMutableTreeNode node = (DefaultMutableTreeNode)value;
-                Icon usedIcon = getNodeIcon(node.getUserObject());
-                StringBuffer html = new StringBuffer("<html>");
-                if (node.getUserObject() instanceof DBObject) {
-                    DBObject nodeObject = (DBObject)node.getUserObject();
-                    if (m_selectedElementFilter.filter(nodeObject)) {
-                        html.append("<b>" + text + "</b>");
-                    } else {
-                        html.append(text);
-                    }
-                } else {
-                    html.append(text);
-                }
-                html.append("</html>");
-
-                Component result =
-                    super.getTreeCellRendererComponent(tree, html.toString(), sel, expanded, leaf, row, hasfocus);
-
-                if (usedIcon != null) {
-                    setIcon(usedIcon);
-                }
-                return result;
-            }
-        });
+        m_tree.setCellRenderer(new DBMetaDataTreeBrowserCellRenderer());
 
         if (m_dbmetaProvider.getMetadata() == null || !closeWorker()) {
             m_infoMessage.setBackground(m_tree.getBackground());
@@ -541,40 +512,6 @@ public class DBMetadataTreeBrowser extends JPanel {
     }
 
     /**
-     * Get the corresponding node icon.
-     *
-     * @param obj the DBObject, whose icon should be returned
-     * @return the icon for the DBObject
-     */
-    private Icon getNodeIcon(final Object obj) {
-        Icon nodeIcon = null;
-
-        if (obj instanceof DBObject) {
-            DBObject nodeObject = (DBObject)obj;
-            if (nodeObject instanceof DBSchema) {
-                nodeIcon = SCHEMA_ICON;
-            } else if (nodeObject instanceof DBTable) {
-                nodeIcon = TABLE_ICON;
-            } else if (nodeObject instanceof DBView) {
-                nodeIcon = VIEW_ICON;
-            } else if (nodeObject instanceof DBColumn) {
-                SQLType sqlType = ((DBColumn)nodeObject).getColumnType();
-                DataType dataType = DATA_TYPE_MAPPING.getOrDefault(sqlType, DataType.getType(DataCell.class));
-                if (dataType != null) {
-                    nodeIcon = dataType.getIcon();
-                }
-            }
-        } else {
-            if (obj.equals(TABLE_LABEL)) {
-                nodeIcon = TABLE_CATEGORY_ICON;
-            } else if (obj.equals(VIEW_LABEL)) {
-                nodeIcon = VIEW_CATEGORY_ICON;
-            }
-        }
-        return nodeIcon;
-    }
-
-    /**
      * Initialize the info message area, where any error message will be shown.
      *
      * @return the JTextArea
@@ -597,6 +534,7 @@ public class DBMetadataTreeBrowser extends JPanel {
         if (node == null) {
             return;
         }
+
         // Lazy loading of table columns
         if (node.getChildCount() == 0 && node.getUserObject() instanceof DBColumnContainer) {
             DBColumnContainer table = (DBColumnContainer)node.getUserObject();
@@ -610,4 +548,119 @@ public class DBMetadataTreeBrowser extends JPanel {
             }
         }
     }
+
+    private class TreeItemData {
+
+        private Icon m_icon;
+
+        private String m_tooltip;
+
+        /**
+         * Constructor for class TreeItemExtraData.
+         *
+         * @param icon
+         * @param tooltip
+         */
+        public TreeItemData(final Icon icon, final String tooltip) {
+            super();
+            m_icon = icon;
+            m_tooltip = tooltip;
+        }
+
+        /**
+         * @return the icon
+         */
+        public Icon getIcon() {
+            return m_icon;
+        }
+
+        /**
+         * @return the tool tip
+         */
+        public String getTooltip() {
+            return m_tooltip;
+        }
+
+    }
+
+    private class DBMetaDataTreeBrowserCellRenderer extends DefaultTreeCellRenderer  {
+        private static final long serialVersionUID = 2873103713192152036L;
+
+        @Override
+        public Component getTreeCellRendererComponent(final JTree tree, final Object value, final boolean sel,
+            final boolean expanded, final boolean leaf, final int row, final boolean hasfocus) {
+
+            String text = value.toString();
+            DefaultMutableTreeNode node = (DefaultMutableTreeNode)value;
+            StringBuffer html = new StringBuffer("<html>");
+            if (node.getUserObject() instanceof DBObject) {
+                DBObject nodeObject = (DBObject)node.getUserObject();
+                if (m_selectedElementFilter.filter(nodeObject)) {
+                    html.append("<b>" + text + "</b>");
+                } else {
+                    html.append(text);
+                }
+            } else {
+                html.append(text);
+            }
+            html.append("</html>");
+
+            Component result =
+                super.getTreeCellRendererComponent(tree, html.toString(), sel, expanded, leaf, row, hasfocus);
+
+            TreeItemData treeItemData = getAdditionalTreeItemData(node.getUserObject());
+            addTooltipIfAny(treeItemData.getTooltip());
+            addNodeIconIfAny(treeItemData.getIcon());
+
+            return result;
+        }
+
+        /**
+         *
+         * @param obj the DBObject, whose icon should be returned
+         * @return the TreeItemData for the DBObject
+         */
+        private TreeItemData getAdditionalTreeItemData(final Object obj) {
+            Icon nodeIcon = null;
+            String tooltip = "";
+
+            if (obj instanceof DBObject) {
+                DBObject nodeObject = (DBObject)obj;
+                if (nodeObject instanceof DBSchema) {
+                    nodeIcon = SCHEMA_ICON;
+                } else if (nodeObject instanceof DBTable) {
+                    nodeIcon = TABLE_ICON;
+                } else if (nodeObject instanceof DBView) {
+                    nodeIcon = VIEW_ICON;
+                } else if (nodeObject instanceof DBColumn) {
+                    SQLType sqlType = ((DBColumn)nodeObject).getColumnType();
+                    DataType dataType = DATA_TYPE_MAPPING.getOrDefault(sqlType, DataType.getType(DataCell.class));
+                    tooltip = sqlType.getName();
+                    if (dataType != null) {
+                        nodeIcon = dataType.getIcon();
+                    }
+                }
+            } else {
+                if (obj.equals(TABLE_LABEL)) {
+                    nodeIcon = TABLE_CATEGORY_ICON;
+                } else if (obj.equals(VIEW_LABEL)) {
+                    nodeIcon = VIEW_CATEGORY_ICON;
+                }
+            }
+            return new TreeItemData(nodeIcon, tooltip);
+        }
+
+        private void addNodeIconIfAny(final Icon icon) {
+            if (icon != null) {
+                setIcon(icon);
+            }
+        }
+
+        private void addTooltipIfAny(final String tooltip) {
+            if (!tooltip.isEmpty()) {
+                setToolTipText(tooltip);
+            }
+        }
+    }
+
 }

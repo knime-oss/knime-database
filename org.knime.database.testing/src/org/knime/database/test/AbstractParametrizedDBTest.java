@@ -34,7 +34,7 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
 
 	@Parameters(name = "{index}: {0}")
 	public static Iterable<Object[]> data() throws SQLException {
-		return generateData(database -> database.getDbType().getName());
+		return generateData(database -> database.getDbType().getDescription());
 	}
 
 	private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction)

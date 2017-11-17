@@ -65,7 +65,7 @@ public class DBTypeUI implements Comparable<DBTypeUI> {
     public DBTypeUI(final DBType dbType) {
         Objects.requireNonNull(dbType, "dbType must not be null");
         m_dbType = dbType;
-        m_name = dbType.getType();
+        m_name = dbType.getName();
     }
 
     public String getName() {

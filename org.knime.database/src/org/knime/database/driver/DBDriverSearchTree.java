@@ -136,7 +136,7 @@ public class DBDriverSearchTree {
             } else {
                 LOGGER.errorWithFormat(
                     "getDriver() : driver found for Name %s but has other DBType %s and DriverClass %s.",
-                    definition.getName(), definition.getDBType().getType(), definition.getDriverClass());
+                    definition.getName(), definition.getDBType().getName(), definition.getDriverClass());
             }
         }
 
@@ -164,12 +164,12 @@ public class DBDriverSearchTree {
                 driver = getLatestDriver(definition.getDBType());
                 LOGGER.warnWithFormat(
                     "getDriver() : driver found with DBType %s and DriverClass %s but with other Version %s.",
-                    definition.getDBType().getType(), definition.getDriverClass(), definition.getVersion());
+                    definition.getDBType().getName(), definition.getDriverClass(), definition.getVersion());
             }
 
         } else {
             LOGGER.errorWithFormat("getDriver() : no driver found for DBType %s and DriverClass %s.",
-                definition.getDBType().getType(), definition.getDriverClass());
+                definition.getDBType().getName(), definition.getDriverClass());
         }
         return driver;
     }

@@ -429,8 +429,8 @@ public class DriverEditorDialog extends TrayDialog {
         DBType dBType = m_settableDriverLocator.getDBType();
 
         if (dBType != null) {
-            m_dBTypeCombo.add(GuiHelper.mapNullToEmpty(dBType.getType()));
-            m_dBTypeCombo.select(m_dBTypeCombo.indexOf(dBType.getType()));
+            m_dBTypeCombo.add(GuiHelper.mapNullToEmpty(dBType.getName()));
+            m_dBTypeCombo.select(m_dBTypeCombo.indexOf(dBType.getName()));
         }
 
         if (m_settableDriverLocator.getDriverDescription() != null) {

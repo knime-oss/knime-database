@@ -280,7 +280,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         DBSession dbSession = dbSpec.getDBSession();
 
         TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbSession.getTypeConverterRegistry(),
-            dbSession.getKNIMEDBProperties(), dbSession.getDBType().getType());
+            dbSession.getKNIMEDBProperties(), dbSession.getDBType().getName());
 
         m_config.updateTypeConverter(typeConverterUtil);
 

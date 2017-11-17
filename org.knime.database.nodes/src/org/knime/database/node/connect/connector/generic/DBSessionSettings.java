@@ -46,7 +46,7 @@
  * History
  *   11 но€б. 2017 г. (viktor): created
  */
-package org.knime.database.node.connect.connector.generic.domain;
+package org.knime.database.node.connect.connector.generic;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -107,7 +107,7 @@ public class DBSessionSettings {
         return m_dbTypeName;
     }
 
-    public void setDbTypeName(final String dbTypeName) {
+    public void setDBTypeName(final String dbTypeName) {
         this.m_dbTypeName = dbTypeName;
     }
 

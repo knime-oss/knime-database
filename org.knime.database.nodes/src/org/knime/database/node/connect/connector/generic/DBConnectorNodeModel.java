@@ -66,7 +66,6 @@ import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DefaultDriverRegistry;
 import org.knime.database.node.AbstractDBConnectorNodeModel;
-import org.knime.database.node.connect.connector.generic.domain.DBSessionSettings;
 import org.knime.database.session.DefaultDBSessionInformation;
 
 /**

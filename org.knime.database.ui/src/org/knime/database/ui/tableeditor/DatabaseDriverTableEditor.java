@@ -415,7 +415,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
                 TableItem tableItem = new TableItem(table, SWT.NONE);
                 tableItem.setText(new String[]{editedSettableDriverLocator.getDriverName(), "???",
-                    editedSettableDriverLocator.getDBType().getName()});
+                    editedSettableDriverLocator.getDBType().getDescription()});
             }
         }
 
@@ -513,7 +513,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
                     m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(), editedSettableDriverLocator);
 
                     selection[0].setText(Columns.VERSION.getIndex(), "???");
-                    selection[0].setText(Columns.DBTYPE.getIndex(), editedSettableDriverLocator.getDBType().getName());
+                    selection[0].setText(Columns.DBTYPE.getIndex(), editedSettableDriverLocator.getDBType().getDescription());
                 }
             }
         }

@@ -104,7 +104,7 @@ public class DBReaderNodeModel extends DBNodeModel {
         final DBDataObject tmpData = dbSession.getDBMetaDataReader().getDBDataObject(exec, data.getQuery());
 
         TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbSession.getTypeConverterRegistry(),
-            dbSession.getKNIMEDBProperties(), dbSession.getDBType().getType());
+            dbSession.getKNIMEDBProperties(), dbSession.getDBType().getName());
 
         m_model.loadData(tmpData, typeConverterUtil);
 

@@ -80,7 +80,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.node.connect.connector.generic.domain.DBDriverUI;
-import org.knime.database.node.connect.connector.generic.domain.DBSessionSettings;
 import org.knime.database.node.connect.connector.generic.domain.DBTypeUI;
 import org.knime.database.node.connect.connector.generic.model.AdvancedParametersTableModel;
 import org.knime.database.node.connect.connector.generic.model.JdbcParametersTableModel;
@@ -389,7 +388,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         final DBTypeUI dbTypeUI = (DBTypeUI)m_dbTypeComboBox.getSelectedItem();
-        m_sessionSettings.setDbTypeName(dbTypeUI != null ? dbTypeUI.getName() : null);
+        m_sessionSettings.setDBTypeName(dbTypeUI != null ? dbTypeUI.getName() : null);
         final DBDriverUI driverUI = (DBDriverUI)m_driverComboBox.getSelectedItem();
         m_sessionSettings.setDriverName(driverUI != null ? driverUI.getName() : null);
         m_sessionSettings.setDBUrl(m_dbUrlField.getText());

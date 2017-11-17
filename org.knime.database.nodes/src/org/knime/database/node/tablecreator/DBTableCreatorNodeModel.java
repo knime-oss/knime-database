@@ -64,7 +64,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
 
         final TypeConverterUtil typeConverterUtil =
-            new TypeConverterUtil(dbTypeConverterRegistry, knimeDBProperties, dbSession.getDBType().getType());
+            new TypeConverterUtil(dbTypeConverterRegistry, knimeDBProperties, dbSession.getDBType().getName());
 
         m_config.updateTypeConverter(typeConverterUtil);
         m_config.setTableSpec((DataTableSpec)inSpecs[1]);

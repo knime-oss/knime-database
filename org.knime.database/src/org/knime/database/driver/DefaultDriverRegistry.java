@@ -291,7 +291,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      */
     @Override
     public DBType getRegisteredDBTypeBy(final String name) {
-        return getRegisteredDBTypes().stream().filter(dbType -> name.equals(dbType.getType())).findFirst().orElse(null);
+        return getRegisteredDBTypes().stream().filter(dbType -> name.equals(dbType.getName())).findFirst().orElse(null);
     }
 
 }

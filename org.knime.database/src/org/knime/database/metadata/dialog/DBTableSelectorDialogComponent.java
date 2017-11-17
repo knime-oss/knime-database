@@ -123,7 +123,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
             DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
 
             TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbSession.getTypeConverterRegistry(),
-                dbSession.getKNIMEDBProperties(), dbSession.getDBType().getType());
+                dbSession.getKNIMEDBProperties(), dbSession.getDBType().getName());
 
             updateMetadataProviderAndTypeConverterUtil(metadataProvider, typeConverterUtil);
         } else {

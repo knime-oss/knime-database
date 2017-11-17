@@ -116,8 +116,8 @@ public class DBSessionToNodeSettingsSerializer {
 
     private void writeDBType(final DBType dbType, final ConfigWO config) {
         final Config typeConfig = config.addConfig(CONFIG_DB_TYPE);
-        typeConfig.addString(KEY_TYPE, dbType.getType());
-        typeConfig.addString(KEY_NAME, dbType.getName());
+        typeConfig.addString(KEY_TYPE, dbType.getName());
+        typeConfig.addString(KEY_NAME, dbType.getDescription());
     }
 
     private void writeVersion(final Version dbVersion, final ConfigWO config) {

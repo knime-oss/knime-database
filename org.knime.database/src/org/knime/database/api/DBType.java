@@ -65,48 +65,48 @@ public class DBType {
     public static final DBType SQL_LITE = new DBType("sqllite", "SQL Lite Database");
     public static final DBType IBM_DB2 = new DBType("db2", "IBM DB2 Database");
 
-    private final String m_type;
     private final String m_name;
+    private final String m_description;
 
     /**
-     * @param type unique name that is used for registration and lookup
+     * @param name unique name that is used for registration and lookup
      */
-    public DBType(final String type) {
-        this(type, type);
+    public DBType(final String name) {
+        this(name, name);
     }
 
     /**
-     * @param type unique type name that is used for registration and lookup
-     * @param name label shown to the user
+     * @param name unique type name that is used for registration and lookup
+     * @param description label shown to the user
      *
      */
-    public DBType(final String type, final String name) {
-        Validate.notEmpty(type);
+    public DBType(final String name, final String description) {
         Validate.notEmpty(name);
+        Validate.notEmpty(description);
 
-        m_type = type;
         m_name = name;
+        m_description = description;
     }
 
     /**
-     * @return the unique type
+     * @return the unique type name
      */
-    public String getType() {
-        return m_type;
+    public String getName() {
+        return m_name;
     }
 
     /**
      * @return the name that should be used when the type is displayed to the user
      */
-    public String getName() {
-        return m_name;
+    public String getDescription() {
+        return m_description;
     }
 
     @Override
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime * result + ((m_type == null) ? 0 : m_type.hashCode());
+        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
         return result;
     }
 
@@ -122,11 +122,11 @@ public class DBType {
             return false;
         }
         DBType other = (DBType)obj;
-        if (m_type == null) {
-            if (other.m_type != null) {
+        if (m_name == null) {
+            if (other.m_name != null) {
                 return false;
             }
-        } else if (!m_type.equals(other.m_type)) {
+        } else if (!m_name.equals(other.m_name)) {
             return false;
         }
         return true;
@@ -134,7 +134,7 @@ public class DBType {
 
     @Override
     public String toString() {
-        return "DBType [m_type=" + m_type + ", m_name=" + m_name + "]";
+        return "DBType [m_name=" + m_name + ", m_description=" + m_description + "]";
     }
 
 }

@@ -172,6 +172,7 @@ public class DBSessionSettings {
         m_sessionID = sessionInfoConfig.getString(KEY_SESSION_ID);
         m_dbTypeName = sessionInfoConfig.getString(KEY_DB_TYPE);
         m_dbDriverName = sessionInfoConfig.getString(KEY_DRIVER_NAME);
+        m_dbUrl = sessionInfoConfig.getString(KEY_DB_URL);
 
         final ConfigRO jdbcConfig = sessionInfoConfig.getConfig(CONFIG_JDBC_PARAMETERS);
         loadParameters(m_jdbcProperties, jdbcConfig);

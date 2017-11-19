@@ -55,6 +55,7 @@ import java.sql.Driver;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.FileLocator;
@@ -291,6 +292,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      */
     @Override
     public DBType getRegisteredDBTypeBy(final String name) {
+        Objects.requireNonNull(name, "name must not be null");
         return getRegisteredDBTypes().stream().filter(dbType -> name.equals(dbType.getName())).findFirst().orElse(null);
     }
 

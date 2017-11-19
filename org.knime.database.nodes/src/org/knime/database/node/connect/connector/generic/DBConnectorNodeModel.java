@@ -87,7 +87,9 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      * {@inheritDoc}
      */
     @Override
-    protected DBSessionInformation createSessionInfo() {
+    protected DBSessionInformation createSessionInfo() throws InvalidSettingsException {
+        m_sessionSettings.validateSettingsInternals(m_sessionSettings);
+
         final DBSessionID sessionID = new DBSessionID(m_sessionSettings.getSessionID());
         final Version sessionVersion = new Version(1, 0, 0);
         final DBType dbType =
@@ -118,10 +120,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        //TODO: Implement me!
-
-        //m_sessionSettings.validateSettings(settings);
-        //m_modelAuthentication.validateSettings(settings);
+        m_sessionSettings.validateSettings(settings);
+        m_modelAuthentication.validateSettings(settings);
     }
 
     /**
@@ -131,8 +131,6 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_sessionSettings.loadSettingsFrom(settings);
         m_modelAuthentication.loadSettingsFrom(settings);
-
-        registerSession();
     }
 
 }

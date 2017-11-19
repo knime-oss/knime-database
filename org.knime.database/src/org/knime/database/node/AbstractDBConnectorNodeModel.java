@@ -80,8 +80,9 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
 
     /**
      * @return {@link DBSessionInformation}
+     * @throws InvalidSettingsException when data are invalid to create {@link DBSessionInformation}
      */
-    abstract protected DBSessionInformation createSessionInfo();
+    abstract protected DBSessionInformation createSessionInfo() throws InvalidSettingsException;
 
     /**
      * {@inheritDoc}
@@ -105,10 +106,10 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
      */
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-//        m_sessionInfo = execute(exec);
-//        cacheSession();
-//        return new PortObject[] {new DBSessionPortObject(m_sessionInfo.getID())};
-        DBSessionID sessionID = registerSession();
+        //        m_sessionInfo = execute(exec);
+        //        cacheSession();
+        //        return new PortObject[] {new DBSessionPortObject(m_sessionInfo.getID())};
+        final DBSessionID sessionID = registerSession();
         return new PortObject[]{new DBSessionPortObject(sessionID)};
     }
 
@@ -135,7 +136,11 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
         destroySession();
     }
 
-    protected DBSessionID registerSession() {
+    /**
+     * @return {@link DBSessionID}
+     * @throws InvalidSettingsException
+     */
+    protected DBSessionID registerSession() throws InvalidSettingsException {
         if (m_sessionInfo == null) {
             m_sessionInfo = createSessionInfo();
         }

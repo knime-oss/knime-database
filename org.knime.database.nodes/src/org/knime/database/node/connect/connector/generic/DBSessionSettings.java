@@ -51,18 +51,25 @@ package org.knime.database.node.connect.connector.generic;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.api.DBSessionID;
+import org.knime.database.driver.DefaultDriverRegistry;
+import org.knime.database.driver.DriverRegistry;
 
 /**
  *
  * @author Viktor Buria, KNIME
  */
 public class DBSessionSettings {
+
+    private static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
 
     private static final String CONFIG_SESSION_INFO = "session_info";
 
@@ -147,6 +154,9 @@ public class DBSessionSettings {
 
     //************************* Save & Load Settings *************************
 
+    /**
+     * @param settings
+     */
     public void saveSettingsTo(final ConfigWO settings) {
         final ConfigWO sessionInfoConfig = settings.addConfig(CONFIG_SESSION_INFO);
         sessionInfoConfig.addString(KEY_SESSION_ID, m_sessionID);
@@ -167,6 +177,69 @@ public class DBSessionSettings {
         });
     }
 
+    /**
+     * @param nodeSettings
+     * @throws InvalidSettingsException
+     */
+    public void validateSettings(final NodeSettingsRO nodeSettings) throws InvalidSettingsException {
+        final Config sessionInfoConfig = nodeSettings.getConfig(CONFIG_SESSION_INFO);
+        final DBSessionSettings sessionSettings = new DBSessionSettings();
+        sessionSettings.setDBTypeName(sessionInfoConfig.getString(KEY_DB_TYPE));
+        sessionSettings.setDriverName(sessionInfoConfig.getString(KEY_DRIVER_NAME));
+        sessionSettings.setDBUrl(sessionInfoConfig.getString(KEY_DB_URL));
+
+        final ConfigRO jdbcConfig = sessionInfoConfig.getConfig(CONFIG_JDBC_PARAMETERS);
+        final Map<String, String> jdbcProperties = new HashMap<>();
+        loadParameters(jdbcProperties, jdbcConfig);
+        sessionSettings.setAdvancedProperties(jdbcProperties);
+
+        final ConfigRO advanvedConfig = sessionInfoConfig.getConfig(CONFIG_ADVANCED_PARAMETERS);
+        final Map<String, String> advancedProperties = new HashMap<>();
+        loadParameters(advancedProperties, advanvedConfig);
+        sessionSettings.setAdvancedProperties(advancedProperties);
+
+        validateSettingsInternals(sessionSettings);
+    }
+
+    /**
+     * @param sessionSettings
+     * @throws InvalidSettingsException
+     */
+    public void validateSettingsInternals(final DBSessionSettings sessionSettings) throws InvalidSettingsException {
+        Objects.requireNonNull(sessionSettings, "DBSessionSettings must not be null");
+
+        final String dbTypeName = sessionSettings.getDBTypeName();
+        if (StringUtils.isBlank(dbTypeName) || Objects.isNull(DRIVER_REGISTRY.getRegisteredDBTypeBy(dbTypeName))) {
+            throw new InvalidSettingsException("Please enter a valid DB type");
+        }
+
+        final String driverName = sessionSettings.getDriverName();
+        if (StringUtils.isBlank(driverName) || Objects.isNull(DRIVER_REGISTRY.getDriver(driverName))) {
+            throw new InvalidSettingsException("Please enter a valid driver name");
+        }
+
+        final String dbUrl = sessionSettings.getDBUrl();
+        if (StringUtils.isBlank(dbUrl) || !isValidateUrl(dbUrl)) {
+            throw new InvalidSettingsException("Please enter a valid URL");
+        }
+
+        if (sessionSettings.getAdvancedProperties().isEmpty()) {
+            throw new InvalidSettingsException("Please enter valid advanced properties");
+        }
+    }
+
+    /**
+     * @param dbUrl the URL under test
+     * @return TRUE if the URL is valid
+     */
+    private boolean isValidateUrl(final String dbUrl) {
+        return StringUtils.isNotBlank(dbUrl);
+    }
+
+    /**
+     * @param settings
+     * @throws InvalidSettingsException
+     */
     public void loadSettingsFrom(final ConfigRO settings) throws InvalidSettingsException {
         final Config sessionInfoConfig = settings.getConfig(CONFIG_SESSION_INFO);
         m_sessionID = sessionInfoConfig.getString(KEY_SESSION_ID);

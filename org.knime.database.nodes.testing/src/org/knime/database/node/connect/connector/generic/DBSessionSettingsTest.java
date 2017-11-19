@@ -22,42 +22,109 @@ import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
 
 import java.util.Collections;
-import java.util.Map;
 
 import org.junit.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
+import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
 
 @SuppressWarnings("javadoc")
 public class DBSessionSettingsTest {
 
 	@Test
-	public void canSaveAndLoadSessionSettings() throws InvalidSettingsException {
+	public void canSaveAndLoadSettings() throws InvalidSettingsException {
 		// given
-		final DBSessionSettings originalSessionSettings = new DBSessionSettings();
-		originalSessionSettings.setSessionID("session id");
-		originalSessionSettings.setDBTypeName("db type");
-		originalSessionSettings.setDriverName("driver name");
-		originalSessionSettings.setDBUrl("db url");
-		final Map<String, String> jdbcProperties = Collections.singletonMap("jdbc_key", "jdbc_value");
-		originalSessionSettings.setJdbcProperties(jdbcProperties);
-		final Map<String, String> advancedProperties = Collections.singletonMap("advanced_key", "advanced_value");
-		originalSessionSettings.setAdvancedProperties(advancedProperties);
+		final DBSessionSettings sessionSettings = createValidSessionSettings();
 
-		/// when
-		final NodeSettings settings = new NodeSettings("unique_key");
-		originalSessionSettings.saveSettingsTo(settings);
+		// when
+		final NodeSettings nodeSettings = new NodeSettings("node_settings");
+		sessionSettings.saveSettingsTo(nodeSettings);
 
 		final DBSessionSettings actualSessionSettings = new DBSessionSettings();
-		actualSessionSettings.loadSettingsFrom(settings);
+		actualSessionSettings.loadSettingsFrom(nodeSettings);
 
 		// then
-		assertThat(actualSessionSettings.getSessionID(), is(originalSessionSettings.getSessionID()));
-		assertThat(actualSessionSettings.getDBTypeName(), is(originalSessionSettings.getDBTypeName()));
-		assertThat(actualSessionSettings.getDriverName(), is(originalSessionSettings.getDriverName()));
-		assertThat(actualSessionSettings.getDBUrl(), is(originalSessionSettings.getDBUrl()));
-		assertThat(actualSessionSettings.getJdbcProperties(), is(originalSessionSettings.getJdbcProperties()));
-		assertThat(actualSessionSettings.getAdvancedProperties(), is(originalSessionSettings.getAdvancedProperties()));
+		assertThat(actualSessionSettings.getSessionID(), is(sessionSettings.getSessionID()));
+		assertThat(actualSessionSettings.getDBTypeName(), is(sessionSettings.getDBTypeName()));
+		assertThat(actualSessionSettings.getDriverName(), is(sessionSettings.getDriverName()));
+		assertThat(actualSessionSettings.getDBUrl(), is(sessionSettings.getDBUrl()));
+		assertThat(actualSessionSettings.getJdbcProperties(), is(sessionSettings.getJdbcProperties()));
+		assertThat(actualSessionSettings.getAdvancedProperties(), is(sessionSettings.getAdvancedProperties()));
+	}
+
+	@Test
+	public void canValidateSettings() throws InvalidSettingsException {
+		// given
+		final DBSessionSettings sessionSettings = createValidSessionSettings();
+		final NodeSettings nodeSettings = new NodeSettings("node_settings");
+		sessionSettings.saveSettingsTo(nodeSettings);
+
+		// when
+		sessionSettings.validateSettings(nodeSettings);
+	}
+
+	@Test(expected = InvalidSettingsException.class)
+	public void shouldThrowException_whenDBTypeIsInvalid() throws InvalidSettingsException {
+		// given
+		final DBSessionSettings sessionSettings = createValidSessionSettings();
+		sessionSettings.setDBTypeName("invalid db type");
+
+		final NodeSettings nodeSettings = new NodeSettings("node_settings");
+		sessionSettings.saveSettingsTo(nodeSettings);
+
+		// when
+		sessionSettings.validateSettings(nodeSettings);
+	}
+
+	@Test(expected = InvalidSettingsException.class)
+	public void shouldThrowException_whenDriverNameIsInvalid() throws InvalidSettingsException {
+		// given
+		final DBSessionSettings sessionSettings = createValidSessionSettings();
+		sessionSettings.setDriverName("invalid driver");
+
+		final NodeSettings nodeSettings = new NodeSettings("node_settings");
+		sessionSettings.saveSettingsTo(nodeSettings);
+
+		// when
+		sessionSettings.validateSettings(nodeSettings);
+	}
+
+	@Test(expected = InvalidSettingsException.class)
+	public void shouldThrowException_whenUrlIsInvalid() throws InvalidSettingsException {
+		// given
+		final DBSessionSettings sessionSettings = createValidSessionSettings();
+		sessionSettings.setDBUrl("");
+
+		final NodeSettings nodeSettings = new NodeSettings("node_settings");
+		sessionSettings.saveSettingsTo(nodeSettings);
+
+		// when
+		sessionSettings.validateSettings(nodeSettings);
+	}
+
+	@Test(expected = InvalidSettingsException.class)
+	public void shouldThrowException_whenAdvancedParametersAreInvalid() throws InvalidSettingsException {
+		// given
+		final DBSessionSettings sessionSettings = createValidSessionSettings();
+		sessionSettings.setAdvancedProperties(Collections.emptyMap());
+
+		final NodeSettings nodeSettings = new NodeSettings("node_settings");
+		sessionSettings.saveSettingsTo(nodeSettings);
+
+		// when
+		sessionSettings.validateSettings(nodeSettings);
+	}
+
+	private DBSessionSettings createValidSessionSettings() {
+		final DBSessionSettings sessionSettings = new DBSessionSettings();
+		sessionSettings.setSessionID("valid_session id");
+		sessionSettings.setDBTypeName(DBType.H2.getName());
+		sessionSettings.setDriverName("H2 driver");
+		sessionSettings.setDBUrl("jdbc:h2:mem:test");
+		sessionSettings.setJdbcProperties(Collections.singletonMap("jdbc_key", "jdbc_value"));
+		sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.getProperties());
+		return sessionSettings;
 	}
 
 }

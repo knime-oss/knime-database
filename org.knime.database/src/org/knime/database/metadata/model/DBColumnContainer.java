@@ -58,7 +58,7 @@ import org.knime.core.node.ExecutionMonitor;
 public interface DBColumnContainer extends DBSchemaObject {
 
     /**
-     * Get the columns that was already fetched before.
+     * Get the columns that have already fetched before or null.
      * @param executionMonitor
      * @return an Iterable of @{DBColumn}
      */

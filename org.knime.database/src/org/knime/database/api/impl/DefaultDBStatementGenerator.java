@@ -103,9 +103,9 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
-        return new SQLQuery(
-            String.format("CREATE TABLE %s AS (%s)", m_statementManipulator.getSQLTableName(table), sql.getQuery()));
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
+        return new SQLQuery[]{new SQLQuery(
+            String.format("CREATE TABLE %s AS (%s)", m_statementManipulator.getSQLTableName(table), sql.getQuery()))};
     }
 
     /**

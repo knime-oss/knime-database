@@ -73,10 +73,10 @@ public class MSSQLServerStatementGenerator extends DefaultDBStatementGenerator {
 	}
 
 	@Override
-	public SQLQuery getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
-		return new SQLQuery(
+	public SQLQuery[] getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
+		return new SQLQuery[] { new SQLQuery(
 				String.format("SELECT * INTO %s FROM (%s) as %s", m_statementManipulator.getSQLTableName(table),
-						sql.getQuery(), m_statementManipulator.getTempTableName()));
+						sql.getQuery(), m_statementManipulator.getTempTableName())) };
 	}
 
 }

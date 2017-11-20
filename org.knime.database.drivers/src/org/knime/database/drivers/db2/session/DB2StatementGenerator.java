@@ -73,11 +73,12 @@ public class DB2StatementGenerator extends DefaultDBStatementGenerator {
 	}
 
 	@Override
-	public SQLQuery getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
-		return new SQLQuery(
-				String.format("CREATE TABLE %s AS (%s) WITH NO DATA", m_statementManipulator.getSQLTableName(table),
-						sql.getQuery()),
-				String.format("INSERT INTO %s (%s)", m_statementManipulator.getSQLTableName(table), sql.getQuery()));
+	public SQLQuery[] getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
+		return new SQLQuery[] {
+				new SQLQuery(String.format("CREATE TABLE %s AS (%s) WITH NO DATA",
+						m_statementManipulator.getSQLTableName(table), sql.getQuery())),
+				new SQLQuery(String.format("INSERT INTO %s (%s)", m_statementManipulator.getSQLTableName(table),
+						sql.getQuery())) };
 	}
 
 }

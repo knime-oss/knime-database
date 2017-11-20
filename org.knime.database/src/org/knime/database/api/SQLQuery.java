@@ -55,27 +55,21 @@ package org.knime.database.api;
  */
 public class SQLQuery {
 
-    private final String[] m_queries;
+    private final String m_query;
 
     /**
-     * @param m_queries
+     * @param m_query
      */
-    public SQLQuery(final String... queries) {
-        m_queries = queries;
+    public SQLQuery(final String query) {
+        super();
+        m_query = query;
     }
 
     /**
-     * @return the first SQL query or statement from the list to execute
+     * @return SQL m_query or statement to execute
      */
     public String getQuery() {
-        return m_queries[0];
-    }
-
-    /**
-     * @return SQL queries or statements to execute
-     */
-    public String[] getQueries() {
-        return m_queries;
+        return m_query;
     }
 
 }

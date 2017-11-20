@@ -82,9 +82,9 @@ public interface DBStatementGenerator {
     /**
      * @param table the {@link DBTableName} name of the table to create
      * @param query the {@link SQLQuery} that should be used to create the table
-     * @return the {@link SQLQuery} statement that creates a table with the given name from the given sql query
+     * @return the array of {@link SQLQuery} statements that creates a table with the given name from the given sql query
      */
-    SQLQuery getCreateTableAsSelectStatement(DBTableName table, SQLQuery sql);
+    SQLQuery[] getCreateTableAsSelectStatement(DBTableName table, SQLQuery sql);
 
     /**
      * @param schema the optional schema of the table

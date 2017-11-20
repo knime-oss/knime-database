@@ -195,9 +195,9 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 final AutoRollback autoRollback = new AutoRollback(connection)) {
 
-            final SQLQuery query = m_statementGenerator.getCreateTableAsSelectStatement(table, sql);
-            for (String splittedQuery : query.getQueries()) {
-                statement.execute(splittedQuery);
+            final SQLQuery[] queries = m_statementGenerator.getCreateTableAsSelectStatement(table, sql);
+            for (SQLQuery query : queries) {
+                statement.execute(query.getQuery());
             }
 
             autoRollback.commit();

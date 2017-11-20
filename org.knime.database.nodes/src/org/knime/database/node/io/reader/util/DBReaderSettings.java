@@ -44,42 +44,48 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. nov. 7. (Mor_Kalla): created
+ *   2017. nov. 20. (Mor_Kalla): created
  */
-package org.knime.database.node.io.reader;
+package org.knime.database.node.io.reader.util;
 
-import javax.swing.table.AbstractTableModel;
+import org.knime.database.api.DBDataObject;
+import org.knime.database.api.impl.TypeConverterUtil;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class ReaderDataTable extends AbstractTableModel {
+public class DBReaderSettings {
+
+
+    private TypeConverterUtil m_typeConverterUtil;
+    private DBDataObject m_dbDataObject;
 
     /**
-     * {@inheritDoc}
+     * @return the typeConverterUtil
      */
-    @Override
-    public int getRowCount() {
-        // TODO Auto-generated method stub
-        return 0;
+    public TypeConverterUtil getTypeConverterUtil() {
+        return m_typeConverterUtil;
+    }
+    /**
+     * @param typeConverterUtil the typeConverterUtil to set
+     */
+    public void setTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
+        m_typeConverterUtil = typeConverterUtil;
+    }
+    /**
+     * @return the dbDataObject
+     */
+    public DBDataObject getDbDataObject() {
+        return m_dbDataObject;
+    }
+    /**
+     * @param dbDataObject the dbDataObject to set
+     */
+    public void setDbDataObject(final DBDataObject dbDataObject) {
+        m_dbDataObject = dbDataObject;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int getColumnCount() {
-        return 3;
-    }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Object getValueAt(final int rowIndex, final int columnIndex) {
-        // TODO Auto-generated method stub
-        return null;
-    }
 
 }

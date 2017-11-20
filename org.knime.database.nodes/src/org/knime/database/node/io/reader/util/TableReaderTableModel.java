@@ -2,7 +2,7 @@
  * ------------------------------------------------------------------------
  *
  *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.com; Email: contact@knime.com
+ *  Website: http://www.knime.org; Email: contact@knime.org
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 3, 2015 (budiyanto): created
+ *   2017. nov. 20. (Mor_Kalla): created
  */
 package org.knime.database.node.io.reader.util;
 
@@ -61,9 +61,10 @@ import org.knime.database.metadata.model.DBColumn;
 
 /**
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor_Kalla
  */
 public class TableReaderTableModel extends AbstractTableModel {
+
 
     private static final long serialVersionUID = 1L;
 
@@ -73,7 +74,7 @@ public class TableReaderTableModel extends AbstractTableModel {
 
     private final static int COLUMN_KNIME_TYPE = 2;
 
-    private final static String[] m_colNames = new String[]{"Column Name", "Column Type", "KNIME Type"};
+    private final static String[] m_colNames = new String[]{"Database Column Name", "Database Type", "KNIME Type"};
 
     private final static Class<?>[] m_classes = new Class<?>[]{String.class, String.class, String.class};
 
@@ -143,10 +144,11 @@ public class TableReaderTableModel extends AbstractTableModel {
         DBColumn[] dbColumns = dbDataObject.getDBTableSpec().getColumns();
 
         for (int i=0;i<dbColumns.length;i++) {
-            String name = dbColumns[i].getColumnTypeName();
+            String name = dbColumns[i].getName();
             SQLType sqlType = dbColumns[i].getColumnType();
+            String sqlTypeString = dbColumns[i].getColumnTypeName();
             DataType dataType = typeConverterUtil.getDefaultDataType(sqlType);
-            TableRowData element = new TableRowData(name,sqlType.getName(),dataType.toString());
+            TableRowData element = new TableRowData(name,sqlTypeString,dataType.toString());
             elements.add(element);
         }
 
@@ -216,7 +218,7 @@ public class TableReaderTableModel extends AbstractTableModel {
         public int compareTo(final TableRowData otherData) {
             return m_name.compareTo(otherData.getName());
         }
-
     }
+
 
 }

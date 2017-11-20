@@ -59,9 +59,12 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.impl.TypeConverterUtil;
+import org.knime.database.node.connect.connector.generic.DBSessionSettings;
 import org.knime.database.node.io.reader.util.TableReaderTableModel;
-import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
  *
@@ -74,6 +77,8 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
     private static final int PANEL_DEFAULT_HEIGHT = 380;
 
     private final TableReaderTableModel m_model = new TableReaderTableModel();
+
+    private final DBSessionSettings m_settings = new DBSessionSettings();
 
     private final JTable m_table;
 
@@ -95,19 +100,22 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         super.addTab("Converter Selection", panel);
     }
 
-
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
-        final DBDataPortObject sessionSpec = (DBDataPortObject)specs[0];
-        final DBSession dbSession = sessionSpec.getDBSession();
+        if (specs[0]==null) {
+            throw new NotConfigurableException("Missing input parameter.");
+        }
 
-        m_table.revalidate();
+        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)specs[0];
+
+        final DBSession dbSession = sessionSpec.getDBSession();
+        DBDataObject dbDataObject = sessionSpec.getData();
+        TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbSession.getTypeConverterRegistry(),
+            dbSession.getKNIMEDBProperties(), dbSession.getDBType().getName());
+
+        m_model.loadData(dbDataObject, typeConverterUtil);
     }
 
 }

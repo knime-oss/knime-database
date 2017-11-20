@@ -322,7 +322,7 @@ public class DBMetadataTreeBrowser extends JPanel {
             DefaultMutableTreeNode objName = new DefaultMutableTreeNode(obj);
 
             if (obj.isColumnsAlreadyFetched()) {
-                addColumnNodes(objName, obj.getColumns(m_executionMonitor,false));
+                addColumnNodes(objName, obj.getStoredColumnsOrNull(m_executionMonitor));
             }
             parentNode.add(objName);
         }
@@ -542,7 +542,7 @@ public class DBMetadataTreeBrowser extends JPanel {
         // Lazy loading of table columns
         if (node.getChildCount() == 0 && node.getUserObject() instanceof DBColumnContainer) {
             DBColumnContainer table = (DBColumnContainer)node.getUserObject();
-            Iterable<DBColumn> columns = table.getColumns(m_executionMonitor,true);
+            Iterable<DBColumn> columns = table.fetchAndGetColumns(m_executionMonitor);
             if (columns != null) {
                 addColumnNodes(node, columns);
                 m_tree.expandPath(new TreePath(node.getPath()));

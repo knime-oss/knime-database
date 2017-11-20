@@ -106,21 +106,25 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      * {@inheritDoc}
      */
     @Override
-    public synchronized Iterable<DBColumn> getColumns(final ExecutionMonitor executionMonitor,
-        final boolean forceToRefresh) {
-        if (m_columns == null || forceToRefresh) {
-            DBDataObject dbDataObject = null;
-            try {
-                dbDataObject =
-                    m_metadataReader.getDBDataObject(executionMonitor, new SQLQuery("SELECT * FROM " + getName()));
-            } catch (CanceledExecutionException | SQLException e) {
-                e.printStackTrace();
-                return null;
-            }
+    public synchronized Iterable<DBColumn> getStoredColumnsOrNull(final ExecutionMonitor executionMonitor) {
+        return m_columns;
+    }
 
-            m_columns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Iterable<DBColumn> fetchAndGetColumns(final ExecutionMonitor executionMonitor) {
+        DBDataObject dbDataObject = null;
+        try {
+            dbDataObject =
+                m_metadataReader.getDBDataObject(executionMonitor, new SQLQuery("SELECT * FROM " + getName()));
+        } catch (CanceledExecutionException | SQLException e) {
+            e.printStackTrace();
+            return null;
         }
 
+        m_columns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
         return m_columns;
     }
 

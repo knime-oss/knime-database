@@ -35,13 +35,13 @@ import org.knime.database.metadata.model.DBColumnContainer;
  */
 public class DefaultDBColumnContainer implements DBColumnContainer {
 
-
     private Iterable<DBColumn> m_columns;
+
     private DBMetaDataReader m_metadataReader;
 
     private final String m_tableName;
-    private final String m_schemaName;
 
+    private final String m_schemaName;
 
     /**
      * Constructor for class DBTableName.
@@ -98,21 +98,30 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      * {@inheritDoc}
      */
     @Override
-    //TODO implement
-    public synchronized Iterable<DBColumn> getColumns(final ExecutionMonitor executionMonitor) {
-        if (m_columns==null) {
+    public boolean isColumnsAlreadyFetched() {
+        return m_columns != null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public synchronized Iterable<DBColumn> getColumns(final ExecutionMonitor executionMonitor,
+        final boolean forceToRefresh) {
+        if (m_columns == null || forceToRefresh) {
             DBDataObject dbDataObject = null;
             try {
                 dbDataObject =
-                        m_metadataReader.getDBDataObject(executionMonitor, new SQLQuery("SELECT * FROM " + getName()));
+                    m_metadataReader.getDBDataObject(executionMonitor, new SQLQuery("SELECT * FROM " + getName()));
             } catch (CanceledExecutionException | SQLException e) {
                 e.printStackTrace();
+                return null;
             }
 
-            return Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
-        }else {
-            return m_columns;
+            m_columns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
         }
+
+        return m_columns;
     }
 
 }

@@ -62,6 +62,11 @@ public interface DBColumnContainer extends DBSchemaObject {
      * @param executionMonitor
      * @return an Iterable of @{DBColumn}
      */
-    Iterable<DBColumn> getColumns(ExecutionMonitor executionMonitor);
+    Iterable<DBColumn> getColumns(ExecutionMonitor executionMonitor, boolean forceToRefresh);
+
+    /**
+     * @return if columns were already fetched before
+     */
+    boolean isColumnsAlreadyFetched();
 
 }

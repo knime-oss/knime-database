@@ -51,6 +51,8 @@ package org.knime.database.structure;
 import org.knime.database.api.impl.DBTableName;
 
 /**
+ * Container object for collecting data to create a new table in a database.
+ * A Builder design pattern has been used to create immutable container and provide a better code extensibility.
  *
  * @author Viktor Buria, KNIME.com
  */
@@ -68,16 +70,18 @@ public class CreateTableParameters {
 
     private final String m_additionalSQLStatement;
 
+    /**
+     * Provide a new Builder object
+     *
+     * @param table table name to create
+     * @param columns columns of the table
+     * @param keys keys of the table
+     * @return new instance of Builder
+     */
     public static Builder builder(final DBTableName table, final DBColumn[] columns, final DBKey[] keys) {
         return new Builder(table, columns, keys);
     }
 
-    /**
-     * @param columns
-     * @param keys
-     * @param temporary
-     * @param ifNotExists
-     */
     private CreateTableParameters(final DBTableName table, final DBColumn[] columns, final DBKey[] keys,
         final boolean temporary, final boolean ifNotExists, final String additionalSQLStatement) {
         if (columns == null || columns.length == 0) {
@@ -91,30 +95,53 @@ public class CreateTableParameters {
         m_additionalSQLStatement = additionalSQLStatement;
     }
 
+    /**
+     * @return table name to create
+     */
     public DBTableName getTableName() {
         return m_table;
     }
 
+    /**
+     * @return columns of the table
+     */
     public DBColumn[] getColumns() {
         return m_columns;
     }
 
+    /**
+     * @return keys of the table
+     */
     public DBKey[] getKeys() {
         return m_keys;
     }
 
+    /**
+     * @return  option to create temporary table
+     */
     public boolean isTemporary() {
         return m_temporary;
     }
 
+    /**
+     * @return option to create the table only if it does not exist
+     */
     public boolean isIfNotExists() {
         return m_ifNotExists;
     }
 
+    /**
+     * @return additional SQL statement appended to the create table statement
+     */
     public String getAdditionalSQLStatement() {
         return m_additionalSQLStatement;
     }
 
+    /**
+     *  Builder class for the {@link CreateTableParameters}
+     *
+     * @author Viktor Buria, KNIME.com
+     */
     public static final class Builder {
 
         private final DBTableName m_table;
@@ -135,21 +162,36 @@ public class CreateTableParameters {
             m_keys = keys;
         }
 
+        /**
+         * @param temporary
+         * @return this
+         */
         public Builder withTemporary(final boolean temporary) {
             m_temporary = temporary;
             return this;
         }
 
+        /**
+         * @param ifNotExists option to create the table only if it does not exist
+         * @return this
+         */
         public Builder withIfNotExists(final boolean ifNotExists) {
             m_ifNotExists = ifNotExists;
             return this;
         }
 
+        /**
+         * @param sqlStatement additional SQL statement appended to the create table statement
+         * @return this
+         */
         public Builder withAdditionalSQLStatement(final String sqlStatement) {
             m_additionalSQLStatement = sqlStatement;
             return this;
         }
 
+        /**
+         * @return immutable instance of {link@ CreateTableParameters}
+         */
         public CreateTableParameters build() {
             return new CreateTableParameters(m_table, m_columns, m_keys, m_temporary, m_ifNotExists,
                 m_additionalSQLStatement);

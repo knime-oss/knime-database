@@ -63,16 +63,14 @@ import org.knime.database.api.impl.DBTableName;
  */
 public interface DBStructureManipulator {
 
-
-    //constructor with DBConnection, TransactionHandler, KNIMEProperties
-
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
      * @param parameters {@link DropTableParameters} that describes the table that should be deleted
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
-    void dropTable(ExecutionMonitor executionMonitor, DropTableParameters parameters) throws CanceledExecutionException, SQLException;
+    void dropTable(ExecutionMonitor executionMonitor, DropTableParameters parameters)
+        throws CanceledExecutionException, SQLException;
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
@@ -80,7 +78,8 @@ public interface DBStructureManipulator {
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
-    void createTable(ExecutionMonitor executionMonitor, CreateTableParameters parameters) throws CanceledExecutionException, SQLException;
+    void createTable(ExecutionMonitor executionMonitor, CreateTableParameters parameters)
+        throws CanceledExecutionException, SQLException;
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
@@ -90,6 +89,6 @@ public interface DBStructureManipulator {
      * @throws SQLException
      */
     void createTableAsSelect(ExecutionMonitor executionMonitor, DBTableName table, SQLQuery sql)
-            throws CanceledExecutionException, SQLException;
+        throws CanceledExecutionException, SQLException;
 
 }

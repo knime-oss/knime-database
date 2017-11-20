@@ -57,7 +57,7 @@ import org.knime.database.api.SQLQuery;
 public interface DBTableStatmentCreator {
 
     /**
-     * @param parameters
+     * @param parameters the instance of {@link CreateTableParameters} class
      * @return the {@link SQLQuery} that creates a new table
      */
     SQLQuery getCreateTableStatment(CreateTableParameters parameters);

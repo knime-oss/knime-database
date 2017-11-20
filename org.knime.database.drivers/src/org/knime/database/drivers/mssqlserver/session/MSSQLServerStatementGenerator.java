@@ -68,7 +68,7 @@ public class MSSQLServerStatementGenerator extends DefaultDBStatementGenerator {
 
 	@Override
 	public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
-		// sqlite does not support the cascade option
+		// sql server does not support the cascade option
 		return super.getDropTableStatement(table, false);
 	}
 

@@ -67,7 +67,7 @@ import org.knime.core.data.DataType;
  *
  * @author Budi Yanto, KNIME.com
  */
-class KNIMETypeCellEditor extends DefaultCellEditor {
+public class KNIMETypeCellEditor extends DefaultCellEditor {
 
     private static final long serialVersionUID = 1L;
 
@@ -83,7 +83,7 @@ class KNIMETypeCellEditor extends DefaultCellEditor {
      * Creates a new instance of KnimeTypeCellEditor
      *
      */
-    KNIMETypeCellEditor() {
+    public KNIMETypeCellEditor() {
         this(new JComboBox<DataType>(), null);
     }
 
@@ -104,7 +104,7 @@ class KNIMETypeCellEditor extends DefaultCellEditor {
         m_comboBox.setRenderer(new KnimeTypeListCellRenderer());
     }
 
-    void setKNIMETypes(final Collection<DataType> knimeTypes) {
+    public void setKNIMETypes(final Collection<DataType> knimeTypes) {
         m_sortedDataTypes = knimeTypes;
     }
 

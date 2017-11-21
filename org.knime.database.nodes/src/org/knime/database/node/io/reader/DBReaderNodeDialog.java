@@ -54,7 +54,10 @@ import java.awt.Dimension;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableColumn;
 
+import org.knime.core.data.DataType;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
@@ -64,6 +67,7 @@ import org.knime.database.api.DBSession;
 import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.node.connect.connector.generic.DBSessionSettings;
 import org.knime.database.node.io.reader.util.TableReaderTableModel;
+import org.knime.database.node.tablecreator.util.KNIMETypeCellEditor;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -80,6 +84,8 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
     private final DBSessionSettings m_settings = new DBSessionSettings();
 
+    private KNIMETypeCellEditor m_knimeTypeEditor;
+
     private final JTable m_table;
 
     /**
@@ -94,6 +100,30 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         m_table = new JTable(m_model);
         m_table.getTableHeader().setReorderingAllowed(false);
         final JScrollPane scrollPane = new JScrollPane(m_table);
+
+        TableColumn knimeTypeColumn = m_table.getColumnModel().getColumn(TableReaderTableModel.COLUMN_KNIME_TYPE);
+        m_knimeTypeEditor = new KNIMETypeCellEditor();
+        knimeTypeColumn.setCellEditor(m_knimeTypeEditor);
+
+        knimeTypeColumn.setCellRenderer(new DefaultTableCellRenderer() {
+
+            private static final long serialVersionUID = 1L;
+
+            /**
+             * {@inheritDoc}
+             */
+            @Override
+            protected void setValue(final Object value) {
+                DataType dt = (DataType)value;
+                if (dt == null) {
+                    setText("");
+                } else {
+                    setText(dt.toString());
+                    setIcon(dt.getIcon());
+                }
+            }
+        });
+
 
         panel.add(scrollPane);
 
@@ -116,6 +146,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
             dbSession.getKNIMEDBProperties(), dbSession.getDBType().getName());
 
         m_model.loadData(dbDataObject, typeConverterUtil);
+
     }
 
 }

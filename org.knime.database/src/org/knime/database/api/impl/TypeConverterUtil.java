@@ -67,6 +67,7 @@ import org.knime.core.data.DataType;
 import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.collection.SetCell;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
@@ -139,13 +140,12 @@ public class TypeConverterUtil {
         return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, sqlType)[0].getKNIMEType();
     }
 
-
     /**
      * @return @{Map<SQLType, DataType>} for every supported @{SQLType} with a default @{DataType}
      */
-    public Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes(){
+    public Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes() {
         Map<SQLType, DataType> sqlTypesToDefaultDataTypes = new HashMap<>();
-        for (SQLType sqlType: getSqlTypes()) {
+        for (SQLType sqlType : getSqlTypes()) {
             sqlTypesToDefaultDataTypes.put(sqlType, getDefaultDataType(sqlType));
         }
         return sqlTypesToDefaultDataTypes;
@@ -198,5 +198,14 @@ public class TypeConverterUtil {
         return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, knimeType)[0].getSQLType();
     }
 
+    /**
+     * @param sqlType the given SQL type
+     * @return the supported {@link DataType}s for the given {@link SQLType}
+     */
+    public List<DataType> getDataTypes(final SQLType sqlType) {
+        DB2KNIMETypeConverterFactory[] converters =
+            m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, sqlType);
+        return Arrays.stream(converters).map(converter -> converter.getKNIMEType()).collect(Collectors.toList());
+    }
 
 }

@@ -68,15 +68,15 @@ public class TableReaderTableModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;
 
-    private final static int COLUMN_NAME = 0;
+    public final static int COLUMN_NAME = 0;
 
-    private final static int COLUMN_SQL_TYPE = 1;
+    public final static int COLUMN_SQL_TYPE = 1;
 
-    private final static int COLUMN_KNIME_TYPE = 2;
+    public final static int COLUMN_KNIME_TYPE = 2;
 
     private final static String[] m_colNames = new String[]{"Database Column Name", "Database Type", "KNIME Type"};
 
-    private final static Class<?>[] m_classes = new Class<?>[]{String.class, String.class, String.class};
+    private final static Class<?>[] m_classes = new Class<?>[]{String.class, String.class, DataType.class};
 
     private List<TableRowData> m_elements = new ArrayList<>();
 
@@ -112,9 +112,36 @@ public class TableReaderTableModel extends AbstractTableModel {
         return m_colNames[columnIdx];
     }
 
+
     /**
      * {@inheritDoc}
      */
+    @Override
+    public void setValueAt(final Object value, final int rowIndex, final int columnIndex) {
+        if (value == null) {
+            return;
+        }
+        TableRowData elem = getElement(rowIndex);
+
+        if (columnIndex == COLUMN_KNIME_TYPE) {
+            DataType knimeType = (DataType)value;
+            elem.setKnimeType(knimeType);
+        }
+    }
+
+    /**
+     * Returns element at the specified index
+     *
+     * @param row index of the element to return
+     * @return element at the specified index
+     */
+    protected TableRowData getElement(final int row) {
+        if (row < 0 || getRowCount() <= row) {
+            throw new IllegalArgumentException("Invalid row index: " + row);
+        }
+        return m_elements.get(row);
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -148,7 +175,7 @@ public class TableReaderTableModel extends AbstractTableModel {
             SQLType sqlType = dbColumns[i].getColumnType();
             String sqlTypeString = dbColumns[i].getColumnTypeName();
             DataType dataType = typeConverterUtil.getDefaultDataType(sqlType);
-            TableRowData element = new TableRowData(name,sqlTypeString,dataType.toString());
+            TableRowData element = new TableRowData(name,sqlTypeString,dataType);
             elements.add(element);
         }
 
@@ -161,14 +188,14 @@ public class TableReaderTableModel extends AbstractTableModel {
 
         private String m_sqlType;
 
-        private String m_knimeType;
+        private DataType m_knimeType;
 
         /**
          * @param name
          * @param sqlType
          * @param knimeType
          */
-        public TableRowData(final String name, final String sqlType, final String knimeType) {
+        public TableRowData(final String name, final String sqlType, final DataType knimeType) {
             super();
             m_name = name;
             m_sqlType = sqlType;
@@ -192,14 +219,14 @@ public class TableReaderTableModel extends AbstractTableModel {
         /**
          * @return the knimeType
          */
-        public String getKnimeType() {
+        public DataType getKnimeType() {
             return m_knimeType;
         }
 
         /**
          * @param knimeType the knimeType to set
          */
-        public void setKnimeType(final String knimeType) {
+        public void setKnimeType(final DataType knimeType) {
             m_knimeType = knimeType;
         }
 

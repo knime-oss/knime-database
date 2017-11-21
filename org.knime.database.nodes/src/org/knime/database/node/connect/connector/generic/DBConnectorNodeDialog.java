@@ -112,10 +112,11 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     private final JTextField m_dbUrlField = new JTextField(20);
 
     private final SettingsModelAuthentication m_modelAuthentication =
-        new SettingsModelAuthentication(DBConnectorNodeModel.CONFIG_AUTHENTICATION, AuthenticationType.USER_PWD);
+        new SettingsModelAuthentication(DBConnectorNodeModel.CONFIG_AUTHENTICATION, AuthenticationType.NONE);
 
-    private DialogComponentAuthentication m_componentAuthentication = new DialogComponentAuthentication(
-        m_modelAuthentication, "Authentication", AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS);
+    private DialogComponentAuthentication m_componentAuthentication =
+        new DialogComponentAuthentication(m_modelAuthentication, "Authentication", AuthenticationType.NONE,
+            AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS);
 
     private final ParametersTableModel m_jdbcParametersModel = new JdbcParametersTableModel();
 

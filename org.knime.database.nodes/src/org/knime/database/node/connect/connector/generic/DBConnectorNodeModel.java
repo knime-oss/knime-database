@@ -77,7 +77,7 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
     public static final String CONFIG_AUTHENTICATION = "authentication";
 
     private final SettingsModelAuthentication m_modelAuthentication =
-        new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.USER_PWD);
+        new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.NONE);
 
     private final DBSessionSettings m_sessionSettings = new DBSessionSettings();
 

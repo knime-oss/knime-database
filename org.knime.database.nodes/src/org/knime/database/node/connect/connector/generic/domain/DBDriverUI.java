@@ -83,11 +83,11 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
     }
 
     public Map<String, String> getJdbcParameters() {
-        return m_driver.getJdbcProperties().getPropertiesAsMap();
+        return m_driver.getJdbcProperties().asMap();
     }
 
     public Map<String, String> getAdvancedParameters() {
-        return m_driver.getKNIMEDBProperties().getProperties();
+        return m_driver.getKNIMEDBProperties().asMap();
     }
 
     @Override

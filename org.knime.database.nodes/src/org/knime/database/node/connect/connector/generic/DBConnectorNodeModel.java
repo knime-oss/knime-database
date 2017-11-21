@@ -48,8 +48,6 @@
  */
 package org.knime.database.node.connect.connector.generic;
 
-import java.util.Properties;
-
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
@@ -100,8 +98,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         }
         final DBConnectionProperties connectionProperties = new DBConnectionProperties(m_sessionSettings.getDBUrl(),
             m_modelAuthentication.getUsername(), m_modelAuthentication.getPassword());
-        final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
-        final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
+        final JdbcProperties jdbcProperties = new JdbcProperties(m_sessionSettings.getJdbcProperties());
+        final KNIMEDBProperties knimeProperties = new KNIMEDBProperties(m_sessionSettings.getAdvancedProperties());
         return new DefaultDBSessionInformation(dbType, sessionVersion, sessionID, driver.getDriverDefinition(),
             connectionProperties, knimeProperties, jdbcProperties);
     }

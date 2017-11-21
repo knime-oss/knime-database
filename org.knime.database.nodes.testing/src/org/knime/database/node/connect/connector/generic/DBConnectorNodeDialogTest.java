@@ -65,7 +65,7 @@ public class DBConnectorNodeDialogTest extends AbstractNodeDialogTest<DBConnecto
 		sessionSettings.setDBUrl("jdbc:h2:mem:test");
 
 		final KNIMEDBProperties knimedbProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
-		sessionSettings.setAdvancedProperties(knimedbProperties.getProperties());
+		sessionSettings.setAdvancedProperties(knimedbProperties.asMap());
 
 		final Map<String, String> jdbcProperties = new HashMap<>();
 		jdbcProperties.put("some_key", "some_value");

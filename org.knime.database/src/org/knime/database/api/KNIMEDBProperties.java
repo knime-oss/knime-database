@@ -64,10 +64,19 @@ import java.util.Properties;
  */
 public class KNIMEDBProperties {
 
+    /**
+     * property key for the quote identifier
+     */
     public static final String KEY_QUOTE_IDENTIFIER = "knime.db.quote_identifier";
 
+    /**
+     * property key for the connection pool size
+     */
     public static final String KEY_CONNECTION_POOL_SIZE = "knime.db.connection.pool_size";
 
+    /**
+     * property key for the SQL query to validate DB connection
+     */
     public static final String KEY_VALIDATION_QUERY = "knime.db.connection.validation_query";
 
     private static final Map<String, String> DEFAULTS = new HashMap<>();
@@ -93,6 +102,16 @@ public class KNIMEDBProperties {
      * Default constructor to provide default KNIME DB properties out of the box
      */
     public KNIMEDBProperties() {
+    }
+
+    /**
+     * Constructor to create {@link KNIMEDBProperties} from the key-value pairs of {@link String}
+     *
+     * @param properties
+     */
+    public KNIMEDBProperties(final Map<String, String> properties) {
+        Objects.requireNonNull(properties, "properties must not be null");
+        m_properties.putAll(properties);
     }
 
     /**
@@ -139,36 +158,6 @@ public class KNIMEDBProperties {
     }
 
     /**
-     * Add new KNIME DB specific property
-     *
-     * @param key a property key
-     * @param value a property value
-     */
-    public void setProperty(final String key, final String value) {
-        m_properties.put(key, value);
-    }
-
-    /**
-     * Get KNIME DB specific property
-     *
-     * @param key the key of KNIME DB property
-     * @return KNIME DB property
-     */
-    public String getProperty(final String key) {
-        return m_properties.get(key);
-    }
-
-    /**
-     * Get KNIME DB specific property
-     *
-     * @param key the key of KNIME DB property
-     * @return KNIME DB property
-     */
-    public Map<String, String> getProperties() {
-        return Collections.unmodifiableMap(m_properties);
-    }
-
-    /**
      * @return the size of the connection pool
      */
     public int getConnectionPoolSize() {
@@ -199,6 +188,15 @@ public class KNIMEDBProperties {
      */
     public Properties getDBSpecificProperties() {
         return m_dbSpecificProperties;
+    }
+
+    /**
+     * Get KNIME DB specific property as {@link Map}<String, String>
+     *
+     * @return KNIME DB property
+     */
+    public Map<String, String> asMap() {
+        return Collections.unmodifiableMap(m_properties);
     }
 
     @Override

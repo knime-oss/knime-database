@@ -64,6 +64,11 @@ public class NodeModelInvoker {
 		invokeMethod("loadSettingsFrom", new Class[] { NodeSettingsRO.class }, new Object[] { settings });
 	}
 
+	public void saveInternals(final File nodeInternDir, final ExecutionMonitor exec) throws Throwable {
+		invokeMethod("saveInternals", new Class[] { File.class, ExecutionMonitor.class },
+				new Object[] { nodeInternDir, exec });
+	}
+
 	public void loadInternals(final File nodeInternDir, final ExecutionMonitor exec) throws Throwable {
 		invokeMethod("loadInternals", new Class[] { File.class, ExecutionMonitor.class },
 				new Object[] { nodeInternDir, exec });

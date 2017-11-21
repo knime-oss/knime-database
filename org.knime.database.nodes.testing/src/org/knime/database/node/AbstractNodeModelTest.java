@@ -18,9 +18,12 @@
 
 package org.knime.database.node;
 
+import java.io.File;
+
 import org.junit.After;
 import org.junit.Before;
 import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.Node;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeModel;
@@ -52,6 +55,16 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 		m_nodeModelInvoker.onDispose();
 	}
 
+	/**
+	 * Drop previous NodeModel and create new one
+	 *
+	 * @throws Throwable
+	 */
+	protected void restartKNIME() throws Throwable {
+		tearDownNodeModel();
+		setUpNodeModel();
+	}
+
 	protected PortObjectSpec[] createNode() throws Throwable {
 		final PortObjectSpec[] portSpecs = new PortObjectSpec[0];
 		return m_nodeModelInvoker.configureModel(portSpecs);
@@ -72,6 +85,14 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 		return m_nodeModelInvoker.executeModel(portObjects, mockExecutionContext());
 	}
 
+	protected void saveNodeInternals(final File nodeInternDir) throws Throwable {
+		m_nodeModelInvoker.saveInternals(nodeInternDir, mockExecutionMonitor());
+	}
+
+	protected void loadNodeInternals(final File nodeInternDir) throws Throwable {
+		m_nodeModelInvoker.loadInternals(nodeInternDir, mockExecutionMonitor());
+	}
+
 	protected PortObjectSpec[] resetNode(final PortObjectSpec[] portObjectSpecs) throws Throwable {
 		m_nodeModelInvoker.resetModel();
 		return m_nodeModelInvoker.configureModel(portObjectSpecs);
@@ -87,6 +108,11 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 		final Node node = new Node((NodeFactory) m_nodeFactory);
 		final ExecutionContext executionContext = new ExecutionContext(progMon, node);
 		return executionContext;
+	}
+
+	private ExecutionMonitor mockExecutionMonitor() {
+		final ExecutionMonitor executionMonitor = Mockito.mock(ExecutionMonitor.class);
+		return executionMonitor;
 	}
 
 }

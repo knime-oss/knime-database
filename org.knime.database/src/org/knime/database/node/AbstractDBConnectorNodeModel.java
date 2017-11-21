@@ -48,7 +48,13 @@
  */
 package org.knime.database.node;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.Objects;
+
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.PortObject;
@@ -68,6 +74,8 @@ import org.knime.database.session.DBSessionCache;
 public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBConnectorNodeModel.class);
+
+    private static final DBSessionInternalsSerializer DB_SESSION_SERIALIZER = new DBSessionInternalsSerializer();
 
     private DBSessionInformation m_sessionInfo;
 
@@ -109,6 +117,9 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
         //        m_sessionInfo = execute(exec);
         //        cacheSession();
         //        return new PortObject[] {new DBSessionPortObject(m_sessionInfo.getID())};
+        if (m_sessionInfo == null) {
+            m_sessionInfo = createSessionInfo();
+        }
         final DBSessionID sessionID = registerSession();
         return new PortObject[]{new DBSessionPortObject(sessionID)};
     }
@@ -128,6 +139,21 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
         destroySession();
     }
 
+    @Override
+    protected void saveAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
+        throws IOException, CanceledExecutionException {
+        if (m_sessionInfo != null) {
+            DB_SESSION_SERIALIZER.saveToInternals(m_sessionInfo, nodeInternDir);
+        }
+    }
+
+    @Override
+    protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
+        throws IOException, CanceledExecutionException {
+        m_sessionInfo = DB_SESSION_SERIALIZER.loadFromInternals(nodeInternDir);
+        registerSession();
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -138,12 +164,9 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
 
     /**
      * @return {@link DBSessionID}
-     * @throws InvalidSettingsException
      */
-    protected DBSessionID registerSession() throws InvalidSettingsException {
-        if (m_sessionInfo == null) {
-            m_sessionInfo = createSessionInfo();
-        }
+    protected DBSessionID registerSession() {
+        Objects.requireNonNull(m_sessionInfo, "m_sessionInfo must not be null");
         final DBSession dbSession = DBSessionCache.getInstance().getOrCreate(m_sessionInfo);
 
         return dbSession.getID();

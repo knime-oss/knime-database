@@ -123,7 +123,7 @@ public class DBSessionSettingsTest {
 		sessionSettings.setDriverName("H2 driver");
 		sessionSettings.setDBUrl("jdbc:h2:mem:test");
 		sessionSettings.setJdbcProperties(Collections.singletonMap("jdbc_key", "jdbc_value"));
-		sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.getProperties());
+		sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.asMap());
 		return sessionSettings;
 	}
 

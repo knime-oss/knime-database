@@ -25,7 +25,9 @@ import static org.junit.Assert.assertThat;
 
 import java.util.Optional;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
@@ -46,6 +48,9 @@ import org.knime.database.session.DBSessionCache;
 public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorNodeModel> {
 
 	private static final DBSessionID H2_SESSION_ID = new DBSessionID("test_h2_session");
+
+	@Rule
+	public TemporaryFolder m_nodeInternDir = new TemporaryFolder();
 
 	@Override
 	protected NodeFactory<DBConnectorNodeModel> createNodeFactory() {
@@ -75,7 +80,7 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	public void canConfigureNode() throws Throwable {
 		// given
 		createNode();
-		final NodeSettings settings = new NodeSettings("congiure_node_settings");
+		final NodeSettings settings = new NodeSettings("node_settings");
 		openConfigureDialog(settings);
 
 		// when
@@ -85,14 +90,14 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 		// then
 		assertThat(actualPortSpec, arrayWithSize(1));
 		assertThat(actualPortSpec[0], nullValue());
-		assertDBSessionNotPresent();
+		assertDBSessionIsNotPresent();
 	}
 
 	@Test
 	public void canExecuteNode() throws Throwable {
 		// given
 		createNode();
-		final NodeSettings settings = new NodeSettings("execute_node_settings");
+		final NodeSettings settings = new NodeSettings("node_settings");
 		openConfigureDialog(settings);
 		applyH2ValidSettings(settings);
 		applyConfiureDialog(settings, new PortObjectSpec[0]);
@@ -108,44 +113,46 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	}
 
 	@Test
+	public void canRestoreNode() throws Throwable {
+		// given
+		canExecuteNode();
+		saveNodeInternals(m_nodeInternDir.getRoot());
+
+		restartKNIME();
+		assertDBSessionIsNotPresent();
+
+		// when
+		loadNodeInternals(m_nodeInternDir.getRoot());
+
+		// then
+		assertDBSessionExists();
+	}
+
+	@Test
 	public void canResetNode() throws Throwable {
 		// given
-		createNode();
-		final NodeSettings settings = new NodeSettings("execute_node_settings");
-		openConfigureDialog(settings);
-		applyH2ValidSettings(settings);
-		applyConfiureDialog(settings, new PortObjectSpec[0]);
-
-		executeNode(new PortObject[] { null });
-		assertDBSessionExists();
+		canExecuteNode();
 
 		// when
 		resetNode(new PortObjectSpec[0]);
 
 		// then
-		assertDBSessionNotPresent();
+		assertDBSessionIsNotPresent();
 	}
 
 	@Test
 	public void canDeleteNode() throws Throwable {
 		// given
-		createNode();
-		final NodeSettings settings = new NodeSettings("execute_node_settings");
-		openConfigureDialog(settings);
-		applyH2ValidSettings(settings);
-		applyConfiureDialog(settings, new PortObjectSpec[0]);
-
-		executeNode(new PortObject[] { null });
-		assertDBSessionExists();
+		canExecuteNode();
 
 		// when
 		deleteNode();
 
 		// then
-		assertDBSessionNotPresent();
+		assertDBSessionIsNotPresent();
 	}
 
-	private void assertDBSessionNotPresent() {
+	private void assertDBSessionIsNotPresent() {
 		final Optional<DBSession> session = DBSessionCache.getInstance().get(H2_SESSION_ID);
 		assertThat(session, equalTo(Optional.empty()));
 	}
@@ -161,7 +168,7 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 		sessionSettings.setDBTypeName(DBType.H2.getName());
 		sessionSettings.setDriverName("H2 driver");
 		sessionSettings.setDBUrl("jdbc:h2:mem:test");
-		sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.getProperties());
+		sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.asMap());
 		sessionSettings.saveSettingsTo(settings);
 
 		applyAuthentication(settings);

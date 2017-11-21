@@ -33,8 +33,9 @@ public class H2DriverLocator extends AbstractDriverLocator {
 
 	@Override
 	public URLTemplates getURLTemplates() {
+		//"jdbc:h2:tcp://{host:localhost}[:{port:9092}]/{database:default}"
 		return new URLTemplates(
-				new URLTemplate(NAME_DEFAULT, "jdbc:h2:tcp://{host:localhost}[:{port:9092}]/{database:default}"));
+				new URLTemplate(NAME_DEFAULT, "jdbc:h2:mem:test"));
 	}
 
 }

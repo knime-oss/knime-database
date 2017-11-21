@@ -65,17 +65,22 @@ public class DropTableParameters {
     private final boolean m_failIfNotExists;
 
     /**
-     * @param table
-     * @param cascade
+     * Constructor
+     *
+     * @param table table to drop
+     * @param cascade <code>true</code> if the CASCADE option should be used to DROP table, otherwise <code>false</code>
      */
     public DropTableParameters(final DBTableName table, final boolean cascade) {
         this(table, cascade, false);
     }
 
     /**
-     * @param table
-     * @param cascade
-     * @param failIfNotExists
+     * Constructor
+     *
+     * @param table table to drop
+     * @param cascade <code>true</code> if the CASCADE option should be used to drop table, otherwise <code>false</code>
+     * @param failIfNotExists <code>true</code> if operation should FAIL when the required table does not exists,
+     *            otherwise <code>false</code>
      */
     public DropTableParameters(final DBTableName table, final boolean cascade, final boolean failIfNotExists) {
         Objects.requireNonNull(table);
@@ -84,14 +89,24 @@ public class DropTableParameters {
         m_failIfNotExists = failIfNotExists;
     }
 
+    /**
+     * @return table to drop
+     */
     public DBTableName getTable() {
         return m_table;
     }
 
+    /**
+     * @return <code>true</code> if the CASCADE option should be used to DROP table, otherwise <code>false</code>
+     */
     public boolean isCascade() {
         return m_cascade;
     }
 
+    /**
+     * @return <code>true</code> if operation should FAIL when the required table does not exists, otherwise
+     *         <code>false</code>
+     */
     public boolean isFailIfNotExists() {
         return m_failIfNotExists;
     }

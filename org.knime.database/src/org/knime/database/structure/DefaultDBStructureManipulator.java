@@ -70,6 +70,7 @@ import org.knime.database.core.AutoRollback;
 import org.knime.database.core.AutoSetAutoCommit;
 
 /**
+ * Default implementation of {@link DBStructureManipulator} interface
  *
  * @author Viktor Buria, KNIME
  */
@@ -89,6 +90,14 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private final DBTableStatmentCreator m_statmentCreator;
 
+    /**
+     * Constructor
+     *
+     * @param sessionParameters the {@liunk DBSessionParameters} instance to provide DB connections, properties and
+     *            transaction handler
+     * @param statementManipulator the {@link DBStatementManipulator} interface to create an SQL statement
+     * @param statementGenerator the {@link DBStatementGenerator} to create predefined complex SQL statements
+     */
     public DefaultDBStructureManipulator(final DBSessionParameters sessionParameters,
         final DBStatementManipulator statementManipulator, final DBStatementGenerator statementGenerator) {
         requireNonNull(sessionParameters);
@@ -108,8 +117,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     /**
      * {@inheritDoc}
-     *
-     * @throws SQLException
      */
     @Override
     public void dropTable(final ExecutionMonitor executionMonitor, final DropTableParameters parameters)

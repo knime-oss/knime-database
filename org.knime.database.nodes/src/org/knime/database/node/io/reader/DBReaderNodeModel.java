@@ -61,6 +61,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.io.reader.util.DBReaderConfig;
 import org.knime.database.port.DBDataPortObject;
@@ -93,6 +94,14 @@ public class DBReaderNodeModel extends DBNodeModel {
         }
 
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
+
+        if (m_config.getRowElements().isEmpty()) {
+            TypeConverterUtil typeConverterUtil =
+                new TypeConverterUtil(sessionSpec.getDBSession().getTypeConverterRegistry(),
+                    sessionSpec.getDBSession().getDBType().getName());
+
+            m_config.loadData(sessionSpec.getData(), typeConverterUtil);
+        }
 
         return new PortObjectSpec[]{sessionSpec.getData().getKNIMETableSpec()};
     }
@@ -127,7 +136,7 @@ public class DBReaderNodeModel extends DBNodeModel {
      */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        // TK_TODO Auto-generated method stubNodeSettingsWO
+        m_config.saveSettingsTo(settings);
 
     }
 
@@ -136,7 +145,7 @@ public class DBReaderNodeModel extends DBNodeModel {
      */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        // TK_TODO Auto-generated method stub
+        m_config.loadValidatedSettings(settings);
 
     }
 

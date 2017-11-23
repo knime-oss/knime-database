@@ -200,4 +200,29 @@ public class TypeConverterUtil {
         return Arrays.stream(converters).map(converter -> converter.getKNIMEType()).collect(Collectors.toList());
     }
 
+
+    /**
+     * @param sqlType the given SQL type
+     * @return the supported {@link DataType}s for the given {@link SQLType}
+     */
+    public DB2KNIMETypeConverterFactory[] getDB2KnimeConverters(final SQLType sqlType) {
+        return m_dbBTypeConverterRegistry.getConverters(sqlType);
+    }
+
+    /**
+     * @param sqlType the given SQL type
+     * @return the supported {@link DataType}s for the given {@link SQLType}
+     */
+    public DB2KNIMETypeConverterFactory getDB2KnimeDefaultConverter(final SQLType sqlType) {
+        return m_dbBTypeConverterRegistry.getConverters(sqlType)[0];
+    }
+
+    /**
+     * @param sqlType the given SQL type
+     * @return the supported {@link DataType}s for the given {@link SQLType}
+     */
+    public DB2KNIMETypeConverterFactory getDB2KnimeDefaultConverter(final String id) {
+        return m_dbBTypeConverterRegistry.getDB2KNIMEConverter(id);
+    }
+
 }

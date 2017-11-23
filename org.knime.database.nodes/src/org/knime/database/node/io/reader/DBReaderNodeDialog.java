@@ -53,10 +53,10 @@ import java.awt.Dimension;
 
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.JTable;
 import javax.swing.table.TableColumn;
+import javax.swing.table.TableColumnModel;
 
-import org.knime.core.data.DataType;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
@@ -64,10 +64,11 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.impl.TypeConverterUtil;
+import org.knime.database.node.io.reader.util.DBReaderCellEditor;
 import org.knime.database.node.io.reader.util.DBReaderConfig;
-import org.knime.database.node.io.reader.util.DBReaderTable;
+import org.knime.database.node.io.reader.util.DBReaderKnimeTypeColumnCellRenderer;
+import org.knime.database.node.io.reader.util.DBReaderSQLTypeColumnCellRenderer;
 import org.knime.database.node.io.reader.util.DBReaderTableModel;
-import org.knime.database.node.tablecreator.util.KNIMETypeCellEditor;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -84,9 +85,9 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
     private final DBReaderConfig m_config = new DBReaderConfig();
 
-    private KNIMETypeCellEditor m_knimeTypeEditor;
+    private DBReaderCellEditor m_knimeTypeEditor;
 
-    private final DBReaderTable m_table;
+    private final JTable m_table;
 
     /**
      * Constructor for class DBReaderNodeDialog.
@@ -97,33 +98,18 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         final JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
 
-        m_table = new DBReaderTable(m_model);
+        m_table = new JTable(m_model);
         m_table.getTableHeader().setReorderingAllowed(false);
         final JScrollPane scrollPane = new JScrollPane(m_table);
 
-        TableColumn knimeTypeColumn = m_table.getColumnModel().getColumn(DBReaderTableModel.COLUMN_KNIME_TYPE_IDX);
-        m_knimeTypeEditor = new KNIMETypeCellEditor();
+        TableColumnModel tableModel = m_table.getColumnModel();
+        TableColumn sqlTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_SQL_TYPE_IDX);
+        sqlTypeColumn.setCellRenderer(new DBReaderSQLTypeColumnCellRenderer());
+
+        TableColumn knimeTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_KNIME_TYPE_IDX);
+        m_knimeTypeEditor = new DBReaderCellEditor();
         knimeTypeColumn.setCellEditor(m_knimeTypeEditor);
-        knimeTypeColumn.setCellRenderer(new DefaultTableCellRenderer() {
-
-            private static final long serialVersionUID = 1L;
-
-            /**
-             * {@inheritDoc}
-             */
-            @Override
-            protected void setValue(final Object value) {
-                DataType dt = (DataType)value;
-                if (dt == null) {
-                    setText("");
-                } else {
-                    setText(dt.toString());
-                    setIcon(dt.getIcon());
-                }
-            }
-        });
-
-
+        knimeTypeColumn.setCellRenderer(new DBReaderKnimeTypeColumnCellRenderer());
         panel.add(scrollPane);
 
         super.addTab("Converter Selection", panel);
@@ -133,7 +119,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
-        if (specs[0]==null) {
+        if (specs[0] == null) {
             throw new NotConfigurableException("Missing input parameter.");
         }
 
@@ -141,12 +127,12 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
         final DBSession dbSession = sessionSpec.getDBSession();
         DBDataObject dbDataObject = sessionSpec.getData();
-        TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbSession.getTypeConverterRegistry(), dbSession.getDBType().getName());
+        TypeConverterUtil typeConverterUtil =
+            new TypeConverterUtil(dbSession.getTypeConverterRegistry(), dbSession.getDBType().getName());
 
-        m_model.loadData(dbDataObject, typeConverterUtil);
-        m_table.setCellEditorsByType(m_model.getCellEditors());
+        m_knimeTypeEditor.setTypeConverterUtil(typeConverterUtil);
+        m_config.loadData(dbDataObject, typeConverterUtil);
 
     }
-
 
 }

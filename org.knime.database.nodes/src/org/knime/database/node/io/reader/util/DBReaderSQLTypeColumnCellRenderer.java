@@ -48,50 +48,30 @@
  */
 package org.knime.database.node.io.reader.util;
 
-import java.util.Map;
+import java.sql.SQLType;
 
-import javax.swing.DefaultCellEditor;
-import javax.swing.JTable;
-import javax.swing.table.TableCellEditor;
-import javax.swing.table.TableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class DBReaderTable extends JTable {
+public class DBReaderSQLTypeColumnCellRenderer extends DefaultTableCellRenderer {
 
 
-    /**
-     * @param tableModel
-     */
-    public DBReaderTable(final TableModel tableModel) {
-        super(tableModel);
-    }
-
-    private static final long serialVersionUID = 1L;
-
-    private Map<String, DefaultCellEditor> m_cellEditors;
-
+    private static final long serialVersionUID = 4825319757654841792L;
 
     /**
-     * @param cellEditors
-     */
-    public void setCellEditorsByType(final Map<String, DefaultCellEditor> cellEditors) {
-        m_cellEditors = cellEditors;
-    }
-
-   /**
      * {@inheritDoc}
      */
     @Override
-    public TableCellEditor getCellEditor(final int row, final int column) {
-
-        if (column == DBReaderTableModel.COLUMN_KNIME_TYPE_IDX) {
-            String sqlTypeString = (String)getValueAt(row, DBReaderTableModel.COLUMN_SQL_TYPE_IDX);
-            return m_cellEditors.get(sqlTypeString);
+    protected void setValue(final Object value) {
+        SQLType sqlType = (SQLType)value;
+        if (sqlType == null) {
+            setText("");
         } else {
-            return super.getCellEditor(row, column);
+            //getcolumntypename
+            setText(sqlType.getName());
         }
     }
 

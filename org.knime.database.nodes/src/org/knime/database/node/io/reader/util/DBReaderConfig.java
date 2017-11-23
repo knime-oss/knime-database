@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.io.reader.util;
 
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,18 +57,21 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.impl.TypeConverterUtil;
+import org.knime.database.metadata.model.DBColumn;
+import org.knime.database.types.DB2KNIMETypeConverterFactory;
+
 /**
  *
  * @author Mor_Kalla
  */
 public class DBReaderConfig {
 
-
     private final static String ELEMENTS_KEY = "elements";
 
-    private List<DBReaderTableRow> rowElements;
+    private List<DBReaderTableRow> m_rowElements = new ArrayList<>();
 
     private TypeConverterUtil m_typeConverterUtil;
+
     private DBDataObject m_dbDataObject;
 
     /**
@@ -76,18 +80,28 @@ public class DBReaderConfig {
     public TypeConverterUtil getTypeConverterUtil() {
         return m_typeConverterUtil;
     }
+
     /**
      * @param typeConverterUtil the typeConverterUtil to set
      */
     public void setTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
         m_typeConverterUtil = typeConverterUtil;
     }
+
     /**
      * @return the dbDataObject
      */
     public DBDataObject getDbDataObject() {
         return m_dbDataObject;
     }
+
+    /**
+     * @return the rowElements
+     */
+    public List<DBReaderTableRow> getRowElements() {
+        return m_rowElements;
+    }
+
     /**
      * @param dbDataObject the dbDataObject to set
      */
@@ -95,29 +109,62 @@ public class DBReaderConfig {
         m_dbDataObject = dbDataObject;
     }
 
+    /**
+     * @param settings
+     */
     public void saveSettingsTo(final NodeSettingsWO settings) {
-
+        final NodeSettingsWO root = settings.addNodeSettings(ELEMENTS_KEY);
+        int idx = 0;
+        for (DBReaderTableRow elem : m_rowElements) {
+            final NodeSettingsWO cfg = root.addNodeSettings("DBReaderRow" + "_" + idx++);
+            elem.saveSettingsTo(cfg);
+        }
     }
 
     /**
      * @param settings
      * @throws InvalidSettingsException
      */
-    protected void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+    public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         if (settings == null) {
             throw new IllegalArgumentException("settings must not be null");
         }
 
+        m_rowElements.clear();
         final NodeSettingsRO root = settings.getNodeSettings(ELEMENTS_KEY);
-        List<DBReaderTableRow> elements = new ArrayList<>();
         for (String settingsKey : root.keySet()) {
             final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
-            final DBReaderTableRow elem = new DBReaderTableRow(cfg);
+            String name = cfg.getString(DBReaderTableModel.COLUMN_NAME);
+            String sqlType = cfg.getString(DBReaderTableModel.COLUMN_SQL_TYPE);
+            String knimeConverterId = cfg.getString(DBReaderTableModel.COLUMN_KNIME_TYPE);
+            DB2KNIMETypeConverterFactory converterFactory =
+                m_typeConverterUtil.getDB2KnimeDefaultConverter(knimeConverterId);
+            final DBReaderTableRow elem = new DBReaderTableRow(name, null, converterFactory);
             if (elem != null) {
-                elements.add(elem);
+                m_rowElements.add(elem);
             }
         }
+    }
 
+    /**
+     * @param dbDataObject
+     * @param typeConverterUtil
+     */
+    public void loadData(final DBDataObject dbDataObject, final TypeConverterUtil typeConverterUtil) {
+
+        List<DBReaderTableRow> elements = new ArrayList<>();
+        DBColumn[] dbColumns = dbDataObject.getDBTableSpec().getColumns();
+
+        for (int i = 0; i < dbColumns.length; i++) {
+            String name = dbColumns[i].getName();
+            SQLType sqlType = dbColumns[i].getColumnType();
+            DB2KNIMETypeConverterFactory defaultConverter =
+                typeConverterUtil.getDB2KnimeDefaultConverter(sqlType);
+            DBReaderTableRow element = new DBReaderTableRow(name, sqlType, defaultConverter);
+            elements.add(element);
+        }
+
+        m_rowElements = elements;
     }
 
 }

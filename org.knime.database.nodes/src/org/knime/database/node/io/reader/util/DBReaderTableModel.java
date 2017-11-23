@@ -50,25 +50,18 @@ package org.knime.database.node.io.reader.util;
 
 import java.sql.SQLType;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
-import javax.swing.DefaultCellEditor;
-import javax.swing.JComboBox;
 import javax.swing.table.AbstractTableModel;
 
 import org.knime.core.data.DataType;
-import org.knime.database.api.DBDataObject;
-import org.knime.database.api.impl.TypeConverterUtil;
-import org.knime.database.metadata.model.DBColumn;
+import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**
  *
  * @author Mor_Kalla
  */
 public class DBReaderTableModel extends AbstractTableModel {
-
 
     private static final long serialVersionUID = 1L;
 
@@ -86,9 +79,7 @@ public class DBReaderTableModel extends AbstractTableModel {
 
     private final static String[] m_colNames = new String[]{"Database Column Name", "Database Type", "KNIME Type"};
 
-    private final static Class<?>[] m_classes = new Class<?>[]{String.class, String.class, DataType.class};
-
-    private  Map<String, DefaultCellEditor>  m_cellEditors;
+    private final static Class<?>[] m_classes = new Class<?>[]{String.class, SQLType.class, DataType.class};
 
     private List<DBReaderTableRow> m_elements = new ArrayList<>();
 
@@ -106,14 +97,6 @@ public class DBReaderTableModel extends AbstractTableModel {
     @Override
     public boolean isCellEditable(final int rowIndex, final int columnIndex) {
         return columnIndex == COLUMN_KNIME_TYPE_IDX;
-    }
-
-
-    /**
-     * @return the cellEditors
-     */
-    public Map<String, DefaultCellEditor> getCellEditors() {
-        return m_cellEditors;
     }
 
     /**
@@ -140,7 +123,6 @@ public class DBReaderTableModel extends AbstractTableModel {
         return m_colNames[columnIdx];
     }
 
-
     /**
      * {@inheritDoc}
      */
@@ -152,8 +134,8 @@ public class DBReaderTableModel extends AbstractTableModel {
         DBReaderTableRow elem = getElement(rowIndex);
 
         if (columnIndex == COLUMN_KNIME_TYPE_IDX) {
-            DataType knimeType = (DataType)value;
-            elem.setKnimeType(knimeType);
+            DB2KNIMETypeConverterFactory knimeType = (DB2KNIMETypeConverterFactory)value;
+            elem.setKnimeTypeConverter(knimeType);
         }
     }
 
@@ -187,37 +169,6 @@ public class DBReaderTableModel extends AbstractTableModel {
                 throw new IllegalArgumentException(
                     String.format("Column index %s is out of range [0:%s)", column, getColumnCount()));
         }
-    }
-
-    /**
-     * @param dbDataObject
-     * @param typeConverterUtil
-     */
-    public void loadData(final DBDataObject dbDataObject, final TypeConverterUtil typeConverterUtil) {
-
-        List<DBReaderTableRow> elements = new ArrayList<>();
-        Map<String, DefaultCellEditor>  cellEditors = new HashMap<>();
-        DBColumn[] dbColumns = dbDataObject.getDBTableSpec().getColumns();
-
-        for (int i=0;i<dbColumns.length;i++) {
-            String name = dbColumns[i].getName();
-            SQLType sqlType = dbColumns[i].getColumnType();
-            String sqlTypeString = dbColumns[i].getColumnTypeName();
-            DataType dataType = typeConverterUtil.getDefaultDataType(sqlType);
-            DBReaderTableRow element = new DBReaderTableRow(name,sqlTypeString,dataType);
-
-            if (!cellEditors.containsKey(sqlTypeString)) {
-                List<DataType> dataTypes = typeConverterUtil.getDataTypes(sqlType);
-
-                JComboBox<DataType> comboBox = new JComboBox<>(dataTypes.toArray(new DataType[dataTypes.size()]));
-                cellEditors.put(sqlTypeString, new DBReaderCellEditor(comboBox));
-            }
-
-            elements.add(element);
-        }
-
-        m_elements = elements;
-        m_cellEditors = cellEditors;
     }
 
 }

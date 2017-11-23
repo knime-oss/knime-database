@@ -48,15 +48,24 @@
  */
 package org.knime.database.node.io.reader.util;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.impl.TypeConverterUtil;
-
 /**
  *
  * @author Mor_Kalla
  */
-public class DBReaderSettings {
+public class DBReaderConfig {
 
+
+    private final static String ELEMENTS_KEY = "elements";
+
+    private List<DBReaderTableRow> rowElements;
 
     private TypeConverterUtil m_typeConverterUtil;
     private DBDataObject m_dbDataObject;
@@ -86,6 +95,29 @@ public class DBReaderSettings {
         m_dbDataObject = dbDataObject;
     }
 
+    public void saveSettingsTo(final NodeSettingsWO settings) {
 
+    }
+
+    /**
+     * @param settings
+     * @throws InvalidSettingsException
+     */
+    protected void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        if (settings == null) {
+            throw new IllegalArgumentException("settings must not be null");
+        }
+
+        final NodeSettingsRO root = settings.getNodeSettings(ELEMENTS_KEY);
+        List<DBReaderTableRow> elements = new ArrayList<>();
+        for (String settingsKey : root.keySet()) {
+            final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
+            final DBReaderTableRow elem = new DBReaderTableRow(cfg);
+            if (elem != null) {
+                elements.add(elem);
+            }
+        }
+
+    }
 
 }

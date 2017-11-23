@@ -50,8 +50,12 @@ package org.knime.database.node.io.reader.util;
 
 import java.sql.SQLType;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import javax.swing.DefaultCellEditor;
+import javax.swing.JComboBox;
 import javax.swing.table.AbstractTableModel;
 
 import org.knime.core.data.DataType;
@@ -63,29 +67,53 @@ import org.knime.database.metadata.model.DBColumn;
  *
  * @author Mor_Kalla
  */
-public class TableReaderTableModel extends AbstractTableModel {
+public class DBReaderTableModel extends AbstractTableModel {
 
 
     private static final long serialVersionUID = 1L;
 
-    public final static int COLUMN_NAME = 0;
+    public final static String COLUMN_NAME = "name";
 
-    public final static int COLUMN_SQL_TYPE = 1;
+    public final static String COLUMN_SQL_TYPE = "sqlType";
 
-    public final static int COLUMN_KNIME_TYPE = 2;
+    public final static String COLUMN_KNIME_TYPE = "knimeType";
+
+    public final static int COLUMN_NAME_IDX = 0;
+
+    public final static int COLUMN_SQL_TYPE_IDX = 1;
+
+    public final static int COLUMN_KNIME_TYPE_IDX = 2;
 
     private final static String[] m_colNames = new String[]{"Database Column Name", "Database Type", "KNIME Type"};
 
     private final static Class<?>[] m_classes = new Class<?>[]{String.class, String.class, DataType.class};
 
-    private List<TableRowData> m_elements = new ArrayList<>();
+    private  Map<String, DefaultCellEditor>  m_cellEditors;
+
+    private List<DBReaderTableRow> m_elements = new ArrayList<>();
 
     /**
      * Creates a new instance of TableCreatorTableModel
      *
      */
-    public TableReaderTableModel() {
+    public DBReaderTableModel() {
 
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isCellEditable(final int rowIndex, final int columnIndex) {
+        return columnIndex == COLUMN_KNIME_TYPE_IDX;
+    }
+
+
+    /**
+     * @return the cellEditors
+     */
+    public Map<String, DefaultCellEditor> getCellEditors() {
+        return m_cellEditors;
     }
 
     /**
@@ -121,9 +149,9 @@ public class TableReaderTableModel extends AbstractTableModel {
         if (value == null) {
             return;
         }
-        TableRowData elem = getElement(rowIndex);
+        DBReaderTableRow elem = getElement(rowIndex);
 
-        if (columnIndex == COLUMN_KNIME_TYPE) {
+        if (columnIndex == COLUMN_KNIME_TYPE_IDX) {
             DataType knimeType = (DataType)value;
             elem.setKnimeType(knimeType);
         }
@@ -135,7 +163,7 @@ public class TableReaderTableModel extends AbstractTableModel {
      * @param row index of the element to return
      * @return element at the specified index
      */
-    protected TableRowData getElement(final int row) {
+    protected DBReaderTableRow getElement(final int row) {
         if (row < 0 || getRowCount() <= row) {
             throw new IllegalArgumentException("Invalid row index: " + row);
         }
@@ -147,13 +175,13 @@ public class TableReaderTableModel extends AbstractTableModel {
      */
     @Override
     public Object getValueAt(final int row, final int column) {
-        final TableRowData rowData = m_elements.get(row);
+        final DBReaderTableRow rowData = m_elements.get(row);
         switch (column) {
-            case COLUMN_NAME:
+            case COLUMN_NAME_IDX:
                 return rowData.getName();
-            case COLUMN_SQL_TYPE:
+            case COLUMN_SQL_TYPE_IDX:
                 return rowData.getSqlType();
-            case COLUMN_KNIME_TYPE:
+            case COLUMN_KNIME_TYPE_IDX:
                 return rowData.getKnimeType();
             default:
                 throw new IllegalArgumentException(
@@ -167,7 +195,8 @@ public class TableReaderTableModel extends AbstractTableModel {
      */
     public void loadData(final DBDataObject dbDataObject, final TypeConverterUtil typeConverterUtil) {
 
-        List<TableRowData> elements = new ArrayList<>();
+        List<DBReaderTableRow> elements = new ArrayList<>();
+        Map<String, DefaultCellEditor>  cellEditors = new HashMap<>();
         DBColumn[] dbColumns = dbDataObject.getDBTableSpec().getColumns();
 
         for (int i=0;i<dbColumns.length;i++) {
@@ -175,77 +204,20 @@ public class TableReaderTableModel extends AbstractTableModel {
             SQLType sqlType = dbColumns[i].getColumnType();
             String sqlTypeString = dbColumns[i].getColumnTypeName();
             DataType dataType = typeConverterUtil.getDefaultDataType(sqlType);
-            TableRowData element = new TableRowData(name,sqlTypeString,dataType);
+            DBReaderTableRow element = new DBReaderTableRow(name,sqlTypeString,dataType);
+
+            if (!cellEditors.containsKey(sqlTypeString)) {
+                List<DataType> dataTypes = typeConverterUtil.getDataTypes(sqlType);
+
+                JComboBox<DataType> comboBox = new JComboBox<>(dataTypes.toArray(new DataType[dataTypes.size()]));
+                cellEditors.put(sqlTypeString, new DBReaderCellEditor(comboBox));
+            }
+
             elements.add(element);
         }
 
         m_elements = elements;
+        m_cellEditors = cellEditors;
     }
-
-    private static class TableRowData implements Comparable<TableRowData> {
-
-        private String m_name;
-
-        private String m_sqlType;
-
-        private DataType m_knimeType;
-
-        /**
-         * @param name
-         * @param sqlType
-         * @param knimeType
-         */
-        public TableRowData(final String name, final String sqlType, final DataType knimeType) {
-            super();
-            m_name = name;
-            m_sqlType = sqlType;
-            m_knimeType = knimeType;
-        }
-
-        /**
-         * @return the name
-         */
-        public String getName() {
-            return m_name;
-        }
-
-        /**
-         * @return the sqlType
-         */
-        public String getSqlType() {
-            return m_sqlType;
-        }
-
-        /**
-         * @return the knimeType
-         */
-        public DataType getKnimeType() {
-            return m_knimeType;
-        }
-
-        /**
-         * @param knimeType the knimeType to set
-         */
-        public void setKnimeType(final DataType knimeType) {
-            m_knimeType = knimeType;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public String toString() {
-            return "TableRowData [m_name=" + m_name + ", m_sqlType=" + m_sqlType + ", m_knimeType=" + m_knimeType + "]";
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public int compareTo(final TableRowData otherData) {
-            return m_name.compareTo(otherData.getName());
-        }
-    }
-
 
 }

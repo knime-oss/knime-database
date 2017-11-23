@@ -54,7 +54,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.knime.core.data.def.IntCell;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
 
 /**
@@ -69,7 +68,7 @@ public class DBTypeConverterSmallInt extends AbstractDB2KNIMETypeConverter<IntCe
      *
      */
     public DBTypeConverterSmallInt() {
-        super("Smallint converter", DBTypeConverterFactory.V_3_3_0, IntCell.TYPE, JDBCType.SMALLINT);
+        super("smallIntConverter", "Smallint converter", IntCell.TYPE, JDBCType.SMALLINT);
     }
 
     /**

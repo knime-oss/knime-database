@@ -54,7 +54,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.knime.core.data.def.DoubleCell;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
 
 /**
@@ -70,7 +69,7 @@ public class DBTypeConverterReal extends AbstractDB2KNIMETypeConverter<DoubleCel
      *
      */
     public DBTypeConverterReal() {
-        super("Float converter", DBTypeConverterFactory.V_3_3_0, DoubleCell.TYPE, JDBCType.REAL);
+        super("realConverter", "Real converter", DoubleCell.TYPE, JDBCType.REAL);
     }
 
     /**

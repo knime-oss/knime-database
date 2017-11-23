@@ -59,7 +59,6 @@ import java.time.LocalDate;
 import org.knime.core.data.time.localdate.LocalDateCell;
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdate.LocalDateValue;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -74,7 +73,7 @@ public class DBTypeConverterLocalDate extends AbstractBidirectionalDBTypeConvert
 
     /***/
     public DBTypeConverterLocalDate() {
-        super("LocalDate converter", DBTypeConverterFactory.V_3_3_0,  LocalDateCellFactory.TYPE , JDBCType.DATE);
+        super("localDateConverter", "LocalDate converter", LocalDateCellFactory.TYPE , JDBCType.DATE);
     }
 
     /**

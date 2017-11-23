@@ -55,7 +55,6 @@ import java.sql.SQLType;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
-import org.knime.core.util.Version;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverter;
@@ -75,25 +74,26 @@ extends AbstractDBTypeConverterFactory implements KNIME2DBTypeConverter, KNIME2D
     private final SQLType m_sqlType;
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
-     * @param version the KNIME {@link Version} the factory was introduced
      * @param knimeType the KNIME type this converter supports
      * @param sqlType the {@link SQLType} value of the returned DB type
      */
-    public AbstractKNIME2DBTypeConverter(final String name, final Version version, final DataType knimeType, final SQLType sqlType) {
-        this(name, DBTypeConverterUtils.createDescription(knimeType, sqlType), version, knimeType, sqlType);
+    public AbstractKNIME2DBTypeConverter(final String id, final String name, final DataType knimeType,
+        final SQLType sqlType) {
+        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType);
     }
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
      * @param description the description that could be shown in a pop up
-     * @param version the KNIME {@link Version} the factory was introduced
      * @param knimeType the KNIME type this converter supports
      * @param sqlType the {@link SQLType} value of the returned DB type
      */
-    public AbstractKNIME2DBTypeConverter(final String name, final String description, final Version version,
+    public AbstractKNIME2DBTypeConverter(final String id, final String name, final String description,
         final DataType knimeType, final SQLType sqlType) {
-        super(name, description, version);
+        super(id, name, description);
         m_knimeType = knimeType;
         m_sqlType = sqlType;
     }

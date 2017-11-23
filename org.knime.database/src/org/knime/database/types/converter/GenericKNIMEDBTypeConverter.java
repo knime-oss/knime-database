@@ -59,7 +59,6 @@ import org.knime.core.data.DataCell;
 import org.knime.core.data.DataCellSerializer;
 import org.knime.core.data.DataTypeRegistry;
 import org.knime.core.data.blob.BinaryObjectDataCell;
-import org.knime.core.util.Version;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
@@ -76,9 +75,9 @@ public abstract class GenericKNIMEDBTypeConverter extends AbstractBidirectionalD
     // public static final DB2KNIMETypeConverter INSTANCE = new GenericKNIMEDBTypeConverter();
 
     private GenericKNIMEDBTypeConverter() {
-        super("Generic converter", "This converter supports all KNIME data types and converts them into a BLOB value",
-            new Version(1,0,0), BinaryObjectDataCell.TYPE,
-            JDBCType.BINARY);
+        super("genericSerializer", "Generic converter",
+            "This converter supports all KNIME data types and converts them into a BLOB value",
+            BinaryObjectDataCell.TYPE, JDBCType.BINARY);
 
         // FIXME
 /*        super("Generic converter", "This converter supports all KNIME data types and converts them into a BLOB value",

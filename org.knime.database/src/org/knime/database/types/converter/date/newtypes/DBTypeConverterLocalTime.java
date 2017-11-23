@@ -59,7 +59,6 @@ import java.time.LocalTime;
 import org.knime.core.data.time.localtime.LocalTimeCell;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeValue;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -70,7 +69,7 @@ public class DBTypeConverterLocalTime extends AbstractBidirectionalDBTypeConvert
 
     /***/
     public DBTypeConverterLocalTime() {
-        super("LocalTime converter", DBTypeConverterFactory.V_3_3_0, LocalTimeCellFactory.TYPE, JDBCType.TIME);
+        super("localTimeConverter", "LocalTime converter", LocalTimeCellFactory.TYPE, JDBCType.TIME);
 
     }
 

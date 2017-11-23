@@ -58,7 +58,6 @@ import java.time.Duration;
 import org.knime.core.data.time.duration.DurationCell;
 import org.knime.core.data.time.duration.DurationCellFactory;
 import org.knime.core.data.time.duration.DurationValue;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -69,7 +68,7 @@ public class DBTypeConverterDuration extends AbstractBidirectionalDBTypeConverte
 
     /***/
     public DBTypeConverterDuration() {
-        super("Duration converter", DBTypeConverterFactory.V_3_3_0, DurationCellFactory.TYPE, JDBCType.NUMERIC);
+        super("durationConverter", "Duration converter", DurationCellFactory.TYPE, JDBCType.NUMERIC);
     }
 
 

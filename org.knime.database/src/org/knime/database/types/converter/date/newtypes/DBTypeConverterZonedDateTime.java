@@ -61,7 +61,6 @@ import java.util.TimeZone;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCell;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeValue;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -73,10 +72,10 @@ public class DBTypeConverterZonedDateTime extends AbstractBidirectionalDBTypeCon
     private TimeZone m_timezone;
 
     /**
-     * @param m_timezone {@link TimeZone} to calculate the offset of the date
+     * @param timezone {@link TimeZone} to calculate the offset of the date
      * */
     public DBTypeConverterZonedDateTime(final TimeZone timezone) {
-        super("ZonedDateTime converter", DBTypeConverterFactory.V_3_3_0, ZonedDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP_WITH_TIMEZONE);
+        super("zonedDateTimeConverter", "ZonedDateTime converter", ZonedDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP_WITH_TIMEZONE);
         m_timezone = timezone;
     }
 

@@ -60,7 +60,6 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.date.DateAndTimeCell;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
 
 /**
@@ -78,7 +77,7 @@ public class DBTypeConverterTime extends AbstractDB2KNIMETypeConverter<DateAndTi
      * @param tz the {@link TimeZone} to compute offsets
      */
     public DBTypeConverterTime(final TimeZone tz) {
-        super("Time converter (legacy)", DBTypeConverterFactory.V_3_3_0, DateAndTimeCell.TYPE, JDBCType.TIME);
+        super("timeConverterLegacy", "Time converter (legacy)", DateAndTimeCell.TYPE, JDBCType.TIME);
         m_tz = tz;
     }
 

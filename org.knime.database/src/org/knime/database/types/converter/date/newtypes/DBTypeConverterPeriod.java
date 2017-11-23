@@ -58,7 +58,6 @@ import java.time.Period;
 import org.knime.core.data.time.period.PeriodCell;
 import org.knime.core.data.time.period.PeriodCellFactory;
 import org.knime.core.data.time.period.PeriodValue;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -69,7 +68,7 @@ public class DBTypeConverterPeriod extends AbstractBidirectionalDBTypeConverter<
 
     /***/
     public DBTypeConverterPeriod() {
-        super("Period converter", DBTypeConverterFactory.V_3_3_0, PeriodCellFactory.TYPE, JDBCType.VARCHAR);
+        super("periodConverter", "Period converter", PeriodCellFactory.TYPE, JDBCType.VARCHAR);
    }
 
     /**

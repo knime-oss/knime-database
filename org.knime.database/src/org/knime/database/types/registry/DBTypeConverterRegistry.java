@@ -55,7 +55,6 @@ import java.util.Map;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.database.api.DBTableSpec;
-import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.metadata.model.DBColumnContainer;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
@@ -80,37 +79,29 @@ public interface DBTypeConverterRegistry {
     void add(DB2KNIMETypeConverterFactory... factories);
 
     /**
-     * @param knimeDBProperties {@link KNIMEDBProperties} that contains additional information  about the db session the
-     * converter will be used in
      * @param type the {@link SQLType} to get the converter for
      * @return the {@link DB2KNIMETypeConverterFactory} array of supported types
      */
-    DB2KNIMETypeConverterFactory[] getConverters(final KNIMEDBProperties knimeDBProperties, final SQLType type);
+    DB2KNIMETypeConverterFactory[] getConverters(final SQLType type);
 
 
     /**
-     * @param knimeDBProperties {@link KNIMEDBProperties} that contains additional information  about the db session the
-     * converter will be used in
      * @param dbTableSpec the {@link DBColumnContainer} to get the converter for
      * @return the {@link DB2KNIMETypeConverterFactory} array for the given {@link DataTableSpec}
      */
-    DB2KNIMETypeConverterFactory[] getConverters(final KNIMEDBProperties knimeDBProperties, final DBTableSpec dbTableSpec);
+    DB2KNIMETypeConverterFactory[] getConverters(final DBTableSpec dbTableSpec);
 
     /**
-     * @param knimeDBProperties {@link KNIMEDBProperties} that contains additional information  about the db session the
-     * converter will be used in
      * @param knimeType the KNIME {@link DataType} to get the converter for
      * @return the {@link KNIME2DBTypeConverterFactory} array of supported types
      */
-    KNIME2DBTypeConverterFactory[] getConverters(KNIMEDBProperties knimeDBProperties, DataType knimeType);
+    KNIME2DBTypeConverterFactory[] getConverters(DataType knimeType);
 
     /**
-     * @param knimeDBProperties {@link KNIMEDBProperties} that contains additional information  about the db session the
-     * converter will be used in
      * @param dataTableSpec {@link DataTableSpec} to get the converter for
      * @return {@link KNIME2DBTypeConverterFactory} array for the given {@link DataTableSpec}
      */
-    KNIME2DBTypeConverterFactory[] getConverters(KNIMEDBProperties knimeDBProperties, DataTableSpec dataTableSpec);
+    KNIME2DBTypeConverterFactory[] getConverters(DataTableSpec dataTableSpec);
 
     /**
      * @return all the supported sql types based on converter factories
@@ -126,5 +117,19 @@ public interface DBTypeConverterRegistry {
      * @return all the supported knime types based on converter factories
      */
     List<DataType> getKnimeTypes();
+
+    /**
+     * @param id the unique ID of the {@link KNIME2DBTypeConverterFactory} to retrieve
+     * @return the {@link KNIME2DBTypeConverterFactory} with the given ID
+     * @throws IllegalStateException if no factory was found
+     */
+    KNIME2DBTypeConverterFactory getKNIME2DBConverter(String id) throws IllegalStateException;
+
+    /**
+     * @param id the unique ID of the {@link DB2KNIMETypeConverterFactory} to retrieve
+     * @return the {@link DB2KNIMETypeConverterFactory} with the given ID
+     * @throws IllegalStateException if no factory was found
+     */
+    DB2KNIMETypeConverterFactory getDB2KNIMEConverter(String id) throws IllegalStateException;
 
 }

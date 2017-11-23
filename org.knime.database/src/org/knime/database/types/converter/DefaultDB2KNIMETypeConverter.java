@@ -54,7 +54,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.knime.core.data.def.StringCell;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
 
 /**
@@ -70,7 +69,7 @@ public class DefaultDB2KNIMETypeConverter extends AbstractDB2KNIMETypeConverter<
      * Constructor.
      */
     public DefaultDB2KNIMETypeConverter() {
-        super("Default converter (legacy)", DBTypeConverterFactory.V_3_3_0, StringCell.TYPE, JDBCType.OTHER);
+        super("defaultLegacyFromStringConverter", "Default converter (legacy)", StringCell.TYPE, JDBCType.OTHER);
     }
 
     /**

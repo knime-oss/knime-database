@@ -65,7 +65,6 @@ import org.knime.core.data.blob.BinaryObjectDataValue;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -84,7 +83,7 @@ public class DBTypeConverterBinary extends AbstractBidirectionalDBTypeConverter<
      * @param cellFactory the {@link BinaryObjectCellFactory} to use to create binary cells
      */
     public DBTypeConverterBinary(final BinaryObjectCellFactory cellFactory) {
-        super("Binary converter", DBTypeConverterFactory.V_3_3_0, BinaryObjectDataCell.TYPE, JDBCType.BINARY);
+        super("binaryConverter", "Binary converter", BinaryObjectDataCell.TYPE, JDBCType.BINARY);
         m_cellFactory = cellFactory;
     }
 

@@ -62,7 +62,6 @@ import org.knime.core.data.date.DateAndTimeCell;
 import org.knime.core.data.date.DateAndTimeValue;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -81,7 +80,7 @@ extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, 
      * @param tz the {@link TimeZone} to compute offsets
      */
     public DBTypeConverterTimestamp(final TimeZone tz) {
-        super("Timestamp converter (legacy)", DBTypeConverterFactory.V_3_3_0, DateAndTimeCell.TYPE, JDBCType.TIMESTAMP);
+        super("timestampConverterLegacy", "Timestamp converter (legacy)", DateAndTimeCell.TYPE, JDBCType.TIMESTAMP);
         m_tz = tz;
     }
 

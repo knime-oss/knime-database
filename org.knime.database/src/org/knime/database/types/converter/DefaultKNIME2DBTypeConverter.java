@@ -56,7 +56,6 @@ import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.converter.helper.AbstractKNIME2DBTypeConverter;
 
@@ -73,7 +72,7 @@ public class DefaultKNIME2DBTypeConverter extends AbstractKNIME2DBTypeConverter<
      * Constructor.
      */
     public DefaultKNIME2DBTypeConverter() {
-        super("Default converter (legacy)", DBTypeConverterFactory.V_3_3_0, DataType.getType(DataCell.class),
+        super("defaultLegacy2StringConverter", "Default converter (legacy)", DataType.getType(DataCell.class),
             JDBCType.VARCHAR);
     }
 

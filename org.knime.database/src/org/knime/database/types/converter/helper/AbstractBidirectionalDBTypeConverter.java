@@ -57,7 +57,6 @@ import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
-import org.knime.core.util.Version;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverter;
@@ -77,30 +76,30 @@ extends AbstractDB2KNIMETypeConverter<C, O>
 implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
-     * @param version the KNIME {@link Version} the factory was introduced
      * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell}
      * returned by the {@link #readValue(java.sql.ResultSet, int)} method
      * database table that contains a column that should store the type this converter supports
      * @param sqlType the {@link SQLType} value of the preferred DB type
      */
-    public AbstractBidirectionalDBTypeConverter(final String name, final Version version, final DataType knimeType,
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final DataType knimeType,
         final SQLType sqlType) {
-        this(name, DBTypeConverterUtils.createDescription(knimeType, sqlType), version, knimeType, sqlType);
+        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType);
     }
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
      * @param description the description that could be shown in a pop up
-     * @param version the KNIME {@link Version} the factory was introduced
      * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell}
      * returned by the {@link #readValue(java.sql.ResultSet, int)} method
      * database table that contains a column that should store the type this converter supports
      * @param sqlType the {@link SQLType} value of the preferred DB type
      */
-    public AbstractBidirectionalDBTypeConverter(final String name, final String description, final Version version,
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final String description,
         final DataType knimeType, final SQLType sqlType) {
-        super(name, description, version, knimeType, sqlType);
+        super(id, name, description, knimeType, sqlType);
     }
 
     /**

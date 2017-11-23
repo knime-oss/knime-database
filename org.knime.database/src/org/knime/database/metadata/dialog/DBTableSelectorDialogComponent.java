@@ -122,8 +122,8 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
             final DBSession dbSession = dbSpec.getDBSession();
             DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
 
-            TypeConverterUtil typeConverterUtil = new TypeConverterUtil(dbSession.getTypeConverterRegistry(),
-                dbSession.getKNIMEDBProperties(), dbSession.getDBType().getName());
+            TypeConverterUtil typeConverterUtil =
+                new TypeConverterUtil(dbSession.getTypeConverterRegistry(), dbSession.getDBType().getName());
 
             updateMetadataProviderAndTypeConverterUtil(metadataProvider, typeConverterUtil);
         } else {
@@ -183,7 +183,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      */
     public void updateMetadataProviderAndTypeConverterUtil(final DBMetadataProvider dbMetadata,
         final TypeConverterUtil typeConverterUtil) {
-        m_panel.updateMetadataProviderAndTypeConverterUtil(dbMetadata,typeConverterUtil);
+        m_panel.updateMetadataProviderAndTypeConverterUtil(dbMetadata, typeConverterUtil);
     }
 
 }

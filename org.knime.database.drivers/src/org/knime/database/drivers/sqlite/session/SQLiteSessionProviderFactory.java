@@ -21,13 +21,12 @@ package org.knime.database.drivers.sqlite.session;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
-import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBMetadataProvider;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
@@ -70,9 +69,8 @@ public class SQLiteSessionProviderFactory implements DBSessionProviderFactory {
 		final DBStatementGenerator statementGenerator = new SQLiteStatementGenerator(statementManipulator);
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
-		final KNIMEDBProperties knimedbProperties = sessionParameters.getKnimedbProperties();
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, statementManipulator,
-				knimedbProperties, typeConverterRegistry);
+				typeConverterRegistry);
 		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
 				executionMonitor -> new SQLiteDBMetadata(dbMetaDataReader, executionMonitor));
 

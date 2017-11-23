@@ -62,7 +62,7 @@ import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBSession;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.io.reader.util.DBReaderSettings;
+import org.knime.database.node.io.reader.util.DBReaderConfig;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
@@ -73,7 +73,7 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
  */
 public class DBReaderNodeModel extends DBNodeModel {
 
-    private final DBReaderSettings m_settings = new DBReaderSettings();
+    private final DBReaderConfig m_config = new DBReaderConfig();
 
     /**
      * Constructor.
@@ -88,7 +88,7 @@ public class DBReaderNodeModel extends DBNodeModel {
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
-        if (inSpecs[0]==null) {
+        if (inSpecs[0] == null) {
             throw new InvalidSettingsException("Missing input.");
         }
 
@@ -109,8 +109,8 @@ public class DBReaderNodeModel extends DBNodeModel {
         final DBDataObject tmpData = dbSession.getDBMetaDataReader().getDBDataObject(exec, data.getQuery());
 
         //TODO decide if we using only the default
-        final DB2KNIMETypeConverterFactory[] converter = dbSession.getTypeConverterRegistry()
-            .getConverters(dbSession.getKNIMEDBProperties(), tmpData.getDBTableSpec());
+        final DB2KNIMETypeConverterFactory[] converter =
+            dbSession.getTypeConverterRegistry().getConverters(tmpData.getDBTableSpec());
         try (final DBRowOutput rowOutput =
             dbSession.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converter);) {
             final BufferedDataContainer container = exec.createDataContainer(rowOutput.getKNIMETableSpec());

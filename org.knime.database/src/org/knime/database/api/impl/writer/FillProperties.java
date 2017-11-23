@@ -30,32 +30,41 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * This is a container for filling statements DBWriter.
+ *
  * @author Mor Kalla, KNIME.com
  */
 public class FillProperties {
 
     private DBTypeConverterRegistry m_dbTypeConverterRegistry;
+
     private KNIMEDBProperties m_knimeDbProps;
+
     private int[] m_columnMapping;
+
     private KNIME2DBTypeConverter[] m_knime2DBConverterArray;
+
     private RowInput m_rowInput;
 
-    /**Constructor for class ConverterProperties.
+    /**
+     * Constructor for class ConverterProperties.
+     *
      * @param dbTypeConverterRegistry
      * @param knimeDbProps
      * @param rowInput
      * @param columns
      */
     public FillProperties(final DBTypeConverterRegistry dbTypeConverterRegistry, final KNIMEDBProperties knimeDbProps,
-          final RowInput rowInput, final String[] columns) {
+        final RowInput rowInput, final String[] columns) {
 
         initCommonVariables(dbTypeConverterRegistry, knimeDbProps, rowInput);
         DataTableSpec dataTableSpec = m_rowInput.getDataTableSpec();
-        m_columnMapping = getColumnsDataSpecMapping(columns,dataTableSpec);
+        m_columnMapping = getColumnsDataSpecMapping(columns, dataTableSpec);
         m_knime2DBConverterArray = getKnime2DBConverterArray(dataTableSpec, m_columnMapping);
     }
 
-    /**Constructor for class ConverterProperties.
+    /**
+     * Constructor for class ConverterProperties.
+     *
      * @param dbTypeConverterRegistry
      * @param knimeDbProps
      * @param rowInput
@@ -104,13 +113,13 @@ public class FillProperties {
         int[] columnsDataSpecMapping = new int[columnsLength];
         String[] columnNamesInDataSpec = dataTableSpec.getColumnNames();
 
-        for (int i=0; i < columnsLength; i++) {
+        for (int i = 0; i < columnsLength; i++) {
             String columnName = columns[i];
             if (!dataTableSpec.containsName(columnName)) {
                 throw new RuntimeException("column not find");
             }
 
-            for (int j=0;j<columnNamesInDataSpec.length;j++) {
+            for (int j = 0; j < columnNamesInDataSpec.length; j++) {
                 if (columnNamesInDataSpec[j].equals(columnName)) {
                     columnsDataSpecMapping[i] = j;
                     break;
@@ -125,11 +134,11 @@ public class FillProperties {
 
         int columnMappingLength = columnMapping.length;
         KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories =
-                new KNIME2DBTypeConverterFactory[columnMappingLength];
-        for(int i=0; i < columnMappingLength; i++) {
+            new KNIME2DBTypeConverterFactory[columnMappingLength];
+        for (int i = 0; i < columnMappingLength; i++) {
             DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
             //TODO decide if we using only the default
-            knime2DBTypeConverterFactories[i] = m_dbTypeConverterRegistry.getConverters(m_knimeDbProps,cspec.getType())[0];
+            knime2DBTypeConverterFactories[i] = m_dbTypeConverterRegistry.getConverters(cspec.getType())[0];
         }
         return knime2DBTypeConverterFactories;
     }
@@ -138,13 +147,13 @@ public class FillProperties {
         final int[] columnMapping) {
 
         KNIME2DBTypeConverterFactory[] knime2DBTypeConverterFactories =
-                getConverterFactoriesFromColumnMapping(dataTableSpec, columnMapping);
+            getConverterFactoriesFromColumnMapping(dataTableSpec, columnMapping);
 
         int columnLength = columnMapping.length;
         KNIME2DBTypeConverter[] knime2DBTypeConverters = new KNIME2DBTypeConverter[columnLength];
-        for (int i=0; i < columnLength; i++) {
+        for (int i = 0; i < columnLength; i++) {
             final DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
-            knime2DBTypeConverters[i] = knime2DBTypeConverterFactories[i].getConverter(m_knimeDbProps,cspec.getType());
+            knime2DBTypeConverters[i] = knime2DBTypeConverterFactories[i].getConverter(m_knimeDbProps, cspec.getType());
         }
         return knime2DBTypeConverters;
     }

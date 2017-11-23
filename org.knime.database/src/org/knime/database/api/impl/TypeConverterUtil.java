@@ -66,7 +66,6 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.collection.SetCell;
-import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
@@ -79,19 +78,14 @@ public class TypeConverterUtil {
 
     private final DBTypeConverterRegistry m_dbBTypeConverterRegistry;
 
-    private final KNIMEDBProperties m_knimeDBProperties;
-
     private final String m_dbType;
 
     /**
      * @param dbBTypeConverterRegistry
-     * @param knimeDBProperties
      * @param dbType
      */
-    public TypeConverterUtil(final DBTypeConverterRegistry dbBTypeConverterRegistry,
-        final KNIMEDBProperties knimeDBProperties, final String dbType) {
+    public TypeConverterUtil(final DBTypeConverterRegistry dbBTypeConverterRegistry, final String dbType) {
         m_dbBTypeConverterRegistry = dbBTypeConverterRegistry;
-        m_knimeDBProperties = knimeDBProperties;
         m_dbType = dbType;
     }
 
@@ -137,7 +131,7 @@ public class TypeConverterUtil {
      * @return knime data type for given SQL type
      */
     public DataType getDefaultDataType(final SQLType sqlType) {
-        return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, sqlType)[0].getKNIMEType();
+        return m_dbBTypeConverterRegistry.getConverters(sqlType)[0].getKNIMEType();
     }
 
     /**
@@ -161,8 +155,7 @@ public class TypeConverterUtil {
         List<SQLType> compatibleTypes;
 
         for (DataType knimeType : knimeTypes) {
-            KNIME2DBTypeConverterFactory[] converterFactories =
-                m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, knimeType);
+            KNIME2DBTypeConverterFactory[] converterFactories = m_dbBTypeConverterRegistry.getConverters(knimeType);
 
             compatibleTypes = Arrays.stream(converterFactories).map(converterFactory -> converterFactory.getSQLType())
                 .collect(Collectors.toList());
@@ -195,7 +188,7 @@ public class TypeConverterUtil {
      */
     public SQLType getDefaultSQLType(final DataType knimeType) {
         //TODO decide if we using only the default
-        return m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, knimeType)[0].getSQLType();
+        return m_dbBTypeConverterRegistry.getConverters(knimeType)[0].getSQLType();
     }
 
     /**
@@ -203,8 +196,7 @@ public class TypeConverterUtil {
      * @return the supported {@link DataType}s for the given {@link SQLType}
      */
     public List<DataType> getDataTypes(final SQLType sqlType) {
-        DB2KNIMETypeConverterFactory[] converters =
-            m_dbBTypeConverterRegistry.getConverters(m_knimeDBProperties, sqlType);
+        DB2KNIMETypeConverterFactory[] converters = m_dbBTypeConverterRegistry.getConverters(sqlType);
         return Arrays.stream(converters).map(converter -> converter.getKNIMEType()).collect(Collectors.toList());
     }
 

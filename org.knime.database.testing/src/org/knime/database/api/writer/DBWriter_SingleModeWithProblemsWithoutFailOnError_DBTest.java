@@ -93,7 +93,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest  extends A
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
+
 
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
@@ -127,7 +127,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest  extends A
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
+
 
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
@@ -155,7 +155,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest  extends A
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
+
 
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
@@ -196,7 +196,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest  extends A
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
+
 
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
@@ -241,7 +241,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest  extends A
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
+
 
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);

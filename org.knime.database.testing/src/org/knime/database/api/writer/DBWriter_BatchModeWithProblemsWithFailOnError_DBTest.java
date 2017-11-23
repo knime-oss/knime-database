@@ -91,8 +91,6 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
-
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
@@ -135,8 +133,6 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
-
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
@@ -158,8 +154,6 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
@@ -199,8 +193,6 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 			try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 				final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-				DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 				final DBTableName table = new DBTableName("users", "");
 				createTable(session, executionMonitor, table);

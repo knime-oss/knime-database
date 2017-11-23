@@ -104,6 +104,9 @@ public class KNIMETypeCellEditor extends DefaultCellEditor {
         m_comboBox.setRenderer(new KnimeTypeListCellRenderer());
     }
 
+    /**
+     * @param knimeTypes
+     */
     public void setKNIMETypes(final Collection<DataType> knimeTypes) {
         m_sortedDataTypes = knimeTypes;
     }

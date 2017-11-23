@@ -11,7 +11,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.TimeZone;
 import java.util.stream.Collectors;
 
 import org.hamcrest.Matchers;
@@ -35,7 +34,6 @@ import org.knime.database.api.DBWriter;
 import org.knime.database.api.DataTableFromCSV;
 import org.knime.database.api.DeleteParameters;
 import org.knime.database.api.InsertParameters;
-import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.MergeParameters;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.UpdateParameters;
@@ -49,18 +47,6 @@ import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
-import org.knime.database.types.converter.binary.DBTypeConverterBinary;
-import org.knime.database.types.converter.bit.DBTypeConverterBoolean;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterDuration;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDate;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDateTime;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalTime;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterPeriod;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterZonedDateTime;
-import org.knime.database.types.converter.numeric.DBTypeConverterDouble;
-import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
-import org.knime.database.types.converter.numeric.DBTypeConverterLong;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
@@ -82,8 +68,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-	        addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
 
 	        final DBTableName table = new DBTableName("user1", "");
 	        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
@@ -137,8 +121,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-	        addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
 
 	        final DBTableName table = new DBTableName("user1", "");
 	        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
@@ -195,8 +177,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-	        addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
-
 	        final DBTableName table = new DBTableName("user1", "");
 	        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
 	        final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
@@ -241,8 +221,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-	        addConverterFactoriesToTypeRegistry(session.getTypeConverterRegistry());
-
 	        final DBTableName table = new DBTableName("user1", "");
 	        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
 	        final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
@@ -284,26 +262,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 	}
 
 
-
-
-	private void addConverterFactoriesToTypeRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
-
-		//FIXME typeregister add converters somewhere else, and binary converter const param
-		 typeConverterRegistry.add( new KNIME2DBTypeConverterFactory[] {
-				 						new DBTypeConverterInteger(),
-				 						new DBTypeConverterBoolean(),
-				 						new DBTypeConverterDuration(),
-				 						new DBTypeConverterLocalDate(),
-				 						new DBTypeConverterLocalDateTime(),
-				 						new DBTypeConverterLocalTime(),
-				 						new DBTypeConverterZonedDateTime(TimeZone.getDefault()),
-				 						new DBTypeConverterPeriod(),
-				 						new DBTypeConverterDouble(),
-				 						new DBTypeConverterLong(),
-				 						new DBTypeConverterBinary(null)
-		 							} );
-	}
-
 	@SuppressWarnings("resource")
 	private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt) throws CanceledExecutionException, SQLException, IOException {
 
@@ -317,14 +275,13 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 		final DBColumn[] columns = dbDataOBject.getDBTableSpec().getColumns();
 		final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
 		final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
-		final KNIMEDBProperties knimeProps = session.getKNIMEDBProperties();
 		final DBTypeConverterRegistry typeConverterRegistry =  session.getTypeConverterRegistry();
 
 		final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
 		for (int i=0;i < columnCount; i++) {
 			//TODO decide if we using only the default
-			converterFactories[i] = typeConverterRegistry.getConverters(knimeProps, columns[i].getColumnType())[0];
+			converterFactories[i] = typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
 			readDataMap.put(i, new ArrayList<>());
 		}
 

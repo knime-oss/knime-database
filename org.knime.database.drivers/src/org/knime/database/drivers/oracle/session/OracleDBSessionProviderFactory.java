@@ -21,9 +21,9 @@ package org.knime.database.drivers.oracle.session;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
@@ -67,7 +67,7 @@ public class OracleDBSessionProviderFactory implements DBSessionProviderFactory 
 		final DBStatementGenerator statementGenerator = new OracleStatementGenerator(statementManipulator);
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
-				statementManipulator, sessionParameters.getKnimedbProperties(), typeConverterRegistry);
+				statementManipulator, typeConverterRegistry);
 		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
 				executionMonitor -> new OracleDBMetadata(dbMetaDataReader, executionMonitor));
 

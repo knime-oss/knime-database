@@ -92,8 +92,6 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
-
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
@@ -123,8 +121,6 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
-
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
@@ -146,8 +142,6 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
@@ -187,8 +181,6 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
@@ -232,8 +224,6 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-			DBWriterTestHelper.addConvertersToTheGivenTypeConverterRegistry(session.getTypeConverterRegistry());
 
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);

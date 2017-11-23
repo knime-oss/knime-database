@@ -37,7 +37,6 @@ import org.knime.core.util.Pair;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBStatementManipulator;
-import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.model.DBColumn;
@@ -52,8 +51,6 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
 
     private final ConnectionProvider m_connectionProvider;
 
-    private final KNIMEDBProperties m_knimedbProperties;
-
     private final DBStatementManipulator m_dbStatementManipulator;
 
     private final DBTypeConverterRegistry m_typeConverter;
@@ -61,19 +58,15 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
     /**
      * @param connectionProvider
      * @param dbStatementManipulator
-     * @param knimedbProperties
      * @param typeConverter
      */
     public DefaultDBMetaDataReader(final ConnectionProvider connectionProvider,
-        final DBStatementManipulator dbStatementManipulator, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry typeConverter) {
+        final DBStatementManipulator dbStatementManipulator, final DBTypeConverterRegistry typeConverter) {
         Objects.nonNull(connectionProvider);
         Objects.nonNull(dbStatementManipulator);
-        Objects.nonNull(knimedbProperties);
         Objects.nonNull(typeConverter);
         m_connectionProvider = connectionProvider;
         m_dbStatementManipulator = dbStatementManipulator;
-        m_knimedbProperties = knimedbProperties;
         m_typeConverter = typeConverter;
     }
 
@@ -119,7 +112,7 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
             final DB2KNIMETypeConverterFactory converter;
             if (converterFactories == null) {
                 //TODO decide if we using only the default
-                converter = m_typeConverter.getConverters(m_knimedbProperties, sqlType)[0];
+                converter = m_typeConverter.getConverters(sqlType)[0];
             } else {
                 converter = converterFactories[i];
             }

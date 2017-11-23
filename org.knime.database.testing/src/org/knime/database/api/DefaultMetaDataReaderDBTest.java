@@ -37,15 +37,11 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
-@SuppressWarnings({"javadoc","boxing"})
+@SuppressWarnings({ "javadoc", "boxing" })
 public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
-
-
-	@Mock
-	private KNIMEDBProperties m_knimeprops;
 
 	@Mock
 	private ExecutionMonitor executionMonitor;
@@ -57,20 +53,20 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 	@Test
 	public void canGetDBDataObject() throws Exception {
 
-		//given
+		// given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_dbStatmentManipulator = new DefaultDBStatementManipulator();
 		m_typeRegistry = new DefaultDBTypeConverterRegistry();
 
-		//when
-		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader( m_database.connectionProvider(),
-				m_dbStatmentManipulator, m_knimeprops, m_typeRegistry);
+		// when
+		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(),
+				m_dbStatmentManipulator, m_typeRegistry);
 
 		final SQLQuery query = new SQLQuery("SELECT * FROM users");
 		final DBDataObject actual = metaDataReader.getDBDataObject(executionMonitor, query);
 
-		//then
+		// then
 		final DBTableSpec dbTableSpec = actual.getDBTableSpec();
 		Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
 		Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.is("USERNAME"));

@@ -21,9 +21,9 @@ package org.knime.database.drivers.mysql.session;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
@@ -66,7 +66,7 @@ public class MySQLSessionProviderFactory implements DBSessionProviderFactory {
 		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
-				statementManipulator, sessionParameters.getKnimedbProperties(), typeConverterRegistry);
+				statementManipulator, typeConverterRegistry);
 		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
 				executionMonitor -> new MySQLDBMetadata(dbMetaDataReader, executionMonitor));
 

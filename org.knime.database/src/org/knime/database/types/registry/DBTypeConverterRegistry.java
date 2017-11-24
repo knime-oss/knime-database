@@ -82,14 +82,25 @@ public interface DBTypeConverterRegistry {
      * @param type the {@link SQLType} to get the converter for
      * @return the {@link DB2KNIMETypeConverterFactory} array of supported types
      */
-    DB2KNIMETypeConverterFactory[] getConverters(final SQLType type);
+    DB2KNIMETypeConverterFactory[] getConverters(SQLType type);
 
+    /**
+     * @param type the {@link SQLType} to get the converter for
+     * @return the {@link DB2KNIMETypeConverterFactory} array of supported types
+     */
+    DB2KNIMETypeConverterFactory getDB2KnimeDefaultConverter(SQLType type);
 
     /**
      * @param dbTableSpec the {@link DBColumnContainer} to get the converter for
      * @return the {@link DB2KNIMETypeConverterFactory} array for the given {@link DataTableSpec}
      */
-    DB2KNIMETypeConverterFactory[] getConverters(final DBTableSpec dbTableSpec);
+    DB2KNIMETypeConverterFactory[] getConverters(DBTableSpec dbTableSpec);
+
+    /**
+     * @param knimeType the KNIME {@link DataType} to get the converter for
+     * @return the {@link KNIME2DBTypeConverterFactory} array of supported types
+     */
+    KNIME2DBTypeConverterFactory getKnime2DBDefaultConverter(DataType knimeType);
 
     /**
      * @param knimeType the KNIME {@link DataType} to get the converter for
@@ -131,5 +142,16 @@ public interface DBTypeConverterRegistry {
      * @throws IllegalStateException if no factory was found
      */
     DB2KNIMETypeConverterFactory getDB2KNIMEConverter(String id) throws IllegalStateException;
+
+    /**
+     * @param spec of datatable
+     * @return the {@link List} of {@link DataType}s the user can choose from
+     */
+    List<DataType> getKNIMETypeList(DataTableSpec spec);
+
+    /**
+     * @return @{Map<SQLType, DataType>} for every supported @{SQLType} with a default @{DataType}
+     */
+    Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes();
 
 }

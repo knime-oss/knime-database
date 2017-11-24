@@ -51,7 +51,7 @@ package org.knime.database.node.tablecreator.util;
 import java.util.List;
 
 import org.knime.core.data.DataType;
-import org.knime.database.api.impl.TypeConverterUtil;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -61,7 +61,7 @@ public class KnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
 
     private static final long serialVersionUID = -9162709744442352718L;
 
-    private TypeConverterUtil m_typeConverterUtil;
+    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     /**
      * @param colNames
@@ -83,7 +83,7 @@ public class KnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
             case KNIMEBasedMappingElement.KNIME_TYPE_IDX:
                 DataType knimeType = (DataType)value;
                 elem.setKnimeType(knimeType);
-                setValueAt(m_typeConverterUtil.getDefaultSQLType(knimeType), rowIndex,
+                setValueAt(m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(knimeType), rowIndex,
                     KNIMEBasedMappingElement.SQL_TYPE_IDX);
                 break;
             case KNIMEBasedMappingElement.SQL_TYPE_IDX:
@@ -105,8 +105,8 @@ public class KnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
     /**
      * @param typeConverterUtil
      */
-    public void setTypeconverterUtil(final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
+    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
+        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
     }
 
     @Override

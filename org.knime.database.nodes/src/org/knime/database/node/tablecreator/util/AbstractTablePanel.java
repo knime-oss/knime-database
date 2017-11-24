@@ -69,7 +69,7 @@ import javax.swing.table.TableColumnModel;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.api.impl.TypeConverterUtil;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -473,12 +473,15 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Actions invoked during load with @{TypeConverterUtil}
+     * Actions invoked during load with @{DBTypeConverterRegistry}
      *
-     * @param typeConverterUtil
+     * @param dbTypeConverterRegistry
+     * @param dbType
+     *
      */
-    public void onLoadAndSetTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
-        getConfig().getSQLTypeEditorContainer().loadSettingsForSqlEditor(typeConverterUtil);
+    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
+        final String dbType) {
+        getConfig().getSQLTypeEditorContainer().loadSettingsForSqlEditor(dbTypeConverterRegistry, dbType);
         onLoad();
     }
 

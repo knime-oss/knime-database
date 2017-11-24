@@ -57,10 +57,10 @@ import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBSession;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.metadata.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.metadata.filter.selection.SelectionTableFilter;
 import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * Dialog component for database table selector.
@@ -120,12 +120,10 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
         if (spec instanceof DBSessionPortObjectSpec) {
             final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)spec;
             final DBSession dbSession = dbSpec.getDBSession();
-            DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
+            final DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
+            final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
 
-            TypeConverterUtil typeConverterUtil =
-                new TypeConverterUtil(dbSession.getTypeConverterRegistry(), dbSession.getDBType().getName());
-
-            updateMetadataProviderAndTypeConverterUtil(metadataProvider, typeConverterUtil);
+            updateMetadataProviderAndTypeConverterUtil(metadataProvider, dbTypeConverterRegistry);
         } else {
             updateMetadataProviderAndTypeConverterUtil(null, null);
         }
@@ -179,11 +177,11 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * Update metadata provider
      *
      * @param dbMetadata the metadata provider to be updated
-     * @param typeConverterUtil generated from db session data
+     * @param dbTypeConverterRegistry from database session data
      */
     public void updateMetadataProviderAndTypeConverterUtil(final DBMetadataProvider dbMetadata,
-        final TypeConverterUtil typeConverterUtil) {
-        m_panel.updateMetadataProviderAndTypeConverterUtil(dbMetadata, typeConverterUtil);
+        final DBTypeConverterRegistry dbTypeConverterRegistry) {
+        m_panel.updateMetadataProviderAndDBTypeConverterRegistry(dbMetadata, dbTypeConverterRegistry);
     }
 
 }

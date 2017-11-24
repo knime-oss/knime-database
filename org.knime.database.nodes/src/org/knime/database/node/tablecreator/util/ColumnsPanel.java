@@ -49,6 +49,7 @@
 package org.knime.database.node.tablecreator.util;
 
 import java.awt.event.ActionEvent;
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
@@ -67,8 +68,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.table.TableColumnModel;
 
 import org.knime.core.data.def.StringCell;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.structure.DBColumn;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * Panel used to define column settings for table creator
@@ -88,7 +89,7 @@ public class ColumnsPanel extends AbstractTablePanel {
     /** Cell editor used to edit SQL data type in the table **/
     private SQLTypeCellEditor m_sqlTypeEditor;
 
-    private TypeConverterUtil m_typeConverterUtil;
+    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     /**
      * Creates a new instance of ColumnsPanel
@@ -115,8 +116,7 @@ public class ColumnsPanel extends AbstractTablePanel {
             removeAllButtonText);
     }
 
-    private static ColumnsPanelTableModel createTableModel(final String key,
-        final DBTableCreatorConfiguration config) {
+    private static ColumnsPanelTableModel createTableModel(final String key, final DBTableCreatorConfiguration config) {
         return new ColumnsPanelTableModel(ColumnElement.COLUMN_NAMES, ColumnElement.COLUMN_CLASSES,
             config.getRowElements(key), config);
     }
@@ -248,8 +248,11 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     @Override
     protected RowElement createRowElement() {
+
+        SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(StringCell.TYPE).getSQLType();
+
         return new ColumnElement(getNewIdentifierForColumn(ColumnElement.COLUMN_NAME_IDX),
-            m_typeConverterUtil.getDefaultSQLTypeString(StringCell.TYPE));
+            sqlType.getName().toLowerCase());
     }
 
     /**
@@ -269,9 +272,10 @@ public class ColumnsPanel extends AbstractTablePanel {
      * {@inheritDoc}
      */
     @Override
-    public void onLoadAndSetTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
-        super.onLoadAndSetTypeConverterUtil(typeConverterUtil);
+    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
+        final String dbType) {
+        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
+        super.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
     }
 
     /**
@@ -331,12 +335,12 @@ public class ColumnsPanel extends AbstractTablePanel {
         for (Entry<String, List<Integer>> entry : typeRowIdxMapping.entrySet()) {
             final JMenuItem item = new JMenuItem(entry.getKey());
             item.addActionListener((final ActionEvent e) -> {
-                    // Select all columns that has the corresponding type
-                    getTable().clearSelection();
-                    for (int idx : entry.getValue()) {
-                        getTable().addRowSelectionInterval(idx, idx);
-                    }
-                });
+                // Select all columns that has the corresponding type
+                getTable().clearSelection();
+                for (int idx : entry.getValue()) {
+                    getTable().addRowSelectionInterval(idx, idx);
+                }
+            });
             subMenu.add(item);
         }
     }
@@ -349,11 +353,11 @@ public class ColumnsPanel extends AbstractTablePanel {
     private void createToggleNotNullMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle not null options");
         item.addActionListener((final ActionEvent e) -> {
-                for (final int row : getTable().getSelectedRows()) {
-                    ColumnElement elem = (ColumnElement)getTableModel().getElement(row);
-                    getTableModel().setValueAt(!elem.isNotNull(), row, ColumnElement.NOT_NULL_IDX);
-                }
-            });
+            for (final int row : getTable().getSelectedRows()) {
+                ColumnElement elem = (ColumnElement)getTableModel().getElement(row);
+                getTableModel().setValueAt(!elem.isNotNull(), row, ColumnElement.NOT_NULL_IDX);
+            }
+        });
 
         menu.add(item);
     }
@@ -370,10 +374,10 @@ public class ColumnsPanel extends AbstractTablePanel {
             SQLTypeUI type = m_sqlTypeEditor.getElementAt(i);
             final JMenuItem item = new JMenuItem(type.toString());
             item.addActionListener((final ActionEvent e) -> {
-                    for (final int row : getTable().getSelectedRows()) {
-                        getTableModel().setValueAt(type, row, ColumnElement.COLUMN_TYPE_IDX);
-                    }
-                });
+                for (final int row : getTable().getSelectedRows()) {
+                    getTableModel().setValueAt(type, row, ColumnElement.COLUMN_TYPE_IDX);
+                }
+            });
             subMenu.add(item);
         }
     }
@@ -386,25 +390,25 @@ public class ColumnsPanel extends AbstractTablePanel {
     private void createSetToNewTypeMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Set to a new type");
         item.addActionListener((final ActionEvent e) -> {
-                // Shows an input dialog to allow user to input a new type
-                String newType = JOptionPane.showInputDialog(menu, "Enter a new type: ", "Create New Type",
-                    JOptionPane.PLAIN_MESSAGE);
+            // Shows an input dialog to allow user to input a new type
+            String newType =
+                JOptionPane.showInputDialog(menu, "Enter a new type: ", "Create New Type", JOptionPane.PLAIN_MESSAGE);
 
-                if (newType == null) {
-                    // Do nothing, the user click cancel button
-                } else if (newType.isEmpty()) {
-                    // Type cannot be empty, show error dialog
-                    JOptionPane.showMessageDialog(menu, "Type cannot be empty", "Error: Empty Type",
-                        JOptionPane.ERROR_MESSAGE);
-                } else { // Everything is okay, set to new type
-                    newType = newType.trim();
-                    m_sqlTypeEditor.addElement(new SQLTypeUI(newType));
+            if (newType == null) {
+                // Do nothing, the user click cancel button
+            } else if (newType.isEmpty()) {
+                // Type cannot be empty, show error dialog
+                JOptionPane.showMessageDialog(menu, "Type cannot be empty", "Error: Empty Type",
+                    JOptionPane.ERROR_MESSAGE);
+            } else { // Everything is okay, set to new type
+                newType = newType.trim();
+                m_sqlTypeEditor.addElement(new SQLTypeUI(newType));
 
-                    for (final int row : getTable().getSelectedRows()) {
-                        getTableModel().setValueAt(newType, row, ColumnElement.COLUMN_TYPE_IDX);
-                    }
+                for (final int row : getTable().getSelectedRows()) {
+                    getTableModel().setValueAt(newType, row, ColumnElement.COLUMN_TYPE_IDX);
                 }
-            });
+            }
+        });
         menu.add(item);
     }
 

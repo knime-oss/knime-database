@@ -79,7 +79,6 @@ import org.knime.core.data.DataType;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.api.DBMetadataProvider;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.metadata.filter.search.EmptyNodeFilter;
 import org.knime.database.metadata.filter.search.FilteredDBMetadata;
 import org.knime.database.metadata.filter.search.SearchFilter;
@@ -93,6 +92,7 @@ import org.knime.database.metadata.model.DBObject;
 import org.knime.database.metadata.model.DBSchema;
 import org.knime.database.metadata.model.DBTable;
 import org.knime.database.metadata.model.DBView;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * The metadata tree browser. This panel contains the metadata tree browser and a refresh button to refresh the content
@@ -153,7 +153,7 @@ public class DBMetadataTreeBrowser extends JPanel {
 
     private final ExecutionMonitor m_executionMonitor;
 
-    private final TypeConverterUtil m_typeConverterUtil;
+    private final DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
@@ -182,17 +182,17 @@ public class DBMetadataTreeBrowser extends JPanel {
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      * @param executionMonitor from node
-     * @param typeConverterUtil generated from db session data
+     * @param dbTypeConverterRegistry from database session data
      */
     public DBMetadataTreeBrowser(final DBMetadataProvider metadataProvider, final SelectionFilter selectionFilter,
         final SelectedElementFilter selectedElementFilter, final ExecutionMonitor executionMonitor,
-        final TypeConverterUtil typeConverterUtil) {
+        final DBTypeConverterRegistry dbTypeConverterRegistry) {
         super(new BorderLayout());
         m_selectionFilter = selectionFilter;
         m_selectedElementFilter = selectedElementFilter;
         m_dbmetaProvider = metadataProvider;
         m_executionMonitor = executionMonitor;
-        m_typeConverterUtil = typeConverterUtil;
+        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
         m_tree = new JTree(m_root);
         ToolTipManager.sharedInstance().registerComponent(m_tree);
         m_tree.setRootVisible(false);
@@ -294,7 +294,7 @@ public class DBMetadataTreeBrowser extends JPanel {
     }
 
     private Map<SQLType, DataType> createSQLTypeToDefaultDataTypeMap() {
-        return m_typeConverterUtil.getSQLTypesMapWithDefaultDataTypes();
+        return m_dbTypeConverterRegistry.getSQLTypesMapWithDefaultDataTypes();
     }
 
     private DBMetadata changeToFilteredMetadata(final DBMetadata metadata, final SearchFilter filter) {

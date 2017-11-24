@@ -52,6 +52,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 
 import org.knime.core.data.DataType;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -59,18 +60,27 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
  */
 public class DBReaderKnimeTypeColumnCellRenderer extends DefaultTableCellRenderer {
 
+    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     private static final long serialVersionUID = 4825319757654841792L;
+
+    /**
+     * @param dbTypeConverterRegistry the m_dbTypeConverterRegistry to set
+     */
+    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
+        this.m_dbTypeConverterRegistry = dbTypeConverterRegistry;
+    }
 
     /**
      * {@inheritDoc}
      */
     @Override
     protected void setValue(final Object value) {
-        DB2KNIMETypeConverterFactory converter = (DB2KNIMETypeConverterFactory)value;
-        if (converter == null) {
+        String converterId = (String)value;
+        if (converterId == null) {
             setText("");
         } else {
+            DB2KNIMETypeConverterFactory  converter = m_dbTypeConverterRegistry.getDB2KNIMEConverter(converterId);
             DataType dataType = converter.getKNIMEType();
             setText(dataType.toString());
             setIcon(dataType.getIcon());

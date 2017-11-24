@@ -49,6 +49,7 @@
 package org.knime.database.node.tablecreator.util;
 
 import java.awt.event.ActionEvent;
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +64,7 @@ import javax.swing.table.TableColumnModel;
 
 import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
 import org.knime.core.data.def.StringCell;
-import org.knime.database.api.impl.TypeConverterUtil;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * Panel used to map columns to SQL data types based on the name of the columns
@@ -86,7 +87,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
     /** Cell editor used to edit SQL data type in the table **/
     private SQLTypeCellEditor m_sqlTypeEditor;
 
-    private TypeConverterUtil m_typeConverterUtil;
+    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     /**
      * Creates a new instance of NameBasedMappingPanel
@@ -149,10 +150,10 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
     }
 
     /**
-     * @param typeConverterUtil
+     * @param dbTypeConverterRegistry
      */
-    public void updateTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
+    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
+        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
     }
 
     /**
@@ -160,8 +161,10 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
      */
     @Override
     protected RowElement createRowElement() {
+        SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(StringCell.TYPE).getSQLType();
+
         return new NameBasedMappingElement(NameBasedMappingElement.DEFAULT_NAME_PATTERN,
-            NameBasedMappingElement.DEFAULT_IS_REGEX, m_typeConverterUtil.getDefaultSQLTypeString(StringCell.TYPE),
+            NameBasedMappingElement.DEFAULT_IS_REGEX, sqlType.getName().toLowerCase(),
             NameBasedMappingElement.DEFAULT_NOT_NULL);
     }
 
@@ -169,9 +172,9 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
      * {@inheritDoc}
      */
     @Override
-    public void onLoadAndSetTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
-        super.onLoadAndSetTypeConverterUtil(typeConverterUtil);
+    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry, final String dbType) {
+        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
+        super.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
     }
 
     /**

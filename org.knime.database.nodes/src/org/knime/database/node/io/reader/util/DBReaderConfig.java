@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.io.reader.util;
 
+import java.sql.JDBCType;
 import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,10 +56,11 @@ import java.util.List;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.NotConfigurableException;
 import org.knime.database.api.DBDataObject;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.metadata.model.DBColumn;
-import org.knime.database.types.DB2KNIMETypeConverterFactory;
+import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -66,47 +68,15 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
  */
 public class DBReaderConfig {
 
-    private final static String ELEMENTS_KEY = "elements";
+    private final static String ELEMENTS_KEY = "DBReaderRowElements";
 
-    private List<DBReaderTableRow> m_rowElements = new ArrayList<>();
-
-    private TypeConverterUtil m_typeConverterUtil;
-
-    private DBDataObject m_dbDataObject;
-
-    /**
-     * @return the typeConverterUtil
-     */
-    public TypeConverterUtil getTypeConverterUtil() {
-        return m_typeConverterUtil;
-    }
-
-    /**
-     * @param typeConverterUtil the typeConverterUtil to set
-     */
-    public void setTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
-    }
-
-    /**
-     * @return the dbDataObject
-     */
-    public DBDataObject getDbDataObject() {
-        return m_dbDataObject;
-    }
+    private List<DBReaderTableRow> m_rows = new ArrayList<>();
 
     /**
      * @return the rowElements
      */
-    public List<DBReaderTableRow> getRowElements() {
-        return m_rowElements;
-    }
-
-    /**
-     * @param dbDataObject the dbDataObject to set
-     */
-    public void setDbDataObject(final DBDataObject dbDataObject) {
-        m_dbDataObject = dbDataObject;
+    public List<DBReaderTableRow> getRows() {
+        return m_rows;
     }
 
     /**
@@ -115,7 +85,7 @@ public class DBReaderConfig {
     public void saveSettingsTo(final NodeSettingsWO settings) {
         final NodeSettingsWO root = settings.addNodeSettings(ELEMENTS_KEY);
         int idx = 0;
-        for (DBReaderTableRow elem : m_rowElements) {
+        for (DBReaderTableRow elem : m_rows) {
             final NodeSettingsWO cfg = root.addNodeSettings("DBReaderRow" + "_" + idx++);
             elem.saveSettingsTo(cfg);
         }
@@ -130,27 +100,49 @@ public class DBReaderConfig {
             throw new IllegalArgumentException("settings must not be null");
         }
 
-        m_rowElements.clear();
+        m_rows.clear();
         final NodeSettingsRO root = settings.getNodeSettings(ELEMENTS_KEY);
         for (String settingsKey : root.keySet()) {
             final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
             String name = cfg.getString(DBReaderTableModel.COLUMN_NAME);
-            String sqlType = cfg.getString(DBReaderTableModel.COLUMN_SQL_TYPE);
+            String sqlTypeString = cfg.getString(DBReaderTableModel.COLUMN_SQL_TYPE);
+            SQLType sqlType = JDBCType.valueOf(sqlTypeString);
             String knimeConverterId = cfg.getString(DBReaderTableModel.COLUMN_KNIME_TYPE);
-            DB2KNIMETypeConverterFactory converterFactory =
-                m_typeConverterUtil.getDB2KnimeDefaultConverter(knimeConverterId);
-            final DBReaderTableRow elem = new DBReaderTableRow(name, null, converterFactory);
-            if (elem != null) {
-                m_rowElements.add(elem);
-            }
+            final DBReaderTableRow elem = new DBReaderTableRow(name, sqlType, knimeConverterId);
+            m_rows.add(elem);
         }
     }
 
     /**
-     * @param dbDataObject
-     * @param typeConverterUtil
+     * @param settings
+     * @param spec
+     * @throws NotConfigurableException
      */
-    public void loadData(final DBDataObject dbDataObject, final TypeConverterUtil typeConverterUtil) {
+    public void loadValidatedSettingsForDialog(final NodeSettingsRO settings, final DBDataPortObjectSpec spec) throws NotConfigurableException {
+        if (settings == null) {
+            throw new IllegalArgumentException("settings must not be null");
+        }
+
+        try {
+            loadValidatedSettings(settings);
+        } catch (InvalidSettingsException e) {
+            throw new NotConfigurableException(e.getMessage());
+        }
+
+        DBDataObject dbDataObject = spec.getData();
+        DBTypeConverterRegistry dbTypeConverterRegistry = spec.getDBSession().getTypeConverterRegistry();
+
+        if (m_rows.isEmpty()  || m_rows.size() != dbDataObject.getKNIMETableSpec().getNumColumns()  )  {
+            loadData(dbDataObject, dbTypeConverterRegistry);
+        }
+
+    }
+
+    /**
+     * @param dbDataObject
+     * @param dbTypeConverterRegistry
+     */
+    public void loadData(final DBDataObject dbDataObject, final DBTypeConverterRegistry dbTypeConverterRegistry) {
 
         List<DBReaderTableRow> elements = new ArrayList<>();
         DBColumn[] dbColumns = dbDataObject.getDBTableSpec().getColumns();
@@ -158,13 +150,12 @@ public class DBReaderConfig {
         for (int i = 0; i < dbColumns.length; i++) {
             String name = dbColumns[i].getName();
             SQLType sqlType = dbColumns[i].getColumnType();
-            DB2KNIMETypeConverterFactory defaultConverter =
-                typeConverterUtil.getDB2KnimeDefaultConverter(sqlType);
-            DBReaderTableRow element = new DBReaderTableRow(name, sqlType, defaultConverter);
+            String defaultConverterId = dbTypeConverterRegistry.getDB2KnimeDefaultConverter(sqlType).getID();
+            DBReaderTableRow element = new DBReaderTableRow(name, sqlType, defaultConverterId);
             elements.add(element);
         }
 
-        m_rowElements = elements;
+        m_rows = elements;
     }
 
 }

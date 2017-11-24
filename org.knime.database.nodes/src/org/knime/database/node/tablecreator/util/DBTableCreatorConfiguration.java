@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.tablecreator.util;
 
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -69,9 +70,9 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * A configuration class to store the settings of DBTable
@@ -153,7 +154,7 @@ public class DBTableCreatorConfiguration {
 
     private DataTableSpec m_tableSpec;
 
-    private TypeConverterUtil m_typeConverterUtil;
+    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     private SQLTypeEditorContainer m_sqlTypeEditorContainer;
 
@@ -368,10 +369,10 @@ public class DBTableCreatorConfiguration {
     }
 
     /**
-     * @param typeConverterUtil
+     * @param dbTypeConverterRegistry
      */
-    public void updateTypeConverter(final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
+    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
+        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
     }
 
     /**
@@ -615,7 +616,8 @@ public class DBTableCreatorConfiguration {
             }
 
             if (!isMatched) { // No match on name-based and knime-based mapping, use default value
-                type = m_typeConverterUtil.getDefaultSQLTypeString(colSpec.getType());
+                SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(colSpec.getType()).getSQLType();
+                type = sqlType.getName().toLowerCase();
             }
 
             final ColumnElement elem = new ColumnElement(name, type, notNull);

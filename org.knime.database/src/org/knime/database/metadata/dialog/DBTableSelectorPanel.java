@@ -64,11 +64,11 @@ import javax.swing.JTextField;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBMetadataProvider;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.metadata.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
 import org.knime.database.metadata.model.DBObject;
 import org.knime.database.metadata.model.DBSchemaObject;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * Panel for the DB table selector.
@@ -87,7 +87,7 @@ public class DBTableSelectorPanel extends JPanel {
 
     private DBMetadataProvider m_dbMetadataProvider;
 
-    private TypeConverterUtil m_typeConverterUtil;
+    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     private final ExecutionMonitor m_executionMonitor;
 
@@ -147,7 +147,7 @@ public class DBTableSelectorPanel extends JPanel {
 
             if (m_dialog == null || m_updateDialog || (m_dialog != null && m_dialog.isJobCancelled())) {
                 m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, borderLabel,
-                    selectionFilter, selectedElementFilter, m_executionMonitor,m_typeConverterUtil);
+                    selectionFilter, selectedElementFilter, m_executionMonitor,m_dbTypeConverterRegistry);
                 m_dialog.addWindowListener(new WindowAdapter() {
                     @Override
                     public void windowClosing(final WindowEvent windowEvent) {
@@ -185,11 +185,11 @@ public class DBTableSelectorPanel extends JPanel {
      * Update the metadata provider
      *
      * @param dbMetadataProvider
-     * @param typeConverterUtil
+     * @param dbTypeConverterRegistry
      */
-    public void updateMetadataProviderAndTypeConverterUtil(final DBMetadataProvider dbMetadataProvider,
-        final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
+    public void updateMetadataProviderAndDBTypeConverterRegistry(final DBMetadataProvider dbMetadataProvider,
+        final DBTypeConverterRegistry dbTypeConverterRegistry) {
+        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
         m_dbMetadataProvider = dbMetadataProvider;
         if (m_dbMetadataProvider == null) {
             disableShowButton();

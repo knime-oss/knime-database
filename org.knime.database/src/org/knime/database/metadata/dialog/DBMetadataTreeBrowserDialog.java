@@ -62,10 +62,10 @@ import javax.swing.JPanel;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBMetadataProvider;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
 import org.knime.database.metadata.model.DBObject;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * The dialog window for the metadata tree browser.
@@ -93,11 +93,11 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      * @param executionMonitor from the node
-     * @param typeConverterUtil generated from db session data
+     * @param dbTypeConverterRegistry from database session data
      */
     public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetadataProvider,
         final String label, final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
-        final ExecutionMonitor executionMonitor, final TypeConverterUtil typeConverterUtil) {
+        final ExecutionMonitor executionMonitor, final DBTypeConverterRegistry dbTypeConverterRegistry) {
         super(frame);
         m_selectionFilter = selectionFilter;
 
@@ -109,7 +109,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         setAlwaysOnTop(true);
 
         m_panel = new DBMetadataTreeBrowser(dbmetadataProvider, selectionFilter, selectedElementFilter,
-            executionMonitor, typeConverterUtil);
+            executionMonitor, dbTypeConverterRegistry);
         DBSearchFilterPanel searchFilter = new DBSearchFilterPanel(m_panel);
 
         add(searchFilter, BorderLayout.NORTH);

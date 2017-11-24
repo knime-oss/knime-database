@@ -51,17 +51,23 @@ package org.knime.database.types.registry;
 import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.data.collection.ListCell;
+import org.knime.core.data.collection.SetCell;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBTableSpec;
 import org.knime.database.metadata.model.DBColumn;
@@ -92,6 +98,15 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
     private final DB2KNIMETypeConverterFactory DEFAULT_DB2KNIME = DefaultDB2KNIMETypeConverter.INSTANCE;
 
     private final KNIME2DBTypeConverterFactory DEFAULT_KNIME2DB = DefaultKNIME2DBTypeConverter.INSTANCE;
+
+    /**
+     *
+     */
+    public DefaultDBTypeConverterRegistry() {
+        super();
+        addByID(m_knimeByID, DEFAULT_KNIME2DB);
+        addByID(m_dbByID, DEFAULT_DB2KNIME);
+    }
 
     /**
      * {@inheritDoc}
@@ -178,12 +193,28 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
+    public DB2KNIMETypeConverterFactory getDB2KnimeDefaultConverter(final SQLType sqlType) {
+        return getConverters(sqlType)[0];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public DB2KNIMETypeConverterFactory[] getConverters(final DBTableSpec dbTableSpec) {
         List<DB2KNIMETypeConverterFactory> factories = new ArrayList<>();
         for (DBColumn dbColumn : dbTableSpec) {
             factories.add(getConverters(dbColumn.getColumnType())[0]);
         }
         return factories.toArray(new DB2KNIMETypeConverterFactory[0]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public KNIME2DBTypeConverterFactory getKnime2DBDefaultConverter(final DataType knimeType) {
+        return getConverters(knimeType)[0];
     }
 
     private static <F extends DBTypeConverterFactory> void addByID(final Map<String, F> map, final F factory) {
@@ -196,8 +227,8 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         map.put(id, factory);
     }
 
-    private static <K, F extends DBTypeConverterFactory> F getFactory(final Map<K, SortedSet<F>> map,
-        final K key, final F defaultFactory) {
+    private static <K, F extends DBTypeConverterFactory> F getFactory(final Map<K, SortedSet<F>> map, final K key,
+        final F defaultFactory) {
         final SortedSet<F> factories = map.get(key);
         if (factories != null && !factories.isEmpty()) {
             return factories.first();
@@ -271,13 +302,12 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
             if (!sqlTypes.contains(sqlType)) {
                 sqlTypes.add(sqlType);
             }
-        }else {
+        } else {
             List<SQLType> sqlTypes = new ArrayList<>(Arrays.asList(sqlType));
             sqlTypesMap.put(type, sqlTypes);
         }
         return sqlTypesMap;
     }
-
 
     /**
      */
@@ -287,6 +317,45 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         dataTypes.add(DEFAULT_DB2KNIME.getKNIMEType());
         dataTypes.addAll(m_knime.keySet());
         return dataTypes;
-
     }
+
+
+    @Override
+    public List<DataType> getKNIMETypeList(final DataTableSpec spec) {
+
+        final List<DataType> basicTypes = getKnimeTypes();
+
+        final Set<DataType> types = new HashSet<>();
+        types.addAll(basicTypes);
+        for (DataType type : basicTypes) {
+            types.add(ListCell.getCollectionType(type));
+            types.add(SetCell.getCollectionType(type));
+        }
+        //also add the types from the input spec if available
+        if (spec != null) {
+            for (DataColumnSpec colSpec : spec) {
+                final DataType type = colSpec.getType();
+                types.add(type);
+                if (!type.isCollectionType()) {
+                    types.add(ListCell.getCollectionType(type));
+                    types.add(SetCell.getCollectionType(type));
+                }
+            }
+        }
+        final List<DataType> typeList = new ArrayList<>(types);
+        Collections.sort(typeList, DataTypeNameSorter.getInstance());
+        return typeList;
+    }
+
+
+    @Override
+    public Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes() {
+        Map<SQLType, DataType> sqlTypesToDefaultDataTypes = new HashMap<>();
+        for (SQLType sqlType : getSqlTypes()) {
+            sqlTypesToDefaultDataTypes.put(sqlType, getDB2KnimeDefaultConverter(sqlType).getKNIMEType());
+        }
+        return sqlTypesToDefaultDataTypes;
+    }
+
+
 }

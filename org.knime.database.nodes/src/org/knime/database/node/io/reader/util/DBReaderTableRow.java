@@ -51,7 +51,6 @@ package org.knime.database.node.io.reader.util;
 import java.sql.SQLType;
 
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**
  *
@@ -63,18 +62,18 @@ public class DBReaderTableRow implements Comparable<DBReaderTableRow> {
 
     private SQLType m_sqlType;
 
-    private DB2KNIMETypeConverterFactory m_knimeTypeConverter;
+    private String m_knimeTypeConverterId;
 
     /**
      * @param name
      * @param sqlType
-     * @param knimeTypeConverter
+     * @param knimeTypeConverterId
      */
-    public DBReaderTableRow(final String name, final SQLType sqlType, final DB2KNIMETypeConverterFactory knimeTypeConverter) {
+    public DBReaderTableRow(final String name, final SQLType sqlType, final String knimeTypeConverterId) {
         super();
         m_name = name;
         m_sqlType = sqlType;
-        m_knimeTypeConverter = knimeTypeConverter;
+        m_knimeTypeConverterId = knimeTypeConverterId;
     }
 
     /**
@@ -92,17 +91,17 @@ public class DBReaderTableRow implements Comparable<DBReaderTableRow> {
     }
 
     /**
-     * @return the knimeTypeConverter
+     * @return the knimeTypeConverterId
      */
-    public DB2KNIMETypeConverterFactory getKnimeType() {
-        return m_knimeTypeConverter;
+    public String getKnimeTypeConverterId() {
+        return m_knimeTypeConverterId;
     }
 
     /**
-     * @param knimeTypeConverter the knimeType converter to set
+     * @param knimeTypeConverterId the knimeType converter id to set
      */
-    public void setKnimeTypeConverter(final DB2KNIMETypeConverterFactory knimeTypeConverter) {
-        m_knimeTypeConverter = knimeTypeConverter;
+    public void setKnimeTypeConverterId(final String knimeTypeConverterId) {
+        m_knimeTypeConverterId = knimeTypeConverterId;
     }
 
     /**
@@ -110,7 +109,7 @@ public class DBReaderTableRow implements Comparable<DBReaderTableRow> {
      */
     @Override
     public String toString() {
-        return "TableRowData [m_name=" + m_name + ", m_sqlType=" + m_sqlType + ", m_knimeType=" + m_knimeTypeConverter + "]";
+        return "TableRowData [m_name=" + m_name + ", m_sqlType=" + m_sqlType + ", m_knimeType=" + m_knimeTypeConverterId + "]";
     }
 
     /**
@@ -127,8 +126,8 @@ public class DBReaderTableRow implements Comparable<DBReaderTableRow> {
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addString(DBReaderTableModel.COLUMN_NAME, m_name);
-        //settings.addString(DBReaderTableModel.COLUMN_SQL_TYPE, m_sqlType);
-        settings.addString(DBReaderTableModel.COLUMN_KNIME_TYPE, m_knimeTypeConverter.getID());
+        settings.addString(DBReaderTableModel.COLUMN_SQL_TYPE, m_sqlType.getName());
+        settings.addString(DBReaderTableModel.COLUMN_KNIME_TYPE, m_knimeTypeConverterId);
     }
 
 }

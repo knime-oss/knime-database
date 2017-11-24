@@ -52,7 +52,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.knime.database.api.impl.TypeConverterUtil;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -89,12 +89,12 @@ public class SQLTypeEditorContainer {
 
     /**
      * A helper method to load settings of SQLTypeCellEditor from StringHistory
-     *
-     * @param typeConverterUtil
+     * @param dbTypeConverterRegistry
+     * @param dbType
      */
-    public void loadSettingsForSqlEditor(final TypeConverterUtil typeConverterUtil) {
+    public void loadSettingsForSqlEditor(final DBTypeConverterRegistry dbTypeConverterRegistry, final String dbType) {
         for (Entry<String, SQLTypeCellEditor> entry : m_sqlCellEditorMap.entrySet()) {
-            entry.getValue().loadSettings(entry.getKey(), typeConverterUtil);
+            entry.getValue().loadSettings(entry.getKey() + dbType, dbTypeConverterRegistry);
         }
     }
 

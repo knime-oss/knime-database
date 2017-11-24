@@ -60,8 +60,8 @@ import javax.swing.JTable;
 import javax.swing.ListCellRenderer;
 
 import org.knime.core.data.DataType;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -71,31 +71,33 @@ public class DBReaderCellEditor extends DefaultCellEditor {
 
     private static final long serialVersionUID = -1797329891849973788L;
 
-    private final JComboBox<DB2KNIMETypeConverterFactory> m_comboBox;
+    private final JComboBox<String> m_comboBox;
 
-    private TypeConverterUtil m_typeConverterUtil;
+    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     /**
      *
      */
     public DBReaderCellEditor() {
-        this(new JComboBox<DB2KNIMETypeConverterFactory>());
+        this(new JComboBox<String>());
     }
 
     /**
      * @param comboBox
      */
-    private DBReaderCellEditor(final JComboBox<DB2KNIMETypeConverterFactory> comboBox) {
+    private DBReaderCellEditor(final JComboBox<String> comboBox) {
         super(comboBox);
         m_comboBox = comboBox;
         m_comboBox.setRenderer(new DBReaderListCellRenderer());
     }
 
+
+
     /**
-     * @param typeConverterUtil the typeConverterUtil to set
+     * @param dbTypeConverterRegistry the m_dbTypeConverterRegistry to set
      */
-    public void setTypeConverterUtil(final TypeConverterUtil typeConverterUtil) {
-        m_typeConverterUtil = typeConverterUtil;
+    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
+        this.m_dbTypeConverterRegistry = dbTypeConverterRegistry;
     }
 
     /**
@@ -107,13 +109,13 @@ public class DBReaderCellEditor extends DefaultCellEditor {
         SQLType sqlType = (SQLType)table.getValueAt(row, DBReaderTableModel.COLUMN_SQL_TYPE_IDX);
 
         m_comboBox.removeAllItems();
-        DB2KNIMETypeConverterFactory[] supportedConverters = m_typeConverterUtil.getDB2KnimeConverters(sqlType);
-        Arrays.stream(supportedConverters).forEach(converter -> m_comboBox.addItem(converter));
+        DB2KNIMETypeConverterFactory[] supportedConverters = m_dbTypeConverterRegistry.getConverters(sqlType);
+        Arrays.stream(supportedConverters).forEach(converter -> m_comboBox.addItem(converter.getID()));
 
         return super.getTableCellEditorComponent(table, value, isSelected, row, column);
     }
 
-    private class DBReaderListCellRenderer extends JLabel implements ListCellRenderer<DB2KNIMETypeConverterFactory> {
+    private class DBReaderListCellRenderer extends JLabel implements ListCellRenderer<String> {
 
         private static final long serialVersionUID = 1L;
 
@@ -126,8 +128,8 @@ public class DBReaderCellEditor extends DefaultCellEditor {
          * {@inheritDoc}
          */
         @Override
-        public Component getListCellRendererComponent(final JList<? extends DB2KNIMETypeConverterFactory> list,
-            final DB2KNIMETypeConverterFactory value, final int index, final boolean isSelected,
+        public Component getListCellRendererComponent(final JList<? extends String> list,
+            final String value, final int index, final boolean isSelected,
             final boolean cellHasFocus) {
 
             if (isSelected) {
@@ -137,7 +139,9 @@ public class DBReaderCellEditor extends DefaultCellEditor {
                 setBackground(list.getBackground());
                 setForeground(list.getForeground());
             }
-            DataType dataType = value.getKNIMEType();
+
+            DB2KNIMETypeConverterFactory converter = m_dbTypeConverterRegistry.getDB2KNIMEConverter(value);
+            DataType dataType = converter.getKNIMEType();
 
             setText(dataType.toString());
             setIcon(dataType.getIcon());

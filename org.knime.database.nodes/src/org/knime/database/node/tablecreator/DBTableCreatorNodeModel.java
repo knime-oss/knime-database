@@ -14,9 +14,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBStatementGenerator;
-import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.impl.DBTableName;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.node.tablecreator.util.DBTableCreatorConfiguration;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -60,13 +58,9 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)inSpecs[0];
 
         DBSession dbSession = dbSpec.getDBSession();
-        final KNIMEDBProperties knimeDBProperties = dbSession.getKNIMEDBProperties();
         final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
 
-        final TypeConverterUtil typeConverterUtil =
-            new TypeConverterUtil(dbTypeConverterRegistry, dbSession.getDBType().getName());
-
-        m_config.updateTypeConverter(typeConverterUtil);
+        m_config.setDBTypeConverterRegistry(dbTypeConverterRegistry);
         m_config.setTableSpec((DataTableSpec)inSpecs[1]);
         final boolean isColumnsEmpty = m_config.getColumns().isEmpty();
 

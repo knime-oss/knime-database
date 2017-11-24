@@ -107,8 +107,6 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	private DBWriter createWriter() throws SQLException {
 		final DefaultDBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();
-		final KNIME2DBTypeConverterFactory[] knime2DBConverterFactories = {new DBTypeConverterInteger(), new DefaultKNIME2DBTypeConverter()};
-		converterRegistry.add(knime2DBConverterFactories);
         final KNIMEDBProperties dbprops = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
 
         final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();

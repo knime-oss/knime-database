@@ -57,19 +57,20 @@ import javax.swing.JTable;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBSession;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.node.io.reader.util.DBReaderCellEditor;
 import org.knime.database.node.io.reader.util.DBReaderConfig;
 import org.knime.database.node.io.reader.util.DBReaderKnimeTypeColumnCellRenderer;
 import org.knime.database.node.io.reader.util.DBReaderSQLTypeColumnCellRenderer;
 import org.knime.database.node.io.reader.util.DBReaderTableModel;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -86,6 +87,8 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
     private final DBReaderConfig m_config = new DBReaderConfig();
 
     private DBReaderCellEditor m_knimeTypeEditor;
+
+    private DBReaderKnimeTypeColumnCellRenderer m_knimeTypeRenderer;
 
     private final JTable m_table;
 
@@ -108,8 +111,9 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
         TableColumn knimeTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_KNIME_TYPE_IDX);
         m_knimeTypeEditor = new DBReaderCellEditor();
+        m_knimeTypeRenderer = new DBReaderKnimeTypeColumnCellRenderer();
         knimeTypeColumn.setCellEditor(m_knimeTypeEditor);
-        knimeTypeColumn.setCellRenderer(new DBReaderKnimeTypeColumnCellRenderer());
+        knimeTypeColumn.setCellRenderer(m_knimeTypeRenderer);
         panel.add(scrollPane);
 
         super.addTab("Converter Selection", panel);
@@ -119,20 +123,27 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
+        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)specs[0];
+        m_config.loadValidatedSettingsForDialog(settings, sessionSpec);
+
         if (specs[0] == null) {
             throw new NotConfigurableException("Missing input parameter.");
         }
 
-        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)specs[0];
-
         final DBSession dbSession = sessionSpec.getDBSession();
-        DBDataObject dbDataObject = sessionSpec.getData();
-        TypeConverterUtil typeConverterUtil =
-            new TypeConverterUtil(dbSession.getTypeConverterRegistry(), dbSession.getDBType().getName());
+        final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
 
-        m_knimeTypeEditor.setTypeConverterUtil(typeConverterUtil);
-        m_config.loadData(dbDataObject, typeConverterUtil);
+        m_knimeTypeEditor.setDBTypeConverterRegistry(dbTypeConverterRegistry);
+        m_knimeTypeRenderer.setDBTypeConverterRegistry(dbTypeConverterRegistry);
+        m_model.updateElements(m_config.getRows());
+    }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void saveAdditionalSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+        m_config.saveSettingsTo(settings);
     }
 
 }

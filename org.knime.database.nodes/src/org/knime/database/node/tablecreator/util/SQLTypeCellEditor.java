@@ -70,7 +70,7 @@ import javax.swing.event.PopupMenuListener;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.util.StringHistory;
-import org.knime.database.api.impl.TypeConverterUtil;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * Cell editor used the SQL data type in the table
@@ -322,12 +322,12 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      *
      * @param key identifier used to get the corresponding StringHistory
      */
-    void loadSettings(final String key, final TypeConverterUtil typeConverterUtil) {
+    void loadSettings(final String key, final DBTypeConverterRegistry dbTypeConverterRegistry) {
 
-        m_dbIdentifier = key + "_" + typeConverterUtil.getDBType();
+        m_dbIdentifier = key;
         m_models.clear();
         loadItemsFromStringHistoryToModel();
-        loadItemsToModel(typeConverterUtil);
+        loadItemsToModel(dbTypeConverterRegistry);
 
     }
 
@@ -340,12 +340,12 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         }
     }
 
-    private void loadItemsToModel(final TypeConverterUtil typeConverterUtil) {
+    private void loadItemsToModel(final DBTypeConverterRegistry dbTypeConverterRegistry) {
         if (m_relatedColumn == NO_RELATED_COLUMN) {
-            List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(typeConverterUtil.getSqlTypes());
+            List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(dbTypeConverterRegistry.getSqlTypes());
             createNewModelOrAddItemsToExisting(DEFAULT_MODEL_KEY, sqlTypesUI);
         } else {
-            for (Entry<DataType, List<SQLType>> entry : typeConverterUtil.getSqlTypesMap().entrySet()) {
+            for (Entry<DataType, List<SQLType>> entry : dbTypeConverterRegistry.getSqlTypesMap().entrySet()) {
                 List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(entry.getValue());
                 String dataKey = entry.getKey().toString();
                 createNewModelOrAddItemsToExisting(dataKey, sqlTypesUI);

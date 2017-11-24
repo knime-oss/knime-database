@@ -48,6 +48,9 @@
  */
 package org.knime.database.node.io.reader;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.BufferedDataContainer;
 import org.knime.core.node.BufferedDataTable;
@@ -61,12 +64,13 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBSession;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.io.reader.util.DBReaderConfig;
+import org.knime.database.node.io.reader.util.DBReaderTableRow;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -95,12 +99,12 @@ public class DBReaderNodeModel extends DBNodeModel {
 
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
 
-        if (m_config.getRowElements().isEmpty()) {
-            TypeConverterUtil typeConverterUtil =
-                new TypeConverterUtil(sessionSpec.getDBSession().getTypeConverterRegistry(),
-                    sessionSpec.getDBSession().getDBType().getName());
+        List<DBReaderTableRow> rows = m_config.getRows();
+        DBDataObject dbDataObject = sessionSpec.getData();
+        DBTypeConverterRegistry dbTypeConverterRegistry = sessionSpec.getDBSession().getTypeConverterRegistry();
 
-            m_config.loadData(sessionSpec.getData(), typeConverterUtil);
+        if (rows.isEmpty()  || rows.size() != dbDataObject.getKNIMETableSpec().getNumColumns()  )  {
+            m_config.loadData(dbDataObject, dbTypeConverterRegistry);
         }
 
         return new PortObjectSpec[]{sessionSpec.getData().getKNIMETableSpec()};
@@ -114,14 +118,21 @@ public class DBReaderNodeModel extends DBNodeModel {
         final DBDataPortObject sessionSpec = (DBDataPortObject)inObjects[0];
         final DBSession dbSession = sessionSpec.getDBSession();
         final DBDataObject data = sessionSpec.getData();
-        //TK_TODO: we no longer need this once we have serialized all information in the DBDataObjectPortObject!!!!!
-        final DBDataObject tmpData = dbSession.getDBMetaDataReader().getDBDataObject(exec, data.getQuery());
 
-        //TODO decide if we using only the default
-        final DB2KNIMETypeConverterFactory[] converter =
-            dbSession.getTypeConverterRegistry().getConverters(tmpData.getDBTableSpec());
+        DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
+
+        final List<String> knimeTypeConverterIds =
+            m_config.getRows().stream().map(row -> row.getKnimeTypeConverterId()).collect(Collectors.toList());
+        final DB2KNIMETypeConverterFactory[] converters = new DB2KNIMETypeConverterFactory[knimeTypeConverterIds.size()];
+
+        int i = 0;
+        for (String converterId : knimeTypeConverterIds) {
+            converters[i] = typeConverterRegistry.getDB2KNIMEConverter(converterId);
+            i++;
+        }
+
         try (final DBRowOutput rowOutput =
-            dbSession.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converter);) {
+            dbSession.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converters);) {
             final BufferedDataContainer container = exec.createDataContainer(rowOutput.getKNIMETableSpec());
             while (rowOutput.hasNext()) {
                 container.addRowToTable(rowOutput.next());
@@ -137,7 +148,6 @@ public class DBReaderNodeModel extends DBNodeModel {
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_config.saveSettingsTo(settings);
-
     }
 
     /**
@@ -145,7 +155,6 @@ public class DBReaderNodeModel extends DBNodeModel {
      */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadValidatedSettings(settings);
 
     }
 
@@ -154,8 +163,7 @@ public class DBReaderNodeModel extends DBNodeModel {
      */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        // TK_TODO Auto-generated method stub
-
+        m_config.loadValidatedSettings(settings);
     }
 
 }

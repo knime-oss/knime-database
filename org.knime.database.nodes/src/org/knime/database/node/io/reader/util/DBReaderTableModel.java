@@ -55,7 +55,6 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import org.knime.core.data.DataType;
-import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**
  *
@@ -124,6 +123,13 @@ public class DBReaderTableModel extends AbstractTableModel {
     }
 
     /**
+     * @param elements the m_elements to set
+     */
+    public void updateElements(final List<DBReaderTableRow> elements) {
+        this.m_elements = elements;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -134,8 +140,8 @@ public class DBReaderTableModel extends AbstractTableModel {
         DBReaderTableRow elem = getElement(rowIndex);
 
         if (columnIndex == COLUMN_KNIME_TYPE_IDX) {
-            DB2KNIMETypeConverterFactory knimeType = (DB2KNIMETypeConverterFactory)value;
-            elem.setKnimeTypeConverter(knimeType);
+            String knimeTypeId = (String)value;
+            elem.setKnimeTypeConverterId(knimeTypeId);
         }
     }
 
@@ -164,7 +170,7 @@ public class DBReaderTableModel extends AbstractTableModel {
             case COLUMN_SQL_TYPE_IDX:
                 return rowData.getSqlType();
             case COLUMN_KNIME_TYPE_IDX:
-                return rowData.getKnimeType();
+                return rowData.getKnimeTypeConverterId();
             default:
                 throw new IllegalArgumentException(
                     String.format("Column index %s is out of range [0:%s)", column, getColumnCount()));

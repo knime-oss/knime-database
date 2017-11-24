@@ -23,7 +23,6 @@ import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBSession;
-import org.knime.database.api.impl.TypeConverterUtil;
 import org.knime.database.node.tablecreator.util.AdditionalSQLStatementPanel;
 import org.knime.database.node.tablecreator.util.ColumnsPanel;
 import org.knime.database.node.tablecreator.util.DBTableCreatorConfiguration;
@@ -33,6 +32,7 @@ import org.knime.database.node.tablecreator.util.NameBasedKeysPanel;
 import org.knime.database.node.tablecreator.util.NameBasedMappingPanel;
 import org.knime.database.node.tablecreator.util.SQLTypeEditorContainer;
 import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * <code>NodeDialog</code> for the "DBTableCreator" Node.
@@ -277,19 +277,18 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         throwExceptionIfTehereIsNoDatabaseConnectionSpecification(specs[0]);
 
         final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)specs[0];
-        DBSession dbSession = dbSpec.getDBSession();
+        final DBSession dbSession = dbSpec.getDBSession();
+        final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
+        String dbType = dbSession.getDBType().getName();
 
-        TypeConverterUtil typeConverterUtil =
-            new TypeConverterUtil(dbSession.getTypeConverterRegistry(), dbSession.getDBType().getName());
-
-        m_config.updateTypeConverter(typeConverterUtil);
+        m_config.setDBTypeConverterRegistry(dbTypeConverterRegistry);
 
         m_config.loadSettingsForDialog(settings, specs);
         m_additionalSQLStatementPanel.onLoad();
-        m_columnsPanel.onLoadAndSetTypeConverterUtil(typeConverterUtil);
+        m_columnsPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry,dbType);
         m_keysPanel.onLoad();
-        m_nameBasedMappingPanel.onLoadAndSetTypeConverterUtil(typeConverterUtil);
-        m_knimeTypeBasedMappingPanel.onLoadAndSetTypeConverterUtil(typeConverterUtil);
+        m_nameBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry,dbType);
+        m_knimeTypeBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry,dbType);
         m_nameBasedKeysPanel.onLoad();
     }
 

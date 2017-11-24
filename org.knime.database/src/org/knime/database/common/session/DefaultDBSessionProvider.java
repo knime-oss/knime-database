@@ -19,6 +19,7 @@
 package org.knime.database.common.session;
 
 import java.util.Objects;
+import java.util.TimeZone;
 import java.util.function.Supplier;
 
 import org.knime.core.util.Version;
@@ -42,6 +43,18 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.impl.DefaultDBMetadata;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
+import org.knime.database.types.KNIME2DBTypeConverterFactory;
+import org.knime.database.types.converter.binary.DBTypeConverterBinary;
+import org.knime.database.types.converter.bit.DBTypeConverterBoolean;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterDuration;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDate;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDateTime;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalTime;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterPeriod;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterZonedDateTime;
+import org.knime.database.types.converter.numeric.DBTypeConverterDouble;
+import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
+import org.knime.database.types.converter.numeric.DBTypeConverterLong;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 
@@ -308,19 +321,19 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
             final DBTypeConverterRegistry typeConverterRegistry =
                 getOrCompute(m_typeConverterRegistry, () -> new DefaultDBTypeConverterRegistry());
 
-//            typeConverterRegistry.add( new KNIME2DBTypeConverterFactory[] {
-//                                        new DBTypeConverterInteger(),
-//                                        new DBTypeConverterBoolean(),
-//                                        new DBTypeConverterDuration(),
-//                                        new DBTypeConverterLocalDate(),
-//                                        new DBTypeConverterLocalDateTime(),
-//                                        new DBTypeConverterLocalTime(),
-//                                        new DBTypeConverterZonedDateTime(TimeZone.getDefault()),
-//                                        new DBTypeConverterPeriod(),
-//                                        new DBTypeConverterDouble(),
-//                                        new DBTypeConverterLong(),
-//                                        new DBTypeConverterBinary(null)
-//                                    } );
+            typeConverterRegistry.add( new KNIME2DBTypeConverterFactory[] {
+                                        new DBTypeConverterInteger(),
+                                        new DBTypeConverterBoolean(),
+                                        new DBTypeConverterDuration(),
+                                        new DBTypeConverterLocalDate(),
+                                        new DBTypeConverterLocalDateTime(),
+                                        new DBTypeConverterLocalTime(),
+                                        new DBTypeConverterZonedDateTime(TimeZone.getDefault()),
+                                        new DBTypeConverterPeriod(),
+                                        new DBTypeConverterDouble(),
+                                        new DBTypeConverterLong(),
+                                        new DBTypeConverterBinary(null)
+                                    } );
 //
 //            TimeZone tz = TimeZone.getTimeZone("00:00");
 //

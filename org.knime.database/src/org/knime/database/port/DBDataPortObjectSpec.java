@@ -67,7 +67,9 @@ import org.knime.core.node.port.PortObjectSpecZipOutputStream;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.DBTableSpec;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.api.impl.DefaultDBTableSpec;
 
 /**
  *{@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database
@@ -84,7 +86,14 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
      * @noreference This class is not intended to be referenced by clients.
      */
     public static class Serializer extends PortObjectSpecSerializer<DBDataPortObjectSpec> {
-        private static final String ZIP_ENTRY = "DBData";
+
+        private static final String ZIP_ENTRY = "DBDataObject";
+        private static final String CFG_DATA = "DBData";
+        private static final String CFG_SESSION = "DBSession";
+        private static final String CFG_QUERY = "sqlQuery";
+        private static final String CFG_KNIME_SPEC = "knimeSpec";
+        private static final String CFG_DB_SPEC = "dbSpec";
+
         @SuppressWarnings("resource")
         @Override
         public DBDataPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in)
@@ -96,11 +105,13 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
             final ModelContentRO model = ModelContent.loadFromXML(new NonClosableInputStream.Zip(in));
             try {
                 final DBSessionID sessionID = DBSessionID.fromConfigRO(model);
-                final Config dataConfig = model.getConfig("DBData");
-                final String sql = dataConfig.getString("sqlQuery");
-                final Config knimeSpecConfig = dataConfig.getConfig("knimeSpec");
+                final Config dataConfig = model.getConfig(CFG_DATA);
+                final String sql = dataConfig.getString(CFG_QUERY);
+                final Config knimeSpecConfig = dataConfig.getConfig(CFG_KNIME_SPEC);
                 final DataTableSpec knimeSpec = DataTableSpec.load(knimeSpecConfig);
-                return new DBDataPortObjectSpec(sessionID, new DBDataObject(new SQLQuery(sql), knimeSpec, null));
+                final Config dbSpecConfig = dataConfig.getConfig(CFG_DB_SPEC);
+                final DBTableSpec dbSpec = DefaultDBTableSpec.load(dbSpecConfig);
+                return new DBDataPortObjectSpec(sessionID, new DBDataObject(new SQLQuery(sql), knimeSpec, dbSpec));
             } catch (InvalidSettingsException e) {
                 throw new IOException(e);
             }
@@ -110,14 +121,17 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
         @Override
         public void savePortObjectSpec(final DBDataPortObjectSpec portObjectSpec,
             final PortObjectSpecZipOutputStream out) throws IOException {
-            final ModelContent model = new ModelContent("DBSession");
+            final ModelContent model = new ModelContent(CFG_SESSION);
             portObjectSpec.getSessionID().saveToConfigWO(model);
             final DBDataObject dbDataObject = portObjectSpec.getData();
-            final Config dataConfig = model.addConfig("DBData");
-            dataConfig.addString("sqlQuery", dbDataObject.getQuery().getQuery());
-            final Config knimeSpecConfig = dataConfig.addConfig("knimeSpec");
+            final Config dataConfig = model.addConfig(CFG_DATA);
+            dataConfig.addString(CFG_QUERY, dbDataObject.getQuery().getQuery());
+            final Config knimeSpecConfig = dataConfig.addConfig(CFG_KNIME_SPEC);
             final DataTableSpec tableSpec = dbDataObject.getKNIMETableSpec();
             tableSpec.save(knimeSpecConfig);
+            final Config dbSpecConfig = dataConfig.addConfig(CFG_DB_SPEC);
+            final DefaultDBTableSpec dbTableSpec = (DefaultDBTableSpec)dbDataObject.getDBTableSpec();
+            dbTableSpec.save(dbSpecConfig);
             out.putNextEntry(new ZipEntry(ZIP_ENTRY));
             model.saveToXML(new NonClosableOutputStream.Zip(out));
         }

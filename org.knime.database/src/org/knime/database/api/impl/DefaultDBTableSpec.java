@@ -48,10 +48,13 @@
  */
 package org.knime.database.api.impl;
 
+import java.sql.JDBCType;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Objects;
 
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.config.Config;
 import org.knime.database.api.DBTableSpec;
 import org.knime.database.metadata.model.DBColumn;
 
@@ -61,6 +64,11 @@ import org.knime.database.metadata.model.DBColumn;
  */
 public class DefaultDBTableSpec implements DBTableSpec {
 
+    private static final String CFG_COL = "dbCol_";
+    private static final String CFG_TYPE = "colType";
+    private static final String CFG_TYPE_NAME = "colTypeName";
+    private static final String CFG_NAME = "colName";
+    
     private DBColumn[] m_columns;
 
     /**
@@ -94,5 +102,34 @@ public class DefaultDBTableSpec implements DBTableSpec {
     @Override
     public int getColumnCount() {
         return m_columns.length;
+    }
+
+    /**
+     * @param conf {@link Config} to write to
+     */
+    public void save(final Config conf) {
+        for (int i = 0, length = m_columns.length; i < length; i++) {
+            final DBColumn col = m_columns[i];
+            final Config colConf = conf.addConfig(CFG_COL + i);
+            colConf.addString(CFG_NAME, col.getName());
+            colConf.addString(CFG_TYPE_NAME, col.getColumnTypeName());
+            colConf.addString(CFG_TYPE, col.getColumnType().getName());
+        }
+    }
+
+    /**
+     * @param conf {@link Config} to read from
+     * @return new {@link DBTableSpec} based on the input {@link Config}
+     * @throws InvalidSettingsException if the {@link Config} is invalid
+     */
+    public static DBTableSpec load(final Config conf) throws InvalidSettingsException {
+        final int length = conf.getChildCount();
+        final DBColumn[] cols = new DBColumn[length];
+        for (int i = 0; i < length; i++) {
+            Config colConf = conf.getConfig(CFG_COL + i);
+            cols[i] = new DefaultDBColumn(colConf.getString(CFG_NAME),
+                JDBCType.valueOf(colConf.getString(CFG_TYPE)), colConf.getString(CFG_TYPE_NAME));
+        }
+        return new DefaultDBTableSpec(cols);
     }
 }

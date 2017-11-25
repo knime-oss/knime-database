@@ -54,7 +54,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.knime.core.data.def.BooleanCell;
-import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
 
 /**
@@ -64,12 +63,12 @@ import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
 public class DBTypeConverterBit extends AbstractDB2KNIMETypeConverter<BooleanCell, Boolean> {
 
     /**The only instance.*/
-    public static final DB2KNIMETypeConverter INSTANCE = new DBTypeConverterBoolean();
+    public static final DBTypeConverterBit INSTANCE = new DBTypeConverterBit();
 
     /**Constructor for class DBTypeConverterBit.
      *
      */
-    public DBTypeConverterBit() {
+    private DBTypeConverterBit() {
         super("bitConverter", "Bit converter", BooleanCell.TYPE, JDBCType.BIT);
     }
 

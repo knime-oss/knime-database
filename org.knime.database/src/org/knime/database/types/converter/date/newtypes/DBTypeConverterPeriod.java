@@ -66,9 +66,12 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterPeriod extends AbstractBidirectionalDBTypeConverter<PeriodValue, PeriodCell, String> {
 
+    /**Default instance.*/
+    public static final DBTypeConverterPeriod INSTANCE = new DBTypeConverterPeriod();
+
     /***/
-    public DBTypeConverterPeriod() {
-        super("periodConverter", "Period converter", PeriodCellFactory.TYPE, JDBCType.VARCHAR);
+    private DBTypeConverterPeriod() {
+        super("periodConverter", "Period converter", PeriodCellFactory.TYPE, JDBCType.VARCHAR, -1);
    }
 
     /**
@@ -94,6 +97,15 @@ public class DBTypeConverterPeriod extends AbstractBidirectionalDBTypeConverter<
     @Override
     protected PeriodCell convertValue(final String period) throws SQLException, IOException {
         return (PeriodCell) PeriodCellFactory.create(period);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int getPriority() {
+        // TK_TODO Auto-generated method stub
+        return super.getPriority();
     }
 
 }

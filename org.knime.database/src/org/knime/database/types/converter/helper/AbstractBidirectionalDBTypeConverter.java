@@ -85,7 +85,38 @@ implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
      */
     public AbstractBidirectionalDBTypeConverter(final String id, final String name, final DataType knimeType,
         final SQLType sqlType) {
-        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType);
+        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType, 0);
+    }
+
+    /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell}
+     * returned by the {@link #readValue(java.sql.ResultSet, int)} method
+     * database table that contains a column that should store the type this converter supports
+     * @param sqlType the {@link SQLType} value of the preferred DB type
+     * @param priority factory priority. Default is 0.
+     */
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final DataType knimeType,
+        final SQLType sqlType, final int priority) {
+        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType, priority);
+    }
+
+    /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell}
+     * returned by the {@link #readValue(java.sql.ResultSet, int)} method
+     * database table that contains a column that should store the type this converter supports
+     * @param sqlType the {@link SQLType} value of the preferred DB type
+     * @param priority factory priority. Default is 0.
+     * @param deprecated <code>true</code> if the converter should not be available for selection any more.
+     * Default is <code>false</code>
+     */
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final DataType knimeType,
+        final SQLType sqlType, final int priority, final boolean deprecated) {
+        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType, priority,
+            deprecated);
     }
 
     /**
@@ -99,7 +130,40 @@ implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
      */
     public AbstractBidirectionalDBTypeConverter(final String id, final String name, final String description,
         final DataType knimeType, final SQLType sqlType) {
-        super(id, name, description, knimeType, sqlType);
+        this(id, name, description, knimeType, sqlType, 0, false);
+    }
+
+    /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param description the description that could be shown in a pop up
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell}
+     * returned by the {@link #readValue(java.sql.ResultSet, int)} method
+     * database table that contains a column that should store the type this converter supports
+     * @param sqlType the {@link SQLType} value of the preferred DB type
+     * @param priority factory priority. Default is 0.
+     */
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final String description,
+        final DataType knimeType, final SQLType sqlType, final int priority) {
+        super(id, name, description, knimeType, sqlType, priority);
+    }
+
+
+    /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param description the description that could be shown in a pop up
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell}
+     * returned by the {@link #readValue(java.sql.ResultSet, int)} method
+     * database table that contains a column that should store the type this converter supports
+     * @param sqlType the {@link SQLType} value of the preferred DB type
+     * @param priority factory priority. Default is 0.
+     * @param deprecated <code>true</code> if the converter should not be available for selection any more.
+     * Default is <code>false</code>
+     */
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final String description,
+        final DataType knimeType, final SQLType sqlType, final int priority, final boolean deprecated) {
+        super(id, name, description, knimeType, sqlType, priority, deprecated);
     }
 
     /**

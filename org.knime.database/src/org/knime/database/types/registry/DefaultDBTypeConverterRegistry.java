@@ -76,6 +76,27 @@ import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.converter.DefaultDB2KNIMETypeConverter;
 import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
+import org.knime.database.types.converter.bit.DBTypeConverterBit;
+import org.knime.database.types.converter.bit.DBTypeConverterBoolean;
+import org.knime.database.types.converter.character.DBTypeConverterString;
+import org.knime.database.types.converter.date.legacy.DBTypeConverterDate;
+import org.knime.database.types.converter.date.legacy.DBTypeConverterTime;
+import org.knime.database.types.converter.date.legacy.DBTypeConverterTimestamp;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterDuration;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDate;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDateTime;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalTime;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterPeriod;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterZonedDateTime;
+import org.knime.database.types.converter.numeric.DBTypeConverterDecimal;
+import org.knime.database.types.converter.numeric.DBTypeConverterDouble;
+import org.knime.database.types.converter.numeric.DBTypeConverterFloat;
+import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
+import org.knime.database.types.converter.numeric.DBTypeConverterLong;
+import org.knime.database.types.converter.numeric.DBTypeConverterNumeric;
+import org.knime.database.types.converter.numeric.DBTypeConverterReal;
+import org.knime.database.types.converter.numeric.DBTypeConverterSmallInt;
+import org.knime.database.types.converter.numeric.DBTypeConverterTinyInt;
 
 /**
  *
@@ -104,8 +125,67 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      */
     public DefaultDBTypeConverterRegistry() {
         super();
-        addByID(m_knimeByID, DEFAULT_KNIME2DB);
-        addByID(m_dbByID, DEFAULT_DB2KNIME);
+        add(DEFAULT_KNIME2DB,
+            //binary
+            //TODO: How to handle all different KNIME types in one converter
+
+            //bit
+            DBTypeConverterBoolean.INSTANCE,
+
+            //character
+            DBTypeConverterString.INSTANCE,
+
+            //date&time (legacy)
+            DBTypeConverterDate.INSTANCE,
+            DBTypeConverterTime.INSTANCE,
+            DBTypeConverterTimestamp.INSTANCE,
+
+            //date&time
+            DBTypeConverterDuration.INSTANCE,
+            DBTypeConverterLocalDate.INSTANCE,
+            DBTypeConverterLocalDateTime.INSTANCE,
+            DBTypeConverterLocalTime.INSTANCE,
+            DBTypeConverterPeriod.INSTANCE,
+            DBTypeConverterZonedDateTime.INSTANCE,
+
+            //numeric
+            DBTypeConverterDouble.INSTANCE,
+            DBTypeConverterInteger.INSTANCE,
+            DBTypeConverterLong.INSTANCE);
+        add(DEFAULT_DB2KNIME,
+            //binary
+            //TODO: How to handle all different KNIME types in one converter
+
+            //bit
+            DBTypeConverterBoolean.INSTANCE,
+            DBTypeConverterBit.INSTANCE,
+
+            //character
+            DBTypeConverterString.INSTANCE,
+
+            //date&time (legacy)
+            DBTypeConverterDate.INSTANCE,
+            DBTypeConverterTime.INSTANCE,
+            DBTypeConverterTimestamp.INSTANCE,
+
+            //date&time
+            DBTypeConverterDuration.INSTANCE,
+            DBTypeConverterLocalDate.INSTANCE,
+            DBTypeConverterLocalDateTime.INSTANCE,
+            DBTypeConverterLocalTime.INSTANCE,
+            DBTypeConverterPeriod.INSTANCE,
+            DBTypeConverterZonedDateTime.INSTANCE,
+
+            //numeric
+            DBTypeConverterDecimal.INSTANCE,
+            DBTypeConverterDouble.INSTANCE,
+            DBTypeConverterFloat.INSTANCE,
+            DBTypeConverterInteger.INSTANCE,
+            DBTypeConverterLong.INSTANCE,
+            DBTypeConverterNumeric.INSTANCE,
+            DBTypeConverterReal.INSTANCE,
+            DBTypeConverterSmallInt.INSTANCE,
+            DBTypeConverterTinyInt.INSTANCE);
     }
 
     /**
@@ -158,15 +238,6 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverterFactory[] getConverters(final DataType knimeType) {
-        //TODO return normal array
-        return new KNIME2DBTypeConverterFactory[]{getFactory(m_knime, knimeType, DEFAULT_KNIME2DB)};
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public KNIME2DBTypeConverterFactory[] getConverters(final DataTableSpec dataTableSpec) {
         if (dataTableSpec == null) {
             return null;
@@ -184,9 +255,34 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
+    public KNIME2DBTypeConverterFactory[] getConverters(final DataType knimeType) {
+        final List<KNIME2DBTypeConverterFactory> factories = getConverters(m_knime, knimeType, DEFAULT_KNIME2DB);
+        return factories.toArray(new KNIME2DBTypeConverterFactory[0]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public DB2KNIMETypeConverterFactory[] getConverters(final SQLType type) {
-        //TODO return normal array
-        return new DB2KNIMETypeConverterFactory[]{getFactory(m_db, type, DEFAULT_DB2KNIME)};
+        final List<DB2KNIMETypeConverterFactory> factories = getConverters(m_db, type, DEFAULT_DB2KNIME);
+        return factories.toArray(new DB2KNIMETypeConverterFactory[0]);
+    }
+
+    private static <K, F extends DBTypeConverterFactory> List<F> getConverters(
+        final Map<K, SortedSet<F>> map, final K key, final F defaultFactory) {
+        final SortedSet<F> factories = map.get(key);
+        if (factories == null) {
+            return Arrays.asList(defaultFactory);
+        }
+        final List<F> result = new ArrayList<>(factories.size() + 1);
+        for (F factory : factories) {
+            if (!factory.isDeprecated()) {
+                result.add(factory);
+            }
+        }
+        result.add(defaultFactory);
+        return result;
     }
 
     /**
@@ -202,7 +298,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      */
     @Override
     public DB2KNIMETypeConverterFactory[] getConverters(final DBTableSpec dbTableSpec) {
-        List<DB2KNIMETypeConverterFactory> factories = new ArrayList<>();
+        final List<DB2KNIMETypeConverterFactory> factories = new ArrayList<>();
         for (DBColumn dbColumn : dbTableSpec) {
             factories.add(getConverters(dbColumn.getColumnType())[0]);
         }
@@ -227,15 +323,6 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         map.put(id, factory);
     }
 
-    private static <K, F extends DBTypeConverterFactory> F getFactory(final Map<K, SortedSet<F>> map, final K key,
-        final F defaultFactory) {
-        final SortedSet<F> factories = map.get(key);
-        if (factories != null && !factories.isEmpty()) {
-            return factories.first();
-        }
-        return defaultFactory;
-    }
-
     private static <K, F extends DBTypeConverterFactory> void add(final Map<K, SortedSet<F>> map, final F converter,
         final K key) {
         SortedSet<F> converterCollection = map.get(key);
@@ -252,7 +339,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
                     if (o2 == null) {
                         return 1;
                     }
-                    return Integer.compare(o1.getPriority(), o2.getPriority());
+                    return Integer.compare(o2.getPriority(), o1.getPriority());
                 }
             });
             map.put(key, converterCollection);

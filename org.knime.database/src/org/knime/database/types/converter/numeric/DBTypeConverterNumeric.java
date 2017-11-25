@@ -69,7 +69,7 @@ public class DBTypeConverterNumeric extends AbstractDB2KNIMETypeConverter<Double
     /**Constructor for class DBTypeConverterNumeric.
      *
      */
-    public DBTypeConverterNumeric() {
+    private DBTypeConverterNumeric() {
         super("numericConverter", "Numeric converter", DoubleCell.TYPE, JDBCType.NUMERIC);
     }
 

@@ -67,8 +67,11 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterLocalDateTime extends AbstractBidirectionalDBTypeConverter<LocalDateTimeValue, LocalDateTimeCell, Timestamp> {
 
+    /**Default instance.*/
+    public static final DBTypeConverterLocalDateTime INSTANCE = new DBTypeConverterLocalDateTime();
+
     /***/
-    public DBTypeConverterLocalDateTime() {
+    private DBTypeConverterLocalDateTime() {
         super("localDateTimeConverter", "LocalDateTime converter", LocalDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
     }
 

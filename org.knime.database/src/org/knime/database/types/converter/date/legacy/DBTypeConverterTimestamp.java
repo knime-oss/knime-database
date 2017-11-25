@@ -79,8 +79,9 @@ extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, 
     /**
      * @param tz the {@link TimeZone} to compute offsets
      */
-    public DBTypeConverterTimestamp(final TimeZone tz) {
-        super("timestampConverterLegacy", "Timestamp converter (legacy)", DateAndTimeCell.TYPE, JDBCType.TIMESTAMP);
+    private DBTypeConverterTimestamp(final TimeZone tz) {
+        super("timestampConverterLegacy", "Timestamp converter (legacy)", DateAndTimeCell.TYPE, JDBCType.TIMESTAMP,
+            -1, true);
         m_tz = tz;
     }
 
@@ -119,15 +120,15 @@ extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, 
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final DateAndTimeValue value) throws SQLException {
         final long corrDate = value.getUTCTimeInMillis() - m_tz.getOffset(value.getUTCTimeInMillis());
-        if (!value.hasTime() && !value.hasMillis()) {
-            java.sql.Date date = new java.sql.Date(corrDate);
-            stmt.setDate(parameterIndex, date);
-        } else if (!value.hasDate()) {
-            java.sql.Time time = new java.sql.Time(corrDate);
-            stmt.setTime(parameterIndex, time);
-        } else {
-            java.sql.Timestamp timestamp = new java.sql.Timestamp(corrDate);
-            stmt.setTimestamp(parameterIndex, timestamp);
-        }
+        java.sql.Timestamp timestamp = new java.sql.Timestamp(corrDate);
+        stmt.setTimestamp(parameterIndex, timestamp);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isDeprecated() {
+        return true;
     }
 }

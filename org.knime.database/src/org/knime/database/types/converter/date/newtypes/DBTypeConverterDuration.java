@@ -66,12 +66,13 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterDuration extends AbstractBidirectionalDBTypeConverter<DurationValue, DurationCell, Duration> {
 
+    /**Default instance.*/
+    public static final DBTypeConverterDuration INSTANCE = new DBTypeConverterDuration();
+
     /***/
-    public DBTypeConverterDuration() {
+    private DBTypeConverterDuration() {
         super("durationConverter", "Duration converter", DurationCellFactory.TYPE, JDBCType.NUMERIC);
     }
-
-
 
     /**
      * {@inheritDoc}

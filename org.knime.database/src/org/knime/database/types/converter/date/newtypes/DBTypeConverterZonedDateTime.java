@@ -69,6 +69,9 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterZonedDateTime extends AbstractBidirectionalDBTypeConverter<ZonedDateTimeValue, ZonedDateTimeCell, Timestamp> {
 
+    /**Default instance.*/
+    public static final DBTypeConverterZonedDateTime INSTANCE = new DBTypeConverterZonedDateTime(TimeZone.getDefault());
+
     private TimeZone m_timezone;
 
     /**

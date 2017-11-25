@@ -83,7 +83,7 @@ public class DefaultDBReader implements DBReader {
         throws CanceledExecutionException, SQLException, IOException {
 
         exec.checkCanceled();
-
+        rs.setFetchSize(10000);
         ResultSetMetaData resultSetMetaData = rs.getMetaData();
         DB2KNIMETypeConverter[] converterArray =
             getConvertersFromConverterFactories(converterFactories, blobFactory, resultSetMetaData);

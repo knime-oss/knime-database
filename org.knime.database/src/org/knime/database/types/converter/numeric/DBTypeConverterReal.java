@@ -68,7 +68,7 @@ public class DBTypeConverterReal extends AbstractDB2KNIMETypeConverter<DoubleCel
     /**Constructor for class DBTypeConverterReal.
      *
      */
-    public DBTypeConverterReal() {
+    private DBTypeConverterReal() {
         super("realConverter", "Real converter", DoubleCell.TYPE, JDBCType.REAL);
     }
 

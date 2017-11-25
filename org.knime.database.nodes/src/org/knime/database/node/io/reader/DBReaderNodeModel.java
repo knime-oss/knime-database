@@ -106,7 +106,7 @@ public class DBReaderNodeModel extends DBNodeModel {
         if (rows.isEmpty()  || rows.size() != dbDataObject.getKNIMETableSpec().getNumColumns()  )  {
             m_config.loadData(dbDataObject, dbTypeConverterRegistry);
         }
-
+        //TODO: Generate result KNIME table spec base on the user selected factories!!!
         return new PortObjectSpec[]{sessionSpec.getData().getKNIMETableSpec()};
     }
 
@@ -130,12 +130,15 @@ public class DBReaderNodeModel extends DBNodeModel {
             converters[i] = typeConverterRegistry.getDB2KNIMEConverter(converterId);
             i++;
         }
-
+        exec.setMessage("Execute query...");
         try (final DBRowOutput rowOutput =
             dbSession.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converters);) {
+            exec.setMessage("Reading rows from db...");
             final BufferedDataContainer container = exec.createDataContainer(rowOutput.getKNIMETableSpec());
+            long counter = 0;
             while (rowOutput.hasNext()) {
                 container.addRowToTable(rowOutput.next());
+                exec.setMessage(++counter + " rows read from db");
             }
             container.close();
             return new PortObject[]{container.getTable()};

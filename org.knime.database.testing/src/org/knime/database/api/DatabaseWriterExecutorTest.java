@@ -24,7 +24,6 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.TimeZone;
 import java.util.concurrent.ExecutionException;
 
 import org.hamcrest.Matchers;
@@ -42,18 +41,6 @@ import org.knime.database.api.impl.writer.ExecutionData;
 import org.knime.database.api.impl.writer.FillProperties;
 import org.knime.database.test.AbstractDBTest;
 import org.knime.database.test.db.H2Database;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
-import org.knime.database.types.converter.binary.DBTypeConverterBinary;
-import org.knime.database.types.converter.bit.DBTypeConverterBoolean;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterDuration;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDate;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDateTime;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalTime;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterPeriod;
-import org.knime.database.types.converter.date.newtypes.DBTypeConverterZonedDateTime;
-import org.knime.database.types.converter.numeric.DBTypeConverterDouble;
-import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
-import org.knime.database.types.converter.numeric.DBTypeConverterLong;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 import org.mockito.AdditionalAnswers;
@@ -247,19 +234,19 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
 
 		//FIXME typeregister add converters somewhere else, and binary converter const param
-		dbTypeConverterRegistry.add( new KNIME2DBTypeConverterFactory[] {
-				 						new DBTypeConverterInteger(),
-				 						new DBTypeConverterBoolean(),
-				 						new DBTypeConverterDuration(),
-				 						new DBTypeConverterLocalDate(),
-				 						new DBTypeConverterLocalDateTime(),
-				 						new DBTypeConverterLocalTime(),
-				 						new DBTypeConverterZonedDateTime(TimeZone.getDefault()),
-				 						new DBTypeConverterPeriod(),
-				 						new DBTypeConverterDouble(),
-				 						new DBTypeConverterLong(),
-				 						new DBTypeConverterBinary(null)
-		 							} );
+//		dbTypeConverterRegistry.add( new KNIME2DBTypeConverterFactory[] {
+//				 						new DBTypeConverterInteger(),
+//				 						new DBTypeConverterBoolean(),
+//				 						new DBTypeConverterDuration(),
+//				 						new DBTypeConverterLocalDate(),
+//				 						new DBTypeConverterLocalDateTime(),
+//				 						new DBTypeConverterLocalTime(),
+//				 						new DBTypeConverterZonedDateTime(TimeZone.getDefault()),
+//				 						new DBTypeConverterPeriod(),
+//				 						new DBTypeConverterDouble(),
+//				 						new DBTypeConverterLong(),
+//				 						new DBTypeConverterBinary(null)
+//		 							} );
 
 		 return dbTypeConverterRegistry;
 	}

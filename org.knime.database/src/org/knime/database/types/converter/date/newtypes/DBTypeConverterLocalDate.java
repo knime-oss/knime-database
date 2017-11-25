@@ -70,9 +70,8 @@ public class DBTypeConverterLocalDate extends AbstractBidirectionalDBTypeConvert
     /**Default instance.*/
     public static final DBTypeConverterLocalDate INSTANCE = new DBTypeConverterLocalDate();
 
-
     /***/
-    public DBTypeConverterLocalDate() {
+    private DBTypeConverterLocalDate() {
         super("localDateConverter", "LocalDate converter", LocalDateCellFactory.TYPE , JDBCType.DATE);
     }
 

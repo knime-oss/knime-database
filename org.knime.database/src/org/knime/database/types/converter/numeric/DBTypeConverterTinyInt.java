@@ -62,12 +62,13 @@ import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
  */
 public class DBTypeConverterTinyInt extends AbstractDB2KNIMETypeConverter<IntCell, Byte> {
 
-
+    /**The only instance.*/
+    public static final DBTypeConverterTinyInt INSTANCE = new DBTypeConverterTinyInt();
 
     /**Constructor for class DBTypeConverterTinyInt.
      *
      */
-    public DBTypeConverterTinyInt() {
+    private DBTypeConverterTinyInt() {
         super("tinyintConverter", "Tinyint converter", IntCell.TYPE, JDBCType.TINYINT);
     }
 

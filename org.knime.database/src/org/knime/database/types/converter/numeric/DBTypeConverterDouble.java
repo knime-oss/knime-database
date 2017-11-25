@@ -67,7 +67,7 @@ public class DBTypeConverterDouble extends AbstractBidirectionalDBTypeConverter<
     /**The only instance.*/
     public static final DBTypeConverterDouble INSTANCE = new DBTypeConverterDouble();
 
-    public DBTypeConverterDouble() {
+    private DBTypeConverterDouble() {
         super("doubleConverter", "Double converter", DoubleCell.TYPE, JDBCType.DOUBLE);
     }
 

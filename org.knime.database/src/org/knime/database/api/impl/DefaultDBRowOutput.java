@@ -126,6 +126,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
     private void closeResultSet() {
         try {
             Statement stmt = m_resultSet.getStatement();
+            //TODO: This is not the pooled connection but the real connection which we should not use!!!!
             Connection connection = stmt.getConnection();
             m_resultSet.close();
             stmt.close();

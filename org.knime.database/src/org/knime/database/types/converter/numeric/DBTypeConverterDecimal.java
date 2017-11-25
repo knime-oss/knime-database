@@ -69,7 +69,7 @@ public class DBTypeConverterDecimal extends AbstractDB2KNIMETypeConverter<Double
     /**Constructor for class DBTypeConverterDecimal.
      *
      */
-    public DBTypeConverterDecimal() {
+    private DBTypeConverterDecimal() {
         super("decimalConverter", "Decimal converter", DoubleCell.TYPE, JDBCType.DECIMAL);
     }
 

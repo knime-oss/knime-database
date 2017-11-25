@@ -64,10 +64,14 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterInteger extends AbstractBidirectionalDBTypeConverter<IntValue, IntCell, Integer> {
 
+
+    /**Default instance.*/
+    public static final DBTypeConverterInteger INSTANCE = new DBTypeConverterInteger();
+
     /**
      * Constructor.
      */
-    public DBTypeConverterInteger() {
+    private DBTypeConverterInteger() {
         super("intConverter", "Integer converter", IntCell.TYPE, JDBCType.INTEGER);
     }
 

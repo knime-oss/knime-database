@@ -96,7 +96,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-		final DBTypeConverterRegistry dbTypeConverterRegistry = getDBTypeConverterRegistryWithFactories();
+		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
 		final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
@@ -124,7 +124,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-		final DBTypeConverterRegistry dbTypeConverterRegistry = getDBTypeConverterRegistryWithFactories();
+		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
 		final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
@@ -155,7 +155,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-		final DBTypeConverterRegistry dbTypeConverterRegistry = getDBTypeConverterRegistryWithFactories();
+		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
 		final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
@@ -186,7 +186,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-		final DBTypeConverterRegistry dbTypeConverterRegistry = getDBTypeConverterRegistryWithFactories();
+		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
 		final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
@@ -214,7 +214,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 2, true, new SQLQuery("UPDATE users SET username = ? WHERE userid = ?") ,
 				new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-		final DBTypeConverterRegistry dbTypeConverterRegistry = getDBTypeConverterRegistryWithFactories();
+		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput, new String[] {"username", "userid"});
 
 		final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
@@ -228,28 +228,5 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 		Assert.assertTrue(m_executionData.getPreparedStatement().isClosed());
 		Assert.assertTrue(m_executionData.getInsertForMergePreparedStatement().isClosed());
 	}
-
-	private DBTypeConverterRegistry getDBTypeConverterRegistryWithFactories() {
-
-		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
-
-		//FIXME typeregister add converters somewhere else, and binary converter const param
-//		dbTypeConverterRegistry.add( new KNIME2DBTypeConverterFactory[] {
-//				 						new DBTypeConverterInteger(),
-//				 						new DBTypeConverterBoolean(),
-//				 						new DBTypeConverterDuration(),
-//				 						new DBTypeConverterLocalDate(),
-//				 						new DBTypeConverterLocalDateTime(),
-//				 						new DBTypeConverterLocalTime(),
-//				 						new DBTypeConverterZonedDateTime(TimeZone.getDefault()),
-//				 						new DBTypeConverterPeriod(),
-//				 						new DBTypeConverterDouble(),
-//				 						new DBTypeConverterLong(),
-//				 						new DBTypeConverterBinary(null)
-//		 							} );
-
-		 return dbTypeConverterRegistry;
-	}
-
 
 }

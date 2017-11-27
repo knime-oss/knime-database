@@ -98,14 +98,4 @@ public class DBTypeConverterPeriod extends AbstractBidirectionalDBTypeConverter<
     protected PeriodCell convertValue(final String period) throws SQLException, IOException {
         return (PeriodCell) PeriodCellFactory.create(period);
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int getPriority() {
-        // TK_TODO Auto-generated method stub
-        return super.getPriority();
-    }
-
 }

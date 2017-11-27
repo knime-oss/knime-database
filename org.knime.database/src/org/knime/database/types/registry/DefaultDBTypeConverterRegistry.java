@@ -339,7 +339,12 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
                     if (o2 == null) {
                         return 1;
                     }
-                    return Integer.compare(o2.getPriority(), o1.getPriority());
+                    final int compare = Integer.compare(o2.getPriority(), o1.getPriority());
+                    if (compare != 0) {
+                        return compare;
+                    }
+                    //use id for factories with the same priority
+                    return o2.getID().compareTo(o1.getID());
                 }
             });
             map.put(key, converterCollection);

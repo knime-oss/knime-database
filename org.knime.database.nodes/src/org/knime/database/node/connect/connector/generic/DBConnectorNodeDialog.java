@@ -49,6 +49,7 @@
 package org.knime.database.node.connect.connector.generic;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -58,9 +59,11 @@ import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -135,6 +138,8 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
      * Constructor
      */
     public DBConnectorNodeDialog() {
+        m_driverComboBox.setRenderer(new DriverComboBoxToolTipRenderer());
+
         addTab(TAB_CONNECTION_SETTINGS, createConnectionSettingsTab());
         addTab(TAB_JDBC_PARAMETERS, createJDBCParametersTab());
         addTab(TAB_ADVANCED, createAdvancedTab());
@@ -260,6 +265,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
         m_driverComboBox.addActionListener(event -> {
             final DBDriverUI driverUI = (DBDriverUI)m_driverComboBox.getSelectedItem();
+            m_driverComboBox.setToolTipText(driverUI.getToolTip());
             m_dbUrlField.setText(driverUI.getUrlTemplate());
             refreshJdbcParametersTable(driverUI);
             refreshAdvancedParametersTable(driverUI);
@@ -313,10 +319,8 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         m_sessionSettings.setDriverName(driverUI != null ? driverUI.getName() : null);
         m_sessionSettings.setDBUrl(m_dbUrlField.getText());
 
-        m_sessionSettings
-            .setJdbcProperties(validateParameters(m_jdbcParametersModel.readData(), TAB_JDBC_PARAMETERS));
-        m_sessionSettings
-            .setAdvancedProperties(validateParameters(m_advancedParametersModel.readData(), TAB_ADVANCED));
+        m_sessionSettings.setJdbcProperties(validateParameters(m_jdbcParametersModel.readData(), TAB_JDBC_PARAMETERS));
+        m_sessionSettings.setAdvancedProperties(validateParameters(m_advancedParametersModel.readData(), TAB_ADVANCED));
 
         m_sessionSettings.saveSettingsTo(settings);
         m_componentAuthentication.saveSettingsTo(settings);
@@ -380,6 +384,21 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
         //m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
         m_componentAuthentication.loadSettingsFrom(settings, specs);
+    }
+
+    private static class DriverComboBoxToolTipRenderer extends DefaultListCellRenderer {
+        private static final long serialVersionUID = 5699487709314040491L;
+
+        @Override
+        public Component getListCellRendererComponent(final JList<?> list, final Object value, final int index,
+            final boolean isSelected, final boolean cellHasFocus) {
+            final Component comp = super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+            if (value != null && index > -1 && isSelected) {
+                final DBDriverUI driver = (DBDriverUI)value;
+                list.setToolTipText(driver.getToolTip());
+            }
+            return comp;
+        }
     }
 
 }

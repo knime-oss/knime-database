@@ -63,6 +63,8 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
 
     private final String m_name;
 
+    private final String m_toolTip;
+
     /**
      * Constructor
      *
@@ -72,10 +74,15 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
         Objects.requireNonNull(driver, "driver must not be null");
         m_driver = driver;
         this.m_name = driver.getDriverDefinition().getName();
+        this.m_toolTip = driver.getDriverDefinition().getDriverClass();
     }
 
     public String getName() {
         return m_name;
+    }
+
+    public String getToolTip() {
+        return m_toolTip;
     }
 
     public String getUrlTemplate() {

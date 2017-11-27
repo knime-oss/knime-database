@@ -211,13 +211,13 @@ public class DBMetadataTreeBrowser extends JPanel {
 
         m_tree.setCellRenderer(new DBMetaDataTreeBrowserCellRenderer(m_selectedElementFilter));
 
-        if (  !(m_dbmetaProvider.getMetadata().isPresent() || closeWorker()) ) {
+        if (m_dbmetaProvider.getMetadata().isPresent() || closeWorker()) {
+            m_scrollPane.setViewportView(m_tree);
+            updateTreeFilter(null);
+        } else {
             m_infoMessage.setBackground(m_tree.getBackground());
             m_scrollPane.setViewportView(m_infoMessage);
             fetchMetadata();
-        } else {
-            m_scrollPane.setViewportView(m_tree);
-            updateTreeFilter(null);
         }
 
         m_refresh.addActionListener((final ActionEvent e) -> {

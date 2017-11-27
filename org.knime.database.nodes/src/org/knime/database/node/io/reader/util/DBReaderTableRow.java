@@ -109,7 +109,8 @@ public class DBReaderTableRow implements Comparable<DBReaderTableRow> {
      */
     @Override
     public String toString() {
-        return "TableRowData [m_name=" + m_name + ", m_sqlType=" + m_sqlType + ", m_knimeType=" + m_knimeTypeConverterId + "]";
+        return "TableRowData [m_name=" + m_name + ", m_sqlType=" + m_sqlType + ", m_knimeType=" + m_knimeTypeConverterId
+            + "]";
     }
 
     /**
@@ -120,7 +121,6 @@ public class DBReaderTableRow implements Comparable<DBReaderTableRow> {
         return m_name.compareTo(otherData.getName());
     }
 
-
     /**
      * @param settings
      */
@@ -128,6 +128,50 @@ public class DBReaderTableRow implements Comparable<DBReaderTableRow> {
         settings.addString(DBReaderTableModel.COLUMN_NAME, m_name);
         settings.addString(DBReaderTableModel.COLUMN_SQL_TYPE, m_sqlType.getName());
         settings.addString(DBReaderTableModel.COLUMN_KNIME_TYPE, m_knimeTypeConverterId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
+        result = prime * result + ((m_sqlType == null) ? 0 : m_sqlType.hashCode());
+        return result;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        DBReaderTableRow other = (DBReaderTableRow)obj;
+        if (m_name == null) {
+            if (other.m_name != null) {
+                return false;
+            }
+        } else if (!m_name.equals(other.m_name)) {
+            return false;
+        }
+        if (m_sqlType == null) {
+            if (other.m_sqlType != null) {
+                return false;
+            }
+        } else if (!m_sqlType.equals(other.m_sqlType)) {
+            return false;
+        }
+        return true;
     }
 
 }

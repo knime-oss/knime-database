@@ -103,7 +103,9 @@ public class DBReaderNodeModel extends DBNodeModel {
         DBDataObject dbDataObject = sessionSpec.getData();
         DBTypeConverterRegistry dbTypeConverterRegistry = sessionSpec.getDBSession().getTypeConverterRegistry();
 
-        if (rows.isEmpty()  || rows.size() != dbDataObject.getKNIMETableSpec().getNumColumns()  )  {
+        m_config.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
+
+        if (rows.isEmpty() )  {
             m_config.loadData(dbDataObject, dbTypeConverterRegistry);
         }
         //TODO: Generate result KNIME table spec base on the user selected factories!!!

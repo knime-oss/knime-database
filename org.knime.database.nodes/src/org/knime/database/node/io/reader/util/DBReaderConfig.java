@@ -118,21 +118,24 @@ public class DBReaderConfig {
      * @param spec
      * @throws NotConfigurableException
      */
-    public void loadValidatedSettingsForDialog(final NodeSettingsRO settings, final DBDataPortObjectSpec spec) throws NotConfigurableException {
+    public void loadValidatedSettingsForDialog(final NodeSettingsRO settings, final DBDataPortObjectSpec spec)
+        throws NotConfigurableException {
         if (settings == null) {
             throw new IllegalArgumentException("settings must not be null");
         }
 
-        try {
-            loadValidatedSettings(settings);
-        } catch (InvalidSettingsException e) {
-            throw new NotConfigurableException(e.getMessage());
-        }
 
         DBDataObject dbDataObject = spec.getData();
         DBTypeConverterRegistry dbTypeConverterRegistry = spec.getDBSession().getTypeConverterRegistry();
 
-        if (m_rows.isEmpty()  || m_rows.size() != dbDataObject.getKNIMETableSpec().getNumColumns()  )  {
+        try {
+            loadValidatedSettings(settings);
+            validateLoadedData(dbDataObject,dbTypeConverterRegistry);
+        } catch (InvalidSettingsException e) {
+
+        }
+
+        if (m_rows.isEmpty()) {
             loadData(dbDataObject, dbTypeConverterRegistry);
         }
 
@@ -156,6 +159,52 @@ public class DBReaderConfig {
         }
 
         m_rows = elements;
+    }
+
+    /**
+     * @param dbDataObject
+     * @param dbTypeConverterRegistry
+     * @throws InvalidSettingsException
+     */
+    public void validateLoadedData(final DBDataObject dbDataObject,
+        final DBTypeConverterRegistry dbTypeConverterRegistry) throws InvalidSettingsException {
+
+        StringBuilder columnsChanged = new StringBuilder("");
+
+        if (!m_rows.isEmpty()) {
+
+            List<DBReaderTableRow> elements = new ArrayList<>();
+            DBColumn[] columns = dbDataObject.getDBTableSpec().getColumns();
+
+            for (int i = 0; i < columns.length; i++) {
+                DBColumn column = columns[i];
+                SQLType sqlType = column.getColumnType();
+                DBReaderTableRow tableRow = new DBReaderTableRow(column.getName(), sqlType, null);
+
+                if (m_rows.contains(tableRow)) {
+                    tableRow = m_rows.get(m_rows.indexOf(tableRow));
+                }
+
+                if (tableRow.getKnimeTypeConverterId()==null) {
+                    columnsChanged.append(tableRow.getName()+ "\n");
+                    String defaultConverterId = dbTypeConverterRegistry.getDB2KnimeDefaultConverter(sqlType).getID();
+                    tableRow.setKnimeTypeConverterId(defaultConverterId);
+                }
+                elements.add(tableRow);
+            }
+
+            for (DBReaderTableRow tableRow : m_rows) {
+                if (!elements.contains(tableRow)) {
+                    columnsChanged.append(tableRow.getName()+ "\n");
+                }
+            }
+            m_rows = elements;
+        }
+
+        if (!columnsChanged.toString().equals("")) {
+            throw new InvalidSettingsException("The following columns changed: \n" + columnsChanged.toString());
+        }
+
     }
 
 }

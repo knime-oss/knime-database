@@ -98,7 +98,7 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      * {@inheritDoc}
      */
     @Override
-    public boolean isColumnsAlreadyFetched() {
+    public boolean isColumnsFetchedAlready() {
         return m_columns != null;
     }
 
@@ -106,7 +106,7 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      * {@inheritDoc}
      */
     @Override
-    public synchronized Iterable<DBColumn> getStoredColumnsOrNull(final ExecutionMonitor executionMonitor) {
+    public synchronized Iterable<DBColumn> getStoredColumns(final ExecutionMonitor executionMonitor) {
         return m_columns;
     }
 
@@ -114,7 +114,7 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      * {@inheritDoc}
      */
     @Override
-    public Iterable<DBColumn> fetchAndGetColumns(final ExecutionMonitor executionMonitor) {
+    public Iterable<DBColumn> fetchColumns(final ExecutionMonitor executionMonitor) {
         DBDataObject dbDataObject = null;
         try {
             dbDataObject =

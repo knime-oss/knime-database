@@ -211,7 +211,7 @@ public class DBMetadataTreeBrowser extends JPanel {
 
         m_tree.setCellRenderer(new DBMetaDataTreeBrowserCellRenderer(m_selectedElementFilter));
 
-        if (!m_dbmetaProvider.getMetadata().isPresent() && !closeWorker()) {
+        if (  !(m_dbmetaProvider.getMetadata().isPresent() || closeWorker()) ) {
             m_infoMessage.setBackground(m_tree.getBackground());
             m_scrollPane.setViewportView(m_infoMessage);
             fetchMetadata();
@@ -321,8 +321,8 @@ public class DBMetadataTreeBrowser extends JPanel {
         for (final DBColumnContainer obj : elements) {
             DefaultMutableTreeNode objName = new DefaultMutableTreeNode(obj);
 
-            if (obj.isColumnsAlreadyFetched()) {
-                addColumnNodes(objName, obj.getStoredColumnsOrNull(m_executionMonitor));
+            if (obj.isColumnsFetchedAlready()) {
+                addColumnNodes(objName, obj.getStoredColumns(m_executionMonitor));
             }
             parentNode.add(objName);
         }
@@ -542,7 +542,7 @@ public class DBMetadataTreeBrowser extends JPanel {
         // Lazy loading of table columns
         if (node.getChildCount() == 0 && node.getUserObject() instanceof DBColumnContainer) {
             DBColumnContainer table = (DBColumnContainer)node.getUserObject();
-            Iterable<DBColumn> columns = table.fetchAndGetColumns(m_executionMonitor);
+            Iterable<DBColumn> columns = table.fetchColumns(m_executionMonitor);
             if (columns != null) {
                 addColumnNodes(node, columns);
                 m_tree.expandPath(new TreePath(node.getPath()));

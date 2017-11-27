@@ -49,7 +49,6 @@
 package org.knime.database.node.connect.connector.generic;
 
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -93,19 +92,19 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectorNodeDialog.class);
 
-    private static final String DIALOG_TAB_CONNECTION_SETTINGS = "Connection Settings";
+    private static final String TAB_CONNECTION_SETTINGS = "Connection Settings";
 
-    private static final String DIALOG_TAB_JDBC_PARAMETERS = "JDBC Parameters";
+    private static final String TAB_JDBC_PARAMETERS = "JDBC Parameters";
 
-    private static final String DIALOG_TAB_ADVANCED = "Advanced";
+    private static final String TAB_ADVANCED = "Advanced";
 
-    private static final Insets NEUTRAL_INSET = new Insets(0, 0, 0, 0);
+    private static final Insets PANEL_INSET = new Insets(0, 0, 4, 0);
 
-    private static final Insets LEFT_INSET = new Insets(0, 23, 0, 5);
+    private static final Insets LABEL_INSET = new Insets(0, 5, 0, 5);
+
+    private static final Insets FIELD_INSET = new Insets(0, 0, 5, 0);
 
     private final JComboBox<DBTypeUI> m_dbTypeComboBox = new JComboBox<>();
-
-    //private final JComboBox<String> m_dbVersionField = new JComboBox<>();
 
     private final JComboBox<DBDriverUI> m_driverComboBox = new JComboBox<>();
 
@@ -136,9 +135,9 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
      * Constructor
      */
     public DBConnectorNodeDialog() {
-        addTab(DIALOG_TAB_CONNECTION_SETTINGS, createConnectionSettingsTab());
-        addTab(DIALOG_TAB_JDBC_PARAMETERS, createJDBCParametersTab());
-        addTab(DIALOG_TAB_ADVANCED, createAdvancedTab());
+        addTab(TAB_CONNECTION_SETTINGS, createConnectionSettingsTab());
+        addTab(TAB_JDBC_PARAMETERS, createJDBCParametersTab());
+        addTab(TAB_ADVANCED, createAdvancedTab());
 
         registerActionListeners();
     }
@@ -148,118 +147,81 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     private JPanel createConnectionSettingsTab() {
         final JPanel panel = new JPanel(new GridBagLayout());
         final GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
-        gbc.anchor = GridBagConstraints.NORTHWEST;
-        gbc.fill = GridBagConstraints.BOTH;
-        gbc.weighty = 0;
-        gbc.gridx = 0;
         gbc.gridy = 0;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = PANEL_INSET;
+
         panel.add(createConnectionPanel(), gbc);
         gbc.gridy++;
-        panel.add(createAuthenticationPanel(), gbc);
+        panel.add(m_componentAuthentication.getComponentPanel(), gbc);
         return panel;
     }
 
-    private JPanel createAuthenticationPanel() {
-        final JPanel auth = new JPanel(new GridBagLayout());
-        final GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.NORTHWEST;
-        //gbc.weighty = 0;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.fill = GridBagConstraints.BOTH;
-        auth.add(m_componentAuthentication.getComponentPanel());
-        return auth;
-    }
-
     private JPanel createConnectionPanel() {
-        final JPanel connectionBox = createConnectionBox();
         final JPanel panel = new JPanel(new GridBagLayout());
         final GridBagConstraints gbc = new GridBagConstraints();
-        //gbc.insets = new Insets(5, 5, 5, 5);
         gbc.anchor = GridBagConstraints.LINE_START;
-        final JLabel dbTypeLabel = new JLabel("DB Type:", SwingConstants.LEFT);
-        //final JLabel dbVersionLabel = new JLabel("DB Version:", SwingConstants.LEFT);
-        final JLabel driverNameLabel = new JLabel("Driver Name:", SwingConstants.LEFT);
-        final JLabel dbUrlLabel = new JLabel("DB URL:", SwingConstants.LEFT);
         // line #1
+        final JLabel dbTypeLabel = new JLabel("DB Type:", SwingConstants.LEFT);
         gbc.gridwidth = 1;
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.weightx = 0;
-        gbc.insets = LEFT_INSET;
+        gbc.insets = LABEL_INSET;
         panel.add(dbTypeLabel, gbc);
         gbc.gridwidth = 1;
         gbc.gridx++;
-        gbc.insets = NEUTRAL_INSET;
+        gbc.insets = FIELD_INSET;
         gbc.ipadx = 10;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.NONE;
         panel.add(m_dbTypeComboBox, gbc);
-        //        gbc.gridwidth = 1;
-        //        gbc.gridx++;
-        //        gbc.weightx = 0;
-        //        gbc.insets = LEFT_INSET;
-        //        panel.add(dbVersionLabel, gbc);
-        //        gbc.gridwidth = GridBagConstraints.REMAINDER;
-        //        gbc.gridx++;
-        //        gbc.insets = NEUTRAL_INSET;
-        //        gbc.ipadx = 10;
-        //        gbc.weightx = 1;
-        //        panel.add(m_dbVersionField, gbc);
         // line #2
+        final JLabel driverNameLabel = new JLabel("Driver Name:", SwingConstants.LEFT);
         gbc.gridwidth = 1;
         gbc.ipadx = 0;
         gbc.gridx = 0;
         gbc.gridy++;
         gbc.weightx = 0;
-        gbc.insets = LEFT_INSET;
+        gbc.insets = LABEL_INSET;
         panel.add(driverNameLabel, gbc);
         gbc.gridwidth = 1;
         gbc.gridx++;
         gbc.weightx = 1;
-        gbc.insets = NEUTRAL_INSET;
+        gbc.insets = FIELD_INSET;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         panel.add(m_driverComboBox, gbc);
         // line #3
+        final JLabel dbUrlLabel = new JLabel("DB URL:", SwingConstants.LEFT);
         gbc.gridwidth = 1;
         gbc.ipadx = 0;
         gbc.gridx = 0;
         gbc.gridy++;
         gbc.weightx = 0;
-        gbc.insets = LEFT_INSET;
+        gbc.insets = LABEL_INSET;
         panel.add(dbUrlLabel, gbc);
         gbc.gridwidth = 1;
         gbc.gridx = 1;
         gbc.weightx = 1;
-        gbc.insets = NEUTRAL_INSET;
+        gbc.insets = FIELD_INSET;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         panel.add(m_dbUrlField, gbc);
 
-        connectionBox.add(panel);
-        return connectionBox;
-    }
+        panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " " + "Connection" + " "));
 
-    private JPanel createConnectionBox() {
-        final JPanel connectionBox = new JPanel(new GridBagLayout());
-        final GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.LINE_START;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.weightx = 1;
-        gbc.weighty = 1;
-        gbc.insets = NEUTRAL_INSET;
-        connectionBox
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " " + "Connection" + " "));
-        return connectionBox;
+        return panel;
     }
 
     //********************** JDBC Parameters Tab **********************
 
     private JPanel createJDBCParametersTab() {
         final JPanel panel = new JPanel(new BorderLayout());
-        panel.add(getJdbcParametersPanel(), BorderLayout.CENTER);
+
+        m_jdbcParametersTable.setPreferredScrollableViewportSize(new Dimension(300, 200));
+        m_jdbcParametersTable.setFillsViewportHeight(true);
+        final JScrollPane scrollPane = new JScrollPane(m_jdbcParametersTable);
+        panel.add(scrollPane, BorderLayout.CENTER);
 
         final JPanel buttonsPanel = new JPanel(new FlowLayout());
         buttonsPanel.add(m_addButton);
@@ -269,58 +231,15 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         return panel;
     }
 
-    /**
-     * @return
-     */
-    private Component getJdbcParametersPanel() {
-        final JPanel panel = new JPanel(new GridBagLayout());
-        final GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.LINE_START;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.weightx = 1;
-        gbc.weighty = 1;
-        gbc.insets = NEUTRAL_INSET;
-
-        m_jdbcParametersTable.setPreferredScrollableViewportSize(new Dimension(300, 200));
-        m_jdbcParametersTable.setFillsViewportHeight(true);
-
-        final JScrollPane scrollPane = new JScrollPane(m_jdbcParametersTable);
-        panel.add(scrollPane);
-        return panel;
-    }
-
     //********************** Advanced Tab **********************
 
     private JPanel createAdvancedTab() {
-        final JPanel panel = new JPanel(new GridBagLayout());
-        final GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
-        gbc.anchor = GridBagConstraints.NORTHWEST;
-        gbc.fill = GridBagConstraints.BOTH;
-        gbc.weighty = 0;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        panel.add(getAdvancedParametersPanel(), gbc);
-        return panel;
-    }
-
-    private JPanel getAdvancedParametersPanel() {
-        final JPanel panel = new JPanel(new GridBagLayout());
-        final GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.LINE_START;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.weightx = 1;
-        gbc.weighty = 1;
-        gbc.insets = NEUTRAL_INSET;
+        final JPanel panel = new JPanel(new BorderLayout());
 
         m_advancedParametersTable.setPreferredScrollableViewportSize(new Dimension(300, 200));
         m_advancedParametersTable.setFillsViewportHeight(true);
-
         final JScrollPane scrollPane = new JScrollPane(m_advancedParametersTable);
+
         panel.add(scrollPane);
         return panel;
     }
@@ -395,9 +314,9 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         m_sessionSettings.setDBUrl(m_dbUrlField.getText());
 
         m_sessionSettings
-            .setJdbcProperties(validateParameters(m_jdbcParametersModel.readData(), DIALOG_TAB_JDBC_PARAMETERS));
+            .setJdbcProperties(validateParameters(m_jdbcParametersModel.readData(), TAB_JDBC_PARAMETERS));
         m_sessionSettings
-            .setAdvancedProperties(validateParameters(m_advancedParametersModel.readData(), DIALOG_TAB_ADVANCED));
+            .setAdvancedProperties(validateParameters(m_advancedParametersModel.readData(), TAB_ADVANCED));
 
         m_sessionSettings.saveSettingsTo(settings);
         m_componentAuthentication.saveSettingsTo(settings);

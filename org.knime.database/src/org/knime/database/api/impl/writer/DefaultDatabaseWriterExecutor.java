@@ -64,8 +64,8 @@ public class DefaultDatabaseWriterExecutor {
 
         try(AutoSetAutoCommit autoSetConnection = new AutoSetAutoCommit(connection, false);
             PreparedStatement ps = executionData.createPreparedStatementFromStatement();
-            PreparedStatement psMergeInsert = executionData.isMerge() ?
-                            executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
+            /*PreparedStatement psMergeInsert = executionData.isMerge() ?
+                            executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null*/) {
 
             DMLResult dmlResult;
             if (executionData.isBatchMode()) {

@@ -34,7 +34,6 @@ import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.Version;
 import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
@@ -78,7 +77,7 @@ public class DBSessionInternalsSerializerTest {
 	}
 
 	@Test
-	public void canLoadFromInternals() throws IOException, InvalidSettingsException {
+	public void canLoadFromInternals() throws IOException {
 		// given
 		canSaveToInternals();
 

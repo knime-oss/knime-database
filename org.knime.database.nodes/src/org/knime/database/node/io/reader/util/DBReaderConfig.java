@@ -80,6 +80,13 @@ public class DBReaderConfig {
     }
 
     /**
+     * @return if the rows are empty
+     */
+    public boolean isEmpty() {
+        return m_rows.isEmpty();
+    }
+
+    /**
      * @param settings
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
@@ -124,13 +131,12 @@ public class DBReaderConfig {
             throw new IllegalArgumentException("settings must not be null");
         }
 
-
         DBDataObject dbDataObject = spec.getData();
         DBTypeConverterRegistry dbTypeConverterRegistry = spec.getDBSession().getTypeConverterRegistry();
 
         try {
             loadValidatedSettings(settings);
-            validateLoadedData(dbDataObject,dbTypeConverterRegistry);
+            validateLoadedData(dbDataObject, dbTypeConverterRegistry);
         } catch (InvalidSettingsException e) {
 
         }
@@ -164,9 +170,10 @@ public class DBReaderConfig {
     /**
      * @param dbDataObject
      * @param dbTypeConverterRegistry
+     * @return the warning message if any
      * @throws InvalidSettingsException
      */
-    public void validateLoadedData(final DBDataObject dbDataObject,
+    public String validateLoadedData(final DBDataObject dbDataObject,
         final DBTypeConverterRegistry dbTypeConverterRegistry) throws InvalidSettingsException {
 
         StringBuilder columnsChanged = new StringBuilder("");
@@ -185,26 +192,36 @@ public class DBReaderConfig {
                     tableRow = m_rows.get(m_rows.indexOf(tableRow));
                 }
 
-                if (tableRow.getKnimeTypeConverterId()==null) {
-                    columnsChanged.append(tableRow.getName()+ "\n");
+                if (tableRow.getKnimeTypeConverterId() == null) {
+                    columnsChanged.append(tableRow.getName() + "\n");
                     String defaultConverterId = dbTypeConverterRegistry.getDB2KnimeDefaultConverter(sqlType).getID();
                     tableRow.setKnimeTypeConverterId(defaultConverterId);
                 }
                 elements.add(tableRow);
             }
 
-            for (DBReaderTableRow tableRow : m_rows) {
-                if (!elements.contains(tableRow)) {
-                    columnsChanged.append(tableRow.getName()+ "\n");
-                }
-            }
+            String removedColumns = createWarningMessageForDeletedRows(columnsChanged, elements);
+            columnsChanged.append(removedColumns);
+
             m_rows = elements;
         }
 
-        if (!columnsChanged.toString().equals("")) {
-            throw new InvalidSettingsException("The following columns changed: \n" + columnsChanged.toString());
+        if ("".equals(columnsChanged.toString())) {
+            return "";
+        } else {
+            return "The following columns changed: \n" + columnsChanged.toString();
         }
 
+    }
+
+    private String createWarningMessageForDeletedRows(final StringBuilder columnsChanged, final List<DBReaderTableRow> elements) {
+       StringBuilder warningMessage = new StringBuilder("");
+        for (DBReaderTableRow tableRow : m_rows) {
+            if (!elements.contains(tableRow)) {
+                 warningMessage.append(tableRow.getName() + "\n");
+            }
+        }
+        return warningMessage.toString();
     }
 
 }

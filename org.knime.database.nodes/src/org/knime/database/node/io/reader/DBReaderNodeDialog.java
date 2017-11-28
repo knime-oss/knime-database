@@ -53,6 +53,7 @@ import java.awt.Dimension;
 
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
@@ -90,7 +91,9 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
     private DBReaderKnimeTypeColumnCellRenderer m_knimeTypeRenderer;
 
-    private final JTable m_table;
+    private final JTable m_tableByName;
+
+    private final JTable m_tableByType;
 
     /**
      * Constructor for class DBReaderNodeDialog.
@@ -100,12 +103,13 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         super();
         final JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
+        final JTabbedPane tabs = new JTabbedPane();
 
-        m_table = new JTable(m_model);
-        m_table.getTableHeader().setReorderingAllowed(false);
-        final JScrollPane scrollPane = new JScrollPane(m_table);
+        m_tableByName = new JTable(m_model);
+        m_tableByName.getTableHeader().setReorderingAllowed(false);
+        final JScrollPane scrollPane = new JScrollPane(m_tableByName);
 
-        TableColumnModel tableModel = m_table.getColumnModel();
+        TableColumnModel tableModel = m_tableByName.getColumnModel();
         TableColumn sqlTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_SQL_TYPE_IDX);
         sqlTypeColumn.setCellRenderer(new DBReaderSQLTypeColumnCellRenderer());
 
@@ -114,7 +118,17 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         m_knimeTypeRenderer = new DBReaderKnimeTypeColumnCellRenderer();
         knimeTypeColumn.setCellEditor(m_knimeTypeEditor);
         knimeTypeColumn.setCellRenderer(m_knimeTypeRenderer);
-        panel.add(scrollPane);
+
+        m_tableByType = new JTable(m_model);
+        m_tableByType.getTableHeader().setReorderingAllowed(false);
+        final JScrollPane scrollPane1 = new JScrollPane(m_tableByType);
+
+        tabs.add("By name", scrollPane);
+        tabs.add("By type", scrollPane1);
+        panel.add(tabs);
+
+
+
 
         super.addTab("Converter Selection", panel);
     }
@@ -123,12 +137,13 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
+        if (specs[0] == null || !(specs[0] instanceof DBDataPortObjectSpec)) {
+            throw new NotConfigurableException("Wrong input parameter.");
+        }
+
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)specs[0];
         m_config.loadValidatedSettingsForDialog(settings, sessionSpec);
 
-        if (specs[0] == null) {
-            throw new NotConfigurableException("Missing input parameter.");
-        }
 
         final DBSession dbSession = sessionSpec.getDBSession();
         final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();

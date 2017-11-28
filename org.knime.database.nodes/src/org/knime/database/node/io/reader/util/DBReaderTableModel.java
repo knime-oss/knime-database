@@ -48,13 +48,10 @@
  */
 package org.knime.database.node.io.reader.util;
 
-import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
-
-import org.knime.core.data.DataType;
 
 /**
  *
@@ -64,21 +61,37 @@ public class DBReaderTableModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Name of Database column name column
+     */
     public final static String COLUMN_NAME = "name";
 
+    /**
+     * Name of Database type column
+     */
     public final static String COLUMN_SQL_TYPE = "sqlType";
 
+    /**
+     * Name of KNIME type column
+     */
     public final static String COLUMN_KNIME_TYPE = "knimeType";
 
+    /**
+     * Index of Database column name column
+     */
     public final static int COLUMN_NAME_IDX = 0;
 
+    /**
+     * Index of Database type column
+     */
     public final static int COLUMN_SQL_TYPE_IDX = 1;
 
+    /**
+     * Index of KNIME type column
+     */
     public final static int COLUMN_KNIME_TYPE_IDX = 2;
 
     private final static String[] m_colNames = new String[]{"Database Column Name", "Database Type", "KNIME Type"};
-
-    private final static Class<?>[] m_classes = new Class<?>[]{String.class, SQLType.class, DataType.class};
 
     private List<DBReaderTableRow> m_elements = new ArrayList<>();
 

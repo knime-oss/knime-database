@@ -51,6 +51,8 @@ package org.knime.database.node.io.reader;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.BufferedDataContainer;
 import org.knime.core.node.BufferedDataTable;
@@ -93,23 +95,44 @@ public class DBReaderNodeModel extends DBNodeModel {
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
-        if (inSpecs[0] == null) {
-            throw new InvalidSettingsException("Missing input.");
+        if (!(inSpecs[0] instanceof DBDataPortObjectSpec)) {
+            throw new InvalidSettingsException("Wrong input parameter.");
         }
 
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
 
-        List<DBReaderTableRow> rows = m_config.getRows();
         DBDataObject dbDataObject = sessionSpec.getData();
         DBTypeConverterRegistry dbTypeConverterRegistry = sessionSpec.getDBSession().getTypeConverterRegistry();
 
-        m_config.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
+        String warningMessage = m_config.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
 
-        if (rows.isEmpty() )  {
+        if (!warningMessage.isEmpty()) {
+            setWarningMessage(warningMessage);
+        }
+
+        if (m_config.isEmpty()) {
             m_config.loadData(dbDataObject, dbTypeConverterRegistry);
         }
-        //TODO: Generate result KNIME table spec base on the user selected factories!!!
-        return new PortObjectSpec[]{sessionSpec.getData().getKNIMETableSpec()};
+
+        DataTableSpec dataTableSpec = createDataTableSpecFromConfigRows(dbTypeConverterRegistry);
+
+        return new PortObjectSpec[]{dataTableSpec};
+    }
+
+    private DataTableSpec createDataTableSpecFromConfigRows(final DBTypeConverterRegistry dbTypeConverterRegistry) {
+        List<DBReaderTableRow> rows = m_config.getRows();
+        String[] names = new String[rows.size()];
+        DataType[] types = new DataType[rows.size()];
+        int idx = 0;
+        for (DBReaderTableRow row : rows) {
+            names[idx] = row.getName();
+            String knimeTypeConverterId = row.getKnimeTypeConverterId();
+            types[idx] = dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId).getKNIMEType();
+            idx++;
+        }
+
+        DataTableSpec dataTableSpec = new DataTableSpec(null, names, types);
+        return dataTableSpec;
     }
 
     /**
@@ -125,7 +148,8 @@ public class DBReaderNodeModel extends DBNodeModel {
 
         final List<String> knimeTypeConverterIds =
             m_config.getRows().stream().map(row -> row.getKnimeTypeConverterId()).collect(Collectors.toList());
-        final DB2KNIMETypeConverterFactory[] converters = new DB2KNIMETypeConverterFactory[knimeTypeConverterIds.size()];
+        final DB2KNIMETypeConverterFactory[] converters =
+            new DB2KNIMETypeConverterFactory[knimeTypeConverterIds.size()];
 
         int i = 0;
         for (String converterId : knimeTypeConverterIds) {

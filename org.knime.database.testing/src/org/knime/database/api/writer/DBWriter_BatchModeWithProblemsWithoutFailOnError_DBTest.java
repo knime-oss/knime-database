@@ -66,6 +66,8 @@ import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
+import org.knime.database.types.converter.character.DBTypeConverterString;
+import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -154,11 +156,23 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 
 		final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-		for (int i = 0; i < columnCount; i++) {
-			// TODO decide if we using only the default
-			converterFactories[i] = typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
-			readDataMap.put(i, new ArrayList<>());
-		}
+		//TODO
+		//now these tests are running with fixed converters, it was an oracle problem with default numeric,
+		//need to change back when the database specific converters are ready
+
+		//original:
+		//		for (int i=0;i < columnCount; i++) {
+		//			//TODO decide if we using only the default
+		//			converterFactories[i] = typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
+		//			readDataMap.put(i, new ArrayList<>());
+		//		}
+
+
+		converterFactories[0] = DBTypeConverterInteger.INSTANCE;
+		converterFactories[1] = DBTypeConverterString.INSTANCE;
+
+		readDataMap.put(0, new ArrayList<>());
+		readDataMap.put(1, new ArrayList<>());
 
 		final DBRowOutput dbRowOutput = dbReader.readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
 

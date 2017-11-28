@@ -37,9 +37,7 @@ public class ExecutionData {
     private Connection m_connection;
     private ExecutionMonitor m_exec;
     private SQLQuery m_statement;
-    private PreparedStatement m_preparedStatement;
     private SQLQuery m_insertForMergeStatement;
-    private PreparedStatement m_insertForMergePreparedStatement;
     private int m_batchSize;
     private boolean m_failOnError;
 
@@ -87,20 +85,6 @@ public class ExecutionData {
     }
 
     /**
-     * @return the preparedStatement
-     */
-    public PreparedStatement getPreparedStatement() {
-        return m_preparedStatement;
-    }
-
-    /**
-     * @param preparedStatement
-     */
-    public void updatePreparedStatement(final PreparedStatement preparedStatement) {
-        m_preparedStatement = preparedStatement;
-    }
-
-    /**
      * @return a new prepared statement from statement
      * @throws SQLException
      */
@@ -114,20 +98,6 @@ public class ExecutionData {
      */
     public SQLQuery getInsertMergeStatement() {
         return m_insertForMergeStatement;
-    }
-
-    /**
-     * @param insertForMergePreparedStatement
-     */
-    public void updateInsertMergeStatement(final PreparedStatement insertForMergePreparedStatement) {
-        m_insertForMergePreparedStatement = insertForMergePreparedStatement;
-    }
-
-    /**
-     * @return the preparedStatement
-     */
-    public PreparedStatement getInsertForMergePreparedStatement() {
-        return m_insertForMergePreparedStatement;
     }
 
     /**

@@ -117,9 +117,6 @@ public class DefaultDatabaseWriterExecutor {
                 PreparedStatement psMergeInsert = executionData.isMerge()
                     ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
 
-            executionData.updatePreparedStatement(ps);
-            executionData.updateInsertMergeStatement(psMergeInsert);
-
             while ((row = rowInput.poll()) != null) {
                 try {
                     exec.checkCanceled();
@@ -178,8 +175,7 @@ public class DefaultDatabaseWriterExecutor {
                 PreparedStatement psMergeInsert = executionData.isMerge()
                     ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
 
-            executionData.updatePreparedStatement(ps);
-            executionData.updateInsertMergeStatement(psMergeInsert);
+            BatchStatements batchStatements = new BatchStatements(ps, executionData.isMerge(), psMergeInsert);
 
             while ((row = rowInput.poll()) != null) {
                 try {
@@ -191,7 +187,7 @@ public class DefaultDatabaseWriterExecutor {
 
                     if (batchSize == count) {
                         try {
-                            executeBatchAndSendStatuses(executionData, fillProperties, cachedDataRows,
+                            executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows,
                                 dmlStatusAndWarningSender);
                             if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
                                 commitIfNotFailOnError(executionData);
@@ -212,8 +208,8 @@ public class DefaultDatabaseWriterExecutor {
                 }
             }
 
-            executeLeftOverRows(executionData, fillProperties, cachedDataRows, count, dmlStatusAndWarningSender,
-                dmlResult);
+            executeLeftOverRows(executionData, batchStatements, fillProperties, cachedDataRows, count,
+                dmlStatusAndWarningSender, dmlResult);
 
         } catch (InterruptedException e) {
             rollBackOrCommitBasedOnFailOnError(executionData);
@@ -238,24 +234,24 @@ public class DefaultDatabaseWriterExecutor {
     /**
      * Execute database data manipulation statement in batch mode and send statuses
      *
-     * @param executionData - properties of execution
+     * @param batchStatements - properties of execution
      * @param fillProperties - properties of prepared statement filling
      * @param cachedDataRows - rows to execute in batch mode
      * @param dmlStatusAndWarningSender
      * @throws SQLException - database error
      */
-    @SuppressWarnings("resource") // resources are in ExecutionData and closed in the execute method
-    protected void executeBatchAndSendStatuses(final ExecutionData executionData, final FillProperties fillProperties,
-        final List<DataRow> cachedDataRows, final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
-        throws SQLException {
+    @SuppressWarnings("resource") // resources are in BatchStatements and closed in the execute method
+    protected void executeBatchAndSendStatuses(final BatchStatements batchStatements,
+        final FillProperties fillProperties, final List<DataRow> cachedDataRows,
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender) throws SQLException {
 
         int[] results = null;
-        PreparedStatement ps = executionData.getPreparedStatement();
+        PreparedStatement ps = batchStatements.getPreparedStatement();
         try {
             results = ps.executeBatch();
 
-            if (executionData.isMerge()) {
-                PreparedStatement psInsert = executionData.getInsertForMergePreparedStatement();
+            if (batchStatements.isMerge()) {
+                PreparedStatement psInsert = batchStatements.getInsertForMergePreparedStatement();
                 results = executeInsertForNonUpdatedRows(psInsert, fillProperties, cachedDataRows, results);
             }
 
@@ -314,6 +310,7 @@ public class DefaultDatabaseWriterExecutor {
      * Execute rows, which were not executed because the count is less than batch size in batch mode
      *
      * @param executionData - properties of execution
+     * @param batchStatements
      * @param fillProperties - properties of prepared statement filling
      * @param cachedDataRows - rows that havent's executed yet
      * @param count - number of rows to execute
@@ -322,15 +319,15 @@ public class DefaultDatabaseWriterExecutor {
      * @throws SQLException - database error
      * @throws CanceledExecutionException - if the user is cancelled the execution
      */
-    protected void executeLeftOverRows(final ExecutionData executionData, final FillProperties fillProperties,
-        final List<DataRow> cachedDataRows, final Integer count,
+    protected void executeLeftOverRows(final ExecutionData executionData, final BatchStatements batchStatements,
+        final FillProperties fillProperties, final List<DataRow> cachedDataRows, final Integer count,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final DefaultDMLResult dmlResult)
         throws SQLException, CanceledExecutionException {
 
         try {
             executionData.getExecutionMonitor().checkCanceled();
             if (count != 0) {
-                executeBatchAndSendStatuses(executionData, fillProperties, cachedDataRows, dmlStatusAndWarningSender);
+                executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows, dmlStatusAndWarningSender);
             }
         } catch (CanceledExecutionException e) {
             throw e;
@@ -420,6 +417,52 @@ public class DefaultDatabaseWriterExecutor {
         LOGGER.info(errorMsg);
         dmlStatusAndWarningSender.sendWarningToListeners(errorMsg, exception);
         dmlResult.addWarning(errorMsg);
+    }
+
+    private static class BatchStatements {
+
+        private final PreparedStatement m_preparedStatement;
+
+        private final PreparedStatement m_insertMergeStatement;
+
+        private final boolean m_isMerge;
+
+        /**
+         * Constructor for class BatchStatements.
+         *
+         * @param preparedStatement
+         * @param insertMergeStatement
+         * @param isMerge
+         */
+        public BatchStatements(final PreparedStatement preparedStatement, final boolean isMerge,
+            final PreparedStatement insertMergeStatement) {
+            super();
+            m_preparedStatement = preparedStatement;
+            m_isMerge = isMerge;
+            m_insertMergeStatement = insertMergeStatement;
+        }
+
+        /**
+         * @return the preparedStatement
+         */
+        public PreparedStatement getPreparedStatement() {
+            return m_preparedStatement;
+        }
+
+        /**
+         * @return the insertMergeStatement
+         */
+        public PreparedStatement getInsertForMergePreparedStatement() {
+            return m_insertMergeStatement;
+        }
+
+        /**
+         * @return the isMerge
+         */
+        public boolean isMerge() {
+            return m_isMerge;
+        }
+
     }
 
 }

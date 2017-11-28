@@ -56,4 +56,11 @@ import org.knime.database.connection.ConnectionProvider;
  */
 public interface DBSession extends DBSessionProvider, DBSessionInformation, ConnectionProvider {
 
+    /**
+     * Validate DB Session and throw the {@link IllegalStateException} when connection to database cann't be established
+     *
+     * @throws IllegalStateException
+     */
+    void validate() throws IllegalStateException;
+
 }

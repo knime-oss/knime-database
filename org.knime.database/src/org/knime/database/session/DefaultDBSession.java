@@ -60,9 +60,9 @@ import org.knime.database.api.DBReader;
 import org.knime.database.api.DBSession;
 import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
@@ -88,6 +88,8 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  */
 public class DefaultDBSession implements CloseableDBSession {
 
+    private static final int VALIDATION_TIMEOUT_IN_SEC = 5;
+
     private final DBSessionInformation m_sessionInfo;
 
     private final DBConnectionManager m_connectionManager;
@@ -109,8 +111,8 @@ public class DefaultDBSession implements CloseableDBSession {
 
         final TransactionHandler transactionHandler = new DefaultTransactionHandler();
 
-        final DBSessionParameters sessionProviderParameters = new DBSessionParameters(
-            m_connectionManager, sessionInfo.getKNIMEDBProperties(), transactionHandler);
+        final DBSessionParameters sessionProviderParameters =
+            new DBSessionParameters(m_connectionManager, sessionInfo.getKNIMEDBProperties(), transactionHandler);
 
         final DBSessionProviderFactory providerFactory =
             DBSessionProviderRegistry.getInstance().getProvider(sessionInfo.getDBType(), sessionInfo.getDBVersion());
@@ -259,6 +261,24 @@ public class DefaultDBSession implements CloseableDBSession {
     @Override
     public void close() throws Exception {
         m_connectionManager.close();
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalStateException
+     */
+    @Override
+    public void validate() throws IllegalStateException {
+        try (final Connection connection = getConnection()) {
+            final boolean valid = connection.isValid(VALIDATION_TIMEOUT_IN_SEC);
+            if (!valid) {
+                throw new IllegalStateException(
+                    String.format("DB Session %s can't establish connection to database", getID()));
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException(String.format("DB Session %s is invalid. %s", getID(), e.getMessage()), e);
+        }
     }
 
 }

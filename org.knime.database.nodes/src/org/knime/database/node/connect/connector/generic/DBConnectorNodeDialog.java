@@ -381,9 +381,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
         } catch (InvalidSettingsException e) {
         }
-
-        //m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
-        m_componentAuthentication.loadSettingsFrom(settings, specs);
+        m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
     }
 
     private static class DriverComboBoxToolTipRenderer extends DefaultListCellRenderer {

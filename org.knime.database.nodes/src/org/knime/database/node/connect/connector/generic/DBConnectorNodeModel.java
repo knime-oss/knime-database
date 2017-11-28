@@ -97,7 +97,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
             driver = DefaultDriverRegistry.getInstance().getLatestDriver(dbType);
         }
         final DBConnectionProperties connectionProperties = new DBConnectionProperties(m_sessionSettings.getDBUrl(),
-            m_modelAuthentication.getUsername(), m_modelAuthentication.getPassword());
+            m_modelAuthentication.getUserName(getCredentialsProvider()),
+            m_modelAuthentication.getPassword(getCredentialsProvider()));
         final JdbcProperties jdbcProperties = new JdbcProperties(m_sessionSettings.getJdbcProperties());
         final KNIMEDBProperties knimeProperties = new KNIMEDBProperties(m_sessionSettings.getAdvancedProperties());
         return new DefaultDBSessionInformation(dbType, sessionVersion, sessionID, driver.getDriverDefinition(),

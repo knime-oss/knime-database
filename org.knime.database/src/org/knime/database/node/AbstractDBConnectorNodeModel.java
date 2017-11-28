@@ -168,6 +168,7 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
     protected DBSessionID registerSession() {
         Objects.requireNonNull(m_sessionInfo, "m_sessionInfo must not be null");
         final DBSession dbSession = DBSessionCache.getInstance().getOrCreate(m_sessionInfo);
+        dbSession.validate();
 
         return dbSession.getID();
     }

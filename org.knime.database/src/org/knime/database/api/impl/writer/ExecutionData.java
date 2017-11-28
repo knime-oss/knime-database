@@ -94,13 +94,19 @@ public class ExecutionData {
     }
 
     /**
+     * @param preparedStatement
+     */
+    public void updatePreparedStatement(final PreparedStatement preparedStatement) {
+        m_preparedStatement = preparedStatement;
+    }
+
+    /**
      * @return a new prepared statement from statement
      * @throws SQLException
      */
     public PreparedStatement createPreparedStatementFromStatement() throws SQLException {
         LOGGER.debug("Create SQL statement as prepareStatement: " + getStatement());
-        m_preparedStatement = m_connection.prepareStatement(m_statement.getQuery());
-        return m_preparedStatement;
+        return m_connection.prepareStatement(m_statement.getQuery());
     }
 
     /**
@@ -108,6 +114,13 @@ public class ExecutionData {
      */
     public SQLQuery getInsertMergeStatement() {
         return m_insertForMergeStatement;
+    }
+
+    /**
+     * @param insertForMergePreparedStatement
+     */
+    public void updateInsertMergeStatement(final PreparedStatement insertForMergePreparedStatement) {
+        m_insertForMergePreparedStatement = insertForMergePreparedStatement;
     }
 
     /**
@@ -123,8 +136,7 @@ public class ExecutionData {
      */
     public PreparedStatement createInsertPreparedStatementFromInsertForMergeStatement() throws SQLException {
         LOGGER.debug("Create SQL statement for merge insert as prepareStatement: " + getStatement());
-        m_insertForMergePreparedStatement = m_connection.prepareStatement(m_insertForMergeStatement.getQuery());
-        return m_insertForMergePreparedStatement;
+        return m_connection.prepareStatement(m_insertForMergeStatement.getQuery());
     }
 
     /**

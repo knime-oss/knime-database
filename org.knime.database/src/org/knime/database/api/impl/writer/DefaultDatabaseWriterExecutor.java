@@ -41,13 +41,16 @@ import org.knime.database.types.KNIME2DBTypeConverter;
 
 /**
  * This is the default executor implementation for DBwriter.
+ *
  * @author Mor Kalla, KNIME.com
  */
 public class DefaultDatabaseWriterExecutor {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDatabaseWriterExecutor.class);
 
-    /** Execute database data manipulation statement
+    /**
+     * Execute database data manipulation statement
+     *
      * @param executionData - properties of execution
      * @param fillProperties - properties of prepared statement filling
      * @param dmlStatusAndWarningSender - status and warning sender
@@ -58,42 +61,41 @@ public class DefaultDatabaseWriterExecutor {
      */
     @SuppressWarnings("resource") // closed in DefaultDBWriter
     public DMLResult execute(final ExecutionData executionData, final FillProperties fillProperties,
-                final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
-                throws SQLException, CanceledExecutionException, ExecutionException  {
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
+        throws SQLException, CanceledExecutionException, ExecutionException {
         Connection connection = executionData.getConnection();
 
-        try(AutoSetAutoCommit autoSetConnection = new AutoSetAutoCommit(connection, false);
-            PreparedStatement ps = executionData.createPreparedStatementFromStatement();
-            /*PreparedStatement psMergeInsert = executionData.isMerge() ?
-                            executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null*/) {
+        try (AutoSetAutoCommit autoSetConnection = new AutoSetAutoCommit(connection, false)) {
 
             DMLResult dmlResult;
             if (executionData.isBatchMode()) {
                 dmlResult = executeInBatchMode(executionData, fillProperties, dmlStatusAndWarningSender);
-            }else {
+            } else {
                 dmlResult = executeInSingleMode(executionData, fillProperties, dmlStatusAndWarningSender);
             }
 
             connection.commit();
 
             return dmlResult;
-        }catch (SQLException e) {
+        } catch (SQLException e) {
             return processErrorWhilePreparation(executionData, dmlStatusAndWarningSender, e);
         }
     }
 
     private DMLResult processErrorWhilePreparation(final ExecutionData executionData,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final SQLException e) throws SQLException {
-        if (executionData.isFailOnError()){
+        if (executionData.isFailOnError()) {
             throw e;
-        }else {
+        } else {
             DefaultDMLResult dmlResult = new DefaultDMLResult();
             logErrorSendWarningAndAddToResult(e, "Error while preparation", dmlStatusAndWarningSender, dmlResult);
             return dmlResult;
         }
     }
 
-    /** Iterate through rows and execute in single mode
+    /**
+     * Iterate through rows and execute in single mode
+     *
      * @param executionData - properties of execution
      * @param fillProperties - properties of prepared statement filling
      * @param dmlStatusAndWarningSender - status and warning sender
@@ -102,50 +104,55 @@ public class DefaultDatabaseWriterExecutor {
      * @throws CanceledExecutionException - if the user is cancelled the execution
      * @throws ExecutionException - if something else happen during execution
      */
-    @SuppressWarnings("resource") // resources are in ExecutionData and closed in the execute method
     protected DMLResult executeInSingleMode(final ExecutionData executionData, final FillProperties fillProperties,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
-                throws SQLException, CanceledExecutionException, ExecutionException {
+        throws SQLException, CanceledExecutionException, ExecutionException {
 
         DefaultDMLResult dmlResult = new DefaultDMLResult();
-        PreparedStatement ps = executionData.getPreparedStatement();
         RowInput rowInput = fillProperties.getRowInput();
         ExecutionMonitor exec = executionData.getExecutionMonitor();
 
         DataRow row;
-        try {
+        try (PreparedStatement ps = executionData.createPreparedStatementFromStatement();
+                PreparedStatement psMergeInsert = executionData.isMerge()
+                    ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
+
+            executionData.updatePreparedStatement(ps);
+            executionData.updateInsertMergeStatement(psMergeInsert);
+
             while ((row = rowInput.poll()) != null) {
                 try {
                     exec.checkCanceled();
                     fillValuesToPreparedStatementWithMapping(ps, row, fillProperties);
                     int result = ps.executeUpdate();
 
-                    if (executionData.isMerge() && result == 0) {
-                        PreparedStatement psInsertForMerge = executionData.getInsertForMergePreparedStatement();
-                        fillValuesToPreparedStatementWithMapping(psInsertForMerge, row, fillProperties);
-                        result = psInsertForMerge.executeUpdate();
+                    if (executionData.isMerge() && result == 0 && psMergeInsert != null) {
+                        fillValuesToPreparedStatementWithMapping(psMergeInsert, row, fillProperties);
+                        result = psMergeInsert.executeUpdate();
                     }
 
                     dmlStatusAndWarningSender.sendStatusToListeners(row, result);
                     if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
-                       commitIfNotFailOnError(executionData);
+                        commitIfNotFailOnError(executionData);
                     }
-                }catch(CanceledExecutionException e) {
+                } catch (CanceledExecutionException e) {
                     rollBackOrCommitBasedOnFailOnError(executionData);
                     throw e;
-                }catch(SQLException e) {
+                } catch (SQLException e) {
                     String errorMsg = "Error while adding row #(" + row.getKey() + "), reason: " + e.getMessage();
-                    errorHandlingWithDMLWarningSend(executionData,e,errorMsg, dmlStatusAndWarningSender,dmlResult);
+                    errorHandlingWithDMLWarningSend(executionData, e, errorMsg, dmlStatusAndWarningSender, dmlResult);
                 }
             }
-        }catch (InterruptedException e) {
+        } catch (InterruptedException e) {
             rollBackOrCommitBasedOnFailOnError(executionData);
             throw new ExecutionException(e);
         }
         return dmlResult;
     }
 
-    /** Iterate through rows and execute in batch mode
+    /**
+     * Iterate through rows and execute in batch mode
+     *
      * @param executionData - properties of execution
      * @param fillProperties - properties of prepared statement filling
      * @param dmlStatusAndWarningSender - status and warning sender
@@ -154,14 +161,12 @@ public class DefaultDatabaseWriterExecutor {
      * @throws CanceledExecutionException - if the user is cancelled the execution
      * @throws ExecutionException - if something else happen during execution
      */
-    @SuppressWarnings("resource") // resources are in ExecutionData and closed in the execute method
     protected DMLResult executeInBatchMode(final ExecutionData executionData, final FillProperties fillProperties,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
-                throws SQLException, CanceledExecutionException, ExecutionException {
+        throws SQLException, CanceledExecutionException, ExecutionException {
 
         DefaultDMLResult dmlResult = new DefaultDMLResult();
 
-        PreparedStatement ps = executionData.getPreparedStatement();
         RowInput rowInput = fillProperties.getRowInput();
         ExecutionMonitor exec = executionData.getExecutionMonitor();
         int batchSize = executionData.getBatchSize();
@@ -169,7 +174,13 @@ public class DefaultDatabaseWriterExecutor {
         DataRow row;
         List<DataRow> cachedDataRows = new ArrayList<>();
         int count = 0;
-        try {
+        try (PreparedStatement ps = executionData.createPreparedStatementFromStatement();
+                PreparedStatement psMergeInsert = executionData.isMerge()
+                    ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
+
+            executionData.updatePreparedStatement(ps);
+            executionData.updateInsertMergeStatement(psMergeInsert);
+
             while ((row = rowInput.poll()) != null) {
                 try {
                     exec.checkCanceled();
@@ -185,34 +196,34 @@ public class DefaultDatabaseWriterExecutor {
                             if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
                                 commitIfNotFailOnError(executionData);
                             }
-                        }finally {
+                        } finally {
                             ps.clearBatch();
                             cachedDataRows.clear();
                             count = 0;
                         }
                     }
-                }catch(CanceledExecutionException e) {
+                } catch (CanceledExecutionException e) {
                     rollBackOrCommitBasedOnFailOnError(executionData);
                     throw e;
-                }catch(SQLException e) {
-                    String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) +
-                                      " - #" + count+ ", reason: " + e.getMessage();
-                    errorHandlingWithDMLWarningSend(executionData,e,errorMsg, dmlStatusAndWarningSender, dmlResult);
+                } catch (SQLException e) {
+                    String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) + " - #"
+                        + count + ", reason: " + e.getMessage();
+                    errorHandlingWithDMLWarningSend(executionData, e, errorMsg, dmlStatusAndWarningSender, dmlResult);
                 }
             }
 
-            executeLeftOverRows(executionData,fillProperties,cachedDataRows,count,dmlStatusAndWarningSender,dmlResult);
+            executeLeftOverRows(executionData, fillProperties, cachedDataRows, count, dmlStatusAndWarningSender,
+                dmlResult);
 
-        }catch (InterruptedException e) {
+        } catch (InterruptedException e) {
             rollBackOrCommitBasedOnFailOnError(executionData);
             throw new ExecutionException(e);
         }
         return dmlResult;
     }
 
-
     /**
-     * @return if  commit is needed after every execution to avoid full rollback in case of error
+     * @return if commit is needed after every execution to avoid full rollback in case of error
      */
     protected boolean isCommitNeededOnFailOnErrorAfterEveryExecution() {
         return false;
@@ -224,7 +235,9 @@ public class DefaultDatabaseWriterExecutor {
         }
     }
 
-    /** Execute database data manipulation statement in batch mode and send statuses
+    /**
+     * Execute database data manipulation statement in batch mode and send statuses
+     *
      * @param executionData - properties of execution
      * @param fillProperties - properties of prepared statement filling
      * @param cachedDataRows - rows to execute in batch mode
@@ -232,9 +245,9 @@ public class DefaultDatabaseWriterExecutor {
      * @throws SQLException - database error
      */
     @SuppressWarnings("resource") // resources are in ExecutionData and closed in the execute method
-    protected void executeBatchAndSendStatuses(final ExecutionData executionData,final FillProperties fillProperties,
+    protected void executeBatchAndSendStatuses(final ExecutionData executionData, final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
-                throws SQLException {
+        throws SQLException {
 
         int[] results = null;
         PreparedStatement ps = executionData.getPreparedStatement();
@@ -257,7 +270,9 @@ public class DefaultDatabaseWriterExecutor {
 
     }
 
-    /** Inserts rows that hadn't been updated while batch execution in merge mode
+    /**
+     * Inserts rows that hadn't been updated while batch execution in merge mode
+     *
      * @param psInsert - {@PreparedStatement} for merge insert
      * @param fillProperties - properties of prepared statement filling
      * @param cachedDataRows - rows that was executed in batch mode
@@ -265,14 +280,15 @@ public class DefaultDatabaseWriterExecutor {
      * @return result array after database execution
      * @throws SQLException - database error
      */
-    protected int[] executeInsertForNonUpdatedRows(final PreparedStatement psInsert, final FillProperties fillProperties,
-        final List<DataRow> cachedDataRows, final int[] results) throws SQLException {
+    protected int[] executeInsertForNonUpdatedRows(final PreparedStatement psInsert,
+        final FillProperties fillProperties, final List<DataRow> cachedDataRows, final int[] results)
+        throws SQLException {
 
         Set<DataCellGroup> alreadyInsertedRowsInThisBatch = new HashSet<>();
         for (int i = 0; i < results.length; i++) {
             if (results[i] == 0) {
                 DataCellGroup currentRowDataCellGroup =
-                        getDataCellGroupFromWhereAndSetColumns(fillProperties, cachedDataRows, i);
+                    getDataCellGroupFromWhereAndSetColumns(fillProperties, cachedDataRows, i);
                 if (alreadyInsertedRowsInThisBatch.add(currentRowDataCellGroup)) {
                     fillValuesToPreparedStatementWithMapping(psInsert, cachedDataRows.get(i), fillProperties);
                     results[i] = psInsert.executeUpdate();
@@ -294,7 +310,9 @@ public class DefaultDatabaseWriterExecutor {
         return dataCellGroup;
     }
 
-    /** Execute rows, which were not executed because the count is less than batch size in batch mode
+    /**
+     * Execute rows, which were not executed because the count is less than batch size in batch mode
+     *
      * @param executionData - properties of execution
      * @param fillProperties - properties of prepared statement filling
      * @param cachedDataRows - rows that havent's executed yet
@@ -307,24 +325,26 @@ public class DefaultDatabaseWriterExecutor {
     protected void executeLeftOverRows(final ExecutionData executionData, final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final Integer count,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final DefaultDMLResult dmlResult)
-                throws SQLException, CanceledExecutionException {
+        throws SQLException, CanceledExecutionException {
 
         try {
             executionData.getExecutionMonitor().checkCanceled();
             if (count != 0) {
                 executeBatchAndSendStatuses(executionData, fillProperties, cachedDataRows, dmlStatusAndWarningSender);
             }
-        }catch (CanceledExecutionException e) {
+        } catch (CanceledExecutionException e) {
             throw e;
-        }catch(SQLException sqlException) {
-            String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) +
-                              " - #" + count+ ", reason: " + sqlException.getMessage();
-            errorHandlingWithDMLWarningSend(executionData,sqlException,errorMsg, dmlStatusAndWarningSender,dmlResult);
+        } catch (SQLException sqlException) {
+            String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) + " - #" + count
+                + ", reason: " + sqlException.getMessage();
+            errorHandlingWithDMLWarningSend(executionData, sqlException, errorMsg, dmlStatusAndWarningSender,
+                dmlResult);
         }
     }
 
-
-    /** Fill {@PreparedStatement} based on fillProperties from row
+    /**
+     * Fill {@PreparedStatement} based on fillProperties from row
+     *
      * @param ps - the preparedStatement to fill
      * @param row - the DataRow that contains the data
      * @param fillProperties - fillProperties with converters
@@ -342,20 +362,21 @@ public class DefaultDatabaseWriterExecutor {
         }
     }
 
-
     /**
      * @param executionData - properties of execution
      * @throws SQLException - database error
      */
     protected void rollBackOrCommitBasedOnFailOnError(final ExecutionData executionData) throws SQLException {
-        if(executionData.isFailOnError()) {
+        if (executionData.isFailOnError()) {
             rollBack(executionData);
-        }else{
+        } else {
             executionData.getConnection().commit();
         }
     }
 
-    /** Rollback with error handling and logging.
+    /**
+     * Rollback with error handling and logging.
+     *
      * @param executionData - properties of execution
      * @throws SQLException - database error
      */
@@ -365,13 +386,14 @@ public class DefaultDatabaseWriterExecutor {
             executionData.getConnection().rollback();
             LOGGER.debug("Rollback complete transaction with auto commit=" + autoCommit);
         } catch (Throwable ex) {
-            LOGGER.info("Failed rollback after db exception with auto commit=" + autoCommit
-                + ". Rollback error: " + ex.getMessage(), ex);
+            LOGGER.info("Failed rollback after db exception with auto commit=" + autoCommit + ". Rollback error: "
+                + ex.getMessage(), ex);
         }
     }
 
-
-    /** Error handling based on fail on error
+    /**
+     * Error handling based on fail on error
+     *
      * @param executionData - properties of execution
      * @param exception - the SQLException that threw
      * @param errorMsg - the error message to log and add to result
@@ -388,7 +410,7 @@ public class DefaultDatabaseWriterExecutor {
         if (executionData.isFailOnError()) {
             rollBack(executionData);
             throw new SQLException(errorMsg, exception);
-        }else {
+        } else {
             executionData.getConnection().commit();
         }
     }

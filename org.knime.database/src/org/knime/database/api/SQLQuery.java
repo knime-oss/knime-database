@@ -72,4 +72,9 @@ public class SQLQuery {
         return m_query;
     }
 
+    @Override
+    public String toString() {
+        return m_query;
+    }
+
 }

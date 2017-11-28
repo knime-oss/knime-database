@@ -49,7 +49,9 @@
 package org.knime.database.session;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.core.util.Version;
@@ -270,12 +272,11 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public void validate() throws IllegalStateException {
-        try (final Connection connection = getConnection()) {
-            final boolean valid = connection.isValid(VALIDATION_TIMEOUT_IN_SEC);
-            if (!valid) {
-                throw new IllegalStateException(
-                    String.format("DB Session %s can't establish connection to database", getID()));
-            }
+        final String validationQuery = m_sessionInfo.getKNIMEDBProperties().getValidateConnectionQuery().getQuery();
+        try (final Connection connection = getConnection();
+                final Statement statement = connection.createStatement();
+                final ResultSet rs = statement.executeQuery(validationQuery)) {
+            rs.next();
         } catch (Exception e) {
             throw new IllegalStateException(String.format("DB Session %s is invalid. %s", getID(), e.getMessage()), e);
         }

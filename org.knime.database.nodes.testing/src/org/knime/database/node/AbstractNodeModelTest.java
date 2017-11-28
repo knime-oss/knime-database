@@ -21,7 +21,6 @@ package org.knime.database.node;
 import java.io.File;
 
 import org.junit.After;
-import org.junit.Before;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.Node;
@@ -37,23 +36,24 @@ import org.mockito.Mockito;
 @SuppressWarnings("javadoc")
 public abstract class AbstractNodeModelTest<M extends NodeModel> {
 
-	protected NodeFactory<M> m_nodeFactory;
+	protected final NodeFactory<M> m_nodeFactory;
 	protected M m_nodeModel;
 	protected NodeModelInvoker m_nodeModelInvoker;
 
 	abstract protected NodeFactory<M> createNodeFactory();
 
-	@Before
-	public void setUpNodeModel() {
+	protected AbstractNodeModelTest() {
 		m_nodeFactory = createNodeFactory();
-		m_nodeModel = m_nodeFactory.createNodeModel();
-		m_nodeModelInvoker = new NodeModelInvoker(m_nodeModel);
 	}
 
 	@After
-	public void tearDownNodeModel() throws Throwable {
-		m_nodeModelInvoker.onDispose();
+	public void tearDownNode() throws Throwable {
+		if (m_nodeModelInvoker != null) {
+			m_nodeModelInvoker.onDispose();
+		}
 	}
+
+	/*************************** DSL for testing ***************************/
 
 	/**
 	 * Drop previous NodeModel and create new one
@@ -61,13 +61,24 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 	 * @throws Throwable
 	 */
 	protected void restartKNIME() throws Throwable {
-		tearDownNodeModel();
-		setUpNodeModel();
+		tearDownNode();
+		registerNodeModel();
 	}
 
-	protected PortObjectSpec[] createNode() throws Throwable {
-		final PortObjectSpec[] portSpecs = new PortObjectSpec[0];
+	protected PortObjectSpec[] createNode(final boolean noInPorts) throws Throwable {
+		registerNodeModel();
+		if (noInPorts) {
+			return m_nodeModelInvoker.configureModel(new PortObjectSpec[0]);
+		}
+		return null;
+	}
+
+	protected PortObjectSpec[] connectToInPort(final PortObjectSpec[] portSpecs) throws Throwable {
 		return m_nodeModelInvoker.configureModel(portSpecs);
+	}
+
+	protected void removeInPort() throws Throwable {
+		m_nodeModelInvoker.resetModel();
 	}
 
 	protected void openConfigureDialog(final NodeSettingsWO settings) throws Throwable {
@@ -100,6 +111,13 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 
 	protected void deleteNode() throws Throwable {
 		m_nodeModelInvoker.onDispose();
+	}
+
+	/*************************** private methods ***************************/
+
+	private void registerNodeModel() {
+		m_nodeModel = m_nodeFactory.createNodeModel();
+		m_nodeModelInvoker = new NodeModelInvoker(m_nodeModel);
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes", "deprecation" })

@@ -65,12 +65,13 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 		registerNodeModel();
 	}
 
-	protected PortObjectSpec[] createNode(final boolean noInPorts) throws Throwable {
+	protected PortObjectSpec[] createNodeNoInputPorts() throws Throwable {
 		registerNodeModel();
-		if (noInPorts) {
-			return m_nodeModelInvoker.configureModel(new PortObjectSpec[0]);
-		}
-		return null;
+		return m_nodeModelInvoker.configureModel(new PortObjectSpec[0]);
+	}
+
+	protected void createNodeWithInputPorts() throws Throwable {
+		registerNodeModel();
 	}
 
 	protected PortObjectSpec[] connectToInPort(final PortObjectSpec[] portSpecs) throws Throwable {

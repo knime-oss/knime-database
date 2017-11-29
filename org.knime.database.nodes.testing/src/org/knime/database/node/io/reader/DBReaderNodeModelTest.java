@@ -55,7 +55,7 @@ public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeM
 	@Test
 	public void canCreateNode() throws Throwable {
 		// when
-		createNode(false);
+		createNodeWithInputPorts();
 
 		// then
 		Assert.assertNotNull(m_nodeModel);
@@ -65,7 +65,7 @@ public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeM
 	public void canConnectToInPort() throws Throwable {
 		// given
 		registerDBSession();
-		createNode(false);
+		createNodeWithInputPorts();
 
 		// when
 		final PortObjectSpec[] portObjectSpec = connectToInPort(new PortObjectSpec[] { createDataPortObjectSpec() });

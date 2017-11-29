@@ -60,7 +60,7 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	@Test
 	public void canCreateNode() throws Throwable {
 		// when
-		final PortObjectSpec[] configuredPrtSpecs = createNode(true);
+		final PortObjectSpec[] configuredPrtSpecs = createNodeNoInputPorts();
 
 		// then
 		assertThat(configuredPrtSpecs, arrayWithSize(1));
@@ -70,7 +70,7 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	@Test(expected = InvalidSettingsException.class)
 	public void shouldThrowExeption_whenExecuteNodeBeforeConfig() throws Throwable {
 		// given
-		createNode(true);
+		createNodeNoInputPorts();
 
 		// when
 		executeNode(new PortObject[] { null });
@@ -79,7 +79,7 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	@Test
 	public void canConfigureNode() throws Throwable {
 		// given
-		createNode(true);
+		createNodeNoInputPorts();
 		final NodeSettings settings = new NodeSettings("node_settings");
 		openConfigureDialog(settings);
 
@@ -96,7 +96,7 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	@Test
 	public void canExecuteNode() throws Throwable {
 		// given
-		createNode(true);
+		createNodeNoInputPorts();
 		final NodeSettings settings = new NodeSettings("node_settings");
 		openConfigureDialog(settings);
 		applyH2ValidSettings(settings);

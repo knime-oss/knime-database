@@ -617,7 +617,7 @@ public class DBTableCreatorConfiguration {
 
             if (!isMatched) { // No match on name-based and knime-based mapping, use default value
                 SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(colSpec.getType()).getSQLType();
-                type = sqlType.getName().toLowerCase();
+                type = sqlType.getName();
             }
 
             final ColumnElement elem = new ColumnElement(name, type, notNull);

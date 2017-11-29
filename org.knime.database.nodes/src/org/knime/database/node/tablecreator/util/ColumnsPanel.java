@@ -131,6 +131,7 @@ public class ColumnsPanel extends AbstractTablePanel {
 
         // Adapts column "Column Type"
         columnModel.getColumn(ColumnElement.COLUMN_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
+        columnModel.getColumn(ColumnElement.COLUMN_TYPE_IDX).setCellRenderer(new StringToLowerCaseCellRenderer());
 
         // Adapts column "Column Name"
         columnModel.getColumn(ColumnElement.COLUMN_NAME_IDX).setCellEditor(new NameCellEditor());

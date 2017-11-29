@@ -134,6 +134,8 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
             sqlTypeEditorContainer.getSqlTypeCellEditor(getKey(), KNIMEBasedMappingElement.KNIME_TYPE_IDX);
 
         columnModel.getColumn(KNIMEBasedMappingElement.SQL_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
+        columnModel.getColumn(KNIMEBasedMappingElement.SQL_TYPE_IDX)
+            .setCellRenderer(new StringToLowerCaseCellRenderer());
 
         // Adapts column "Knime-Type"
         m_knimeTypeEditor = new KNIMETypeCellEditor();
@@ -184,7 +186,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
             }
 
             final SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(dataType).getSQLType();
-            return new KNIMEBasedMappingElement(dataType, sqlType.getName().toLowerCase());
+            return new KNIMEBasedMappingElement(dataType, sqlType.getName());
         }
 
         return null;
@@ -213,7 +215,8 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
      * {@inheritDoc}
      */
     @Override
-    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry, final String dbType) {
+    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
+        final String dbType) {
         m_dbTypeConverterRegistry = dbTypeConverterRegistry;
         setTypeConverterUtilToTableModel(m_dbTypeConverterRegistry);
         m_knimeTypeEditor.setKNIMETypes(m_dbTypeConverterRegistry.getKNIMETypeList(getConfig().getTableSpec()));
@@ -300,12 +303,12 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         for (Entry<String, List<Integer>> entry : typeRowIdxMapping.entrySet()) {
             final JMenuItem item = new JMenuItem(entry.getKey());
             item.addActionListener((final ActionEvent e) -> {
-                    // Select all knime types that map to the specified type
-                    getTable().clearSelection();
-                    for (int idx : entry.getValue()) {
-                        getTable().addRowSelectionInterval(idx, idx);
-                    }
-                });
+                // Select all knime types that map to the specified type
+                getTable().clearSelection();
+                for (int idx : entry.getValue()) {
+                    getTable().addRowSelectionInterval(idx, idx);
+                }
+            });
             subMenu.add(item);
         }
     }
@@ -318,11 +321,11 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     private void createToggleNotNullMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle not null options");
         item.addActionListener((final ActionEvent e) -> {
-                for (final int row : getTable().getSelectedRows()) {
-                    KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
-                    getTableModel().setValueAt(!elem.isNotNull(), row, KNIMEBasedMappingElement.NOT_NULL_IDX);
-                }
-            });
+            for (final int row : getTable().getSelectedRows()) {
+                KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
+                getTableModel().setValueAt(!elem.isNotNull(), row, KNIMEBasedMappingElement.NOT_NULL_IDX);
+            }
+        });
 
         menu.add(item);
     }
@@ -344,13 +347,13 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
                 if (typeHash.add(type.toString())) {
                     final JMenuItem item = new JMenuItem(type.toString());
                     item.addActionListener((final ActionEvent e) -> {
-                            for (final int idx : getTable().getSelectedRows()) {
-                                final KNIMEBasedMappingElement el =
-                                    (KNIMEBasedMappingElement)getTableModel().getElement(idx);
-                                m_sqlTypeEditor.addElement(el.getKnimeType().toString(), type);
-                                getTableModel().setValueAt(type, idx, KNIMEBasedMappingElement.SQL_TYPE_IDX);
-                            }
-                        });
+                        for (final int idx : getTable().getSelectedRows()) {
+                            final KNIMEBasedMappingElement el =
+                                (KNIMEBasedMappingElement)getTableModel().getElement(idx);
+                            m_sqlTypeEditor.addElement(el.getKnimeType().toString(), type);
+                            getTableModel().setValueAt(type, idx, KNIMEBasedMappingElement.SQL_TYPE_IDX);
+                        }
+                    });
                     subMenu.add(item);
                 }
             }
@@ -365,26 +368,26 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     private void createSetToNewTypeMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Set to a new type");
         item.addActionListener((final ActionEvent e) -> {
-                // Shows an input dialog to allow user to input a new type
-                String newType = JOptionPane.showInputDialog(menu, "Enter a new type: ", "Create New Type",
-                    JOptionPane.PLAIN_MESSAGE);
+            // Shows an input dialog to allow user to input a new type
+            String newType =
+                JOptionPane.showInputDialog(menu, "Enter a new type: ", "Create New Type", JOptionPane.PLAIN_MESSAGE);
 
-                if (newType == null) {
-                    // Do nothing, the user click cancel button
-                } else if (newType.isEmpty()) {
-                    // Type cannot be empty, show error dialog
-                    JOptionPane.showMessageDialog(menu, "Type cannot be empty", "Error: Empty Type",
-                        JOptionPane.ERROR_MESSAGE);
-                } else { // Everything is okay, set to new type
-                    newType = newType.trim();
+            if (newType == null) {
+                // Do nothing, the user click cancel button
+            } else if (newType.isEmpty()) {
+                // Type cannot be empty, show error dialog
+                JOptionPane.showMessageDialog(menu, "Type cannot be empty", "Error: Empty Type",
+                    JOptionPane.ERROR_MESSAGE);
+            } else { // Everything is okay, set to new type
+                newType = newType.trim();
 
-                    for (final int row : getTable().getSelectedRows()) {
-                        final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
-                        m_sqlTypeEditor.addElement(elem.getKnimeType().toString(), new SQLTypeUI(newType));
-                        getTableModel().setValueAt(newType, row, KNIMEBasedMappingElement.SQL_TYPE_IDX);
-                    }
+                for (final int row : getTable().getSelectedRows()) {
+                    final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
+                    m_sqlTypeEditor.addElement(elem.getKnimeType().toString(), new SQLTypeUI(newType));
+                    getTableModel().setValueAt(newType, row, KNIMEBasedMappingElement.SQL_TYPE_IDX);
                 }
-            });
+            }
+        });
         menu.add(item);
     }
 }

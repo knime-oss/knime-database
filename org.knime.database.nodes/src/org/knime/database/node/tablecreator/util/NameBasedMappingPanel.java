@@ -132,6 +132,8 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
 
         // Adapts column "SQL Type"
         columnModel.getColumn(NameBasedMappingElement.SQL_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
+        columnModel.getColumn(NameBasedMappingElement.SQL_TYPE_IDX)
+            .setCellRenderer(new StringToLowerCaseCellRenderer());
 
         // Adapts column "Regex"
         int colIdx = NameBasedMappingElement.REGEX_IDX;
@@ -172,7 +174,8 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
      * {@inheritDoc}
      */
     @Override
-    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry, final String dbType) {
+    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
+        final String dbType) {
         m_dbTypeConverterRegistry = dbTypeConverterRegistry;
         super.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
     }

@@ -148,14 +148,13 @@ public class DBReaderNodeModel extends DBNodeModel {
 
         final List<String> knimeTypeConverterIds =
             m_config.getRows().stream().map(row -> row.getKnimeTypeConverterId()).collect(Collectors.toList());
-        final DB2KNIMETypeConverterFactory[] converters =
-            new DB2KNIMETypeConverterFactory[knimeTypeConverterIds.size()];
+        int knimeTypeConverterIdsSize = knimeTypeConverterIds.size();
+        DB2KNIMETypeConverterFactory[] converters = new DB2KNIMETypeConverterFactory[knimeTypeConverterIdsSize];
 
-        int i = 0;
-        for (String converterId : knimeTypeConverterIds) {
-            converters[i] = typeConverterRegistry.getDB2KNIMEConverter(converterId);
-            i++;
+        for (int i = 0; i < knimeTypeConverterIdsSize; i++) {
+            converters[i] = typeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterIds.get(i));
         }
+
         exec.setMessage("Execute query...");
         try (final DBRowOutput rowOutput =
             dbSession.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converters);) {

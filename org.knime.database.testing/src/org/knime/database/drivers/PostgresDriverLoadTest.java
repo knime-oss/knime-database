@@ -33,9 +33,9 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
 
 /**
-*
-* @author Viktor Buria, KNIME.com
-*/
+ *
+ * @author Viktor Buria, KNIME.com
+ */
 @SuppressWarnings("javadoc")
 public class PostgresDriverLoadTest extends AbstractDriverLoadTest {
 

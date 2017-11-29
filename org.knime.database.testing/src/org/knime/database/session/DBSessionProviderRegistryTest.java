@@ -145,7 +145,7 @@ public class DBSessionProviderRegistryTest extends AbstractTest {
 	@Test
 	public void shouldReturnDefaultProvider_whenDBTypeIsNotExists() {
 		// when
-		final DBSessionProviderFactory providerFactorie = m_registry.getProvider(UNKNOWN_DB_TYPE, new Version(1,2,3));
+		final DBSessionProviderFactory providerFactorie = m_registry.getProvider(UNKNOWN_DB_TYPE, new Version(1, 2, 3));
 
 		// then
 		assertThat(providerFactorie, notNullValue());

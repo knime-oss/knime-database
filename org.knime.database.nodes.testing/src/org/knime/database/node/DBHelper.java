@@ -57,8 +57,7 @@ public class DBHelper {
 
 	public static void disposeDatabase() throws SQLException {
 		if (m_connection != null) {
-			try (final Connection connection = getConnection();
-					final Statement statement = connection.createStatement()) {
+			try (final Connection connection = getConnection(); final Statement statement = connection.createStatement()) {
 				statement.execute("DROP ALL OBJECTS");
 			}
 		}

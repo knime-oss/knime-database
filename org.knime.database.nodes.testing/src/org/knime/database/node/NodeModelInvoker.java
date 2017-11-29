@@ -65,23 +65,19 @@ public class NodeModelInvoker {
 	}
 
 	public void saveInternals(final File nodeInternDir, final ExecutionMonitor exec) throws Throwable {
-		invokeMethod("saveInternals", new Class[] { File.class, ExecutionMonitor.class },
-				new Object[] { nodeInternDir, exec });
+		invokeMethod("saveInternals", new Class[] { File.class, ExecutionMonitor.class }, new Object[] { nodeInternDir, exec });
 	}
 
 	public void loadInternals(final File nodeInternDir, final ExecutionMonitor exec) throws Throwable {
-		invokeMethod("loadInternals", new Class[] { File.class, ExecutionMonitor.class },
-				new Object[] { nodeInternDir, exec });
+		invokeMethod("loadInternals", new Class[] { File.class, ExecutionMonitor.class }, new Object[] { nodeInternDir, exec });
 	}
 
 	public PortObjectSpec[] configureModel(final PortObjectSpec[] inSpecs) throws Throwable {
-		return (PortObjectSpec[]) invokeMethod("configureModel", new Class[] { PortObjectSpec[].class },
-				new Object[] { inSpecs });
+		return (PortObjectSpec[]) invokeMethod("configureModel", new Class[] { PortObjectSpec[].class }, new Object[] { inSpecs });
 	}
 
 	public PortObject[] executeModel(final PortObject[] rawData, final ExecutionContext exec) throws Throwable {
-		return (PortObject[]) invokeMethod("executeModel",
-				new Class[] { PortObject[].class, ExecutionEnvironment.class, ExecutionContext.class },
+		return (PortObject[]) invokeMethod("executeModel", new Class[] { PortObject[].class, ExecutionEnvironment.class, ExecutionContext.class },
 				new Object[] { rawData, ExecutionEnvironment.DEFAULT, exec });
 	}
 
@@ -104,8 +100,7 @@ public class NodeModelInvoker {
 		Method getMethod(Class<?> clazz) throws NoSuchMethodException, SecurityException;
 	}
 
-	private Object invokeMethod(final String methodName, final Class<?>[] parameterTypes, final Object[] parameters)
-			throws Throwable {
+	private Object invokeMethod(final String methodName, final Class<?>[] parameterTypes, final Object[] parameters) throws Throwable {
 		final Method method = findMethod(m_nodeModel.getClass(), c -> c.getDeclaredMethod(methodName, parameterTypes));
 		try {
 			return method.invoke(m_nodeModel, parameters);
@@ -114,8 +109,7 @@ public class NodeModelInvoker {
 		}
 	}
 
-	private Method findMethod(final Class<?> lastClazz, final MethodSupplier methodSupplier)
-			throws NoSuchMethodException, SecurityException {
+	private Method findMethod(final Class<?> lastClazz, final MethodSupplier methodSupplier) throws NoSuchMethodException, SecurityException {
 		Class<?> clazz = lastClazz;
 		NoSuchMethodException noMethodException = null;
 		while (clazz != null) {

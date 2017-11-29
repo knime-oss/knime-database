@@ -61,9 +61,8 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc", "boxing", "unchecked"})
-public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends AbstractParametrizedDBTest {
-
+@SuppressWarnings({ "javadoc", "boxing", "unchecked" })
+public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest extends AbstractParametrizedDBTest {
 
 	private final static int BATCH_SIZE = 3;
 	private final static boolean FAIL_ON_ERROR = true;
@@ -72,7 +71,7 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
 	@Rule
-	public ExpectedException thrown= ExpectedException.none();
+	public ExpectedException thrown = ExpectedException.none();
 
 	@Mock
 	private RowInput m_rowInput;
@@ -86,8 +85,8 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 
 	@Test(expected = SQLException.class)
 	public void failInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -101,11 +100,11 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 
 			final DBWriter dbWriter = session.getDBWriter();
 
-			//when
+			// when
 			try {
 				dbWriter.insert(executionMonitor, table, insertParameters);
-			}catch(final SQLException e) {
-				//then
+			} catch (final SQLException e) {
+				// then
 				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(0));
 				throw e;
@@ -117,10 +116,10 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 			throws CanceledExecutionException, SQLException {
 		final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
 		final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-		final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+		final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
 
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-				new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+		final CreateTableParameters tableParameters = CreateTableParameters
+				.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
 
 		final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 		structureManipulator.createTable(executionMonitor, tableParameters);
@@ -128,8 +127,8 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 
 	@Test(expected = SQLException.class)
 	public void failOnInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -143,15 +142,15 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 
 			final DBWriter dbWriter = session.getDBWriter();
 
-			//when
+			// when
 			dbWriter.insert(executionMonitor, table, insertParameters);
 		}
 	}
 
-	@Test(expected=ExecutionException.class)
+	@Test(expected = ExecutionException.class)
 	public void failDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -174,12 +173,13 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 			Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
 			Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0)).thenThrow(InterruptedException.class);
 
-			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, m_rowInput, new String[] {"userid", "username"});
-			//when
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, m_rowInput,
+					new String[] { "userid", "username" });
+			// when
 			try {
 				dbWriter.delete(executionMonitor, table, deleteParameters);
-			}catch(final ExecutionException e){
-				//then
+			} catch (final ExecutionException e) {
+				// then
 				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 				throw e;
@@ -187,46 +187,47 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest  extends Abstr
 		}
 	}
 
-	@Test(expected=CanceledExecutionException.class)
+	@Test(expected = CanceledExecutionException.class)
 	public void failUpdateDatabase_whenUserCancels() throws Exception {
-			//given
-			try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-				final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-				final DBTableName table = new DBTableName("users", "");
-				createTable(session, executionMonitor, table);
+			final DBTableName table = new DBTableName("users", "");
+			createTable(session, executionMonitor, table);
 
-				DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/insert.csv");
-				DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-				Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-				final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/insert.csv");
+			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
 
-				final DBWriter dbWriter = session.getDBWriter();
+			final DBWriter dbWriter = session.getDBWriter();
 
-				dbWriter.insert(executionMonitor, table, insertParameters);
+			dbWriter.insert(executionMonitor, table, insertParameters);
 
-				dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/deleteRowCountGreaterThanBatchSize.csv");
-				rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-				rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
+			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/deleteRowCountGreaterThanBatchSize.csv");
+			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
-				Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
+			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
-				final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
+			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+					new String[] { "userid" });
 
-				//when
-				try {
+			// when
+			try {
 				dbWriter.update(m_executionMonitor, table, updateParameters);
-				} catch (final CanceledExecutionException e) {
-					//then
-					int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
-					Assert.assertThat(actualRowNumbers, Matchers.is(5));
+			} catch (final CanceledExecutionException e) {
+				// then
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-					actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
-					Assert.assertThat(actualRowNumbers, Matchers.is(1));
-					throw e;
-				}
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
+				Assert.assertThat(actualRowNumbers, Matchers.is(1));
+				throw e;
 			}
 		}
+	}
 
 }

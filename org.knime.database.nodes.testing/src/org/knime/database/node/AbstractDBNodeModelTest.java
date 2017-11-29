@@ -63,8 +63,8 @@ public abstract class AbstractDBNodeModelTest<M extends NodeModel> extends Abstr
 		final DBConnectionProperties connProperties = new DBConnectionProperties(DBHelper.JDBC_URL, "", "");
 		final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
 		final JdbcProperties jdbcProperties = new JdbcProperties(Collections.emptyMap());
-		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, new Version(1, 0, 0),
-				SESSION_ID, driverDefinition, connProperties, knimeProperties, jdbcProperties);
+		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, new Version(1, 0, 0), SESSION_ID, driverDefinition, connProperties,
+				knimeProperties, jdbcProperties);
 
 		m_dbSession = DBSessionCache.getInstance().getOrCreate(sessionInfo);
 	}

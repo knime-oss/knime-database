@@ -69,10 +69,8 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 	}
 
 	private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-		final DBSessionParameters sessionParameters = new DBSessionParameters(
-				connectionProvider, m_knimedbProperties, m_transactionHandler);
-		return new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator,
-				m_statementGenerator);
+		final DBSessionParameters sessionParameters = new DBSessionParameters(connectionProvider, m_knimedbProperties, m_transactionHandler);
+		return new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);
 	}
 
 	@Test
@@ -98,8 +96,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().build();
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(
-				m_database.connectionProvider());
+		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
 		final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
@@ -130,8 +127,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().build();
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(
-				m_database.connectionProvider());
+		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
 		final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
@@ -160,14 +156,12 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().build();
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(
-				m_database.connectionProvider());
+		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
 		final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
 		final DBKey[] keys = new DBKey[0];
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys)
-				.withTemporary(true).build();
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withTemporary(true).build();
 
 		// when
 		structureManipulator.createTable(m_executionMonitor, tableParameters);
@@ -182,14 +176,12 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build();
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(
-				m_database.connectionProvider());
+		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
 		final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
 		final DBKey[] keys = new DBKey[0];
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys)
-				.withIfNotExists(true).build();
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withIfNotExists(true).build();
 
 		// when
 		structureManipulator.createTable(m_executionMonitor, tableParameters);
@@ -204,14 +196,12 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().build();
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(
-				m_database.connectionProvider());
+		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
 		final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
 		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
 		final DBKey[] keys = new DBKey[0];
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys)
-				.withAdditionalSQLStatement("; SELECT 1").build();
+		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withAdditionalSQLStatement("; SELECT 1").build();
 
 		// when
 		structureManipulator.createTable(m_executionMonitor, tableParameters);
@@ -226,8 +216,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 		m_database = H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build();
 		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(
-				m_database.connectionProvider());
+		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
 		final DBTableName table = new DBTableName("CREATE_AS_SELECT_TABLE", "PUBLIC");
 		final SQLQuery query = new SQLQuery("SELECT COL1, COL2 FROM PUBLIC.TEST_TABLE");

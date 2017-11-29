@@ -86,8 +86,7 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 		m_nodeModelInvoker.saveSettingsTo(settings);
 	}
 
-	protected PortObjectSpec[] applyConfiureDialog(final NodeSettingsRO settings,
-			final PortObjectSpec[] portObjectSpecs) throws Throwable {
+	protected PortObjectSpec[] applyConfiureDialog(final NodeSettingsRO settings, final PortObjectSpec[] portObjectSpecs) throws Throwable {
 		m_nodeModelInvoker.resetModel();
 		m_nodeModelInvoker.loadSettingsFrom(settings);
 		return m_nodeModelInvoker.configureModel(portObjectSpecs);

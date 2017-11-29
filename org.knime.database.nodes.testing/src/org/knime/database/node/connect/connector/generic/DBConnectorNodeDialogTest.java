@@ -73,8 +73,7 @@ public class DBConnectorNodeDialogTest extends AbstractNodeDialogTest<DBConnecto
 
 		sessionSettings.saveSettingsTo(settings);
 
-		final SettingsModelAuthentication modelAuthentication = new SettingsModelAuthentication("authentication",
-				AuthenticationType.USER_PWD);
+		final SettingsModelAuthentication modelAuthentication = new SettingsModelAuthentication("authentication", AuthenticationType.USER_PWD);
 		modelAuthentication.saveSettingsTo(settings);
 
 		final PortObjectSpec[] specs = new PortObjectSpec[0];

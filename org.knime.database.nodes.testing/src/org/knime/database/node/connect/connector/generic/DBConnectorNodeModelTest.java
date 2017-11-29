@@ -175,8 +175,8 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	}
 
 	private void applyAuthentication(final NodeSettingsWO settings) {
-		final SettingsModelAuthentication authentication = new SettingsModelAuthentication(
-				DBConnectorNodeModel.CONFIG_AUTHENTICATION, AuthenticationType.USER_PWD);
+		final SettingsModelAuthentication authentication = new SettingsModelAuthentication(DBConnectorNodeModel.CONFIG_AUTHENTICATION,
+				AuthenticationType.USER_PWD);
 		authentication.setValues(SettingsModelAuthentication.AuthenticationType.USER_PWD, null, "user", "password");
 		authentication.saveSettingsTo(settings);
 	}

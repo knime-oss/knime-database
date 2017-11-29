@@ -49,8 +49,7 @@ public class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 
 		@SuppressWarnings("boxing")
 		private OracleBuilder() {
-			super(DBType.ORACLE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST),
-					Integer.valueOf(PROPERTIES.get(PORT)));
+			super(DBType.ORACLE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.valueOf(PROPERTIES.get(PORT)));
 		}
 
 		public OracleBuilder withSID(final String sid) {
@@ -64,8 +63,7 @@ public class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 		public OracleDatabase build() throws SQLException {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_sid;
-			return new OracleDatabase(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool,
-					m_connectionPoolSize, m_initialScript));
+			return new OracleDatabase(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript));
 		}
 
 	}

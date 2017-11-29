@@ -140,7 +140,8 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 	}
 
 	@SuppressWarnings("resource")
-	private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt) throws CanceledExecutionException, SQLException, IOException {
+	private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt)
+			throws CanceledExecutionException, SQLException, IOException {
 
 		final DBReader dbReader = session.getDBReader();
 		final SQLQuery sqlQuery = new SQLQuery(sqlSelectStmt);
@@ -156,17 +157,18 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 
 		final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-		//TODO
-		//now these tests are running with fixed converters, it was an oracle problem with default numeric,
-		//need to change back when the database specific converters are ready
+		// TODO
+		// now these tests are running with fixed converters, it was an oracle problem
+		// with default numeric,
+		// need to change back when the database specific converters are ready
 
-		//original:
-		//		for (int i=0;i < columnCount; i++) {
-		//			//TODO decide if we using only the default
-		//			converterFactories[i] = typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
-		//			readDataMap.put(i, new ArrayList<>());
-		//		}
-
+		// original:
+		// for (int i=0;i < columnCount; i++) {
+		// //TODO decide if we using only the default
+		// converterFactories[i] =
+		// typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
+		// readDataMap.put(i, new ArrayList<>());
+		// }
 
 		converterFactories[0] = DBTypeConverterInteger.INSTANCE;
 		converterFactories[1] = DBTypeConverterString.INSTANCE;
@@ -237,7 +239,8 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 			Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
 			Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0)).thenThrow(InterruptedException.class);
 
-			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, m_rowInput, new String[] { "userid", "username" });
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, m_rowInput,
+					new String[] { "userid", "username" });
 			// when
 			try {
 				dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -275,7 +278,8 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 
 			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
-			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" }, new String[] { "userid" });
+			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+					new String[] { "userid" });
 
 			// when
 			try {
@@ -292,13 +296,14 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 		}
 	}
 
-	private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table) throws CanceledExecutionException, SQLException {
+	private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
+			throws CanceledExecutionException, SQLException {
 		final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
 		final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
 		final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
 
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[] {
-						new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
+		final CreateTableParameters tableParameters = CreateTableParameters
+				.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
 
 		final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 		structureManipulator.createTable(executionMonitor, tableParameters);

@@ -28,8 +28,7 @@ import org.knime.database.test.Database;
 import org.knime.database.test.Database.DatabaseBuilder;
 
 @SuppressWarnings({ "unchecked", "rawtypes" })
-abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database>
-		implements DatabaseBuilder<B, D> {
+abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> implements DatabaseBuilder<B, D> {
 
 	protected static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
 
@@ -39,7 +38,7 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database>
 
 	protected boolean m_hasConnectionPool = false;
 
-	protected int m_connectionPoolSize = 10; //Default value
+	protected int m_connectionPoolSize = 10; // Default value
 
 	protected String m_initialScript;
 
@@ -77,7 +76,6 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database>
 		m_jdbcProperties.put(key, value);
 		return (B) this;
 	}
-
 
 	@Override
 	public B withConnectionPool() {

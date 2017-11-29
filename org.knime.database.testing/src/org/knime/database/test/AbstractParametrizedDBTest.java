@@ -37,8 +37,7 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
 		return generateData(database -> database.getDbType().getDescription());
 	}
 
-	private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction)
-			throws SQLException {
+	private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction) throws SQLException {
 		final Database<?>[] databases = DatabaseRegistry.getSupportedDatabases();
 		final Object[][] data = new Object[databases.length][2];
 		for (int i = 0; i < databases.length; i++) {

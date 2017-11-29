@@ -49,8 +49,7 @@ public class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
 		@SuppressWarnings("boxing")
 		private MySqlBuilder() {
-			super(DBType.MY_SQL, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST),
-					Integer.valueOf(PROPERTIES.get(PORT)));
+			super(DBType.MY_SQL, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.valueOf(PROPERTIES.get(PORT)));
 			withJdbcProperty("useSSL", "false");
 			withJdbcProperty("allowMultiQueries", "true");
 		}
@@ -66,8 +65,7 @@ public class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 		public MySQLDatabase build() throws SQLException {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;
-			return new MySQLDatabase(
-					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript));
+			return new MySQLDatabase(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript));
 		}
 
 	}

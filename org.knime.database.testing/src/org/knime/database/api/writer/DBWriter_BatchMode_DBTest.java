@@ -63,9 +63,8 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc", "boxing", "unchecked"})
-public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
-
+@SuppressWarnings({ "javadoc", "boxing", "unchecked" })
+public class DBWriter_BatchMode_DBTest extends AbstractParametrizedDBTest {
 
 	private final static int BATCH_SIZE = 3;
 	private final static boolean FAIL_ON_ERROR = false;
@@ -74,7 +73,7 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
 	@Rule
-	public ExpectedException thrown= ExpectedException.none();
+	public ExpectedException thrown = ExpectedException.none();
 
 	@Mock
 	private RowInput m_rowInput;
@@ -85,8 +84,8 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 
 	@Test
 	public void canInsertRowsToDatabase() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -100,10 +99,10 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 
 			final DBWriter dbWriter = session.getDBWriter();
 
-			//when
+			// when
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			//then
+			// then
 			int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
@@ -114,8 +113,8 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 
 	@Test
 	public void canDeleteFromDatabase_whenRowCountIsGreaterThanBatchSize() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -134,12 +133,13 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/deleteRowCountGreaterThanBatchSize.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"userid", "username"});
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput,
+					new String[] { "userid", "username" });
 
-			//when
+			// when
 			dbWriter.delete(executionMonitor, table, deleteParameters);
 
-			//then
+			// then
 			int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(3));
 
@@ -150,8 +150,8 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 
 	@Test
 	public void canDeleteFromDatabase_whenRowCountIsLessThanBatchSize() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -170,12 +170,13 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/deleteRowCountLessThanBatchSize.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"userid", "username"});
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput,
+					new String[] { "userid", "username" });
 
-			//when
+			// when
 			dbWriter.delete(executionMonitor, table, deleteParameters);
 
-			//then
+			// then
 			int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
@@ -184,10 +185,10 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 		}
 	}
 
-	@Test(expected=ExecutionException.class)
+	@Test(expected = ExecutionException.class)
 	public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -210,12 +211,13 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 			Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
 			Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0)).thenThrow(InterruptedException.class);
 
-			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, m_rowInput, new String[] {"userid", "username"});
-			//when
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, m_rowInput,
+					new String[] { "userid", "username" });
+			// when
 			try {
 				dbWriter.delete(executionMonitor, table, deleteParameters);
-			}catch(final ExecutionException e){
-				//then
+			} catch (final ExecutionException e) {
+				// then
 				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 				throw e;
@@ -223,11 +225,10 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 		}
 	}
 
-
 	@Test
 	public void canUpdateDatabase_whenRowCountIsGreaterThanBatchSize() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -247,12 +248,13 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
-			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
+			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+					new String[] { "userid" });
 
-			//when
+			// when
 			dbWriter.update(executionMonitor, table, updateParameters);
 
-			//then
+			// then
 			int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
@@ -267,11 +269,10 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 		}
 	}
 
-
 	@Test
 	public void canUpdateDatabase_whenRowCountIsLessThanBatchSize() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -291,12 +292,13 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
-			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
+			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+					new String[] { "userid" });
 
-			//when
+			// when
 			dbWriter.update(executionMonitor, table, updateParameters);
 
-			//then
+			// then
 			int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
@@ -308,12 +310,10 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 		}
 	}
 
-
-
 	@Test
 	public void canMergeDatabase() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -334,19 +334,20 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
-			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
+			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+					new String[] { "userid" });
 
-			//when
+			// when
 			dbWriter.merge(executionMonitor, table, mergeParameters);
 
-			//then
+			// then
 			if (DBType.ORACLE.equals(m_type)) {
 				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
 				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(2));
-			}else {
+			} else {
 				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
@@ -358,8 +359,8 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 
 	@Test
 	public void canMergeDatabase_WithPrimaryKeyProblemsInTheSameBatch() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -380,19 +381,20 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
-			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
+			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+					new String[] { "userid" });
 
-			//when
+			// when
 			dbWriter.merge(executionMonitor, table, mergeParameters);
 
-			//then
+			// then
 			if (DBType.ORACLE.equals(m_type)) {
 				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
 				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(1));
-			}else {
+			} else {
 				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
@@ -407,10 +409,10 @@ public class DBWriter_BatchMode_DBTest  extends AbstractParametrizedDBTest {
 
 		final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
 		final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-		final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+		final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
 
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-				new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+		final CreateTableParameters tableParameters = CreateTableParameters
+				.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
 
 		final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 		structureManipulator.createTable(executionMonitor, tableParameters);

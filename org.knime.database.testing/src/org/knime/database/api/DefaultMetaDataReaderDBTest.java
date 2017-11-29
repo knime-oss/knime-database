@@ -60,8 +60,7 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 		m_typeRegistry = new DefaultDBTypeConverterRegistry();
 
 		// when
-		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(),
-				m_dbStatmentManipulator, m_typeRegistry);
+		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(), m_dbStatmentManipulator, m_typeRegistry);
 
 		final SQLQuery query = new SQLQuery("SELECT * FROM users");
 		final DBDataObject actual = metaDataReader.getDBDataObject(executionMonitor, query);

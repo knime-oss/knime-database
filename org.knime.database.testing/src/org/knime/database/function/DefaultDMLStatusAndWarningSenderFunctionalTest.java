@@ -61,11 +61,9 @@ import org.mockito.junit.MockitoRule;
 @SuppressWarnings("javadoc")
 public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractParametrizedDBTest {
 
-
 	public DefaultDMLStatusAndWarningSenderFunctionalTest(final String testsetName, final Database<?> database) {
 		super(testsetName, database);
 	}
-
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
@@ -85,7 +83,6 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
 	@Mock
 	private DMLWarningListener m_secondDMLWarningListener;
 
-
 	@Test
 	public void test() {
 		assertTrue(true);
@@ -96,61 +93,56 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
 	public void givenOneWarningListeners_canSendDMLStatusesWithValidWarnings() throws Exception {
 		// given
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database);
-			 final Connection connection = session.getConnection();
-			 final PreparedStatement ps1 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");
-			 final PreparedStatement ps2 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");) {
+				final Connection connection = session.getConnection();
+				final PreparedStatement ps1 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");
+				final PreparedStatement ps2 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");) {
 
 			final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 			dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
 
-			createTableFromSQL(connection, "CREATE TABLE user1"+
-								 		   "( " +
-						                   "userid integer, " +
-						                   "username VARCHAR(255), " +
-						                   "CONSTRAINT PK_USERID PRIMARY KEY (userid), " +
-						                   "CONSTRAINT CHK_USERID CHECK (userid < 5), " +
-						                   "CONSTRAINT CHK_USERNAME CHECK (username <> 'user3') "+
-						                   ")");
+			createTableFromSQL(connection,
+					"CREATE TABLE user1" + "( " + "userid integer, " + "username VARCHAR(255), " + "CONSTRAINT PK_USERID PRIMARY KEY (userid), "
+							+ "CONSTRAINT CHK_USERID CHECK (userid < 5), " + "CONSTRAINT CHK_USERNAME CHECK (username <> 'user3') " + ")");
 
-	        //first batch
-	        ps1.setInt(1, 1);
-	        ps1.setString(2, "user1");
-	        ps1.addBatch();
+			// first batch
+			ps1.setInt(1, 1);
+			ps1.setString(2, "user1");
+			ps1.addBatch();
 
-	        int secondId = 6;
-	        if (DBType.MY_SQL.equals(m_type)) {
-	        	secondId = 1;
-	        }
+			int secondId = 6;
+			if (DBType.MY_SQL.equals(m_type)) {
+				secondId = 1;
+			}
 
-	        ps1.setInt(1, secondId);
-	        ps1.setString(2, "user2");
-	        ps1.addBatch();
+			ps1.setInt(1, secondId);
+			ps1.setString(2, "user2");
+			ps1.addBatch();
 
-	        //second batch
-	        ps2.setInt(1, 7);
-	        ps2.setString(2, "user1");
-	        ps2.addBatch();
-	        ps2.setInt(1, 2);
-	        ps2.setString(2, "user3");
-	        ps2.addBatch();
+			// second batch
+			ps2.setInt(1, 7);
+			ps2.setString(2, "user1");
+			ps2.addBatch();
+			ps2.setInt(1, 2);
+			ps2.setString(2, "user3");
+			ps2.addBatch();
 
-	        final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
-	        final ArgumentCaptor<DMLStatus[]> dmlStatusSecondCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
+			final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
+			final ArgumentCaptor<DMLStatus[]> dmlStatusSecondCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
 
 			final List<DataRow> dataRowsFirstBatch = new ArrayList<>();
-			dataRowsFirstBatch.add(new DefaultRow("1", new StringCell("user1"), new IntCell(1) ));
-			dataRowsFirstBatch.add(new DefaultRow("6", new StringCell("user2"), new IntCell(6) ));
+			dataRowsFirstBatch.add(new DefaultRow("1", new StringCell("user1"), new IntCell(1)));
+			dataRowsFirstBatch.add(new DefaultRow("6", new StringCell("user2"), new IntCell(6)));
 
 			final List<DataRow> dataRowsSecondBatch = new ArrayList<>();
-			dataRowsSecondBatch.add(new DefaultRow("7", new StringCell("user1"), new IntCell(1) ));
-			dataRowsSecondBatch.add(new DefaultRow("2", new StringCell("user3"), new IntCell(6) ));
+			dataRowsSecondBatch.add(new DefaultRow("7", new StringCell("user1"), new IntCell(1)));
+			dataRowsSecondBatch.add(new DefaultRow("2", new StringCell("user3"), new IntCell(6)));
 
-			//when
+			// when
 
 			int[] results = null;
 			try {
 				results = ps1.executeBatch();
-			}catch(final SQLException e) {
+			} catch (final SQLException e) {
 				if (e instanceof BatchUpdateException) {
 					results = ((BatchUpdateException) e).getUpdateCounts();
 				}
@@ -161,12 +153,11 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
 			verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
 			final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
 
-
 			dmlStatusAndWarningSender.addStatusListener(m_secondDMLStatusListener);
 
 			try {
 				results = ps2.executeBatch();
-			}catch(final SQLException e) {
+			} catch (final SQLException e) {
 				if (e instanceof BatchUpdateException) {
 					results = ((BatchUpdateException) e).getUpdateCounts();
 				}
@@ -174,12 +165,12 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
 				dmlStatusAndWarningSender.sendStatusesToListeners(dataRowsSecondBatch, results, e);
 			}
 
-			//then
+			// then
 
-			if (DBType.H2.equals(m_type) || DBType.MS_SQL_SERVER.equals(m_type) ) {
+			if (DBType.H2.equals(m_type) || DBType.MS_SQL_SERVER.equals(m_type)) {
 				assertEquals(1L, firstCapturedStatuses.get(0)[0].getNoOfRowsAffected());
 				assertThat(firstCapturedStatuses.get(0)[1].getWarning().getMessage(), Matchers.containsString("CHK_USERID"));
-			}else {
+			} else {
 				assertEquals(-3L, firstCapturedStatuses.get(0)[0].getNoOfRowsAffected());
 				assertThat(firstCapturedStatuses.get(0)[1].getWarning().getMessage(), Matchers.containsString("Some of the rows could"));
 			}
@@ -187,10 +178,10 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
 			verify(m_secondDMLStatusListener, times(1)).accept(dmlStatusSecondCaptor.capture());
 			final List<DMLStatus[]> secondCapturedStatuses = dmlStatusSecondCaptor.getAllValues();
 
-			if (DBType.H2.equals(m_type) || DBType.MS_SQL_SERVER.equals(m_type) ) {
+			if (DBType.H2.equals(m_type) || DBType.MS_SQL_SERVER.equals(m_type)) {
 				assertThat(secondCapturedStatuses.get(0)[0].getWarning().getMessage(), Matchers.containsString("CHK_USERID"));
 				assertThat(secondCapturedStatuses.get(0)[1].getWarning().getMessage(), Matchers.containsString("CHK_USERNAME"));
-			}else {
+			} else {
 				assertThat(secondCapturedStatuses.get(0)[0].getWarning().getMessage(), Matchers.containsString("Some of the rows could"));
 				assertThat(secondCapturedStatuses.get(0)[1].getWarning().getMessage(), Matchers.containsString("Some of the rows could"));
 			}
@@ -201,14 +192,10 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
 		}
 	}
 
-
 	private void createTableFromSQL(final Connection connection, final String sql) throws SQLException {
 		final Statement stmt = connection.createStatement();
 		stmt.executeUpdate(sql);
 		stmt.close();
 	}
-
-
-
 
 }

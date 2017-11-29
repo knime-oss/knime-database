@@ -44,7 +44,7 @@ import au.com.bytecode.opencsv.CSVReader;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc","boxing","unused"})
+@SuppressWarnings({ "javadoc", "boxing", "unused" })
 public class DataTableFromCSV {
 
 	private final List<String> m_columnNameList;
@@ -52,7 +52,8 @@ public class DataTableFromCSV {
 	private final List<FromSimpleString> m_cellFactoryList;
 	private List<DataRow> m_dataRowsList;
 
-	/**Constructor for class ColumnSpecification.
+	/**
+	 * Constructor for class ColumnSpecification.
 	 *
 	 */
 	private DataTableFromCSV() {
@@ -63,16 +64,15 @@ public class DataTableFromCSV {
 		m_dataRowsList = new ArrayList<>();
 	}
 
-
 	public static DataTableFromCSV createDataTableMockFromCSV(final String fileName) throws IOException {
 
-		try(final CSVReader reader = new CSVReader(new FileReader(fileName), ',')){
+		try (final CSVReader reader = new CSVReader(new FileReader(fileName), ',')) {
 			final DataTableFromCSV dataTableFromCSV = new DataTableFromCSV();
 
 			final String[] columnSpecifications = reader.readNext();
 
 			for (final String columnNameAndType : columnSpecifications) {
-				final String[]columnSpecArray = columnNameAndType.split(":");
+				final String[] columnSpecArray = columnNameAndType.split(":");
 				dataTableFromCSV.addColumn(columnSpecArray[0], columnSpecArray[1]);
 			}
 
@@ -86,7 +86,7 @@ public class DataTableFromCSV {
 			Integer cnt = 0;
 			while ((data = reader.readNext()) != null) {
 				final DataCell[] dataCells = new DataCell[data.length];
-				for (int i=0; i< data.length;i++) {
+				for (int i = 0; i < data.length; i++) {
 					dataCells[i] = cellFactories[i].createCell(data[i]);
 				}
 				dataRowList.add(new DefaultRow(cnt.toString(), dataCells));
@@ -107,14 +107,26 @@ public class DataTableFromCSV {
 		FromSimpleString factoryType = null;
 		DataType columnType = null;
 
-		switch(columnTypeString) {
-			case "int": columnType = IntCell.TYPE; factoryType = new IntCellFactory(); break;
-			case "string": columnType = StringCell.TYPE; factoryType = new StringCellFactory(); break;
-			case "double": columnType = DoubleCell.TYPE; factoryType = new DoubleCellFactory(); break;
-			case "boolean": columnType = BooleanCell.TYPE; factoryType = new BooleanCellFactory(); break;
-			default: break;
+		switch (columnTypeString) {
+		case "int":
+			columnType = IntCell.TYPE;
+			factoryType = new IntCellFactory();
+			break;
+		case "string":
+			columnType = StringCell.TYPE;
+			factoryType = new StringCellFactory();
+			break;
+		case "double":
+			columnType = DoubleCell.TYPE;
+			factoryType = new DoubleCellFactory();
+			break;
+		case "boolean":
+			columnType = BooleanCell.TYPE;
+			factoryType = new BooleanCellFactory();
+			break;
+		default:
+			break;
 		}
-
 
 		m_cellFactoryList.add(factoryType);
 		m_columnTypeList.add(columnType);

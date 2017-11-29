@@ -47,8 +47,7 @@ public class DefaultDBValidator implements DBValidator {
 	@Override
 	public Boolean hasTable(final String tableName) throws SQLException {
 		final String sql = forMetadataOnly("SELECT 1 as tmpcol FROM " + tableName);
-		try (Statement statement = m_connection.createStatement();
-				ResultSet rs = m_connection.createStatement().executeQuery(sql)) {
+		try (Statement statement = m_connection.createStatement(); ResultSet rs = m_connection.createStatement().executeQuery(sql)) {
 			return TRUE;
 		} catch (final Exception e) {
 			return FALSE;

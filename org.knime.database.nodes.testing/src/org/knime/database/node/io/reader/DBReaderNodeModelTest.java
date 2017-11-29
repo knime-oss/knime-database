@@ -82,8 +82,7 @@ public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeM
 		openConfigureDialog(settings);
 
 		// when
-		final PortObjectSpec[] actualPortSpec = applyConfiureDialog(settings,
-				new PortObjectSpec[] { createDataPortObjectSpec() });
+		final PortObjectSpec[] actualPortSpec = applyConfiureDialog(settings, new PortObjectSpec[] { createDataPortObjectSpec() });
 
 		// then
 		assertThat(actualPortSpec, arrayWithSize(1));
@@ -100,12 +99,10 @@ public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeM
 		// given
 		canConfigureNode();
 
-		DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20));"
-				+ "insert into user_table values (1, 'John');");
+		DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20));" + "insert into user_table values (1, 'John');");
 
 		// when
-		final PortObject[] actualPorts = executeNode(
-				new PortObject[] { null, new DBDataPortObject(SESSION_ID, getDBDataObject()) });
+		final PortObject[] actualPorts = executeNode(new PortObject[] { null, new DBDataPortObject(SESSION_ID, getDBDataObject()) });
 
 		// then
 		assertThat(actualPorts, arrayWithSize(2));
@@ -118,8 +115,7 @@ public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeM
 
 	private DBDataObject getDBDataObject() {
 		return DBDataHelper.createDBDataObject("SELECT * FROM PUBLIC.USER_TABLE", new String[] { "USERID", "USERNAME" },
-				new DataType[] { IntCell.TYPE, StringCell.TYPE },
-				new JDBCType[] { JDBCType.INTEGER, JDBCType.VARCHAR });
+				new DataType[] { IntCell.TYPE, StringCell.TYPE }, new JDBCType[] { JDBCType.INTEGER, JDBCType.VARCHAR });
 	}
 
 }

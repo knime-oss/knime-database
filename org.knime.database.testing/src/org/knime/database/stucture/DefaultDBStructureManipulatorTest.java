@@ -77,15 +77,12 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 		when(m_connectionProvider.getConnection()).thenReturn(m_connection);
 		when(m_statementGenerator.getDBTableStatmentCreator()).thenReturn(m_statmentCreator);
 		m_parameters = new DropTableParameters(new DBTableName("myTable"), false);
-		final DBSessionParameters sessionParameters = new DBSessionParameters(
-				m_connectionProvider, m_knimedbProperties, m_transactionHandler);
-		structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator,
-				m_statementGenerator);
+		final DBSessionParameters sessionParameters = new DBSessionParameters(m_connectionProvider, m_knimedbProperties, m_transactionHandler);
+		structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);
 	}
 
 	@Test(expected = CanceledExecutionException.class)
-	public void shouldThrowException_whenDropTableAndExecutionCanceled()
-			throws CanceledExecutionException, SQLException {
+	public void shouldThrowException_whenDropTableAndExecutionCanceled() throws CanceledExecutionException, SQLException {
 		// given
 		doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
@@ -112,8 +109,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	}
 
 	@Test(expected = CanceledExecutionException.class)
-	public void shouldThrowException_whenCreateTableAndExecutionCanceled()
-			throws CanceledExecutionException, SQLException {
+	public void shouldThrowException_whenCreateTableAndExecutionCanceled() throws CanceledExecutionException, SQLException {
 		// given
 		doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 

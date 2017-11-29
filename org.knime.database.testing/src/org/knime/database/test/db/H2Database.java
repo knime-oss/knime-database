@@ -98,15 +98,13 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_schema;
 			final String initialUrl = createInitialUrl(m_schema, m_properties);
-			return new H2Database(
-					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript)
-							.withInitialUrl(initialUrl));
+			return new H2Database(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript)
+					.withInitialUrl(initialUrl));
 		}
 
 		private String createInitialUrl(final String name, final Map<String, String> properties) {
 			Objects.requireNonNull(name);
-			return new StringBuilder(DB_URL_PREFIX).append(name).append(createInitialUrlParameterString(properties))
-					.toString();
+			return new StringBuilder(DB_URL_PREFIX).append(name).append(createInitialUrlParameterString(properties)).toString();
 		}
 
 		private String createInitialUrlParameterString(final Map<String, String> properties) {
@@ -114,8 +112,7 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 			final StringBuilder paramsBuilder = new StringBuilder();
 			for (final Map.Entry<String, String> property : properties.entrySet()) {
 				if (property.getValue() != null) {
-					paramsBuilder.append(';').append(property.getKey()).append('=')
-							.append(normalizeString(property.getValue()));
+					paramsBuilder.append(';').append(property.getKey()).append('=').append(normalizeString(property.getValue()));
 				}
 			}
 			return paramsBuilder.toString();

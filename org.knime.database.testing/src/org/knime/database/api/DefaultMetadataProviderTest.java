@@ -42,8 +42,9 @@ import org.knime.database.test.Database;
 @SuppressWarnings("javadoc")
 public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 
-
-	/**Constructor for class DefaultMetadataProviderTest.
+	/**
+	 * Constructor for class DefaultMetadataProviderTest.
+	 * 
 	 * @param testsetName
 	 * @param database
 	 */
@@ -55,7 +56,7 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 	@SuppressWarnings("boxing")
 	public void canFetchMetadata() throws Exception {
 
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 			final DBMetadataProvider metadataProvider = session.getDBMetadataProvider();
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
@@ -63,10 +64,10 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 			final DBTableName table = new DBTableName("users", "");
 			final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
 			final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
-			final DBColumn[] dbColumns =  new DBColumn[] { userIdColumn, userNameColumn };
+			final DBColumn[] dbColumns = new DBColumn[] { userIdColumn, userNameColumn };
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+			final CreateTableParameters tableParameters = CreateTableParameters
+					.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
 
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);

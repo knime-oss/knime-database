@@ -30,9 +30,8 @@ import org.mockito.MockitoAnnotations;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc","static-access"})
+@SuppressWarnings({ "javadoc", "static-access" })
 public class DBReaderDBTest extends AbstractDBTest {
-
 
 	@Mock
 	private DBSession m_dbSession;
@@ -63,8 +62,8 @@ public class DBReaderDBTest extends AbstractDBTest {
 
 		// given
 
-		Mockito.when(m_db2KNIMETypeConverterFactory.getConverter(Mockito.any(), Mockito.any(), Mockito.any(),
-				Mockito.anyInt())).thenReturn(m_db2KNIMETypeConverter);
+		Mockito.when(m_db2KNIMETypeConverterFactory.getConverter(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyInt()))
+				.thenReturn(m_db2KNIMETypeConverter);
 
 		final DataType dataType = DataType.getType(StringCell.class);
 		Mockito.when(m_db2KNIMETypeConverterFactory.getKNIMEType()).thenReturn(dataType);
@@ -72,17 +71,15 @@ public class DBReaderDBTest extends AbstractDBTest {
 		final StringCell stringCellJohn = new StringCell("John");
 		final StringCell stringCellSarah = new StringCell("Sarah");
 
-		Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn,
-				stringCellSarah);
+		Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn, stringCellSarah);
 
 		final KNIMEDBProperties knimeDBProperties = new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
 
-		final String initScript = "CREATE TABLE USER(username VARCHAR (256)); "
-				+ "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
+		final String initScript = "CREATE TABLE USER(username VARCHAR (256)); " + "INSERT INTO USER(username) VALUES ('John'); "
+				+ "INSERT INTO USER(username) VALUES ('Sarah')";
 		m_database = H2Database.builder().withInitialScript(initScript).build();
 
 		Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(m_database.connect());
-
 
 		Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(m_dbConnectionManager, knimeDBProperties));
 
@@ -94,10 +91,8 @@ public class DBReaderDBTest extends AbstractDBTest {
 		final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
 		final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
-
-
 		// when
-		try(final DBRowOutput dbRowOutput = dbReader.readTable(m_executionMonitor, sqlQuery, blobFactory, db2KNIMETypeConverterFactories)){
+		try (final DBRowOutput dbRowOutput = dbReader.readTable(m_executionMonitor, sqlQuery, blobFactory, db2KNIMETypeConverterFactories)) {
 
 			// then
 			final List<String> dataRowList = new ArrayList<>();

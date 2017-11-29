@@ -30,8 +30,7 @@ public class DatabaseConnectionDBTest extends AbstractParametrizedDBTest {
 	@Test
 	public void canCreateDatabaseConnection() throws Exception {
 		// when
-		try (final Connection actualConnection = m_database.connect();
-				final Statement actualStatement = actualConnection.createStatement()) {
+		try (final Connection actualConnection = m_database.connect(); final Statement actualStatement = actualConnection.createStatement()) {
 			actualStatement.execute(CREATE_TABLE_SCRIPT);
 
 			// then
@@ -39,12 +38,10 @@ public class DatabaseConnectionDBTest extends AbstractParametrizedDBTest {
 				assertThat(actualConnection.isValid(5), CoreMatchers.is(Boolean.TRUE));
 			} catch (final AbstractMethodError e) {
 				try (final Statement statement = actualConnection.createStatement()) {
-					assertThat(statement.execute(m_database.getValidator().getValidateConnectionQuery()),
-							is(Boolean.TRUE));
+					assertThat(statement.execute(m_database.getValidator().getValidateConnectionQuery()), is(Boolean.TRUE));
 				}
 			}
-			assertThat(actualConnection.getMetaData().getDatabaseProductName(),
-					is(m_validator.getDatabaseProductName()));
+			assertThat(actualConnection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
 		}
 	}
 

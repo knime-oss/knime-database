@@ -63,11 +63,10 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
 			final DBTableName table = new DBTableName(userTable, "");
-			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
-					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false) };
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false),
+					new DBColumn("username", "varchar(20)", false) };
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0])
-					.build();
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
 			// when
@@ -89,11 +88,11 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
 			final DBTableName table = new DBTableName(tableWithPK, "");
-			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
-					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true) };
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false),
+					new DBColumn("username", "varchar(20)", true) };
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] { new DBKey("pk01", Collections.singleton(dbColumns[0]), true) }).build();
+			final CreateTableParameters tableParameters = CreateTableParameters
+					.builder(table, dbColumns, new DBKey[] { new DBKey("pk01", Collections.singleton(dbColumns[0]), true) }).build();
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
 			// when
@@ -110,11 +109,9 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 			expectPKNames.put(DBType.MY_SQL, "primary");
 
 			m_validator.verifyMetadata(metadata -> {
-				try (final ResultSet rs = metadata.getPrimaryKeys(null, null,
-						expectTableNames.getOrDefault(m_type, tableWithPK))) {
+				try (final ResultSet rs = metadata.getPrimaryKeys(null, null, expectTableNames.getOrDefault(m_type, tableWithPK))) {
 					assertThat(rs.next(), is(TRUE));
-					assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(),
-							is(expectPKNames.getOrDefault(m_type, "pk01")));
+					assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(), is(expectPKNames.getOrDefault(m_type, "pk01")));
 					assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));
 					assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is("userid"));
 					assertThat(rs.next(), is(FALSE));
@@ -135,11 +132,10 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
 			final DBTableName table = new DBTableName(tempTable, "");
-			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
-					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true) };
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false),
+					new DBColumn("username", "varchar(20)", true) };
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0])
-					.withTemporary(true).build();
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).withTemporary(true).build();
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
 			// when
@@ -165,8 +161,8 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
 			final DBTableName table = new DBTableName(userTable, "");
-			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] {
-					new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true) };
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false),
+					new DBColumn("username", "varchar(20)", true) };
 
 			final CreateTableParameters.Builder builder = CreateTableParameters.builder(table, dbColumns, new DBKey[0]);
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
@@ -194,11 +190,9 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
 			final DBTableName table = new DBTableName(oldUserTable, "");
-			final DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false),
-					new DBColumn("username", "varchar(20)", false) };
+			final DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false) };
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0])
-					.build();
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
 			structureManipulator.createTable(executionMonitor, tableParameters);

@@ -23,9 +23,9 @@ import org.knime.database.driver.DriverRegistry;
 import org.knime.database.test.AbstractTest;
 
 /**
-*
-* @author Viktor Buria, KNIME.com
-*/
+ *
+ * @author Viktor Buria, KNIME.com
+ */
 public class AbstractDriverLoadTest extends AbstractTest {
 
 	protected static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();

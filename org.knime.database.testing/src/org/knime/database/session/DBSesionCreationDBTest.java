@@ -78,8 +78,7 @@ public class DBSesionCreationDBTest extends AbstractParametrizedDBTest {
 				assertThat(connection, notNullValue());
 				assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
 				try (final Statement statement = connection.createStatement()) {
-					assertThat(statement.execute(knimedbProperties.getValidateConnectionQuery().getQuery()),
-							is(Boolean.TRUE));
+					assertThat(statement.execute(knimedbProperties.getValidateConnectionQuery().getQuery()), is(Boolean.TRUE));
 				}
 			}
 

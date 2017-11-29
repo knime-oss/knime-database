@@ -49,8 +49,7 @@ public class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidator> {
 
 		@SuppressWarnings("boxing")
 		private MSSQLServerBuilder() {
-			super(DBType.MS_SQL_SERVER, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST),
-					Integer.valueOf(PROPERTIES.get(PORT)));
+			super(DBType.MS_SQL_SERVER, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.valueOf(PROPERTIES.get(PORT)));
 		}
 
 		public MSSQLServerBuilder withDatabase(final String database) {
@@ -64,8 +63,7 @@ public class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidator> {
 		public MSSQLServerDatabase build() throws SQLException {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;
-			return new MSSQLServerDatabase(
-					new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript));
+			return new MSSQLServerDatabase(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_hasConnectionPool, m_connectionPoolSize, m_initialScript));
 		}
 
 	}

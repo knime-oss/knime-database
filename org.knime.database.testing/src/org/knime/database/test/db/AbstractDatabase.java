@@ -47,8 +47,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
 	private boolean m_disposed = false;
 
-	protected AbstractDatabase(final DatabaseVO databaseVO, final DBValidatorSupplier<V> dbValidatorSupplier)
-			throws SQLException {
+	protected AbstractDatabase(final DatabaseVO databaseVO, final DBValidatorSupplier<V> dbValidatorSupplier) throws SQLException {
 		final DBDriverWrapper driver = databaseVO.getDriver();
 		final Properties jdbcProperties = cloneProperties(databaseVO.getJdbcProperties());
 		final int connectionPoolSize = databaseVO.getConnectionPoolSize();
@@ -59,8 +58,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		m_hasConnectionPool = databaseVO.hasConnectionPool();
 		m_janitorConnection = createSimpleConnection(driver, getJanitorConnectionUrl(databaseVO), jdbcProperties);
 		m_dbValidator = dbValidatorSupplier.createValidator(m_janitorConnection);
-		final KNIMEDBProperties knimedbProperties = new KNIMEDBProperties(connectionPoolSize, "\"",
-				new SQLQuery(m_dbValidator.getValidateConnectionQuery()));
+		final KNIMEDBProperties knimedbProperties = new KNIMEDBProperties(connectionPoolSize, "\"", new SQLQuery(m_dbValidator.getValidateConnectionQuery()));
 		m_connectionManager = createConnectionManager(knimedbProperties, jdbcProperties, driver);
 	}
 
@@ -76,11 +74,11 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		return clonedProperties;
 	}
 
-	private DBConnectionManager createConnectionManager(final KNIMEDBProperties knimedbProperties,
-			final Properties jdbcProperties, final DBDriverWrapper driver) {
+	private DBConnectionManager createConnectionManager(final KNIMEDBProperties knimedbProperties, final Properties jdbcProperties,
+			final DBDriverWrapper driver) {
 		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_url, getUser(), getPassword());
-		final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProperties,
-				new JdbcProperties(jdbcProperties), driver);
+		final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProperties, new JdbcProperties(jdbcProperties),
+				driver);
 		return connectionManager;
 	}
 
@@ -128,14 +126,13 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 	@Override
 	public synchronized Connection connect() throws SQLException {
 		checkDisposed();
-		final Connection connection = DBLoggerHelper
-				.wrapToConnectionSpy(createConnection(m_driver, m_url, m_jdbcProperties, m_hasConnectionPool));
+		final Connection connection = DBLoggerHelper.wrapToConnectionSpy(createConnection(m_driver, m_url, m_jdbcProperties, m_hasConnectionPool));
 		m_openConnections.add(connection);
 		return connection;
 	}
 
-	private Connection createConnection(final DBDriverWrapper driver, final String url, final Properties jdbcProperties,
-			final boolean pooledConnection) throws SQLException {
+	private Connection createConnection(final DBDriverWrapper driver, final String url, final Properties jdbcProperties, final boolean pooledConnection)
+			throws SQLException {
 		return pooledConnection ? createPooledConnection() : createSimpleConnection(driver, url, jdbcProperties);
 	}
 
@@ -143,8 +140,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		return m_connectionManager.getConnection();
 	}
 
-	private Connection createSimpleConnection(final DBDriverWrapper driver, final String url,
-			final Properties jdbcProperties) throws SQLException {
+	private Connection createSimpleConnection(final DBDriverWrapper driver, final String url, final Properties jdbcProperties) throws SQLException {
 		final Connection connection = driver.getDriver().connect(url, jdbcProperties);
 		return connection;
 	}
@@ -213,9 +209,8 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 		 * @param connectionPoolSize
 		 * @param initialScript
 		 */
-		public DatabaseVO(final DBType dbType, final DBDriverWrapper driver, final String url,
-				final Properties jdbcProperties, final boolean connectionPool, final int connectionPoolSize,
-				final String initialScript) {
+		public DatabaseVO(final DBType dbType, final DBDriverWrapper driver, final String url, final Properties jdbcProperties, final boolean connectionPool,
+				final int connectionPoolSize, final String initialScript) {
 			m_dbType = dbType;
 			m_driver = driver;
 			m_url = url;

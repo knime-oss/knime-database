@@ -53,9 +53,8 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc","boxing"})
-public class DatabaseWriterExecutorTest extends AbstractDBTest{
-
+@SuppressWarnings({ "javadoc", "boxing" })
+public class DatabaseWriterExecutorTest extends AbstractDBTest {
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
@@ -86,9 +85,10 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 	}
 
 	@Test
-	public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsFalse() throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
+	public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsFalse()
+			throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
-		//given
+		// given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
@@ -103,18 +103,19 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 
 		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 
-		//when
-		databaseWriterExecutor.execute(m_executionData, m_fillProperties,dmlStatusAndWarningSender);
+		// when
+		databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
 
-		//then
+		// then
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(2));
 	}
 
-	@Test(expected=SQLException.class)
-	public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsTrue() throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
+	@Test(expected = SQLException.class)
+	public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsTrue()
+			throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
-		//given
+		// given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
@@ -129,11 +130,11 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 
 		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 
-		//when
+		// when
 		try {
-			databaseWriterExecutor.execute(m_executionData, m_fillProperties,dmlStatusAndWarningSender);
-		}catch (final SQLException e) {
-			//then
+			databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
+		} catch (final SQLException e) {
+			// then
 			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 
@@ -142,10 +143,11 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 
 	}
 
-	@Test(expected=SQLException.class)
-	public void isPreparedStatementisClosed_whenFailOnErrorIsTrue() throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
+	@Test(expected = SQLException.class)
+	public void isPreparedStatementisClosed_whenFailOnErrorIsTrue()
+			throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
-		//given
+		// given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
@@ -160,10 +162,9 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest{
 
 		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 
-		//when
-		databaseWriterExecutor.execute(m_executionData, m_fillProperties,dmlStatusAndWarningSender);
+		// when
+		databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
 
 	}
-
 
 }

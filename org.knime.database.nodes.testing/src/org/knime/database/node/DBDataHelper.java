@@ -31,8 +31,7 @@ import org.knime.database.metadata.model.DBColumn;
 
 public class DBDataHelper {
 
-	public static DBDataObject createDBDataObject(final String sql, final String[] names, final DataType[] knimeTypes,
-			final JDBCType[] jdbcTypes) {
+	public static DBDataObject createDBDataObject(final String sql, final String[] names, final DataType[] knimeTypes, final JDBCType[] jdbcTypes) {
 
 		final SQLQuery query = new SQLQuery(sql);
 		final DataTableSpec knimeSpec = new DataTableSpec(names, knimeTypes);

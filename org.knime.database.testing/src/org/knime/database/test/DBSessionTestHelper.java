@@ -68,16 +68,14 @@ public class DBSessionTestHelper {
 
 		final DriverDefinition driverDefinition = driver.getDriverDefinition();
 
-		final DBConnectionProperties connProperties = new DBConnectionProperties(database.getUrl(), database.getUser(),
-				database.getPassword());
+		final DBConnectionProperties connProperties = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
 
 		final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
 
-		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, dbVersion,
-				new DBSessionID(createSessionID(database)), driverDefinition, connProperties, knimedbProperties,
-				jdbcProperties);
+		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, dbVersion, new DBSessionID(createSessionID(database)),
+				driverDefinition, connProperties, knimedbProperties, jdbcProperties);
 
-		final CloseableDBSession dbSession = (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
+		final CloseableDBSession dbSession = (CloseableDBSession) Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
 		Mockito.doNothing().when(dbSession).close();
 
 		return dbSession;

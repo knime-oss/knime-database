@@ -90,20 +90,17 @@ public class DBSessionInternalsSerializerTest {
 		assertThat(session.getDBVersion(), equalTo(expectedSession.getDBVersion()));
 		assertThat(session.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
 		assertThat(session.getConnectionParameter(), samePropertyValuesAs(expectedSession.getConnectionParameter()));
-		assertThat(session.getKNIMEDBProperties().asMap(),
-				samePropertyValuesAs(expectedSession.getKNIMEDBProperties().asMap()));
-		assertThat(session.getJDBCProperties().getProperties(),
-				samePropertyValuesAs(expectedSession.getJDBCProperties().getProperties()));
+		assertThat(session.getKNIMEDBProperties().asMap(), samePropertyValuesAs(expectedSession.getKNIMEDBProperties().asMap()));
+		assertThat(session.getJDBCProperties().getProperties(), samePropertyValuesAs(expectedSession.getJDBCProperties().getProperties()));
 	}
 
 	private DBSessionInformation creatDBSessionInfo() {
-		final DriverDefinition driverDefinition = new DriverDefinition("test driver", new Version(2, 0, 0),
-				"driver.class", DBType.H2, "driver description");
+		final DriverDefinition driverDefinition = new DriverDefinition("test driver", new Version(2, 0, 0), "driver.class", DBType.H2, "driver description");
 		final DBConnectionProperties connProperties = new DBConnectionProperties("url", "user", "password");
 		final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
 		final JdbcProperties jdbcProperties = new JdbcProperties(Collections.singletonMap("key", "value"));
-		return new DefaultDBSessionInformation(DBType.H2, new Version(1, 0, 0), new DBSessionID("session_id"),
-				driverDefinition, connProperties, knimeProperties, jdbcProperties);
+		return new DefaultDBSessionInformation(DBType.H2, new Version(1, 0, 0), new DBSessionID("session_id"), driverDefinition, connProperties,
+				knimeProperties, jdbcProperties);
 	}
 
 }

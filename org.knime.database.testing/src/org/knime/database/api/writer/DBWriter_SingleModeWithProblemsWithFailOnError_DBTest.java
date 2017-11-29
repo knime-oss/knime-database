@@ -62,9 +62,8 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc", "boxing", "unchecked"})
-public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends AbstractParametrizedDBTest {
-
+@SuppressWarnings({ "javadoc", "boxing", "unchecked" })
+public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends AbstractParametrizedDBTest {
 
 	private final static int BATCH_SIZE = 1;
 	private final static boolean FAIL_ON_ERROR = true;
@@ -73,7 +72,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
 	@Rule
-	public ExpectedException thrown= ExpectedException.none();
+	public ExpectedException thrown = ExpectedException.none();
 
 	@Mock
 	private RowInput m_rowInput;
@@ -87,8 +86,8 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 
 	@Test(expected = SQLException.class)
 	public void failInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -102,11 +101,11 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 
 			final DBWriter dbWriter = session.getDBWriter();
 
-			//when
+			// when
 			try {
 				dbWriter.insert(executionMonitor, table, insertParameters);
-			}catch(final SQLException e) {
-				//then
+			} catch (final SQLException e) {
+				// then
 				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(0));
 				throw e;
@@ -116,8 +115,8 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 
 	@Test(expected = SQLException.class)
 	public void failOnInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -131,15 +130,15 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 
 			final DBWriter dbWriter = session.getDBWriter();
 
-			//when
+			// when
 			dbWriter.insert(executionMonitor, table, insertParameters);
 		}
 	}
 
-	@Test(expected=ExecutionException.class)
+	@Test(expected = ExecutionException.class)
 	public void failDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -162,12 +161,13 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 			Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
 			Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0), dataRowList.get(1)).thenThrow(InterruptedException.class);
 
-			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, m_rowInput, new String[] {"userid", "username"});
-			//when
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, m_rowInput,
+					new String[] { "userid", "username" });
+			// when
 			try {
 				dbWriter.delete(executionMonitor, table, deleteParameters);
-			}catch(final ExecutionException e){
-				//then
+			} catch (final ExecutionException e) {
+				// then
 				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 				throw e;
@@ -175,10 +175,10 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 		}
 	}
 
-	@Test(expected=CanceledExecutionException.class)
+	@Test(expected = CanceledExecutionException.class)
 	public void failUpdateDatabase_whenUserCancels() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -200,13 +200,14 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 
 			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
-			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
+			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+					new String[] { "userid" });
 
-			//when
+			// when
 			try {
-			dbWriter.update(m_executionMonitor, table, updateParameters);
+				dbWriter.update(m_executionMonitor, table, updateParameters);
 			} catch (final CanceledExecutionException e) {
-				//then
+				// then
 				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
@@ -217,11 +218,10 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 		}
 	}
 
-
-	@Test(expected=CanceledExecutionException.class)
+	@Test(expected = CanceledExecutionException.class)
 	public void failMergeDatabase_whenUserCancels() throws Exception {
-		//given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)){
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -243,13 +243,14 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 
 			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
-			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] {"username"}, new String[] {"userid"});
+			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+					new String[] { "userid" });
 
-			//when
+			// when
 			try {
-			dbWriter.update(m_executionMonitor, table, mergeParameters);
+				dbWriter.update(m_executionMonitor, table, mergeParameters);
 			} catch (final CanceledExecutionException e) {
-				//then
+				// then
 				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
@@ -264,10 +265,10 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest  extends Abst
 			throws CanceledExecutionException, SQLException {
 		final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
 		final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-		final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+		final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
 
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-				new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+		final CreateTableParameters tableParameters = CreateTableParameters
+				.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
 
 		final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 		structureManipulator.createTable(executionMonitor, tableParameters);

@@ -37,13 +37,13 @@ public class DefaultDriverRegistryTest {
 	@Test
 	@SuppressWarnings("boxing")
 	public void canRetrieveRegisteredDBTypes() {
-		//given
+		// given
 		final DefaultDriverRegistry driverRegistry = DefaultDriverRegistry.getInstance();
 
-		//when
+		// when
 		final List<DBType> dbTypes = driverRegistry.getRegisteredDBTypes();
 
-		//then
+		// then
 		Assert.assertThat(dbTypes, notNullValue());
 		Assert.assertThat(dbTypes.size(), greaterThan(1));
 		final Set<String> types = dbTypes.stream().map(DBType::getName).collect(Collectors.toSet());

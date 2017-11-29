@@ -29,15 +29,13 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
 	@Test
 	public void canCreateDatabaseConnection() throws Exception {
 		// given
-		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(),
-				m_database.getUser(), m_database.getPassword());
+		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
 		final String validateConnection = m_database.getValidator().getValidateConnectionQuery();
 		final KNIMEDBProperties knimedbProps = new KNIMEDBProperties(10, "", new SQLQuery(validateConnection));
 		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
 
 		// when
-		try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps,
-				jdbcProps, m_database.getDriver())) {
+		try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver())) {
 
 			// then
 			try (final Connection connection = connectionManager.getConnection()) {

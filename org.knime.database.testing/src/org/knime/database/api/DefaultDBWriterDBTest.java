@@ -61,14 +61,14 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"boxing", "javadoc","unchecked"})
+@SuppressWarnings({ "boxing", "javadoc", "unchecked" })
 public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Rule
 	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
 	@Rule
-	public ExpectedException thrown= ExpectedException.none();
+	public ExpectedException thrown = ExpectedException.none();
 
 	@Mock
 	private ExecutionMonitor m_executionMonitor;
@@ -107,17 +107,15 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	private DBWriter createWriter() throws SQLException {
 		final DefaultDBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();
-        final KNIMEDBProperties dbprops = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
+		final KNIMEDBProperties dbprops = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
 
-        final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();
+		final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();
 		final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator(dbStatementManipulator);
 
-        Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(m_connection);
+		Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(m_connection);
 
 		return new DefaultDBWriter(m_dbConnectionManager, dbprops, converterRegistry, dbStatementGenerator);
 	}
-
-
 
 	private void mockCommonParameters(final DataTableFromCSV dataTableFromCSV) throws InterruptedException {
 		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
@@ -140,7 +138,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Test
 	public void canInsertRowsToH2Database_whenModeIsBatchWithoutFailOnError() throws Exception {
-		//given
+		// given
 		commonInsertInit();
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -149,10 +147,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 
-		//then
+		// then
 		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
@@ -162,7 +160,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Test
 	public void canInsertRowsToH2Database_whenModeIsSingleWithoutFailOnError() throws Exception {
-		//given
+		// given
 		commonInsertInit();
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -171,10 +169,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 
-		//then
+		// then
 		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
@@ -182,9 +180,8 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
-
 	@Test(expected = SQLException.class)
-	public void failOnInsertRowsToH2Database_whenModeIsBatchWithFailOnError() throws Exception{
+	public void failOnInsertRowsToH2Database_whenModeIsBatchWithFailOnError() throws Exception {
 		commonInsertInit();
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -193,10 +190,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		try {
 			dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
-		}catch(final SQLException e) {
+		} catch (final SQLException e) {
 			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 
@@ -206,7 +203,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Test(expected = CanceledExecutionException.class)
 	public void canInsertRowsUntilErrorToH2Database_whenModeIsBatchAndExecutionCanceledWithoutFailOnError() throws Exception {
-		//given
+		// given
 		commonInsertInit();
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -217,10 +214,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		Mockito.doNothing().doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
-		//when
+		// when
 		try {
 			dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
-		}catch(final CanceledExecutionException e) {
+		} catch (final CanceledExecutionException e) {
 			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(3));
 			throw e;
@@ -229,7 +226,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Test(expected = CanceledExecutionException.class)
 	public void failInsertRowsToH2Database_whenModeIsBatchAndExecutionCanceledWithFailOnError() throws Exception {
-		//given
+		// given
 		commonInsertInit();
 
 		Mockito.when(m_insertParameters.getRowInput()).thenReturn(m_rowInput);
@@ -240,10 +237,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		Mockito.doNothing().doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
-		//when
+		// when
 		try {
 			dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
-		}catch(final CanceledExecutionException e) {
+		} catch (final CanceledExecutionException e) {
 			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 			throw e;
@@ -252,10 +249,9 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Test
 	public void canDeleteFromH2Database_whenModeIsBatch() throws Exception {
-		//given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
-						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
-							  "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		// given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " + "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "
+				+ "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -264,24 +260,23 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_deleteParameters.batchSize()).thenReturn(10);
-		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
+		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] { "userid", "username" });
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		dbWriter.delete(m_executionMonitor, m_dbTable, m_deleteParameters);
 
-		//then
+		// then
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
 	@Test
 	public void canDeleteFromH2Database_whenModeisSingle() throws Exception {
-		//given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
-						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
-							  "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		// given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " + "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "
+				+ "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -290,24 +285,23 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_deleteParameters.batchSize()).thenReturn(1);
-		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
+		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] { "userid", "username" });
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		dbWriter.delete(m_executionMonitor, m_dbTable, m_deleteParameters);
 
-		//then
+		// then
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
-	@Test(expected=ExecutionException.class)
+	@Test(expected = ExecutionException.class)
 	public void failDeleteFromH2Database_whenInterruptTheRowPollingWithoutFailOnError() throws Exception {
-		//given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
-						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
-							  "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		// given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " + "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "
+				+ "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -315,7 +309,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_deleteParameters.batchSize()).thenReturn(1);
-		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
+		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] { "userid", "username" });
 		Mockito.when(m_deleteParameters.failOnError()).thenReturn(false);
 
 		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
@@ -327,23 +321,22 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		try {
 			dbWriter.delete(m_executionMonitor, m_dbTable, m_deleteParameters);
-		}catch(final ExecutionException e){
-			//then
+		} catch (final ExecutionException e) {
+			// then
 			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(1));
 			throw e;
 		}
 	}
 
-	@Test(expected=ExecutionException.class)
+	@Test(expected = ExecutionException.class)
 	public void failDeleteFromH2Database_whenInterruptTheRowPollingWithFailOnError() throws Exception {
-		//given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
-						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
-							  "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		// given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " + "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "
+				+ "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -351,7 +344,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_deleteParameters.batchSize()).thenReturn(1);
-		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
+		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] { "userid", "username" });
 		Mockito.when(m_deleteParameters.failOnError()).thenReturn(true);
 
 		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
@@ -363,11 +356,11 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		try {
 			dbWriter.delete(m_executionMonitor, m_dbTable, m_deleteParameters);
-		}catch(final ExecutionException e){
-			//then
+		} catch (final ExecutionException e) {
+			// then
 			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(2));
 			throw e;
@@ -375,14 +368,13 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	}
 
-
 	@Test
 	public void canUpdateH2Database() throws Exception {
-		//given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), age NUMBER(2), weight NUMBER(3), height NUMBER(3)); " +
-							  "INSERT INTO users(userid, username, age, weight, height) VALUES(1, 'John', 22, 70, 170); " +
-							  "INSERT INTO users(userid, username, age, weight, height) VALUES(2, 'Steve', 25, 80, 170); " +
-							  "INSERT INTO users(userid, username, age, weight, height) VALUES(3, 'Sarah', 30, 60, 160);";
+		// given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), age NUMBER(2), weight NUMBER(3), height NUMBER(3)); "
+				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(1, 'John', 22, 70, 170); "
+				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(2, 'Steve', 25, 80, 170); "
+				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(3, 'Sarah', 30, 60, 160);";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -391,15 +383,15 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		Mockito.when(m_updateParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_updateParameters.batchSize()).thenReturn(10);
-		Mockito.when(m_updateParameters.whereColumns()).thenReturn(new String[] {"height"});
-		Mockito.when(m_updateParameters.setColumns()).thenReturn(new String[] {"weight", "age"});
+		Mockito.when(m_updateParameters.whereColumns()).thenReturn(new String[] { "height" });
+		Mockito.when(m_updateParameters.setColumns()).thenReturn(new String[] { "weight", "age" });
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		dbWriter.update(m_executionMonitor, m_dbTable, m_updateParameters);
 
-		//then
+		// then
 		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE age = 26 and weight=75");
 		Assert.assertThat(actualRowNumbers, Matchers.is(2));
 
@@ -407,13 +399,11 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
-
-
 	private void commonMergeDatabaseInit() throws Exception {
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), age NUMBER(2), weight NUMBER(3), height NUMBER(3), CONSTRAINT users_pk PRIMARY KEY (userid)); " +
-				  "INSERT INTO users(userid, username, age, weight, height) VALUES(1, 'John', 22, 70, 170); " +
-				  "INSERT INTO users(userid, username, age, weight, height) VALUES(2, 'Steve', 25, 80, 175); " +
-				  "INSERT INTO users(userid, username, age, weight, height) VALUES(3, 'Sarah', 30, 60, 160);";
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), age NUMBER(2), weight NUMBER(3), height NUMBER(3), CONSTRAINT users_pk PRIMARY KEY (userid)); "
+				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(1, 'John', 22, 70, 170); "
+				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(2, 'Steve', 25, 80, 175); "
+				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(3, 'Sarah', 30, 60, 160);";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -421,24 +411,23 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		mockCommonParameters(dataTableFromCSV);
 	}
 
-
 	@Test
 	public void canMergeH2Database_whenModeisBatch() throws Exception {
-		//given
+		// given
 		commonMergeDatabaseInit();
 
 		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_mergeParameters.batchSize()).thenReturn(3);
-		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {"username", "height"});
-		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age", "userid"});
+		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] { "username", "height" });
+		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] { "weight", "age", "userid" });
 		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		dbWriter.merge(m_executionMonitor, m_dbTable, m_mergeParameters);
 
-		//then
+		// then
 		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
@@ -451,21 +440,21 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Test
 	public void canMergeH2Database_whenModeIsSingle() throws Exception {
-		//given
+		// given
 		commonMergeDatabaseInit();
 
 		Mockito.when(m_mergeParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_mergeParameters.batchSize()).thenReturn(1);
-		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] {"username", "height"});
-		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] {"weight", "age", "userid"});
+		Mockito.when(m_mergeParameters.whereColumns()).thenReturn(new String[] { "username", "height" });
+		Mockito.when(m_mergeParameters.setColumns()).thenReturn(new String[] { "weight", "age", "userid" });
 		Mockito.when(m_insertParameters.failOnError()).thenReturn(false);
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		dbWriter.merge(m_executionMonitor, m_dbTable, m_mergeParameters);
 
-		//then
+		// then
 		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
@@ -476,10 +465,9 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
-
 	@Test
 	public void canSendStatusesAndWarnings_whenInsertBatchModeWithoutFailOnError() throws Exception {
-		//given
+		// given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
@@ -496,10 +484,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.addStatusListener(m_dmlStatusListener);
 		dbWriter.addWarningListener(m_dmlWarningListener);
 
-		//when
+		// when
 		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 
-		//then
+		// then
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(8));
 
@@ -510,9 +498,9 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		Assert.assertThat(dmlResult.getWarning().length, Matchers.is(3));
 	}
 
-	@Test(expected=SQLException.class)
+	@Test(expected = SQLException.class)
 	public void canSendStatusesAndWarnings_whenInsertBatchModeWithFailOnError() throws Exception {
-		//given
+		// given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
@@ -529,10 +517,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.addStatusListener(m_dmlStatusListener);
 		dbWriter.addWarningListener(m_dmlWarningListener);
 
-		//when
+		// when
 		try {
 			dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
-		}catch (final SQLException e) {
+		} catch (final SQLException e) {
 			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 
@@ -545,7 +533,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Test
 	public void canSendStatusesAndWarnings_whenInsertSingleMode() throws Exception {
-		//given
+		// given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
@@ -562,10 +550,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.addStatusListener(m_dmlStatusListener);
 		dbWriter.addWarningListener(m_dmlWarningListener);
 
-		//when
+		// when
 		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 
-		//then
+		// then
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(8));
 
@@ -576,14 +564,12 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		Assert.assertThat(dmlResult.getWarning().length, Matchers.is(6));
 	}
 
-
 	@Test
 	public void sendValidStatusesAndWarnings_whenInsertBatchMode() throws Exception {
-		//given
+		// given
 		final String script = "CREATE TABLE asd (id NUMBER(8), CONSTRAINT asd_pk PRIMARY KEY (id)); "
-							+ "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, asd NUMBER(8),  CONSTRAINT users_pk PRIMARY KEY (userid),CONSTRAINT asd_fk FOREIGN KEY (asd) REFERENCES asd(id)); "
-							+ "INSERT INTO asd VALUES(1);";
-
+				+ "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, asd NUMBER(8),  CONSTRAINT users_pk PRIMARY KEY (userid),CONSTRAINT asd_fk FOREIGN KEY (asd) REFERENCES asd(id)); "
+				+ "INSERT INTO asd VALUES(1);";
 
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
@@ -602,10 +588,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.addStatusListener(m_dmlStatusListener);
 		dbWriter.addWarningListener(m_dmlWarningListener);
 
-		//when
+		// when
 		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 
-		//then
+		// then
 		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
 		Assert.assertThat(actualRowNumbers, Matchers.is(7));
 
@@ -639,10 +625,9 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 	@Test
 	public void isConnectionClosed_whenDeleteAndModeisSingle() throws Exception {
-		//given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " +
-						      "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "+
-							  "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		// given
+		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " + "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "
+				+ "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -651,20 +636,20 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		Mockito.when(m_deleteParameters.getRowInput()).thenReturn(m_rowInput);
 		Mockito.when(m_deleteParameters.batchSize()).thenReturn(1);
-		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] {"userid", "username"});
+		Mockito.when(m_deleteParameters.whereColumns()).thenReturn(new String[] { "userid", "username" });
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		dbWriter.delete(m_executionMonitor, m_dbTable, m_deleteParameters);
 
-		//then
+		// then
 		Assert.assertTrue(m_connection.isClosed());
 	}
 
-	@Test(expected=SQLException.class)
+	@Test(expected = SQLException.class)
 	public void isConnectionClosed_whenInsertBatchModeWithFailOnError() throws Exception {
-		//given
+		// given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
@@ -678,14 +663,13 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 
 		final DBWriter dbWriter = createWriter();
 
-		//when
+		// when
 		try {
 			dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
-		}catch (final SQLException e) {
+		} catch (final SQLException e) {
 			Assert.assertTrue(m_connection.isClosed());
 			throw e;
 		}
 	}
-
 
 }

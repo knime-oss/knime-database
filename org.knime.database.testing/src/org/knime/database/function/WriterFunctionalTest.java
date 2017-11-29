@@ -55,9 +55,8 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings({ "javadoc", "boxing" })
 public class WriterFunctionalTest extends AbstractParametrizedDBTest {
-
 
 	public WriterFunctionalTest(final String testName, final Database<?> database) {
 		super(testName, database);
@@ -66,18 +65,18 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 	@Test
 	public void canInsertToDatabase() throws Exception {
 
-		//given
+		// given
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-	        final DBTableName table = new DBTableName("user1", "");
-	        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-	        final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+			final DBTableName table = new DBTableName("user1", "");
+			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+			final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+			final CreateTableParameters tableParameters = CreateTableParameters
+					.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
@@ -86,16 +85,15 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
 			final DBWriter dbWriter = session.getDBWriter();
 
-			//when
+			// when
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			//then
+			// then
 			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
 			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
 			final List<String> userNameColumnData = readedData.get(1);
 
-
-		    if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
+			if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
 
 				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
 				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Monica", "Sarah"));
@@ -105,32 +103,31 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
 				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Monica", "Sarah"));
 
-			}else {
+			} else {
 
 				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
-				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "John" ,"Monica", "Sarah"));
+				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "John", "Monica", "Sarah"));
 
 			}
 
 		}
 	}
 
-
 	@Test
 	public void canUpdateDatabase() throws Exception {
 
-		//given
+		// given
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-	        final DBTableName table = new DBTableName("user1", "");
-	        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-	        final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+			final DBTableName table = new DBTableName("user1", "");
+			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+			final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+			final CreateTableParameters tableParameters = CreateTableParameters
+					.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
@@ -141,12 +138,13 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			executeParameters = makeDataFromCSVFile("src/csv/functional/update.csv");
-			final UpdateParameters updateParameters = new UpdateParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput(), new String[] {"username"}, new String[] {"userid"} );
+			final UpdateParameters updateParameters = new UpdateParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput(),
+					new String[] { "username" }, new String[] { "userid" });
 
-			//when
+			// when
 			dbWriter.update(executionMonitor, table, updateParameters);
 
-			//then
+			// then
 			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
 			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
 			final List<String> userNameColumnData = readedData.get(1);
@@ -174,18 +172,18 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 	@Test
 	public void canDeleteFromDatabase() throws Exception {
 
-		//given
+		// given
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-	        final DBTableName table = new DBTableName("user1", "");
-	        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-	        final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+			final DBTableName table = new DBTableName("user1", "");
+			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+			final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+			final CreateTableParameters tableParameters = CreateTableParameters
+					.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
 
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
@@ -197,18 +195,18 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			executeParameters = makeDataFromCSVFile("src/csv/functional/delete.csv");
-			final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowCount(), executeParameters.getRowInput(), new String[] {"username" , "userid"} );
+			final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowCount(), executeParameters.getRowInput(),
+					new String[] { "username", "userid" });
 
-			//when
+			// when
 			dbWriter.delete(executionMonitor, table, deleteParameters);
 
-			//then
+			// then
 			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
 			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
 			final List<String> userNameColumnData = readedData.get(1);
 
-
-			Assert.assertThat(userIdColumnData, Matchers.contains( 1, 2, 3, 8));
+			Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 8));
 			Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Sarah"));
 
 		}
@@ -218,18 +216,18 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 	@Ignore
 	public void canMergeInDatabase() throws Exception {
 
-		//given
+		// given
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-	        final DBTableName table = new DBTableName("user1", "");
-	        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-	        final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns =  new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+			final DBTableName table = new DBTableName("user1", "");
+			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+			final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
 
-			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns,
-					new DBKey[] {new DBKey("primarykey",new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+			final CreateTableParameters tableParameters = CreateTableParameters
+					.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
 
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
@@ -241,31 +239,31 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			executeParameters = makeDataFromCSVFile("src/csv/functional/merge.csv");
-			final MergeParameters mergeParameters = new MergeParameters(2, false, executeParameters.getRowCount(), executeParameters.getRowInput(), new String[] {"username"}, new String[] {"userid"} );
+			final MergeParameters mergeParameters = new MergeParameters(2, false, executeParameters.getRowCount(), executeParameters.getRowInput(),
+					new String[] { "username" }, new String[] { "userid" });
 
-			//when
+			// when
 			dbWriter.merge(executionMonitor, table, mergeParameters);
 
-			//then
+			// then
 			final Map<Integer, List<String>> readedData;
 			if (DBType.POSTGRES.equals(m_type)) {
 				readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1 ORDER BY userid");
-			}else {
+			} else {
 				readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
 			}
 			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
 			final List<String> userNameColumnData = readedData.get(1);
 
-
-			Assert.assertThat(userIdColumnData, Matchers.contains( 1, 2, 3, 4, 5, 6 ,7, 8, 11));
+			Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8, 11));
 			Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Emma", "Tiffany", "Gabriel", "Mia", "Sarah", "Chris"));
 
 		}
 	}
 
-
 	@SuppressWarnings("resource")
-	private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt) throws CanceledExecutionException, SQLException, IOException {
+	private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt)
+			throws CanceledExecutionException, SQLException, IOException {
 
 		final DBReader dbReader = session.getDBReader();
 		final SQLQuery sqlQuery = new SQLQuery(sqlSelectStmt);
@@ -277,23 +275,22 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 		final DBColumn[] columns = dbDataOBject.getDBTableSpec().getColumns();
 		final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
 		final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
-		final DBTypeConverterRegistry typeConverterRegistry =  session.getTypeConverterRegistry();
+		final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
 
 		final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
+		// TODO
+		// now these tests are running with fixed converters, it was an oracle problem
+		// with default numeric,
+		// need to change back when the database specific converters are ready
 
-
-		//TODO
-		//now these tests are running with fixed converters, it was an oracle problem with default numeric,
-		//need to change back when the database specific converters are ready
-
-		//original:
-		//		for (int i=0;i < columnCount; i++) {
-		//			//TODO decide if we using only the default
-		//			converterFactories[i] = typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
-		//			readDataMap.put(i, new ArrayList<>());
-		//		}
-
+		// original:
+		// for (int i=0;i < columnCount; i++) {
+		// //TODO decide if we using only the default
+		// converterFactories[i] =
+		// typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
+		// readDataMap.put(i, new ArrayList<>());
+		// }
 
 		converterFactories[0] = DBTypeConverterInteger.INSTANCE;
 		converterFactories[1] = DBTypeConverterString.INSTANCE;
@@ -305,7 +302,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
 		while (dbRowOutput.hasNext()) {
 			final DataRow dataRow = dbRowOutput.next();
-			for (int i=0; i<columnCount; i++) {
+			for (int i = 0; i < columnCount; i++) {
 				readDataMap.get(i).add(dataRow.getCell(i).toString());
 			}
 		}
@@ -324,15 +321,14 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 		return new ExecuteParameters(rowInput, rowCount);
 	}
 
-
-	private class ExecuteParameters{
+	private class ExecuteParameters {
 
 		private final RowInput m_rowInput;
 		private final Optional<Long> m_rowCount;
 
-
-
-		/**Constructor for class ExecuteParameters.
+		/**
+		 * Constructor for class ExecuteParameters.
+		 * 
 		 * @param rowInput
 		 * @param rowCount
 		 */
@@ -341,12 +337,14 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			m_rowInput = rowInput;
 			m_rowCount = rowCount;
 		}
+
 		/**
 		 * @return the rowInput
 		 */
 		public RowInput getRowInput() {
 			return m_rowInput;
 		}
+
 		/**
 		 * @return the rowCount
 		 */
@@ -354,6 +352,5 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			return m_rowCount;
 		}
 	}
-
 
 }

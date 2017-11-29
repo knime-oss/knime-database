@@ -86,7 +86,7 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     @Override
     protected DBSessionInformation createSessionInfo() throws InvalidSettingsException {
-        m_sessionSettings.validateSettingsInternals(m_sessionSettings);
+        m_sessionSettings.validateSessionSettings(m_sessionSettings);
 
         final DBSessionID sessionID = new DBSessionID(m_sessionSettings.getSessionID());
         final Version sessionVersion = new Version(1, 0, 0);

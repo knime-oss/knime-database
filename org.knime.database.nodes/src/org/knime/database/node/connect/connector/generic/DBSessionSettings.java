@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.connect.connector.generic;
 
+import java.net.URL;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -60,10 +61,12 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.api.DBSessionID;
+import org.knime.database.api.DBType;
 import org.knime.database.driver.DefaultDriverRegistry;
 import org.knime.database.driver.DriverRegistry;
 
 /**
+ * Data transfer object to transfer settings between DB Connector's dialog and model entries
  *
  * @author Viktor Buria, KNIME
  */
@@ -97,64 +100,129 @@ public class DBSessionSettings {
 
     private final Map<String, String> m_advancedProperties = new HashMap<>();
 
+    /**
+     * Default Constructor
+     */
     public DBSessionSettings() {
-        //initial value of SessionID
+        //initial SessionID value
         m_sessionID = new DBSessionID().getID();
     }
 
+    /**
+     * Get session ID
+     *
+     * @return {@link DBSessionID} value as String
+     */
     public String getSessionID() {
         return m_sessionID;
     }
 
+    /**
+     * Set session ID
+     *
+     * @param sessionID a new {@link DBSessionID} value as String
+     */
     public void setSessionID(final String sessionID) {
         m_sessionID = sessionID;
     }
 
+    /**
+     * Get database type
+     *
+     * @return {@link DBType} name
+     */
     public String getDBTypeName() {
         return m_dbTypeName;
     }
 
+    /**
+     * Set database type
+     *
+     * @param dbTypeName {@link DBType} name
+     */
     public void setDBTypeName(final String dbTypeName) {
         this.m_dbTypeName = dbTypeName;
     }
 
+    /**
+     * Get database driver
+     *
+     * @return DB driver name
+     */
     public String getDriverName() {
         return m_dbDriverName;
     }
 
+    /**
+     * Set database driver
+     *
+     * @param driverName DB driver name
+     */
     public void setDriverName(final String driverName) {
         this.m_dbDriverName = driverName;
     }
 
+    /**
+     * Get database URL
+     *
+     * @return database {@link URL} as a String
+     */
     public String getDBUrl() {
         return m_dbUrl;
     }
 
+    /**
+     * Set database URL
+     *
+     * @param dbUrl database {@link URL} as a String
+     */
     public void setDBUrl(final String dbUrl) {
         this.m_dbUrl = dbUrl;
     }
 
+    /**
+     * Get JDBC driver properties
+     *
+     * @return JDBC driver properties as Map
+     */
     public Map<String, String> getJdbcProperties() {
         return Collections.unmodifiableMap(m_jdbcProperties);
     }
 
+    /**
+     * Set JDBC driver properties
+     *
+     * @param jdbcProperties JDBC driver properties as Map
+     */
     public void setJdbcProperties(final Map<String, String> jdbcProperties) {
         m_jdbcProperties.clear();
         m_jdbcProperties.putAll(jdbcProperties);
     }
 
+    /**
+     * Get advanced properties
+     *
+     * @return advanced properties as Map
+     */
     public Map<String, String> getAdvancedProperties() {
         return Collections.unmodifiableMap(m_advancedProperties);
     }
 
+    /**
+     * Set advanced properties
+     *
+     * @param advancedProperties advanced properties as Map
+     */
     public void setAdvancedProperties(final Map<String, String> advancedProperties) {
         m_advancedProperties.clear();
         m_advancedProperties.putAll(advancedProperties);
     }
 
-    //************************* Save & Load Settings *************************
+    //************************* Save, Validate & Load Settings *************************
 
     /**
+     * Save settings to workspace
+     *
      * @param settings
      */
     public void saveSettingsTo(final ConfigWO settings) {
@@ -178,7 +246,9 @@ public class DBSessionSettings {
     }
 
     /**
-     * @param nodeSettings
+     * Validate settings before loading to model
+     *
+     * @param nodeSettings NodeSettings
      * @throws InvalidSettingsException
      */
     public void validateSettings(final NodeSettingsRO nodeSettings) throws InvalidSettingsException {
@@ -198,14 +268,16 @@ public class DBSessionSettings {
         loadParameters(advancedProperties, advanvedConfig);
         sessionSettings.setAdvancedProperties(advancedProperties);
 
-        validateSettingsInternals(sessionSettings);
+        validateSessionSettings(sessionSettings);
     }
 
     /**
-     * @param sessionSettings
+     * Validate database session settings
+     *
+     * @param sessionSettings database session settings
      * @throws InvalidSettingsException
      */
-    public void validateSettingsInternals(final DBSessionSettings sessionSettings) throws InvalidSettingsException {
+    public void validateSessionSettings(final DBSessionSettings sessionSettings) throws InvalidSettingsException {
         Objects.requireNonNull(sessionSettings, "DBSessionSettings must not be null");
 
         final String dbTypeName = sessionSettings.getDBTypeName();
@@ -228,16 +300,14 @@ public class DBSessionSettings {
         }
     }
 
-    /**
-     * @param dbUrl the URL under test
-     * @return TRUE if the URL is valid
-     */
     private boolean isValidateUrl(final String dbUrl) {
         return StringUtils.isNotBlank(dbUrl);
     }
 
     /**
-     * @param settings
+     * Load settings from workspace
+     *
+     * @param settings NodeSettings
      * @throws InvalidSettingsException
      */
     public void loadSettingsFrom(final ConfigRO settings) throws InvalidSettingsException {

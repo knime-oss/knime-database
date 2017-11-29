@@ -51,6 +51,7 @@ package org.knime.database.types.registry;
 import java.sql.SQLType;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
@@ -136,14 +137,14 @@ public interface DBTypeConverterRegistry {
      * @return the {@link KNIME2DBTypeConverterFactory} with the given ID
      * @throws IllegalStateException if no factory was found
      */
-    KNIME2DBTypeConverterFactory getKNIME2DBConverter(String id) throws IllegalStateException;
+    Optional<KNIME2DBTypeConverterFactory> getKNIME2DBConverter(String id);
 
     /**
      * @param id the unique ID of the {@link DB2KNIMETypeConverterFactory} to retrieve
      * @return the {@link DB2KNIMETypeConverterFactory} with the given ID
      * @throws IllegalStateException if no factory was found
      */
-    DB2KNIMETypeConverterFactory getDB2KNIMEConverter(String id) throws IllegalStateException;
+    Optional<DB2KNIMETypeConverterFactory> getDB2KNIMEConverter(String id);
 
     /**
      * @param spec of datatable

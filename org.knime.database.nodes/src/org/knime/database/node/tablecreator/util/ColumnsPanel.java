@@ -322,13 +322,13 @@ public class ColumnsPanel extends AbstractTablePanel {
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
             ColumnElement elem = (ColumnElement)getTableModel().getElement(i);
             String type = elem.getType();
-            List<Integer> indices = typeRowIdxMapping.get(type);
-            if (indices == null) {
-                indices = new ArrayList<>();
-                indices.add(i);
-                typeRowIdxMapping.put(type, indices);
+            List<Integer> indexes = typeRowIdxMapping.get(type);
+            if (indexes == null) {
+                indexes = new ArrayList<>();
+                indexes.add(i);
+                typeRowIdxMapping.put(type, indexes);
             } else {
-                indices.add(i);
+                indexes.add(i);
             }
         }
 

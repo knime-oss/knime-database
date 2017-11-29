@@ -69,6 +69,7 @@ import org.knime.database.node.io.reader.util.DBReaderConfig;
 import org.knime.database.node.io.reader.util.DBReaderKnimeTypeColumnCellRenderer;
 import org.knime.database.node.io.reader.util.DBReaderSQLTypeColumnCellRenderer;
 import org.knime.database.node.io.reader.util.DBReaderTableModel;
+import org.knime.database.node.io.reader.util.DBReaderTableMouseListener;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
@@ -92,6 +93,8 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
     private final JTable m_table;
 
+    private DBReaderTableMouseListener m_dbReaderTableMouseListener;
+
     /**
      * Constructor for class DBReaderNodeDialog.
      *
@@ -103,12 +106,16 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
         m_table = new JTable(m_model);
         m_table.getTableHeader().setReorderingAllowed(false);
+        m_table.setFillsViewportHeight(true);
+        m_dbReaderTableMouseListener = new DBReaderTableMouseListener();
+        m_table.addMouseListener(m_dbReaderTableMouseListener);
         final JScrollPane scrollPane = new JScrollPane(m_table);
 
         TableColumnModel tableModel = m_table.getColumnModel();
         TableColumn sqlTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_SQL_TYPE_IDX);
-        sqlTypeColumn.setCellRenderer(new DBReaderSQLTypeColumnCellRenderer());
 
+
+        sqlTypeColumn.setCellRenderer(new DBReaderSQLTypeColumnCellRenderer());
         TableColumn knimeTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_KNIME_TYPE_IDX);
         m_knimeTypeEditor = new DBReaderCellEditor();
         m_knimeTypeRenderer = new DBReaderKnimeTypeColumnCellRenderer();
@@ -116,9 +123,6 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         knimeTypeColumn.setCellRenderer(m_knimeTypeRenderer);
 
         panel.add(scrollPane);
-
-
-
 
         super.addTab("Converter Selection", panel);
     }
@@ -137,6 +141,8 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
         final DBSession dbSession = sessionSpec.getDBSession();
         final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
+
+        m_dbReaderTableMouseListener.setDbTypeConverterRegistry(dbTypeConverterRegistry);
 
         m_knimeTypeEditor.setDBTypeConverterRegistry(dbTypeConverterRegistry);
         m_knimeTypeRenderer.setDBTypeConverterRegistry(dbTypeConverterRegistry);

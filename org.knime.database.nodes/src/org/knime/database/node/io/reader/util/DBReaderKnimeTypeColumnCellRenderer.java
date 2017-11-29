@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.io.reader.util;
 
+import java.util.Optional;
+
 import javax.swing.table.DefaultTableCellRenderer;
 
 import org.knime.core.data.DataType;
@@ -80,8 +82,15 @@ public class DBReaderKnimeTypeColumnCellRenderer extends DefaultTableCellRendere
         if (converterId == null) {
             setText("");
         } else {
-            DB2KNIMETypeConverterFactory  converter = m_dbTypeConverterRegistry.getDB2KNIMEConverter(converterId);
-            DataType dataType = converter.getKNIMEType();
+            Optional<DB2KNIMETypeConverterFactory>  converter = m_dbTypeConverterRegistry.getDB2KNIMEConverter(converterId);
+
+            DataType dataType=null;
+            if (converter.isPresent()) {
+                dataType = converter.get().getKNIMEType();
+            }else {
+                //TODO check
+            }
+
             setText(dataType.toString());
             setIcon(dataType.getIcon());
         }

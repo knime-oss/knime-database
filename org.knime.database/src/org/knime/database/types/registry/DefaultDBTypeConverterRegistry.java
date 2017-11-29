@@ -58,6 +58,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -214,24 +215,16 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverterFactory getKNIME2DBConverter(final String id) {
-        final KNIME2DBTypeConverterFactory factory = m_knimeByID.get(id);
-        if (factory == null) {
-            throw new IllegalStateException("No KNIME to DB converter factory found with id: " + id);
-        }
-        return factory;
+    public Optional<KNIME2DBTypeConverterFactory> getKNIME2DBConverter(final String id) {
+        return Optional.ofNullable(m_knimeByID.get(id));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverterFactory getDB2KNIMEConverter(final String id) {
-        final DB2KNIMETypeConverterFactory factory = m_dbByID.get(id);
-        if (factory == null) {
-            throw new IllegalStateException("No DB to KNIME converter factory found with id: " + id);
-        }
-        return factory;
+    public Optional<DB2KNIMETypeConverterFactory> getDB2KNIMEConverter(final String id) {
+        return Optional.ofNullable(m_dbByID.get(id));
     }
 
     /**

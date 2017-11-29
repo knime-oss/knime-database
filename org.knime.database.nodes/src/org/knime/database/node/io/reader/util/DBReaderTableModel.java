@@ -156,6 +156,8 @@ public class DBReaderTableModel extends AbstractTableModel {
             String knimeTypeId = (String)value;
             elem.setKnimeTypeConverterId(knimeTypeId);
         }
+
+        fireTableCellUpdated(rowIndex, columnIndex);
     }
 
     /**
@@ -170,6 +172,7 @@ public class DBReaderTableModel extends AbstractTableModel {
         }
         return m_elements.get(row);
     }
+
 
     /**
      * {@inheritDoc}

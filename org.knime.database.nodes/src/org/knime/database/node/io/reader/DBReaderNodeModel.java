@@ -124,12 +124,22 @@ public class DBReaderNodeModel extends DBNodeModel {
         List<DBReaderTableRow> rows = m_config.getRows();
         String[] names = new String[rows.size()];
         DataType[] types = new DataType[rows.size()];
-        int idx = 0;
-        for (DBReaderTableRow row : rows) {
-            names[idx] = row.getName();
+
+        for (int i = 0; i < rows.size(); i++) {
+            DBReaderTableRow row = rows.get(i);
+            names[i] = row.getName();
             String knimeTypeConverterId = row.getKnimeTypeConverterId();
-            types[idx] = dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId).getKNIMEType();
-            idx++;
+            Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
+                dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId);
+
+            if (db2KnimeConverter.isPresent()) {
+                types[i] = db2KnimeConverter.get().getKNIMEType();
+            } else {
+                DB2KNIMETypeConverterFactory knimeConverter =
+                    dbTypeConverterRegistry.getDB2KnimeDefaultConverter(row.getSqlType());
+                types[i] = knimeConverter.getKNIMEType();
+            }
+
         }
 
         DataTableSpec dataTableSpec = new DataTableSpec(null, names, types);
@@ -153,7 +163,15 @@ public class DBReaderNodeModel extends DBNodeModel {
         DB2KNIMETypeConverterFactory[] converters = new DB2KNIMETypeConverterFactory[knimeTypeConverterIdsSize];
 
         for (int i = 0; i < knimeTypeConverterIdsSize; i++) {
-            converters[i] = typeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterIds.get(i));
+
+            Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
+                typeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterIds.get(i));
+
+            if (db2KnimeConverter.isPresent()) {
+                converters[i] = db2KnimeConverter.get();
+            }else {
+                throw new Exception("Converter doesn't exists here.");
+            }
         }
 
         exec.setMessage("Execute query...");

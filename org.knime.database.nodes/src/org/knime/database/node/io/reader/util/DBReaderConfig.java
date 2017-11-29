@@ -61,6 +61,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
@@ -191,9 +192,15 @@ public class DBReaderConfig {
 
                 if (m_rows.contains(tableRow)) {
                     tableRow = m_rows.get(m_rows.indexOf(tableRow));
+
+                    Optional<DB2KNIMETypeConverterFactory> converter =
+                        dbTypeConverterRegistry.getDB2KNIMEConverter(tableRow.getKnimeTypeConverterId());
+                    if (!converter.isPresent()) {
+                        deleteStoredConverterId(tableRow);
+                    }
                 }
 
-                if (tableRow.getKnimeTypeConverterId() == null) {
+                if (isDefaultConverterNeeded(tableRow)) {
                     columnsChanged.append(tableRow.getName() + "\n");
                     String defaultConverterId = dbTypeConverterRegistry.getDB2KnimeDefaultConverter(sqlType).getID();
                     tableRow.setKnimeTypeConverterId(defaultConverterId);
@@ -209,6 +216,14 @@ public class DBReaderConfig {
 
         return columnsChanged.toString().isEmpty() ? Optional.empty()
             : Optional.of("The following columns changed: \n" + columnsChanged.toString());
+    }
+
+    private void deleteStoredConverterId(final DBReaderTableRow tableRow) {
+        tableRow.setKnimeTypeConverterId(null);
+    }
+
+    private boolean isDefaultConverterNeeded(final DBReaderTableRow tableRow) {
+        return tableRow.getKnimeTypeConverterId() == null;
     }
 
     private String createWarningMessageForDeletedRows(final List<DBReaderTableRow> elements) {

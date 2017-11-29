@@ -51,6 +51,7 @@ package org.knime.database.node.io.reader.util;
 import java.awt.Component;
 import java.sql.SQLType;
 import java.util.Arrays;
+import java.util.Optional;
 
 import javax.swing.DefaultCellEditor;
 import javax.swing.JComboBox;
@@ -91,8 +92,6 @@ public class DBReaderCellEditor extends DefaultCellEditor {
         m_comboBox.setRenderer(new DBReaderListCellRenderer());
     }
 
-
-
     /**
      * @param dbTypeConverterRegistry the m_dbTypeConverterRegistry to set
      */
@@ -128,9 +127,8 @@ public class DBReaderCellEditor extends DefaultCellEditor {
          * {@inheritDoc}
          */
         @Override
-        public Component getListCellRendererComponent(final JList<? extends String> list,
-            final String value, final int index, final boolean isSelected,
-            final boolean cellHasFocus) {
+        public Component getListCellRendererComponent(final JList<? extends String> list, final String value,
+            final int index, final boolean isSelected, final boolean cellHasFocus) {
 
             if (isSelected) {
                 setBackground(list.getSelectionBackground());
@@ -140,8 +138,13 @@ public class DBReaderCellEditor extends DefaultCellEditor {
                 setForeground(list.getForeground());
             }
 
-            DB2KNIMETypeConverterFactory converter = m_dbTypeConverterRegistry.getDB2KNIMEConverter(value);
-            DataType dataType = converter.getKNIMEType();
+            DataType dataType = null;
+            Optional<DB2KNIMETypeConverterFactory> converter = m_dbTypeConverterRegistry.getDB2KNIMEConverter(value);
+            if (converter.isPresent()) {
+                dataType = converter.get().getKNIMEType();
+            }else {
+                //TODO if converter is not here
+            }
 
             setText(dataType.toString());
             setIcon(dataType.getIcon());

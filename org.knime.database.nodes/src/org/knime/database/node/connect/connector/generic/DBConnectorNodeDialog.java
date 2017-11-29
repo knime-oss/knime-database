@@ -73,7 +73,6 @@ import javax.swing.SwingConstants;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -92,8 +91,6 @@ import org.knime.database.node.connect.connector.generic.model.ParametersTableMo
  * @author Viktor Buria, KNIME
  */
 public class DBConnectorNodeDialog extends NodeDialogPane {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectorNodeDialog.class);
 
     private static final String TAB_CONNECTION_SETTINGS = "Connection Settings";
 

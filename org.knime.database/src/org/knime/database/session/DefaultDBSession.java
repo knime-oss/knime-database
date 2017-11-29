@@ -90,8 +90,6 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  */
 public class DefaultDBSession implements CloseableDBSession {
 
-    private static final int VALIDATION_TIMEOUT_IN_SEC = 5;
-
     private final DBSessionInformation m_sessionInfo;
 
     private final DBConnectionManager m_connectionManager;

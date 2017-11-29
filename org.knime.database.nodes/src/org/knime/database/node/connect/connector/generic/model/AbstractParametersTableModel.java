@@ -60,10 +60,13 @@ import javax.swing.table.AbstractTableModel;
 import org.knime.core.node.NodeLogger;
 
 /**
+ * Default implementation of {@link ParametersTableModel} for the parameter tabs of DB Connector node
  *
  * @author Viktor Buria, KNIME
  */
 public abstract class AbstractParametersTableModel extends AbstractTableModel implements ParametersTableModel {
+
+    private static final long serialVersionUID = -275927573720938068L;
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractParametersTableModel.class);
 
@@ -171,10 +174,22 @@ public abstract class AbstractParametersTableModel extends AbstractTableModel im
     /**
      * This method is define order of rows in a table.
      *
-     * @param rows the {@link TableRowData} rows for reordering
+     * @param rows the TableRowData rows for reordering
      */
     protected void orderTableRows(final List<TableRowData> rows) {
         Collections.sort(rows);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void removeRows(final int[] selectedRows) {
+        List<Integer> rowsToRemove = Arrays.stream(selectedRows).mapToObj(Integer::valueOf)
+            .sorted(Collections.reverseOrder()).collect(Collectors.toList());
+        rowsToRemove.forEach(rowIndex -> m_rows.remove(rowIndex.intValue()));
+        //redraw a table
+        fireTableDataChanged();
     }
 
     /**
@@ -191,12 +206,8 @@ public abstract class AbstractParametersTableModel extends AbstractTableModel im
      * {@inheritDoc}
      */
     @Override
-    public void removeRows(final int[] selectedRows) {
-        List<Integer> rowsToRemove = Arrays.stream(selectedRows).mapToObj(Integer::valueOf)
-            .sorted(Collections.reverseOrder()).collect(Collectors.toList());
-        rowsToRemove.forEach(rowIndex -> m_rows.remove(rowIndex.intValue()));
-        //redraw a table
-        fireTableDataChanged();
+    public int getLastRowIndex() {
+        return m_rows.size() - 1;
     }
 
     private static class TableRowData implements Comparable<TableRowData> {

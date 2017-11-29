@@ -62,8 +62,10 @@ public interface ParametersTableModel extends TableModel {
 
     void loadData(Map<String, String> parameters);
 
+    void removeRows(int[] selectedRows);
+
     void appendEmptyRow();
 
-    void removeRows(int[] selectedRows);
+    int getLastRowIndex();
 
 }

@@ -272,9 +272,8 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     private void registerJdbcTabListeners() {
         m_addButton.addActionListener(actionEvent -> {
             m_jdbcParametersModel.appendEmptyRow();
-            final int lastRowIndex = m_jdbcParametersTable.getModel().getRowCount() - 1;
-            m_jdbcParametersTable.requestFocus();
-            m_jdbcParametersTable.changeSelection(lastRowIndex, 0, false, false);
+            final int lastRowIndex = m_jdbcParametersModel.getLastRowIndex();
+            selectRow(lastRowIndex);
             m_jdbcParametersTable.editCellAt(lastRowIndex, 0);
         });
 
@@ -284,7 +283,18 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
                 m_jdbcParametersTable.removeEditor();
             }
             m_jdbcParametersModel.removeRows(selectedRows);
+
+            // Select next existing row at the end of removing selected rows action
+            int rowIndex = selectedRows[selectedRows.length - 1] - selectedRows.length + 1;
+            selectRow(Math.min(rowIndex, m_jdbcParametersModel.getLastRowIndex()));
         });
+    }
+
+    private void selectRow(final int rowIndex) {
+        if (rowIndex > -1) {
+            m_jdbcParametersTable.requestFocus();
+            m_jdbcParametersTable.changeSelection(rowIndex, 0, false, false);
+        }
     }
 
     private void refreshDBTypeComboBox() {
@@ -316,21 +326,30 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         m_sessionSettings.setDriverName(driverUI != null ? driverUI.getName() : null);
         m_sessionSettings.setDBUrl(m_dbUrlField.getText());
 
-        m_sessionSettings.setJdbcProperties(validateParameters(m_jdbcParametersModel.readData(), TAB_JDBC_PARAMETERS));
-        m_sessionSettings.setAdvancedProperties(validateParameters(m_advancedParametersModel.readData(), TAB_ADVANCED));
+        stopTableCellEditing(m_jdbcParametersTable);
+        m_sessionSettings.setJdbcProperties(validateTableValues(m_jdbcParametersModel.readData(), TAB_JDBC_PARAMETERS));
+        stopTableCellEditing(m_advancedParametersTable);
+        m_sessionSettings
+            .setAdvancedProperties(validateTableValues(m_advancedParametersModel.readData(), TAB_ADVANCED));
 
         m_sessionSettings.saveSettingsTo(settings);
         m_componentAuthentication.saveSettingsTo(settings);
     }
 
-    private Map<String, String> validateParameters(final Map<String, String> readData, final String componentName)
+    private void stopTableCellEditing(final JTable table) {
+        if (table.isEditing()) {
+            table.getCellEditor().stopCellEditing();
+        }
+    }
+
+    private Map<String, String> validateTableValues(final Map<String, String> readData, final String tableName)
         throws InvalidSettingsException {
         for (Map.Entry<String, String> entry : readData.entrySet()) {
             if (StringUtils.isBlank(entry.getKey())) {
-                throw new InvalidSettingsException(String.format("%s must not contains blank key(s)", componentName));
+                throw new InvalidSettingsException(String.format("%s must not contains blank key(s)", tableName));
             }
             if (StringUtils.isEmpty(entry.getValue())) {
-                throw new InvalidSettingsException(String.format("%s must not contains empty value(s)", componentName));
+                throw new InvalidSettingsException(String.format("%s must not contains empty value(s)", tableName));
             }
         }
         return readData;

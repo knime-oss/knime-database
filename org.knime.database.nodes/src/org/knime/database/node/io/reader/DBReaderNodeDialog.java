@@ -53,7 +53,6 @@ import java.awt.Dimension;
 
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
@@ -91,9 +90,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
     private DBReaderKnimeTypeColumnCellRenderer m_knimeTypeRenderer;
 
-    private final JTable m_tableByName;
-
-    private final JTable m_tableByType;
+    private final JTable m_table;
 
     /**
      * Constructor for class DBReaderNodeDialog.
@@ -103,13 +100,12 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         super();
         final JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
-        final JTabbedPane tabs = new JTabbedPane();
 
-        m_tableByName = new JTable(m_model);
-        m_tableByName.getTableHeader().setReorderingAllowed(false);
-        final JScrollPane scrollPane = new JScrollPane(m_tableByName);
+        m_table = new JTable(m_model);
+        m_table.getTableHeader().setReorderingAllowed(false);
+        final JScrollPane scrollPane = new JScrollPane(m_table);
 
-        TableColumnModel tableModel = m_tableByName.getColumnModel();
+        TableColumnModel tableModel = m_table.getColumnModel();
         TableColumn sqlTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_SQL_TYPE_IDX);
         sqlTypeColumn.setCellRenderer(new DBReaderSQLTypeColumnCellRenderer());
 
@@ -119,13 +115,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         knimeTypeColumn.setCellEditor(m_knimeTypeEditor);
         knimeTypeColumn.setCellRenderer(m_knimeTypeRenderer);
 
-        m_tableByType = new JTable(m_model);
-        m_tableByType.getTableHeader().setReorderingAllowed(false);
-        final JScrollPane scrollPane1 = new JScrollPane(m_tableByType);
-
-        tabs.add("By name", scrollPane);
-        tabs.add("By type", scrollPane1);
-        panel.add(tabs);
+        panel.add(scrollPane);
 
 
 

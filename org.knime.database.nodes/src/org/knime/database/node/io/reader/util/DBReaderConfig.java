@@ -52,6 +52,7 @@ import java.sql.JDBCType;
 import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -173,10 +174,10 @@ public class DBReaderConfig {
      * @return the warning message if any
      * @throws InvalidSettingsException
      */
-    public String validateLoadedData(final DBDataObject dbDataObject,
+    public Optional<String> validateLoadedData(final DBDataObject dbDataObject,
         final DBTypeConverterRegistry dbTypeConverterRegistry) throws InvalidSettingsException {
 
-        StringBuilder columnsChanged = new StringBuilder("");
+        StringBuilder columnsChanged = new StringBuilder();
 
         if (!m_rows.isEmpty()) {
 
@@ -200,25 +201,21 @@ public class DBReaderConfig {
                 elements.add(tableRow);
             }
 
-            String removedColumns = createWarningMessageForDeletedRows(columnsChanged, elements);
+            String removedColumns = createWarningMessageForDeletedRows(elements);
             columnsChanged.append(removedColumns);
 
             m_rows = elements;
         }
 
-        if ("".equals(columnsChanged.toString())) {
-            return "";
-        } else {
-            return "The following columns changed: \n" + columnsChanged.toString();
-        }
-
+        return columnsChanged.toString().isEmpty() ? Optional.empty()
+            : Optional.of("The following columns changed: \n" + columnsChanged.toString());
     }
 
-    private String createWarningMessageForDeletedRows(final StringBuilder columnsChanged, final List<DBReaderTableRow> elements) {
-       StringBuilder warningMessage = new StringBuilder("");
+    private String createWarningMessageForDeletedRows(final List<DBReaderTableRow> elements) {
+        StringBuilder warningMessage = new StringBuilder("");
         for (DBReaderTableRow tableRow : m_rows) {
             if (!elements.contains(tableRow)) {
-                 warningMessage.append(tableRow.getName() + "\n");
+                warningMessage.append(tableRow.getName() + "\n");
             }
         }
         return warningMessage.toString();

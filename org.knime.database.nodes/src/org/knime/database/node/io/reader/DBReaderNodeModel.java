@@ -49,6 +49,7 @@
 package org.knime.database.node.io.reader;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.knime.core.data.DataTableSpec;
@@ -104,10 +105,10 @@ public class DBReaderNodeModel extends DBNodeModel {
         DBDataObject dbDataObject = sessionSpec.getData();
         DBTypeConverterRegistry dbTypeConverterRegistry = sessionSpec.getDBSession().getTypeConverterRegistry();
 
-        String warningMessage = m_config.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
+        Optional<String> warningMessage = m_config.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
 
-        if (!warningMessage.isEmpty()) {
-            setWarningMessage(warningMessage);
+        if (warningMessage.isPresent()) {
+            setWarningMessage(warningMessage.get());
         }
 
         if (m_config.isEmpty()) {

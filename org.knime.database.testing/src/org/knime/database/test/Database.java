@@ -66,10 +66,6 @@ public interface Database<V extends DBValidator> {
 
 		B withJdbcProperty(String key, String value);
 
-		B withConnectionPool();
-
-		B withConnectionPool(int size);
-
 		B withInitialScript(String sql);
 
 		D build() throws SQLException;

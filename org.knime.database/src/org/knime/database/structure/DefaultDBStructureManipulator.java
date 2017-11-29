@@ -96,8 +96,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         final DBStatementManipulator statementManipulator, final DBStatementGenerator statementGenerator) {
         requireNonNull(sessionParameters);
         requireNonNull(sessionParameters.getConnectionProvider());
-        requireNonNull(sessionParameters.getKnimedbProperties());
-        requireNonNull(sessionParameters.getTransactionHandler());
         requireNonNull(statementManipulator);
         requireNonNull(statementGenerator);
         m_connectionProvider = sessionParameters.getConnectionProvider();

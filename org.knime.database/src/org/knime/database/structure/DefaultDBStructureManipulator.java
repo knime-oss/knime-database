@@ -61,9 +61,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
-import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.core.AutoRollback;
@@ -80,10 +78,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private final ConnectionProvider m_connectionProvider;
 
-    private final KNIMEDBProperties m_knimedbProperties;
-
-    private final TransactionHandler m_transactionHandler;
-
     private final DBStatementManipulator m_statementManipulator;
 
     private final DBStatementGenerator m_statementGenerator;
@@ -93,7 +87,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     /**
      * Constructor
      *
-     * @param sessionParameters the {@liunk DBSessionParameters} instance to provide DB connections, properties and
+     * @param sessionParameters the {@link DBSessionParameters} instance to provide DB connections, properties and
      *            transaction handler
      * @param statementManipulator the {@link DBStatementManipulator} interface to create an SQL statement
      * @param statementGenerator the {@link DBStatementGenerator} to create predefined complex SQL statements
@@ -107,8 +101,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         requireNonNull(statementManipulator);
         requireNonNull(statementGenerator);
         m_connectionProvider = sessionParameters.getConnectionProvider();
-        m_knimedbProperties = sessionParameters.getKnimedbProperties();
-        m_transactionHandler = sessionParameters.getTransactionHandler();
         m_statementManipulator = statementManipulator;
         m_statementGenerator = statementGenerator;
         m_statmentCreator = statementGenerator.getDBTableStatmentCreator();

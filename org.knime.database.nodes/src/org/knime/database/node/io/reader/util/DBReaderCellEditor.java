@@ -142,7 +142,7 @@ public class DBReaderCellEditor extends DefaultCellEditor {
             Optional<DB2KNIMETypeConverterFactory> converter = m_dbTypeConverterRegistry.getDB2KNIMEConverter(value);
             if (converter.isPresent()) {
                 dataType = converter.get().getKNIMEType();
-            }else {
+            } else {
                 //TODO if converter is not here
             }
 

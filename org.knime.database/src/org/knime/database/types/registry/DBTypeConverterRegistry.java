@@ -157,4 +157,10 @@ public interface DBTypeConverterRegistry {
      */
     Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes();
 
+    /**
+     * @param selectedSqlTypes list of {@link SQLType}
+     * @return available converters that fits all given {@link SQLType}
+     */
+    List<DB2KNIMETypeConverterFactory> getAvailableConverterFactories(List<SQLType> selectedSqlTypes);
+
 }

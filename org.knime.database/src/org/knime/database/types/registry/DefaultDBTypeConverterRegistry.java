@@ -137,56 +137,35 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
             DBTypeConverterString.INSTANCE,
 
             //date&time (legacy)
-            DBTypeConverterDate.INSTANCE,
-            DBTypeConverterTime.INSTANCE,
-            DBTypeConverterTimestamp.INSTANCE,
+            DBTypeConverterDate.INSTANCE, DBTypeConverterTime.INSTANCE, DBTypeConverterTimestamp.INSTANCE,
 
             //date&time
-            DBTypeConverterDuration.INSTANCE,
-            DBTypeConverterLocalDate.INSTANCE,
-            DBTypeConverterLocalDateTime.INSTANCE,
-            DBTypeConverterLocalTime.INSTANCE,
-            DBTypeConverterPeriod.INSTANCE,
-            DBTypeConverterZonedDateTime.INSTANCE,
+            DBTypeConverterDuration.INSTANCE, DBTypeConverterLocalDate.INSTANCE, DBTypeConverterLocalDateTime.INSTANCE,
+            DBTypeConverterLocalTime.INSTANCE, DBTypeConverterPeriod.INSTANCE, DBTypeConverterZonedDateTime.INSTANCE,
 
             //numeric
-            DBTypeConverterDouble.INSTANCE,
-            DBTypeConverterInteger.INSTANCE,
-            DBTypeConverterLong.INSTANCE);
+            DBTypeConverterDouble.INSTANCE, DBTypeConverterInteger.INSTANCE, DBTypeConverterLong.INSTANCE);
         add(DEFAULT_DB2KNIME,
             //binary
             //TODO: How to handle all different KNIME types in one converter
 
             //bit
-            DBTypeConverterBoolean.INSTANCE,
-            DBTypeConverterBit.INSTANCE,
+            DBTypeConverterBoolean.INSTANCE, DBTypeConverterBit.INSTANCE,
 
             //character
             DBTypeConverterString.INSTANCE,
 
             //date&time (legacy)
-            DBTypeConverterDate.INSTANCE,
-            DBTypeConverterTime.INSTANCE,
-            DBTypeConverterTimestamp.INSTANCE,
+            DBTypeConverterDate.INSTANCE, DBTypeConverterTime.INSTANCE, DBTypeConverterTimestamp.INSTANCE,
 
             //date&time
-            DBTypeConverterDuration.INSTANCE,
-            DBTypeConverterLocalDate.INSTANCE,
-            DBTypeConverterLocalDateTime.INSTANCE,
-            DBTypeConverterLocalTime.INSTANCE,
-            DBTypeConverterPeriod.INSTANCE,
-            DBTypeConverterZonedDateTime.INSTANCE,
+            DBTypeConverterDuration.INSTANCE, DBTypeConverterLocalDate.INSTANCE, DBTypeConverterLocalDateTime.INSTANCE,
+            DBTypeConverterLocalTime.INSTANCE, DBTypeConverterPeriod.INSTANCE, DBTypeConverterZonedDateTime.INSTANCE,
 
             //numeric
-            DBTypeConverterDecimal.INSTANCE,
-            DBTypeConverterDouble.INSTANCE,
-            DBTypeConverterFloat.INSTANCE,
-            DBTypeConverterInteger.INSTANCE,
-            DBTypeConverterLong.INSTANCE,
-            DBTypeConverterNumeric.INSTANCE,
-            DBTypeConverterReal.INSTANCE,
-            DBTypeConverterSmallInt.INSTANCE,
-            DBTypeConverterTinyInt.INSTANCE);
+            DBTypeConverterDecimal.INSTANCE, DBTypeConverterDouble.INSTANCE, DBTypeConverterFloat.INSTANCE,
+            DBTypeConverterInteger.INSTANCE, DBTypeConverterLong.INSTANCE, DBTypeConverterNumeric.INSTANCE,
+            DBTypeConverterReal.INSTANCE, DBTypeConverterSmallInt.INSTANCE, DBTypeConverterTinyInt.INSTANCE);
     }
 
     /**
@@ -262,8 +241,8 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         return factories.toArray(new DB2KNIMETypeConverterFactory[0]);
     }
 
-    private static <K, F extends DBTypeConverterFactory> List<F> getConverters(
-        final Map<K, SortedSet<F>> map, final K key, final F defaultFactory) {
+    private static <K, F extends DBTypeConverterFactory> List<F> getConverters(final Map<K, SortedSet<F>> map,
+        final K key, final F defaultFactory) {
         final SortedSet<F> factories = map.get(key);
         if (factories == null) {
             return Arrays.asList(defaultFactory);
@@ -404,7 +383,6 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         return dataTypes;
     }
 
-
     @Override
     public List<DataType> getKNIMETypeList(final DataTableSpec spec) {
 
@@ -432,7 +410,6 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         return typeList;
     }
 
-
     @Override
     public Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes() {
         Map<SQLType, DataType> sqlTypesToDefaultDataTypes = new HashMap<>();
@@ -442,5 +419,17 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         return sqlTypesToDefaultDataTypes;
     }
 
+    @Override
+    public List<DB2KNIMETypeConverterFactory> getAvailableConverterFactories(final List<SQLType> sqlTypes) {
+        List<DB2KNIMETypeConverterFactory> converters = getConverters(m_db, sqlTypes.get(0), DEFAULT_DB2KNIME);
+
+        sqlTypes.stream().map(sqlType -> getConverters(m_db, sqlType, DEFAULT_DB2KNIME)).reduce(converters,
+            (l1, l2) -> {
+                l1.retainAll(l2);
+                return l1;
+            });
+
+        return converters;
+    }
 
 }

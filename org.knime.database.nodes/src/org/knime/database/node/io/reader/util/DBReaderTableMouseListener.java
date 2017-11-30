@@ -49,17 +49,13 @@
 package org.knime.database.node.io.reader.util;
 
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.SQLType;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Set;
 import java.util.TreeMap;
 
 import javax.swing.JMenu;
@@ -102,11 +98,6 @@ public class DBReaderTableMouseListener extends MouseAdapter {
         createAndShowContextMenu(ev);
     }
 
-    /**
-     * Shows context menu depending on the data in the table
-     *
-     * @param ev a MouseEvent that triggers the context menu
-     */
     private void createAndShowContextMenu(final MouseEvent ev) {
         if (ev.isPopupTrigger()) {
             JTable table = (JTable)ev.getSource();
@@ -114,8 +105,7 @@ public class DBReaderTableMouseListener extends MouseAdapter {
             final JPopupMenu menu = new JPopupMenu();
             menu.add(addSelectAllToMenu(table));
             menu.add(new JPopupMenu.Separator());
-            final JMenu columnTypeSelectionSubMenu = createSelectColumnsFromTypeSubMenu(table, tableModel);
-            menu.add(columnTypeSelectionSubMenu);
+            menu.add(createSelectColumnsFromTypeSubMenu(table, tableModel));
 
             if (table.getSelectedRowCount() != 0) {
                 menu.add(createSetColumnTypeMenu(table, tableModel));
@@ -125,28 +115,18 @@ public class DBReaderTableMouseListener extends MouseAdapter {
         }
     }
 
-    /**
-     * Creates pop up menu item to select all columns in the table.
-     *
-     * @param menu the pop up menu to attach the menu items
-     */
     private JMenuItem addSelectAllToMenu(final JTable table) {
         final JMenuItem item = new JMenuItem("Select all");
-        item.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                table.selectAll();
-            }
+        item.addActionListener(e -> {
+            table.selectAll();
         });
-
         return item;
     }
 
     private JMenu createSelectColumnsFromTypeSubMenu(final JTable table, final DBReaderTableModel tableModel) {
         final JMenu subMenu = new JMenu("Select columns from type");
 
-        // Store all data types used in the table and their corresponding row indices
+        // Store all data types used in the table and their corresponding row indexes
         Map<SQLType, List<Integer>> typeRowIdxMapping = new TreeMap<>();
         for (int i = 0; i < tableModel.getRowCount(); i++) {
             DBReaderTableRow elem = tableModel.getElement(i);
@@ -177,34 +157,14 @@ public class DBReaderTableMouseListener extends MouseAdapter {
         return subMenu;
     }
 
-    /**
-     * Creates pop up menu to set all selected items to the specified type.
-     *
-     * @param menu the parent pop up menu to attach the menu items
-     */
     private JMenu createSetColumnTypeMenu(final JTable table, final DBReaderTableModel tableModel) {
         final JMenu subMenu = new JMenu("Set type to");
 
-        int[] selectedRowsIndexes = table.getSelectedRows();
+        List<SQLType> selectedSQLTypes = getSelectedSQLTypes(table, tableModel);
+        List<DB2KNIMETypeConverterFactory> converterFactories =
+            m_dbTypeConverterRegistry.getAvailableConverterFactories(selectedSQLTypes);
 
-        Set<SQLType> selectedSqlTypes = new HashSet<>();
-        for (int i = 0; i < selectedRowsIndexes.length; i++) {
-            selectedSqlTypes.add(tableModel.getElement(selectedRowsIndexes[i]).getSqlType());
-        }
-
-        List<DB2KNIMETypeConverterFactory> converters = new ArrayList<>();
-        for (SQLType selectedSqlType : selectedSqlTypes) {
-            List<DB2KNIMETypeConverterFactory> converterFactories =
-                Arrays.asList(m_dbTypeConverterRegistry.getConverters(selectedSqlType));
-
-            if (converters.isEmpty()) {
-                converters = converterFactories;
-            } else {
-                converters = intersect(converters, converterFactories);
-            }
-        }
-
-        for (DB2KNIMETypeConverterFactory converter : converters) {
+        for (DB2KNIMETypeConverterFactory converter : converterFactories) {
             DataType type = converter.getKNIMEType();
             final JMenuItem item = new JMenuItem(type.toString());
             item.addActionListener((final ActionEvent e) -> {
@@ -218,14 +178,17 @@ public class DBReaderTableMouseListener extends MouseAdapter {
         return subMenu;
     }
 
-    private <T> List<T> intersect(final List<T> first, final List<T> second) {
-        List<T> dataTypes = new ArrayList<>();
-        for (T dataType : first) {
-            if (second.contains(dataType)) {
-                dataTypes.add(dataType);
+    private List<SQLType> getSelectedSQLTypes(final JTable table, final DBReaderTableModel tableModel) {
+        int[] selectedRowsIndexes = table.getSelectedRows();
+
+        List<SQLType> selectedSqlTypes = new ArrayList<>();
+        for (int i = 0; i < selectedRowsIndexes.length; i++) {
+            SQLType sqlType = tableModel.getElement(selectedRowsIndexes[i]).getSqlType();
+            if (!selectedSqlTypes.contains(sqlType)) {
+                selectedSqlTypes.add(sqlType);
             }
         }
-        return dataTypes;
+        return selectedSqlTypes;
     }
 
 }

@@ -59,6 +59,7 @@ import org.knime.core.node.BufferedDataContainer;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
@@ -83,6 +84,8 @@ public class DBReaderNodeModel extends DBNodeModel {
 
     private final DBReaderConfig m_config = new DBReaderConfig();
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBReaderNodeModel.class);
+
     /**
      * Constructor.
      */
@@ -105,10 +108,17 @@ public class DBReaderNodeModel extends DBNodeModel {
         DBDataObject dbDataObject = sessionSpec.getData();
         DBTypeConverterRegistry dbTypeConverterRegistry = sessionSpec.getDBSession().getTypeConverterRegistry();
 
-        Optional<String> warningMessage = m_config.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
+        DBReaderConfig configClone = null;
+        try {
+            configClone = m_config.cloneObject();
+        } catch (CloneNotSupportedException e) {
+            LOGGER.debug(e.getMessage());
+            throw new InvalidSettingsException("Something went wrong. Please check the logs.");
+        }
+        Optional<String> warningMessage = configClone.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
 
         if (warningMessage.isPresent()) {
-            setWarningMessage(warningMessage.get());
+            throw new InvalidSettingsException(warningMessage.get());
         }
 
         if (m_config.isEmpty()) {
@@ -120,7 +130,8 @@ public class DBReaderNodeModel extends DBNodeModel {
         return new PortObjectSpec[]{dataTableSpec};
     }
 
-    private DataTableSpec createDataTableSpecFromConfigRows(final DBTypeConverterRegistry dbTypeConverterRegistry) {
+    private DataTableSpec createDataTableSpecFromConfigRows(final DBTypeConverterRegistry dbTypeConverterRegistry)
+        throws InvalidSettingsException {
         List<DBReaderTableRow> rows = m_config.getRows();
         String[] names = new String[rows.size()];
         DataType[] types = new DataType[rows.size()];
@@ -132,14 +143,10 @@ public class DBReaderNodeModel extends DBNodeModel {
             Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
                 dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId);
 
-            if (db2KnimeConverter.isPresent()) {
-                types[i] = db2KnimeConverter.get().getKNIMEType();
-            } else {
-                DB2KNIMETypeConverterFactory knimeConverter =
-                    dbTypeConverterRegistry.getDB2KnimeDefaultConverter(row.getSqlType());
-                types[i] = knimeConverter.getKNIMEType();
+            if (!db2KnimeConverter.isPresent()) {
+                throw new InvalidSettingsException("Converter doesn't exists here.");
             }
-
+            types[i] = db2KnimeConverter.get().getKNIMEType();
         }
 
         DataTableSpec dataTableSpec = new DataTableSpec(null, names, types);
@@ -169,7 +176,7 @@ public class DBReaderNodeModel extends DBNodeModel {
 
             if (db2KnimeConverter.isPresent()) {
                 converters[i] = db2KnimeConverter.get();
-            }else {
+            } else {
                 throw new Exception("Converter doesn't exists here.");
             }
         }

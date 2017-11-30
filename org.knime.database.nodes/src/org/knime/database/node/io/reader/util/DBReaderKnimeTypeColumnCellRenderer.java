@@ -82,12 +82,13 @@ public class DBReaderKnimeTypeColumnCellRenderer extends DefaultTableCellRendere
         if (converterId == null) {
             setText("");
         } else {
-            Optional<DB2KNIMETypeConverterFactory>  converter = m_dbTypeConverterRegistry.getDB2KNIMEConverter(converterId);
+            Optional<DB2KNIMETypeConverterFactory> converter =
+                m_dbTypeConverterRegistry.getDB2KNIMEConverter(converterId);
 
-            DataType dataType=null;
+            DataType dataType = null;
             if (converter.isPresent()) {
                 dataType = converter.get().getKNIMEType();
-            }else {
+            } else {
                 //TODO check
             }
 
@@ -95,6 +96,5 @@ public class DBReaderKnimeTypeColumnCellRenderer extends DefaultTableCellRendere
             setIcon(dataType.getIcon());
         }
     }
-
 
 }

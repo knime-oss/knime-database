@@ -53,8 +53,10 @@ import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -68,11 +70,14 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Mor_Kalla
  */
-public class DBReaderConfig {
+public class DBReaderConfig implements Cloneable {
 
     private final static String ELEMENTS_KEY = "DBReaderRowElements";
 
     private List<DBReaderTableRow> m_rows = new ArrayList<>();
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBReaderConfig.class);
+
 
     /**
      * @return the rowElements
@@ -86,6 +91,15 @@ public class DBReaderConfig {
      */
     public boolean isEmpty() {
         return m_rows.isEmpty();
+    }
+
+
+    /**
+     * @return the clone object of DBReaderConfig
+     * @throws CloneNotSupportedException
+     */
+    public DBReaderConfig cloneObject() throws CloneNotSupportedException {
+        return (DBReaderConfig)super.clone();
     }
 
     /**
@@ -178,7 +192,7 @@ public class DBReaderConfig {
     public Optional<String> validateLoadedData(final DBDataObject dbDataObject,
         final DBTypeConverterRegistry dbTypeConverterRegistry) throws InvalidSettingsException {
 
-        StringBuilder columnsChanged = new StringBuilder();
+        List<String> columnsChanged = new ArrayList<>();
 
         if (!m_rows.isEmpty()) {
 
@@ -196,29 +210,39 @@ public class DBReaderConfig {
                     Optional<DB2KNIMETypeConverterFactory> converter =
                         dbTypeConverterRegistry.getDB2KNIMEConverter(tableRow.getKnimeTypeConverterId());
                     if (!converter.isPresent()) {
-                        deleteStoredConverterId(tableRow);
+                        deleteStoredConverterIdFromTableRow(tableRow);
                     }
                 }
 
                 if (isDefaultConverterNeeded(tableRow)) {
-                    columnsChanged.append(tableRow.getName() + "\n");
+                    columnsChanged.add(tableRow.getName());
                     String defaultConverterId = dbTypeConverterRegistry.getDB2KnimeDefaultConverter(sqlType).getID();
                     tableRow.setKnimeTypeConverterId(defaultConverterId);
                 }
                 elements.add(tableRow);
             }
 
-            String removedColumns = createWarningMessageForDeletedRows(elements);
-            columnsChanged.append(removedColumns);
+            List<String> removedColumns = createWarningMessageForDeletedRows(elements);
+            columnsChanged.addAll(removedColumns);
 
             m_rows = elements;
         }
 
-        return columnsChanged.toString().isEmpty() ? Optional.empty()
-            : Optional.of("The following columns changed: \n" + columnsChanged.toString());
+
+        String warningMessage = null;
+
+        if (columnsChanged.size()>0) {
+            warningMessage = getWarningMessage(columnsChanged);
+            LOGGER.debug(warningMessage);
+            if (columnsChanged.size() > 5) {
+                warningMessage = getWarningMessageForUI(columnsChanged, 3);
+            }
+        }
+
+        return Optional.ofNullable(warningMessage);
     }
 
-    private void deleteStoredConverterId(final DBReaderTableRow tableRow) {
+    private void deleteStoredConverterIdFromTableRow(final DBReaderTableRow tableRow) {
         tableRow.setKnimeTypeConverterId(null);
     }
 
@@ -226,14 +250,26 @@ public class DBReaderConfig {
         return tableRow.getKnimeTypeConverterId() == null;
     }
 
-    private String createWarningMessageForDeletedRows(final List<DBReaderTableRow> elements) {
-        StringBuilder warningMessage = new StringBuilder("");
+    private List<String> createWarningMessageForDeletedRows(final List<DBReaderTableRow> elements) {
+        List<String> removedColumns = new ArrayList<>();
         for (DBReaderTableRow tableRow : m_rows) {
             if (!elements.contains(tableRow)) {
-                warningMessage.append(tableRow.getName() + "\n");
+                removedColumns.add(tableRow.getName());
             }
         }
-        return warningMessage.toString();
+        return removedColumns;
     }
+
+
+    private String getWarningMessage(final List<String> columnsChanged){
+        String columnsChangedString = columnsChanged.stream().collect(Collectors.joining(", "));
+        return "The following columns changed: " + columnsChangedString;
+    }
+
+    private String getWarningMessageForUI(final List<String> columnsChanged, final int limitToShow){
+        String columnsChangedString = columnsChanged.stream().limit(limitToShow).collect(Collectors.joining(", "));
+        return "The following columns changed: " + columnsChangedString + ", .... See logs for more.";
+    }
+
 
 }

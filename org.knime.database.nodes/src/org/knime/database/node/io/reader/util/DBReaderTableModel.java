@@ -173,7 +173,6 @@ public class DBReaderTableModel extends AbstractTableModel {
         return m_elements.get(row);
     }
 
-
     /**
      * {@inheritDoc}
      */

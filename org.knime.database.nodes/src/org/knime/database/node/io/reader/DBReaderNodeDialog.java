@@ -127,6 +127,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         super.addTab("Converter Selection", panel);
     }
 
+
     @Override
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {

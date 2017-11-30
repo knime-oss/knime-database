@@ -168,7 +168,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         final GridBagConstraints gbc = new GridBagConstraints();
         gbc.anchor = GridBagConstraints.LINE_START;
         // line #1
-        final JLabel dbTypeLabel = new JLabel("DB Type:", SwingConstants.LEFT);
+        final JLabel dbTypeLabel = new JLabel("Database Type:", SwingConstants.LEFT);
         gbc.gridwidth = 1;
         gbc.gridx = 0;
         gbc.gridy = 0;
@@ -198,7 +198,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         panel.add(m_driverComboBox, gbc);
         // line #3
-        final JLabel dbUrlLabel = new JLabel("DB URL:", SwingConstants.LEFT);
+        final JLabel dbUrlLabel = new JLabel("Database URL:", SwingConstants.LEFT);
         gbc.gridwidth = 1;
         gbc.ipadx = 0;
         gbc.gridx = 0;

@@ -33,7 +33,7 @@ public class SQLiteDriverLocator extends AbstractDriverLocator {
 
 	@Override
 	public URLTemplates getURLTemplates() {
-		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:sqlite:{file}?"));
+		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:sqlite:<file>?"));
 	}
 
 }

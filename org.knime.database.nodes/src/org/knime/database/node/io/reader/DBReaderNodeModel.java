@@ -108,13 +108,7 @@ public class DBReaderNodeModel extends DBNodeModel {
         DBDataObject dbDataObject = sessionSpec.getData();
         DBTypeConverterRegistry dbTypeConverterRegistry = sessionSpec.getDBSession().getTypeConverterRegistry();
 
-        DBReaderConfig configClone = null;
-        try {
-            configClone = m_config.cloneObject();
-        } catch (CloneNotSupportedException e) {
-            LOGGER.debug(e.getMessage());
-            throw new InvalidSettingsException("Something went wrong. Please check the logs.");
-        }
+        DBReaderConfig configClone = m_config.cloneObject();
         Optional<String> warningMessage = configClone.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
 
         if (warningMessage.isPresent()) {
@@ -144,7 +138,7 @@ public class DBReaderNodeModel extends DBNodeModel {
                 dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId);
 
             if (!db2KnimeConverter.isPresent()) {
-                throw new InvalidSettingsException("Converter doesn't exists here.");
+                throw new InvalidSettingsException("Converter doesn't exists");
             }
             types[i] = db2KnimeConverter.get().getKNIMEType();
         }

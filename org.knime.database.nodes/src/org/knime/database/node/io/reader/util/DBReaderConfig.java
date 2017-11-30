@@ -78,6 +78,9 @@ public class DBReaderConfig implements Cloneable {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBReaderConfig.class);
 
+    private static final int LIMIT_OF_UI_WARNING = 5;
+
+    private static final int NUMBER_OF_COLUMNS_IN_UI_WARNING = 3;
 
     /**
      * @return the rowElements
@@ -93,13 +96,17 @@ public class DBReaderConfig implements Cloneable {
         return m_rows.isEmpty();
     }
 
-
     /**
      * @return the clone object of DBReaderConfig
-     * @throws CloneNotSupportedException
+     * @throws InvalidSettingsException
      */
-    public DBReaderConfig cloneObject() throws CloneNotSupportedException {
-        return (DBReaderConfig)super.clone();
+    public DBReaderConfig cloneObject() throws InvalidSettingsException {
+        try {
+            return (DBReaderConfig)super.clone();
+        } catch (CloneNotSupportedException e) {
+            LOGGER.debug(e);
+            throw new InvalidSettingsException("Something went wrong. Please check the logs.");
+        }
     }
 
     /**
@@ -228,14 +235,13 @@ public class DBReaderConfig implements Cloneable {
             m_rows = elements;
         }
 
-
         String warningMessage = null;
 
-        if (columnsChanged.size()>0) {
+        if (!columnsChanged.isEmpty()) {
             warningMessage = getWarningMessage(columnsChanged);
             LOGGER.debug(warningMessage);
-            if (columnsChanged.size() > 5) {
-                warningMessage = getWarningMessageForUI(columnsChanged, 3);
+            if (columnsChanged.size() > LIMIT_OF_UI_WARNING) {
+                warningMessage = getWarningMessageForUI(columnsChanged, NUMBER_OF_COLUMNS_IN_UI_WARNING);
             }
         }
 
@@ -260,16 +266,14 @@ public class DBReaderConfig implements Cloneable {
         return removedColumns;
     }
 
-
-    private String getWarningMessage(final List<String> columnsChanged){
+    private String getWarningMessage(final List<String> columnsChanged) {
         String columnsChangedString = columnsChanged.stream().collect(Collectors.joining(", "));
         return "The following columns changed: " + columnsChangedString;
     }
 
-    private String getWarningMessageForUI(final List<String> columnsChanged, final int limitToShow){
+    private String getWarningMessageForUI(final List<String> columnsChanged, final int limitToShow) {
         String columnsChangedString = columnsChanged.stream().limit(limitToShow).collect(Collectors.joining(", "));
         return "The following columns changed: " + columnsChangedString + ", .... See logs for more.";
     }
-
 
 }

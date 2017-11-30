@@ -66,7 +66,7 @@ import org.knime.database.driver.DefaultDriverRegistry;
 import org.knime.database.driver.DriverRegistry;
 
 /**
- * Data transfer object to transfer settings between DB Connector's dialog and model entries
+ * Data Transfer Object to exchange settings between the DB Connector's dialog and the model entities
  *
  * @author Viktor Buria, KNIME
  */

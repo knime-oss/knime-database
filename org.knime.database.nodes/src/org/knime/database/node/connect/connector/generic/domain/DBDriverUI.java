@@ -56,6 +56,7 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
 
 /**
+ * Represent a driver information for the DBConnectore's node dialog
  *
  * @author Viktor Buria, KNIME
  */
@@ -70,7 +71,7 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
     /**
      * Constructor
      *
-     * @param driver the {@link DBDriverWrapper} instance
+     * @param driver the {@link DBDriverWrapper}
      */
     public DBDriverUI(final DBDriverWrapper driver) {
         Objects.requireNonNull(driver, "driver must not be null");
@@ -90,22 +91,46 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
         return sb.toString();
     }
 
+    /**
+     * Get driver name
+     * @return driver name
+     */
     public String getName() {
         return m_name;
     }
 
+    /**
+     * Get driver hint
+     *
+     * @return driver hint string
+     */
     public String getToolTip() {
         return m_toolTip;
     }
 
+    /**
+     * Get driver's URL template
+     *
+     * @return URL template as string
+     */
     public String getUrlTemplate() {
         return m_driver.getURLTemplates().getDefault().getTemplate();
     }
 
+    /**
+     * Get JDBC driver properties as Map
+     *
+     * @return JDBC driver properties
+     */
     public Map<String, String> getJdbcParameters() {
         return m_driver.getJdbcProperties().asMap();
     }
 
+    /**
+     * Get KNIME Database Framework's properties as Map
+     *
+     * @return KNIME Database Framework's properties
+     */
     public Map<String, String> getAdvancedParameters() {
         return m_driver.getKNIMEDBProperties().asMap();
     }

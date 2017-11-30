@@ -53,19 +53,43 @@ import java.util.Map;
 import javax.swing.table.TableModel;
 
 /**
+ * Provide an unified interface for the JDBC and the Advanced parameters tabs
  *
  * @author Viktor Buria, KNIME
  */
 public interface ParametersTableModel extends TableModel {
 
-    Map<String, String> readData();
+    /**
+     * Get TableModel data as Map
+     *
+     * @return Map of TableModel data
+     */
+    Map<String, String> getData();
 
-    void loadData(Map<String, String> parameters);
+    /**
+     * Load data from an external resource
+     *
+     * @param parameters data to load
+     */
+    void setData(Map<String, String> parameters);
 
+    /**
+     * Remove selected rows
+     *
+     * @param selectedRows indexes of selected rows to remove
+     */
     void removeRows(int[] selectedRows);
 
+    /**
+     * Add empty row to the parameters
+     */
     void appendEmptyRow();
 
+    /**
+     * Get index of last row from the registered parameters
+     *
+     * @return last row index
+     */
     int getLastRowIndex();
 
 }

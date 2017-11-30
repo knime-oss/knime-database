@@ -78,7 +78,7 @@ public abstract class AbstractParametersTableModel extends AbstractTableModel im
 
     private final Class<?>[] m_columnTypes = new Class[]{String.class, String.class};
 
-    protected List<TableRowData> m_rows = new ArrayList<>();
+    private List<TableRowData> m_rows = new ArrayList<>();
 
     /**
      * {@inheritDoc}
@@ -152,7 +152,7 @@ public abstract class AbstractParametersTableModel extends AbstractTableModel im
      * {@inheritDoc}
      */
     @Override
-    public Map<String, String> readData() {
+    public Map<String, String> getData() {
         return m_rows.stream()
             .collect(Collectors.toMap(TableRowData::getName, TableRowData::getValue, (key, nextKey) -> {
                 LOGGER.debug(String.format("Duplicate key %s found! The first one will be chosen.", key));
@@ -164,19 +164,19 @@ public abstract class AbstractParametersTableModel extends AbstractTableModel im
      * {@inheritDoc}
      */
     @Override
-    public void loadData(final Map<String, String> parameters) {
+    public void setData(final Map<String, String> parameters) {
         final List<TableRowData> rows = parameters.entrySet().stream()
             .map(entry -> new TableRowData(entry.getKey(), entry.getValue())).collect(Collectors.toList());
-        orderTableRows(rows);
+        reorderTableRows(rows);
         m_rows = rows;
     }
 
     /**
-     * This method is define order of rows in a table.
+     * This method is defines an order of rows in a table.
      *
      * @param rows the TableRowData rows for reordering
      */
-    protected void orderTableRows(final List<TableRowData> rows) {
+    protected void reorderTableRows(final List<TableRowData> rows) {
         Collections.sort(rows);
     }
 

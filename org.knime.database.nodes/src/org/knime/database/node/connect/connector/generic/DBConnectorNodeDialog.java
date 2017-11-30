@@ -87,6 +87,7 @@ import org.knime.database.node.connect.connector.generic.model.JdbcParametersTab
 import org.knime.database.node.connect.connector.generic.model.ParametersTableModel;
 
 /**
+ * DBConnector node's dialog class
  *
  * @author Viktor Buria, KNIME
  */
@@ -132,7 +133,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     private final DBSessionSettings m_sessionSettings = new DBSessionSettings();
 
     /**
-     * Constructor
+     * Default Constructor
      */
     public DBConnectorNodeDialog() {
         m_driverComboBox.setRenderer(new DriverComboBoxToolTipRenderer());
@@ -309,11 +310,11 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     }
 
     private void refreshJdbcParametersTable(final DBDriverUI driverUI) {
-        m_jdbcParametersModel.loadData(driverUI.getJdbcParameters());
+        m_jdbcParametersModel.setData(driverUI.getJdbcParameters());
     }
 
     private void refreshAdvancedParametersTable(final DBDriverUI driverUI) {
-        m_advancedParametersModel.loadData(driverUI.getAdvancedParameters());
+        m_advancedParametersModel.setData(driverUI.getAdvancedParameters());
     }
 
     //********************** Save / Load Settings **********************
@@ -330,10 +331,10 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         m_sessionSettings.setDBUrl(m_dbUrlField.getText());
 
         stopTableCellEditing(m_jdbcParametersTable);
-        m_sessionSettings.setJdbcProperties(validateTableValues(m_jdbcParametersModel.readData(), TAB_JDBC_PARAMETERS));
+        m_sessionSettings.setJdbcProperties(validateTableValues(m_jdbcParametersModel.getData(), TAB_JDBC_PARAMETERS));
         stopTableCellEditing(m_advancedParametersTable);
         m_sessionSettings
-            .setAdvancedProperties(validateTableValues(m_advancedParametersModel.readData(), TAB_ADVANCED));
+            .setAdvancedProperties(validateTableValues(m_advancedParametersModel.getData(), TAB_ADVANCED));
 
         m_sessionSettings.saveSettingsTo(settings);
         m_componentAuthentication.saveSettingsTo(settings);
@@ -390,12 +391,12 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
             final Map<String, String> jdbcParameters = m_sessionSettings.getJdbcProperties();
             if (!jdbcParameters.isEmpty()) {
-                m_jdbcParametersModel.loadData(jdbcParameters);
+                m_jdbcParametersModel.setData(jdbcParameters);
             }
 
             final Map<String, String> advancedParameters = m_sessionSettings.getAdvancedProperties();
             if (!advancedParameters.isEmpty()) {
-                m_advancedParametersModel.loadData(advancedParameters);
+                m_advancedParametersModel.setData(advancedParameters);
             }
 
         } catch (InvalidSettingsException e) {

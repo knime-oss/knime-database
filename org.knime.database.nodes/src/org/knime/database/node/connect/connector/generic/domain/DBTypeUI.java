@@ -53,21 +53,29 @@ import java.util.Objects;
 import org.knime.database.api.DBType;
 
 /**
+ * Represent a database type for the DBConnectore's node dialog
  *
  * @author Viktor Buria, KNIME
  */
 public class DBTypeUI implements Comparable<DBTypeUI> {
 
-    private final DBType m_dbType;
-
     private final String m_name;
 
+    /**
+     * Constructor
+     *
+     * @param dbType the {@link DBType}
+     */
     public DBTypeUI(final DBType dbType) {
         Objects.requireNonNull(dbType, "dbType must not be null");
-        m_dbType = dbType;
         m_name = dbType.getName();
     }
 
+    /**
+     * Get database type name
+     *
+     * @return a name of associated database type
+     */
     public String getName() {
         return m_name;
     }

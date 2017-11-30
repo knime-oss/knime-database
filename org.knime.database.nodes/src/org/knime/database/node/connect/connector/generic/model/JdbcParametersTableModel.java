@@ -49,10 +49,13 @@
 package org.knime.database.node.connect.connector.generic.model;
 
 /**
+ * Table Model for the JDBC parameters tab
  *
  * @author Viktor Buria, KNIME
  */
 public class JdbcParametersTableModel extends AbstractParametersTableModel {
+
+    private static final long serialVersionUID = -3559788508352972648L;
 
     /**
      * {@inheritDoc}

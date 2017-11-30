@@ -49,10 +49,13 @@
 package org.knime.database.node.connect.connector.generic.model;
 
 /**
+ * Table Model for the Advanced parameters tab
  *
  * @author Viktor Buria, KNIME
  */
 public class AdvancedParametersTableModel extends AbstractParametersTableModel {
+
+    private static final long serialVersionUID = -207487995058010286L;
 
     /**
      * {@inheritDoc}

@@ -57,14 +57,17 @@ import org.knime.database.node.connect.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connect.connector.generic.domain.DBTypeUI;
 
 /**
+ * Helper class for the DBConnector dialog to access the KNIME Database Framework methods
  *
  * @author Viktor Buria, KNIME
  */
 public class DBConnectorUIHelper {
 
     /**
-     * @param name
-     * @return
+     * Provide a database type by name
+     *
+     * @param name of database type to search
+     * @return database type
      */
     public static DBTypeUI getDBTypeBy(final String name) {
         final DBType dbType = DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(name);
@@ -72,7 +75,9 @@ public class DBConnectorUIHelper {
     }
 
     /**
-     * @return
+     * Find all available database types
+     *
+     * @return database types
      */
     public static DBTypeUI[] getDBTypes() {
         final List<DBType> dbTypes = DefaultDriverRegistry.getInstance().getRegisteredDBTypes();
@@ -80,8 +85,10 @@ public class DBConnectorUIHelper {
     }
 
     /**
-     * @param dbTypeUI
-     * @return
+     * Find all database drivers by database type
+     *
+     * @param dbTypeUI database type
+     * @return database drivers
      */
     public static DBDriverUI[] getDBDriversBy(final DBTypeUI dbTypeUI) {
         final DBType dbType = DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(dbTypeUI.getName());

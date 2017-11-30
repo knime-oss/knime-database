@@ -67,6 +67,7 @@ import org.knime.database.node.AbstractDBConnectorNodeModel;
 import org.knime.database.session.DefaultDBSessionInformation;
 
 /**
+ * DBConnector node's model
  *
  * @author Tobias Koetter, KNIME
  */
@@ -74,6 +75,9 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectorNodeModel.class);
 
+    /**
+     * A configuration name for the Authentication component settings
+     */
     public static final String CONFIG_AUTHENTICATION = "authentication";
 
     private final SettingsModelAuthentication m_modelAuthentication =

@@ -54,6 +54,8 @@ import org.knime.core.node.NodeView;
 
 /**
  *
+ * DBConnector node's factory
+ *
  * @author Tobias
  */
 public class DBConnectorNodeFactory extends NodeFactory<DBConnectorNodeModel> {

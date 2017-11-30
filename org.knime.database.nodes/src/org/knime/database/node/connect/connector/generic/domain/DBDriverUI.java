@@ -51,7 +51,9 @@ package org.knime.database.node.connect.connector.generic.domain;
 import java.util.Map;
 import java.util.Objects;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DriverDefinition;
 
 /**
  *
@@ -74,7 +76,18 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
         Objects.requireNonNull(driver, "driver must not be null");
         m_driver = driver;
         this.m_name = driver.getDriverDefinition().getName();
-        this.m_toolTip = driver.getDriverDefinition().getDriverClass();
+        this.m_toolTip = buildToolTip(driver.getDriverDefinition());
+    }
+
+    private String buildToolTip(final DriverDefinition driver) {
+        final StringBuilder sb = new StringBuilder("<html>");
+        sb.append(String.format("%s : [%s]", driver.getDriverClass(), driver.getVersion()));
+        final String description = driver.getDescription();
+        if (StringUtils.isNoneBlank(description)) {
+            sb.append("<br>").append(description);
+        }
+        sb.append("</html>");
+        return sb.toString();
     }
 
     public String getName() {

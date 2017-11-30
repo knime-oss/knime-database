@@ -153,10 +153,13 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = PANEL_INSET;
-
         panel.add(createConnectionPanel(), gbc);
+
         gbc.gridy++;
+        gbc.anchor = GridBagConstraints.LINE_START;
+        gbc.fill = GridBagConstraints.NONE;
         panel.add(m_componentAuthentication.getComponentPanel(), gbc);
+
         return panel;
     }
 

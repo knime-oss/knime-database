@@ -135,7 +135,7 @@ public class DB2Database extends AbstractDatabase<DefaultDBValidator> {
 
 		@Override
 		public URLTemplates getURLTemplates() {
-			return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:db2://{host::localhost}[:{port::50000}][/{database}]"));
+			return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:db2://{host}:50000/{database}"));
 		}
 
 	}

@@ -61,6 +61,6 @@ public abstract class AbstractOracleDriverLocator implements DBDriverLocator {
 
 	@Override
 	public URLTemplates getURLTemplates() {
-		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:oracle:thin:@{host:localhost}[:{port:1521}]:{SID:XE}"));
+		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:oracle:thin:@{host}:1521:{SID}"));
 	}
 }

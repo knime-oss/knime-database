@@ -51,6 +51,6 @@ public class MySQLocator extends AbstractDriverLocator {
 
 	@Override
 	public URLTemplates getURLTemplates() {
-		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:mysql://{host:localhost}[:{port::3306}][/{database}]"));
+		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:mysql://{host}:3306/{database}"));
 	}
 }

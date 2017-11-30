@@ -33,6 +33,6 @@ public class PostgresDriverLocator extends AbstractDriverLocator {
 
 	@Override
 	public URLTemplates getURLTemplates() {
-		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:postgresql://{host::localhost}[:{port::5432}][/{database:database/}]"));
+		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:postgresql://{host}:5432/{database}"));
 	}
 }

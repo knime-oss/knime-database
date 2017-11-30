@@ -59,7 +59,6 @@ import org.knime.core.node.BufferedDataContainer;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
@@ -83,8 +82,6 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 public class DBReaderNodeModel extends DBNodeModel {
 
     private final DBReaderConfig m_config = new DBReaderConfig();
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBReaderNodeModel.class);
 
     /**
      * Constructor.

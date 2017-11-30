@@ -78,7 +78,7 @@ public class DBReaderConfig implements Cloneable {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBReaderConfig.class);
 
-    private static final int LIMIT_OF_UI_WARNING = 5;
+    private static final int LIMIT_OF_COLUMNS_IN_UI_WARNING = 5;
 
     private static final int NUMBER_OF_COLUMNS_IN_UI_WARNING = 3;
 
@@ -104,7 +104,7 @@ public class DBReaderConfig implements Cloneable {
         try {
             return (DBReaderConfig)super.clone();
         } catch (CloneNotSupportedException e) {
-            LOGGER.debug(e);
+            LOGGER.debug("Problem while cloning DBReaderConfig object.", e);
             throw new InvalidSettingsException("Something went wrong. Please check the logs.");
         }
     }
@@ -240,7 +240,7 @@ public class DBReaderConfig implements Cloneable {
         if (!columnsChanged.isEmpty()) {
             warningMessage = getWarningMessage(columnsChanged);
             LOGGER.debug(warningMessage);
-            if (columnsChanged.size() > LIMIT_OF_UI_WARNING) {
+            if (columnsChanged.size() > LIMIT_OF_COLUMNS_IN_UI_WARNING) {
                 warningMessage = getWarningMessageForUI(columnsChanged, NUMBER_OF_COLUMNS_IN_UI_WARNING);
             }
         }

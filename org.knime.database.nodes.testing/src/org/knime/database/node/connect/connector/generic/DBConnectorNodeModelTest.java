@@ -47,8 +47,6 @@ import org.knime.database.session.DBSessionCache;
 @SuppressWarnings({ "javadoc" })
 public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorNodeModel> {
 
-	private static final DBSessionID H2_SESSION_ID = new DBSessionID("test_h2_session");
-
 	@Rule
 	public TemporaryFolder m_nodeInternDir = new TemporaryFolder();
 
@@ -90,17 +88,12 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 		// then
 		assertThat(actualPortSpec, arrayWithSize(1));
 		assertThat(actualPortSpec[0], nullValue());
-		assertDBSessionIsNotPresent();
 	}
 
 	@Test
 	public void canExecuteNode() throws Throwable {
 		// given
-		createNodeNoInputPorts();
-		final NodeSettings settings = new NodeSettings("node_settings");
-		openConfigureDialog(settings);
-		applyH2ValidSettings(settings);
-		applyConfiureDialog(settings, new PortObjectSpec[0]);
+		canConfigureNode();
 
 		// when
 		final PortObject[] actualPorts = executeNode(new PortObject[] { null });
@@ -108,63 +101,71 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 		// then
 		assertThat(actualPorts, arrayWithSize(2));
 		final DBSessionPortObject dbPortObject = (DBSessionPortObject) actualPorts[1];
-		assertThat(dbPortObject.getSessionID(), equalTo(H2_SESSION_ID));
-		assertDBSessionExists();
+		final DBSessionID sessionID = dbPortObject.getSessionID();
+		assertDBSessionExists(sessionID);
 	}
 
 	@Test
 	public void canRestoreNode() throws Throwable {
 		// given
-		canExecuteNode();
-		saveNodeInternals(m_nodeInternDir.getRoot());
+		canConfigureNode();
+		final PortObject[] ports = executeNode(new PortObject[] { null });
+		final DBSessionID sessionID = ((DBSessionPortObject) ports[1]).getSessionID();
+		assertDBSessionExists(sessionID);
 
+		saveNodeInternals(m_nodeInternDir.getRoot());
 		restartKNIME();
-		assertDBSessionIsNotPresent();
+		assertDBSessionIsNotPresent(sessionID);
 
 		// when
 		loadNodeInternals(m_nodeInternDir.getRoot());
 
 		// then
-		assertDBSessionExists();
+		assertDBSessionExists(sessionID);
 	}
 
 	@Test
 	public void canResetNode() throws Throwable {
 		// given
-		canExecuteNode();
+		canConfigureNode();
+		final PortObject[] ports = executeNode(new PortObject[] { null });
+		final DBSessionID sessionID = ((DBSessionPortObject) ports[1]).getSessionID();
+		assertDBSessionExists(sessionID);
 
 		// when
 		resetNode(new PortObjectSpec[0]);
 
 		// then
-		assertDBSessionIsNotPresent();
+		assertDBSessionIsNotPresent(sessionID);
 	}
 
 	@Test
 	public void canDeleteNode() throws Throwable {
 		// given
-		canExecuteNode();
+		canConfigureNode();
+		final PortObject[] ports = executeNode(new PortObject[] { null });
+		final DBSessionID sessionID = ((DBSessionPortObject) ports[1]).getSessionID();
+		assertDBSessionExists(sessionID);
 
 		// when
 		deleteNode();
 
 		// then
-		assertDBSessionIsNotPresent();
+		assertDBSessionIsNotPresent(sessionID);
 	}
 
-	private void assertDBSessionIsNotPresent() {
-		final Optional<DBSession> session = DBSessionCache.getInstance().get(H2_SESSION_ID);
+	private void assertDBSessionIsNotPresent(final DBSessionID sessionID) {
+		final Optional<DBSession> session = DBSessionCache.getInstance().get(sessionID);
 		assertThat(session, equalTo(Optional.empty()));
 	}
 
-	private void assertDBSessionExists() {
-		final DBSession session = DBSessionCache.getInstance().get(H2_SESSION_ID).get();
-		assertThat(session.getID(), equalTo(H2_SESSION_ID));
+	private void assertDBSessionExists(final DBSessionID sessionID) {
+		final DBSession session = DBSessionCache.getInstance().get(sessionID).get();
+		assertThat(session.getID(), equalTo(sessionID));
 	}
 
 	private void applyH2ValidSettings(final NodeSettingsWO settings) {
 		final DBSessionSettings sessionSettings = new DBSessionSettings();
-		sessionSettings.setSessionID(H2_SESSION_ID.getID());
 		sessionSettings.setDBTypeName(DBType.H2.getName());
 		sessionSettings.setDriverName("H2 driver");
 		sessionSettings.setDBUrl("jdbc:h2:mem:test");

@@ -45,7 +45,6 @@ public class DBSessionSettingsTest {
 		actualSessionSettings.loadSettingsFrom(nodeSettings);
 
 		// then
-		assertThat(actualSessionSettings.getSessionID(), is(sessionSettings.getSessionID()));
 		assertThat(actualSessionSettings.getDBTypeName(), is(sessionSettings.getDBTypeName()));
 		assertThat(actualSessionSettings.getDriverName(), is(sessionSettings.getDriverName()));
 		assertThat(actualSessionSettings.getDBUrl(), is(sessionSettings.getDBUrl()));
@@ -118,7 +117,6 @@ public class DBSessionSettingsTest {
 
 	private DBSessionSettings createValidSessionSettings() {
 		final DBSessionSettings sessionSettings = new DBSessionSettings();
-		sessionSettings.setSessionID("valid_session id");
 		sessionSettings.setDBTypeName(DBType.H2.getName());
 		sessionSettings.setDriverName("H2 driver");
 		sessionSettings.setDBUrl("jdbc:h2:mem:test");

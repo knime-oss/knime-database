@@ -60,7 +60,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
-import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBType;
 import org.knime.database.driver.DefaultDriverRegistry;
 import org.knime.database.driver.DriverRegistry;
@@ -80,15 +79,11 @@ public class DBSessionSettings {
 
     private static final String CONFIG_ADVANCED_PARAMETERS = "advanced_parameters";
 
-    private static final String KEY_SESSION_ID = "session_id";
-
     private static final String KEY_DB_TYPE = "db_type";
 
     private static final String KEY_DRIVER_NAME = "driver_name";
 
     private static final String KEY_DB_URL = "db_url";
-
-    private String m_sessionID;
 
     private String m_dbTypeName;
 
@@ -104,26 +99,6 @@ public class DBSessionSettings {
      * Default Constructor
      */
     public DBSessionSettings() {
-        //initial SessionID value
-        m_sessionID = new DBSessionID().getID();
-    }
-
-    /**
-     * Get session ID
-     *
-     * @return {@link DBSessionID} value as String
-     */
-    public String getSessionID() {
-        return m_sessionID;
-    }
-
-    /**
-     * Set session ID
-     *
-     * @param sessionID a new {@link DBSessionID} value as String
-     */
-    public void setSessionID(final String sessionID) {
-        m_sessionID = sessionID;
     }
 
     /**
@@ -227,7 +202,6 @@ public class DBSessionSettings {
      */
     public void saveSettingsTo(final ConfigWO settings) {
         final ConfigWO sessionInfoConfig = settings.addConfig(CONFIG_SESSION_INFO);
-        sessionInfoConfig.addString(KEY_SESSION_ID, m_sessionID);
         sessionInfoConfig.addString(KEY_DB_TYPE, m_dbTypeName);
         sessionInfoConfig.addString(KEY_DRIVER_NAME, m_dbDriverName);
         sessionInfoConfig.addString(KEY_DB_URL, m_dbUrl);
@@ -312,7 +286,6 @@ public class DBSessionSettings {
      */
     public void loadSettingsFrom(final ConfigRO settings) throws InvalidSettingsException {
         final Config sessionInfoConfig = settings.getConfig(CONFIG_SESSION_INFO);
-        m_sessionID = sessionInfoConfig.getString(KEY_SESSION_ID);
         m_dbTypeName = sessionInfoConfig.getString(KEY_DB_TYPE);
         m_dbDriverName = sessionInfoConfig.getString(KEY_DRIVER_NAME);
         m_dbUrl = sessionInfoConfig.getString(KEY_DB_URL);

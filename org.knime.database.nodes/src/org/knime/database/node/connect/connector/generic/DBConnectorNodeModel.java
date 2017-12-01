@@ -92,7 +92,7 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
     protected DBSessionInformation createSessionInfo() throws InvalidSettingsException {
         m_sessionSettings.validateSessionSettings(m_sessionSettings);
 
-        final DBSessionID sessionID = new DBSessionID(m_sessionSettings.getSessionID());
+        final DBSessionID sessionID = new DBSessionID();
         final Version sessionVersion = new Version(1, 0, 0);
         final DBType dbType =
             DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(m_sessionSettings.getDBTypeName());

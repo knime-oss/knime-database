@@ -6,8 +6,11 @@ import org.knime.database.api.DBType;
 import org.knime.database.api.URLTemplate;
 import org.knime.database.api.URLTemplates;
 
-/*
- * Class providing information about the H2 driver for fetching the driver over extension point
+/**
+ * Class providing information about the H2 driver for fetching the driver over
+ * extension point
+ *
+ * @author Viktor Buria, KNIME
  */
 public class H2DriverLocator extends AbstractDriverLocator {
 
@@ -33,9 +36,9 @@ public class H2DriverLocator extends AbstractDriverLocator {
 
 	@Override
 	public URLTemplates getURLTemplates() {
-		//"jdbc:h2:tcp://{host:localhost}[:{port:9092}]/{database:default}"
-		return new URLTemplates(
-				new URLTemplate(NAME_DEFAULT, "jdbc:h2:mem:test"));
+		return new URLTemplates(new URLTemplate("Dev", "jdbc:h2:mem:test"),
+				new URLTemplate(NAME_DEFAULT, "jdbc:h2:tcp://<host>:9092/<database_name>"));
+
 	}
 
 }

@@ -55,7 +55,10 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.List;
+import java.util.ListIterator;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
@@ -67,7 +70,6 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 
 import org.apache.commons.lang3.StringUtils;
@@ -80,6 +82,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponentAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.util.StringHistory;
 import org.knime.database.node.connect.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connect.connector.generic.domain.DBTypeUI;
 import org.knime.database.node.connect.connector.generic.model.AdvancedParametersTableModel;
@@ -105,11 +108,14 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     private static final Insets FIELD_INSET = new Insets(0, 0, 5, 0);
 
-    private final JComboBox<DBTypeUI> m_dbTypeComboBox = new JComboBox<>();
+    /** Keeps the history of all database URLs. */
+    private static final StringHistory DATABASE_URLS = StringHistory.getInstance("db_connector_urls");
 
-    private final JComboBox<DBDriverUI> m_driverComboBox = new JComboBox<>();
+    private final JComboBox<DBTypeUI> m_dbType = new JComboBox<>();
 
-    private final JTextField m_dbUrlField = new JTextField(20);
+    private final JComboBox<DBDriverUI> m_driverName = new JComboBox<>();
+
+    private final JComboBox<String> m_dbUrl = new JComboBox<>();
 
     private final SettingsModelAuthentication m_modelAuthentication =
         new SettingsModelAuthentication(DBConnectorNodeModel.CONFIG_AUTHENTICATION, AuthenticationType.NONE);
@@ -136,7 +142,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
      * Default Constructor
      */
     public DBConnectorNodeDialog() {
-        m_driverComboBox.setRenderer(new DriverComboBoxToolTipRenderer());
+        m_driverName.setRenderer(new DriverComboBoxToolTipRenderer());
 
         addTab(TAB_CONNECTION_SETTINGS, createConnectionSettingsTab());
         addTab(TAB_JDBC_PARAMETERS, createJDBCParametersTab());
@@ -182,7 +188,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         gbc.ipadx = 10;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.NONE;
-        panel.add(m_dbTypeComboBox, gbc);
+        panel.add(m_dbType, gbc);
         // line #2
         final JLabel driverNameLabel = new JLabel("Driver Name:", SwingConstants.LEFT);
         gbc.gridwidth = 1;
@@ -197,7 +203,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         gbc.weightx = 1;
         gbc.insets = FIELD_INSET;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(m_driverComboBox, gbc);
+        panel.add(m_driverName, gbc);
         // line #3
         final JLabel dbUrlLabel = new JLabel("Database URL:", SwingConstants.LEFT);
         gbc.gridwidth = 1;
@@ -212,7 +218,9 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         gbc.weightx = 1;
         gbc.insets = FIELD_INSET;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(m_dbUrlField, gbc);
+        m_dbUrl.setPreferredSize(new Dimension(200, m_dbUrl.getPreferredSize().height));
+        m_dbUrl.setEditable(true);
+        panel.add(m_dbUrl, gbc);
 
         panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " " + "Connection" + " "));
 
@@ -244,9 +252,10 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
         m_advancedParametersTable.setPreferredScrollableViewportSize(new Dimension(300, 200));
         m_advancedParametersTable.setFillsViewportHeight(true);
-        final JScrollPane scrollPane = new JScrollPane(m_advancedParametersTable);
 
+        final JScrollPane scrollPane = new JScrollPane(m_advancedParametersTable);
         panel.add(scrollPane);
+
         return panel;
     }
 
@@ -258,16 +267,15 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     }
 
     private void registerConnectionTabListeners() {
-        m_dbTypeComboBox.addActionListener(event -> {
-            final DBTypeUI dbTypeUI = (DBTypeUI)m_dbTypeComboBox.getSelectedItem();
-            refreshDriverComboBox(dbTypeUI);
-            m_driverComboBox.setSelectedIndex(0);
+        m_dbType.addActionListener(event -> {
+            final DBTypeUI dbTypeUI = (DBTypeUI)m_dbType.getSelectedItem();
+            refreshDriverNames(dbTypeUI);
         });
 
-        m_driverComboBox.addActionListener(event -> {
-            final DBDriverUI driverUI = (DBDriverUI)m_driverComboBox.getSelectedItem();
-            m_driverComboBox.setToolTipText(driverUI.getToolTip());
-            m_dbUrlField.setText(driverUI.getUrlTemplate());
+        m_driverName.addActionListener(event -> {
+            final DBDriverUI driverUI = (DBDriverUI)m_driverName.getSelectedItem();
+            m_driverName.setToolTipText(driverUI.getToolTip());
+            refreshDBUrls(driverUI);
             refreshJdbcParametersTable(driverUI);
             refreshAdvancedParametersTable(driverUI);
         });
@@ -301,12 +309,23 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         }
     }
 
-    private void refreshDBTypeComboBox() {
-        m_dbTypeComboBox.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBTypes()));
+    private void refreshDBTypes() {
+        m_dbType.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBTypes()));
     }
 
-    private void refreshDriverComboBox(final DBTypeUI dbTypeUI) {
-        m_driverComboBox.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBDriversBy(dbTypeUI)));
+    private void refreshDriverNames(final DBTypeUI dbTypeUI) {
+        m_driverName.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBDriversBy(dbTypeUI)));
+        m_driverName.setSelectedIndex(0);
+    }
+
+    private void refreshDBUrls(final DBDriverUI driverUI) {
+        final List<String> urlTemplates = driverUI.getUrlTemplates();
+        // Add URL templates in a reverse order to the URL history
+        for (ListIterator<String> iterator = urlTemplates.listIterator(urlTemplates.size()); iterator.hasPrevious();) {
+            DATABASE_URLS.add(iterator.previous());
+        }
+        m_dbUrl.setModel(new DefaultComboBoxModel<>(DATABASE_URLS.getHistory()));
+        m_dbUrl.setSelectedIndex(0);
     }
 
     private void refreshJdbcParametersTable(final DBDriverUI driverUI) {
@@ -324,17 +343,21 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
      */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        final DBTypeUI dbTypeUI = (DBTypeUI)m_dbTypeComboBox.getSelectedItem();
+        final DBTypeUI dbTypeUI = (DBTypeUI)m_dbType.getSelectedItem();
         m_sessionSettings.setDBTypeName(dbTypeUI != null ? dbTypeUI.getName() : null);
-        final DBDriverUI driverUI = (DBDriverUI)m_driverComboBox.getSelectedItem();
+
+        final DBDriverUI driverUI = (DBDriverUI)m_driverName.getSelectedItem();
         m_sessionSettings.setDriverName(driverUI != null ? driverUI.getName() : null);
-        m_sessionSettings.setDBUrl(m_dbUrlField.getText());
+
+        final String dbUrl = (String)m_dbUrl.getEditor().getItem();
+        m_sessionSettings.setDBUrl(dbUrl);
+        DATABASE_URLS.add(dbUrl);
 
         stopTableCellEditing(m_jdbcParametersTable);
         m_sessionSettings.setJdbcProperties(validateTableValues(m_jdbcParametersModel.getData(), TAB_JDBC_PARAMETERS));
+
         stopTableCellEditing(m_advancedParametersTable);
-        m_sessionSettings
-            .setAdvancedProperties(validateTableValues(m_advancedParametersModel.getData(), TAB_ADVANCED));
+        m_sessionSettings.setAdvancedProperties(validateTableValues(m_advancedParametersModel.getData(), TAB_ADVANCED));
 
         m_sessionSettings.saveSettingsTo(settings);
         m_componentAuthentication.saveSettingsTo(settings);
@@ -368,25 +391,29 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         try {
             m_sessionSettings.loadSettingsFrom(settings);
 
-            refreshDBTypeComboBox();
+            refreshDBTypes();
 
             final String dbTypeName = m_sessionSettings.getDBTypeName();
-            if (StringUtils.isNotBlank(dbTypeName)) {
-                final DBTypeUI dbType = DBConnectorUIHelper.getDBTypeBy(dbTypeName);
-                m_dbTypeComboBox.setSelectedItem(dbType);
+            final Optional<DBTypeUI> dbType = DBConnectorUIHelper.getDBTypeBy(dbTypeName);
+            if (dbType.isPresent()) {
+                m_dbType.setSelectedItem(dbType.get());
             } else {
-                m_dbTypeComboBox.setSelectedIndex(0);
+                m_dbType.setSelectedIndex(0);
             }
 
             final String driverName = m_sessionSettings.getDriverName();
-            if (StringUtils.isNotBlank(driverName)) {
-                DBConnectorUIHelper.getDBTypeBy(dbTypeName);
-                m_driverComboBox.setSelectedItem(driverName);
+            final Optional<DBDriverUI> driver = DBConnectorUIHelper.getDBDriverBy(driverName);
+            if (driver.isPresent()) {
+                m_driverName.setSelectedItem(driver.get());
+            } else {
+                m_driverName.setSelectedIndex(0);
             }
 
             final String dbUrl = m_sessionSettings.getDBUrl();
             if (StringUtils.isNotBlank(dbUrl)) {
-                m_dbUrlField.setText(dbUrl);
+                DATABASE_URLS.add(dbUrl);
+                m_dbUrl.setModel(new DefaultComboBoxModel<>(DATABASE_URLS.getHistory()));
+                m_dbUrl.setSelectedItem(dbUrl);
             }
 
             final Map<String, String> jdbcParameters = m_sessionSettings.getJdbcProperties();

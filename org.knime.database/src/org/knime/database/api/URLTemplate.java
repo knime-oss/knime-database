@@ -50,14 +50,25 @@ package org.knime.database.api;
 
 /**
  * This class represent a URL Template entity itself
+ *
  * @author Viktor Buria, KNIME
  */
 public class URLTemplate {
 
     /**
-     * default name
+     * Default Name
      */
     public static final String NAME_DEFAULT = "default";
+
+    /**
+     * Oracle SID
+     */
+    public static final String NAME_SID = "SID";
+
+    /**
+     * Oracle Service Name
+     */
+    public static final String NAME_SERVICE = "Service Name";
 
     private final String m_name;
 

@@ -49,7 +49,9 @@
 package org.knime.database.node.connect.connector.generic;
 
 import java.util.List;
+import java.util.Optional;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBType;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DefaultDriverRegistry;
@@ -64,14 +66,27 @@ import org.knime.database.node.connect.connector.generic.domain.DBTypeUI;
 public class DBConnectorUIHelper {
 
     /**
-     * Provide a database type by name
+     * Find database type by name
      *
      * @param name of database type to search
      * @return database type
      */
-    public static DBTypeUI getDBTypeBy(final String name) {
-        final DBType dbType = DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(name);
-        return new DBTypeUI(dbType);
+    public static Optional<DBTypeUI> getDBTypeBy(final String name) {
+        final DBType dbType =
+            StringUtils.isBlank(name) ? null : DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(name);
+        return dbType == null ? Optional.empty() : Optional.of(new DBTypeUI(dbType));
+    }
+
+    /**
+     * Find database driver by name
+     *
+     * @param name of database type to search
+     * @return database type
+     */
+    public static Optional<DBDriverUI> getDBDriverBy(final String name) {
+        final DBDriverWrapper driver =
+            StringUtils.isBlank(name) ? null : DefaultDriverRegistry.getInstance().getDriver(name);
+        return driver == null ? Optional.empty() : Optional.of(new DBDriverUI(driver));
     }
 
     /**

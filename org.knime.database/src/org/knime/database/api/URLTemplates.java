@@ -48,7 +48,9 @@
  */
 package org.knime.database.api;
 
-import java.util.HashMap;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -58,9 +60,8 @@ import java.util.Map;
  */
 public class URLTemplates {
 
-    private static final URLTemplate EMPTY_DEFAULT_TEMPLATE = new URLTemplate(URLTemplate.NAME_DEFAULT, "");
-
-    private final Map<String, URLTemplate> templateMap = new HashMap<>();
+    // Insertion order is important
+    private final Map<String, URLTemplate> templateMap = new LinkedHashMap<>();
 
     /**
      * @param templates
@@ -74,18 +75,12 @@ public class URLTemplates {
     }
 
     /**
-     * @param name the Name of template to find
-     * @return URL template
+     * Get all available URL templates
+     *
+     * @return {@link URLTemplate}
      */
-    public URLTemplate findTemplateBy(final String name) {
-        return templateMap.get(name);
-    }
-
-    /**
-     * @return default URL Template or Empty Template if default is missing
-     */
-    public URLTemplate getDefault() {
-        return templateMap.getOrDefault(URLTemplate.NAME_DEFAULT, EMPTY_DEFAULT_TEMPLATE);
+    public Collection<URLTemplate> getAll() {
+        return Collections.unmodifiableCollection(templateMap.values());
     }
 
 }

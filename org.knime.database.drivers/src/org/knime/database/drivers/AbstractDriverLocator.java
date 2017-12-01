@@ -24,11 +24,19 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverLocator;
 
+/**
+ * Base class for Database Driver Locators
+ *
+ * @author Viktor Buria, KNIME
+ */
 public abstract class AbstractDriverLocator implements DBDriverLocator {
 
 	private final KNIMEDBProperties m_knimedbProperties;
 	private final JdbcProperties m_jdbcProperties;
 
+	/**
+	 * Default Constructor
+	 */
 	public AbstractDriverLocator() {
 		m_knimedbProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
 		m_jdbcProperties = new JdbcProperties(new Properties());

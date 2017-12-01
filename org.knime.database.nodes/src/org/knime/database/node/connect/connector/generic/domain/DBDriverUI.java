@@ -48,10 +48,14 @@
  */
 package org.knime.database.node.connect.connector.generic.domain;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.database.api.URLTemplate;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
 
@@ -66,6 +70,8 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
 
     private final String m_name;
 
+    private final List<String> m_urlTemplates;
+
     private final String m_toolTip;
 
     /**
@@ -76,8 +82,10 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
     public DBDriverUI(final DBDriverWrapper driver) {
         Objects.requireNonNull(driver, "driver must not be null");
         m_driver = driver;
-        this.m_name = driver.getDriverDefinition().getName();
-        this.m_toolTip = buildToolTip(driver.getDriverDefinition());
+        m_name = driver.getDriverDefinition().getName();
+        m_urlTemplates = Collections.unmodifiableList(
+            m_driver.getURLTemplates().getAll().stream().map(URLTemplate::getTemplate).collect(Collectors.toList()));
+        m_toolTip = buildToolTip(driver.getDriverDefinition());
     }
 
     private String buildToolTip(final DriverDefinition driver) {
@@ -93,6 +101,7 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
 
     /**
      * Get driver name
+     *
      * @return driver name
      */
     public String getName() {
@@ -113,8 +122,8 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
      *
      * @return URL template as string
      */
-    public String getUrlTemplate() {
-        return m_driver.getURLTemplates().getDefault().getTemplate();
+    public List<String> getUrlTemplates() {
+        return m_urlTemplates;
     }
 
     /**

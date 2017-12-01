@@ -18,7 +18,8 @@
 
 package org.knime.database.drivers;
 
-import static org.knime.database.api.URLTemplate.NAME_DEFAULT;
+import static org.knime.database.api.URLTemplate.NAME_SERVICE;
+import static org.knime.database.api.URLTemplate.NAME_SID;
 
 import java.util.Properties;
 
@@ -29,11 +30,19 @@ import org.knime.database.api.URLTemplates;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverLocator;
 
+/**
+ * Base class for Oracle Driver Locators
+ *
+ * @author Viktor Buria, KNIME
+ */
 public abstract class AbstractOracleDriverLocator implements DBDriverLocator {
 
 	private final KNIMEDBProperties m_knimedbProperties;
 	private final JdbcProperties m_jdbcProperties;
 
+	/**
+	 * Default Constructor
+	 */
 	public AbstractOracleDriverLocator() {
 		m_knimedbProperties = KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES;
 		m_jdbcProperties = new JdbcProperties(new Properties());
@@ -61,6 +70,7 @@ public abstract class AbstractOracleDriverLocator implements DBDriverLocator {
 
 	@Override
 	public URLTemplates getURLTemplates() {
-		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:oracle:thin:@<host>:1521:<SID>"));
+		return new URLTemplates(new URLTemplate(NAME_SID, "jdbc:oracle:thin:@<host>:1521:<SID>"),
+				new URLTemplate(NAME_SERVICE, "jdbc:oracle:thin:@//<host>:1521/<service_name>"));
 	}
 }

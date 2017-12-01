@@ -56,14 +56,14 @@ import org.apache.commons.lang3.Validate;
  */
 public class DBType {
 
-    public static final DBType DEFAULT = new DBType("default", "Any database");
-    public static final DBType H2 = new DBType("h2", "H2 Database");
-    public static final DBType POSTGRES = new DBType("postgres", "Postgres Database");
-    public static final DBType ORACLE = new DBType("oracle", "Oracle Database");
-    public static final DBType MS_SQL_SERVER = new DBType("mssqlserver", "MS SQL Database");
-    public static final DBType MY_SQL = new DBType("mysql", "My SQL Database");
-    public static final DBType SQL_LITE = new DBType("sqllite", "SQL Lite Database");
-    public static final DBType IBM_DB2 = new DBType("db2", "IBM DB2 Database");
+    public static final DBType DEFAULT = new DBType("default", "Any Database");
+    public static final DBType H2 = new DBType("h2", "H2");
+    public static final DBType POSTGRES = new DBType("postgres", "PostgresSQL");
+    public static final DBType ORACLE = new DBType("oracle", "Oracle");
+    public static final DBType MS_SQL_SERVER = new DBType("mssqlserver", "SQL Server");
+    public static final DBType MY_SQL = new DBType("mysql", "MySQL");
+    public static final DBType SQL_LITE = new DBType("sqllite", "SQLite");
+    public static final DBType IBM_DB2 = new DBType("db2", "IBM Db2");
 
     private final String m_name;
     private final String m_description;
@@ -81,9 +81,7 @@ public class DBType {
      *
      */
     public DBType(final String name, final String description) {
-        Validate.notEmpty(name);
-        Validate.notEmpty(description);
-
+        Validate.notBlank(name);
         m_name = name;
         m_description = description;
     }

@@ -50,16 +50,18 @@ package org.knime.database.node.connect.connector.generic.domain;
 
 import java.util.Objects;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBType;
 
 /**
- * Represent a database type for the DBConnectore's node dialog
+ * Represents a database type for the DBConnectore's node dialog
  *
  * @author Viktor Buria, KNIME
  */
 public class DBTypeUI implements Comparable<DBTypeUI> {
 
     private final String m_name;
+    private final String m_description;
 
     /**
      * Constructor
@@ -69,6 +71,8 @@ public class DBTypeUI implements Comparable<DBTypeUI> {
     public DBTypeUI(final DBType dbType) {
         Objects.requireNonNull(dbType, "dbType must not be null");
         m_name = dbType.getName();
+        final String description = dbType.getDescription();
+        m_description= StringUtils.isBlank(description)? m_name : description;
     }
 
     /**
@@ -82,7 +86,7 @@ public class DBTypeUI implements Comparable<DBTypeUI> {
 
     @Override
     public String toString() {
-        return m_name;
+        return m_description;
     }
 
     @Override

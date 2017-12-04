@@ -150,7 +150,7 @@ public class DBReaderCellEditor extends DefaultCellEditor {
                 setText(dataType.toString());
                 setIcon(dataType.getIcon());
             } else {
-                throw new RuntimeException("Converter doesn't exists");
+                throw new IllegalArgumentException(String.format("Converter [%s] doesn't exists", value));
             }
 
             return this;

@@ -96,7 +96,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
     private DBReaderTableMouseListener m_dbReaderTableMouseListener;
 
     /**
-     * Constructor for class DBReaderNodeDialog.
+     * Default Constructor.
      *
      */
     public DBReaderNodeDialog() {
@@ -114,7 +114,6 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         TableColumnModel tableModel = m_table.getColumnModel();
         TableColumn sqlTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_SQL_TYPE_IDX);
 
-
         sqlTypeColumn.setCellRenderer(new DBReaderSQLTypeColumnCellRenderer());
         TableColumn knimeTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_KNIME_TYPE_IDX);
         m_knimeTypeEditor = new DBReaderCellEditor();
@@ -127,7 +126,9 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         super.addTab("Converter Selection", panel);
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -138,7 +139,6 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)specs[0];
         m_config.loadValidatedSettingsForDialog(settings, sessionSpec);
-
 
         final DBSession dbSession = sessionSpec.getDBSession();
         final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();

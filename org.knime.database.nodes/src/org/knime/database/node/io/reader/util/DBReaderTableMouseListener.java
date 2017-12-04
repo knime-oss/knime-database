@@ -64,6 +64,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 
 import org.knime.core.data.DataType;
+import org.knime.database.api.DBSession;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
@@ -84,7 +85,7 @@ public class DBReaderTableMouseListener extends MouseAdapter {
     }
 
     /**
-     * @param dbTypeConverterRegistry the dbTypeConverterRegistry to set
+     * @param dbTypeConverterRegistry - type converter registry from {@link DBSession}
      */
     public void setDbTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
         m_dbTypeConverterRegistry = dbTypeConverterRegistry;

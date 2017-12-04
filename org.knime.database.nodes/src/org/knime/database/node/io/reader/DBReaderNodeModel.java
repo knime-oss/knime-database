@@ -84,7 +84,7 @@ public class DBReaderNodeModel extends DBNodeModel {
     private final DBReaderConfig m_config = new DBReaderConfig();
 
     /**
-     * Constructor.
+     * Default Constructor.
      */
     protected DBReaderNodeModel() {
         super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{BufferedDataTable.TYPE});
@@ -168,7 +168,7 @@ public class DBReaderNodeModel extends DBNodeModel {
             if (db2KnimeConverter.isPresent()) {
                 converters[i] = db2KnimeConverter.get();
             } else {
-                throw new Exception("Converter doesn't exists here.");
+                throw new Exception("Converter doesn't exists");
             }
         }
 

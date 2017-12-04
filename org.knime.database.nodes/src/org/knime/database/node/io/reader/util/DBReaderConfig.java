@@ -59,8 +59,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.NotConfigurableException;
 import org.knime.database.api.DBDataObject;
+import org.knime.database.api.DBSession;
 import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
@@ -83,7 +83,7 @@ public class DBReaderConfig implements Cloneable {
     private static final int NUMBER_OF_COLUMNS_IN_UI_WARNING = 3;
 
     /**
-     * @return the rowElements
+     * @return the rows
      */
     public List<DBReaderTableRow> getRows() {
         return m_rows;
@@ -145,11 +145,9 @@ public class DBReaderConfig implements Cloneable {
 
     /**
      * @param settings
-     * @param spec
-     * @throws NotConfigurableException
+     * @param spec -  input spec
      */
-    public void loadValidatedSettingsForDialog(final NodeSettingsRO settings, final DBDataPortObjectSpec spec)
-        throws NotConfigurableException {
+    public void loadValidatedSettingsForDialog(final NodeSettingsRO settings, final DBDataPortObjectSpec spec) {
         if (settings == null) {
             throw new IllegalArgumentException("settings must not be null");
         }
@@ -172,7 +170,7 @@ public class DBReaderConfig implements Cloneable {
 
     /**
      * @param dbDataObject
-     * @param dbTypeConverterRegistry
+     * @param dbTypeConverterRegistry - type converter registry from {@link DBSession}
      */
     public void loadData(final DBDataObject dbDataObject, final DBTypeConverterRegistry dbTypeConverterRegistry) {
 
@@ -191,9 +189,9 @@ public class DBReaderConfig implements Cloneable {
     }
 
     /**
-     * @param dbDataObject
-     * @param dbTypeConverterRegistry
-     * @return the warning message if any
+     * @param dbDataObject - data object from input spec
+     * @param dbTypeConverterRegistry - type converter registry from {@link DBSession}
+     * @return the warning message if any changes happen with columns
      * @throws InvalidSettingsException
      */
     public Optional<String> validateLoadedData(final DBDataObject dbDataObject,

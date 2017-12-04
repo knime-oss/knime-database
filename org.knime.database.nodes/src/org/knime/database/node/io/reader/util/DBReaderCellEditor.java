@@ -61,6 +61,7 @@ import javax.swing.JTable;
 import javax.swing.ListCellRenderer;
 
 import org.knime.core.data.DataType;
+import org.knime.database.api.DBSession;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
@@ -77,13 +78,15 @@ public class DBReaderCellEditor extends DefaultCellEditor {
     private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     /**
-     *
+     * Default Constructor.
      */
     public DBReaderCellEditor() {
         this(new JComboBox<String>());
     }
 
     /**
+     * Constructor with a given combobox.
+     *
      * @param comboBox
      */
     private DBReaderCellEditor(final JComboBox<String> comboBox) {
@@ -93,7 +96,9 @@ public class DBReaderCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * @param dbTypeConverterRegistry the m_dbTypeConverterRegistry to set
+     * To update DB Type Converter Registry
+     *
+     * @param dbTypeConverterRegistry  - type converter registry from {@link DBSession}
      */
     public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
         this.m_dbTypeConverterRegistry = dbTypeConverterRegistry;
@@ -113,6 +118,7 @@ public class DBReaderCellEditor extends DefaultCellEditor {
 
         return super.getTableCellEditorComponent(table, value, isSelected, row, column);
     }
+
 
     private class DBReaderListCellRenderer extends JLabel implements ListCellRenderer<String> {
 
@@ -138,16 +144,14 @@ public class DBReaderCellEditor extends DefaultCellEditor {
                 setForeground(list.getForeground());
             }
 
-            DataType dataType = null;
             Optional<DB2KNIMETypeConverterFactory> converter = m_dbTypeConverterRegistry.getDB2KNIMEConverter(value);
             if (converter.isPresent()) {
-                dataType = converter.get().getKNIMEType();
+                DataType dataType = converter.get().getKNIMEType();
+                setText(dataType.toString());
+                setIcon(dataType.getIcon());
             } else {
-                //TODO if converter is not here
+                throw new RuntimeException("Converter doesn't exists");
             }
-
-            setText(dataType.toString());
-            setIcon(dataType.getIcon());
 
             return this;
         }

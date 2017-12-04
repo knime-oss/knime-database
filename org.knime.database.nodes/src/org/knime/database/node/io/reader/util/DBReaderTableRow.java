@@ -65,9 +65,9 @@ public class DBReaderTableRow implements Comparable<DBReaderTableRow> {
     private String m_knimeTypeConverterId;
 
     /**
-     * @param name
-     * @param sqlType
-     * @param knimeTypeConverterId
+     * @param name - database name column's value
+     * @param sqlType - database type column's value
+     * @param knimeTypeConverterId - KNIME type column's value
      */
     public DBReaderTableRow(final String name, final SQLType sqlType, final String knimeTypeConverterId) {
         super();

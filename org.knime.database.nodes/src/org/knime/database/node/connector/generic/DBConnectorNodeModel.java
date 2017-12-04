@@ -46,7 +46,7 @@
  * History
  *   Oct 9, 2017 (Tobias): created
  */
-package org.knime.database.node.connect.connector.generic;
+package org.knime.database.node.connector.generic;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;

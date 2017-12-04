@@ -44,25 +44,52 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Nov 14, 2017 (Viktor_Buria): created
+ *   17 но€б. 2017 г. (viktor): created
  */
-package org.knime.database.node.connect.connector.generic.model;
+package org.knime.database.node.connector.generic.model;
+
+import java.util.Map;
+
+import javax.swing.table.TableModel;
 
 /**
- * Table Model for the Advanced parameters tab
+ * Provide an unified interface for the JDBC and the Advanced parameters tabs
  *
  * @author Viktor Buria, KNIME
  */
-public class AdvancedParametersTableModel extends AbstractParametersTableModel {
-
-    private static final long serialVersionUID = -207487995058010286L;
+public interface ParametersTableModel extends TableModel {
 
     /**
-     * {@inheritDoc}
+     * Get TableModel data as Map
+     *
+     * @return Map of TableModel data
      */
-    @Override
-    public boolean isCellEditable(final int row, final int column) {
-        return column != 0;
-    }
+    Map<String, String> getData();
+
+    /**
+     * Override TableModel data with a new one
+     *
+     * @param parameters data to load
+     */
+    void setData(Map<String, String> parameters);
+
+    /**
+     * Remove selected rows
+     *
+     * @param selectedRows indexes of selected rows to remove
+     */
+    void removeRows(int[] selectedRows);
+
+    /**
+     * Add empty row to the parameters
+     */
+    void appendEmptyRow();
+
+    /**
+     * Get index of last row from the registered parameters
+     *
+     * @return last row index
+     */
+    int getLastRowIndex();
 
 }

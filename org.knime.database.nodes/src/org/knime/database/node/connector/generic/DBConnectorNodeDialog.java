@@ -46,7 +46,7 @@
  * History
  *   31 окт. 2017 г. (viktor): created
  */
-package org.knime.database.node.connect.connector.generic;
+package org.knime.database.node.connector.generic;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -83,11 +83,11 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.StringHistory;
-import org.knime.database.node.connect.connector.generic.domain.DBDriverUI;
-import org.knime.database.node.connect.connector.generic.domain.DBTypeUI;
-import org.knime.database.node.connect.connector.generic.model.AdvancedParametersTableModel;
-import org.knime.database.node.connect.connector.generic.model.JdbcParametersTableModel;
-import org.knime.database.node.connect.connector.generic.model.ParametersTableModel;
+import org.knime.database.node.connector.generic.domain.DBDriverUI;
+import org.knime.database.node.connector.generic.domain.DBTypeUI;
+import org.knime.database.node.connector.generic.model.AdvancedParametersTableModel;
+import org.knime.database.node.connector.generic.model.JdbcParametersTableModel;
+import org.knime.database.node.connector.generic.model.ParametersTableModel;
 
 /**
  * DBConnector node's dialog class

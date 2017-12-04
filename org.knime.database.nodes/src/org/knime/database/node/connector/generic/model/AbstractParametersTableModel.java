@@ -46,7 +46,7 @@
  * History
  *   Nov 15, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.connect.connector.generic.model;
+package org.knime.database.node.connector.generic.model;
 
 import java.util.ArrayList;
 import java.util.Arrays;

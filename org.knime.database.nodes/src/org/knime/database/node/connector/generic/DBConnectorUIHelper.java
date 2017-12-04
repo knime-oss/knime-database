@@ -46,85 +46,69 @@
  * History
  *   11 но€б. 2017 г. (viktor): created
  */
-package org.knime.database.node.connect.connector.generic.domain;
+package org.knime.database.node.connector.generic;
 
-import java.util.Objects;
+import java.util.List;
+import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBType;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DefaultDriverRegistry;
+import org.knime.database.node.connector.generic.domain.DBDriverUI;
+import org.knime.database.node.connector.generic.domain.DBTypeUI;
 
 /**
- * Represents a database type for the DBConnectore's node dialog
+ * Helper class for the DBConnector dialog to access the KNIME Database Framework methods
  *
  * @author Viktor Buria, KNIME
  */
-public class DBTypeUI implements Comparable<DBTypeUI> {
-
-    private final String m_name;
-    private final String m_description;
+public class DBConnectorUIHelper {
 
     /**
-     * Constructor
+     * Find database type by name
      *
-     * @param dbType the {@link DBType}
+     * @param name of database type to search
+     * @return database type
      */
-    public DBTypeUI(final DBType dbType) {
-        Objects.requireNonNull(dbType, "dbType must not be null");
-        m_name = dbType.getName();
-        final String description = dbType.getDescription();
-        m_description= StringUtils.isBlank(description)? m_name : description;
+    public static Optional<DBTypeUI> getDBTypeBy(final String name) {
+        final DBType dbType =
+            StringUtils.isBlank(name) ? null : DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(name);
+        return dbType == null ? Optional.empty() : Optional.of(new DBTypeUI(dbType));
     }
 
     /**
-     * Get database type name
+     * Find database driver by name
      *
-     * @return a name of associated database type
+     * @param name of database type to search
+     * @return database type
      */
-    public String getName() {
-        return m_name;
-    }
-
-    @Override
-    public String toString() {
-        return m_description;
-    }
-
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
-        return result;
-    }
-
-    @Override
-    public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        DBTypeUI other = (DBTypeUI)obj;
-        if (m_name == null) {
-            if (other.m_name != null) {
-                return false;
-            }
-        } else if (!m_name.equals(other.m_name)) {
-            return false;
-        }
-        return true;
+    public static Optional<DBDriverUI> getDBDriverBy(final String name) {
+        final DBDriverWrapper driver =
+            StringUtils.isBlank(name) ? null : DefaultDriverRegistry.getInstance().getDriver(name);
+        return driver == null ? Optional.empty() : Optional.of(new DBDriverUI(driver));
     }
 
     /**
-     * {@inheritDoc}
+     * Find all available database types
+     *
+     * @return database types
      */
-    @Override
-    public int compareTo(final DBTypeUI object) {
-        return m_name.compareTo(object.getName());
+    public static DBTypeUI[] getDBTypes() {
+        final List<DBType> dbTypes = DefaultDriverRegistry.getInstance().getRegisteredDBTypes();
+        return dbTypes.stream().map(DBTypeUI::new).sorted().toArray(size -> new DBTypeUI[size]);
+    }
+
+    /**
+     * Find all database drivers by database type
+     *
+     * @param dbTypeUI database type
+     * @return database drivers
+     */
+    public static DBDriverUI[] getDBDriversBy(final DBTypeUI dbTypeUI) {
+        final DBType dbType = DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(dbTypeUI.getName());
+        final List<DBDriverWrapper> drivers = DefaultDriverRegistry.getInstance().getDrivers(dbType);
+        return drivers.stream().map(DBDriverUI::new).sorted().toArray(size -> new DBDriverUI[size]);
     }
 
 }

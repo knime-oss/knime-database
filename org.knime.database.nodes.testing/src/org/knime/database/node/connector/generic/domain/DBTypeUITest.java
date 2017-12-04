@@ -16,13 +16,14 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node.connect.connector.generic.domain;
+package org.knime.database.node.connector.generic.domain;
 
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
 
 import org.junit.Test;
 import org.knime.database.api.DBType;
+import org.knime.database.node.connector.generic.domain.DBTypeUI;
 
 @SuppressWarnings("javadoc")
 public class DBTypeUITest {

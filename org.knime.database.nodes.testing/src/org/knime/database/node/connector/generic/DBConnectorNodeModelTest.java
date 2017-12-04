@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node.connect.connector.generic;
+package org.knime.database.node.connector.generic;
 
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
@@ -41,6 +41,9 @@ import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.node.AbstractNodeModelTest;
+import org.knime.database.node.connector.generic.DBConnectorNodeFactory;
+import org.knime.database.node.connector.generic.DBConnectorNodeModel;
+import org.knime.database.node.connector.generic.DBSessionSettings;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionCache;
 

@@ -44,51 +44,78 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 9, 2017 (Tobias): created
+ *   11 но€б. 2017 г. (viktor): created
  */
-package org.knime.database.node.connect.connector.generic;
+package org.knime.database.node.connector.generic.domain;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import java.util.Objects;
+
+import org.apache.commons.lang3.StringUtils;
+import org.knime.database.api.DBType;
 
 /**
+ * Represents a database type for the DBConnectore's node dialog
  *
- * DBConnector node's factory
- *
- * @author Tobias
+ * @author Viktor Buria, KNIME
  */
-public class DBConnectorNodeFactory extends NodeFactory<DBConnectorNodeModel> {
+public class DBTypeUI implements Comparable<DBTypeUI> {
+
+    private final String m_name;
+    private final String m_description;
 
     /**
-     * {@inheritDoc}
+     * Constructor
+     *
+     * @param dbType the {@link DBType}
      */
-    @Override
-    public DBConnectorNodeModel createNodeModel() {
-        return new DBConnectorNodeModel();
+    public DBTypeUI(final DBType dbType) {
+        Objects.requireNonNull(dbType, "dbType must not be null");
+        m_name = dbType.getName();
+        final String description = dbType.getDescription();
+        m_description= StringUtils.isBlank(description)? m_name : description;
     }
 
     /**
-     * {@inheritDoc}
+     * Get database type name
+     *
+     * @return a name of associated database type
      */
-    @Override
-    protected int getNrNodeViews() {
-        return 0;
+    public String getName() {
+        return m_name;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public NodeView<DBConnectorNodeModel> createNodeView(final int viewIndex, final DBConnectorNodeModel nodeModel) {
-        return null;
+    public String toString() {
+        return m_description;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected boolean hasDialog() {
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        DBTypeUI other = (DBTypeUI)obj;
+        if (m_name == null) {
+            if (other.m_name != null) {
+                return false;
+            }
+        } else if (!m_name.equals(other.m_name)) {
+            return false;
+        }
         return true;
     }
 
@@ -96,8 +123,8 @@ public class DBConnectorNodeFactory extends NodeFactory<DBConnectorNodeModel> {
      * {@inheritDoc}
      */
     @Override
-    protected NodeDialogPane createNodeDialogPane() {
-        return new DBConnectorNodeDialog();
+    public int compareTo(final DBTypeUI object) {
+        return m_name.compareTo(object.getName());
     }
 
 }

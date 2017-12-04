@@ -44,71 +44,25 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   11 но€б. 2017 г. (viktor): created
+ *   Nov 14, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.connect.connector.generic;
-
-import java.util.List;
-import java.util.Optional;
-
-import org.apache.commons.lang3.StringUtils;
-import org.knime.database.api.DBType;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DefaultDriverRegistry;
-import org.knime.database.node.connect.connector.generic.domain.DBDriverUI;
-import org.knime.database.node.connect.connector.generic.domain.DBTypeUI;
+package org.knime.database.node.connector.generic.model;
 
 /**
- * Helper class for the DBConnector dialog to access the KNIME Database Framework methods
+ * Table Model for the JDBC parameters tab
  *
  * @author Viktor Buria, KNIME
  */
-public class DBConnectorUIHelper {
+public class JdbcParametersTableModel extends AbstractParametersTableModel {
+
+    private static final long serialVersionUID = -3559788508352972648L;
 
     /**
-     * Find database type by name
-     *
-     * @param name of database type to search
-     * @return database type
+     * {@inheritDoc}
      */
-    public static Optional<DBTypeUI> getDBTypeBy(final String name) {
-        final DBType dbType =
-            StringUtils.isBlank(name) ? null : DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(name);
-        return dbType == null ? Optional.empty() : Optional.of(new DBTypeUI(dbType));
-    }
-
-    /**
-     * Find database driver by name
-     *
-     * @param name of database type to search
-     * @return database type
-     */
-    public static Optional<DBDriverUI> getDBDriverBy(final String name) {
-        final DBDriverWrapper driver =
-            StringUtils.isBlank(name) ? null : DefaultDriverRegistry.getInstance().getDriver(name);
-        return driver == null ? Optional.empty() : Optional.of(new DBDriverUI(driver));
-    }
-
-    /**
-     * Find all available database types
-     *
-     * @return database types
-     */
-    public static DBTypeUI[] getDBTypes() {
-        final List<DBType> dbTypes = DefaultDriverRegistry.getInstance().getRegisteredDBTypes();
-        return dbTypes.stream().map(DBTypeUI::new).sorted().toArray(size -> new DBTypeUI[size]);
-    }
-
-    /**
-     * Find all database drivers by database type
-     *
-     * @param dbTypeUI database type
-     * @return database drivers
-     */
-    public static DBDriverUI[] getDBDriversBy(final DBTypeUI dbTypeUI) {
-        final DBType dbType = DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(dbTypeUI.getName());
-        final List<DBDriverWrapper> drivers = DefaultDriverRegistry.getInstance().getDrivers(dbType);
-        return drivers.stream().map(DBDriverUI::new).sorted().toArray(size -> new DBDriverUI[size]);
+    @Override
+    public boolean isCellEditable(final int row, final int column) {
+        return true;
     }
 
 }

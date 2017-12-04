@@ -46,7 +46,7 @@
  * History
  *   11 но€б. 2017 г. (viktor): created
  */
-package org.knime.database.node.connect.connector.generic;
+package org.knime.database.node.connector.generic;
 
 import java.net.URL;
 import java.util.Collections;

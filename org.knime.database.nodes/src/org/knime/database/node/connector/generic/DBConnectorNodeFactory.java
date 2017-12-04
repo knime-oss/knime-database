@@ -44,25 +44,60 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Nov 14, 2017 (Viktor_Buria): created
+ *   Oct 9, 2017 (Tobias): created
  */
-package org.knime.database.node.connect.connector.generic.model;
+package org.knime.database.node.connector.generic;
+
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeView;
 
 /**
- * Table Model for the JDBC parameters tab
  *
- * @author Viktor Buria, KNIME
+ * DBConnector node's factory
+ *
+ * @author Tobias
  */
-public class JdbcParametersTableModel extends AbstractParametersTableModel {
-
-    private static final long serialVersionUID = -3559788508352972648L;
+public class DBConnectorNodeFactory extends NodeFactory<DBConnectorNodeModel> {
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public boolean isCellEditable(final int row, final int column) {
+    public DBConnectorNodeModel createNodeModel() {
+        return new DBConnectorNodeModel();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected int getNrNodeViews() {
+        return 0;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NodeView<DBConnectorNodeModel> createNodeView(final int viewIndex, final DBConnectorNodeModel nodeModel) {
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean hasDialog() {
         return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected NodeDialogPane createNodeDialogPane() {
+        return new DBConnectorNodeDialog();
     }
 
 }

@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node.connect.connector.generic;
+package org.knime.database.node.connector.generic;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -35,6 +35,9 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.Authe
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.node.AbstractNodeDialogTest;
+import org.knime.database.node.connector.generic.DBConnectorNodeDialog;
+import org.knime.database.node.connector.generic.DBConnectorNodeFactory;
+import org.knime.database.node.connector.generic.DBSessionSettings;
 
 @SuppressWarnings("javadoc")
 public class DBConnectorNodeDialogTest extends AbstractNodeDialogTest<DBConnectorNodeDialog> {

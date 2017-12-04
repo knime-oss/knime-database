@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node.connect.connector.generic;
+package org.knime.database.node.connector.generic;
 
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
@@ -28,6 +28,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.node.connector.generic.DBSessionSettings;
 
 @SuppressWarnings("javadoc")
 public class DBSessionSettingsTest {

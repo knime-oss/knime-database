@@ -70,7 +70,6 @@ public class DBReaderSQLTypeColumnCellRenderer extends DefaultTableCellRenderer 
         if (sqlType == null) {
             setText("");
         } else {
-            //getcolumntypename
             setText(sqlType.getName());
         }
     }

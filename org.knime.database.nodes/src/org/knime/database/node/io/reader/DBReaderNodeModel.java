@@ -135,7 +135,8 @@ public class DBReaderNodeModel extends DBNodeModel {
                 dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId);
 
             if (!db2KnimeConverter.isPresent()) {
-                throw new InvalidSettingsException("Converter doesn't exists");
+                throw new InvalidSettingsException(
+                    String.format("Converter [%s] doesn't exists", knimeTypeConverterId));
             }
             types[i] = db2KnimeConverter.get().getKNIMEType();
         }

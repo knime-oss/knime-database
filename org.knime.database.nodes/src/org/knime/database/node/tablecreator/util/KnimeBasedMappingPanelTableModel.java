@@ -103,7 +103,7 @@ public class KnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
     }
 
     /**
-     * @param typeConverterUtil
+     * @param dbTypeConverterRegistry
      */
     public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
         m_dbTypeConverterRegistry = dbTypeConverterRegistry;

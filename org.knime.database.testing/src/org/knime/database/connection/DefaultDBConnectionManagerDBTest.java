@@ -1,17 +1,22 @@
 package org.knime.database.connection;
 
+import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
 
+import java.lang.reflect.Proxy;
 import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.Properties;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.SQLQuery;
 import org.knime.database.test.AbstractParametrizedDBTest;
+import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;
 
 /**
@@ -30,17 +35,14 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
 	public void canCreateDatabaseConnection() throws Exception {
 		// given
 		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
-		final String validateConnection = m_database.getValidator().getValidateConnectionQuery();
-		final KNIMEDBProperties knimedbProps = new KNIMEDBProperties(10, "", new SQLQuery(validateConnection));
+		final KNIMEDBProperties knimedbProps = DBSessionTestHelper.getKNIMEPropertiesBy(m_database.getDbType());
 		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
 
 		// when
-		try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver())) {
-
-			// then
-			try (final Connection connection = connectionManager.getConnection()) {
-				assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
-			}
+		try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver());
+				// then
+				final Connection connection = connectionManager.getConnection()) {
+			assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
 		}
 	}
 

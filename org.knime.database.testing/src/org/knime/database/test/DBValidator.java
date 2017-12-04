@@ -50,7 +50,7 @@ public interface DBValidator {
 
 	void verifyMetadata(final MetadataConsumer consumer) throws Exception;
 
-	String getValidateConnectionQuery();
+	String getValidationQuery();
 
 	/**
 	 * Returns whether the given table name exists in the database denoted by the

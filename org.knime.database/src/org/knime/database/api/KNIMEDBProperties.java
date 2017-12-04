@@ -88,11 +88,20 @@ public class KNIMEDBProperties {
 
     private final Map<String, String> m_properties = new HashMap<>(DEFAULTS);
 
+    /**
+     * The Default KNIME Properties set
+     */
     public static final KNIMEDBProperties DEFAULT_PROPERTIES = new KNIMEDBProperties();
 
+    /**
+     * The KNIME Properties set for an Oracle database
+     */
     public static final KNIMEDBProperties ORACLE_DEFAULT_PROPERTIES =
         new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1 FROM dual"));
 
+    /**
+     * The KNIME Properties set for a IBM Db2 database
+     */
     public static final KNIMEDBProperties IBM_DB2_DEFAULT_PROPERTIES =
         new KNIMEDBProperties(10, "\"", new SQLQuery("VALUES 1"));
 

@@ -3,12 +3,20 @@ package org.knime.database.test.validator;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+import org.knime.database.api.KNIMEDBProperties;
+
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
 public class OracleDBValidator extends DefaultDBValidator {
 
+	/**
+	 * Constructor for class OracleDBValidator.
+	 *
+	 * @param connection
+	 * @throws SQLException
+	 */
 	public OracleDBValidator(final Connection connection) throws SQLException {
 		super(connection);
 	}
@@ -17,8 +25,8 @@ public class OracleDBValidator extends DefaultDBValidator {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public String getValidateConnectionQuery() {
-		return "SELECT 1 FROM dual";
+	public String getValidationQuery() {
+		return KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES.getValidateConnectionQuery().getQuery();
 	}
 
 }

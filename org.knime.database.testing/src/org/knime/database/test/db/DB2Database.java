@@ -25,17 +25,18 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DefaultDriverRegistry;
 import org.knime.database.driver.DriverRegistry;
 import org.knime.database.test.DBProperties;
-import org.knime.database.test.validator.DefaultDBValidator;
+import org.knime.database.test.validator.DB2Validator;
 
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
-public class DB2Database extends AbstractDatabase<DefaultDBValidator> {
+public class DB2Database extends AbstractDatabase<DB2Validator> {
 
 	private static final DBProperties PROPERTIES = new DBProperties(DBType.IBM_DB2);
 
 	private static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
+	//Register IBM Db2 driver
 	static {
 		if (Boolean.valueOf(PROPERTIES.get(DBProperties.ENABLE))) {
 			final String[] driverFiles = { PROPERTIES.get(DBProperties.DRIVER_PATH) };
@@ -50,7 +51,7 @@ public class DB2Database extends AbstractDatabase<DefaultDBValidator> {
 	}
 
 	private DB2Database(final DatabaseVO databaseVO) throws SQLException {
-		super(databaseVO, connection -> new DefaultDBValidator(connection));
+		super(databaseVO, connection -> new DB2Validator(connection));
 	}
 
 	@Override

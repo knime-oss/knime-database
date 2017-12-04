@@ -38,7 +38,7 @@ public class DatabaseConnectionDBTest extends AbstractParametrizedDBTest {
 				assertThat(actualConnection.isValid(5), CoreMatchers.is(Boolean.TRUE));
 			} catch (final AbstractMethodError e) {
 				try (final Statement statement = actualConnection.createStatement()) {
-					assertThat(statement.execute(m_database.getValidator().getValidateConnectionQuery()), is(Boolean.TRUE));
+					assertThat(statement.execute(m_database.getValidator().getValidationQuery()), is(Boolean.TRUE));
 				}
 			}
 			assertThat(actualConnection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));

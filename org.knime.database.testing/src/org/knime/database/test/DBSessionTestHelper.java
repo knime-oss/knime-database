@@ -56,11 +56,15 @@ public class DBSessionTestHelper {
 		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.IBM_DB2, IBM_DB2_DEFAULT_PROPERTIES);
 	}
 
+	public static KNIMEDBProperties getKNIMEPropertiesBy(final DBType dbType) {
+		return DB_TYPE_TO_PROPERTIES_MAP.getOrDefault(dbType, DEFAULT_PROPERTIES);
+	}
+
 	public static CloseableDBSession createDBSession(final Database<?> database) throws Exception {
 
 		final DBType dbType = database.getDbType();
 
-		final KNIMEDBProperties knimedbProperties = DB_TYPE_TO_PROPERTIES_MAP.getOrDefault(dbType, DEFAULT_PROPERTIES);
+		final KNIMEDBProperties knimedbProperties = getKNIMEPropertiesBy(dbType);
 
 		final DBDriverWrapper driver = database.getDriver();
 

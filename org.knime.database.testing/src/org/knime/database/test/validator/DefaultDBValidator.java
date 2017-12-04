@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Random;
 
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.test.DBValidator;
 
 /**
@@ -23,6 +24,11 @@ public class DefaultDBValidator implements DBValidator {
 
 	private final Random m_random = new Random();
 
+	/** Constructor for class DefaultDBValidator.
+	 *
+	 * @param connection
+	 * @throws SQLException
+	 */
 	public DefaultDBValidator(final Connection connection) throws SQLException {
 		m_connection = connection;
 		m_metaData = m_connection.getMetaData();
@@ -37,8 +43,8 @@ public class DefaultDBValidator implements DBValidator {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public String getValidateConnectionQuery() {
-		return "SELECT 1";
+	public String getValidationQuery() {
+		return KNIMEDBProperties.DEFAULT_PROPERTIES.getValidateConnectionQuery().getQuery();
 	}
 
 	/**

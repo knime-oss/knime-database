@@ -67,7 +67,7 @@ public interface ParametersTableModel extends TableModel {
     Map<String, String> getData();
 
     /**
-     * Load data from an external resource
+     * Override TableModel data with a new one
      *
      * @param parameters data to load
      */

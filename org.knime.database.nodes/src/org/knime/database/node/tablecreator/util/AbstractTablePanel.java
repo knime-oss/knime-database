@@ -52,7 +52,6 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.HashSet;
@@ -153,6 +152,7 @@ abstract class AbstractTablePanel extends JPanel {
         m_table = new JTable(m_tableModel);
         m_table.setFillsViewportHeight(true);
         m_table.getTableHeader().setReorderingAllowed(false);
+
         m_table.addMouseListener(new TableListener());
         final JScrollPane scrollPane = new JScrollPane(m_table);
 
@@ -180,6 +180,7 @@ abstract class AbstractTablePanel extends JPanel {
         add(buttonsPanel, BorderLayout.SOUTH);
 
         adaptTableColumnModel(getTable().getColumnModel());
+
     }
 
     /**
@@ -502,14 +503,7 @@ abstract class AbstractTablePanel extends JPanel {
      */
     private JPopupMenu addSelectAllToMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Select all");
-        item.addActionListener(new ActionListener() {
-
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                getTable().selectAll();
-            }
-        });
-
+        item.addActionListener( e -> { getTable().selectAll(); } );
         menu.add(item);
         return menu;
     }

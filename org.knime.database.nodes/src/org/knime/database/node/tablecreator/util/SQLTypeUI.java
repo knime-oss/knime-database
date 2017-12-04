@@ -66,7 +66,7 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
      */
     public SQLTypeUI(final String sqlType) {
         Objects.requireNonNull(sqlType, "sqlType should not be null");
-        m_type = sqlType;
+        m_type = sqlType.toLowerCase();
         m_manuallyAdded = true;
     }
 
@@ -75,7 +75,7 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
      */
     public SQLTypeUI(final SQLType sqlType) {
         Objects.requireNonNull(sqlType, "sqlType should not be null");
-        m_type = sqlType.getName();
+        m_type = sqlType.getName().toLowerCase();
         m_manuallyAdded = false;
     }
 
@@ -91,7 +91,7 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
      */
     @Override
     public String toString() {
-        return m_type.toLowerCase();
+        return m_type;
     }
 
     /**

@@ -134,8 +134,6 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
             sqlTypeEditorContainer.getSqlTypeCellEditor(getKey(), KNIMEBasedMappingElement.KNIME_TYPE_IDX);
 
         columnModel.getColumn(KNIMEBasedMappingElement.SQL_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
-        columnModel.getColumn(KNIMEBasedMappingElement.SQL_TYPE_IDX)
-            .setCellRenderer(new StringToLowerCaseCellRenderer());
 
         // Adapts column "Knime-Type"
         m_knimeTypeEditor = new KNIMETypeCellEditor();

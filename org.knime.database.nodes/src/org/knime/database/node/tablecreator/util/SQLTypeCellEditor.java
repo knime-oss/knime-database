@@ -103,7 +103,6 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
     private int m_col;
 
-
     /**
      * Creates a new instance of SQLTypeCellEditor
      */
@@ -449,7 +448,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public boolean stopCellEditing() {
         JComboBox<SQLTypeUI> comboBox = (JComboBox<SQLTypeUI>)getComponent();
-        DefaultComboBoxModel<SQLTypeUI> comboBoxModel = (DefaultComboBoxModel) comboBox.getModel();
+        DefaultComboBoxModel<SQLTypeUI> comboBoxModel = (DefaultComboBoxModel)comboBox.getModel();
 
         String newValueString = comboBox.getEditor().getItem().toString();
         SQLTypeUI newValue = new SQLTypeUI(newValueString);
@@ -457,9 +456,12 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
         if (selectedIndex == -1) {
             comboBox.addItem(newValue);
+            m_table.setValueAt(newValue, m_row, m_col);
+            addElement(m_relatedKey.toString(), newValue);
         }else {
             comboBox.setSelectedIndex(selectedIndex);
         }
+
         return super.stopCellEditing();
 
     }

@@ -46,4 +46,25 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
 		}
 	}
 
+	@Test
+	@SuppressWarnings("boxing")
+	public void connectionShouldByProxied_WhenGetConnectionFromResultSet() throws Exception {
+		// given
+		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
+		final KNIMEDBProperties knimedbProps = DBSessionTestHelper.getKNIMEPropertiesBy(m_database.getDbType());
+		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
+
+		try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver());
+				final Connection connection = connectionManager.getConnection();
+				final Statement statement = connection.createStatement();
+				final ResultSet resultSet = statement.executeQuery(m_validator.getValidationQuery());
+
+				// when
+				final Connection connectionUnderTest = resultSet.getStatement().getConnection()) {
+
+			// then
+			assertThat(Proxy.isProxyClass(connectionUnderTest.getClass()), equalTo(TRUE));
+		}
+	}
+
 }

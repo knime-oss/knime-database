@@ -113,6 +113,7 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
         properties.setRemoveAbandoned(true);
         properties.setJdbcInterceptors("org.apache.tomcat.jdbc.pool.interceptor.ConnectionState;"
             + "org.apache.tomcat.jdbc.pool.interceptor.StatementFinalizer;"
+            + "org.apache.tomcat.jdbc.pool.interceptor.StatementDecoratorInterceptor;"
             + "org.apache.tomcat.jdbc.pool.interceptor.ResetAbandonedTimer");
 
         return properties;

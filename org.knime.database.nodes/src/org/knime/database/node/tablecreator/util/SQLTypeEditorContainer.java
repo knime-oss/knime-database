@@ -94,7 +94,7 @@ public class SQLTypeEditorContainer {
      */
     public void loadSettingsForSqlEditor(final DBTypeConverterRegistry dbTypeConverterRegistry, final String dbType) {
         for (Entry<String, SQLTypeCellEditor> entry : m_sqlCellEditorMap.entrySet()) {
-            entry.getValue().loadSettings(entry.getKey() + dbType, dbTypeConverterRegistry);
+            entry.getValue().loadSettings(entry.getKey() + "_" + dbType, dbTypeConverterRegistry);
         }
     }
 

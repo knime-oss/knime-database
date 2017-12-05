@@ -184,7 +184,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
             }
 
             final SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(dataType).getSQLType();
-            return new KNIMEBasedMappingElement(dataType, sqlType.getName());
+            return new KNIMEBasedMappingElement(dataType, new SQLTypeUI(sqlType));
         }
 
         return null;
@@ -286,12 +286,12 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
             KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(i);
-            String type = elem.getSqlType();
+            SQLTypeUI type = elem.getSqlType();
             List<Integer> indices = typeRowIdxMapping.get(type);
             if (indices == null) {
                 indices = new ArrayList<>();
                 indices.add(i);
-                typeRowIdxMapping.put(type, indices);
+                typeRowIdxMapping.put(type.toString(), indices);
             } else {
                 indices.add(i);
             }

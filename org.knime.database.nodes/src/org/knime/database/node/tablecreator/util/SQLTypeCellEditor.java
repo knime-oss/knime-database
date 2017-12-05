@@ -458,7 +458,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
             comboBox.addItem(newValue);
             m_table.setValueAt(newValue, m_row, m_col);
             addElement(m_relatedKey.toString(), newValue);
-        }else {
+        } else {
             comboBox.setSelectedIndex(selectedIndex);
         }
 

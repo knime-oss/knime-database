@@ -350,6 +350,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
             for (KNIME2DBTypeConverterFactory converterFactory : m_knime.get(type)) {
                 sqlTypes.add(converterFactory.getSQLType());
             }
+            sqlTypes.add(DEFAULT_KNIME2DB.getSQLType());
             sqlTypesMap.put(type, sqlTypes);
         }
 

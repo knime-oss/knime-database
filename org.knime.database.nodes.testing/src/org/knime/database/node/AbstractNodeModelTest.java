@@ -19,10 +19,10 @@
 package org.knime.database.node;
 
 import java.io.File;
+import java.util.Arrays;
 
 import org.junit.After;
 import org.knime.core.node.ExecutionContext;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.Node;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeModel;
@@ -39,6 +39,7 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 	protected final NodeFactory<M> m_nodeFactory;
 	protected M m_nodeModel;
 	protected NodeModelInvoker m_nodeModelInvoker;
+	protected ExecutionContext m_context;
 
 	abstract protected NodeFactory<M> createNodeFactory();
 
@@ -93,15 +94,24 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 	}
 
 	protected PortObject[] executeNode(final PortObject[] portObjects) throws Throwable {
-		return m_nodeModelInvoker.executeModel(portObjects, mockExecutionContext());
+		// add NULL as a first element(required)
+		final PortObject[] fixedPOs = new PortObject[portObjects.length + 1];
+		fixedPOs[0] = null;
+		System.arraycopy(portObjects, 0, fixedPOs, 1, portObjects.length);
+
+		// execute Node
+		final PortObject[] result = m_nodeModelInvoker.executeModel(fixedPOs, m_context);
+
+		//remove first element from the result (VariableConstants port)
+		return Arrays.copyOfRange(result, 1, result.length);
 	}
 
 	protected void saveNodeInternals(final File nodeInternDir) throws Throwable {
-		m_nodeModelInvoker.saveInternals(nodeInternDir, mockExecutionMonitor());
+		m_nodeModelInvoker.saveInternals(nodeInternDir, m_context);
 	}
 
 	protected void loadNodeInternals(final File nodeInternDir) throws Throwable {
-		m_nodeModelInvoker.loadInternals(nodeInternDir, mockExecutionMonitor());
+		m_nodeModelInvoker.loadInternals(nodeInternDir, m_context);
 	}
 
 	protected PortObjectSpec[] resetNode(final PortObjectSpec[] portObjectSpecs) throws Throwable {
@@ -118,19 +128,20 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 	private void registerNodeModel() {
 		m_nodeModel = m_nodeFactory.createNodeModel();
 		m_nodeModelInvoker = new NodeModelInvoker(m_nodeModel);
+		m_context = spyExecutionContext();
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes", "deprecation" })
-	private ExecutionContext mockExecutionContext() {
+	private ExecutionContext spyExecutionContext() {
 		final NodeProgressMonitor progMon = Mockito.mock(NodeProgressMonitor.class);
 		final Node node = new Node((NodeFactory) m_nodeFactory);
 		final ExecutionContext executionContext = new ExecutionContext(progMon, node);
-		return executionContext;
+		return Mockito.spy(executionContext);
 	}
 
-	private ExecutionMonitor mockExecutionMonitor() {
+	/*private ExecutionMonitor mockExecutionMonitor() {
 		final ExecutionMonitor executionMonitor = Mockito.mock(ExecutionMonitor.class);
 		return executionMonitor;
-	}
+	}*/
 
 }

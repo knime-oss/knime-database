@@ -57,11 +57,11 @@ public interface DMLResult {
     /**
      * @return an array of warnings that occurred during execution
      */
-    String[] getWarning();
+    String[] getWarnings();
 
     /**
      * @return <code>true</code> if warnings occurred
      */
-    boolean hasWarning();
+    boolean hasWarnings();
 
 }

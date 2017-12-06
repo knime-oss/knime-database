@@ -41,9 +41,6 @@ import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBType;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.node.AbstractNodeModelTest;
-import org.knime.database.node.connector.generic.DBConnectorNodeFactory;
-import org.knime.database.node.connector.generic.DBConnectorNodeModel;
-import org.knime.database.node.connector.generic.DBSessionSettings;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionCache;
 
@@ -74,7 +71,7 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 		createNodeNoInputPorts();
 
 		// when
-		executeNode(new PortObject[] { null });
+		executeNode(new PortObject[0]);
 	}
 
 	@Test
@@ -99,11 +96,11 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 		canConfigureNode();
 
 		// when
-		final PortObject[] actualPorts = executeNode(new PortObject[] { null });
+		final PortObject[] actualPorts = executeNode(new PortObject[0]);
 
 		// then
-		assertThat(actualPorts, arrayWithSize(2));
-		final DBSessionPortObject dbPortObject = (DBSessionPortObject) actualPorts[1];
+		assertThat(actualPorts, arrayWithSize(1));
+		final DBSessionPortObject dbPortObject = (DBSessionPortObject) actualPorts[0];
 		final DBSessionID sessionID = dbPortObject.getSessionID();
 		assertDBSessionExists(sessionID);
 	}
@@ -112,8 +109,8 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	public void canRestoreNode() throws Throwable {
 		// given
 		canConfigureNode();
-		final PortObject[] ports = executeNode(new PortObject[] { null });
-		final DBSessionID sessionID = ((DBSessionPortObject) ports[1]).getSessionID();
+		final PortObject[] ports = executeNode(new PortObject[0]);
+		final DBSessionID sessionID = ((DBSessionPortObject) ports[0]).getSessionID();
 		assertDBSessionExists(sessionID);
 
 		saveNodeInternals(m_nodeInternDir.getRoot());
@@ -131,8 +128,8 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	public void canResetNode() throws Throwable {
 		// given
 		canConfigureNode();
-		final PortObject[] ports = executeNode(new PortObject[] { null });
-		final DBSessionID sessionID = ((DBSessionPortObject) ports[1]).getSessionID();
+		final PortObject[] ports = executeNode(new PortObject[0]);
+		final DBSessionID sessionID = ((DBSessionPortObject) ports[0]).getSessionID();
 		assertDBSessionExists(sessionID);
 
 		// when
@@ -146,8 +143,8 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	public void canDeleteNode() throws Throwable {
 		// given
 		canConfigureNode();
-		final PortObject[] ports = executeNode(new PortObject[] { null });
-		final DBSessionID sessionID = ((DBSessionPortObject) ports[1]).getSessionID();
+		final PortObject[] ports = executeNode(new PortObject[0]);
+		final DBSessionID sessionID = ((DBSessionPortObject) ports[0]).getSessionID();
 		assertDBSessionExists(sessionID);
 
 		// when

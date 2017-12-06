@@ -50,7 +50,7 @@ public class DefaultDMLResult implements DMLResult {
      * {@inheritDoc}
      */
     @Override
-    public String[] getWarning() {
+    public String[] getWarnings() {
         return m_warning.stream().toArray(String[]::new);
     }
 
@@ -58,7 +58,7 @@ public class DefaultDMLResult implements DMLResult {
      * {@inheritDoc}
      */
     @Override
-    public boolean hasWarning() {
+    public boolean hasWarnings() {
         return m_warning.size() != 0;
     }
 

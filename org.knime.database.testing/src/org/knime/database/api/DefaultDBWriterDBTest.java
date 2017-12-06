@@ -494,8 +494,8 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		verify(m_dmlStatusListener, times(5)).accept(any(DMLStatus[].class));
 		verify(m_dmlWarningListener, times(3)).accept(any(DMLWarning.class));
 
-		Assert.assertThat(dmlResult.hasWarning(), Matchers.is(true));
-		Assert.assertThat(dmlResult.getWarning().length, Matchers.is(3));
+		Assert.assertThat(dmlResult.hasWarnings(), Matchers.is(true));
+		Assert.assertThat(dmlResult.getWarnings().length, Matchers.is(3));
 	}
 
 	@Test(expected = SQLException.class)
@@ -560,8 +560,8 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		verify(m_dmlStatusListener, times(8)).accept(any(DMLStatus[].class));
 		verify(m_dmlWarningListener, times(6)).accept(any(DMLWarning.class));
 
-		Assert.assertThat(dmlResult.hasWarning(), Matchers.is(true));
-		Assert.assertThat(dmlResult.getWarning().length, Matchers.is(6));
+		Assert.assertThat(dmlResult.hasWarnings(), Matchers.is(true));
+		Assert.assertThat(dmlResult.getWarnings().length, Matchers.is(6));
 	}
 
 	@Test
@@ -619,8 +619,8 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		Assert.assertThat(capturedStatuses.get(4)[0].getWarning().getMessage(), Matchers.containsString("Unique index or primary key violation"));
 		Assert.assertThat(capturedStatuses.get(4)[1].getNoOfRowsAffected(), Matchers.is(1L));
 
-		Assert.assertThat(dmlResult.hasWarning(), Matchers.is(true));
-		Assert.assertThat(dmlResult.getWarning().length, Matchers.is(5));
+		Assert.assertThat(dmlResult.hasWarnings(), Matchers.is(true));
+		Assert.assertThat(dmlResult.getWarnings().length, Matchers.is(5));
 	}
 
 	@Test

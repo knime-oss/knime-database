@@ -48,8 +48,6 @@
  */
 package org.knime.database.node.io.writer;
 
-import java.util.Optional;
-
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
@@ -66,6 +64,7 @@ import org.knime.database.api.impl.DBTableName;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.io.reader.util.DBReaderConfig;
 import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.types.KNIME2DBTypeConverterFactory;
 
 /**
  *
@@ -104,8 +103,8 @@ public class DBWriterNodeModel extends DBNodeModel {
         final boolean failOnError = false;
 
         final DataTableRowInput rowInput = new DataTableRowInput(dataTable);
-        final InsertParameters insertParameters =
-            new InsertParameters(batchSize, failOnError, Optional.of(dataTable.size()), rowInput);
+        final KNIME2DBTypeConverterFactory[] converterFactories = null;
+        final InsertParameters insertParameters = new InsertParameters(batchSize, failOnError, rowInput, converterFactories);
 
         exec.setMessage("Execute writing...");
         final DMLResult result = dbSession.getDBWriter().insert(exec, tableName, insertParameters);

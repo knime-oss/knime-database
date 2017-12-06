@@ -24,7 +24,6 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
 import org.hamcrest.Matchers;
@@ -96,8 +95,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 
 			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insertWithPrimaryKeyDuplication.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			final Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -125,8 +123,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 
 			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insertInvalidColumn.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			final Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -147,8 +144,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			final Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -161,8 +157,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 			Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
 			Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0), dataRowList.get(1)).thenThrow(InterruptedException.class);
 
-			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, m_rowInput,
-					new String[] { "userid", "username" });
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, m_rowInput, new String[] { "userid", "username" });
 			// when
 			try {
 				dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -187,8 +182,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -196,11 +190,10 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 
 			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/update.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
 			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
-			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[] { "username" },
 					new String[] { "userid" });
 
 			// when
@@ -230,8 +223,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -239,11 +231,10 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 
 			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/merge.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
 			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
-			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[] { "username" },
 					new String[] { "userid" });
 
 			// when

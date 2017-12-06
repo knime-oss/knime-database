@@ -23,7 +23,6 @@ import static org.knime.database.api.DataTableFromCSV.createDataTableMockFromCSV
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.Optional;
 
 import org.hamcrest.Matchers;
 import org.junit.Assert;
@@ -88,8 +87,7 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 
 			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			final Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -117,8 +115,7 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -126,9 +123,7 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 
 			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/delete.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput,
-					new String[] { "userid", "username" });
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[] { "userid", "username" });
 
 			// when
 			dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -154,8 +149,7 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -163,9 +157,8 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 
 			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/update.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
-			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+			final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[] { "username" },
 					new String[] { "userid" });
 
 			// when
@@ -193,8 +186,7 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 
 			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			Optional<Long> rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
-			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput);
+			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -202,9 +194,8 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 
 			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/merge.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			rowCount = Optional.of(new Long(dataTableFromCSV.getDataRows().size()));
 
-			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowCount, rowInput, new String[] { "username" },
+			final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[] { "username" },
 					new String[] { "userid" });
 
 			// when

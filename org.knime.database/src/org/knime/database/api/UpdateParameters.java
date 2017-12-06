@@ -48,8 +48,6 @@
  */
 package org.knime.database.api;
 
-import java.util.Optional;
-
 import org.knime.core.node.streamable.RowInput;
 
 /**
@@ -59,26 +57,28 @@ import org.knime.core.node.streamable.RowInput;
 public class UpdateParameters extends WriterParameters {
 
     private String[] m_setColumns;
+
     private String[] m_whereColumns;
 
-
-    /**Constructor for class UpdateParameters.
+    /**
+     * Constructor for class UpdateParameters.
+     *
      * @param batchSize
      * @param failOnError
-     * @param rowCount
      * @param rowInput
      * @param setColumns
      * @param whereColumns
      */
-    public UpdateParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount, final RowInput rowInput, final String[] setColumns, final String[] whereColumns) {
-        super(batchSize, failOnError, rowCount, rowInput);
+    public UpdateParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
+        final String[] setColumns, final String[] whereColumns) {
+        super(batchSize, failOnError, rowInput);
         m_setColumns = setColumns;
         m_whereColumns = whereColumns;
     }
 
     /**
-     * @return the name of the columns that should be used in the SET part of the statement e.g. to identify the rows
-     * to update
+     * @return the name of the columns that should be used in the SET part of the statement e.g. to identify the rows to
+     *         update
      * @see #getRowInput()
      */
     public String[] setColumns() {
@@ -87,7 +87,7 @@ public class UpdateParameters extends WriterParameters {
 
     /**
      * @return the name of the columns that should be used in the WHERE part of the statement e.g. to identify the rows
-     * to update
+     *         to update
      * @see #getRowInput()
      */
     public String[] whereColumns() {

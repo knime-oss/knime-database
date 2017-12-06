@@ -48,26 +48,27 @@
  */
 package org.knime.database.api;
 
-import java.util.Optional;
-
 import org.knime.core.node.streamable.RowInput;
 
 /**
  * Container for all information to merge data into a DB.
+ *
  * @author Tobias Koetter, KNIME
  */
 public class MergeParameters extends UpdateParameters {
 
-    /**Constructor for class MergeParameters.
+    /**
+     * Constructor for class MergeParameters.
+     *
      * @param batchSize
      * @param failOnError
-     * @param rowCount
      * @param rowInput
      * @param setColumns
      * @param whereColumns
      */
-    public MergeParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount, final RowInput rowInput, final String[] setColumns, final String[] whereColumns) {
-        super(batchSize, failOnError, rowCount, rowInput, setColumns, whereColumns);
+    public MergeParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
+        final String[] setColumns, final String[] whereColumns) {
+        super(batchSize, failOnError, rowInput, setColumns, whereColumns);
     }
 
 }

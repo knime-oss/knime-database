@@ -48,8 +48,6 @@
  */
 package org.knime.database.api;
 
-import java.util.Optional;
-
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 
@@ -67,12 +65,10 @@ public class InsertParameters extends WriterParameters {
      *
      * @param batchSize
      * @param failOnError
-     * @param rowCount
      * @param rowInput
      */
-    public InsertParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount,
-        final RowInput rowInput) {
-        this(batchSize, failOnError, rowCount, rowInput, null);
+    public InsertParameters(final int batchSize, final boolean failOnError, final RowInput rowInput) {
+        this(batchSize, failOnError, rowInput, null);
     }
 
     /**
@@ -80,13 +76,12 @@ public class InsertParameters extends WriterParameters {
      *
      * @param batchSize
      * @param failOnError
-     * @param rowCount
      * @param rowInput
      * @param converterFactories
      */
-    public InsertParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount,
-        final RowInput rowInput, final KNIME2DBTypeConverterFactory[] converterFactories) {
-        super(batchSize, failOnError, rowCount, rowInput);
+    public InsertParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
+        final KNIME2DBTypeConverterFactory[] converterFactories) {
+        super(batchSize, failOnError, rowInput);
         m_converterFactories = converterFactories;
     }
 

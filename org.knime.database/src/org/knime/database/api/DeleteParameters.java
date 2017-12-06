@@ -48,35 +48,37 @@
  */
 package org.knime.database.api;
 
-import java.util.Optional;
-
 import org.knime.core.node.streamable.RowInput;
 
 /**
  * Container for information necessary to identify the rows to delete.
+ *
  * @author Tobias Koetter, KNIME
  */
 public class DeleteParameters extends WriterParameters {
 
     private String[] m_whereColumns;
 
-    /**Constructor for class DeleteParameters.
+    /**
+     * Constructor for class DeleteParameters.
+     *
      * @param batchSize
      * @param failOnError
-     * @param rowCount
      * @param rowInput
+     * @param whereColumns
      */
-    public DeleteParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount, final RowInput rowInput, final String[] whereColumns) {
-        super(batchSize, failOnError, rowCount, rowInput);
+    public DeleteParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
+        final String[] whereColumns) {
+        super(batchSize, failOnError, rowInput);
         m_whereColumns = whereColumns;
     }
 
     /**
      * @return the name of the columns that should be used in the where part of the statement e.g. to identify the rows
-     * to delete
+     *         to delete
      * @see #getRowInput()
      */
     public String[] whereColumns() {
-     return m_whereColumns;
+        return m_whereColumns;
     }
 }

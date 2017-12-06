@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.hamcrest.Matchers;
@@ -39,7 +38,6 @@ import org.knime.database.api.SQLQuery;
 import org.knime.database.api.UpdateParameters;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.writer.DefaultRowInput;
-import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
@@ -49,7 +47,6 @@ import org.knime.database.test.Database;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.converter.character.DBTypeConverterString;
 import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -81,7 +78,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
 			final ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/insertDuplicateErrors.csv");
-			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput());
+			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
 
@@ -132,14 +129,14 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
 			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/insertDuplicateErrors.csv");
-			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput());
+			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			executeParameters = makeDataFromCSVFile("src/csv/functional/update.csv");
-			final UpdateParameters updateParameters = new UpdateParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput(),
-					new String[] { "username" }, new String[] { "userid" });
+			final UpdateParameters updateParameters = new UpdateParameters(3, false, executeParameters.getRowInput(), new String[] { "username" },
+					new String[] { "userid" });
 
 			// when
 			dbWriter.update(executionMonitor, table, updateParameters);
@@ -189,14 +186,13 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
 			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/insertDuplicateErrors.csv");
-			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput());
+			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			executeParameters = makeDataFromCSVFile("src/csv/functional/delete.csv");
-			final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowCount(), executeParameters.getRowInput(),
-					new String[] { "username", "userid" });
+			final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowInput(), new String[] { "username", "userid" });
 
 			// when
 			dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -233,14 +229,14 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
 			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/insertDuplicateErrors.csv");
-			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowCount(), executeParameters.getRowInput());
+			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			executeParameters = makeDataFromCSVFile("src/csv/functional/merge.csv");
-			final MergeParameters mergeParameters = new MergeParameters(2, false, executeParameters.getRowCount(), executeParameters.getRowInput(),
-					new String[] { "username" }, new String[] { "userid" });
+			final MergeParameters mergeParameters = new MergeParameters(2, false, executeParameters.getRowInput(), new String[] { "username" },
+					new String[] { "userid" });
 
 			// when
 			dbWriter.merge(executionMonitor, table, mergeParameters);
@@ -272,10 +268,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 		final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
 		final DBDataObject dbDataOBject = metaDataReader.getDBDataObject(executionMonitor, sqlQuery);
 
-		final DBColumn[] columns = dbDataOBject.getDBTableSpec().getColumns();
 		final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
 		final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
-		final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
 
 		final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
@@ -316,26 +310,22 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
 
 		final DefaultRowInput rowInput = new DefaultRowInput(dataTableSpec, dataRowList);
-		final Optional<Long> rowCount = Optional.of(new Long(dataRowList.size()));
 
-		return new ExecuteParameters(rowInput, rowCount);
+		return new ExecuteParameters(rowInput);
 	}
 
 	private class ExecuteParameters {
 
 		private final RowInput m_rowInput;
-		private final Optional<Long> m_rowCount;
 
 		/**
 		 * Constructor for class ExecuteParameters.
-		 * 
+		 *
 		 * @param rowInput
 		 * @param rowCount
 		 */
-		public ExecuteParameters(final RowInput rowInput, final Optional<Long> rowCount) {
-			super();
+		public ExecuteParameters(final RowInput rowInput) {
 			m_rowInput = rowInput;
-			m_rowCount = rowCount;
 		}
 
 		/**
@@ -345,12 +335,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			return m_rowInput;
 		}
 
-		/**
-		 * @return the rowCount
-		 */
-		public Optional<Long> getRowCount() {
-			return m_rowCount;
-		}
 	}
 
 }

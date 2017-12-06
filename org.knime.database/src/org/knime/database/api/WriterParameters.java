@@ -48,8 +48,6 @@
  */
 package org.knime.database.api;
 
-import java.util.Optional;
-
 import org.knime.core.node.streamable.RowInput;
 
 /**
@@ -60,20 +58,21 @@ import org.knime.core.node.streamable.RowInput;
 public class WriterParameters {
 
     private final int m_batchSize;
+
     private final boolean m_failOnError;
-    private final Optional<Long> m_rowCount;
+
     private final RowInput m_rowInput;
 
-    /**Constructor for class WriterParameters.
+    /**
+     * Constructor for class WriterParameters.
+     *
      * @param batchSize
      * @param failOnError
-     * @param rowCount
      * @param rowInput
      */
-    public WriterParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount, final RowInput rowInput) {
+    public WriterParameters(final int batchSize, final boolean failOnError, final RowInput rowInput) {
         m_batchSize = batchSize;
         m_failOnError = failOnError;
-        m_rowCount = rowCount;
         m_rowInput = rowInput;
     }
 
@@ -86,18 +85,10 @@ public class WriterParameters {
 
     /**
      * @return true if the DB operation should fail if an error occurs otherwise the operation will continue and try to
-     * update as many rows as possible
+     *         update as many rows as possible
      */
     public boolean failOnError() {
         return m_failOnError;
-    }
-
-    /**
-     * @return the number of input rows if known
-     * @see #getRowInput()
-     */
-    public Optional<Long> rowCount(){
-        return m_rowCount;
     }
 
     /**

@@ -23,6 +23,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -37,13 +38,18 @@ import org.knime.core.data.DataTable;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.container.ContainerTable;
 import org.knime.core.node.BufferedDataContainer;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.DefaultNodeProgressMonitor;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.Node;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeModel;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.port.PortObjectZipInputStream;
+import org.knime.core.node.port.PortObjectZipOutputStream;
 import org.knime.core.node.port.PortType;
+import org.knime.core.node.port.PortTypeRegistry;
 import org.knime.core.node.workflow.BufferedDataTableView;
 import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.node.workflow.SingleNodeContainer;
@@ -64,12 +70,56 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  */
 public class DBDataWithReadingPortObject extends DBDataPortObject {
 
-    /**Constructor for class DBDataWithReadingPortObject.
+    /**
+     * Database port type.
+     */
+    @SuppressWarnings("hiding")
+    public static final PortType TYPE = PortTypeRegistry.getInstance().getPortType(DBDataWithReadingPortObject.class);
+
+    /**
+     * Database type for optional ports.
+     */
+    @SuppressWarnings("hiding")
+    public static final PortType TYPE_OPTIONAL =
+        PortTypeRegistry.getInstance().getPortType(DBDataWithReadingPortObject.class, true);
+
+    /**
+     * Constructor for class DBDataWithReadingPortObject.
+     *
      * @param sessionID
      * @param data
      */
     public DBDataWithReadingPortObject(final DBSessionID sessionID, final DBDataObject data) {
         super(sessionID, data);
+    }
+
+    /**
+     * A serializer for {@link DBSessionPortObject}s.
+     *
+     * @author Tobias Koetter, KNIME
+     * @noreference This class is not intended to be referenced by clients.
+     */
+    public static class Serializer extends PortObjectSerializer<DBDataWithReadingPortObject> {
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public void savePortObject(final DBDataWithReadingPortObject portObject, final PortObjectZipOutputStream out,
+            final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
+            //nothing to save
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public DBDataWithReadingPortObject loadPortObject(final PortObjectZipInputStream in, final PortObjectSpec spec,
+            final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
+            final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)spec;
+            return new DBDataWithReadingPortObject(dbSpec.getSessionID(), dbSpec.getData());
+        }
+
     }
 
     /**
@@ -79,7 +129,6 @@ public class DBDataWithReadingPortObject extends DBDataPortObject {
     public JComponent[] getViews() {
         return new JComponent[]{firstPanel(), getDBSessionInfoView(), new DBDataObjectView(m_data)};
     }
-
 
     private JPanel firstPanel() {
 
@@ -181,21 +230,20 @@ public class DBDataWithReadingPortObject extends DBDataPortObject {
             final DBReader reader = getDBSession().getDBReader();
             final DBTypeConverterRegistry typeConverterRegistry = getDBSession().getTypeConverterRegistry();
 
-
-            DBTableSpec dbTableSpec =  getData().getDBTableSpec();
-            DBColumn[] columns =  dbTableSpec.getColumns();
+            DBTableSpec dbTableSpec = getData().getDBTableSpec();
+            DBColumn[] columns = dbTableSpec.getColumns();
             DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columns.length];
 
             for (int i = 0; i < columns.length; i++) {
 
-               DB2KNIMETypeConverterFactory db2KnimeConverter =
+                DB2KNIMETypeConverterFactory db2KnimeConverter =
                     typeConverterRegistry.getDB2KnimeDefaultConverter(columns[i].getColumnType());
 
-               converterFactories[i] = db2KnimeConverter;
+                converterFactories[i] = db2KnimeConverter;
             }
 
             NodeFactory<NodeModel> dummyFactory =
-                    (NodeFactory)new VirtualParallelizedChunkPortObjectInNodeFactory(new PortType[0]);
+                (NodeFactory)new VirtualParallelizedChunkPortObjectInNodeFactory(new PortType[0]);
             ExecutionContext exec = new ExecutionContext(new DefaultNodeProgressMonitor(), new Node(dummyFactory),
                 SingleNodeContainer.MemoryPolicy.CacheOnDisc, new HashMap<Integer, ContainerTable>());
 
@@ -203,11 +251,11 @@ public class DBDataWithReadingPortObject extends DBDataPortObject {
 
             exec.setMessage("Execute query...");
             try (final DBRowOutput rowOutput =
-                    reader.readTable(exec, getData().getQuery(), new BinaryObjectCellFactory(exec), converterFactories);) {
+                reader.readTable(exec, getData().getQuery(), new BinaryObjectCellFactory(exec), converterFactories);) {
                 exec.setMessage("Reading rows from db...");
                 final BufferedDataContainer container = exec.createDataContainer(rowOutput.getKNIMETableSpec());
                 long counter = 0;
-                while (rowOutput.hasNext()) {
+                while (rowOutput.hasNext() && counter < cacheNoRows) {
                     container.addRowToTable(rowOutput.next());
                     exec.setMessage(++counter + " rows read from db");
                 }
@@ -215,14 +263,11 @@ public class DBDataWithReadingPortObject extends DBDataPortObject {
                 return container.getTable();
             }
 
-
-
         } catch (Throwable t) {
-//            LOGGER.error("Could not fetch data from database, reason: "
-//                    + t.getMessage(), t);
+            //            LOGGER.error("Could not fetch data from database, reason: "
+            //                    + t.getMessage(), t);
             return null;
         }
     }
-
 
 }

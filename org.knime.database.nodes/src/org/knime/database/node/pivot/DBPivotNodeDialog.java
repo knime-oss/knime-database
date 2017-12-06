@@ -76,7 +76,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.database.DatabaseUtility;
-import org.knime.core.node.util.ColumnFilterPanel;
+import org.knime.core.node.util.DataValueColumnFilter;
 import org.knime.database.api.DBSession;
 import org.knime.database.node.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.groupby.dialog.column.DBColumnAggregationFunctionPanel;
@@ -105,15 +105,15 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
     private final DialogComponentColumnFilter m_pivotCol;
 
-    private final DBColumnAggregationFunctionPanel m_aggregationPanel = new DBColumnAggregationFunctionPanel(
-        DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS);
+    private final DBColumnAggregationFunctionPanel m_aggregationPanel =
+        new DBColumnAggregationFunctionPanel(DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS);
 
     private final JPanel m_descriptionTab = new JPanel(new GridBagLayout());
 
     /**
      * Constructor for class DBPivotNodeDialog.
      */
-    @SuppressWarnings({"unchecked", "deprecation"})
+    @SuppressWarnings({"unchecked"})
     DBPivotNodeDialog() {
         //create the root tab
         m_tabs = new JTabbedPane();
@@ -122,8 +122,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
         //The group column box
         m_groupCol =
-            new DialogComponentColumnFilter(m_groupByCols, 0, false, new ColumnFilterPanel.ValueClassFilter(
-                DataValue.class), false);
+            new DialogComponentColumnFilter(m_groupByCols, 0, false, new DataValueColumnFilter(DataValue.class), false);
         m_groupCol.setIncludeTitle(" Group column(s) ");
         m_groupCol.setExcludeTitle(" Available column(s) ");
         //we are only interested in showing the invalid include columns
@@ -143,8 +142,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
         // The pivot tab
         m_pivotCol =
-            new DialogComponentColumnFilter(m_pivotCols, 0, false, new ColumnFilterPanel.ValueClassFilter(
-                DataValue.class), false);
+            new DialogComponentColumnFilter(m_pivotCols, 0, false, new DataValueColumnFilter(DataValue.class), false);
         m_pivotCol.setIncludeTitle(" Pivot column(s) ");
         m_pivotCol.setExcludeTitle(" Available column(s) ");
         //we are only interested in showing the invalid include columns
@@ -167,9 +165,8 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         //The aggregation column box
         m_tabs.addTab(AggregationColumnPanel.DEFAULT_TITLE, m_aggregationPanel.getComponentPanel());
         //calculate the component size
-        int width =
-            (int)Math.max(m_groupCol.getComponentPanel().getMinimumSize().getWidth(), m_aggregationPanel
-                .getComponentPanel().getMinimumSize().getWidth());
+        int width = (int)Math.max(m_groupCol.getComponentPanel().getMinimumSize().getWidth(),
+            m_aggregationPanel.getComponentPanel().getMinimumSize().getWidth());
         width = (int)Math.max(width, m_aggregationPanel.getComponentPanel().getMinimumSize().getWidth());
         width = Math.max(width, DEFAULT_WIDTH);
         final Dimension dimension = new Dimension(width, DEFAULT_HEIGHT);
@@ -207,8 +204,8 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         c.gridy = 0;
         c.anchor = GridBagConstraints.FIRST_LINE_START;
         c.fill = GridBagConstraints.NONE;
-        final DialogComponentStringSelection colNamePolicy =
-            new DialogComponentStringSelection(m_columnNamePolicy, "Column naming:", ColumnNamePolicy.getPolicyLabels());
+        final DialogComponentStringSelection colNamePolicy = new DialogComponentStringSelection(m_columnNamePolicy,
+            "Column naming:", ColumnNamePolicy.getPolicyLabels());
         panel.add(colNamePolicy.getComponentPanel(), c);
         return panel;
     }

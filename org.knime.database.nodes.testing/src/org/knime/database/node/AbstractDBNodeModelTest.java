@@ -31,6 +31,7 @@ import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DriverDefinition;
+import org.knime.database.node.helper.DBHelper;
 import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DefaultDBSessionInformation;
 
@@ -41,6 +42,9 @@ import org.knime.database.session.DefaultDBSessionInformation;
  */
 public abstract class AbstractDBNodeModelTest<M extends NodeModel> extends AbstractNodeModelTest<M> {
 
+	/**
+	 * Default Session ID for tests
+	 */
 	public static final DBSessionID SESSION_ID = new DBSessionID("test_h2_session");
 
 	protected DBSession m_dbSession;

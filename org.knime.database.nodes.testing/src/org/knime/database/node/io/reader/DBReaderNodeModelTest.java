@@ -29,7 +29,6 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.DataType;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
@@ -39,8 +38,8 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.node.AbstractDBNodeModelTest;
-import org.knime.database.node.DBDataHelper;
-import org.knime.database.node.DBHelper;
+import org.knime.database.node.helper.DBDataHelper;
+import org.knime.database.node.helper.DBHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 
@@ -68,9 +67,11 @@ public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeM
 		createNodeWithInputPorts();
 
 		// when
-		final PortObjectSpec[] portObjectSpec = connectToInPort(new PortObjectSpec[] { createDataPortObjectSpec() });
+		final PortObjectSpec[] portObjectSpec = connectToInPort(new PortObjectSpec[] { getDataPortObjectSpec() });
 
 		// then
+		assertThat(portObjectSpec, Matchers.arrayWithSize(1));
+		assertThat(portObjectSpec[0], Matchers.instanceOf(DataTableSpec.class));
 	}
 
 	@Test
@@ -82,15 +83,11 @@ public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeM
 		openConfigureDialog(settings);
 
 		// when
-		final PortObjectSpec[] actualPortSpec = applyConfiureDialog(settings, new PortObjectSpec[] { createDataPortObjectSpec() });
+		final PortObjectSpec[] portObjectSpec = applyConfiureDialog(settings, new PortObjectSpec[] { getDataPortObjectSpec() });
 
 		// then
-		assertThat(actualPortSpec, arrayWithSize(1));
-		assertThat(actualPortSpec[0], Matchers.instanceOf(DataTableSpec.class));
-	}
-
-	private DBDataPortObjectSpec createDataPortObjectSpec() {
-		return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
+		assertThat(portObjectSpec, arrayWithSize(1));
+		assertThat(portObjectSpec[0], Matchers.instanceOf(DataTableSpec.class));
 	}
 
 	@Test
@@ -102,20 +99,24 @@ public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeM
 		DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20));" + "insert into user_table values (1, 'John');");
 
 		// when
-		final PortObject[] actualPorts = executeNode(new PortObject[] { null, new DBDataPortObject(SESSION_ID, getDBDataObject()) });
+		final PortObject[] portObjects = executeNode(new PortObject[] { new DBDataPortObject(SESSION_ID, getDBDataObject()) });
 
 		// then
-		assertThat(actualPorts, arrayWithSize(2));
-		final BufferedDataTable dataTable = (BufferedDataTable) actualPorts[1];
+		assertThat(portObjects, arrayWithSize(1));
+		final BufferedDataTable dataTable = (BufferedDataTable) portObjects[0];
 		assertThat(dataTable.size(), equalTo(1L));
 		final DataRow row1 = dataTable.iterator().next();
 		assertThat(((IntCell) row1.getCell(0)).getIntValue(), equalTo(1));
 		assertThat(((StringCell) row1.getCell(1)).getStringValue(), equalTo("John"));
 	}
 
+	private DBDataPortObjectSpec getDataPortObjectSpec() {
+		return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
+	}
+
 	private DBDataObject getDBDataObject() {
-		return DBDataHelper.createDBDataObject("SELECT * FROM PUBLIC.USER_TABLE", new String[] { "USERID", "USERNAME" },
-				new DataType[] { IntCell.TYPE, StringCell.TYPE }, new JDBCType[] { JDBCType.INTEGER, JDBCType.VARCHAR });
+		return DBDataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE").with("USERID", IntCell.TYPE, JDBCType.INTEGER)
+				.with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
 	}
 
 }

@@ -16,11 +16,14 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node;
+package org.knime.database.node.helper;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
 
@@ -53,6 +56,23 @@ public class DBHelper {
 		try (final Statement statement = getConnection().createStatement()) {
 			statement.execute(sql);
 		}
+	}
+
+	public static Object[][] executeQuery(final String sql) throws SQLException {
+		Objects.requireNonNull(sql, "sql string must not be empty");
+		final List<Object[]> result = new ArrayList<>();
+		try (final Statement statement = getConnection().createStatement(); final ResultSet rs = statement.executeQuery(sql)) {
+			final int columnCount = rs.getMetaData().getColumnCount();
+			while (rs.next()) {
+				final Object[] row = new Object[columnCount];
+				for (int i = 0; i < columnCount; i++) {
+					row[i] = rs.getObject(i + 1);
+				}
+				result.add(row);
+			}
+		}
+
+		return result.toArray(new Object[result.size()][]);
 	}
 
 	public static void disposeDatabase() throws SQLException {

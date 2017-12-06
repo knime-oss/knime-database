@@ -207,11 +207,9 @@ class KNIMEBasedMappingElement extends RowElement {
 
             String sqlTypeString = settings.getString(CFG_SQL_TYPE);
             boolean manuallyAdded = settings.getBoolean(CFG_IS_MANUAL_SQL_TYPE);
-            if (manuallyAdded) {
-                m_sqlType = new SQLTypeUI(sqlTypeString);
-            } else {
-                m_sqlType = new SQLTypeUI(JDBCType.valueOf(sqlTypeString.toUpperCase()));
-            }
+
+            m_sqlType = (manuallyAdded) ? new SQLTypeUI(sqlTypeString)
+                : new SQLTypeUI(JDBCType.valueOf(sqlTypeString.toUpperCase()));
 
             m_notNull = settings.getBoolean(CFG_NOT_NULL);
         } catch (InvalidSettingsException ex) {

@@ -171,7 +171,6 @@ public class DBTableCreatorConfiguration {
         m_schemaSettingsModel.setEnabled(!m_tempTableSettingsModel.getBooleanValue());
     }
 
-
     /**
      * @param sqlTypeEditorContainer
      */
@@ -185,7 +184,6 @@ public class DBTableCreatorConfiguration {
     public SQLTypeEditorContainer getSQLTypeEditorContainer() {
         return m_sqlTypeEditorContainer;
     }
-
 
     /**
      * @return <code>SettingsModelString</code> for schema
@@ -357,7 +355,6 @@ public class DBTableCreatorConfiguration {
         }
         return elems;
     }
-
 
     /**
      * Sets the {@link DataTableSpec}
@@ -563,7 +560,6 @@ public class DBTableCreatorConfiguration {
         saveSettingsForModel(settings);
     }
 
-
     /**
      * Load column settings from table spec
      *
@@ -606,7 +602,7 @@ public class DBTableCreatorConfiguration {
                         final DataType colType = colSpec.getType();
                         final DataType elementType = elem.getKnimeType();
                         if (elementType.equals(colType) || elementType.isASuperTypeOf(colType)) {
-                            type = elem.getSqlType();
+                            type = elem.getSqlType().toString();
                             notNull = elem.isNotNull();
                             isMatched = true;
                             break;
@@ -617,7 +613,7 @@ public class DBTableCreatorConfiguration {
 
             if (!isMatched) { // No match on name-based and knime-based mapping, use default value
                 SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(colSpec.getType()).getSQLType();
-                type = sqlType.getName();
+                type = sqlType.getName().toLowerCase();
             }
 
             final ColumnElement elem = new ColumnElement(name, type, notNull);

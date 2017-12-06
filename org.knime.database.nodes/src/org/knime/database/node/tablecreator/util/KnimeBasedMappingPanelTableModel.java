@@ -83,11 +83,12 @@ public class KnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
             case KNIMEBasedMappingElement.KNIME_TYPE_IDX:
                 DataType knimeType = (DataType)value;
                 elem.setKnimeType(knimeType);
-                setValueAt(m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(knimeType), rowIndex,
-                    KNIMEBasedMappingElement.SQL_TYPE_IDX);
+                SQLTypeUI sqlTypeUI =
+                    new SQLTypeUI(m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(knimeType).getSQLType());
+                setValueAt(sqlTypeUI, rowIndex, KNIMEBasedMappingElement.SQL_TYPE_IDX);
                 break;
             case KNIMEBasedMappingElement.SQL_TYPE_IDX:
-                elem.setSqlType(value.toString());
+                elem.setSqlType((SQLTypeUI)value);
                 break;
             case KNIMEBasedMappingElement.NOT_NULL_IDX:
                 elem.setNotNull((Boolean)value);

@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.tablecreator.util;
 
+import java.sql.JDBCType;
+
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.InvalidSettingsException;
@@ -77,7 +79,7 @@ class KNIMEBasedMappingElement extends RowElement {
     static final String[] COLUMN_NAMES = new String[]{"KNIME Type", "SQL Type", "Not Null"};
 
     /** The column classes */
-    static final Class<?>[] COLUMN_CLASSES = new Class<?>[]{DataType.class, String.class, Boolean.class};
+    static final Class<?>[] COLUMN_CLASSES = new Class<?>[]{DataType.class, SQLTypeUI.class, Boolean.class};
 
     /** Default KNIME type */
     static final DataType DEFAULT_KNIME_TYPE = StringCell.TYPE;
@@ -94,12 +96,17 @@ class KNIMEBasedMappingElement extends RowElement {
     /** The configuration key for the SQL type */
     private static final String CFG_SQL_TYPE = "sqlType";
 
+    /**
+     * The configuration key for the SQL type If it was generated or manually added
+     */
+    private static final String CFG_IS_MANUAL_SQL_TYPE = "isManual";
+
     /** The configuration key for the not null */
     private static final String CFG_NOT_NULL = "notNull";
 
     private DataType m_knimeType;
 
-    private String m_sqlType;
+    private SQLTypeUI m_sqlType;
 
     private boolean m_notNull;
 
@@ -109,7 +116,7 @@ class KNIMEBasedMappingElement extends RowElement {
      * @param knimeType the Knime data type to map
      * @param sqlType the SQL data type to be mapped to
      */
-    KNIMEBasedMappingElement(final DataType knimeType, final String sqlType) {
+    KNIMEBasedMappingElement(final DataType knimeType, final SQLTypeUI sqlType) {
         this(knimeType, sqlType, KNIMEBasedMappingElement.DEFAULT_NOT_NULL);
     }
 
@@ -120,7 +127,7 @@ class KNIMEBasedMappingElement extends RowElement {
      * @param sqlType the SQL data type to be mapped to
      * @param notNull default not null value of the generated column
      */
-    KNIMEBasedMappingElement(final DataType knimeType, final String sqlType, final boolean notNull) {
+    KNIMEBasedMappingElement(final DataType knimeType, final SQLTypeUI sqlType, final boolean notNull) {
         super(DEFAULT_PREFIX);
         m_knimeType = knimeType;
         m_sqlType = sqlType;
@@ -159,7 +166,7 @@ class KNIMEBasedMappingElement extends RowElement {
      *
      * @return the sqlType
      */
-    public String getSqlType() {
+    public SQLTypeUI getSqlType() {
         return m_sqlType;
     }
 
@@ -168,7 +175,7 @@ class KNIMEBasedMappingElement extends RowElement {
      *
      * @param sqlType the sqlType to set
      */
-    void setSqlType(final String sqlType) {
+    void setSqlType(final SQLTypeUI sqlType) {
         m_sqlType = sqlType;
     }
 
@@ -197,7 +204,15 @@ class KNIMEBasedMappingElement extends RowElement {
     protected void loadSettingsFrom(final NodeSettingsRO settings) {
         try {
             m_knimeType = settings.getDataType(CFG_KNIME_TYPE);
-            m_sqlType = settings.getString(CFG_SQL_TYPE);
+
+            String sqlTypeString = settings.getString(CFG_SQL_TYPE);
+            boolean manuallyAdded = settings.getBoolean(CFG_IS_MANUAL_SQL_TYPE);
+            if (manuallyAdded) {
+                m_sqlType = new SQLTypeUI(sqlTypeString);
+            } else {
+                m_sqlType = new SQLTypeUI(JDBCType.valueOf(sqlTypeString.toUpperCase()));
+            }
+
             m_notNull = settings.getBoolean(CFG_NOT_NULL);
         } catch (InvalidSettingsException ex) {
             // Do nothing if no setting is found
@@ -210,7 +225,13 @@ class KNIMEBasedMappingElement extends RowElement {
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addDataType(CFG_KNIME_TYPE, getKnimeType());
-        settings.addString(CFG_SQL_TYPE, getSqlType());
+
+        SQLTypeUI sqlTypeUI = getSqlType();
+        boolean manuallyAdded = sqlTypeUI.isManuallyAdded();
+        String sqlTypeString = sqlTypeUI.toString();
+
+        settings.addString(CFG_SQL_TYPE, sqlTypeString);
+        settings.addBoolean(CFG_IS_MANUAL_SQL_TYPE, manuallyAdded);
         settings.addBoolean(CFG_NOT_NULL, isNotNull());
     }
 

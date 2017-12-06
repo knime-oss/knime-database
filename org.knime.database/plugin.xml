@@ -23,5 +23,14 @@
             specClass="org.knime.database.port.DBDataPortObjectSpec"
             specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
       </portType>
+      <portType
+            color="#800000"
+            hidden="false"
+            name="DBData with reading"
+            objectClass="org.knime.database.port.DBDataWithReadingPortObject"
+            objectSerializer="org.knime.database.port.DBDataWithReadingPortObject$Serializer"
+            specClass="org.knime.database.port.DBDataPortObjectSpec"
+            specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
+      </portType>
    </extension>
 </plugin>

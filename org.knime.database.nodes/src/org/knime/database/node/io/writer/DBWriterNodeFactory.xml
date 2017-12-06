@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode type="Source" xmlns="http://knime.org/node/v2.8"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd"
+	icon="./db_writer.png">
+	<name>DB Writer</name>
+	<shortDescription>
+		Opens a database access connection to which the entire input table is
+		written to.
+	</shortDescription>
+
+	<fullDescription>
+		<intro>
+			Establishes and opens a database access connection to which the
+			entire input table is written to.
+			<br />
+			<br />
+			Make sure you have your vendor-specific database driver registered in
+			the KNIME preference page (section Database Driver).
+		</intro>
+	</fullDescription>
+
+	<ports>
+		<inPort index="0" name="KNIME table">
+			KNIME data table to write into database
+		</inPort>
+		<inPort index="1" name="Database Connection">
+			Database connection
+		</inPort>
+	</ports>
+</knimeNode>

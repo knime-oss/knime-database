@@ -59,10 +59,10 @@ import org.knime.core.node.streamable.RowInput;
  */
 public class WriterParameters {
 
-    private int m_batchSize;
-    private boolean m_failOnError;
-    private Optional<Long> m_rowCount;
-    private RowInput m_rowInput;
+    private final int m_batchSize;
+    private final boolean m_failOnError;
+    private final Optional<Long> m_rowCount;
+    private final RowInput m_rowInput;
 
     /**Constructor for class WriterParameters.
      * @param batchSize
@@ -71,7 +71,6 @@ public class WriterParameters {
      * @param rowInput
      */
     public WriterParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount, final RowInput rowInput) {
-        super();
         m_batchSize = batchSize;
         m_failOnError = failOnError;
         m_rowCount = rowCount;

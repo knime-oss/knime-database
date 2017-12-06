@@ -51,21 +51,50 @@ package org.knime.database.api;
 import java.util.Optional;
 
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.types.KNIME2DBTypeConverterFactory;
 
 /**
  * Container for all information to insert data into a DB.
+ *
  * @author Tobias Koetter, KNIME
  */
 public class InsertParameters extends WriterParameters {
 
-    /**Constructor for class InsertParameters.
+    private KNIME2DBTypeConverterFactory[] m_converterFactories;
+
+    /**
+     * Constructor for class InsertParameters.
+     *
      * @param batchSize
      * @param failOnError
      * @param rowCount
      * @param rowInput
      */
-    public InsertParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount, final RowInput rowInput) {
+    public InsertParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount,
+        final RowInput rowInput) {
+        this(batchSize, failOnError, rowCount, rowInput, null);
+    }
+
+    /**
+     * Constructor for class InsertParameters.
+     *
+     * @param batchSize
+     * @param failOnError
+     * @param rowCount
+     * @param rowInput
+     * @param converterFactories
+     */
+    public InsertParameters(final int batchSize, final boolean failOnError, final Optional<Long> rowCount,
+        final RowInput rowInput, final KNIME2DBTypeConverterFactory[] converterFactories) {
         super(batchSize, failOnError, rowCount, rowInput);
+        m_converterFactories = converterFactories;
+    }
+
+    /**
+     * @return the array of {@link KNIME2DBTypeConverterFactory}
+     */
+    public KNIME2DBTypeConverterFactory[] getConverterFactories() {
+        return m_converterFactories;
     }
 
 }

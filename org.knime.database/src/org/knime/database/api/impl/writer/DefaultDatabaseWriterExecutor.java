@@ -351,7 +351,7 @@ public class DefaultDatabaseWriterExecutor {
         final FillProperties fillProperties) throws SQLException {
 
         int[] columnMaping = fillProperties.getColumnMapping();
-        KNIME2DBTypeConverter[] knime2DBTypeConverters = fillProperties.getKnime2DBConverterArray();
+        KNIME2DBTypeConverter[] knime2DBTypeConverters = fillProperties.getKnime2DBConverters();
 
         for (int i = 0; i < columnMaping.length; i++) {
             final DataCell cell = row.getCell(columnMaping[i]);

@@ -21,6 +21,7 @@ package org.knime.database.node.io.writer;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
+import static org.mockito.Mockito.mock;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -28,13 +29,16 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.api.DBDataObject;
 import org.knime.database.node.AbstractDBNodeModelTest;
 import org.knime.database.node.helper.DBDataHelper;
 import org.knime.database.node.helper.DBHelper;
+import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
@@ -66,6 +70,15 @@ public class DBWriterNodeModelTest extends AbstractDBNodeModelTest<DBWriterNodeM
 
 		// then
 		assertThat(portObjectSpec, arrayWithSize(0));
+	}
+
+	@Test(expected = InvalidSettingsException.class)
+	public void shouldThrowException_whenInputPortsToConnectAreInvalid() throws Throwable {
+		// given
+		createNodeWithInputPorts();
+
+		// when
+		connectToInPort(new PortObjectSpec[] { getDataTableSpec(), new DBDataPortObjectSpec(SESSION_ID, mock(DBDataObject.class)) });
 	}
 
 	@Test

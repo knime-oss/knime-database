@@ -433,4 +433,20 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         return converters;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<KNIME2DBTypeConverterFactory> getAvailableConverterFactories(final DataType[] dataTypes) {
+        List<KNIME2DBTypeConverterFactory> converters = getConverters(m_knime, dataTypes[0], DEFAULT_KNIME2DB);
+
+        Arrays.stream(dataTypes).map(dataType -> getConverters(m_knime, dataType, DEFAULT_KNIME2DB)).reduce(converters,
+            (l1, l2) -> {
+                l1.retainAll(l2);
+                return l1;
+            });
+
+        return converters;
+    }
+
 }

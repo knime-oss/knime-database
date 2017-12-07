@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.io.writer;
 
+import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
+
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 
@@ -57,25 +59,29 @@ import javax.swing.JTable;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
 
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
+import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
+import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBSession;
-import org.knime.database.node.io.reader.util.DBReaderCellEditor;
-import org.knime.database.node.io.reader.util.DBReaderConfig;
-import org.knime.database.node.io.reader.util.DBReaderKnimeTypeColumnCellRenderer;
-import org.knime.database.node.io.reader.util.DBReaderSQLTypeColumnCellRenderer;
-import org.knime.database.node.io.reader.util.DBReaderTableModel;
-import org.knime.database.node.io.reader.util.DBReaderTableMouseListener;
-import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.metadata.dialog.DBTableSelectorDialogComponent;
+import org.knime.database.node.io.writer.util.DBWriterCellEditor;
+import org.knime.database.node.io.writer.util.DBWriterConfig;
+import org.knime.database.node.io.writer.util.DBWriterKnimeTypeColumnCellRenderer;
+import org.knime.database.node.io.writer.util.DBWriterSQLTypeColumnCellRenderer;
+import org.knime.database.node.io.writer.util.DBWriterTableModel;
+import org.knime.database.node.io.writer.util.DBWriterTableMouseListener;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
- * @author Mor_Kalla
+ * @author Viktor Buria, KNIME
  */
 public class DBWriterNodeDialog extends DefaultNodeSettingsPane {
 
@@ -83,46 +89,59 @@ public class DBWriterNodeDialog extends DefaultNodeSettingsPane {
 
     private static final int PANEL_DEFAULT_HEIGHT = 380;
 
-    private final DBReaderTableModel m_model = new DBReaderTableModel();
+    private final DBWriterTableModel m_model = new DBWriterTableModel();
 
-    private final DBReaderConfig m_config = new DBReaderConfig();
+    private final DBWriterConfig m_config = new DBWriterConfig();
 
-    private DBReaderCellEditor m_knimeTypeEditor;
+    private final DBWriterCellEditor m_sqlTypeEditor;
 
-    private DBReaderKnimeTypeColumnCellRenderer m_knimeTypeRenderer;
+    private final DBWriterSQLTypeColumnCellRenderer m_sqlTypeRenderer;
 
     private final JTable m_table;
 
-    private DBReaderTableMouseListener m_dbReaderTableMouseListener;
+    private final DBWriterTableMouseListener m_dbReaderTableMouseListener;
+
+    private final DBTableSelectorDialogComponent m_tableSelector =
+        new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, true);
+
+    private final DialogComponentNumber m_batchSize =
+        new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", 1);
+
+    private final DialogComponentBoolean m_failOnError =
+        new DialogComponentBoolean(m_config.getFailOnError(), "Fail if an error occurs");
 
     /**
      * Default Constructor.
      *
      */
     public DBWriterNodeDialog() {
-        super();
+        addDialogComponent(m_tableSelector);
+        addDialogComponent(m_batchSize);
+        addDialogComponent(m_failOnError);
+
+
         final JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
 
         m_table = new JTable(m_model);
         m_table.getTableHeader().setReorderingAllowed(false);
         m_table.setFillsViewportHeight(true);
-        m_dbReaderTableMouseListener = new DBReaderTableMouseListener();
+        m_dbReaderTableMouseListener = new DBWriterTableMouseListener();
         m_table.addMouseListener(m_dbReaderTableMouseListener);
         final JScrollPane scrollPane = new JScrollPane(m_table);
 
         TableColumnModel tableModel = m_table.getColumnModel();
-        TableColumn sqlTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_SQL_TYPE_IDX);
 
-        sqlTypeColumn.setCellRenderer(new DBReaderSQLTypeColumnCellRenderer());
-        TableColumn knimeTypeColumn = tableModel.getColumn(DBReaderTableModel.COLUMN_KNIME_TYPE_IDX);
-        m_knimeTypeEditor = new DBReaderCellEditor();
-        m_knimeTypeRenderer = new DBReaderKnimeTypeColumnCellRenderer();
-        knimeTypeColumn.setCellEditor(m_knimeTypeEditor);
-        knimeTypeColumn.setCellRenderer(m_knimeTypeRenderer);
+        TableColumn knimeTypeColumn = tableModel.getColumn(DBWriterTableModel.COLUMN_KNIME_TYPE_IDX);
+        knimeTypeColumn.setCellRenderer(new DBWriterKnimeTypeColumnCellRenderer());
+
+        TableColumn sqlTypeColumn = tableModel.getColumn(DBWriterTableModel.COLUMN_SQL_TYPE_IDX);
+        m_sqlTypeEditor = new DBWriterCellEditor();
+        m_sqlTypeRenderer = new DBWriterSQLTypeColumnCellRenderer();
+        sqlTypeColumn.setCellEditor(m_sqlTypeEditor);
+        sqlTypeColumn.setCellRenderer(m_sqlTypeRenderer);
 
         panel.add(scrollPane);
-
         super.addTab("Converter Selection", panel);
     }
 
@@ -133,20 +152,22 @@ public class DBWriterNodeDialog extends DefaultNodeSettingsPane {
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
-        if (specs[0] == null || !(specs[0] instanceof DBDataPortObjectSpec)) {
-            throw new NotConfigurableException("Wrong input parameter.");
+        if (isClassNotEqual(specs[0], DataTableSpec.class) || isClassNotEqual(specs[1], DBSessionPortObjectSpec.class)) {
+            throw new NotConfigurableException("Wrong input port specifications");
         }
 
-        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)specs[0];
-        m_config.loadValidatedSettingsForDialog(settings, sessionSpec);
-
+        final DataTableSpec tableSpec = (DataTableSpec)specs[0];
+        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)specs[1];
         final DBSession dbSession = sessionSpec.getDBSession();
-        final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
 
-        m_dbReaderTableMouseListener.setDbTypeConverterRegistry(dbTypeConverterRegistry);
+        m_config.loadValidatedSettingsForDialog(settings, tableSpec, dbSession);
 
-        m_knimeTypeEditor.setDBTypeConverterRegistry(dbTypeConverterRegistry);
-        m_knimeTypeRenderer.setDBTypeConverterRegistry(dbTypeConverterRegistry);
+        final DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
+
+        m_dbReaderTableMouseListener.setconverterRegistry(typeConverterRegistry);
+
+        m_sqlTypeEditor.setDBTypeConverterRegistry(typeConverterRegistry);
+        m_sqlTypeRenderer.setDBTypeConverterRegistry(typeConverterRegistry);
         m_model.updateElements(m_config.getRows());
     }
 

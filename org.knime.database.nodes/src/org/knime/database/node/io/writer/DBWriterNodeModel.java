@@ -48,6 +48,9 @@
  */
 package org.knime.database.node.io.writer;
 
+import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
+
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
@@ -62,8 +65,9 @@ import org.knime.database.api.DMLResult;
 import org.knime.database.api.InsertParameters;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.io.reader.util.DBReaderConfig;
+import org.knime.database.node.io.writer.util.DBWriterConfig;
 import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 
 /**
@@ -72,7 +76,7 @@ import org.knime.database.types.KNIME2DBTypeConverterFactory;
  */
 public class DBWriterNodeModel extends DBNodeModel {
 
-    private final DBReaderConfig m_config = new DBReaderConfig();
+    private final DBWriterConfig m_config = new DBWriterConfig();
 
     /**
      * Default Constructor.
@@ -86,6 +90,11 @@ public class DBWriterNodeModel extends DBNodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        if (isClassNotEqual(inSpecs[0], DataTableSpec.class)
+            || isClassNotEqual(inSpecs[1], DBSessionPortObjectSpec.class)) {
+            throw new InvalidSettingsException("Wrong input port specifications");
+        }
+
         return null;
     }
 
@@ -96,15 +105,17 @@ public class DBWriterNodeModel extends DBNodeModel {
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final BufferedDataTable dataTable = (BufferedDataTable)inObjects[0];
         final DBSessionPortObject sessionPort = (DBSessionPortObject)inObjects[1];
-        final DBSession dbSession = sessionPort.getDBSession();
 
-        final DBTableName tableName = new DBTableName("USER_TABLE", "PUBLIC");
-        final int batchSize = 3;
-        final boolean failOnError = false;
+        final DBSession dbSession = sessionPort.getDBSession();
+        final DBTableName tableName =
+            new DBTableName(m_config.getTableSelector().getTable(), m_config.getTableSelector().getSchema());
+        final int batchSize = m_config.getBatchSize().getIntValue();
+        final boolean failOnError = m_config.getFailOnError().getBooleanValue();
 
         final DataTableRowInput rowInput = new DataTableRowInput(dataTable);
         final KNIME2DBTypeConverterFactory[] converterFactories = null;
-        final InsertParameters insertParameters = new InsertParameters(batchSize, failOnError, rowInput, converterFactories);
+        final InsertParameters insertParameters =
+            new InsertParameters(batchSize, failOnError, rowInput, converterFactories);
 
         exec.setMessage("Execute writing...");
         final DMLResult result = dbSession.getDBWriter().insert(exec, tableName, insertParameters);

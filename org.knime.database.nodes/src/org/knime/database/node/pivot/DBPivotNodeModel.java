@@ -45,8 +45,7 @@
  */
 package org.knime.database.node.pivot;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -59,6 +58,7 @@ import java.util.Set;
 
 import org.knime.base.node.preproc.groupby.ColumnNamePolicy;
 import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -72,24 +72,29 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
 import org.knime.core.node.port.database.aggregation.InvalidAggregationFunction;
+import org.knime.core.node.port.database.pivoting.PivotColumnNameGenerator;
 import org.knime.core.util.Pair;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBMetaDataReader;
+import org.knime.database.api.DBReader;
+import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBSession;
+import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.DBTableSpec;
+import org.knime.database.api.PivotParameters;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.groupby.dialog.column.DBColumnAggregationFunctionRow;
-import org.knime.database.node.pivot.util.DefaultPivotStatementGenerator;
-import org.knime.database.node.pivot.util.PivotColumnNameGenerator;
-import org.knime.database.node.pivot.util.PivotStatementGenerator;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBDataWithReadingPortObject;
+import org.knime.database.types.DB2KNIMETypeConverterFactory;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * The node model of the database pivot node
@@ -132,49 +137,6 @@ final class DBPivotNodeModel extends DBNodeModel {
         return new SettingsModelString("columnNamePolicy", ColumnNamePolicy.getDefault().getLabel());
     }
 
-    //    /**
-    //     * {@inheritDoc}
-    //     */
-    //    @Override
-    //    protected void saveSettingsTo(final NodeSettingsWO settings) {
-    //        super.saveSettingsTo(settings);
-    //        if (m_settings != null) {
-    //            m_settings.copyTo(settings);
-    //        } else {
-    //            m_groupByCols.saveSettingsTo(settings);
-    //            m_pivotCols.saveSettingsTo(settings);
-    //            m_columnNamePolicy.saveSettingsTo(settings);
-    //        }
-    //    }
-    //
-    //    /**
-    //     * {@inheritDoc}
-    //     */
-    //    @Override
-    //    protected void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-    //        super.validateSettings(settings);
-    //        m_groupByCols.validateSettings(settings);
-    //        m_pivotCols.validateSettings(settings);
-    //        if (ColumnNamePolicy
-    //            .getPolicy4Label(((SettingsModelString)m_columnNamePolicy.createCloneWithValidatedValue(settings))
-    //                .getStringValue()) == null) {
-    //            throw new InvalidSettingsException("Invalid column name policy");
-    //        }
-    //    }
-    //
-    //    /**
-    //     * {@inheritDoc}
-    //     */
-    //    @Override
-    //    protected void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-    //        super.loadValidatedSettingsFrom(settings);
-    //        m_groupByCols.loadSettingsFrom(settings);
-    //        m_pivotCols.loadSettingsFrom(settings);
-    //        m_columnNamePolicy.loadSettingsFrom(settings);
-    //        m_settings = new NodeSettings("copy");
-    //        settings.copyTo(m_settings);
-    //    }
-
     /**
      * {@inheritDoc}
      */
@@ -183,7 +145,9 @@ final class DBPivotNodeModel extends DBNodeModel {
         throws CanceledExecutionException, Exception {
         exec.setMessage("Retrieving metadata from database");
         final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
-        final DBDataWithReadingPortObject outObject = createDbOutSpec(dbObject, exec);
+        final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec);
+        final DBDataWithReadingPortObject outObject =
+            new DBDataWithReadingPortObject(spec.getSessionID(), spec.getData());
         return new PortObject[]{outObject};
     }
 
@@ -232,6 +196,20 @@ final class DBPivotNodeModel extends DBNodeModel {
             m_aggregationFunction2Use.add(row);
         }
 
+        errorHandling(invalidColAggrs);
+
+        DBDataPortObjectSpec resultSpec;
+        try {
+            resultSpec = createDbOutSpec(dbSpec, new ExecutionMonitor());
+        } catch (CanceledExecutionException e) {
+            resultSpec = null;
+        }
+        return new PortObjectSpec[]{resultSpec};
+    }
+
+    private void errorHandling(final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs)
+        throws InvalidSettingsException {
+
         if (m_aggregationFunction2Use.isEmpty()) {
             throw new InvalidSettingsException("No aggregation columns selected.");
         }
@@ -248,8 +226,6 @@ final class DBPivotNodeModel extends DBNodeModel {
             setWarningMessage(invalidColAggrs.size() + " aggregation functions ignored due to incompatible columns.");
         }
 
-        final DBDataPortObjectSpec resultSpec = null;
-        return new PortObjectSpec[]{resultSpec};
     }
 
     /**
@@ -259,60 +235,106 @@ final class DBPivotNodeModel extends DBNodeModel {
      * @throws InvalidSettingsException if the current settings are invalid
      * @throws CanceledExecutionException if execution is canceled
      */
-    private DBDataWithReadingPortObject createDbOutSpec(final DBDataPortObject inSpec, final ExecutionMonitor exec)
+    private DBDataPortObjectSpec createDbOutSpec(final DBDataPortObjectSpec inSpec, final ExecutionMonitor exec)
         throws InvalidSettingsException, CanceledExecutionException {
 
         final DBSession dbSession = inSpec.getDBSession();
         final DBDataObject data = inSpec.getData();
-        final DBStatementManipulator statementManipulator = dbSession.getDBStatmentManipulator();
-        try {
-            final Connection connection = dbSession.getConnection();
 
-            String newQuery = createQuery(connection, data.getQuery().getQuery(), statementManipulator,
-                data.getKNIMETableSpec(), exec);
+        try {
+            String newQuery = createQuery(dbSession, data, exec);
 
             exec.setMessage("Retrieving result specification.");
 
             final DBMetaDataReader dbmetaDataReader = dbSession.getDBMetaDataReader();
             final DBDataObject newData = dbmetaDataReader.getDBDataObject(exec, new SQLQuery(newQuery));
-            return new DBDataWithReadingPortObject(dbSession.getID(), newData);
+            return new DBDataPortObjectSpec(dbSession.getID(), newData);
             //return new DatabasePortObject(new DatabasePortObjectSpec(newData.getKNIMETableSpec(), (ModelContentRO) null));
-        } catch (SQLException e1) {
-            throw new InvalidSettingsException("Failure during query generation. Error: " + e1.getMessage(), e1);
+        } catch (SQLException | IOException e) {
+            throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
         }
     }
 
-    private String createQuery(final Connection connection, final String query,
-        final DBStatementManipulator manipulator, final DataTableSpec dataTableSpec, final ExecutionMonitor exec)
-        throws SQLException, CanceledExecutionException {
+    private String createQuery(final DBSession dbSession, final DBDataObject data, final ExecutionMonitor exec)
+        throws SQLException, CanceledExecutionException, IOException {
 
         exec.setMessage("Getting pivot values.");
-        ExecutionMonitor subExec = exec.createSubProgress(0.7);
+
+        final DBStatementGenerator statementGenerator = dbSession.getDBStatmentGenerator();
+        final SQLQuery sqlQuery = data.getQuery();
+
+        final Map<DataColumnSpec, Set<Object>> pivotElements = getPivotElements(dbSession, data, exec);
+
+        exec.setProgress(0.8, "Getting aggregation methods and columns.");
+        final List<String> groupByColumns = m_groupByCols.getIncludeList();
+        final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
+
+        final ColumnNamePolicy pivotColPolicy = ColumnNamePolicy.getPolicy4Label(m_columnNamePolicy.getStringValue());
+        final PivotColumnNameGenerator pivotColName = new PivotColumnNameGeneratorImpl(pivotColPolicy);
+
+        PivotParameters pivotParameters =
+            new PivotParameters(sqlQuery, groupByColumns, pivotElements, aggregationValues, pivotColName);
+
+        exec.setProgress(0.9, "Creating query.");
+        exec.checkCanceled();
+
+        return statementGenerator.createPivotStatement(pivotParameters).getQuery();
+    }
+
+    private Map<DataColumnSpec, Set<Object>> getPivotElements(final DBSession dbSession, final DBDataObject data,
+        final ExecutionMonitor exec) throws CanceledExecutionException, SQLException, IOException {
+
+        final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
+        final DBTableSpec dbTableSpec = data.getDBTableSpec();
+        final SQLQuery sqlQuery = data.getQuery();
+        final DBStatementManipulator statementManipulator = dbSession.getDBStatmentManipulator();
+        final DBReader dbReader = dbSession.getDBReader();
+
         final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
+        final ExecutionMonitor subExec = exec.createSubProgress(0.7);
         final List<String> pivotColumns = m_pivotCols.getIncludeList();
         int counter = 1;
         for (String pivotColumn : pivotColumns) {
             subExec.setProgress(counter / (double)pivotColumns.size(), "Fetching unique values for column "
                 + pivotColumn + ". There are " + (pivotColumns.size() - counter) + " columns left.");
             DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
-            final String valueQuery =
-                "SELECT DISTINCT " + manipulator.quoteIdentifier(pivotColumn) + " FROM (" + query + ") T";
-            try (ResultSet valueSet = connection.createStatement().executeQuery(valueQuery);) {
+            final String valueQueryString = "SELECT DISTINCT " + statementManipulator.quoteIdentifier(pivotColumn)
+                + " FROM (" + sqlQuery.getQuery() + ") T";
+
+            DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
+            DB2KNIMETypeConverterFactory[] converters = new DB2KNIMETypeConverterFactory[1];
+
+            DBColumn[] columns = dbTableSpec.getColumns();
+
+            for (int i = 0; i < columns.length; i++) {
+
+                if (pivotColumn.equals(columns[i].getName())) {
+                    DB2KNIMETypeConverterFactory db2KnimeConverter =
+                        typeConverterRegistry.getDB2KnimeDefaultConverter(columns[i].getColumnType());
+
+                    converters[0] = db2KnimeConverter;
+                    break;
+                }
+            }
+
+            SQLQuery valueQuery = new SQLQuery(valueQueryString);
+            //TODO check this
+            try (DBRowOutput rowOutput = dbReader.readTable(exec, valueQuery, null, converters)) {
                 exec.checkCanceled();
                 final Set<Object> vals = new HashSet<>();
-                while (valueSet.next()) {
-                    final Object dbVal = valueSet.getObject(1);
-                    if (!valueSet.wasNull()) {
-                        vals.add(dbVal);
-                    }
+                while (rowOutput.hasNext()) {
+                    DataRow dataRow = rowOutput.next();
+                    vals.add(dataRow.getCell(0).toString());
                 }
                 pivotElements.put(columnSpec, vals);
                 counter++;
             }
         }
+        return pivotElements;
+    }
 
-        exec.setProgress(0.8, "Getting aggregation methods and columns.");
-        List<String> groupByColumns = m_groupByCols.getIncludeList();
+    private List<Pair<String, DBAggregationFunction>> getAggregationValues(final ExecutionMonitor exec)
+        throws CanceledExecutionException {
         final List<Pair<String, DBAggregationFunction>> aggValues = new LinkedList<>();
         for (int i = 0; i < m_aggregationFunction2Use.size(); i++) {
             exec.checkCanceled();
@@ -321,40 +343,7 @@ final class DBPivotNodeModel extends DBNodeModel {
             DBAggregationFunction function = aggregationFunction.getFunction();
             aggValues.add(new Pair<>(colName, function));
         }
-
-        final ColumnNamePolicy pivotColPoliciy = ColumnNamePolicy.getPolicy4Label(m_columnNamePolicy.getStringValue());
-        PivotColumnNameGenerator pivotColName = new PivotColumnNameGenerator() {
-
-            @Override
-            public String createColumnName(final String columnName, final DBAggregationFunction function,
-                final List<Object> pivotValues) {
-                String vals = "";
-                Iterator<Object> iterator = pivotValues.iterator();
-                while (iterator.hasNext()) {
-                    vals = vals + iterator.next() + "_";
-                }
-                vals = vals.substring(0, vals.length() - 1);
-                String method = function.getColumnName();
-                switch (pivotColPoliciy) {
-                    case KEEP_ORIGINAL_NAME:
-                        return vals + "+" + columnName;
-                    case AGGREGATION_METHOD_COLUMN_NAME:
-                        return vals + "+" + method + "(" + columnName + ")";
-                    case COLUMN_NAME_AGGREGATION_METHOD:
-                        return vals + "+" + columnName + " (" + method + ")";
-                    default:
-                        throw new IllegalStateException("Unhandled column naming policy: " + pivotColPoliciy);
-                }
-            }
-        };
-
-        exec.setProgress(0.9, "Creating query.");
-        exec.checkCanceled();
-        //TODO
-
-        PivotStatementGenerator generator = DefaultPivotStatementGenerator.getINSTANCE();
-        return generator.getPivotStatement(new StatementManipulator(), query, groupByColumns, pivotElements, aggValues,
-            pivotColName);
+        return aggValues;
     }
 
     /**
@@ -378,9 +367,12 @@ final class DBPivotNodeModel extends DBNodeModel {
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_groupByCols.validateSettings(settings);
         m_pivotCols.validateSettings(settings);
-        if (ColumnNamePolicy
-            .getPolicy4Label(((SettingsModelString)m_columnNamePolicy.createCloneWithValidatedValue(settings))
-                .getStringValue()) == null) {
+
+        SettingsModelString cloneSettings =
+            (SettingsModelString)m_columnNamePolicy.createCloneWithValidatedValue(settings);
+
+        String label = (cloneSettings).getStringValue();
+        if (ColumnNamePolicy.getPolicy4Label(label) == null) {
             throw new InvalidSettingsException("Invalid column name policy");
         }
     }
@@ -396,4 +388,40 @@ final class DBPivotNodeModel extends DBNodeModel {
         m_settings = new NodeSettings("copy");
         settings.copyTo(m_settings);
     }
+
+    private static class PivotColumnNameGeneratorImpl implements PivotColumnNameGenerator {
+
+        private final ColumnNamePolicy m_pivotColPolicy;
+
+        /**
+         * @param pivotColPolicy
+         */
+        public PivotColumnNameGeneratorImpl(final ColumnNamePolicy pivotColPolicy) {
+            super();
+            m_pivotColPolicy = pivotColPolicy;
+        }
+
+        @Override
+        public String createColumnName(final String columnName, final DBAggregationFunction function,
+            final List<Object> pivotValues) {
+            String vals = "";
+            Iterator<Object> iterator = pivotValues.iterator();
+            while (iterator.hasNext()) {
+                vals = vals + iterator.next() + "_";
+            }
+            vals = vals.substring(0, vals.length() - 1);
+            String method = function.getColumnName();
+            switch (m_pivotColPolicy) {
+                case KEEP_ORIGINAL_NAME:
+                    return vals + "+" + columnName;
+                case AGGREGATION_METHOD_COLUMN_NAME:
+                    return vals + "+" + method + "(" + columnName + ")";
+                case COLUMN_NAME_AGGREGATION_METHOD:
+                    return vals + "+" + columnName + " (" + method + ")";
+                default:
+                    throw new IllegalStateException("Unhandled column naming policy: " + m_pivotColPolicy);
+            }
+        }
+    }
+
 }

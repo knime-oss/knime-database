@@ -116,6 +116,13 @@ public interface DBStatementGenerator {
      */
     SQLQuery createDeleteStatement(DBTableName table, String[] whereColumns);
 
+
+    /**
+     * @param pivotParameters - all parameters that need to create the pivot statement
+     * @return the pivot statement
+     */
+    SQLQuery createPivotStatement(PivotParameters pivotParameters);
+
     /**
      * Modifies the query so that it does not return any rows. This is usually used for just getting the result's
      * metadata from the database.

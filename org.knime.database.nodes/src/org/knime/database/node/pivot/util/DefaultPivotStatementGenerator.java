@@ -293,4 +293,5 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
             }
         }
     }
+
 }

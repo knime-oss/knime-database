@@ -140,7 +140,7 @@ public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctio
             throw new IllegalArgumentException("dbIdentifier must not be empty");
         }
         if (settings == null || !settings.containsKey(key)) {
-            return Collections.EMPTY_LIST;
+            return Collections.emptyList();
         }
         final DatabaseUtility utility = DatabaseUtility.getUtility(dbIdentifier);
         DBAggregationFunctionProvider functionProvider = new DBAggregationFunctionProvider(utility);

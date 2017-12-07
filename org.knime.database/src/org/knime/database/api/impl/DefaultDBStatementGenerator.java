@@ -50,6 +50,7 @@ package org.knime.database.api.impl;
 
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.PivotParameters;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
@@ -192,6 +193,15 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         final String query = String.format("SELECT * FROM (%s) %s WHERE (1 = 0)", sql.getQuery(),
             m_statementManipulator.getTempTableName());
         return new SQLQuery(query);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery createPivotStatement(final PivotParameters pivotParameters) {
+        // TODO Auto-generated method stub
+        return null;
     }
 
 }

@@ -27,6 +27,7 @@ import org.knime.database.api.SQLQuery;
  *
  * @author Mor Kalla, KNIME.com
  */
+//TODO check
 public class DefaultDBStatementManipulator implements DBStatementManipulator {
 
     private final Random m_random = new Random();
@@ -36,6 +37,7 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
      */
     @Override
     public String quoteIdentifier(final String identifier) {
+        //TODO implement
         return identifier;
     }
 

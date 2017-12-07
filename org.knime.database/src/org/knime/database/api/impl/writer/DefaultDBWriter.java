@@ -52,7 +52,7 @@ public class DefaultDBWriter implements DBWriter {
 
     private final ConnectionProvider m_connectionProvider;
 
-    private final DBTypeConverterRegistry m_converterRegistry;
+    private final DBTypeConverterRegistry m_typeConverterRegistry;
 
     private final KNIMEDBProperties m_knimedbProps;
 
@@ -65,62 +65,62 @@ public class DefaultDBWriter implements DBWriter {
     /**
      * @param connectionProvider
      * @param knimedbProperties
-     * @param converterRegistry
+     * @param typeConverterRegistry
      * @param statementGenerator
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry converterRegistry, final DBStatementGenerator statementGenerator) {
+        final DBTypeConverterRegistry typeConverterRegistry, final DBStatementGenerator statementGenerator) {
 
-        this(connectionProvider, knimedbProperties, converterRegistry, statementGenerator,
+        this(connectionProvider, knimedbProperties, typeConverterRegistry, statementGenerator,
             new DefaultDatabaseWriterExecutor(), new DefaultDMLStatusAndWarningSender());
     }
 
     /**
      * @param connectionProvider
      * @param knimedbProperties
-     * @param converterRegistry
+     * @param typeConverterRegistry
      * @param statementGenerator
      * @param writerExecutor
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry converterRegistry, final DBStatementGenerator statementGenerator,
+        final DBTypeConverterRegistry typeConverterRegistry, final DBStatementGenerator statementGenerator,
         final DefaultDatabaseWriterExecutor writerExecutor) {
 
-        this(connectionProvider, knimedbProperties, converterRegistry, statementGenerator, writerExecutor,
+        this(connectionProvider, knimedbProperties, typeConverterRegistry, statementGenerator, writerExecutor,
             new DefaultDMLStatusAndWarningSender());
     }
 
     /**
      * @param connectionProvider
      * @param knimedbProperties
-     * @param converterRegistry
+     * @param typeConverterRegistry
      * @param statementGenerator
      * @param dmlStatusAndWarningSender
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry converterRegistry, final DBStatementGenerator statementGenerator,
+        final DBTypeConverterRegistry typeConverterRegistry, final DBStatementGenerator statementGenerator,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender) {
 
-        this(connectionProvider, knimedbProperties, converterRegistry, statementGenerator,
+        this(connectionProvider, knimedbProperties, typeConverterRegistry, statementGenerator,
             new DefaultDatabaseWriterExecutor(), dmlStatusAndWarningSender);
     }
 
     /**
      * @param connectionProvider
      * @param knimedbProperties
-     * @param converterRegistry
+     * @param typeConverterRegistry
      * @param statementGenerator
      * @param writerExecutor
      * @param dmlStatusAndWarningSender
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry converterRegistry, final DBStatementGenerator statementGenerator,
+        final DBTypeConverterRegistry typeConverterRegistry, final DBStatementGenerator statementGenerator,
         final DefaultDatabaseWriterExecutor writerExecutor,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender) {
 
         m_connectionProvider = connectionProvider;
         m_knimedbProps = knimedbProperties;
-        m_converterRegistry = converterRegistry;
+        m_typeConverterRegistry = typeConverterRegistry;
         m_statementGenerator = statementGenerator;
         m_writerExecutor = writerExecutor;
         m_dmlStatusAndWarningSender = dmlStatusAndWarningSender;
@@ -133,7 +133,7 @@ public class DefaultDBWriter implements DBWriter {
      */
     protected FillProperties getFillProperties(final RowInput rowInput,
         final KNIME2DBTypeConverterFactory[] converterFactories) {
-        return new FillProperties(m_converterRegistry, m_knimedbProps, rowInput, Optional.empty(),
+        return new FillProperties(m_typeConverterRegistry, m_knimedbProps, rowInput, Optional.empty(),
             Optional.ofNullable(converterFactories));
     }
 
@@ -143,7 +143,7 @@ public class DefaultDBWriter implements DBWriter {
      * @return a new FillProperties
      */
     protected FillProperties getFillProperties(final RowInput rowInput, final String[] columns) {
-        return new FillProperties(m_converterRegistry, m_knimedbProps, rowInput, Optional.ofNullable(columns),
+        return new FillProperties(m_typeConverterRegistry, m_knimedbProps, rowInput, Optional.ofNullable(columns),
             Optional.empty());
     }
 

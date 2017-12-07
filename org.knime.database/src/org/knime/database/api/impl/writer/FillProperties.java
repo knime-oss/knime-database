@@ -36,7 +36,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  */
 public class FillProperties {
 
-    private final DBTypeConverterRegistry m_converterRegistry;
+    private final DBTypeConverterRegistry m_typeConverterRegistry;
 
     private final KNIMEDBProperties m_knimeDbProps;
 
@@ -49,29 +49,29 @@ public class FillProperties {
     /**
      * Default Constructor for class ConverterProperties
      *
-     * @param converterRegistry
+     * @param typeConverterRegistry
      * @param knimeDbProps
      * @param rowInput
      */
-    public FillProperties(final DBTypeConverterRegistry converterRegistry, final KNIMEDBProperties knimeDbProps,
+    public FillProperties(final DBTypeConverterRegistry typeConverterRegistry, final KNIMEDBProperties knimeDbProps,
         final RowInput rowInput) {
-        this(converterRegistry, knimeDbProps, rowInput, Optional.empty(), Optional.empty());
+        this(typeConverterRegistry, knimeDbProps, rowInput, Optional.empty(), Optional.empty());
     }
 
     /**
      * Constructor for class ConverterProperties.
      *
-     * @param converterRegistry
+     * @param typeConverterRegistry
      * @param knimeDbProps
      * @param rowInput
      * @param columns
      * @param converterFactories
      */
-    public FillProperties(final DBTypeConverterRegistry converterRegistry, final KNIMEDBProperties knimeDbProps,
+    public FillProperties(final DBTypeConverterRegistry typeConverterRegistry, final KNIMEDBProperties knimeDbProps,
         final RowInput rowInput, final Optional<String[]> columns,
         final Optional<KNIME2DBTypeConverterFactory[]> converterFactories) {
 
-        m_converterRegistry = converterRegistry;
+        m_typeConverterRegistry = typeConverterRegistry;
         m_knimeDbProps = knimeDbProps;
         m_rowInput = rowInput;
         DataTableSpec dataTableSpec = m_rowInput.getDataTableSpec();
@@ -142,7 +142,7 @@ public class FillProperties {
         KNIME2DBTypeConverterFactory[] converterFactories = new KNIME2DBTypeConverterFactory[columnMappingLength];
         for (int i = 0; i < columnMappingLength; i++) {
             DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
-            converterFactories[i] = m_converterRegistry.getConverters(cspec.getType())[0];
+            converterFactories[i] = m_typeConverterRegistry.getConverters(cspec.getType())[0];
         }
         return converterFactories;
     }

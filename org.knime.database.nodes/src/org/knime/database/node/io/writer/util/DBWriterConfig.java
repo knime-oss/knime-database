@@ -61,7 +61,6 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.config.Config;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.database.api.DBSession;
@@ -173,15 +172,7 @@ public class DBWriterConfig implements Cloneable {
         final NodeSettingsRO root = settings.getNodeSettings(ELEMENTS_KEY);
         for (String settingsKey : root.keySet()) {
             final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
-            String name = cfg.getString(DBWriterTableModel.COLUMN_NAME);
-
-            Config knimeTypeCfg = cfg.getConfig(DBWriterTableModel.COLUMN_KNIME_TYPE);
-            DataType sqlType = DataType.load(knimeTypeCfg);
-
-            String sqlConverterId = cfg.getString(DBWriterTableModel.COLUMN_SQL_TYPE);
-
-            final DBWriterTableRow elem = new DBWriterTableRow(name, sqlType, sqlConverterId);
-            m_rows.add(elem);
+            m_rows.add(DBWriterTableRow.loadSettingsFrom(cfg));
         }
     }
 
@@ -253,7 +244,7 @@ public class DBWriterConfig implements Cloneable {
                     tableRow = m_rows.get(m_rows.indexOf(tableRow));
 
                     Optional<KNIME2DBTypeConverterFactory> converter =
-                            typeConverterRegistry.getKNIME2DBConverter(tableRow.getSQLTypeConverterId());
+                            typeConverterRegistry.getKNIME2DBConverter(tableRow.getTypeConverterId());
                         if (!converter.isPresent()) {
                         resetConverterIdForTableRow(tableRow);
                     }
@@ -262,7 +253,7 @@ public class DBWriterConfig implements Cloneable {
                 if (isDefaultConverterNeeded(tableRow)) {
                     columnsChanged.add(tableRow.getName());
                     String defaultConverterId = typeConverterRegistry.getKnime2DBDefaultConverter(dataType).getID();
-                    tableRow.setSQLTypeConverterId(defaultConverterId);
+                    tableRow.setTypeConverterId(defaultConverterId);
                 }
                 elements.add(tableRow);
             }
@@ -287,11 +278,11 @@ public class DBWriterConfig implements Cloneable {
     }
 
     private void resetConverterIdForTableRow(final DBWriterTableRow tableRow) {
-        tableRow.setSQLTypeConverterId(null);
+        tableRow.setTypeConverterId(null);
     }
 
     private boolean isDefaultConverterNeeded(final DBWriterTableRow tableRow) {
-        return tableRow.getSQLTypeConverterId() == null;
+        return tableRow.getTypeConverterId() == null;
     }
 
     private List<String> createWarningMessageForDeletedRows(final List<DBWriterTableRow> elements) {

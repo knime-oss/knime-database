@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.io.writer;
 
+import static org.knime.database.node.io.converter.ConverterTableModel.COLUMN_CONVERT_TO_TYPE_IDX;
+import static org.knime.database.node.io.converter.ConverterTableModel.COLUMN_TYPE_IDX;
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
 import java.awt.BorderLayout;
@@ -119,7 +121,6 @@ public class DBWriterNodeDialog extends DefaultNodeSettingsPane {
         addDialogComponent(m_batchSize);
         addDialogComponent(m_failOnError);
 
-
         final JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
 
@@ -132,13 +133,13 @@ public class DBWriterNodeDialog extends DefaultNodeSettingsPane {
 
         TableColumnModel tableModel = m_table.getColumnModel();
 
-        TableColumn knimeTypeColumn = tableModel.getColumn(DBWriterTableModel.COLUMN_KNIME_TYPE_IDX);
+        TableColumn knimeTypeColumn = tableModel.getColumn(COLUMN_TYPE_IDX);
         knimeTypeColumn.setCellRenderer(new DBWriterKnimeTypeColumnCellRenderer());
 
-        TableColumn sqlTypeColumn = tableModel.getColumn(DBWriterTableModel.COLUMN_SQL_TYPE_IDX);
+        TableColumn sqlTypeColumn = tableModel.getColumn(COLUMN_CONVERT_TO_TYPE_IDX);
         m_sqlTypeEditor = new DBWriterCellEditor();
-        m_sqlTypeRenderer = new DBWriterSQLTypeColumnCellRenderer();
         sqlTypeColumn.setCellEditor(m_sqlTypeEditor);
+        m_sqlTypeRenderer = new DBWriterSQLTypeColumnCellRenderer();
         sqlTypeColumn.setCellRenderer(m_sqlTypeRenderer);
 
         panel.add(scrollPane);
@@ -152,7 +153,8 @@ public class DBWriterNodeDialog extends DefaultNodeSettingsPane {
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
-        if (isClassNotEqual(specs[0], DataTableSpec.class) || isClassNotEqual(specs[1], DBSessionPortObjectSpec.class)) {
+        if (isClassNotEqual(specs[0], DataTableSpec.class)
+            || isClassNotEqual(specs[1], DBSessionPortObjectSpec.class)) {
             throw new NotConfigurableException("Wrong input port specifications");
         }
 

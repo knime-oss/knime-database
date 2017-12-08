@@ -21,6 +21,9 @@ package org.knime.database.node.io.writer;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
+import static org.knime.database.node.io.converter.ConverterTableRow.KEY_NAME;
+import static org.knime.database.node.io.converter.ConverterTableRow.KEY_TYPE;
+import static org.knime.database.node.io.converter.ConverterTableRow.KEY_TYPE_CONVERT_ID;
 import static org.mockito.Mockito.mock;
 
 import java.sql.JDBCType;
@@ -114,15 +117,15 @@ public class DBWriterNodeModelTest extends AbstractDBNodeModelTest<DBWriterNodeM
 
 		// USERID
 		final Config row_0 = elements.addConfig("DBReaderRow_0");
-		row_0.addString("name", "USERID");
-		IntCell.TYPE.save(row_0.addConfig("knimeType"));
-		row_0.addString("sqlType", JDBCType.INTEGER.getName());
+		row_0.addString(KEY_NAME, "USERID");
+		IntCell.TYPE.save(row_0.addConfig(KEY_TYPE));
+		row_0.addString(KEY_TYPE_CONVERT_ID, JDBCType.INTEGER.getName());
 
 		// USERNAME
 		final Config row_1 = elements.addConfig("DBReaderRow_1");
-		row_1.addString("name", "USERNAME");
-		StringCell.TYPE.save(row_1.addConfig("knimeType"));
-		row_1.addString("sqlType", JDBCType.VARCHAR.getName());
+		row_1.addString(KEY_NAME, "USERNAME");
+		StringCell.TYPE.save(row_1.addConfig(KEY_TYPE));
+		row_1.addString(KEY_TYPE_CONVERT_ID, JDBCType.VARCHAR.getName());
 	}
 
 	@Test

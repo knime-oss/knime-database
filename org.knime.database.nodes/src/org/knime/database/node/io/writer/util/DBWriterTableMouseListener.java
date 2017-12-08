@@ -48,120 +48,35 @@
  */
 package org.knime.database.node.io.writer.util;
 
+import static org.knime.database.node.io.converter.ConverterTableModel.COLUMN_CONVERT_TO_TYPE_IDX;
+
 import java.awt.event.ActionEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.sql.SQLType;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.TreeMap;
 import java.util.stream.IntStream;
 
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
-import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 
 import org.knime.core.data.DataType;
-import org.knime.database.api.DBSession;
+import org.knime.database.node.io.converter.ConverterTableMouseListener;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class DBWriterTableMouseListener extends MouseAdapter {
+public class DBWriterTableMouseListener extends ConverterTableMouseListener<DBWriterTableModel> {
 
-    private DBTypeConverterRegistry m_typeConverterRegistry;
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void mousePressed(final MouseEvent ev) {
-        createAndShowContextMenu(ev);
+    protected String getTypeName(final DBWriterTableModel tableModel, final int rowId) {
+        DBWriterTableRow row = tableModel.getElement(rowId);
+        return row.getType().getName();
     }
 
-    /**
-     * @param typeConverterRegistry - type converter registry from {@link DBSession}
-     */
-    public void setconverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
-        m_typeConverterRegistry = typeConverterRegistry;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void mouseReleased(final MouseEvent ev) {
-        createAndShowContextMenu(ev);
-    }
-
-    private void createAndShowContextMenu(final MouseEvent ev) {
-        if (ev.isPopupTrigger()) {
-            JTable table = (JTable)ev.getSource();
-            DBWriterTableModel tableModel = (DBWriterTableModel)table.getModel();
-            final JPopupMenu menu = new JPopupMenu();
-            menu.add(addSelectAllToMenu(table));
-            menu.add(new JPopupMenu.Separator());
-            menu.add(createSelectColumnsFromTypeSubMenu(table, tableModel));
-
-            if (table.getSelectedRowCount() != 0) {
-                menu.add(createSetColumnTypeMenu(table, tableModel));
-            }
-
-            menu.show(ev.getComponent(), ev.getX(), ev.getY());
-        }
-    }
-
-    private JMenuItem addSelectAllToMenu(final JTable table) {
-        final JMenuItem item = new JMenuItem("Select all");
-        item.addActionListener(e -> {
-            table.selectAll();
-        });
-        return item;
-    }
-
-    private JMenu createSelectColumnsFromTypeSubMenu(final JTable table, final DBWriterTableModel tableModel) {
-        final JMenu subMenu = new JMenu("Select columns from type");
-
-        // Store all data types used in the table and their corresponding row indexes
-        Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
-        for (int i = 0; i < tableModel.getRowCount(); i++) {
-            DBWriterTableRow elem = tableModel.getElement(i);
-            String typeName = elem.getDataType().getName();
-            List<Integer> indexes = typeRowIdxMapping.get(typeName);
-            if (indexes == null) {
-                indexes = new ArrayList<>();
-                indexes.add(i);
-                typeRowIdxMapping.put(typeName, indexes);
-            } else {
-                indexes.add(i);
-            }
-        }
-
-        // Create menu items for all used data types and add their ActionListener
-        for (Entry<String, List<Integer>> entry : typeRowIdxMapping.entrySet()) {
-            final JMenuItem item = new JMenuItem(entry.getKey().toLowerCase());
-            item.addActionListener((final ActionEvent e) -> {
-                // Select all columns that has the corresponding type
-                table.clearSelection();
-                for (int idx : entry.getValue()) {
-                    table.addRowSelectionInterval(idx, idx);
-                }
-            });
-            subMenu.add(item);
-        }
-
-        return subMenu;
-    }
-
-    private JMenu createSetColumnTypeMenu(final JTable table, final DBWriterTableModel tableModel) {
-        final JMenu subMenu = new JMenu("Set type to");
-
+    protected JMenu fillSetColumnTypeMenu(final JMenu menu, final JTable table, final DBWriterTableModel tableModel) {
         DataType[] selectedSQLTypes = getSelectedDataTypes(table, tableModel);
         List<KNIME2DBTypeConverterFactory> converterFactories =
             m_typeConverterRegistry.getAvailableConverterFactories(selectedSQLTypes);
@@ -171,19 +86,19 @@ public class DBWriterTableMouseListener extends MouseAdapter {
             final JMenuItem item = new JMenuItem(type.toString());
             item.addActionListener((final ActionEvent e) -> {
                 for (final int row : table.getSelectedRows()) {
-                    tableModel.setValueAt(converter.getID(), row, DBWriterTableModel.COLUMN_SQL_TYPE_IDX);
+                    tableModel.setValueAt(converter.getID(), row, COLUMN_CONVERT_TO_TYPE_IDX);
                 }
             });
-            subMenu.add(item);
+            menu.add(item);
         }
 
-        return subMenu;
+        return menu;
     }
 
     private DataType[] getSelectedDataTypes(final JTable table, final DBWriterTableModel tableModel) {
         int[] selectedRowsIndexes = table.getSelectedRows();
 
-        return IntStream.of(selectedRowsIndexes).mapToObj(rowIndex -> tableModel.getElement(rowIndex).getDataType())
+        return IntStream.of(selectedRowsIndexes).mapToObj(rowIndex -> tableModel.getElement(rowIndex).getType())
             .distinct().toArray(DataType[]::new);
     }
 

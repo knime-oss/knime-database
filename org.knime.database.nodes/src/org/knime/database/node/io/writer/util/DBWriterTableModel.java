@@ -48,148 +48,22 @@
  */
 package org.knime.database.node.io.writer.util;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.swing.table.AbstractTableModel;
+import org.knime.database.node.io.converter.ConverterTableModel;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class DBWriterTableModel extends AbstractTableModel {
+public class DBWriterTableModel extends ConverterTableModel<DBWriterTableRow> {
 
-    private static final long serialVersionUID = -8625150221938918809L;
-
-    /**
-     * Name of Database column name column
-     */
-    public final static String COLUMN_NAME = "name";
-
-    /**
-     * Name of KNIME type column
-     */
-    public final static String COLUMN_KNIME_TYPE = "knimeType";
-
-    /**
-     * Name of Database type column
-     */
-    public final static String COLUMN_SQL_TYPE = "sqlType";
-
-    /**
-     * Index of Database column name column
-     */
-    public final static int COLUMN_NAME_IDX = 0;
-
-    /**
-     * Index of KNIME type column
-     */
-    public final static int COLUMN_KNIME_TYPE_IDX = 1;
-
-    /**
-     * Index of Database type column
-     */
-    public final static int COLUMN_SQL_TYPE_IDX = 2;
-
-    private final static String[] m_colNames = {"KNIME Column Name", "KNIME Type", "Database Type"};
-
-    private List<DBWriterTableRow> m_elements = new ArrayList<>();
+    private static final long serialVersionUID = 4909769296650777197L;
 
     /**
      * Creates a new instance of TableCreatorTableModel
      *
      */
     public DBWriterTableModel() {
-
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean isCellEditable(final int rowIndex, final int columnIndex) {
-        return columnIndex == COLUMN_SQL_TYPE_IDX;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int getRowCount() {
-        return m_elements.size();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int getColumnCount() {
-        return m_colNames.length;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getColumnName(final int columnIdx) {
-        return m_colNames[columnIdx];
-    }
-
-    /**
-     * @param elements the m_elements to set
-     */
-    public void updateElements(final List<DBWriterTableRow> elements) {
-        this.m_elements = elements;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void setValueAt(final Object value, final int rowIndex, final int columnIndex) {
-        if (value == null) {
-            return;
-        }
-        DBWriterTableRow elem = getElement(rowIndex);
-
-        if (columnIndex == COLUMN_SQL_TYPE_IDX) {
-            String sqlTypeId = (String)value;
-            elem.setSQLTypeConverterId(sqlTypeId);
-        }
-
-        fireTableCellUpdated(rowIndex, columnIndex);
-    }
-
-    /**
-     * Returns element at the specified index
-     *
-     * @param row index of the element to return
-     * @return element at the specified index
-     */
-    protected DBWriterTableRow getElement(final int row) {
-        if (row < 0 || getRowCount() <= row) {
-            throw new IllegalArgumentException("Invalid row index: " + row);
-        }
-        return m_elements.get(row);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Object getValueAt(final int row, final int column) {
-        final DBWriterTableRow rowData = m_elements.get(row);
-        switch (column) {
-            case COLUMN_NAME_IDX:
-                return rowData.getName();
-            case COLUMN_KNIME_TYPE_IDX:
-                return rowData.getDataType();
-            case COLUMN_SQL_TYPE_IDX:
-                return rowData.getSQLTypeConverterId();
-            default:
-                throw new IllegalArgumentException(
-                    String.format("Column index %s is out of range [0:%s)", column, getColumnCount()));
-        }
+        super(new String[]{"KNIME Column Name", "KNIME Type", "Database Type"});
     }
 
 }

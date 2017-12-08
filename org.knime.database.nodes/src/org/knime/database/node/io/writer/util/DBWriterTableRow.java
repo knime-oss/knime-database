@@ -49,19 +49,16 @@
 package org.knime.database.node.io.writer.util;
 
 import org.knime.core.data.DataType;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.database.node.io.converter.ConverterTableRow;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class DBWriterTableRow implements Comparable<DBWriterTableRow> {
-
-    private String m_name;
-
-    private DataType m_dataType;
-
-    private String m_sqlTypeConverterId;
+public class DBWriterTableRow extends ConverterTableRow<DataType> {
 
     /**
      * @param name - database name column's value
@@ -69,107 +66,24 @@ public class DBWriterTableRow implements Comparable<DBWriterTableRow> {
      * @param sqlTypeConverterId - SQL type column's value
      */
     public DBWriterTableRow(final String name, final DataType dataType, final String sqlTypeConverterId) {
-        m_name = name;
-        m_dataType = dataType;
-        m_sqlTypeConverterId = sqlTypeConverterId;
-    }
-
-    /**
-     * @return the name
-     */
-    public String getName() {
-        return m_name;
-    }
-
-    /**
-     * @return the sqlType
-     */
-    public DataType getDataType() {
-        return m_dataType;
-    }
-
-    /**
-     * @return the knimeTypeConverterId
-     */
-    public String getSQLTypeConverterId() {
-        return m_sqlTypeConverterId;
-    }
-
-    /**
-     * @param sqlTypeConverterId the sqlType converter id to set
-     */
-    public void setSQLTypeConverterId(final String sqlTypeConverterId) {
-        m_sqlTypeConverterId = sqlTypeConverterId;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String toString() {
-        return "TableRowData [m_name=" + m_name + ", m_dataType=" + m_dataType + ", m_sqlType=" + m_sqlTypeConverterId
-            + "]";
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int compareTo(final DBWriterTableRow otherData) {
-        return m_name.compareTo(otherData.getName());
+        super(name, dataType, sqlTypeConverterId);
     }
 
     /**
      * @param settings
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
-        settings.addString(DBWriterTableModel.COLUMN_NAME, m_name);
-        m_dataType.save(settings.addConfig(DBWriterTableModel.COLUMN_KNIME_TYPE));
-        settings.addString(DBWriterTableModel.COLUMN_SQL_TYPE, m_sqlTypeConverterId);
+        settings.addString(KEY_NAME, m_name);
+        m_type.save(settings.addConfig(KEY_TYPE));
+        settings.addString(KEY_TYPE_CONVERT_ID, m_typeConverterId);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
-        result = prime * result + ((m_dataType == null) ? 0 : m_dataType.hashCode());
-        return result;
-    }
+    public static DBWriterTableRow loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        String name = settings.getString(KEY_NAME);
+        DataType sqlType = DataType.load(settings.getConfig(KEY_TYPE));
+        String sqlConverterId = settings.getString(KEY_TYPE_CONVERT_ID);
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        DBWriterTableRow other = (DBWriterTableRow)obj;
-        if (m_name == null) {
-            if (other.m_name != null) {
-                return false;
-            }
-        } else if (!m_name.equals(other.m_name)) {
-            return false;
-        }
-        if (m_dataType == null) {
-            if (other.m_dataType != null) {
-                return false;
-            }
-        } else if (!m_dataType.equals(other.m_dataType)) {
-            return false;
-        }
-        return true;
+        return new DBWriterTableRow(name, sqlType, sqlConverterId);
     }
 
 }

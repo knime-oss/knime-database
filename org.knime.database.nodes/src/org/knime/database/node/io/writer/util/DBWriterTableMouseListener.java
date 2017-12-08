@@ -129,23 +129,23 @@ public class DBWriterTableMouseListener extends MouseAdapter {
         final JMenu subMenu = new JMenu("Select columns from type");
 
         // Store all data types used in the table and their corresponding row indexes
-        Map<DataType, List<Integer>> typeRowIdxMapping = new TreeMap<>();
+        Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
         for (int i = 0; i < tableModel.getRowCount(); i++) {
             DBWriterTableRow elem = tableModel.getElement(i);
-            DataType type = elem.getDataType();
-            List<Integer> indexes = typeRowIdxMapping.get(type);
+            String typeName = elem.getDataType().getName();
+            List<Integer> indexes = typeRowIdxMapping.get(typeName);
             if (indexes == null) {
                 indexes = new ArrayList<>();
                 indexes.add(i);
-                typeRowIdxMapping.put(type, indexes);
+                typeRowIdxMapping.put(typeName, indexes);
             } else {
                 indexes.add(i);
             }
         }
 
         // Create menu items for all used data types and add their ActionListener
-        for (Entry<DataType, List<Integer>> entry : typeRowIdxMapping.entrySet()) {
-            final JMenuItem item = new JMenuItem(entry.getKey().getName().toLowerCase());
+        for (Entry<String, List<Integer>> entry : typeRowIdxMapping.entrySet()) {
+            final JMenuItem item = new JMenuItem(entry.getKey().toLowerCase());
             item.addActionListener((final ActionEvent e) -> {
                 // Select all columns that has the corresponding type
                 table.clearSelection();

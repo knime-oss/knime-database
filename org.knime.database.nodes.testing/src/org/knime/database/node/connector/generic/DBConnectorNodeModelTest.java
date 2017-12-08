@@ -82,12 +82,23 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 		openConfigureDialog(settings);
 
 		// when
-		applyH2ValidSettings(settings);
+		updateDialogSettings(settings);
 		final PortObjectSpec[] actualPortSpec = applyConfiureDialog(settings, new PortObjectSpec[0]);
 
 		// then
 		assertThat(actualPortSpec, arrayWithSize(1));
 		assertThat(actualPortSpec[0], nullValue());
+	}
+
+	private void updateDialogSettings(final NodeSettingsWO settings) {
+		final DBSessionSettings sessionSettings = new DBSessionSettings();
+		sessionSettings.setDBTypeName(DBType.H2.getName());
+		sessionSettings.setDriverName("H2 driver");
+		sessionSettings.setDBUrl("jdbc:h2:mem:test");
+		sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.asMap());
+		sessionSettings.saveSettingsTo(settings);
+
+		applyAuthentication(settings);
 	}
 
 	@Test
@@ -162,17 +173,6 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 	private void assertDBSessionExists(final DBSessionID sessionID) {
 		final DBSession session = DBSessionCache.getInstance().get(sessionID).get();
 		assertThat(session.getID(), equalTo(sessionID));
-	}
-
-	private void applyH2ValidSettings(final NodeSettingsWO settings) {
-		final DBSessionSettings sessionSettings = new DBSessionSettings();
-		sessionSettings.setDBTypeName(DBType.H2.getName());
-		sessionSettings.setDriverName("H2 driver");
-		sessionSettings.setDBUrl("jdbc:h2:mem:test");
-		sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.asMap());
-		sessionSettings.saveSettingsTo(settings);
-
-		applyAuthentication(settings);
 	}
 
 	private void applyAuthentication(final NodeSettingsWO settings) {

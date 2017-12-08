@@ -23,8 +23,9 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
 import static org.mockito.Mockito.mock;
 
+import java.sql.JDBCType;
+
 import org.junit.Assert;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
@@ -33,6 +34,7 @@ import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
+import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBDataObject;
@@ -91,14 +93,39 @@ public class DBWriterNodeModelTest extends AbstractDBNodeModelTest<DBWriterNodeM
 		openConfigureDialog(settings);
 
 		// when
+		updateDialogSettings(settings);
 		final PortObjectSpec[] portObjectSpec = applyConfiureDialog(settings, new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
 
 		// then
 		assertThat(portObjectSpec, arrayWithSize(0));
 	}
 
+	private void updateDialogSettings(final NodeSettings settings) {
+		final Config dbTable = settings.addConfig("dbTable");
+		dbTable.addString("schema", "PUBLIC");
+		dbTable.addString("table", "USER_TABLE");
+
+		settings.addInt("batchSize", 3);
+
+		settings.addBoolean("failOnError", true);
+
+		// Type Converter table...
+		final Config elements = settings.addConfig("DBReaderRowElements");
+
+		// USERID
+		final Config row_0 = elements.addConfig("DBReaderRow_0");
+		row_0.addString("name", "USERID");
+		IntCell.TYPE.save(row_0.addConfig("knimeType"));
+		row_0.addString("sqlType", JDBCType.INTEGER.getName());
+
+		// USERNAME
+		final Config row_1 = elements.addConfig("DBReaderRow_1");
+		row_1.addString("name", "USERNAME");
+		StringCell.TYPE.save(row_1.addConfig("knimeType"));
+		row_1.addString("sqlType", JDBCType.VARCHAR.getName());
+	}
+
 	@Test
-	@Ignore("I'm going to fix this test tomorrow")
 	@SuppressWarnings("boxing")
 	public void canExecuteNode() throws Throwable {
 		// given
@@ -117,7 +144,6 @@ public class DBWriterNodeModelTest extends AbstractDBNodeModelTest<DBWriterNodeM
 		assertThat(dbResult[0][1], equalTo("John"));
 		assertThat(dbResult[1][0], equalTo(2));
 		assertThat(dbResult[1][1], equalTo("Anna"));
-
 	}
 
 	private DataTableSpec getDataTableSpec() {

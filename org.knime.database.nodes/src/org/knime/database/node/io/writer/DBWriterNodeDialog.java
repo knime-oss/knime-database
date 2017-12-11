@@ -48,8 +48,8 @@
  */
 package org.knime.database.node.io.writer;
 
-import static org.knime.database.node.io.converter.ConverterTableModel.COLUMN_CONVERT_TO_TYPE_IDX;
-import static org.knime.database.node.io.converter.ConverterTableModel.COLUMN_TYPE_IDX;
+import static org.knime.database.node.io.converter.TypeSelectorTableModel.COLUMN_CONVERT_TO_TYPE_IDX;
+import static org.knime.database.node.io.converter.TypeSelectorTableModel.COLUMN_TYPE_IDX;
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
 import java.awt.BorderLayout;

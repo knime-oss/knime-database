@@ -21,9 +21,9 @@ package org.knime.database.node.io.writer;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
-import static org.knime.database.node.io.converter.ConverterTableRow.KEY_NAME;
-import static org.knime.database.node.io.converter.ConverterTableRow.KEY_TYPE;
-import static org.knime.database.node.io.converter.ConverterTableRow.KEY_TYPE_CONVERT_ID;
+import static org.knime.database.node.io.converter.TypeSelectorConfig.KEY_NAME;
+import static org.knime.database.node.io.converter.TypeSelectorConfig.KEY_TYPE;
+import static org.knime.database.node.io.converter.TypeSelectorConfig.KEY_TYPE_CONVERT_ID;
 import static org.mockito.Mockito.mock;
 
 import java.sql.JDBCType;

@@ -66,20 +66,20 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Mor Kalla, KNIME
  */
-public abstract class ConverterCellEditor extends DefaultCellEditor {
+public abstract class TypeSelectorCellEditor extends DefaultCellEditor {
 
     private static final long serialVersionUID = 4949901182592278076L;
 
     private final JComboBox<String> m_comboBox;
 
-    protected DBTypeConverterRegistry m_typeConverterRegistry;
+    protected transient DBTypeConverterRegistry m_typeConverterRegistry;
 
     /**
      * Constructor with a given combobox.
      *
      * @param comboBox
      */
-    protected ConverterCellEditor(final JComboBox<String> comboBox) {
+    protected TypeSelectorCellEditor(final JComboBox<String> comboBox) {
         super(comboBox);
         m_comboBox = comboBox;
         m_comboBox.setRenderer(new ConverterTableListCellRenderer());
@@ -87,7 +87,7 @@ public abstract class ConverterCellEditor extends DefaultCellEditor {
 
     abstract protected DBTypeConverterFactory[] getSupportedConverters(final JTable table, final int row);
 
-    abstract protected String converToCellValue(final String value);
+    abstract protected String convertToCellValue(final String value);
 
     /**
      * To update DB Type Converter Registry
@@ -136,7 +136,7 @@ public abstract class ConverterCellEditor extends DefaultCellEditor {
                 setForeground(list.getForeground());
             }
 
-            setText(converToCellValue(value));
+            setText(convertToCellValue(value));
             //TODO: load icon
             //setIcon(dataType.getIcon());
 

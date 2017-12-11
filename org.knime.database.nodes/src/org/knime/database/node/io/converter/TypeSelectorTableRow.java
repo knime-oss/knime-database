@@ -44,46 +44,109 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. nov. 23. (Mor_Kalla): created
+ *   Dec 8, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.writer.util;
-
-import org.knime.core.data.DataType;
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.database.node.io.converter.ConverterTableRow;
+package org.knime.database.node.io.converter;
 
 /**
  *
- * @author Mor_Kalla
+ * @author Viktor Buria, KNIME
+ * @param <T>
  */
-public class DBWriterTableRow extends ConverterTableRow<DataType> {
+@SuppressWarnings("rawtypes")
+public class TypeSelectorTableRow<T> implements Comparable<TypeSelectorTableRow> {
+
+    private final String m_name;
+
+    private final T m_type;
+
+    private String m_typeConverterId;
 
     /**
      * @param name - database name column's value
      * @param dataType - KNIME type column's value
      * @param sqlTypeConverterId - SQL type column's value
      */
-    public DBWriterTableRow(final String name, final DataType dataType, final String sqlTypeConverterId) {
-        super(name, dataType, sqlTypeConverterId);
+    public TypeSelectorTableRow(final String name, final T dataType, final String sqlTypeConverterId) {
+        m_name = name;
+        m_type = dataType;
+        m_typeConverterId = sqlTypeConverterId;
     }
 
     /**
-     * @param settings
+     * @return the name
      */
-    public void saveSettingsTo(final NodeSettingsWO settings) {
-        settings.addString(KEY_NAME, m_name);
-        m_type.save(settings.addConfig(KEY_TYPE));
-        settings.addString(KEY_TYPE_CONVERT_ID, m_typeConverterId);
+    public String getName() {
+        return m_name;
     }
 
-    public static DBWriterTableRow loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-        String name = settings.getString(KEY_NAME);
-        DataType sqlType = DataType.load(settings.getConfig(KEY_TYPE));
-        String sqlConverterId = settings.getString(KEY_TYPE_CONVERT_ID);
+    /**
+     * @return the sqlType
+     */
+    public T getType() {
+        return m_type;
+    }
 
-        return new DBWriterTableRow(name, sqlType, sqlConverterId);
+    /**
+     * @return the ID of type converter
+     */
+    public String getTypeConverterId() {
+        return m_typeConverterId;
+    }
+
+    /**
+     * @param typeConverterId the type converter id to set
+     */
+    public void setTypeConverterId(final String typeConverterId) {
+        m_typeConverterId = typeConverterId;
+    }
+
+    @Override
+    public String toString() {
+        return "ConverterTableRow [m_name=" + m_name + ", m_type=" + m_type + ", m_typeConverterId=" + m_typeConverterId
+            + "]";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int compareTo(final TypeSelectorTableRow otherData) {
+        return m_name.compareTo(otherData.getName());
+    }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((m_type == null) ? 0 : m_type.hashCode());
+        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        TypeSelectorTableRow other = (TypeSelectorTableRow)obj;
+        if (m_type == null) {
+            if (other.m_type != null) {
+                return false;
+            }
+        } else if (!m_type.equals(other.m_type)) {
+            return false;
+        }
+        if (m_name == null) {
+            return other.m_name == null;
+        } else
+            return m_name.equals(other.m_name);
     }
 
 }

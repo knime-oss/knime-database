@@ -48,41 +48,24 @@
  */
 package org.knime.database.node.io.writer.util;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-import org.knime.core.data.DataColumnSpec;
-import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
-import org.knime.database.api.DBSession;
 import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.node.io.converter.TypeSelectorConfig;
+import org.knime.database.node.io.converter.TypeSelectorTableRow;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class DBWriterConfig implements Cloneable {
-
-    private final static String ELEMENTS_KEY = "DBReaderRowElements";
-
-    private List<DBWriterTableRow> m_rows = new ArrayList<>();
+public class DBWriterConfig extends TypeSelectorConfig<DataType> implements Cloneable {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBWriterConfig.class);
-
-    private static final int LIMIT_OF_COLUMNS_IN_UI_WARNING = 5;
-
-    private static final int NUMBER_OF_COLUMNS_IN_UI_WARNING = 3;
 
     private final SettingsModelDBMetadata m_tableSelectorModel = new SettingsModelDBMetadata("dbTable");
 
@@ -90,6 +73,25 @@ public class DBWriterConfig implements Cloneable {
         new SettingsModelIntegerBounded("batchSize", 3, 1, Integer.MAX_VALUE);
 
     private final SettingsModelBoolean m_failOnErrorModel = new SettingsModelBoolean("failOnError", true);
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void saveTableRowTo(final TypeSelectorTableRow<DataType> tableRow, final NodeSettingsWO settings) {
+        settings.addString(KEY_NAME, tableRow.getName());
+        tableRow.getType().save(settings.addConfig(KEY_TYPE));
+        settings.addString(KEY_TYPE_CONVERT_ID, tableRow.getTypeConverterId());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected TypeSelectorTableRow<DataType> loadTableRowFrom(NodeSettingsRO settings) throws InvalidSettingsException {
+        return new TypeSelectorTableRow<>(settings.getString(KEY_NAME), DataType.load(settings.getConfig(KEY_TYPE)),
+            settings.getString(KEY_TYPE_CONVERT_ID));
+    }
 
     /**
      * @return the TableSelector component model
@@ -113,20 +115,6 @@ public class DBWriterConfig implements Cloneable {
     }
 
     /**
-     * @return the rows
-     */
-    public List<DBWriterTableRow> getRows() {
-        return m_rows;
-    }
-
-    /**
-     * @return if the rows are empty
-     */
-    public boolean isEmpty() {
-        return m_rows.isEmpty();
-    }
-
-    /**
      * @return the clone object of DBReaderConfig
      * @throws InvalidSettingsException
      */
@@ -143,12 +131,7 @@ public class DBWriterConfig implements Cloneable {
      * @param settings
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
-        final NodeSettingsWO root = settings.addNodeSettings(ELEMENTS_KEY);
-        int idx = 0;
-        for (DBWriterTableRow elem : m_rows) {
-            final NodeSettingsWO cfg = root.addNodeSettings("DBReaderRow" + "_" + idx++);
-            elem.saveSettingsTo(cfg);
-        }
+        super.saveSettingsTo(settings);
 
         m_tableSelectorModel.saveSettingsTo(settings);
         m_batchSizeModel.saveSettingsTo(settings);
@@ -160,149 +143,11 @@ public class DBWriterConfig implements Cloneable {
      * @throws InvalidSettingsException
      */
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        if (settings == null) {
-            throw new IllegalArgumentException("settings must not be null");
-        }
+        super.loadValidatedSettings(settings);
 
         m_tableSelectorModel.loadSettingsFrom(settings);
         m_batchSizeModel.loadSettingsFrom(settings);
         m_failOnErrorModel.loadSettingsFrom(settings);
-
-        m_rows.clear();
-        final NodeSettingsRO root = settings.getNodeSettings(ELEMENTS_KEY);
-        for (String settingsKey : root.keySet()) {
-            final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
-            m_rows.add(DBWriterTableRow.loadSettingsFrom(cfg));
-        }
-    }
-
-    /**
-     * @param settings
-     * @param tableSpec
-     * @param spec - input spec
-     */
-    @SuppressWarnings("javadoc")
-    public void loadValidatedSettingsForDialog(final NodeSettingsRO settings, final DataTableSpec tableSpec, final DBSession session)
-        throws NotConfigurableException {
-        if (settings == null) {
-            throw new IllegalArgumentException("settings must not be null");
-        }
-
-        DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
-        try {
-            loadValidatedSettings(settings);
-            validateLoadedData(tableSpec, typeConverterRegistry);
-        } catch (InvalidSettingsException e) {
-
-        }
-
-        if (m_rows.isEmpty()) {
-            loadData(tableSpec, typeConverterRegistry);
-        }
-
-    }
-
-    /**
-     * @param tableSpec
-     * @param typeConverterRegistry - type converter registry from {@link DBSession}
-     */
-    public void loadData(final DataTableSpec tableSpec, final DBTypeConverterRegistry typeConverterRegistry) {
-
-        final List<DBWriterTableRow> elements = new ArrayList<>();
-
-        for (DataColumnSpec columnSpec :  tableSpec) {
-            final String name = columnSpec.getName();
-            final DataType dataType = columnSpec.getType();
-            final String defaultConverterId = typeConverterRegistry.getKnime2DBDefaultConverter(dataType).getID();
-            elements.add(new DBWriterTableRow(name, dataType, defaultConverterId));
-        }
-
-        m_rows = elements;
-    }
-
-    /**
-     * @param tableSpec - data object from input spec
-     * @param typeConverterRegistry - type converter registry from {@link DBSession}
-     * @return the warning message if any changes happen with columns
-     * @throws InvalidSettingsException
-     */
-    public Optional<String> validateLoadedData(final DataTableSpec tableSpec,
-        final DBTypeConverterRegistry typeConverterRegistry) throws InvalidSettingsException {
-
-        List<String> columnsChanged = new ArrayList<>();
-
-        if (!m_rows.isEmpty()) {
-
-            final List<DBWriterTableRow> elements = new ArrayList<>();
-
-            for (DataColumnSpec columnSpec :  tableSpec) {
-                final DataType dataType = columnSpec.getType();
-
-                DBWriterTableRow tableRow = new DBWriterTableRow(columnSpec.getName(), dataType, null);
-
-                if (m_rows.contains(tableRow)) {
-                    tableRow = m_rows.get(m_rows.indexOf(tableRow));
-
-                    Optional<KNIME2DBTypeConverterFactory> converter =
-                            typeConverterRegistry.getKNIME2DBConverter(tableRow.getTypeConverterId());
-                        if (!converter.isPresent()) {
-                        resetConverterIdForTableRow(tableRow);
-                    }
-                }
-
-                if (isDefaultConverterNeeded(tableRow)) {
-                    columnsChanged.add(tableRow.getName());
-                    String defaultConverterId = typeConverterRegistry.getKnime2DBDefaultConverter(dataType).getID();
-                    tableRow.setTypeConverterId(defaultConverterId);
-                }
-                elements.add(tableRow);
-            }
-
-            List<String> removedColumns = createWarningMessageForDeletedRows(elements);
-            columnsChanged.addAll(removedColumns);
-
-            m_rows = elements;
-        }
-
-        String warningMessage = null;
-
-        if (!columnsChanged.isEmpty()) {
-            warningMessage = getWarningMessage(columnsChanged);
-            LOGGER.debug(warningMessage);
-            if (columnsChanged.size() > LIMIT_OF_COLUMNS_IN_UI_WARNING) {
-                warningMessage = getWarningMessageForUI(columnsChanged, NUMBER_OF_COLUMNS_IN_UI_WARNING);
-            }
-        }
-
-        return Optional.ofNullable(warningMessage);
-    }
-
-    private void resetConverterIdForTableRow(final DBWriterTableRow tableRow) {
-        tableRow.setTypeConverterId(null);
-    }
-
-    private boolean isDefaultConverterNeeded(final DBWriterTableRow tableRow) {
-        return tableRow.getTypeConverterId() == null;
-    }
-
-    private List<String> createWarningMessageForDeletedRows(final List<DBWriterTableRow> elements) {
-        List<String> removedColumns = new ArrayList<>();
-        for (DBWriterTableRow tableRow : m_rows) {
-            if (!elements.contains(tableRow)) {
-                removedColumns.add(tableRow.getName());
-            }
-        }
-        return removedColumns;
-    }
-
-    private String getWarningMessage(final List<String> columnsChanged) {
-        String columnsChangedString = columnsChanged.stream().collect(Collectors.joining(", "));
-        return "The following columns changed: " + columnsChangedString;
-    }
-
-    private String getWarningMessageForUI(final List<String> columnsChanged, final int limitToShow) {
-        String columnsChangedString = columnsChanged.stream().limit(limitToShow).collect(Collectors.joining(", "));
-        return "The following columns changed: " + columnsChangedString + ", .... See logs for more.";
     }
 
 }

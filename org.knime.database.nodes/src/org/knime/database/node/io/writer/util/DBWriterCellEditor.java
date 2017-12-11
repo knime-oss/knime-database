@@ -55,8 +55,8 @@ import javax.swing.JComboBox;
 import javax.swing.JTable;
 
 import org.knime.core.data.DataType;
-import org.knime.database.node.io.converter.ConverterCellEditor;
-import org.knime.database.node.io.converter.ConverterTableModel;
+import org.knime.database.node.io.converter.TypeSelectorCellEditor;
+import org.knime.database.node.io.converter.TypeSelectorTableModel;
 import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 
@@ -64,7 +64,7 @@ import org.knime.database.types.KNIME2DBTypeConverterFactory;
  *
  * @author Mor_Kalla
  */
-public class DBWriterCellEditor extends ConverterCellEditor {
+public class DBWriterCellEditor extends TypeSelectorCellEditor {
 
     private static final long serialVersionUID = -3525322619346444343L;
 
@@ -73,17 +73,17 @@ public class DBWriterCellEditor extends ConverterCellEditor {
      *
      */
     public DBWriterCellEditor() {
-        super(new JComboBox<String>());
+        super(new JComboBox<>());
     }
 
     @Override
     protected DBTypeConverterFactory[] getSupportedConverters(final JTable table, final int row) {
-        DataType dataType = (DataType)table.getValueAt(row, ConverterTableModel.COLUMN_TYPE_IDX);
+        DataType dataType = (DataType)table.getValueAt(row, TypeSelectorTableModel.COLUMN_TYPE_IDX);
         return m_typeConverterRegistry.getConverters(dataType);
     }
 
     @Override
-    protected String converToCellValue(final String value) {
+    protected String convertToCellValue(final String value) {
         Optional<KNIME2DBTypeConverterFactory> converter = m_typeConverterRegistry.getKNIME2DBConverter(value);
         if (converter.isPresent()) {
             SQLType sqlType = converter.get().getSQLType();

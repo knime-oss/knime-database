@@ -59,14 +59,16 @@ import org.apache.commons.lang3.Validate;
  *
  * @author Viktor Buria, KNIME
  */
-public abstract class ConverterTableModel<R extends ConverterTableRow> extends AbstractTableModel {
+public abstract class TypeSelectorTableModel<T> extends AbstractTableModel {
 
     private static final long serialVersionUID = -5711997120002836902L;
+
+    private static final int COLUMNS_COUNT = 3;
 
     /**
      * Index of name column
      */
-    public final static int COLUMN_NAME_IDX = 0;
+    private final static int COLUMN_NAME_IDX = 0;
 
     /**
      * Index of type column
@@ -80,17 +82,18 @@ public abstract class ConverterTableModel<R extends ConverterTableRow> extends A
 
     private final String[] m_colNames;
 
-    private List<R> m_elements = new ArrayList<>();
+    private List<TypeSelectorTableRow<T>> m_elements = new ArrayList<>();
 
     /**
      * Constructor
      *
      * @param colNames the column names to display
      */
-    public ConverterTableModel(final String[] colNames) {
+    public TypeSelectorTableModel(final String[] colNames) {
         Validate.notEmpty(colNames, "colNames must not be null or empty");
-        if (colNames.length != 3) {
-            throw new IllegalArgumentException(String.format("Column names should have %s elements", 3));
+        if (colNames.length != COLUMNS_COUNT) {
+            throw new IllegalArgumentException(
+                String.format("Column names should have exactly %s elements", COLUMNS_COUNT));
         }
 
         m_colNames = colNames;
@@ -116,6 +119,14 @@ public abstract class ConverterTableModel<R extends ConverterTableRow> extends A
      * {@inheritDoc}
      */
     @Override
+    public String getColumnName(final int columnIdx) {
+        return m_colNames[columnIdx];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public boolean isCellEditable(final int rowIndex, final int columnIndex) {
         return columnIndex == COLUMN_CONVERT_TO_TYPE_IDX;
     }
@@ -123,7 +134,7 @@ public abstract class ConverterTableModel<R extends ConverterTableRow> extends A
     /**
      * @param elements the m_elements to set
      */
-    public void updateElements(final List<R> elements) {
+    public void updateElements(final List<TypeSelectorTableRow<T>> elements) {
         this.m_elements = elements;
     }
 
@@ -135,7 +146,7 @@ public abstract class ConverterTableModel<R extends ConverterTableRow> extends A
         if (value == null) {
             return;
         }
-        R elem = getElement(rowIndex);
+        TypeSelectorTableRow elem = getElement(rowIndex);
 
         if (columnIndex == COLUMN_CONVERT_TO_TYPE_IDX) {
             String typeConverterId = (String)value;
@@ -151,7 +162,7 @@ public abstract class ConverterTableModel<R extends ConverterTableRow> extends A
      * @param row index of the element to return
      * @return element at the specified index
      */
-    public R getElement(final int row) {
+    public TypeSelectorTableRow<T> getElement(final int row) {
         if (row < 0 || getRowCount() <= row) {
             throw new IllegalArgumentException("Invalid row index: " + row);
         }
@@ -163,7 +174,7 @@ public abstract class ConverterTableModel<R extends ConverterTableRow> extends A
      */
     @Override
     public Object getValueAt(final int row, final int column) {
-        final ConverterTableRow rowData = m_elements.get(row);
+        final TypeSelectorTableRow rowData = m_elements.get(row);
         switch (column) {
             case COLUMN_NAME_IDX:
                 return rowData.getName();

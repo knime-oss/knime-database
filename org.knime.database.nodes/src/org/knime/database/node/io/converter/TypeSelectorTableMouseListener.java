@@ -69,7 +69,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Viktor Buria
  */
-public abstract class ConverterTableMouseListener<M extends ConverterTableModel> extends MouseAdapter {
+public abstract class TypeSelectorTableMouseListener<M extends TypeSelectorTableModel> extends MouseAdapter {
 
     protected DBTypeConverterRegistry m_typeConverterRegistry;
 

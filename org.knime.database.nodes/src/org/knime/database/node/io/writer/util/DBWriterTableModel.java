@@ -48,13 +48,14 @@
  */
 package org.knime.database.node.io.writer.util;
 
-import org.knime.database.node.io.converter.ConverterTableModel;
+import org.knime.core.data.DataType;
+import org.knime.database.node.io.converter.TypeSelectorTableModel;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class DBWriterTableModel extends ConverterTableModel<DBWriterTableRow> {
+public class DBWriterTableModel extends TypeSelectorTableModel<DataType> {
 
     private static final long serialVersionUID = 4909769296650777197L;
 

@@ -48,7 +48,7 @@
  */
 package org.knime.database.node.io.writer.util;
 
-import static org.knime.database.node.io.converter.ConverterTableModel.COLUMN_CONVERT_TO_TYPE_IDX;
+import static org.knime.database.node.io.converter.TypeSelectorTableModel.COLUMN_CONVERT_TO_TYPE_IDX;
 
 import java.awt.event.ActionEvent;
 import java.sql.SQLType;
@@ -60,18 +60,19 @@ import javax.swing.JMenuItem;
 import javax.swing.JTable;
 
 import org.knime.core.data.DataType;
-import org.knime.database.node.io.converter.ConverterTableMouseListener;
+import org.knime.database.node.io.converter.TypeSelectorTableMouseListener;
+import org.knime.database.node.io.converter.TypeSelectorTableRow;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class DBWriterTableMouseListener extends ConverterTableMouseListener<DBWriterTableModel> {
+public class DBWriterTableMouseListener extends TypeSelectorTableMouseListener<DBWriterTableModel> {
 
     @Override
     protected String getTypeName(final DBWriterTableModel tableModel, final int rowId) {
-        DBWriterTableRow row = tableModel.getElement(rowId);
+        TypeSelectorTableRow<DataType> row = tableModel.getElement(rowId);
         return row.getType().getName();
     }
 

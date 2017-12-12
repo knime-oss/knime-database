@@ -27,9 +27,11 @@ import org.knime.database.api.DBSessionProviderFactory;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
+import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBMetadataProvider;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.pivot.DefaultPivotStatementGenerator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
@@ -66,7 +68,9 @@ public class SQLiteSessionProviderFactory implements DBSessionProviderFactory {
 				getSupportedDBVersion(), sessionParameters);
 
 		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
-		final DBStatementGenerator statementGenerator = new SQLiteStatementGenerator(statementManipulator);
+		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
+		final DBStatementGenerator statementGenerator = new SQLiteStatementGenerator(statementManipulator,
+				pivotStatementGenerator);
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, statementManipulator,

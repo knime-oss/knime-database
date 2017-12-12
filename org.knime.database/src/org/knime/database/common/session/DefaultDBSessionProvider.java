@@ -32,11 +32,13 @@ import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBMetadataProvider;
 import org.knime.database.api.impl.DefaultDBReader;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.pivot.DefaultPivotStatementGenerator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.metadata.impl.DefaultDBMetadata;
@@ -152,7 +154,6 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
         return m_typeConverterRegistry;
     }
 
-
     /**
      * @param dbType
      * @param supportedDBVersion
@@ -194,6 +195,8 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
         private DBStatementManipulator m_dbStatementManipulator;
 
         private DBStatementGenerator m_dbStatementGenerator;
+
+        private PivotStatementGenerator m_pivotStatementGenerator;
 
         private DBTypeConverterRegistry m_typeConverterRegistry;
 
@@ -299,8 +302,11 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
             final DBStatementManipulator statementManipulator =
                 getOrCompute(m_dbStatementManipulator, () -> new DefaultDBStatementManipulator());
 
-            final DBStatementGenerator statementGenerator =
-                getOrCompute(m_dbStatementGenerator, () -> new DefaultDBStatementGenerator(statementManipulator));
+            final PivotStatementGenerator pivotStatementGenerator =
+                getOrCompute(m_pivotStatementGenerator, () -> new DefaultPivotStatementGenerator());
+
+            final DBStatementGenerator statementGenerator = getOrCompute(m_dbStatementGenerator,
+                () -> new DefaultDBStatementGenerator(statementManipulator,  pivotStatementGenerator));
 
             final DBStructureManipulator dbStructureManipulator = getOrCompute(m_dbStructureManipulator,
                 () -> new DefaultDBStructureManipulator(m_sessionParameters, statementManipulator, statementGenerator));
@@ -308,9 +314,8 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
             final DBTypeConverterRegistry typeConverterRegistry =
                 getOrCompute(m_typeConverterRegistry, () -> new DefaultDBTypeConverterRegistry());
 
-            final DBMetaDataReader dbMetaDataReader =
-                getOrCompute(m_dbMetaDataReader, () -> new DefaultDBMetaDataReader(connectionProvider,
-                    statementManipulator, typeConverterRegistry));
+            final DBMetaDataReader dbMetaDataReader = getOrCompute(m_dbMetaDataReader,
+                () -> new DefaultDBMetaDataReader(connectionProvider, statementManipulator, typeConverterRegistry));
 
             final DBMetadataProvider dbMetaDataProvider =
                 getOrCompute(m_dbMetadataProvider, () -> new DefaultDBMetadataProvider(

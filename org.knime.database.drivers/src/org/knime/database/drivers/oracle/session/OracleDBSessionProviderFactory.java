@@ -27,8 +27,10 @@ import org.knime.database.api.DBSessionProviderFactory;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
+import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBMetadataProvider;
+import org.knime.database.api.impl.pivot.DefaultPivotStatementGenerator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
@@ -64,7 +66,9 @@ public class OracleDBSessionProviderFactory implements DBSessionProviderFactory 
 				getSupportedDBVersion(), sessionParameters);
 
 		final DBStatementManipulator statementManipulator = new OracleStatementManipulator();
-		final DBStatementGenerator statementGenerator = new OracleStatementGenerator(statementManipulator);
+		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
+		final DBStatementGenerator statementGenerator = new OracleStatementGenerator(statementManipulator,
+				pivotStatementGenerator);
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
 				statementManipulator, typeConverterRegistry);

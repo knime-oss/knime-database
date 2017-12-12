@@ -26,8 +26,10 @@ import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.DBWriter;
+import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.pivot.CasePivotStatementGenerator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.api.impl.writer.PostgresDatabaseWriterExecutor;
 import org.knime.database.common.session.DefaultDBSessionProvider;
@@ -66,7 +68,9 @@ public class PostgresSessionProviderFactory implements DBSessionProviderFactory 
 
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
-		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator);
+		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
+		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator,
+				pivotStatementGenerator);
 		final PostgresDatabaseWriterExecutor postgresWriterExecutor = new PostgresDatabaseWriterExecutor();
 		final DBWriter dbWriter = new DefaultDBWriter(sessionParameters.getConnectionProvider(),
 				sessionParameters.getKnimedbProperties(), typeConverterRegistry, statementGenerator,

@@ -49,6 +49,7 @@
 package org.knime.database.drivers.db2.session;
 
 import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
@@ -61,9 +62,11 @@ public class DB2StatementGenerator extends DefaultDBStatementGenerator {
 
 	/**
 	 * @param statementManipulator
+	 * @param pivotStatementGenerator 
 	 */
-	public DB2StatementGenerator(final DBStatementManipulator statementManipulator) {
-		super(statementManipulator);
+	public DB2StatementGenerator(final DBStatementManipulator statementManipulator,
+			final PivotStatementGenerator pivotStatementGenerator) {
+		super(statementManipulator,pivotStatementGenerator);
 	}
 
 	@Override

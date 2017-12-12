@@ -25,6 +25,8 @@ import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
+import org.knime.database.api.PivotStatementGenerator;
+import org.knime.database.api.impl.pivot.DefaultPivotStatementGenerator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 
 /**
@@ -58,7 +60,9 @@ public class MSSQLServerSessionProviderFactory implements DBSessionProviderFacto
 				getSupportedDBVersion(), sessionParameters);
 
 		final DBStatementManipulator statementManipulator = new MSSQLServerStatementManipulator();
-		final DBStatementGenerator statementGenerator = new MSSQLServerStatementGenerator(statementManipulator);
+		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
+		final DBStatementGenerator statementGenerator = new MSSQLServerStatementGenerator(statementManipulator,
+				pivotStatementGenerator);
 
 		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
 				.build();

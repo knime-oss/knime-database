@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME AG, Zurich, Switzerland
- *  Website: http://www.knime.com; Email: contact@knime.com
+ *  Copyright by KNIME GmbH, Konstanz, Germany
+ *  Website: http://www.knime.org; Email: contact@knime.org
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -44,39 +44,73 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 22, 2015 (Lara): created
+ *   2017. dec. 12. (Mor_Kalla): created
  */
-package org.knime.database.node.pivot.util;
+package org.knime.database.api.impl.pivot;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DoubleValue;
 import org.knime.core.node.port.database.StatementManipulator;
-import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
-import org.knime.core.util.Pair;
+import org.knime.database.api.DBStatementManipulator;
 
 /**
- * This interface must be implemented by all classes creating SQL Statements for pivoting.
+ * This class holds pivot columns and corresponding values
  *
- * @author Lara Gorini
- * @since 3.1
+ * @author Mor_Kalla
  */
-public interface PivotStatementGenerator {
+public class PivotData {
+
+    private final DBStatementManipulator m_statementManipulator;
+
+    private final List<DataColumnSpec> m_myCols;
+
+    private final List<Object> m_myVals;
+
     /**
-     * Returns a SQL Statement for pivoting.
+     * Constructor of class {@link PivotData}
      *
-     * @param sm Statement Manipulator to use
-     * @param tableName Input query
-     * @param groupByColumnsList Name of columns used for GROUP BY
-     * @param pivotElements Columns and corresponding elements used for pivot
-     * @param aggValues Aggregation columns and corresponding functions
-     * @param pivotColGenerator Column name generator
-     * @return SQL query that applies pivoting to the input query
+     * @param myCols List of {@link DataColumnSpec} holding pivot values
+     * @param myVals List of pivot values
+     * @param statementManipulator The {@link StatementManipulator} to use
      */
-    public String getPivotStatement(final StatementManipulator sm, final String tableName,
-        final List<String> groupByColumnsList, final Map<DataColumnSpec, Set<Object>> pivotElements,
-        final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator);
+    public PivotData(final DBStatementManipulator statementManipulator, final List<DataColumnSpec> myCols,
+        final List<Object> myVals) {
+        m_statementManipulator = statementManipulator;
+        m_myCols = myCols;
+        m_myVals = myVals;
+    }
+
+    /**
+     * @return String for pivot statement
+     */
+    public String getQuery() {
+        StringBuilder buf = new StringBuilder();
+        for (int i = 0; i < m_myCols.size(); i++) {
+            if (i != 0) {
+                buf.append(" AND ");
+            }
+            final DataColumnSpec col = m_myCols.get(i);
+            buf.append(m_statementManipulator.quoteIdentifier(col.getName()));
+            buf.append("=");
+            final boolean quoteVal = !col.getType().isCompatible(DoubleValue.class);
+            if (quoteVal) {
+                buf.append("'");
+            }
+            buf.append(m_myVals.get(i));
+            if (quoteVal) {
+                buf.append("'");
+            }
+        }
+        return buf.toString();
+    }
+
+    /**
+     * @return List of values in pivot column
+     */
+    public List<Object> getValues() {
+        return m_myVals;
+    }
 
 }

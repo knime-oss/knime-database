@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME AG, Zurich, Switzerland
- *  Website: http://www.knime.com; Email: contact@knime.com
+ *  Copyright by KNIME GmbH, Konstanz, Germany
+ *  Website: http://www.knime.org; Email: contact@knime.org
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -44,29 +44,23 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 22, 2015 (Lara): created
+ *   2017. dec. 12. (Mor_Kalla): created
  */
-package org.knime.database.node.pivot.util;
-
-import java.util.List;
-
-import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
+package org.knime.database.api;
 
 /**
- * Interface to name columns of pivot table.
  *
- * @author Lara Gorini
- * @since 3.1
+ * @author Mor_Kalla
  */
-public interface PivotColumnNameGenerator {
-
+public interface PivotStatementGenerator {
     /**
-     * @param origName Column name
-     * @param function Aggregation function
-     * @param values Pivot values
-     * @return columnName
+     * Returns a SQL Statement for pivoting.
+     *
+     * @param statementManipulator
+     * @param pivotParameters
+     *
+     * @return SQL query that applies pivoting to the input query
      */
-    public String createColumnName(final String origName, final DBAggregationFunction function,
-        final List<Object> values);
+    public String getPivotStatement(final DBStatementManipulator statementManipulator, PivotParameters pivotParameters);
 
 }

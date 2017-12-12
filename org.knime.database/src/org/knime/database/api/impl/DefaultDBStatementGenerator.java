@@ -51,6 +51,7 @@ package org.knime.database.api.impl;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.PivotParameters;
+import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.structure.DBTableStatmentCreator;
 import org.knime.database.structure.DefaultDBTableStatmentCreator;
@@ -61,13 +62,24 @@ import org.knime.database.structure.DefaultDBTableStatmentCreator;
  */
 public class DefaultDBStatementGenerator implements DBStatementGenerator {
 
+    /**
+     * DBStatementManipulator
+     */
     protected final DBStatementManipulator m_statementManipulator;
 
     /**
-     * @param statementManipulator
+     * PivotStatementGenerator
      */
-    public DefaultDBStatementGenerator(final DBStatementManipulator statementManipulator) {
+    protected final PivotStatementGenerator m_pivotStatementGenerator;
+
+    /**
+     * @param statementManipulator
+     * @param pivotStatementGenerator
+     */
+    public DefaultDBStatementGenerator(final DBStatementManipulator statementManipulator,
+        final PivotStatementGenerator pivotStatementGenerator) {
         m_statementManipulator = statementManipulator;
+        m_pivotStatementGenerator = pivotStatementGenerator;
     }
 
     /**
@@ -200,8 +212,8 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      */
     @Override
     public SQLQuery createPivotStatement(final PivotParameters pivotParameters) {
-        // TODO Auto-generated method stub
-        return null;
+        final String pivotStmt = m_pivotStatementGenerator.getPivotStatement(m_statementManipulator, pivotParameters);
+        return new SQLQuery(pivotStmt);
     }
 
 }

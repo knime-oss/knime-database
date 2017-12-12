@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME AG, Zurich, Switzerland
- *  Website: http://www.knime.com; Email: contact@knime.com
+ *  Copyright by KNIME GmbH, Konstanz, Germany
+ *  Website: http://www.knime.org; Email: contact@knime.org
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -44,9 +44,9 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 22, 2015 (Lara): created
+ *   2017. dec. 12. (Mor_Kalla): created
  */
-package org.knime.database.node.pivot.util;
+package org.knime.database.api.impl.pivot;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -59,6 +59,11 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
 import org.knime.core.util.Pair;
+import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.PivotColumnNameGenerator;
+import org.knime.database.api.PivotParameters;
+import org.knime.database.api.PivotStatementGenerator;
+import org.knime.database.api.SQLQuery;
 
 /**
  * This class creates a SQL statement for pivoting using basic SQL. A SQL statement for pivoting is built as follows:
@@ -67,110 +72,110 @@ import org.knime.core.util.Pair;
  *
  * The innerStatement combines the aggregation method with aggregation values and pivot values, respectively.
  *
- * @author Lara Gorini
- * @since 3.1
+ *
+ * @author Mor_Kalla
  */
 public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
 
-    private static final DefaultPivotStatementGenerator INSTANCE = new DefaultPivotStatementGenerator();
-
     /**
-     * // * Constructor of DefaultPivotStatementGenerator //
+     *  Constructor of DefaultPivotStatementGenerator
      */
-    protected DefaultPivotStatementGenerator() {
+    public DefaultPivotStatementGenerator() {
 
-    }
-
-    /**
-     * @return the iNSTANCE
-     */
-    public static DefaultPivotStatementGenerator getINSTANCE() {
-        return INSTANCE;
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String getPivotStatement(final StatementManipulator sm, final String tableName,
-        final List<String> groupByColumnsList, final Map<DataColumnSpec, Set<Object>> pivotElements,
-        final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
+    public String getPivotStatement(final DBStatementManipulator statementManipulator,
+        final PivotParameters pivotParameters) {
 
-        final List<PivotData> pivotDataQueries = getPivotDataQueries(sm, pivotElements);
-        final StringBuilder outerSelectStatement = createOuterSelectStatement(sm, tableName, groupByColumnsList,
+        final SQLQuery query = pivotParameters.getQuery();
+        final String queryString = query.getQuery();
+        final List<String> groupByColumns = pivotParameters.getGroupByColumns();
+        final Map<DataColumnSpec, Set<Object>> pivotElements = pivotParameters.getPivotElements();
+        final List<Pair<String, DBAggregationFunction>> aggValues = pivotParameters.getAggregationValues();
+        final PivotColumnNameGenerator pivotColGenerator = pivotParameters.getPivotColName();
+
+        final List<PivotData> pivotDataQueries = getPivotDataQueries(statementManipulator, pivotElements);
+        final StringBuilder outerSelectStatement = createOuterSelectStatement(statementManipulator, queryString,
+            groupByColumns, pivotDataQueries, aggValues, pivotColGenerator);
+        final StringBuilder innerStatement = createInnerStatement(statementManipulator, queryString, groupByColumns,
             pivotDataQueries, aggValues, pivotColGenerator);
-        final StringBuilder innerStatement =
-            createInnerStatement(sm, tableName, groupByColumnsList, pivotDataQueries, aggValues, pivotColGenerator);
-        final StringBuilder outerGroupByStatement = createOuterGroupByStatement(sm, tableName, groupByColumnsList,
-            pivotDataQueries, aggValues, pivotColGenerator);
+        final StringBuilder outerGroupByStatement = createOuterGroupByStatement(statementManipulator, queryString,
+            groupByColumns, pivotDataQueries, aggValues, pivotColGenerator);
         return getResultStatement(outerSelectStatement, innerStatement, outerGroupByStatement).toString();
+
     }
 
     /**
-     * @param sm The {@link StatementManipulator} to use
-     * @param tableName Input query
+     * @param statementManipulator The {@link DBStatementManipulator} to use
+     * @param query Input query
      * @param groupByColumnsList Name of columns used for GROUP BY
      * @param pivotDataQueries A list of {@link PivotData}s containing all combinations of values in pivot columns
      * @param aggValues Aggregation columns and corresponding functions
      * @param pivotColGenerator Column name generator
      * @return Outer SELECT statement
      */
-    protected StringBuilder createOuterSelectStatement(final StatementManipulator sm, final String tableName,
-        final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
+    protected StringBuilder createOuterSelectStatement(final DBStatementManipulator statementManipulator,
+        final String query, final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
         StringBuilder outerSelectStatement = new StringBuilder();
 
         for (int i = 1; i < groupByColumnsList.size() + 1; i++) {
-            final String groupColName = "T." + sm.quoteIdentifier(groupByColumnsList.get(i - 1));
+            final String groupColName = "T." + statementManipulator.quoteIdentifier(groupByColumnsList.get(i - 1));
             outerSelectStatement.append(groupColName).append(", ");
         }
         int id_counter = 1;
         for (PivotData pivotData : pivotDataQueries) {
-            String identifier = sm.quoteIdentifier("P_" + id_counter);
+            String identifier = statementManipulator.quoteIdentifier("P_" + id_counter);
             for (int j = 1; j < aggValues.size() + 1; j++) {
                 Pair<String, DBAggregationFunction> pair = aggValues.get(j - 1);
                 String pivotColName =
                     pivotColGenerator.createColumnName(pair.getFirst(), pair.getSecond(), pivotData.getValues());
                 String columnIdentifier = identifier + ".c" + j;
-                outerSelectStatement.append(columnIdentifier).append(" ").append(sm.quoteIdentifier(pivotColName))
-                    .append(", ");
+                outerSelectStatement.append(columnIdentifier).append(" ")
+                    .append(statementManipulator.quoteIdentifier(pivotColName)).append(", ");
             }
             id_counter++;
         }
         if (outerSelectStatement.length() > 2) {
             outerSelectStatement.delete(outerSelectStatement.length() - 2, outerSelectStatement.length());
         }
-        outerSelectStatement.append(" FROM (" + tableName + ") T");
+        outerSelectStatement.append(" FROM (" + query + ") T");
         return outerSelectStatement;
     }
 
     /**
-     * @param sm The {@link StatementManipulator} to use
-     * @param tableName Input query
+     * @param statementManipulator The {@link DBStatementManipulator} to use
+     * @param query Input query
      * @param groupByColumnsList Name of columns used for GROUP BY
      * @param pivotDataQueries A list of {@link PivotData}s containing all combinations of values in pivot columns
      * @param aggValues Aggregation columns and corresponding functions
      * @param pivotColGenerator Column name generator
      * @return Inner SQL statement
      */
-    protected StringBuilder createInnerStatement(final StatementManipulator sm, final String tableName,
-        final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
+    protected StringBuilder createInnerStatement(final DBStatementManipulator statementManipulator,
+        final String query, final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
         final StringBuilder aggregationValueBuilder = new StringBuilder();
         int agg_counter = 1;
         for (Pair<String, DBAggregationFunction> entry : aggValues) {
+            //TODO add new dbstatement manipulator
             aggregationValueBuilder
-                .append(entry.getSecond().getSQLFragment(sm, "A", entry.getFirst()) + " c" + agg_counter + ", ");
+                .append(entry.getSecond().getSQLFragment(new StatementManipulator(), "A", entry.getFirst()) + " c"
+                    + agg_counter + ", ");
             agg_counter++;
         }
         final String aggregationValues = aggregationValueBuilder.substring(0, aggregationValueBuilder.length() - 2);
 
         StringBuilder columnsGroupBy = new StringBuilder();
         StringBuilder columnsGroupByOperator = new StringBuilder();
-        ArrayList<String> columnsGroupByOuterSelection = new ArrayList<String>(groupByColumnsList.size());
+        ArrayList<String> columnsGroupByOuterSelection = new ArrayList<>(groupByColumnsList.size());
         for (int i = 1; i < groupByColumnsList.size() + 1; i++) {
-            final String groupColName = sm.quoteIdentifier(groupByColumnsList.get(i - 1));
+            final String groupColName = statementManipulator.quoteIdentifier(groupByColumnsList.get(i - 1));
             columnsGroupBy.append(groupColName + " g" + i).append(", ");
             columnsGroupByOuterSelection.add("T." + groupColName);
             columnsGroupByOperator.append(groupColName).append(", ");
@@ -183,9 +188,9 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
         int id_counter = 1;
         for (PivotData pivotData : pivotDataQueries) {
             innerStatement.append(" LEFT JOIN ");
-            String identifier = sm.quoteIdentifier("P_" + id_counter);
+            String identifier = statementManipulator.quoteIdentifier("P_" + id_counter);
             innerStatement.append("(SELECT ").append(columnsGroupBy).append(aggregationValues).append(" FROM (")
-                .append(tableName).append(") A WHERE ").append(pivotData.getQuery());
+                .append(query).append(") A WHERE ").append(pivotData.getQuery());
             if (columnsGroupByOperator.length() > 0) {
                 innerStatement.append(" GROUP BY ").append(columnsGroupByOperator);
             }
@@ -207,26 +212,26 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
     }
 
     /**
-     * @param sm The {@link StatementManipulator} to use
-     * @param tableName Input query
+     * @param statementManipulator The {@link DBStatementManipulator} to use
+     * @param query Input query
      * @param groupByColumnsList Name of columns used for GROUP BY
      * @param pivotDataQueries A list of {@link PivotData}s containing all combinations of values in pivot columns
      * @param aggValues Aggregation columns and corresponding functions
      * @param pivotColGenerator Column name generator
      * @return Outer GROUP BY statement
      */
-    protected StringBuilder createOuterGroupByStatement(final StatementManipulator sm, final String tableName,
-        final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
+    protected StringBuilder createOuterGroupByStatement(final DBStatementManipulator statementManipulator,
+        final String query, final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
         StringBuilder outerGroupByStatement = new StringBuilder();
         for (int i = 1; i < groupByColumnsList.size() + 1; i++) {
-            final String groupColName = "T." + sm.quoteIdentifier(groupByColumnsList.get(i - 1));
+            final String groupColName = "T." + statementManipulator.quoteIdentifier(groupByColumnsList.get(i - 1));
             outerGroupByStatement.append(groupColName).append(", ");
         }
 
         for (int i = 1; i < pivotDataQueries.size() + 1; i++) {
-            String identifier = sm.quoteIdentifier("P_" + i);
+            String identifier = statementManipulator.quoteIdentifier("P_" + i);
             for (int j = 1; j < aggValues.size() + 1; j++) {
                 outerGroupByStatement.append(identifier).append(".c").append(j).append(", ");
             }
@@ -250,46 +255,46 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
 
     /**
      *
-     * @param sm The {@link StatementManipulator} to use
+     * @param statementManipulator The {@link DBStatementManipulator} to use
      * @param pivotElements Columns and corresponding elements used as pivot
      * @return A list of {@link PivotData}s containing all combinations of values in pivot columns
      */
-    protected List<PivotData> getPivotDataQueries(final StatementManipulator sm,
+    protected List<PivotData> getPivotDataQueries(final DBStatementManipulator statementManipulator,
         final Map<DataColumnSpec, Set<Object>> pivotElements) {
-        List<DataColumnSpec> columnSpecs = new LinkedList<DataColumnSpec>();
+        List<DataColumnSpec> columnSpecs = new LinkedList<>();
         Set<DataColumnSpec> columnSpecSet = pivotElements.keySet();
         Iterator<DataColumnSpec> iterator = columnSpecSet.iterator();
         while (iterator.hasNext()) {
             columnSpecs.add(iterator.next());
         }
         final List<PivotData> pivotDataQueries = new LinkedList<>();
-        getPivotData(sm, pivotElements, columnSpecs, null, null, pivotDataQueries);
+        getPivotData(statementManipulator, pivotElements, columnSpecs, null, null, pivotDataQueries);
         return pivotDataQueries;
     }
 
-    private void getPivotData(final StatementManipulator sm, final Map<DataColumnSpec, Set<Object>> pivotElements,
-        final List<DataColumnSpec> columnSpecs, final List<Object> parentVals, final List<DataColumnSpec> parentCols,
-        final List<PivotData> pivotDataQueries) {
+    private void getPivotData(final DBStatementManipulator statementManipulator,
+        final Map<DataColumnSpec, Set<Object>> pivotElements, final List<DataColumnSpec> columnSpecs,
+        final List<Object> parentVals, final List<DataColumnSpec> parentCols, final List<PivotData> pivotDataQueries) {
         final DataColumnSpec rootColumn = columnSpecs.get(0);
-        final LinkedList<DataColumnSpec> restColNames = new LinkedList<DataColumnSpec>(columnSpecs);
+        final LinkedList<DataColumnSpec> restColNames = new LinkedList<>(columnSpecs);
         restColNames.remove(rootColumn);
         final Set<Object> vals = pivotElements.get(rootColumn);
         for (Object val : vals) {
             final List<Object> myVals;
             final List<DataColumnSpec> myCols;
             if (parentVals != null) {
-                myVals = new LinkedList<Object>(parentVals);
+                myVals = new LinkedList<>(parentVals);
                 myCols = new LinkedList<>(parentCols);
             } else {
-                myVals = new LinkedList<Object>();
+                myVals = new LinkedList<>();
                 myCols = new LinkedList<>();
             }
             myVals.add(val);
             myCols.add(rootColumn);
             if (!restColNames.isEmpty()) {
-                getPivotData(sm, pivotElements, restColNames, myVals, myCols, pivotDataQueries);
+                getPivotData(statementManipulator, pivotElements, restColNames, myVals, myCols, pivotDataQueries);
             } else {
-                pivotDataQueries.add(new PivotData(sm, myCols, myVals));
+                pivotDataQueries.add(new PivotData(statementManipulator, myCols, myVals));
             }
         }
     }

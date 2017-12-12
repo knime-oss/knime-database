@@ -24,7 +24,6 @@ import java.util.Set;
 
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
-import org.knime.core.node.port.database.pivoting.PivotColumnNameGenerator;
 import org.knime.core.util.Pair;
 
 /**
@@ -34,21 +33,29 @@ import org.knime.core.util.Pair;
 public class PivotParameters {
 
     private final SQLQuery m_query;
+
     private final List<String> m_groupByColumns;
+
     private final Map<DataColumnSpec, Set<Object>> m_pivotElements;
+
     private final List<Pair<String, DBAggregationFunction>> m_aggregationValues;
+
     private final PivotColumnNameGenerator m_pivotColName;
 
-    /**Constructor for class PivotParameters.
+    /**
+     * Constructor for class PivotParameters.
+     *
      * @param query
      * @param groupByColumns
      * @param pivotElements
      * @param aggregationValues
      * @param pivotColName
      */
-    public PivotParameters(final SQLQuery query, final List<String> groupByColumns, final Map<DataColumnSpec, Set<Object>> pivotElements,
-        final List<Pair<String, DBAggregationFunction>> aggregationValues, final PivotColumnNameGenerator pivotColName) {
-        super();
+    public PivotParameters(final SQLQuery query, final List<String> groupByColumns,
+        final Map<DataColumnSpec, Set<Object>> pivotElements,
+        final List<Pair<String, DBAggregationFunction>> aggregationValues,
+        final PivotColumnNameGenerator pivotColName) {
+
         m_query = query;
         m_groupByColumns = groupByColumns;
         m_pivotElements = pivotElements;
@@ -90,9 +97,5 @@ public class PivotParameters {
     public PivotColumnNameGenerator getPivotColName() {
         return m_pivotColName;
     }
-
-
-
-
 
 }

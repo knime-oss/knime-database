@@ -19,11 +19,13 @@ import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.pivot.DefaultPivotStatementGenerator;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
@@ -42,7 +44,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Viktor Buria, KNIME.com
  */
-@SuppressWarnings("javadoc")
+@SuppressWarnings({"javadoc", "boxing"})
 public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
 	private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE PUBLIC.TEST_TABLE (COL1 INTEGER NOT NULL, COL2 CHAR(25), "
@@ -62,10 +64,13 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
 	private DBStatementGenerator m_statementGenerator;
 
+	private PivotStatementGenerator m_pivotStatementGenerator;
+
 	@Before
 	public void setUp() {
 		m_statementManipulator = new DefaultDBStatementManipulator();
-		m_statementGenerator = new DefaultDBStatementGenerator(m_statementManipulator);
+		m_pivotStatementGenerator = new DefaultPivotStatementGenerator();
+		m_statementGenerator = new DefaultDBStatementGenerator(m_statementManipulator, m_pivotStatementGenerator);
 	}
 
 	private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {

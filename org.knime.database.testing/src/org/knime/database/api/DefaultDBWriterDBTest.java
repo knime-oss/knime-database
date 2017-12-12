@@ -42,13 +42,11 @@ import org.knime.core.node.streamable.RowInput;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
+import org.knime.database.api.impl.pivot.DefaultPivotStatementGenerator;
 import org.knime.database.api.impl.writer.DefaultDBWriter;
 import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.test.AbstractDBTest;
 import org.knime.database.test.db.H2Database;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
-import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
-import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 import org.mockito.AdditionalAnswers;
 import org.mockito.ArgumentCaptor;
@@ -110,7 +108,8 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		final KNIMEDBProperties dbprops = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
 
 		final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();
-		final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator(dbStatementManipulator);
+		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
+		final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator(dbStatementManipulator, pivotStatementGenerator);
 
 		Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(m_connection);
 

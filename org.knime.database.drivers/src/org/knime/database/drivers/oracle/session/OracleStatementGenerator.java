@@ -49,6 +49,7 @@
 package org.knime.database.drivers.oracle.session;
 
 import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.impl.DefaultDBStatementGenerator;
@@ -59,21 +60,23 @@ import org.knime.database.api.impl.DefaultDBStatementGenerator;
  */
 public class OracleStatementGenerator extends DefaultDBStatementGenerator {
 
-    /**
-     * @param statementManipulator
-     */
-    public OracleStatementGenerator(final DBStatementManipulator statementManipulator) {
-        super(statementManipulator);
-    }
+	/**
+	 * @param statementManipulator
+	 * @param pivotStatementGenerator 
+	 */
+	public OracleStatementGenerator(final DBStatementManipulator statementManipulator,
+			final PivotStatementGenerator pivotStatementGenerator) {
+		super(statementManipulator, pivotStatementGenerator);
+	}
 
-    @Override
-    public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
-        final StringBuilder query = new StringBuilder("DROP TABLE ");
-        query.append(m_statementManipulator.getSQLTableName(table));
-        if (cascade) {
-            query.append(" CASCADE CONSTRAINTS");
-        }
-        return new SQLQuery(query.toString());
-    }
+	@Override
+	public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
+		final StringBuilder query = new StringBuilder("DROP TABLE ");
+		query.append(m_statementManipulator.getSQLTableName(table));
+		if (cascade) {
+			query.append(" CASCADE CONSTRAINTS");
+		}
+		return new SQLQuery(query.toString());
+	}
 
 }

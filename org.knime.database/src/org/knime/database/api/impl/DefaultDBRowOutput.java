@@ -51,6 +51,8 @@ public class DefaultDBRowOutput implements DBRowOutput {
     private boolean m_rowReadSinceLastHasNext = true;
     private boolean m_hasNext = false;
 
+    private boolean m_connectionAlreadyClosed = false;
+
     /**
      * @param knimeTableSpec
      * @param dbTableSpec
@@ -70,7 +72,9 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public void close() throws IOException {
-        closeResultSet();
+       if (!m_connectionAlreadyClosed) {
+           closeResultSet();
+       }
     }
 
     /**
@@ -79,6 +83,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
     @Override
     public boolean hasNext() {
         boolean hasNext;
+
+        if ( m_connectionAlreadyClosed ) {
+            return false;
+        }
+
 
         try {
             if (m_rowReadSinceLastHasNext) {
@@ -133,6 +142,8 @@ public class DefaultDBRowOutput implements DBRowOutput {
             connection.close();
         } catch (SQLException ex) {
             LOGGER.warn("SQL Exception while closing result set: " + ex.getMessage(), ex);
+        }finally {
+            m_connectionAlreadyClosed = true;
         }
     }
 

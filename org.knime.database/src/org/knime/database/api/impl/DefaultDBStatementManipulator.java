@@ -38,7 +38,8 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
     @Override
     public String quoteIdentifier(final String identifier) {
         //TODO implement
-        return "\""+identifier+"\"";
+        //return "\""+identifier+"\"";
+        return identifier;
     }
 
     /**

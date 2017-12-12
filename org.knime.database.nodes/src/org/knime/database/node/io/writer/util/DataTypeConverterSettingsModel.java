@@ -44,9 +44,11 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 8, 2017 (Viktor_Buria): created
+ *   Dec 11, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.converter;
+package org.knime.database.node.io.writer.util;
+
+import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,104 +63,72 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBSession;
+import org.knime.database.node.io.typeconverter.TypeConverterSettingsModel;
+import org.knime.database.node.io.typeconverter.TypeConverterTableModel;
+import org.knime.database.node.io.typeconverter.TypeConverterTableRow;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor_Buria, KNIME
  */
-public abstract class TypeSelectorConfig<T> {
+public class DataTypeConverterSettingsModel extends TypeConverterSettingsModel<DataType> {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(TypeSelectorConfig.class);
-
-    private static final int LIMIT_OF_COLUMNS_IN_UI_WARNING = 5;
-
-    private static final int NUMBER_OF_COLUMNS_IN_UI_WARNING = 3;
-
-    private static final String ELEMENTS_KEY = "DBReaderRowElements";
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DataTypeConverterSettingsModel.class);
 
     /**
-     * Name of column
+     * {@inheritDoc}
      */
-    public static final String KEY_NAME = "name";
-
-    /**
-     * Name of column type
-     */
-    public static final String KEY_TYPE = "type";
-
-    /**
-     * Name of type to be use for the column type conversion
-     */
-    public static final String KEY_TYPE_CONVERT_ID = "typeConvertID";
-
-    private List<TypeSelectorTableRow<T>> m_rows = new ArrayList<>();
-
-    abstract protected void saveTableRowTo(final TypeSelectorTableRow<T> tableRow, final NodeSettingsWO settings);
-
-    abstract protected TypeSelectorTableRow<T> loadTableRowFrom(final NodeSettingsRO settings)
-        throws InvalidSettingsException;
-
-    /**
-     * @return the rows
-     */
-    public List<TypeSelectorTableRow<T>> getRows() {
-        return m_rows;
+    @Override
+    protected void saveTableRowTo(final TypeConverterTableRow<DataType> tableRow, final NodeSettingsWO settings) {
+        settings.addString(KEY_NAME, tableRow.getName());
+        tableRow.getType().getRawValue().save(settings.addConfig(KEY_TYPE));
+        settings.addString(KEY_TYPE_CONVERT_ID, tableRow.getTypeConverterId());
     }
 
     /**
-     * @return if the rows are empty
+     * {@inheritDoc}
      */
-    public boolean isEmpty() {
-        return m_rows.isEmpty();
+    @Override
+    protected TypeConverterTableRow<DataType> loadTableRowFrom(final NodeSettingsRO settings)
+        throws InvalidSettingsException {
+        return new TypeConverterTableRow<>(settings.getString(KEY_NAME),
+            new DataTypeUI(DataType.load(settings.getConfig(KEY_TYPE))), settings.getString(KEY_TYPE_CONVERT_ID));
     }
 
     /**
-     * @param settings
+     * @param config
      */
-    public void saveSettingsTo(final NodeSettingsWO settings) {
-        final NodeSettingsWO root = settings.addNodeSettings(ELEMENTS_KEY);
-        int idx = 0;
-        for (TypeSelectorTableRow elem : m_rows) {
-            final NodeSettingsWO cfg = root.addNodeSettings("DBReaderRow" + "_" + idx++);
-            saveTableRowTo(elem, cfg);
+    public DataTypeConverterSettingsModel(final String config) {
+        super(config, new TypeConverterTableModel<>(new String[]{"KNIME Column Name", "KNIME Type", "Database Type"}));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void loadSettingsForDialog(final NodeSettingsRO settings, final PortObjectSpec[] specs)
+        throws NotConfigurableException {
+        if (isClassNotEqual(specs[0], DataTableSpec.class)
+            || isClassNotEqual(specs[1], DBSessionPortObjectSpec.class)) {
+            throw new NotConfigurableException("Wrong input port specifications");
         }
-    }
 
-    /**
-     * @param settings
-     * @throws InvalidSettingsException
-     */
-    public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        final DataTableSpec tableSpec = (DataTableSpec)specs[0];
+        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)specs[1];
+        final DBSession dbSession = sessionSpec.getDBSession();
+
         if (settings == null) {
             throw new IllegalArgumentException("settings must not be null");
         }
 
-        m_rows.clear();
-        final NodeSettingsRO root = settings.getNodeSettings(ELEMENTS_KEY);
-        for (String settingsKey : root.keySet()) {
-            final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
-            m_rows.add(loadTableRowFrom(cfg));
-        }
-    }
-
-    /**
-     * @param settings
-     * @param tableSpec
-     * @param session the DB Session
-     */
-    @SuppressWarnings("javadoc")
-    public void loadValidatedSettingsForDialog(final NodeSettingsRO settings, final DataTableSpec tableSpec,
-        final DBSession session) throws NotConfigurableException {
-        if (settings == null) {
-            throw new IllegalArgumentException("settings must not be null");
-        }
-
-        DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
+        DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
         try {
-            loadValidatedSettings(settings);
+            loadSettingsForModel(settings);
             validateLoadedData(tableSpec, typeConverterRegistry);
         } catch (InvalidSettingsException e) {
 
@@ -168,24 +138,31 @@ public abstract class TypeSelectorConfig<T> {
             loadData(tableSpec, typeConverterRegistry);
         }
 
+        m_tableModel.updateElements(m_rows);
     }
 
     /**
      * @param tableSpec
      * @param typeConverterRegistry - type converter registry from {@link DBSession}
      */
-    public void loadData(final DataTableSpec tableSpec, final DBTypeConverterRegistry typeConverterRegistry) {
+    private void loadData(final DataTableSpec tableSpec, final DBTypeConverterRegistry typeConverterRegistry) {
 
-        final List<TypeSelectorTableRow<T>> elements = new ArrayList<>();
+        final List<TypeConverterTableRow<DataType>> elements = new ArrayList<>();
 
         for (DataColumnSpec columnSpec : tableSpec) {
             final String name = columnSpec.getName();
             final DataType dataType = columnSpec.getType();
             final String defaultConverterId = typeConverterRegistry.getKnime2DBDefaultConverter(dataType).getID();
-            elements.add(new TypeSelectorTableRow(name, dataType, defaultConverterId));
+            elements.add(createTableRow(name, dataType, defaultConverterId));
         }
 
         m_rows = elements;
+    }
+
+    @Override
+    protected TypeConverterTableRow<DataType> createTableRow(final String name, final DataType type,
+        final String typeConverterId) {
+        return new TypeConverterTableRow<>(name, new DataTypeUI(type), typeConverterId);
     }
 
     /**
@@ -201,12 +178,12 @@ public abstract class TypeSelectorConfig<T> {
 
         if (!m_rows.isEmpty()) {
 
-            final List<TypeSelectorTableRow<T>> elements = new ArrayList<>();
+            final List<TypeConverterTableRow<DataType>> elements = new ArrayList<>();
 
             for (DataColumnSpec columnSpec : tableSpec) {
                 final DataType dataType = columnSpec.getType();
 
-                TypeSelectorTableRow tableRow = new TypeSelectorTableRow(columnSpec.getName(), dataType, null);
+                TypeConverterTableRow<DataType> tableRow = createTableRow(columnSpec.getName(), dataType, null);
 
                 if (m_rows.contains(tableRow)) {
                     tableRow = m_rows.get(m_rows.indexOf(tableRow));
@@ -232,6 +209,12 @@ public abstract class TypeSelectorConfig<T> {
             m_rows = elements;
         }
 
+        String warningMessage = checkWorningMessages(columnsChanged);
+
+        return Optional.ofNullable(warningMessage);
+    }
+
+    private String checkWorningMessages(final List<String> columnsChanged) {
         String warningMessage = null;
 
         if (!columnsChanged.isEmpty()) {
@@ -241,21 +224,20 @@ public abstract class TypeSelectorConfig<T> {
                 warningMessage = getWarningMessageForUI(columnsChanged, NUMBER_OF_COLUMNS_IN_UI_WARNING);
             }
         }
-
-        return Optional.ofNullable(warningMessage);
+        return warningMessage;
     }
 
-    private void resetConverterIdForTableRow(final TypeSelectorTableRow tableRow) {
+    private void resetConverterIdForTableRow(final TypeConverterTableRow<DataType> tableRow) {
         tableRow.setTypeConverterId(null);
     }
 
-    private boolean isDefaultConverterNeeded(final TypeSelectorTableRow tableRow) {
+    private boolean isDefaultConverterNeeded(final TypeConverterTableRow<DataType> tableRow) {
         return tableRow.getTypeConverterId() == null;
     }
 
-    private List<String> createWarningMessageForDeletedRows(final List<TypeSelectorTableRow<T>> elements) {
+    private List<String> createWarningMessageForDeletedRows(final List<TypeConverterTableRow<DataType>> elements) {
         List<String> removedColumns = new ArrayList<>();
-        for (TypeSelectorTableRow tableRow : m_rows) {
+        for (TypeConverterTableRow<DataType> tableRow : m_rows) {
             if (!elements.contains(tableRow)) {
                 removedColumns.add(tableRow.getName());
             }

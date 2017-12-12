@@ -44,105 +44,103 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. nov. 23. (Mor_Kalla): created
+ *   Dec 12, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.converter;
+package org.knime.database.node.io.writer.util;
 
-import java.awt.Component;
-import java.util.Arrays;
+import static org.knime.database.node.io.typeconverter.TypeConverterTableModel.COLUMN_CONVERT_TO_TYPE_IDX;
 
-import javax.swing.DefaultCellEditor;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JList;
+import java.awt.event.ActionEvent;
+import java.sql.SQLType;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
+
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
 import javax.swing.JTable;
-import javax.swing.ListCellRenderer;
 
-import org.knime.database.api.DBSession;
+import org.knime.core.data.DataType;
+import org.knime.database.node.io.typeconverter.TypeConverterHelper;
+import org.knime.database.node.io.typeconverter.TypeConverterTableModel;
 import org.knime.database.types.DBTypeConverterFactory;
+import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
- * @author Mor Kalla, KNIME
+ * @author Viktor_Buria
  */
-public abstract class TypeSelectorCellEditor extends DefaultCellEditor {
+public class DataTypeConverterHelper implements TypeConverterHelper<DataType> {
 
-    private static final long serialVersionUID = 4949901182592278076L;
-
-    private final JComboBox<String> m_comboBox;
-
-    protected transient DBTypeConverterRegistry m_typeConverterRegistry;
+    private DBTypeConverterRegistry m_typeConverterRegistry;
 
     /**
-     * Constructor with a given combobox.
-     *
-     * @param comboBox
+     * {@inheritDoc}
      */
-    protected TypeSelectorCellEditor(final JComboBox<String> comboBox) {
-        super(comboBox);
-        m_comboBox = comboBox;
-        m_comboBox.setRenderer(new ConverterTableListCellRenderer());
-    }
-
-    abstract protected DBTypeConverterFactory[] getSupportedConverters(final JTable table, final int row);
-
-    abstract protected String convertToCellValue(final String value);
-
-    /**
-     * To update DB Type Converter Registry
-     *
-     * @param typeConverterRegistry - type converter registry from {@link DBSession}
-     */
+    @Override
     public void setDBTypeConverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
         this.m_typeConverterRegistry = typeConverterRegistry;
+    }
+
+    // TypeSelectorTableMouseListener
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public JMenu fillSetColumnTypeMenu(final JMenu menu, final JTable table, final TypeConverterTableModel<DataType> tableModel) {
+        DataType[] dataTypes = getSelectedDataTypes(table, tableModel);
+        List<KNIME2DBTypeConverterFactory> converterFactories =
+            m_typeConverterRegistry.getAvailableConverterFactories(dataTypes);
+
+        for (KNIME2DBTypeConverterFactory converter : converterFactories) {
+            SQLType type = converter.getSQLType();
+
+            final JMenuItem item = new JMenuItem(type.toString());
+            item.addActionListener((final ActionEvent e) -> {
+                for (final int row : table.getSelectedRows()) {
+                    tableModel.setValueAt(converter.getID(), row, COLUMN_CONVERT_TO_TYPE_IDX);
+                }
+            });
+            menu.add(item);
+        }
+
+        return menu;
+    }
+
+    private DataType[] getSelectedDataTypes(final JTable table, final TypeConverterTableModel<DataType> tableModel) {
+        int[] selectedRowsIndexes = table.getSelectedRows();
+
+        return IntStream.of(selectedRowsIndexes).mapToObj(rowIndex -> tableModel.getElement(rowIndex).getType().getRawValue())
+            .distinct().toArray(DataType[]::new);
+    }
+
+    // TypeSelectorCellEditor
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBTypeConverterFactory[] getSupportedConverters(final JTable table, final int row) {
+        DataTypeUI dataType = (DataTypeUI)table.getValueAt(row, TypeConverterTableModel.COLUMN_TYPE_IDX);
+        return m_typeConverterRegistry.getConverters(dataType.getRawValue());
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean isSelected,
-        final int row, final int column) {
-        m_comboBox.removeAllItems();
-
-        DBTypeConverterFactory[] supportedConverters = getSupportedConverters(table, row);
-        Arrays.stream(supportedConverters).forEach(converter -> m_comboBox.addItem(converter.getID()));
-
-        return super.getTableCellEditorComponent(table, value, isSelected, row, column);
-    }
-
-    private class ConverterTableListCellRenderer extends JLabel implements ListCellRenderer<String> {
-
-        private static final long serialVersionUID = 6923724770058125048L;
-
-        private ConverterTableListCellRenderer() {
-            setOpaque(true);
-            setVerticalAlignment(CENTER);
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public Component getListCellRendererComponent(final JList<? extends String> list, final String value,
-            final int index, final boolean isSelected, final boolean cellHasFocus) {
-
-            if (isSelected) {
-                setBackground(list.getSelectionBackground());
-                setForeground(list.getSelectionForeground());
-            } else {
-                setBackground(list.getBackground());
-                setForeground(list.getForeground());
-            }
-
-            setText(convertToCellValue(value));
+    public String converterToCellValue(final String converterId) {
+        Optional<KNIME2DBTypeConverterFactory> converter = m_typeConverterRegistry.getKNIME2DBConverter(converterId);
+        if (converter.isPresent()) {
+            SQLType sqlType = converter.get().getSQLType();
+            return sqlType.getName();
             //TODO: load icon
             //setIcon(dataType.getIcon());
-
-            return this;
+        } else {
+            throw new IllegalArgumentException(String.format("Converter [%s] doesn't exists", converterId));
         }
-
     }
 
 }

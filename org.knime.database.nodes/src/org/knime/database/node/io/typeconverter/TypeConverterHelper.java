@@ -44,60 +44,53 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. nov. 23. (Mor_Kalla): created
+ *   Dec 12, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.writer.util;
+package org.knime.database.node.io.typeconverter;
 
-import java.sql.SQLType;
-import java.util.Optional;
-
-import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.JMenu;
+import javax.swing.JTable;
 
 import org.knime.database.api.DBSession;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
+import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
- * @author Mor_Kalla
+ * @author Viktor_Buria
  */
-public class DBWriterSQLTypeColumnCellRenderer extends DefaultTableCellRenderer {
-
-    private static final long serialVersionUID = 4825319757654841792L;
-
-    private DBTypeConverterRegistry m_typeConverterRegistry;
+public interface TypeConverterHelper<T> {
 
     /**
+     * To update DB Type Converter Registry
+     *
      * @param typeConverterRegistry - type converter registry from {@link DBSession}
      */
-    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
-        this.m_typeConverterRegistry = typeConverterRegistry;
-    }
+    void setDBTypeConverterRegistry(DBTypeConverterRegistry typeConverterRegistry);
+
+    //TypeSelectorTableMouseListener
 
     /**
-     * {@inheritDoc}
+     * @param menu
+     * @param table
+     * @param tableModel
+     * @return
      */
-    @Override
-    protected void setValue(final Object value) {
-        String converterId = (String)value;
-        if (converterId == null) {
-            setText("");
-        } else {
+    JMenu fillSetColumnTypeMenu(JMenu menu, JTable table, TypeConverterTableModel<T> tableModel);
 
-            Optional<KNIME2DBTypeConverterFactory> converter =
-                    m_typeConverterRegistry.getKNIME2DBConverter(converterId);
+    // TypeSelectorCellEditor
 
-                if (converter.isPresent()) {
-                    SQLType sqlType = converter.get().getSQLType();
-                    setText(sqlType.getName());
-                    //TODO: Provide Icon
-                    //setIcon(sqlType.getIcon());
-                } else {
-                    throw new IllegalArgumentException(String.format("Converter [%s] doesn't exists", converterId));
-                }
+    /**
+     * @param table
+     * @param row
+     * @return
+     */
+    DBTypeConverterFactory[] getSupportedConverters(JTable table, int row);
 
-        }
-    }
-
+    /**
+     * @param converterId
+     * @return
+     */
+    String converterToCellValue(String converterId);
 
 }

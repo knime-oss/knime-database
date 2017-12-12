@@ -44,27 +44,54 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. nov. 20. (Mor_Kalla): created
+ *   Dec 12, 2017 (Viktor_Buria): created
  */
 package org.knime.database.node.io.writer.util;
 
+import javax.swing.Icon;
+
 import org.knime.core.data.DataType;
-import org.knime.database.node.io.converter.TypeSelectorTableModel;
+import org.knime.database.node.io.typeconverter.TypeUI;
 
 /**
  *
- * @author Mor_Kalla
+ * @author Viktor Buria, KNIME
  */
-public class DBWriterTableModel extends TypeSelectorTableModel<DataType> {
+public class DataTypeUI implements TypeUI<DataType> {
 
-    private static final long serialVersionUID = 4909769296650777197L;
+    private DataType m_dataType;
+
+    public DataTypeUI(final DataType dataType) {
+        m_dataType = dataType;
+    }
 
     /**
-     * Creates a new instance of TableCreatorTableModel
-     *
+     * {@inheritDoc}
      */
-    public DBWriterTableModel() {
-        super(new String[]{"KNIME Column Name", "KNIME Type", "Database Type"});
+    @Override
+    public String getName() {
+        return m_dataType.getName();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Icon getIcon() {
+        return m_dataType.getIcon();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DataType getRawValue() {
+        return m_dataType;
+    }
+
+    @Override
+    public String toString() {
+        return getName();
     }
 
 }

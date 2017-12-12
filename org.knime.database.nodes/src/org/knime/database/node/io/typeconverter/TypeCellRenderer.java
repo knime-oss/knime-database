@@ -44,54 +44,31 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. nov. 23. (Mor_Kalla): created
+ *   Dec 11, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.writer.util;
+package org.knime.database.node.io.typeconverter;
 
-import java.sql.SQLType;
-import java.util.Optional;
-
-import javax.swing.JComboBox;
-import javax.swing.JTable;
-
-import org.knime.core.data.DataType;
-import org.knime.database.node.io.converter.TypeSelectorCellEditor;
-import org.knime.database.node.io.converter.TypeSelectorTableModel;
-import org.knime.database.types.DBTypeConverterFactory;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
+import javax.swing.table.DefaultTableCellRenderer;
 
 /**
  *
- * @author Mor_Kalla
+ * @author Viktor Buria, KNIME
  */
-public class DBWriterCellEditor extends TypeSelectorCellEditor {
+class TypeCellRenderer extends DefaultTableCellRenderer {
 
-    private static final long serialVersionUID = -3525322619346444343L;
+    private static final long serialVersionUID = -3990317737038675946L;
 
     /**
-     * Default Constructor.
-     *
+     * {@inheritDoc}
      */
-    public DBWriterCellEditor() {
-        super(new JComboBox<>());
-    }
-
     @Override
-    protected DBTypeConverterFactory[] getSupportedConverters(final JTable table, final int row) {
-        DataType dataType = (DataType)table.getValueAt(row, TypeSelectorTableModel.COLUMN_TYPE_IDX);
-        return m_typeConverterRegistry.getConverters(dataType);
-    }
-
-    @Override
-    protected String convertToCellValue(final String value) {
-        Optional<KNIME2DBTypeConverterFactory> converter = m_typeConverterRegistry.getKNIME2DBConverter(value);
-        if (converter.isPresent()) {
-            SQLType sqlType = converter.get().getSQLType();
-            return sqlType.getName();
-            //TODO: load icon
-            //setIcon(dataType.getIcon());
+    protected void setValue(final Object value) {
+        TypeUI type = (TypeUI)value;
+        if (type == null) {
+            setText("");
         } else {
-            throw new IllegalArgumentException(String.format("Converter [%s] doesn't exists", value));
+            setText(type.toString());
+            setIcon(type.getIcon());
         }
     }
 

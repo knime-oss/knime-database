@@ -44,109 +44,43 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 8, 2017 (Viktor_Buria): created
+ *   Dec 11, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.converter;
+package org.knime.database.node.io.typeconverter;
+
+import javax.swing.table.DefaultTableCellRenderer;
 
 /**
  *
  * @author Viktor Buria, KNIME
- * @param <T>
  */
-@SuppressWarnings("rawtypes")
-public class TypeSelectorTableRow<T> implements Comparable<TypeSelectorTableRow> {
+class ConvertToTypeCellRenderer extends DefaultTableCellRenderer {
 
-    private final String m_name;
+    private static final long serialVersionUID = -1123885599325831093L;
 
-    private final T m_type;
-
-    private String m_typeConverterId;
+    private final TypeConverterHelper m_typeSelectorHelper;
 
     /**
-     * @param name - database name column's value
-     * @param dataType - KNIME type column's value
-     * @param sqlTypeConverterId - SQL type column's value
+     * @param typeSelectorHelper
      */
-    public TypeSelectorTableRow(final String name, final T dataType, final String sqlTypeConverterId) {
-        m_name = name;
-        m_type = dataType;
-        m_typeConverterId = sqlTypeConverterId;
-    }
-
-    /**
-     * @return the name
-     */
-    public String getName() {
-        return m_name;
-    }
-
-    /**
-     * @return the sqlType
-     */
-    public T getType() {
-        return m_type;
-    }
-
-    /**
-     * @return the ID of type converter
-     */
-    public String getTypeConverterId() {
-        return m_typeConverterId;
-    }
-
-    /**
-     * @param typeConverterId the type converter id to set
-     */
-    public void setTypeConverterId(final String typeConverterId) {
-        m_typeConverterId = typeConverterId;
-    }
-
-    @Override
-    public String toString() {
-        return "ConverterTableRow [m_name=" + m_name + ", m_type=" + m_type + ", m_typeConverterId=" + m_typeConverterId
-            + "]";
+    public ConvertToTypeCellRenderer(final TypeConverterHelper typeSelectorHelper) {
+        m_typeSelectorHelper = typeSelectorHelper;
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public int compareTo(final TypeSelectorTableRow otherData) {
-        return m_name.compareTo(otherData.getName());
-    }
+    protected void setValue(final Object value) {
+        String converterId = (String)value;
+        if (converterId == null) {
+            setText("");
+        } else {
 
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_type == null) ? 0 : m_type.hashCode());
-        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
-        return result;
-    }
-
-    @Override
-    public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
+            setText(m_typeSelectorHelper.converterToCellValue(converterId));
+            //TODO: Provide Icon
+            //setIcon(sqlType.getIcon());
         }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        TypeSelectorTableRow other = (TypeSelectorTableRow)obj;
-        if (m_type == null) {
-            if (other.m_type != null) {
-                return false;
-            }
-        } else if (!m_type.equals(other.m_type)) {
-            return false;
-        }
-        if (m_name == null) {
-            return other.m_name == null;
-        } else
-            return m_name.equals(other.m_name);
     }
 
 }

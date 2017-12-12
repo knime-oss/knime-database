@@ -44,63 +44,108 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. nov. 29. (Mor_Kalla): created
+ *   Dec 8, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.writer.util;
-
-import static org.knime.database.node.io.converter.TypeSelectorTableModel.COLUMN_CONVERT_TO_TYPE_IDX;
-
-import java.awt.event.ActionEvent;
-import java.sql.SQLType;
-import java.util.List;
-import java.util.stream.IntStream;
-
-import javax.swing.JMenu;
-import javax.swing.JMenuItem;
-import javax.swing.JTable;
-
-import org.knime.core.data.DataType;
-import org.knime.database.node.io.converter.TypeSelectorTableMouseListener;
-import org.knime.database.node.io.converter.TypeSelectorTableRow;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
+package org.knime.database.node.io.typeconverter;
 
 /**
  *
- * @author Mor_Kalla
+ * @author Viktor Buria, KNIME
  */
-public class DBWriterTableMouseListener extends TypeSelectorTableMouseListener<DBWriterTableModel> {
+public class TypeConverterTableRow<T> implements Comparable<TypeConverterTableRow<T>> {
 
-    @Override
-    protected String getTypeName(final DBWriterTableModel tableModel, final int rowId) {
-        TypeSelectorTableRow<DataType> row = tableModel.getElement(rowId);
-        return row.getType().getName();
+    private final String m_name;
+
+    private final TypeUI<T> m_type;
+
+    private String m_typeConverterId;
+
+    /**
+     * @param name - database name column's value
+     * @param type - KNIME type column's value
+     * @param typeConverterId - SQL type column's value
+     */
+    public TypeConverterTableRow(final String name, final TypeUI<T> type, final String typeConverterId) {
+        m_name = name;
+        m_type = type;
+        m_typeConverterId = typeConverterId;
+    }
+
+    /**
+     * @return the name
+     */
+    public String getName() {
+        return m_name;
+    }
+
+    /**
+     * @return the Type
+     */
+    public TypeUI<T> getType() {
+        return m_type;
+    }
+
+    /**
+     * @return the ID of type converter
+     */
+    public String getTypeConverterId() {
+        return m_typeConverterId;
+    }
+
+    /**
+     * @param typeConverterId the type converter id to set
+     */
+    public void setTypeConverterId(final String typeConverterId) {
+        m_typeConverterId = typeConverterId;
     }
 
     @Override
-    protected JMenu fillSetColumnTypeMenu(final JMenu menu, final JTable table, final DBWriterTableModel tableModel) {
-        DataType[] selectedSQLTypes = getSelectedDataTypes(table, tableModel);
-        List<KNIME2DBTypeConverterFactory> converterFactories =
-            m_typeConverterRegistry.getAvailableConverterFactories(selectedSQLTypes);
+    public String toString() {
+        return "ConverterTableRow [m_name=" + m_name + ", m_type=" + m_type + ", m_typeConverterId=" + m_typeConverterId
+            + "]";
+    }
 
-        for (KNIME2DBTypeConverterFactory converter : converterFactories) {
-            SQLType type = converter.getSQLType();
-            final JMenuItem item = new JMenuItem(type.toString());
-            item.addActionListener((final ActionEvent e) -> {
-                for (final int row : table.getSelectedRows()) {
-                    tableModel.setValueAt(converter.getID(), row, COLUMN_CONVERT_TO_TYPE_IDX);
-                }
-            });
-            menu.add(item);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int compareTo(final TypeConverterTableRow<T> otherData) {
+        return m_name.compareTo(otherData.getName());
+    }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((m_type == null) ? 0 : m_type.hashCode());
+        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
         }
-
-        return menu;
-    }
-
-    private DataType[] getSelectedDataTypes(final JTable table, final DBWriterTableModel tableModel) {
-        int[] selectedRowsIndexes = table.getSelectedRows();
-
-        return IntStream.of(selectedRowsIndexes).mapToObj(rowIndex -> tableModel.getElement(rowIndex).getType())
-            .distinct().toArray(DataType[]::new);
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        TypeConverterTableRow<T> other = (TypeConverterTableRow<T>)obj;
+        if (m_type == null) {
+            if (other.m_type != null) {
+                return false;
+            }
+        } else if (!m_type.equals(other.m_type)) {
+            return false;
+        }
+        if (m_name == null) {
+            return other.m_name == null;
+        } else {
+            return m_name.equals(other.m_name);
+        }
     }
 
 }

@@ -46,7 +46,7 @@
  * History
  *   Dec 8, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.converter;
+package org.knime.database.node.io.typeconverter;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
@@ -62,20 +62,17 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 
-import org.knime.database.api.DBSession;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
-
 /**
  *
  * @author Viktor Buria
  */
-public abstract class TypeSelectorTableMouseListener<M extends TypeSelectorTableModel> extends MouseAdapter {
+class TypeConverterTableMouseListener<T> extends MouseAdapter {
 
-    protected DBTypeConverterRegistry m_typeConverterRegistry;
+    private TypeConverterHelper<T> m_typeSelectorHelper;
 
-    abstract protected String getTypeName(M tableModel, int rowId);
-
-    abstract protected JMenu fillSetColumnTypeMenu(JMenu menu, JTable table, M tableModel);
+    public TypeConverterTableMouseListener(final TypeConverterHelper<T> typeSelectorHelper) {
+        m_typeSelectorHelper = typeSelectorHelper;
+    }
 
     /**
      * {@inheritDoc}
@@ -83,13 +80,6 @@ public abstract class TypeSelectorTableMouseListener<M extends TypeSelectorTable
     @Override
     public void mousePressed(final MouseEvent ev) {
         createAndShowContextMenu(ev);
-    }
-
-    /**
-     * @param typeConverterRegistry - type converter registry from {@link DBSession}
-     */
-    public void setconverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
-        m_typeConverterRegistry = typeConverterRegistry;
     }
 
     /**
@@ -103,8 +93,7 @@ public abstract class TypeSelectorTableMouseListener<M extends TypeSelectorTable
     private void createAndShowContextMenu(final MouseEvent ev) {
         if (ev.isPopupTrigger()) {
             JTable table = (JTable)ev.getSource();
-            @SuppressWarnings("unchecked")
-            M tableModel = (M)table.getModel();
+            TypeConverterTableModel<T> tableModel = (TypeConverterTableModel<T>)table.getModel();
 
             final JPopupMenu menu = new JPopupMenu();
             menu.add(addSelectAllToMenu(table));
@@ -112,7 +101,7 @@ public abstract class TypeSelectorTableMouseListener<M extends TypeSelectorTable
             menu.add(createSelectColumnsFromTypeSubMenu(table, tableModel));
 
             if (table.getSelectedRowCount() != 0) {
-                menu.add(fillSetColumnTypeMenu(new JMenu("Set type to"), table, tableModel));
+                menu.add(m_typeSelectorHelper.fillSetColumnTypeMenu(new JMenu("Set type to"), table, tableModel));
             }
 
             menu.show(ev.getComponent(), ev.getX(), ev.getY());
@@ -127,13 +116,13 @@ public abstract class TypeSelectorTableMouseListener<M extends TypeSelectorTable
         return item;
     }
 
-    private JMenu createSelectColumnsFromTypeSubMenu(final JTable table, final M tableModel) {
+    private JMenu createSelectColumnsFromTypeSubMenu(final JTable table, final TypeConverterTableModel<T> tableModel) {
         final JMenu subMenu = new JMenu("Select columns from type");
 
         // Store all data types used in the table and their corresponding row indexes
         Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
         for (int i = 0; i < tableModel.getRowCount(); i++) {
-            final String typeName = getTypeName(tableModel, i);
+            final String typeName = tableModel.getElement(i).getType().getName();
 
             List<Integer> indexes = typeRowIdxMapping.get(typeName);
             if (indexes == null) {

@@ -46,7 +46,7 @@
  * History
  *   Dec 8, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.converter;
+package org.knime.database.node.io.typeconverter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,7 +59,7 @@ import org.apache.commons.lang3.Validate;
  *
  * @author Viktor Buria, KNIME
  */
-public abstract class TypeSelectorTableModel<T> extends AbstractTableModel {
+public class TypeConverterTableModel<T> extends AbstractTableModel {
 
     private static final long serialVersionUID = -5711997120002836902L;
 
@@ -82,14 +82,14 @@ public abstract class TypeSelectorTableModel<T> extends AbstractTableModel {
 
     private final String[] m_colNames;
 
-    private List<TypeSelectorTableRow<T>> m_elements = new ArrayList<>();
+    private List<TypeConverterTableRow<T>> m_elements = new ArrayList<>();
 
     /**
      * Constructor
      *
      * @param colNames the column names to display
      */
-    public TypeSelectorTableModel(final String[] colNames) {
+    public TypeConverterTableModel(final String[] colNames) {
         Validate.notEmpty(colNames, "colNames must not be null or empty");
         if (colNames.length != COLUMNS_COUNT) {
             throw new IllegalArgumentException(
@@ -134,7 +134,7 @@ public abstract class TypeSelectorTableModel<T> extends AbstractTableModel {
     /**
      * @param elements the m_elements to set
      */
-    public void updateElements(final List<TypeSelectorTableRow<T>> elements) {
+    public void updateElements(final List<TypeConverterTableRow<T>> elements) {
         this.m_elements = elements;
     }
 
@@ -146,7 +146,7 @@ public abstract class TypeSelectorTableModel<T> extends AbstractTableModel {
         if (value == null) {
             return;
         }
-        TypeSelectorTableRow elem = getElement(rowIndex);
+        TypeConverterTableRow<T> elem = getElement(rowIndex);
 
         if (columnIndex == COLUMN_CONVERT_TO_TYPE_IDX) {
             String typeConverterId = (String)value;
@@ -162,7 +162,7 @@ public abstract class TypeSelectorTableModel<T> extends AbstractTableModel {
      * @param row index of the element to return
      * @return element at the specified index
      */
-    public TypeSelectorTableRow<T> getElement(final int row) {
+    public TypeConverterTableRow<T> getElement(final int row) {
         if (row < 0 || getRowCount() <= row) {
             throw new IllegalArgumentException("Invalid row index: " + row);
         }
@@ -174,7 +174,7 @@ public abstract class TypeSelectorTableModel<T> extends AbstractTableModel {
      */
     @Override
     public Object getValueAt(final int row, final int column) {
-        final TypeSelectorTableRow rowData = m_elements.get(row);
+        final TypeConverterTableRow<T> rowData = m_elements.get(row);
         switch (column) {
             case COLUMN_NAME_IDX:
                 return rowData.getName();
@@ -186,31 +186,6 @@ public abstract class TypeSelectorTableModel<T> extends AbstractTableModel {
                 throw new IllegalArgumentException(
                     String.format("Column index %s is out of range [0:%s)", column, getColumnCount()));
         }
-    }
-
-    protected static class Column {
-
-        private final String m_key;
-
-        private final String m_name;
-
-        /**
-         * @param key
-         * @param name
-         */
-        public Column(final String key, final String name) {
-            this.m_key = key;
-            this.m_name = name;
-        }
-
-        public String getKey() {
-            return m_key;
-        }
-
-        public String getName() {
-            return m_name;
-        }
-
     }
 
 }

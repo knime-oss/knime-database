@@ -65,7 +65,6 @@ import org.knime.database.api.DMLResult;
 import org.knime.database.api.InsertParameters;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.io.writer.util.DBWriterConfig;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
@@ -149,7 +148,7 @@ public class DBWriterNodeModel extends DBNodeModel {
      */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadValidatedSettings(settings);
+        m_config.loadSettingsForModel(settings);
     }
 
 }

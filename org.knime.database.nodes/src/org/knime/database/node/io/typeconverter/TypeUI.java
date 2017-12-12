@@ -44,34 +44,24 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. nov. 23. (Mor_Kalla): created
+ *   Dec 12, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.writer.util;
+package org.knime.database.node.io.typeconverter;
 
-import javax.swing.table.DefaultTableCellRenderer;
-
-import org.knime.core.data.DataType;
+import javax.swing.Icon;
 
 /**
  *
- * @author Mor_Kalla
+ * @author Viktor Buria, KNIME
  */
-public class DBWriterKnimeTypeColumnCellRenderer extends DefaultTableCellRenderer {
+public interface TypeUI<T> {
 
-    private static final long serialVersionUID = 4825319757654841792L;
+    String getName();
 
-    /**
-     * {@inheritDoc}
-     */
+    Icon getIcon();
+
+    T getRawValue();
+
     @Override
-    protected void setValue(final Object value) {
-        DataType dataType = (DataType)value;
-        if (dataType == null) {
-            setText("");
-        } else {
-            setText(dataType.toString());
-            setIcon(dataType.getIcon());
-        }
-    }
-
+    String toString();
 }

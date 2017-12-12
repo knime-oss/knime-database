@@ -46,24 +46,24 @@
  * History
  *   2017. nov. 20. (Mor_Kalla): created
  */
-package org.knime.database.node.io.writer.util;
+package org.knime.database.node.io.writer;
 
-import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
-import org.knime.database.node.io.converter.TypeSelectorConfig;
-import org.knime.database.node.io.converter.TypeSelectorTableRow;
+import org.knime.database.node.io.writer.util.DataTypeConverterSettingsModel;
 
 /**
  *
  * @author Mor_Kalla
  */
-public class DBWriterConfig extends TypeSelectorConfig<DataType> implements Cloneable {
+public class DBWriterConfig implements Cloneable {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBWriterConfig.class);
 
@@ -74,24 +74,8 @@ public class DBWriterConfig extends TypeSelectorConfig<DataType> implements Clon
 
     private final SettingsModelBoolean m_failOnErrorModel = new SettingsModelBoolean("failOnError", true);
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void saveTableRowTo(final TypeSelectorTableRow<DataType> tableRow, final NodeSettingsWO settings) {
-        settings.addString(KEY_NAME, tableRow.getName());
-        tableRow.getType().save(settings.addConfig(KEY_TYPE));
-        settings.addString(KEY_TYPE_CONVERT_ID, tableRow.getTypeConverterId());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected TypeSelectorTableRow<DataType> loadTableRowFrom(NodeSettingsRO settings) throws InvalidSettingsException {
-        return new TypeSelectorTableRow<>(settings.getString(KEY_NAME), DataType.load(settings.getConfig(KEY_TYPE)),
-            settings.getString(KEY_TYPE_CONVERT_ID));
-    }
+    private final DataTypeConverterSettingsModel m_typeConverterSettingsModel =
+        new DataTypeConverterSettingsModel("DBReaderRowElements");
 
     /**
      * @return the TableSelector component model
@@ -115,6 +99,13 @@ public class DBWriterConfig extends TypeSelectorConfig<DataType> implements Clon
     }
 
     /**
+     * @return the TypeSelector component model
+     */
+    public DataTypeConverterSettingsModel getTypeSelector() {
+        return m_typeConverterSettingsModel;
+    }
+
+    /**
      * @return the clone object of DBReaderConfig
      * @throws InvalidSettingsException
      */
@@ -131,23 +122,38 @@ public class DBWriterConfig extends TypeSelectorConfig<DataType> implements Clon
      * @param settings
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
-        super.saveSettingsTo(settings);
-
         m_tableSelectorModel.saveSettingsTo(settings);
         m_batchSizeModel.saveSettingsTo(settings);
         m_failOnErrorModel.saveSettingsTo(settings);
+        m_typeConverterSettingsModel.saveSettingsTo(settings);
     }
 
     /**
      * @param settings
      * @throws InvalidSettingsException
      */
-    public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.loadValidatedSettings(settings);
-
+    public void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_tableSelectorModel.loadSettingsFrom(settings);
         m_batchSizeModel.loadSettingsFrom(settings);
         m_failOnErrorModel.loadSettingsFrom(settings);
+        m_typeConverterSettingsModel.loadSettingsFrom(settings);
+    }
+
+    /**
+     * @param settings
+     * @param specs
+     * @throws NotConfigurableException
+     */
+    public void loadSettingsForDialog(final NodeSettingsRO settings, final PortObjectSpec[] specs)
+        throws NotConfigurableException {
+        try {
+            m_tableSelectorModel.loadSettingsFrom(settings);
+            m_batchSizeModel.loadSettingsFrom(settings);
+            m_failOnErrorModel.loadSettingsFrom(settings);
+        } catch (InvalidSettingsException e) {
+            throw new NotConfigurableException("Invalide settings", e);
+        }
+        m_typeConverterSettingsModel.loadSettingsForDialog(settings, specs);
     }
 
 }

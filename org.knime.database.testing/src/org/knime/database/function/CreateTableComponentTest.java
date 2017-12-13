@@ -105,12 +105,12 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 			expectPKNames.put(DBType.MY_SQL, "primary");
 
 			m_validator.verifyMetadata(metadata -> {
-				try (final ResultSet rs = metadata.getPrimaryKeys(null, null,tableWithPK)) {
-					assertThat(rs.next(), is(TRUE));					
-					String expectedPrimaryKey = DBType.SQL_LITE.equals(m_type) ?  "\"pk01\"" :  "pk01";					
-					assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(), is(expectPKNames.getOrDefault(m_type, expectedPrimaryKey)));				
-					assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));					
-					String expectedColumnName = DBType.SQL_LITE.equals(m_type) ?  "\"userid\"" :  "userid";
+				try (final ResultSet rs = metadata.getPrimaryKeys(null, null, tableWithPK)) {
+					assertThat(rs.next(), is(TRUE));
+					String expectedPrimaryKey = DBType.SQL_LITE.equals(m_type) ? "\"pk01\"" : "pk01";
+					assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(), is(expectPKNames.getOrDefault(m_type, expectedPrimaryKey)));
+					assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));
+					String expectedColumnName = DBType.SQL_LITE.equals(m_type) ? "\"userid\"" : "userid";
 					assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is(expectedColumnName));
 					assertThat(rs.next(), is(FALSE));
 				}
@@ -201,8 +201,8 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 			// when
 			final DBTableName newTable = new DBTableName(newUserTable, "");
 			final DBTableName oldTable = new DBTableName(oldUserTable, "");
-			
-			structureManipulator.createTableAsSelect(executionMonitor, newTable, oldTable, new String[] {"userid", "username"});
+
+			structureManipulator.createTableAsSelect(executionMonitor, newTable, oldTable, new String[] { "userid", "username" });
 
 			// then
 			Assert.assertThat(m_validator.hasTable(newUserTable), is(TRUE));

@@ -104,7 +104,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 				dbWriter.insert(executionMonitor, table, insertParameters);
 			} catch (final SQLException e) {
 				// then
-				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
+				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(0));
 				throw e;
 			}
@@ -163,7 +163,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 				dbWriter.delete(executionMonitor, table, deleteParameters);
 			} catch (final ExecutionException e) {
 				// then
-				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
+				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 				throw e;
 			}
@@ -201,10 +201,10 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 				dbWriter.update(m_executionMonitor, table, updateParameters);
 			} catch (final CanceledExecutionException e) {
 				// then
-				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-				actualRowNumbers = m_database.getValidator().queryRowNumbers("users","WHERE \"username\" = 'Sarah'");
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(1));
 				throw e;
 			}
@@ -242,10 +242,10 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 				dbWriter.update(m_executionMonitor, table, mergeParameters);
 			} catch (final CanceledExecutionException e) {
 				// then
-				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-				actualRowNumbers = m_database.getValidator().queryRowNumbers("users","WHERE \"username\" = 'Sarah'");
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(1));
 				throw e;
 			}

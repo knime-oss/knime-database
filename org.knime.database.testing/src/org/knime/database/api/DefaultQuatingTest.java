@@ -46,7 +46,9 @@ import org.mockito.junit.MockitoRule;
 @SuppressWarnings({ "javadoc", "resource", "boxing" })
 public class DefaultQuatingTest extends AbstractParametrizedDBTest {
 
-	/**Constructor for class DefaultQuatingTest.
+	/**
+	 * Constructor for class DefaultQuatingTest.
+	 * 
 	 * @param testsetName
 	 * @param database
 	 */
@@ -90,11 +92,11 @@ public class DefaultQuatingTest extends AbstractParametrizedDBTest {
 				final DataRow dataRow = dbRowOutput.next();
 				value = dataRow.getCell(0).toString();
 			}
-			Assert.assertThat(value, CoreMatchers.is("1"));			
+			Assert.assertThat(value, CoreMatchers.is("1"));
 		}
 
 	}
-	
+
 	@Test
 	public void canReadFromManuallyInsertedTableWithSELECTFromAPI() throws Exception {
 
@@ -105,7 +107,7 @@ public class DefaultQuatingTest extends AbstractParametrizedDBTest {
 			if (DBType.MY_SQL.equals(m_type)) {
 				stmt.execute("CREATE TABLE `users` (userid INTEGER )");
 				stmt.execute("INSERT INTO `users` VALUES(1)");
-			}else {
+			} else {
 				stmt.execute("CREATE TABLE \"users\" (userid INTEGER )");
 				stmt.execute("INSERT INTO \"users\" VALUES(1)");
 			}
@@ -119,7 +121,6 @@ public class DefaultQuatingTest extends AbstractParametrizedDBTest {
 
 			final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-			
 			SQLQuery sqlQuery = session.getDBStatmentGenerator().createSelectTableStatement(null, "users");
 
 			converterFactories[0] = DBTypeConverterInteger.INSTANCE;
@@ -134,11 +135,10 @@ public class DefaultQuatingTest extends AbstractParametrizedDBTest {
 				final DataRow dataRow = dbRowOutput.next();
 				value = dataRow.getCell(0).toString();
 			}
-			Assert.assertThat(value, CoreMatchers.is("1"));			
+			Assert.assertThat(value, CoreMatchers.is("1"));
 		}
 	}
-	
-	
+
 	@Test
 	public void canReadFromManuallyInsertedTableWithUpperAndLowerCase() throws Exception {
 
@@ -149,12 +149,11 @@ public class DefaultQuatingTest extends AbstractParametrizedDBTest {
 			if (DBType.MY_SQL.equals(m_type)) {
 				stmt.execute("CREATE TABLE `USers` (userid INTEGER )");
 				stmt.execute("INSERT INTO `USers` VALUES(1)");
-			}else {
+			} else {
 				stmt.execute("CREATE TABLE \"USers\" (userid INTEGER )");
 				stmt.execute("INSERT INTO \"USers\" VALUES(1)");
 			}
-				
-			
+
 			final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -178,7 +177,7 @@ public class DefaultQuatingTest extends AbstractParametrizedDBTest {
 				final DataRow dataRow = dbRowOutput.next();
 				value = dataRow.getCell(0).toString();
 			}
-			Assert.assertThat(value, CoreMatchers.is("1"));			
+			Assert.assertThat(value, CoreMatchers.is("1"));
 		}
 	}
 

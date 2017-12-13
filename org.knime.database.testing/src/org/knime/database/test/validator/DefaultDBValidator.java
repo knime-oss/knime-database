@@ -61,9 +61,9 @@ public class DefaultDBValidator implements DBValidator {
 		}
 
 	}
-	
+
 	protected String quoteIdentifier(String identifier) {
-		return "\""+identifier+"\"";
+		return "\"" + identifier + "\"";
 	}
 
 	protected String forMetadataOnly(final String sql) {

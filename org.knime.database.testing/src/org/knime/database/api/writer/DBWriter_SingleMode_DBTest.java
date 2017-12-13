@@ -95,10 +95,10 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			// then
-			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
+			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("users","WHERE \"username\"='Steve'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='Steve'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(1));
 		}
 	}
@@ -129,10 +129,10 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 			dbWriter.delete(executionMonitor, table, deleteParameters);
 
 			// then
-			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
+			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("users","WHERE \"username\"='John'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='John'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 		}
 	}
@@ -165,10 +165,10 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 			dbWriter.update(executionMonitor, table, updateParameters);
 
 			// then
-			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
+			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("users","WHERE \"username\" = 'Sarah'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(2));
 		}
 	}
@@ -202,10 +202,10 @@ public class DBWriter_SingleMode_DBTest extends AbstractParametrizedDBTest {
 			dbWriter.merge(executionMonitor, table, mergeParameters);
 
 			// then
-			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
+			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("users","WHERE \"username\" = 'Sarah'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(3));
 		}
 	}

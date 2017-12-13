@@ -29,21 +29,23 @@ import java.sql.Statement;
  */
 public class MySQLDBValidator extends DefaultDBValidator {
 
-	/**Constructor for class MySQLDBValidator.
+	/**
+	 * Constructor for class MySQLDBValidator.
+	 * 
 	 * @param connection
 	 * @throws SQLException
 	 */
 	public MySQLDBValidator(Connection connection) throws SQLException {
 		super(connection);
 	}
-	
+
 	/**
 	 * {@inheritDoc}
 	 */
 	@Override
 	public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
 
-		String mySQLWhereClause = whereClause.replace("\"", "`");		
+		String mySQLWhereClause = whereClause.replace("\"", "`");
 		String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), mySQLWhereClause);
 
 		try (Statement stmt = m_connection.createStatement(); ResultSet rs = stmt.executeQuery(query)) {
@@ -54,10 +56,10 @@ public class MySQLDBValidator extends DefaultDBValidator {
 			return count;
 		}
 	}
-	
+
 	@Override
 	protected String quoteIdentifier(String identifier) {
-		return "`"+identifier+"`";
+		return "`" + identifier + "`";
 	}
 
 }

@@ -36,7 +36,7 @@ public class DB2Database extends AbstractDatabase<DB2Validator> {
 	private static final DBProperties PROPERTIES = new DBProperties(DBType.IBM_DB2);
 
 	private static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
-	//Register IBM Db2 driver
+	// Register IBM Db2 driver
 	static {
 		if (Boolean.valueOf(PROPERTIES.get(DBProperties.ENABLE))) {
 			final String[] driverFiles = { PROPERTIES.get(DBProperties.DRIVER_PATH) };

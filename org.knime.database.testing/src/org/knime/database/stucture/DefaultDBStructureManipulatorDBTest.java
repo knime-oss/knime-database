@@ -44,7 +44,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Viktor Buria, KNIME.com
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings({ "javadoc", "boxing" })
 public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
 	private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE PUBLIC.TEST_TABLE (COL1 INTEGER NOT NULL, COL2 CHAR(25), "

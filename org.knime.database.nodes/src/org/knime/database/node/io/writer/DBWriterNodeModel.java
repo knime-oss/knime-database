@@ -112,7 +112,10 @@ public class DBWriterNodeModel extends DBNodeModel {
         final boolean failOnError = m_config.getFailOnError().getBooleanValue();
 
         final DataTableRowInput rowInput = new DataTableRowInput(dataTable);
+
+        //FIXME: implement it!
         final KNIME2DBTypeConverterFactory[] converterFactories = null;
+
         final InsertParameters insertParameters =
             new InsertParameters(batchSize, failOnError, rowInput, converterFactories);
 

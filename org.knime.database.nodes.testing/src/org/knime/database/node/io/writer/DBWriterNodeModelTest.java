@@ -26,8 +26,6 @@ import static org.knime.database.node.io.typeconverter.SettingsModelTypeConverte
 import static org.knime.database.node.io.typeconverter.SettingsModelTypeConverter.KEY_TYPE_CONVERT_ID;
 import static org.mockito.Mockito.mock;
 
-import java.sql.JDBCType;
-
 import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.data.DataTableSpec;
@@ -116,16 +114,16 @@ public class DBWriterNodeModelTest extends AbstractDBNodeModelTest<DBWriterNodeM
 		final Config elements = settings.addConfig("DBReaderRowElements");
 
 		// USERID
-		final Config row_0 = elements.addConfig("DBReaderRow_0");
+		final Config row_0 = elements.addConfig("row_0");
 		row_0.addString(KEY_NAME, "USERID");
 		IntCell.TYPE.save(row_0.addConfig(KEY_TYPE));
-		row_0.addString(KEY_TYPE_CONVERT_ID, JDBCType.INTEGER.getName());
+		row_0.addString(KEY_TYPE_CONVERT_ID, "intConverter");
 
 		// USERNAME
-		final Config row_1 = elements.addConfig("DBReaderRow_1");
+		final Config row_1 = elements.addConfig("row_1");
 		row_1.addString(KEY_NAME, "USERNAME");
 		StringCell.TYPE.save(row_1.addConfig(KEY_TYPE));
-		row_1.addString(KEY_TYPE_CONVERT_ID, JDBCType.VARCHAR.getName());
+		row_1.addString(KEY_TYPE_CONVERT_ID, "stringConverter");
 	}
 
 	@Test

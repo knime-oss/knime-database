@@ -54,8 +54,6 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Arrays;
-import java.util.stream.Collectors;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -201,24 +199,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
             autoRollback.commit();
         }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DBTableName table,
-        final DBTableName oldTable, final String[] columns) throws CanceledExecutionException, SQLException {
-
-        String columsString =
-            Arrays.stream(columns).map(m_statementManipulator::quoteIdentifier).collect(Collectors.joining(", "));
-
-        String queryString = String.format("SELECT %s FROM %s", columsString,
-            m_statementManipulator.getSQLTableName(oldTable.getSchemaName(), oldTable.getName()));
-
-        SQLQuery query = new SQLQuery(queryString);
-        createTableAsSelect(executionMonitor, table, query);
-
     }
 
 }

@@ -33,6 +33,7 @@ import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBType;
+import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
@@ -198,11 +199,14 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 			Assert.assertThat(m_validator.hasTable(oldUserTable), is(TRUE));
 			Assert.assertThat(m_validator.hasTable(newUserTable), is(FALSE));
 
-			// when
 			final DBTableName newTable = new DBTableName(newUserTable, "");
-			final DBTableName oldTable = new DBTableName(oldUserTable, "");
 
-			structureManipulator.createTableAsSelect(executionMonitor, newTable, oldTable, new String[] { "userid", "username" });
+			String queryString = DBType.MY_SQL.equals(m_type) ? "SELECT `userid`, `username` FROM `" + oldUserTable + "`"
+					: "SELECT \"userid\", \"username\" FROM \"" + oldUserTable + "\"";
+
+			final SQLQuery query = new SQLQuery(queryString);
+
+			structureManipulator.createTableAsSelect(executionMonitor, newTable, query);
 
 			// then
 			Assert.assertThat(m_validator.hasTable(newUserTable), is(TRUE));

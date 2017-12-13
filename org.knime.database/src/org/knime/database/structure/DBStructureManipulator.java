@@ -91,15 +91,4 @@ public interface DBStructureManipulator {
     void createTableAsSelect(ExecutionMonitor executionMonitor, DBTableName table, SQLQuery sql)
         throws CanceledExecutionException, SQLException;
 
-    /**
-     * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBTableName} that describes the table that should be created
-     * @param oldTable the {@link DBTableName} that give the table from copy
-     * @param columns to copy from old table to new
-     * @throws CanceledExecutionException if the user has canceled the operation
-     * @throws SQLException
-     */
-    void createTableAsSelect(ExecutionMonitor executionMonitor, DBTableName table, DBTableName oldTable,
-        String[] columns) throws CanceledExecutionException, SQLException;
-
 }

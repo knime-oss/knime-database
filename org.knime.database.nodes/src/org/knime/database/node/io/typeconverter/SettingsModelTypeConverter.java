@@ -61,15 +61,9 @@ import org.knime.core.node.defaultnodesettings.SettingsModel;
  *
  * @author Viktor Buria, KNIME
  */
-public abstract class TypeConverterSettingsModel<T> extends SettingsModel {
+public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(TypeConverterSettingsModel.class);
-
-    protected static final int LIMIT_OF_COLUMNS_IN_UI_WARNING = 5;
-
-    protected static final int NUMBER_OF_COLUMNS_IN_UI_WARNING = 3;
-
-    //private static final String ELEMENTS_KEY = "DBReaderRowElements";
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(SettingsModelTypeConverter.class);
 
     /**
      * Name of column
@@ -92,7 +86,7 @@ public abstract class TypeConverterSettingsModel<T> extends SettingsModel {
 
     protected List<TypeConverterTableRow<T>> m_rows = new ArrayList<>();
 
-    public TypeConverterSettingsModel(final String config, final TypeConverterTableModel<T> tableModel) {
+    public SettingsModelTypeConverter(final String config, final TypeConverterTableModel<T> tableModel) {
         m_config = config;
         m_tableModel = tableModel;
     }
@@ -122,7 +116,7 @@ public abstract class TypeConverterSettingsModel<T> extends SettingsModel {
      */
     @Override
     protected String getModelTypeID() {
-        return "SMID_typeselector";
+        return "SMID_typeconverter";
     }
 
     /**
@@ -139,7 +133,6 @@ public abstract class TypeConverterSettingsModel<T> extends SettingsModel {
     @Override
     protected void saveSettingsForDialog(final NodeSettingsWO settings) throws InvalidSettingsException {
         saveSettingsForModel(settings);
-
     }
 
     /**
@@ -176,7 +169,7 @@ public abstract class TypeConverterSettingsModel<T> extends SettingsModel {
         final NodeSettingsWO root = settings.addNodeSettings(m_config);
         int idx = 0;
         for (TypeConverterTableRow<T> row : m_rows) {
-            final NodeSettingsWO cfg = root.addNodeSettings("DBReaderRow" + "_" + idx++);
+            final NodeSettingsWO cfg = root.addNodeSettings("row" + "_" + idx++);
             saveTableRowTo(row, cfg);
         }
     }

@@ -101,7 +101,7 @@ class TypeConverterTableMouseListener<T> extends MouseAdapter {
             menu.add(createSelectColumnsFromTypeSubMenu(table, tableModel));
 
             if (table.getSelectedRowCount() != 0) {
-                menu.add(m_typeSelectorHelper.fillSetColumnTypeMenu(new JMenu("Set type to"), table, tableModel));
+                menu.add(m_typeSelectorHelper.fillConvertToTypeMenu(new JMenu("Set type to"), table, tableModel));
             }
 
             menu.show(ev.getComponent(), ev.getX(), ev.getY());

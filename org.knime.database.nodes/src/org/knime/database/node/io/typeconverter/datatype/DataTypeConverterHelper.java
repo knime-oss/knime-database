@@ -46,7 +46,7 @@
  * History
  *   Dec 12, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.writer.util;
+package org.knime.database.node.io.typeconverter.datatype;
 
 import static org.knime.database.node.io.typeconverter.TypeConverterTableModel.COLUMN_CONVERT_TO_TYPE_IDX;
 
@@ -69,7 +69,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
- * @author Viktor_Buria
+ * @author Viktor Buria, KNIME
  */
 public class DataTypeConverterHelper implements TypeConverterHelper<DataType> {
 
@@ -83,13 +83,13 @@ public class DataTypeConverterHelper implements TypeConverterHelper<DataType> {
         this.m_typeConverterRegistry = typeConverterRegistry;
     }
 
-    // TypeSelectorTableMouseListener
+    // TypeConverterTableMouseListener
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public JMenu fillSetColumnTypeMenu(final JMenu menu, final JTable table, final TypeConverterTableModel<DataType> tableModel) {
+    public JMenu fillConvertToTypeMenu(final JMenu menu, final JTable table, final TypeConverterTableModel<DataType> tableModel) {
         DataType[] dataTypes = getSelectedDataTypes(table, tableModel);
         List<KNIME2DBTypeConverterFactory> converterFactories =
             m_typeConverterRegistry.getAvailableConverterFactories(dataTypes);
@@ -116,7 +116,7 @@ public class DataTypeConverterHelper implements TypeConverterHelper<DataType> {
             .distinct().toArray(DataType[]::new);
     }
 
-    // TypeSelectorCellEditor
+    // TypeConverterCellEditor
 
     /**
      * {@inheritDoc}

@@ -63,6 +63,7 @@ class TypeCellRenderer extends DefaultTableCellRenderer {
      */
     @Override
     protected void setValue(final Object value) {
+        @SuppressWarnings("rawtypes")
         TypeUI type = (TypeUI)value;
         if (type == null) {
             setText("");

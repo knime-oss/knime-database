@@ -46,7 +46,7 @@
  * History
  *   Dec 12, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.writer.util;
+package org.knime.database.node.io.typeconverter.datatype;
 
 import javax.swing.Icon;
 

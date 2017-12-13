@@ -63,7 +63,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.metadata.dialog.DBTableSelectorDialogComponent;
 import org.knime.database.node.io.typeconverter.TypeConverterDialogComponent;
 import org.knime.database.node.io.typeconverter.TypeConverterHelper;
-import org.knime.database.node.io.writer.util.DataTypeConverterHelper;
+import org.knime.database.node.io.typeconverter.datatype.DataTypeConverterHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**

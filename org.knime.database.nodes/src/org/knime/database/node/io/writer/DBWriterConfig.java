@@ -57,7 +57,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
-import org.knime.database.node.io.writer.util.DataTypeConverterSettingsModel;
+import org.knime.database.node.io.typeconverter.datatype.SettingsModelDataTypeConverter;
 
 /**
  *
@@ -74,8 +74,8 @@ public class DBWriterConfig implements Cloneable {
 
     private final SettingsModelBoolean m_failOnErrorModel = new SettingsModelBoolean("failOnError", true);
 
-    private final DataTypeConverterSettingsModel m_typeConverterSettingsModel =
-        new DataTypeConverterSettingsModel("DBReaderRowElements");
+    private final SettingsModelDataTypeConverter m_typeConverterModel =
+        new SettingsModelDataTypeConverter("DBReaderRowElements");
 
     /**
      * @return the TableSelector component model
@@ -101,8 +101,8 @@ public class DBWriterConfig implements Cloneable {
     /**
      * @return the TypeSelector component model
      */
-    public DataTypeConverterSettingsModel getTypeSelector() {
-        return m_typeConverterSettingsModel;
+    public SettingsModelDataTypeConverter getTypeSelector() {
+        return m_typeConverterModel;
     }
 
     /**
@@ -125,7 +125,7 @@ public class DBWriterConfig implements Cloneable {
         m_tableSelectorModel.saveSettingsTo(settings);
         m_batchSizeModel.saveSettingsTo(settings);
         m_failOnErrorModel.saveSettingsTo(settings);
-        m_typeConverterSettingsModel.saveSettingsTo(settings);
+        m_typeConverterModel.saveSettingsTo(settings);
     }
 
     /**
@@ -136,7 +136,7 @@ public class DBWriterConfig implements Cloneable {
         m_tableSelectorModel.loadSettingsFrom(settings);
         m_batchSizeModel.loadSettingsFrom(settings);
         m_failOnErrorModel.loadSettingsFrom(settings);
-        m_typeConverterSettingsModel.loadSettingsFrom(settings);
+        m_typeConverterModel.loadSettingsFrom(settings);
     }
 
     /**
@@ -153,7 +153,7 @@ public class DBWriterConfig implements Cloneable {
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException("Invalide settings", e);
         }
-        m_typeConverterSettingsModel.loadSettingsForDialog(settings, specs);
+        m_typeConverterModel.loadSettingsForDialog(settings, specs);
     }
 
 }

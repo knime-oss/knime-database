@@ -46,7 +46,7 @@
  * History
  *   Dec 11, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.writer.util;
+package org.knime.database.node.io.typeconverter.datatype;
 
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
@@ -65,7 +65,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBSession;
-import org.knime.database.node.io.typeconverter.TypeConverterSettingsModel;
+import org.knime.database.node.io.typeconverter.SettingsModelTypeConverter;
 import org.knime.database.node.io.typeconverter.TypeConverterTableModel;
 import org.knime.database.node.io.typeconverter.TypeConverterTableRow;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -74,11 +74,15 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
- * @author Viktor_Buria, KNIME
+ * @author Viktor Buria, KNIME
  */
-public class DataTypeConverterSettingsModel extends TypeConverterSettingsModel<DataType> {
+public class SettingsModelDataTypeConverter extends SettingsModelTypeConverter<DataType> {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DataTypeConverterSettingsModel.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(SettingsModelDataTypeConverter.class);
+
+    private static final int LIMIT_OF_COLUMNS_IN_UI_WARNING = 5;
+
+    private static final int NUMBER_OF_COLUMNS_IN_UI_WARNING = 3;
 
     /**
      * {@inheritDoc}
@@ -103,7 +107,7 @@ public class DataTypeConverterSettingsModel extends TypeConverterSettingsModel<D
     /**
      * @param config
      */
-    public DataTypeConverterSettingsModel(final String config) {
+    public SettingsModelDataTypeConverter(final String config) {
         super(config, new TypeConverterTableModel<>(new String[]{"KNIME Column Name", "KNIME Type", "Database Type"}));
     }
 

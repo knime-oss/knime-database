@@ -78,7 +78,7 @@ public class TypeConverterDialogComponent<T> extends DialogComponent {
 
     private final TypeConverterHelper<T> m_typeSelectorHelper;
 
-    public TypeConverterDialogComponent(final TypeConverterSettingsModel model,
+    public TypeConverterDialogComponent(final SettingsModelTypeConverter model,
         final TypeConverterHelper typeSelectorHelper) {
         super(model);
         m_typeSelectorHelper = typeSelectorHelper;

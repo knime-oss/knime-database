@@ -57,7 +57,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
- * @author Viktor_Buria
+ * @author Viktor Buria, KNIME
  */
 public interface TypeConverterHelper<T> {
 
@@ -76,7 +76,7 @@ public interface TypeConverterHelper<T> {
      * @param tableModel
      * @return
      */
-    JMenu fillSetColumnTypeMenu(JMenu menu, JTable table, TypeConverterTableModel<T> tableModel);
+    JMenu fillConvertToTypeMenu(JMenu menu, JTable table, TypeConverterTableModel<T> tableModel);
 
     // TypeSelectorCellEditor
 

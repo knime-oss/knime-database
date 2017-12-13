@@ -46,23 +46,31 @@
  * History
  *   Dec 12, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node.io.typeconverter.datatype;
+package org.knime.database.node.io.typeconverter.domain;
+
+import java.sql.SQLType;
+import java.util.Optional;
 
 import javax.swing.Icon;
 
-import org.knime.core.data.DataType;
 import org.knime.database.node.io.typeconverter.TypeUI;
 
 /**
+ * Implementation of TypeUI interface for the SQL type
  *
  * @author Viktor Buria, KNIME
  */
-public class DataTypeUI implements TypeUI<DataType> {
+public class SQLTypeUI implements TypeUI<SQLType> {
 
-    private DataType m_dataType;
+    private final SQLType m_sqlType;
 
-    public DataTypeUI(final DataType dataType) {
-        m_dataType = dataType;
+    /**
+     * Constructor
+     *
+     * @param sqlType the SQL type
+     */
+    public SQLTypeUI(final SQLType sqlType) {
+        m_sqlType = sqlType;
     }
 
     /**
@@ -70,23 +78,23 @@ public class DataTypeUI implements TypeUI<DataType> {
      */
     @Override
     public String getName() {
-        return m_dataType.getName();
+        return m_sqlType.getName();
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public Icon getIcon() {
-        return m_dataType.getIcon();
+    public Optional<Icon> getIcon() {
+        return Optional.empty();
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public DataType getRawValue() {
-        return m_dataType;
+    public SQLType getRawValue() {
+        return m_sqlType;
     }
 
     @Override

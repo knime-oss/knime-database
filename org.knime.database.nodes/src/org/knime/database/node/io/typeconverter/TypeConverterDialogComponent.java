@@ -67,21 +67,31 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
+ * The Type Converter dialog component
  *
  * @author Viktor Buria, KNIME
+ * @param <T> a type for conversion
+ * @param <CT> a type after conversion
  */
-public class TypeConverterDialogComponent<T> extends DialogComponent {
+public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
 
     private static final int PANEL_DEFAULT_WIDTH = 720;
 
     private static final int PANEL_DEFAULT_HEIGHT = 380;
 
-    private final TypeConverterHelper<T> m_typeSelectorHelper;
+    private final TypeConverterHelper<T, CT> m_typeSelectorHelper;
 
+    /**
+     * Constructor
+     *
+     * @param model the settings model
+     * @param typeConverterHelper the type converter helper to provide type specific operations
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public TypeConverterDialogComponent(final SettingsModelTypeConverter model,
-        final TypeConverterHelper typeSelectorHelper) {
+        final TypeConverterHelper<T, CT> typeConverterHelper) {
         super(model);
-        m_typeSelectorHelper = typeSelectorHelper;
+        m_typeSelectorHelper = typeConverterHelper;
 
         final JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
@@ -89,15 +99,15 @@ public class TypeConverterDialogComponent<T> extends DialogComponent {
         final JTable table = new JTable(model.getTableModel());
         table.getTableHeader().setReorderingAllowed(false);
         table.setFillsViewportHeight(true);
-        table.addMouseListener(new TypeConverterTableMouseListener<T>(typeSelectorHelper));
+        table.addMouseListener(new TypeConverterTableMouseListener<>(typeConverterHelper));
         final JScrollPane scrollPane = new JScrollPane(table);
 
         final TableColumnModel tableModel = table.getColumnModel();
         tableModel.getColumn(COLUMN_TYPE_IDX).setCellRenderer(new TypeCellRenderer());
 
         TableColumn sqlTypeColumn = tableModel.getColumn(COLUMN_CONVERT_TO_TYPE_IDX);
-        sqlTypeColumn.setCellEditor(new TypeConverterCellEditor(typeSelectorHelper));
-        sqlTypeColumn.setCellRenderer(new ConvertToTypeCellRenderer(typeSelectorHelper));
+        sqlTypeColumn.setCellEditor(new ConvertToTypeCellEditor(typeConverterHelper));
+        sqlTypeColumn.setCellRenderer(new ConvertToTypeCellRenderer(typeConverterHelper));
 
         panel.add(scrollPane);
 
@@ -105,6 +115,7 @@ public class TypeConverterDialogComponent<T> extends DialogComponent {
     }
 
     /**
+     * Set DB type converter registry
      * @param typeConverterRegistry
      */
     public void setDBTypeConverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {

@@ -50,6 +50,8 @@ package org.knime.database.node.io.writer;
 
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
+import java.sql.SQLType;
+
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
@@ -63,7 +65,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.metadata.dialog.DBTableSelectorDialogComponent;
 import org.knime.database.node.io.typeconverter.TypeConverterDialogComponent;
 import org.knime.database.node.io.typeconverter.TypeConverterHelper;
-import org.knime.database.node.io.typeconverter.datatype.DataTypeConverterHelper;
+import org.knime.database.node.io.typeconverter.datatype.DataToSQLTypeConverterHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
@@ -83,10 +85,10 @@ public class DBWriterNodeDialog extends DefaultNodeSettingsPane {
     private final DialogComponentBoolean m_failOnError =
         new DialogComponentBoolean(m_config.getFailOnError(), "Fail if an error occurs");
 
-    TypeConverterHelper<DataType> m_typeSelectorHelper = new DataTypeConverterHelper();
+    private final TypeConverterHelper<DataType, SQLType> m_typeSelectorHelper = new DataToSQLTypeConverterHelper();
 
-    private final TypeConverterDialogComponent<DataType> m_typeSelector =
-        new TypeConverterDialogComponent<>(m_config.getTypeSelector(), m_typeSelectorHelper);
+    private final TypeConverterDialogComponent<DataType, SQLType> m_typeSelector =
+        new TypeConverterDialogComponent<>(m_config.getTypeConverter(), m_typeSelectorHelper);
 
     /**
      * Default Constructor.

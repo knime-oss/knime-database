@@ -80,7 +80,7 @@ public interface DBTypeConverterRegistry {
 
     /**
      * Returns all converters that are compatible with the given {@link SQLType} and that are not deprecated.
-     * 
+     *
      * @param type the {@link SQLType} to get the converter for
      * @return the {@link DB2KNIMETypeConverterFactory} array of supported types
      */
@@ -106,7 +106,7 @@ public interface DBTypeConverterRegistry {
 
     /**
      * Returns all converters that are compatible with the given {@link DataType} and that are not deprecated.
-     * 
+     *
      * @param knimeType the KNIME {@link DataType} to get the converter for
      * @return the {@link KNIME2DBTypeConverterFactory} array of supported types
      */
@@ -159,13 +159,13 @@ public interface DBTypeConverterRegistry {
     Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes();
 
     /**
-     * @param sqlTypes list of {@link SQLType}
+     * @param sqlTypes array of {@link SQLType}
      * @return available converters that fits all given {@link SQLType}
      */
-    List<DB2KNIMETypeConverterFactory> getAvailableConverterFactories(List<SQLType> sqlTypes);
+    List<DB2KNIMETypeConverterFactory> getAvailableConverterFactories(SQLType[] sqlTypes);
 
     /**
-     * @param selectedSqlTypes list of {@link DataType}
+     * @param dataTypes array of {@link DataType}
      * @return available converters that fits all given {@link DataType}
      */
     List<KNIME2DBTypeConverterFactory> getAvailableConverterFactories(DataType[] dataTypes);

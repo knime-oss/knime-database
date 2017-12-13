@@ -56,10 +56,13 @@ import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
+ * The interface contains bunch of type specific operations
  *
  * @author Viktor Buria, KNIME
+ * @param <T> a type for conversion
+ * @param <CT> a type after conversion
  */
-public interface TypeConverterHelper<T> {
+public interface TypeConverterHelper<T, CT> {
 
     /**
      * To update DB Type Converter Registry
@@ -74,7 +77,7 @@ public interface TypeConverterHelper<T> {
      * @param menu
      * @param table
      * @param tableModel
-     * @return
+     * @return the menu object from the parameters
      */
     JMenu fillConvertToTypeMenu(JMenu menu, JTable table, TypeConverterTableModel<T> tableModel);
 
@@ -83,14 +86,14 @@ public interface TypeConverterHelper<T> {
     /**
      * @param table
      * @param row
-     * @return
+     * @return the arrays of converter factories
      */
     DBTypeConverterFactory[] getSupportedConverters(JTable table, int row);
 
     /**
      * @param converterId
-     * @return
+     * @return the type wrapper to be represented on UI
      */
-    String converterToCellValue(String converterId);
+    TypeUI<CT> converterToCellValue(String converterId);
 
 }

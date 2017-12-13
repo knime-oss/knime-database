@@ -61,21 +61,22 @@ import javax.swing.ListCellRenderer;
 import org.knime.database.types.DBTypeConverterFactory;
 
 /**
+ * The Cell Editor implementation for the "converted to type" column
  *
  * @author Mor Kalla, KNIME
  */
-class TypeConverterCellEditor extends DefaultCellEditor {
+class ConvertToTypeCellEditor<CT> extends DefaultCellEditor {
 
     private static final long serialVersionUID = 4949901182592278076L;
 
-    private final TypeConverterHelper m_typeSelectorHelper;
+    private final TypeConverterHelper<?, CT> m_typeSelectorHelper;
 
     /**
      * Constructor with a given combobox.
      *
      * @param typeSelectorHelper
      */
-    public TypeConverterCellEditor(final TypeConverterHelper typeSelectorHelper) {
+    public ConvertToTypeCellEditor(final TypeConverterHelper<?, CT> typeSelectorHelper) {
         super(new JComboBox<String>());
         getComponent().setRenderer(new ConverterTableListCellRenderer());
         m_typeSelectorHelper = typeSelectorHelper;
@@ -125,9 +126,11 @@ class TypeConverterCellEditor extends DefaultCellEditor {
                 setForeground(list.getForeground());
             }
 
-            setText(m_typeSelectorHelper.converterToCellValue(value));
-            //TODO: load icon
-            //setIcon(dataType.getIcon());
+            final TypeUI<CT> toType = m_typeSelectorHelper.converterToCellValue(value);
+            setText(toType.getName());
+            if(toType.getIcon().isPresent()) {
+                setIcon(toType.getIcon().get());
+            }
 
             return this;
         }

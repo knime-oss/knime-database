@@ -57,6 +57,7 @@ import javax.swing.table.AbstractTableModel;
  *
  * @author Mor_Kalla
  */
+@Deprecated
 public class DBReaderTableModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;

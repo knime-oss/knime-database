@@ -70,6 +70,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Mor_Kalla
  */
+@Deprecated
 public class DBReaderConfig implements Cloneable {
 
     private final static String ELEMENTS_KEY = "DBReaderRowElements";

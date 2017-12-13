@@ -69,6 +69,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Mor_Kalla
  */
+@Deprecated
 public class DBReaderCellEditor extends DefaultCellEditor {
 
     private static final long serialVersionUID = -1797329891849973788L;

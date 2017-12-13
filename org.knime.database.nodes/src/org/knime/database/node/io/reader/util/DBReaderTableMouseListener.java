@@ -57,6 +57,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
+import java.util.stream.IntStream;
 
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
@@ -72,6 +73,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Mor_Kalla
  */
+@Deprecated
 public class DBReaderTableMouseListener extends MouseAdapter {
 
     private DBTypeConverterRegistry m_dbTypeConverterRegistry;
@@ -161,7 +163,7 @@ public class DBReaderTableMouseListener extends MouseAdapter {
     private JMenu createSetColumnTypeMenu(final JTable table, final DBReaderTableModel tableModel) {
         final JMenu subMenu = new JMenu("Set type to");
 
-        List<SQLType> selectedSQLTypes = getSelectedSQLTypes(table, tableModel);
+        SQLType[] selectedSQLTypes = getSelectedSQLTypes(table, tableModel);
         List<DB2KNIMETypeConverterFactory> converterFactories =
             m_dbTypeConverterRegistry.getAvailableConverterFactories(selectedSQLTypes);
 
@@ -179,17 +181,11 @@ public class DBReaderTableMouseListener extends MouseAdapter {
         return subMenu;
     }
 
-    private List<SQLType> getSelectedSQLTypes(final JTable table, final DBReaderTableModel tableModel) {
+    private SQLType[] getSelectedSQLTypes(final JTable table, final DBReaderTableModel tableModel) {
         int[] selectedRowsIndexes = table.getSelectedRows();
 
-        List<SQLType> selectedSqlTypes = new ArrayList<>();
-        for (int i = 0; i < selectedRowsIndexes.length; i++) {
-            SQLType sqlType = tableModel.getElement(selectedRowsIndexes[i]).getSqlType();
-            if (!selectedSqlTypes.contains(sqlType)) {
-                selectedSqlTypes.add(sqlType);
-            }
-        }
-        return selectedSqlTypes;
+        return IntStream.of(selectedRowsIndexes).mapToObj(rowIndex -> tableModel.getElement(rowIndex).getSqlType())
+            .distinct().toArray(SQLType[]::new);
     }
 
 }

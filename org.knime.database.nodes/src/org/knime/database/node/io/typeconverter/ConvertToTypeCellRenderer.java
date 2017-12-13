@@ -51,20 +51,20 @@ package org.knime.database.node.io.typeconverter;
 import javax.swing.table.DefaultTableCellRenderer;
 
 /**
- *
+ * A Cell Render for the "convert to type" column
  * @author Viktor Buria, KNIME
  */
-class ConvertToTypeCellRenderer extends DefaultTableCellRenderer {
+class ConvertToTypeCellRenderer<CT> extends DefaultTableCellRenderer {
 
     private static final long serialVersionUID = -1123885599325831093L;
 
-    private final TypeConverterHelper m_typeSelectorHelper;
+    private final TypeConverterHelper<?, CT> m_typeConverterHelper;
 
     /**
-     * @param typeSelectorHelper
+     * @param typeConverterHelper
      */
-    public ConvertToTypeCellRenderer(final TypeConverterHelper typeSelectorHelper) {
-        m_typeSelectorHelper = typeSelectorHelper;
+    public ConvertToTypeCellRenderer(final TypeConverterHelper<?, CT> typeConverterHelper) {
+        m_typeConverterHelper = typeConverterHelper;
     }
 
     /**
@@ -72,14 +72,15 @@ class ConvertToTypeCellRenderer extends DefaultTableCellRenderer {
      */
     @Override
     protected void setValue(final Object value) {
-        String converterId = (String)value;
+        final String converterId = (String)value;
         if (converterId == null) {
             setText("");
         } else {
-
-            setText(m_typeSelectorHelper.converterToCellValue(converterId));
-            //TODO: Provide Icon
-            //setIcon(sqlType.getIcon());
+            final TypeUI<CT> type = m_typeConverterHelper.converterToCellValue(converterId);
+            setText(type.getName());
+            if (type.getIcon().isPresent()) {
+                setIcon(type.getIcon().get());
+            }
         }
     }
 

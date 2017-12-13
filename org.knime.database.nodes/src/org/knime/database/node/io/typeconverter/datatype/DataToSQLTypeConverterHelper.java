@@ -63,6 +63,9 @@ import javax.swing.JTable;
 import org.knime.core.data.DataType;
 import org.knime.database.node.io.typeconverter.TypeConverterHelper;
 import org.knime.database.node.io.typeconverter.TypeConverterTableModel;
+import org.knime.database.node.io.typeconverter.TypeUI;
+import org.knime.database.node.io.typeconverter.domain.DataTypeUI;
+import org.knime.database.node.io.typeconverter.domain.SQLTypeUI;
 import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
@@ -71,7 +74,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Viktor Buria, KNIME
  */
-public class DataTypeConverterHelper implements TypeConverterHelper<DataType> {
+public class DataToSQLTypeConverterHelper implements TypeConverterHelper<DataType, SQLType> {
 
     private DBTypeConverterRegistry m_typeConverterRegistry;
 
@@ -83,7 +86,7 @@ public class DataTypeConverterHelper implements TypeConverterHelper<DataType> {
         this.m_typeConverterRegistry = typeConverterRegistry;
     }
 
-    // TypeConverterTableMouseListener
+    /********************* TypeConverterTableMouseListener *********************/
 
     /**
      * {@inheritDoc}
@@ -116,7 +119,7 @@ public class DataTypeConverterHelper implements TypeConverterHelper<DataType> {
             .distinct().toArray(DataType[]::new);
     }
 
-    // TypeConverterCellEditor
+    /********************* TypeConverterCellEditor *********************/
 
     /**
      * {@inheritDoc}
@@ -131,13 +134,11 @@ public class DataTypeConverterHelper implements TypeConverterHelper<DataType> {
      * {@inheritDoc}
      */
     @Override
-    public String converterToCellValue(final String converterId) {
+    public TypeUI<SQLType> converterToCellValue(final String converterId) {
         Optional<KNIME2DBTypeConverterFactory> converter = m_typeConverterRegistry.getKNIME2DBConverter(converterId);
         if (converter.isPresent()) {
             SQLType sqlType = converter.get().getSQLType();
-            return sqlType.getName();
-            //TODO: load icon
-            //setIcon(dataType.getIcon());
+            return new SQLTypeUI(sqlType);
         } else {
             throw new IllegalArgumentException(String.format("Converter [%s] doesn't exists", converterId));
         }

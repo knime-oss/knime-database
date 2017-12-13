@@ -49,8 +49,10 @@
 package org.knime.database.node.io.typeconverter;
 
 /**
+ * This class contains representation of TypeConverter table row
  *
  * @author Viktor Buria, KNIME
+ * @param <T> a type for conversion
  */
 public class TypeConverterTableRow<T> implements Comparable<TypeConverterTableRow<T>> {
 
@@ -61,6 +63,8 @@ public class TypeConverterTableRow<T> implements Comparable<TypeConverterTableRo
     private String m_typeConverterId;
 
     /**
+     *  Constructor
+     *
      * @param name - database name column's value
      * @param type - KNIME type column's value
      * @param typeConverterId - SQL type column's value
@@ -79,7 +83,7 @@ public class TypeConverterTableRow<T> implements Comparable<TypeConverterTableRo
     }
 
     /**
-     * @return the Type
+     * @return the type
      */
     public TypeUI<T> getType() {
         return m_type;
@@ -133,6 +137,7 @@ public class TypeConverterTableRow<T> implements Comparable<TypeConverterTableRo
         if (getClass() != obj.getClass()) {
             return false;
         }
+        @SuppressWarnings("unchecked")
         TypeConverterTableRow<T> other = (TypeConverterTableRow<T>)obj;
         if (m_type == null) {
             if (other.m_type != null) {

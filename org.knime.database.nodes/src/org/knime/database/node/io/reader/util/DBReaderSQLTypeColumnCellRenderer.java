@@ -56,6 +56,7 @@ import javax.swing.table.DefaultTableCellRenderer;
  *
  * @author Mor_Kalla
  */
+@Deprecated
 public class DBReaderSQLTypeColumnCellRenderer extends DefaultTableCellRenderer {
 
 

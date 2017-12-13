@@ -56,8 +56,10 @@ import javax.swing.table.AbstractTableModel;
 import org.apache.commons.lang3.Validate;
 
 /**
+ * A Type Converter's table model
  *
  * @author Viktor Buria, KNIME
+ * @param <T> a type for conversion
  */
 public class TypeConverterTableModel<T> extends AbstractTableModel {
 
@@ -82,7 +84,7 @@ public class TypeConverterTableModel<T> extends AbstractTableModel {
 
     private final String[] m_colNames;
 
-    private List<TypeConverterTableRow<T>> m_elements = new ArrayList<>();
+    private List<TypeConverterTableRow<T>> m_rows = new ArrayList<>();
 
     /**
      * Constructor
@@ -104,7 +106,7 @@ public class TypeConverterTableModel<T> extends AbstractTableModel {
      */
     @Override
     public int getRowCount() {
-        return m_elements.size();
+        return m_rows.size();
     }
 
     /**
@@ -132,10 +134,10 @@ public class TypeConverterTableModel<T> extends AbstractTableModel {
     }
 
     /**
-     * @param elements the m_elements to set
+     * @param rows the m_elements to set
      */
-    public void updateElements(final List<TypeConverterTableRow<T>> elements) {
-        this.m_elements = elements;
+    public void updateRows(final List<TypeConverterTableRow<T>> rows) {
+        this.m_rows = rows;
     }
 
     /**
@@ -166,7 +168,7 @@ public class TypeConverterTableModel<T> extends AbstractTableModel {
         if (row < 0 || getRowCount() <= row) {
             throw new IllegalArgumentException("Invalid row index: " + row);
         }
-        return m_elements.get(row);
+        return m_rows.get(row);
     }
 
     /**
@@ -174,7 +176,7 @@ public class TypeConverterTableModel<T> extends AbstractTableModel {
      */
     @Override
     public Object getValueAt(final int row, final int column) {
-        final TypeConverterTableRow<T> rowData = m_elements.get(row);
+        final TypeConverterTableRow<T> rowData = m_rows.get(row);
         switch (column) {
             case COLUMN_NAME_IDX:
                 return rowData.getName();

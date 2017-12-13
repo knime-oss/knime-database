@@ -57,7 +57,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
-import org.knime.database.node.io.typeconverter.datatype.SettingsModelDataTypeConverter;
+import org.knime.database.node.io.typeconverter.datatype.SettingsModelDataToSQLTypeConverter;
 
 /**
  *
@@ -74,8 +74,8 @@ public class DBWriterConfig implements Cloneable {
 
     private final SettingsModelBoolean m_failOnErrorModel = new SettingsModelBoolean("failOnError", true);
 
-    private final SettingsModelDataTypeConverter m_typeConverterModel =
-        new SettingsModelDataTypeConverter("DBReaderRowElements");
+    private final SettingsModelDataToSQLTypeConverter m_typeConverterModel =
+        new SettingsModelDataToSQLTypeConverter("DBWriterRowElements");
 
     /**
      * @return the TableSelector component model
@@ -101,21 +101,8 @@ public class DBWriterConfig implements Cloneable {
     /**
      * @return the TypeSelector component model
      */
-    public SettingsModelDataTypeConverter getTypeSelector() {
+    public SettingsModelDataToSQLTypeConverter getTypeConverter() {
         return m_typeConverterModel;
-    }
-
-    /**
-     * @return the clone object of DBReaderConfig
-     * @throws InvalidSettingsException
-     */
-    public DBWriterConfig cloneObject() throws InvalidSettingsException {
-        try {
-            return (DBWriterConfig)super.clone();
-        } catch (CloneNotSupportedException e) {
-            LOGGER.debug("Problem while cloning DBReaderConfig object.", e);
-            throw new InvalidSettingsException("Something went wrong. Please check the logs.");
-        }
     }
 
     /**

@@ -49,6 +49,7 @@
 package org.knime.database.node.io.typeconverter;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.knime.core.node.InvalidSettingsException;
@@ -60,6 +61,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModel;
 /**
  *
  * @author Viktor Buria, KNIME
+ * @param <T>
  */
 public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
 
@@ -80,35 +82,79 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
      */
     public static final String KEY_TYPE_CONVERT_ID = "typeConvertID";
 
-    protected final String m_config;
+    /**
+     * The name of configuration
+     */
+    protected final String m_configName;
 
+    /**
+     * The table model
+     */
     protected final TypeConverterTableModel<T> m_tableModel;
 
+    /**
+     * The table rows with a payload
+     */
     protected List<TypeConverterTableRow<T>> m_rows = new ArrayList<>();
 
+    /**
+     * Constructor
+     *
+     * @param config the name of configuration
+     * @param tableModel the type converter table model
+     */
     public SettingsModelTypeConverter(final String config, final TypeConverterTableModel<T> tableModel) {
-        m_config = config;
+        m_configName = config;
         m_tableModel = tableModel;
     }
 
+    /**
+     * Store table row to the Node settings
+     *
+     * @param tableRow the table row to store
+     * @param settings the Node settings
+     */
     abstract protected void saveTableRowTo(final TypeConverterTableRow<T> tableRow, final NodeSettingsWO settings);
 
+    /**
+     * @param settings the Node settings
+     * @return the restored table row from the Node settings
+     * @throws InvalidSettingsException throw this exception if table row can't be restored
+     */
     abstract protected TypeConverterTableRow<T> loadTableRowFrom(final NodeSettingsRO settings)
         throws InvalidSettingsException;
 
-    abstract protected TypeConverterTableRow<T> createTableRow(final String name, final T type, final String typeConverterId);
+    /**
+     *
+     * Create a new table row
+     *
+     * @param name the name
+     * @param type the type for conversion
+     * @param typeConverterId the type converter's key
+     * @return the new table row
+     */
+    abstract protected TypeConverterTableRow<T> createTableRow(final String name, final T type,
+        final String typeConverterId);
 
+    /**
+     * @return the table model
+     */
     public TypeConverterTableModel<T> getTableModel() {
         return m_tableModel;
     }
 
     /**
-     * {@inheritDoc}
+     * @return the list of table rows
      */
-    @Override
-    protected <T extends SettingsModel> T createClone() {
-        // TK_TODO Auto-generated method stub
-        return null;
+    public List<TypeConverterTableRow<T>> getRows() {
+        return Collections.unmodifiableList(m_rows);
+    }
+
+    /**
+     * @return <code>true</code> when table model has rows, otherwise <code>false</code>
+     */
+    public boolean isEmpty() {
+        return m_rows.isEmpty();
     }
 
     /**
@@ -124,7 +170,7 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
      */
     @Override
     protected String getConfigName() {
-        return m_config;
+        return m_configName;
     }
 
     /**
@@ -140,8 +186,7 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
      */
     @Override
     protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        // TK_TODO Auto-generated method stub
-
+        //do nothing
     }
 
     /**
@@ -154,7 +199,7 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
         }
 
         m_rows.clear();
-        final NodeSettingsRO root = settings.getNodeSettings(m_config);
+        final NodeSettingsRO root = settings.getNodeSettings(m_configName);
         for (String settingsKey : root.keySet()) {
             final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
             m_rows.add(loadTableRowFrom(cfg));
@@ -166,7 +211,7 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
      */
     @Override
     protected void saveSettingsForModel(final NodeSettingsWO settings) {
-        final NodeSettingsWO root = settings.addNodeSettings(m_config);
+        final NodeSettingsWO root = settings.addNodeSettings(m_configName);
         int idx = 0;
         for (TypeConverterTableRow<T> row : m_rows) {
             final NodeSettingsWO cfg = root.addNodeSettings("row" + "_" + idx++);
@@ -179,8 +224,7 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
      */
     @Override
     public String toString() {
-        // TK_TODO Auto-generated method stub
-        return null;
+        return getClass().getSimpleName() + " ('" + m_configName + "')";
     }
 
 }

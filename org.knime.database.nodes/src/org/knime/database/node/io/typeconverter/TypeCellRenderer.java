@@ -51,10 +51,11 @@ package org.knime.database.node.io.typeconverter;
 import javax.swing.table.DefaultTableCellRenderer;
 
 /**
+ * The Cell Render implementation for the "to be converted" column
  *
  * @author Viktor Buria, KNIME
  */
-class TypeCellRenderer extends DefaultTableCellRenderer {
+class TypeCellRenderer<T> extends DefaultTableCellRenderer {
 
     private static final long serialVersionUID = -3990317737038675946L;
 
@@ -63,13 +64,15 @@ class TypeCellRenderer extends DefaultTableCellRenderer {
      */
     @Override
     protected void setValue(final Object value) {
-        @SuppressWarnings("rawtypes")
-        TypeUI type = (TypeUI)value;
+        @SuppressWarnings("unchecked")
+        final TypeUI<T> type = (TypeUI<T>)value;
         if (type == null) {
             setText("");
         } else {
-            setText(type.toString());
-            setIcon(type.getIcon());
+            setText(type.getName());
+            if(type.getIcon().isPresent()) {
+                setIcon(type.getIcon().get());
+            }
         }
     }
 

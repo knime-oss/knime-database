@@ -63,15 +63,21 @@ import javax.swing.JPopupMenu;
 import javax.swing.JTable;
 
 /**
+ * Type Converter pop-up menu implementation
  *
  * @author Viktor Buria
  */
-class TypeConverterTableMouseListener<T> extends MouseAdapter {
+class TypeConverterTableMouseListener<T, CT> extends MouseAdapter {
 
-    private TypeConverterHelper<T> m_typeSelectorHelper;
+    private TypeConverterHelper<T, CT> m_typeConverterHelper;
 
-    public TypeConverterTableMouseListener(final TypeConverterHelper<T> typeSelectorHelper) {
-        m_typeSelectorHelper = typeSelectorHelper;
+    /**
+     * Constructor
+     *
+     * @param typeConverterHelper a helper interface to provide an implementation of type specific operations
+     */
+    public TypeConverterTableMouseListener(final TypeConverterHelper<T, CT> typeConverterHelper) {
+        m_typeConverterHelper = typeConverterHelper;
     }
 
     /**
@@ -93,6 +99,7 @@ class TypeConverterTableMouseListener<T> extends MouseAdapter {
     private void createAndShowContextMenu(final MouseEvent ev) {
         if (ev.isPopupTrigger()) {
             JTable table = (JTable)ev.getSource();
+            @SuppressWarnings("unchecked")
             TypeConverterTableModel<T> tableModel = (TypeConverterTableModel<T>)table.getModel();
 
             final JPopupMenu menu = new JPopupMenu();
@@ -101,7 +108,7 @@ class TypeConverterTableMouseListener<T> extends MouseAdapter {
             menu.add(createSelectColumnsFromTypeSubMenu(table, tableModel));
 
             if (table.getSelectedRowCount() != 0) {
-                menu.add(m_typeSelectorHelper.fillConvertToTypeMenu(new JMenu("Set type to"), table, tableModel));
+                menu.add(m_typeConverterHelper.fillConvertToTypeMenu(new JMenu("Set type to"), table, tableModel));
             }
 
             menu.show(ev.getComponent(), ev.getX(), ev.getY());

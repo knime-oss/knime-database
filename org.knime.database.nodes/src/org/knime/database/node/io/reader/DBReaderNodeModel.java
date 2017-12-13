@@ -48,6 +48,9 @@
  */
 package org.knime.database.node.io.reader;
 
+import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
+
+import java.sql.SQLType;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -68,8 +71,8 @@ import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBSession;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.io.reader.util.DBReaderConfig;
-import org.knime.database.node.io.reader.util.DBReaderTableRow;
+import org.knime.database.node.io.typeconverter.TypeConverterTableRow;
+import org.knime.database.node.io.typeconverter.sqltype.SettingsModelSQLToDataTypeConverter;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
@@ -96,7 +99,7 @@ public class DBReaderNodeModel extends DBNodeModel {
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
-        if (!(inSpecs[0] instanceof DBDataPortObjectSpec)) {
+        if (isClassNotEqual(inSpecs[0], DBDataPortObjectSpec.class)) {
             throw new InvalidSettingsException("Wrong input parameter.");
         }
 
@@ -105,15 +108,16 @@ public class DBReaderNodeModel extends DBNodeModel {
         DBDataObject dbDataObject = sessionSpec.getData();
         DBTypeConverterRegistry dbTypeConverterRegistry = sessionSpec.getDBSession().getTypeConverterRegistry();
 
-        DBReaderConfig configClone = m_config.cloneObject();
-        Optional<String> warningMessage = configClone.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
+        SettingsModelSQLToDataTypeConverter model = m_config.getTypeConverter().createClone();
+
+        Optional<String> warningMessage = model.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
 
         if (warningMessage.isPresent()) {
             throw new InvalidSettingsException(warningMessage.get());
         }
 
-        if (m_config.isEmpty()) {
-            m_config.loadData(dbDataObject, dbTypeConverterRegistry);
+        if (model.isEmpty()) {
+            model.loadData(dbDataObject, dbTypeConverterRegistry);
         }
 
         DataTableSpec dataTableSpec = createDataTableSpecFromConfigRows(dbTypeConverterRegistry);
@@ -123,14 +127,14 @@ public class DBReaderNodeModel extends DBNodeModel {
 
     private DataTableSpec createDataTableSpecFromConfigRows(final DBTypeConverterRegistry dbTypeConverterRegistry)
         throws InvalidSettingsException {
-        List<DBReaderTableRow> rows = m_config.getRows();
+        List<TypeConverterTableRow<SQLType>> rows = m_config.getTypeConverter().getRows();
         String[] names = new String[rows.size()];
         DataType[] types = new DataType[rows.size()];
 
         for (int i = 0; i < rows.size(); i++) {
-            DBReaderTableRow row = rows.get(i);
+            TypeConverterTableRow<SQLType> row = rows.get(i);
             names[i] = row.getName();
-            String knimeTypeConverterId = row.getKnimeTypeConverterId();
+            String knimeTypeConverterId = row.getTypeConverterId();
             Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
                 dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId);
 
@@ -156,8 +160,8 @@ public class DBReaderNodeModel extends DBNodeModel {
 
         DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
 
-        final List<String> knimeTypeConverterIds =
-            m_config.getRows().stream().map(row -> row.getKnimeTypeConverterId()).collect(Collectors.toList());
+        final List<String> knimeTypeConverterIds = m_config.getTypeConverter().getRows().stream()
+            .map(row -> row.getTypeConverterId()).collect(Collectors.toList());
         int knimeTypeConverterIdsSize = knimeTypeConverterIds.size();
         DB2KNIMETypeConverterFactory[] converters = new DB2KNIMETypeConverterFactory[knimeTypeConverterIdsSize];
 
@@ -209,7 +213,7 @@ public class DBReaderNodeModel extends DBNodeModel {
      */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadValidatedSettings(settings);
+        m_config.loadSettingsForModel(settings);
     }
 
 }

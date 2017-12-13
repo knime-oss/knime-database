@@ -56,6 +56,7 @@ import org.knime.core.node.NodeSettingsWO;
  *
  * @author Mor_Kalla
  */
+@Deprecated
 public class DBReaderTableRow implements Comparable<DBReaderTableRow> {
 
     private String m_name;

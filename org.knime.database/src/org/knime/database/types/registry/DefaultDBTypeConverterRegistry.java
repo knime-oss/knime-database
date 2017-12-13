@@ -368,7 +368,8 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
                 sqlTypes.add(sqlType);
             }
         } else {
-            List<SQLType> sqlTypes = new ArrayList<>(Arrays.asList(sqlType));
+            List<SQLType> sqlTypes = new ArrayList<>();
+            sqlTypes.add(sqlType);
             sqlTypesMap.put(type, sqlTypes);
         }
         return sqlTypesMap;
@@ -421,10 +422,10 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
     }
 
     @Override
-    public List<DB2KNIMETypeConverterFactory> getAvailableConverterFactories(final List<SQLType> sqlTypes) {
-        List<DB2KNIMETypeConverterFactory> converters = getConverters(m_db, sqlTypes.get(0), DEFAULT_DB2KNIME);
+    public List<DB2KNIMETypeConverterFactory> getAvailableConverterFactories(final SQLType[] sqlTypes) {
+        List<DB2KNIMETypeConverterFactory> converters = getConverters(m_db, sqlTypes[0], DEFAULT_DB2KNIME);
 
-        sqlTypes.stream().map(sqlType -> getConverters(m_db, sqlType, DEFAULT_DB2KNIME)).reduce(converters,
+        Arrays.stream(sqlTypes).map(sqlType -> getConverters(m_db, sqlType, DEFAULT_DB2KNIME)).reduce(converters,
             (l1, l2) -> {
                 l1.retainAll(l2);
                 return l1;

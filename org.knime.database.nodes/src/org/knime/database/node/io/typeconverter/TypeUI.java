@@ -48,20 +48,31 @@
  */
 package org.knime.database.node.io.typeconverter;
 
+import java.util.Optional;
+
 import javax.swing.Icon;
 
 /**
+ * This interface is an UI representation of type for conversion (DataType, SQLType,etc)
  *
  * @author Viktor Buria, KNIME
+ * @param <T> a type
  */
 public interface TypeUI<T> {
 
+    /**
+     * @return the type name
+     */
     String getName();
 
-    Icon getIcon();
+    /**
+     * @return the type icon
+     */
+    Optional<Icon> getIcon();
 
+    /**
+     * @return the real type value
+     */
     T getRawValue();
 
-    @Override
-    String toString();
 }

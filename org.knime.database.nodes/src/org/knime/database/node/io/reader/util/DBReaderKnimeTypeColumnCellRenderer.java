@@ -61,6 +61,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Mor_Kalla
  */
+@Deprecated
 public class DBReaderKnimeTypeColumnCellRenderer extends DefaultTableCellRenderer {
 
     private DBTypeConverterRegistry m_dbTypeConverterRegistry;

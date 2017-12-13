@@ -70,8 +70,8 @@ import java.util.concurrent.Executor;
 import org.knime.database.connection.TransactionConnection;
 
 /**
- * {@link Connection} implementation that does not perform any commit or rollback operations.
- * Commit and rollback is managed outside of the {@link Connection} itself.
+ * {@link Connection} implementation that does not perform any commit or rollback operations. Commit and rollback is
+ * managed outside of the {@link Connection} itself.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -203,7 +203,8 @@ public class TransactionalConnection implements TransactionConnection {
     }
 
     @Override
-    public CallableStatement prepareCall(final String sql, final int resultSetType, final int resultSetConcurrency) throws SQLException {
+    public CallableStatement prepareCall(final String sql, final int resultSetType, final int resultSetConcurrency)
+        throws SQLException {
         return m_connection.prepareCall(sql, resultSetType, resultSetConcurrency);
     }
 
@@ -248,8 +249,8 @@ public class TransactionalConnection implements TransactionConnection {
     }
 
     @Override
-    public Statement createStatement(final int resultSetType, final int resultSetConcurrency, final int resultSetHoldability)
-        throws SQLException {
+    public Statement createStatement(final int resultSetType, final int resultSetConcurrency,
+        final int resultSetHoldability) throws SQLException {
         return m_connection.createStatement(resultSetType, resultSetConcurrency, resultSetHoldability);
     }
 

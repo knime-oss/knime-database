@@ -61,7 +61,9 @@ import org.knime.database.metadata.model.DBColumnContainer;
 public class DBDataObject {
 
     private final SQLQuery m_query;
+
     private final DataTableSpec m_knimeSpec;
+
     private final DBTableSpec m_dbSpec;
 
     /**

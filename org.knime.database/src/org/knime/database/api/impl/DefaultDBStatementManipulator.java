@@ -38,7 +38,7 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
     @Override
     public String quoteIdentifier(final String identifier) {
         //TODO implement
-        return "\""+identifier+"\"";
+        return "\"" + identifier + "\"";
         //return identifier;
     }
 
@@ -47,8 +47,8 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
      */
     @Override
     public String getSQLTableName(final String schema, final String table) {
-        return StringUtils.isBlank(schema) ? quoteIdentifier(table) :
-            quoteIdentifier(schema) + "." + quoteIdentifier(table);
+        return StringUtils.isBlank(schema) ? quoteIdentifier(table)
+            : quoteIdentifier(schema) + "." + quoteIdentifier(table);
     }
 
     /**
@@ -114,6 +114,5 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
     public boolean supportsIfNotExists() {
         return true;
     }
-
 
 }

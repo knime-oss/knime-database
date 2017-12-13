@@ -39,6 +39,7 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**
  * This is the default implementation of the {@link DBReader} interface.
+ * 
  * @author Mor Kalla, KNIME.com
  */
 public class DefaultDBReader implements DBReader {

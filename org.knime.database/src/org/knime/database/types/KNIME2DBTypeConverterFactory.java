@@ -72,8 +72,8 @@ public interface KNIME2DBTypeConverterFactory extends DBTypeConverterFactory {
     public SQLType getSQLType();
 
     /**
-     * @param properties {@link KNIMEDBProperties} that contains additional information  about the db session the
-     * converter will be used in
+     * @param properties {@link KNIMEDBProperties} that contains additional information about the db session the
+     *            converter will be used in
      * @param knimeType the {@link DataType} to get the converter for
      * @return the {@link KNIME2DBTypeConverter}
      */

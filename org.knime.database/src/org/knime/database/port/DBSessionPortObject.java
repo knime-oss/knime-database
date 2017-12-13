@@ -92,9 +92,8 @@ public class DBSessionPortObject extends AbstractDBSessionPortObject implements 
          * {@inheritDoc}
          */
         @Override
-        public void savePortObject(final DBSessionPortObject portObject,
-            final PortObjectZipOutputStream out, final ExecutionMonitor exec)
-            throws IOException, CanceledExecutionException {
+        public void savePortObject(final DBSessionPortObject portObject, final PortObjectZipOutputStream out,
+            final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
             //nothing to save
         }
 
@@ -137,6 +136,6 @@ public class DBSessionPortObject extends AbstractDBSessionPortObject implements 
      */
     @Override
     public JComponent[] getViews() {
-        return new JComponent[] {getDBSessionInfoView()};
+        return new JComponent[]{getDBSessionInfoView()};
     }
 }

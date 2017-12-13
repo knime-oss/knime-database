@@ -129,20 +129,20 @@ public class KNIMELogDelegator implements SpyLogDelegator {
         String header = spyNo + ". " + classType + "." + methodCall;
         if (sql == null) {
             jdbcLogger.error(header + "\n\nCAUSE\t " + e.getMessage() + "\n");
-/*            jdbcLogger.error(header, e);
+            /*            jdbcLogger.error(header, e);
             sqlOnlyLogger.error(header, e);
             sqlTimingLogger.error(header, e);*/
         } else {
             sql = processSql(sql);
             jdbcLogger.error(header + " " + sql + "\nCAUSE\t " + e.getMessage() + "\n");
-/*            jdbcLogger.error(header + " " + sql, e);
+            /*            jdbcLogger.error(header + " " + sql, e);
             // if at debug level, display debug info to error log
             if (sqlOnlyLogger.isDebugEnabled()) {
                 sqlOnlyLogger.error(getDebugInfo() + nl + spyNo + ". " + sql, e);
             } else {
                 sqlOnlyLogger.error(header + " " + sql, e);
             }
-
+            
             // if at debug level, display debug info to error log
             if (sqlTimingLogger.isDebugEnabled()) {
                 sqlTimingLogger

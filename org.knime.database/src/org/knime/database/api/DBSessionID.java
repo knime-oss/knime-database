@@ -55,6 +55,7 @@ import org.knime.core.node.config.ConfigWO;
 
 /**
  * ID that identifies a {@link DBSession}.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public class DBSessionID {
@@ -86,7 +87,6 @@ public class DBSessionID {
     public String getID() {
         return m_sessionID;
     }
-
 
     /**
      * @return a unique id

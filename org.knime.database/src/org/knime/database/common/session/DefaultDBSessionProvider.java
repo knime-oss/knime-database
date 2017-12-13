@@ -306,7 +306,7 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
                 getOrCompute(m_pivotStatementGenerator, () -> new DefaultPivotStatementGenerator());
 
             final DBStatementGenerator statementGenerator = getOrCompute(m_dbStatementGenerator,
-                () -> new DefaultDBStatementGenerator(statementManipulator,  pivotStatementGenerator));
+                () -> new DefaultDBStatementGenerator(statementManipulator, pivotStatementGenerator));
 
             final DBStructureManipulator dbStructureManipulator = getOrCompute(m_dbStructureManipulator,
                 () -> new DefaultDBStructureManipulator(m_sessionParameters, statementManipulator, statementGenerator));

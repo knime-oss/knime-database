@@ -65,8 +65,9 @@ import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBSessionInformation;
 
 /**
- * {@link PortObject} implementation that contains {@link DBSessionInformation} to connect to a database
- * and a {@link DBDataObject} that represents a data object within the database.
+ * {@link PortObject} implementation that contains {@link DBSessionInformation} to connect to a database and a
+ * {@link DBDataObject} that represents a data object within the database.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public class DBDataPortObject extends DBSessionPortObject {
@@ -96,9 +97,8 @@ public class DBDataPortObject extends DBSessionPortObject {
          * {@inheritDoc}
          */
         @Override
-        public void savePortObject(final DBDataPortObject portObject,
-            final PortObjectZipOutputStream out, final ExecutionMonitor exec)
-            throws IOException, CanceledExecutionException {
+        public void savePortObject(final DBDataPortObject portObject, final PortObjectZipOutputStream out,
+            final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
             //nothing to save
         }
 
@@ -143,7 +143,6 @@ public class DBDataPortObject extends DBSessionPortObject {
         return "Connection id " + getSessionInformation().getID();
     }
 
-
     /**
      * {@inheritDoc}
      */
@@ -157,6 +156,6 @@ public class DBDataPortObject extends DBSessionPortObject {
      */
     @Override
     public JComponent[] getViews() {
-        return new JComponent[] {getDBSessionInfoView(), new DBDataObjectView(m_data)};
+        return new JComponent[]{getDBSessionInfoView(), new DBDataObjectView(m_data)};
     }
 }

@@ -80,7 +80,8 @@ public class DriverDefinition implements DBTypeProvider {
      * @param dbType the database flavor
      * @param description the driver description
      */
-    public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType, final String description) {
+    public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType,
+        final String description) {
         Validate.notEmpty(name);
         Objects.requireNonNull(version);
         Validate.notEmpty(driverClass);
@@ -90,7 +91,7 @@ public class DriverDefinition implements DBTypeProvider {
         m_version = version;
         m_driverClass = driverClass;
         m_dbType = dbType;
-        m_description =  description;
+        m_description = description;
     }
 
     /**

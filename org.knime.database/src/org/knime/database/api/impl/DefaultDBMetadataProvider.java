@@ -67,12 +67,14 @@ import org.knime.database.metadata.model.DBMetadata;
 public class DefaultDBMetadataProvider implements DBMetadataProvider {
 
     private Timestamp m_timestamp;
+
     private DBMetadata m_metadata;
 
     private final DBMetadataCreator m_metadataCreator;
 
     /**
      * Create a new DBMetadataProvider.
+     * 
      * @param metadataCreator
      */
     public DefaultDBMetadataProvider(final DBMetadataCreator metadataCreator) {
@@ -84,15 +86,15 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
 
     /**
      * {@inheritDoc}
+     * 
      * @throws CanceledExecutionException
      */
     @Override
-    public DBMetadata refresh(final ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException{
+    public DBMetadata refresh(final ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException {
         m_metadata = m_metadataCreator.getMetadata(executionMonitor);
         m_timestamp = new Timestamp(System.currentTimeMillis());
         return m_metadata;
     }
-
 
     /**
      * {@inheritDoc}
@@ -109,7 +111,5 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
     public Optional<DBMetadata> getMetadata() {
         return Optional.ofNullable(m_metadata);
     }
-
-
 
 }

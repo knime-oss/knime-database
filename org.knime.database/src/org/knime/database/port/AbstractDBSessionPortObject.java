@@ -86,7 +86,6 @@ public class AbstractDBSessionPortObject {
         return getDBSession();
     }
 
-
     /**
      * @return the {@link DBSession}
      */

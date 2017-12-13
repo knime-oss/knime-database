@@ -51,8 +51,8 @@ package org.knime.database.structure;
 import org.knime.database.api.impl.DBTableName;
 
 /**
- * Container object for collecting data to create a new table in a database.
- * A Builder design pattern has been used to create immutable container and provide a better code extensibility.
+ * Container object for collecting data to create a new table in a database. A Builder design pattern has been used to
+ * create immutable container and provide a better code extensibility.
  *
  * @author Viktor Buria, KNIME.com
  */
@@ -117,7 +117,7 @@ public class CreateTableParameters {
     }
 
     /**
-     * @return  option to create temporary table
+     * @return option to create temporary table
      */
     public boolean isTemporary() {
         return m_temporary;
@@ -138,7 +138,7 @@ public class CreateTableParameters {
     }
 
     /**
-     *  Builder class for the {@link CreateTableParameters}
+     * Builder class for the {@link CreateTableParameters}
      *
      * @author Viktor Buria, KNIME.com
      */

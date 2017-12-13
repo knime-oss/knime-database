@@ -65,9 +65,10 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Mor_Kalla
  */
-public class DBTypeConverterLocalDateTime extends AbstractBidirectionalDBTypeConverter<LocalDateTimeValue, LocalDateTimeCell, Timestamp> {
+public class DBTypeConverterLocalDateTime
+    extends AbstractBidirectionalDBTypeConverter<LocalDateTimeValue, LocalDateTimeCell, Timestamp> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DBTypeConverterLocalDateTime INSTANCE = new DBTypeConverterLocalDateTime();
 
     /***/
@@ -79,7 +80,8 @@ public class DBTypeConverterLocalDateTime extends AbstractBidirectionalDBTypeCon
      * {@inheritDoc}
      */
     @Override
-    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final LocalDateTimeValue localDateTimeValue) throws SQLException {
+    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
+        final LocalDateTimeValue localDateTimeValue) throws SQLException {
         final LocalDateTime localDateTime = localDateTimeValue.getLocalDateTime();
         stmt.setTimestamp(parameterIndex, Timestamp.valueOf(localDateTime));
     }
@@ -97,9 +99,7 @@ public class DBTypeConverterLocalDateTime extends AbstractBidirectionalDBTypeCon
      */
     @Override
     protected LocalDateTimeCell convertValue(final Timestamp timestamp) throws SQLException, IOException {
-        return (LocalDateTimeCell) LocalDateTimeCellFactory.create(timestamp.toLocalDateTime());
+        return (LocalDateTimeCell)LocalDateTimeCellFactory.create(timestamp.toLocalDateTime());
     }
-
-
 
 }

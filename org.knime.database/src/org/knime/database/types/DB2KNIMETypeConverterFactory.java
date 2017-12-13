@@ -64,10 +64,9 @@ import org.knime.database.api.KNIMEDBProperties;
  */
 public interface DB2KNIMETypeConverterFactory extends DBTypeConverterFactory {
 
-
     /**
-     * @return the {@link DataType} the corresponding {@link DB2KNIMETypeConverter} returns when converting
-     * a database value
+     * @return the {@link DataType} the corresponding {@link DB2KNIMETypeConverter} returns when converting a database
+     *         value
      */
     public DataType getKNIMEType();
 
@@ -77,8 +76,8 @@ public interface DB2KNIMETypeConverterFactory extends DBTypeConverterFactory {
     public SQLType getSupportedSQLType();
 
     /**
-     * @param properties {@link KNIMEDBProperties} that contains additional information  about the db session the
-     * converter will be used in
+     * @param properties {@link KNIMEDBProperties} that contains additional information about the db session the
+     *            converter will be used in
      * @param cellFactory the {@link BinaryObjectCellFactory} to use to create large binary cells
      * @param meta {@link ResultSetMetaData}
      * @param colIdx the index of the column to get the converter for starting at 1!

@@ -64,8 +64,7 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterInteger extends AbstractBidirectionalDBTypeConverter<IntValue, IntCell, Integer> {
 
-
-    /**Default instance.*/
+    /** Default instance. */
     public static final DBTypeConverterInteger INSTANCE = new DBTypeConverterInteger();
 
     /**
@@ -96,7 +95,7 @@ public class DBTypeConverterInteger extends AbstractBidirectionalDBTypeConverter
      */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final IntValue value)
-            throws SQLException {
+        throws SQLException {
         stmt.setInt(parameterIndex, value.getIntValue());
     }
 

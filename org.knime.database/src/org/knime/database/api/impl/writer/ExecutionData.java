@@ -28,6 +28,7 @@ import org.knime.database.api.SQLQuery;
 
 /**
  * This is a container for DBWriter execution.
+ * 
  * @author Mor Kalla, KNIME.com
  */
 public class ExecutionData {
@@ -35,21 +36,28 @@ public class ExecutionData {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ExecutionData.class);
 
     private Connection m_connection;
+
     private ExecutionMonitor m_exec;
+
     private SQLQuery m_statement;
+
     private SQLQuery m_insertForMergeStatement;
+
     private int m_batchSize;
+
     private boolean m_failOnError;
 
-    /**Constructor for class ExecutionData.
+    /**
+     * Constructor for class ExecutionData.
+     * 
      * @param connection
      * @param exec
      * @param batchSize
      * @param failOnError
      * @param statement
      */
-    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize, final
-        boolean failOnError, final SQLQuery statement) {
+    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
+        final boolean failOnError, final SQLQuery statement) {
 
         m_connection = connection;
         m_exec = exec;
@@ -58,7 +66,9 @@ public class ExecutionData {
         m_statement = statement;
     }
 
-    /**Constructor for class ExecutionData.
+    /**
+     * Constructor for class ExecutionData.
+     * 
      * @param connection
      * @param exec
      * @param batchSize
@@ -136,7 +146,6 @@ public class ExecutionData {
     public boolean isFailOnError() {
         return m_failOnError;
     }
-
 
     /**
      * @return if it's batch mode or not

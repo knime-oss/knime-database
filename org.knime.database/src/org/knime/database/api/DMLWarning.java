@@ -52,6 +52,7 @@ import java.sql.SQLException;
 
 /**
  * Container for a DB warning
+ * 
  * @author Tobias Koetter, KNIME
  */
 public interface DMLWarning {

@@ -71,8 +71,8 @@ public class DBSessionParameters {
      * @param transactionHandler {@link TransactionHandler}
      * @param typeConverterRegistry {@link DBTypeConverterRegistry}
      */
-    public DBSessionParameters(final ConnectionProvider connectionProvider,
-        final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler) {
+    public DBSessionParameters(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
+        final TransactionHandler transactionHandler) {
         Objects.requireNonNull(connectionProvider);
         Objects.requireNonNull(knimedbProperties);
         Objects.requireNonNull(transactionHandler);

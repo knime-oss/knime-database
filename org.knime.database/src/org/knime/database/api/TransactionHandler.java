@@ -49,8 +49,9 @@
 package org.knime.database.api;
 
 /**
- * Interface that allows to control the commit behavior on batch level e.g. to allow for fault tolerant
- * DB manipulation methods such as trying to write as many rows as possible instead of failing at the first error.
+ * Interface that allows to control the commit behavior on batch level e.g. to allow for fault tolerant DB manipulation
+ * methods such as trying to write as many rows as possible instead of failing at the first error.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public interface TransactionHandler {

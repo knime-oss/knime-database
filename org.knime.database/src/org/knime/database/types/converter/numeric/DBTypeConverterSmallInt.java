@@ -62,11 +62,11 @@ import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
  */
 public class DBTypeConverterSmallInt extends AbstractDB2KNIMETypeConverter<IntCell, Short> {
 
-    /**The only instance.*/
+    /** The only instance. */
     public static final DBTypeConverterSmallInt INSTANCE = new DBTypeConverterSmallInt();
 
-
-    /**Constructor for class DBTypeConverterSmallInt.
+    /**
+     * Constructor for class DBTypeConverterSmallInt.
      *
      */
     private DBTypeConverterSmallInt() {

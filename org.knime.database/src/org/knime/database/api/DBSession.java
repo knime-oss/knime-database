@@ -52,6 +52,7 @@ import org.knime.database.connection.ConnectionProvider;
 
 /**
  * Main entry point to work with a DB. Bundles all interfaces that are necessary to work with the DB.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public interface DBSession extends DBSessionProvider, DBSessionInformation, ConnectionProvider {

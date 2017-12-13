@@ -63,7 +63,7 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterLong extends AbstractBidirectionalDBTypeConverter<LongValue, LongCell, Long> {
 
-    /**Single instance.*/
+    /** Single instance. */
     public static final DBTypeConverterLong INSTANCE = new DBTypeConverterLong();
 
     private DBTypeConverterLong() {
@@ -75,7 +75,7 @@ public class DBTypeConverterLong extends AbstractBidirectionalDBTypeConverter<Lo
      */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int idx, final LongValue value)
-            throws SQLException {
+        throws SQLException {
         stmt.setLong(idx, value.getLongValue());
     }
 

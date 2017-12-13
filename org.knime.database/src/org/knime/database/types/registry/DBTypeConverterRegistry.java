@@ -68,7 +68,6 @@ import org.knime.database.types.KNIME2DBTypeConverterFactory;
  */
 public interface DBTypeConverterRegistry {
 
-
     /**
      * @param factories the {@link KNIME2DBTypeConverterFactory} to add to the registry
      */
@@ -81,6 +80,7 @@ public interface DBTypeConverterRegistry {
 
     /**
      * Returns all converters that are compatible with the given {@link SQLType} and that are not deprecated.
+     * 
      * @param type the {@link SQLType} to get the converter for
      * @return the {@link DB2KNIMETypeConverterFactory} array of supported types
      */
@@ -106,6 +106,7 @@ public interface DBTypeConverterRegistry {
 
     /**
      * Returns all converters that are compatible with the given {@link DataType} and that are not deprecated.
+     * 
      * @param knimeType the KNIME {@link DataType} to get the converter for
      * @return the {@link KNIME2DBTypeConverterFactory} array of supported types
      */

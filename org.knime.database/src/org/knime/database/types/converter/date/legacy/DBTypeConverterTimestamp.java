@@ -69,9 +69,9 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  * @author Tobias Koetter, KNIME.com
  */
 public class DBTypeConverterTimestamp
-extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, Timestamp> {
+    extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, Timestamp> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DBTypeConverterTimestamp INSTANCE = new DBTypeConverterTimestamp(TimeZone.getDefault());
 
     private TimeZone m_tz;
@@ -80,8 +80,8 @@ extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, 
      * @param tz the {@link TimeZone} to compute offsets
      */
     private DBTypeConverterTimestamp(final TimeZone tz) {
-        super("timestampConverterLegacy", "Timestamp converter (legacy)", DateAndTimeCell.TYPE, JDBCType.TIMESTAMP,
-            -1, true);
+        super("timestampConverterLegacy", "Timestamp converter (legacy)", DateAndTimeCell.TYPE, JDBCType.TIMESTAMP, -1,
+            true);
         m_tz = tz;
     }
 

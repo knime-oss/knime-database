@@ -52,20 +52,29 @@ import org.apache.commons.lang3.Validate;
 
 /**
  * Type of database e.g. Oracle, MySQL, etc.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public class DBType {
 
     public static final DBType DEFAULT = new DBType("default", "Any Database");
+
     public static final DBType H2 = new DBType("h2", "H2");
+
     public static final DBType POSTGRES = new DBType("postgres", "PostgresSQL");
+
     public static final DBType ORACLE = new DBType("oracle", "Oracle");
+
     public static final DBType MS_SQL_SERVER = new DBType("mssqlserver", "SQL Server");
+
     public static final DBType MY_SQL = new DBType("mysql", "MySQL");
+
     public static final DBType SQL_LITE = new DBType("sqllite", "SQLite");
+
     public static final DBType IBM_DB2 = new DBType("db2", "IBM Db2");
 
     private final String m_name;
+
     private final String m_description;
 
     /**

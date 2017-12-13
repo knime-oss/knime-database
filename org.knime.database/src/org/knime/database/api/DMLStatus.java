@@ -54,6 +54,7 @@ import org.knime.core.data.DataRow;
 
 /**
  * Container for the result of a DB manipulation operation e.g. the number of rows affected by the input row.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public interface DMLStatus {
@@ -79,6 +80,5 @@ public interface DMLStatus {
      * @return if the status has warning
      */
     boolean hasWarning();
-
 
 }

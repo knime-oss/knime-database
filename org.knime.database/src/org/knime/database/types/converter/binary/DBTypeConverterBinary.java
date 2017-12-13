@@ -71,7 +71,8 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterBinary extends AbstractBidirectionalDBTypeConverter<BinaryObjectDataValue, DataCell, InputStream> {
+public class DBTypeConverterBinary
+    extends AbstractBidirectionalDBTypeConverter<BinaryObjectDataValue, DataCell, InputStream> {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBTypeConverterBinary.class);
 
@@ -91,8 +92,8 @@ public class DBTypeConverterBinary extends AbstractBidirectionalDBTypeConverter<
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties, final BinaryObjectCellFactory cellFactory,
-        final ResultSetMetaData meta, final int colIdx) throws SQLException {
+    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties,
+        final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
         return new DBTypeConverterBinary(cellFactory);
     }
 
@@ -101,8 +102,7 @@ public class DBTypeConverterBinary extends AbstractBidirectionalDBTypeConverter<
      */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
-        final BinaryObjectDataValue value)
-        throws SQLException {
+        final BinaryObjectDataValue value) throws SQLException {
 
     }
 
@@ -125,7 +125,7 @@ public class DBTypeConverterBinary extends AbstractBidirectionalDBTypeConverter<
                 }
 
                 LOGGER.error("Can't read from BINARY stream, trying to read string... " + cause.getMessage()
-                + " - all further errors are suppressed and reported on debug level only", ex);
+                    + " - all further errors are suppressed and reported on debug level only", ex);
             }
         }
         //this is only executed if reading from binary stream fails

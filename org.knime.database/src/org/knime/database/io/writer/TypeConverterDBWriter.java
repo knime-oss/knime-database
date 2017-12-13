@@ -77,7 +77,6 @@ import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
-
 /**
  *
  * @noextend Pending API.
@@ -87,6 +86,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(TypeConverterDBWriter.class);
+
     private DBTypeConverterRegistry m_typeRegistry;
 
     /**
@@ -100,6 +100,7 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
 
     /**
      * {@inheritDoc}
+     * 
      * @deprecated
      */
     @Deprecated
@@ -109,8 +110,8 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
         final int batchSize, final boolean insertNullForMissingCols, final boolean failOnError) throws Exception {
         final DatabaseConnectionSettings conSettings = getDatabaseConnectionSettings();
         // FIXME
-//        final KNIME2DBTypeConverter converter[] =
-//                m_typeRegistry.getConverter(conSettings, input.getDataTableSpec(), null, table);
+        //        final KNIME2DBTypeConverter converter[] =
+        //                m_typeRegistry.getConverter(conSettings, input.getDataTableSpec(), null, table);
         final KNIME2DBTypeConverter converter[] = null;
         final Connection conn = conSettings.createConnection(cp);
         exec.setMessage("Waiting for free database connection...");
@@ -127,16 +128,14 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
                         conSettings.getUtility().getStatementManipulator().forMetadataOnly("SELECT * FROM " + table);
                     try (ResultSet rs = conn.createStatement().executeQuery(query)) {
                         ResultSetMetaData rsmd = rs.getMetaData();
-                        final Map<String, Integer> columnNames =
-                                new LinkedHashMap<String, Integer>();
+                        final Map<String, Integer> columnNames = new LinkedHashMap<String, Integer>();
                         for (int i = 0; i < spec.getNumColumns(); i++) {
                             String colName = replaceColumnName(spec.getColumnSpec(i).getName());
                             columnNames.put(colName.toLowerCase(), i);
                         }
 
                         // sanity check to lock if all input columns are in db
-                        ArrayList<String> columnNotInSpec = new ArrayList<String>(
-                                columnNames.keySet());
+                        ArrayList<String> columnNotInSpec = new ArrayList<String>(columnNames.keySet());
                         for (int i = 0; i < rsmd.getColumnCount(); i++) {
                             String dbColName = replaceColumnName(rsmd.getColumnName(i + 1));
                             if (columnNames.containsKey(dbColName.toLowerCase())) {
@@ -155,8 +154,7 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
 
                         if (columnNotInSpec.size() > 0) {
                             throw new RuntimeException("No. of columns in input"
-                                    + " table > in database; not existing columns: "
-                                    + columnNotInSpec.toString());
+                                + " table > in database; not existing columns: " + columnNotInSpec.toString());
                         }
                         mapping = new int[rsmd.getColumnCount()];
                         for (int i = 0; i < mapping.length; i++) {
@@ -174,37 +172,31 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
                                 case Types.BOOLEAN:
                                     // types must be compatible to BooleanValue
                                     if (!cspec.getType().isCompatible(BooleanValue.class)) {
-                                        throw new RuntimeException("Column \"" + name
-                                            + "\" of type \"" + cspec.getType()
-                                            + "\" from input does not match type "
-                                            + "\"" + rsmd.getColumnTypeName(i + 1)
-                                            + "\" in database at position " + i);
+                                        throw new RuntimeException("Column \"" + name + "\" of type \""
+                                            + cspec.getType() + "\" from input does not match type " + "\""
+                                            + rsmd.getColumnTypeName(i + 1) + "\" in database at position " + i);
                                     }
                                     break;
-                                    // check all int compatible types
+                                // check all int compatible types
                                 case Types.TINYINT:
                                 case Types.SMALLINT:
                                 case Types.INTEGER:
                                     // types must be compatible to IntValue
                                     if (!cspec.getType().isCompatible(IntValue.class)) {
-                                        throw new RuntimeException("Column \"" + name
-                                            + "\" of type \"" + cspec.getType()
-                                            + "\" from input does not match type "
-                                            + "\"" + rsmd.getColumnTypeName(i + 1)
-                                            + "\" in database at position " + i);
+                                        throw new RuntimeException("Column \"" + name + "\" of type \""
+                                            + cspec.getType() + "\" from input does not match type " + "\""
+                                            + rsmd.getColumnTypeName(i + 1) + "\" in database at position " + i);
                                     }
                                     break;
                                 case Types.BIGINT:
                                     // types must also be compatible to LongValue
                                     if (!cspec.getType().isCompatible(LongValue.class)) {
-                                        throw new RuntimeException("Column \"" + name
-                                            + "\" of type \"" + cspec.getType()
-                                            + "\" from input does not match type "
-                                            + "\"" + rsmd.getColumnTypeName(i + 1)
-                                            + "\" in database at position " + i);
+                                        throw new RuntimeException("Column \"" + name + "\" of type \""
+                                            + cspec.getType() + "\" from input does not match type " + "\""
+                                            + rsmd.getColumnTypeName(i + 1) + "\" in database at position " + i);
                                     }
                                     break;
-                                    // check all double compatible types
+                                // check all double compatible types
                                 case Types.FLOAT:
                                 case Types.DOUBLE:
                                 case Types.NUMERIC:
@@ -212,51 +204,42 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
                                 case Types.REAL:
                                     // types must also be compatible to DoubleValue
                                     if (!cspec.getType().isCompatible(DoubleValue.class)) {
-                                        throw new RuntimeException("Column \"" + name
-                                            + "\" of type \"" + cspec.getType()
-                                            + "\" from input does not match type "
-                                            + "\"" + rsmd.getColumnTypeName(i + 1)
-                                            + "\" in database at position " + i);
+                                        throw new RuntimeException("Column \"" + name + "\" of type \""
+                                            + cspec.getType() + "\" from input does not match type " + "\""
+                                            + rsmd.getColumnTypeName(i + 1) + "\" in database at position " + i);
                                     }
                                     break;
-                                    // check for date-and-time compatible types
+                                // check for date-and-time compatible types
                                 case Types.DATE:
                                 case Types.TIME:
                                 case Types.TIMESTAMP:
                                     // types must also be compatible to DataValue
                                     if (!cspec.getType().isCompatible(DateAndTimeValue.class)) {
-                                        throw new RuntimeException("Column \"" + name
-                                            + "\" of type \"" + cspec.getType()
-                                            + "\" from input does not match type "
-                                            + "\"" + rsmd.getColumnTypeName(i + 1)
-                                            + "\" in database at position " + i);
+                                        throw new RuntimeException("Column \"" + name + "\" of type \""
+                                            + cspec.getType() + "\" from input does not match type " + "\""
+                                            + rsmd.getColumnTypeName(i + 1) + "\" in database at position " + i);
                                     }
                                     break;
-                                    // check for blob compatible types
+                                // check for blob compatible types
                                 case Types.BLOB:
                                 case Types.BINARY:
                                 case Types.LONGVARBINARY:
                                     // types must also be compatible to DataValue
                                     if (!cspec.getType().isCompatible(BinaryObjectDataValue.class)) {
-                                        throw new RuntimeException("Column \"" + name
-                                            + "\" of type \"" + cspec.getType()
-                                            + "\" from input does not match type "
-                                            + "\"" + rsmd.getColumnTypeName(i + 1)
-                                            + "\" in database at position " + i);
+                                        throw new RuntimeException("Column \"" + name + "\" of type \""
+                                            + cspec.getType() + "\" from input does not match type " + "\""
+                                            + rsmd.getColumnTypeName(i + 1) + "\" in database at position " + i);
                                     }
                                     break;
-                                    // all other cases are defined as StringValue types
+                                // all other cases are defined as StringValue types
                             }
                         }
                     }
                 } else {
-                    LOGGER.info("Table \"" + table
-                        + "\" does not exist in database, "
-                        + "will create new table.");
+                    LOGGER.info("Table \"" + table + "\" does not exist in database, " + "will create new table.");
                     // and create new table
                     final String query =
-                            "CREATE TABLE " + table + " "
-                                    + createTableStmt(spec, sqlTypes, columnNamesForInsertStatement);
+                        "CREATE TABLE " + table + " " + createTableStmt(spec, sqlTypes, columnNamesForInsertStatement);
                     LOGGER.debug("Executing SQL statement as execute: " + query);
                     try (Statement statement = conn.createStatement()) {
                         statement.execute(query);
@@ -284,11 +267,10 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
                     statement.execute(query);
                 } catch (Throwable t) {
                     if (statement == null) {
-                        throw new SQLException("Could not create SQL statement,"
-                            + " reason: " + t.getMessage(), t);
+                        throw new SQLException("Could not create SQL statement," + " reason: " + t.getMessage(), t);
                     }
-                    LOGGER.info("Exception droping table \"" + table + "\": " + t.getMessage()
-                        + ". Will create new table.");
+                    LOGGER.info(
+                        "Exception droping table \"" + table + "\": " + t.getMessage() + ". Will create new table.");
                 } finally {
                     if (!conn.getAutoCommit()) {
                         conn.commit();
@@ -305,8 +287,8 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
                 }
             }
 
-            final String insertStamtement =
-                    createInsertStatment(table, columnNamesForInsertStatement.toString(), mapping, insertNullForMissingCols);
+            final String insertStamtement = createInsertStatment(table, columnNamesForInsertStatement.toString(),
+                mapping, insertNullForMissingCols);
 
             // problems writing more than 13 columns. the prepare statement
             // ensures that we can set the columns directly row-by-row, the
@@ -331,11 +313,11 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
                     row = nextRow;
                     cnt++;
                     exec.checkCanceled();
-                        if (rowCount > 0) {
-                            exec.setProgress(1.0 * cnt / rowCount, "Row " + "#" + cnt);
-                        } else {
-                            exec.setProgress("Writing Row#" + cnt);
-                        }
+                    if (rowCount > 0) {
+                        exec.setProgress(1.0 * cnt / rowCount, "Row " + "#" + cnt);
+                    } else {
+                        exec.setProgress("Writing Row#" + cnt);
+                    }
 
                     int dbIdx = 1;
                     for (int i = 0; i < mapping.length; i++) {
@@ -361,8 +343,8 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
 
                     curBatchSize++;
                     // if batch size equals number of row in batch or input table at end
-                        if ((curBatchSize == batchSize) || nextRow == null) {
-                            curBatchSize = 0;
+                    if ((curBatchSize == batchSize) || nextRow == null) {
+                        curBatchSize = 0;
                         try {
                             // write batch
                             if (batchSize > 1) {
@@ -374,8 +356,8 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
 
                             final String errorMsg;
                             if (batchSize > 1) {
-                                errorMsg = "Error while adding rows #" + (cnt - batchSize) + " - #" + cnt
-                                    + ", reason: " + t.getMessage();
+                                errorMsg = "Error while adding rows #" + (cnt - batchSize) + " - #" + cnt + ", reason: "
+                                    + t.getMessage();
                             } else {
                                 errorMsg = "Error while adding row #" + cnt + " (" + row.getKey() + "), reason: "
                                     + t.getMessage();
@@ -393,7 +375,6 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
                                 }
                                 throw new Exception(errorMsg, t);
                             }
-
 
                             // Postgres will refuse any more commands in this transaction after errors
                             // Therefore we commit the changes that were possible. We commit everything at the end
@@ -418,16 +399,16 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
                                 stmt.clearBatch();
                             }
                         }
-                        }
                     }
+                }
                 if (!conn.getAutoCommit()) {
                     conn.commit();
                 }
                 if (allErrors == 0) {
-                        return null;
-                    } else {
-                        return "Errors \"" + allErrors + "\" writing " + (cnt - 1) + " rows.";
-                    }
+                    return null;
+                } else {
+                    return "Errors \"" + allErrors + "\" writing " + (cnt - 1) + " rows.";
+                }
             } finally {
                 DatabaseConnectionSettings.setAutoCommit(conn, autoCommit);
                 stmt.close();
@@ -435,12 +416,13 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
         }
     }
 
-    /** Create connection to update table in database.
+    /**
+     * Create connection to update table in database.
+     * 
      * @param data The data to write.
      * @param setColumns columns part of the SET clause
      * @param whereColumns columns part of the WHERE clause
-     * @param updateStatus int array of length data#getRowCount; will be filled with
-     *             update info from the database
+     * @param updateStatus int array of length data#getRowCount; will be filled with update info from the database
      * @param table name of table to write
      * @param exec Used the cancel writing.
      * @param cp {@link CredentialsProvider} providing user/password
@@ -449,18 +431,14 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
      * @throws Exception if connection could not be established
      */
     @Override
-    public final String updateTable(final String schema,
-            final String table, final BufferedDataTable data,
-            final String[] setColumns, final String[] whereColumns,
-            final int[] updateStatus,
-            final ExecutionMonitor exec,
-            final CredentialsProvider cp,
-            final int batchSize) throws Exception {
+    public final String updateTable(final String schema, final String table, final BufferedDataTable data,
+        final String[] setColumns, final String[] whereColumns, final int[] updateStatus, final ExecutionMonitor exec,
+        final CredentialsProvider cp, final int batchSize) throws Exception {
         final DatabaseConnectionSettings conSettings = getDatabaseConnectionSettings();
         // selected timezone
         //FIXME
-//        final KNIME2DBTypeConverter converter[] =
-//                m_typeRegistry.getConverter(conSettings, data.getDataTableSpec(), null, table);
+        //        final KNIME2DBTypeConverter converter[] =
+        //                m_typeRegistry.getConverter(conSettings, data.getDataTableSpec(), null, table);
         final KNIME2DBTypeConverter converter[] = null;
         final Connection conn = conSettings.createConnection(cp);
         exec.setMessage("Waiting for free database connection...");
@@ -478,7 +456,6 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
 
             // count number of rows added to current batch
             int curBatchSize = 0;
-
 
             LOGGER.debug("Executing SQL statement as prepareStatement: " + updateStmt);
             final PreparedStatement stmt = conn.prepareStatement(updateStmt);
@@ -576,12 +553,13 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
         }
     }
 
-    /** Create connection to update table in database.
+    /**
+     * Create connection to update table in database.
+     * 
      * @param schema table schema name. Could be <code>null</code>.
      * @param data The data to write.
      * @param whereColumns columns part of the WHERE clause
-     * @param deleteStatus int array of length data#getRowCount; will be filled with
-     *             the number of rows effected
+     * @param deleteStatus int array of length data#getRowCount; will be filled with the number of rows effected
      * @param table name of table to write
      * @param exec Used the cancel writing.
      * @param cp {@link CredentialsProvider} providing user/password
@@ -590,17 +568,13 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
      * @throws Exception if connection could not be established
      */
     @Override
-    public final String deleteRows(final String schema,
-            final String table, final BufferedDataTable data,
-            final String[] whereColumns,
-            final int[] deleteStatus,
-            final ExecutionMonitor exec,
-            final CredentialsProvider cp,
-            final int batchSize) throws Exception {
+    public final String deleteRows(final String schema, final String table, final BufferedDataTable data,
+        final String[] whereColumns, final int[] deleteStatus, final ExecutionMonitor exec,
+        final CredentialsProvider cp, final int batchSize) throws Exception {
         DatabaseConnectionSettings conSettings = getDatabaseConnectionSettings();
         //FIXME
-//        final KNIME2DBTypeConverter converter[] =
-//                m_typeRegistry.getConverter(conSettings, data.getDataTableSpec(), null, table);
+        //        final KNIME2DBTypeConverter converter[] =
+        //                m_typeRegistry.getConverter(conSettings, data.getDataTableSpec(), null, table);
         final KNIME2DBTypeConverter converter[] = null;
         final Connection conn = conSettings.createConnection(cp);
         exec.setMessage("Waiting for free database connection...");
@@ -617,7 +591,6 @@ public class TypeConverterDBWriter extends DatabaseHelper implements DBWriter {
                 final String newColumnName = replaceColumnName(whereColumns[i]);
                 query.append(" " + newColumnName + " = ?");
             }
-
 
             // problems writing more than 13 columns. the prepare statement
             // ensures that we can set the columns directly row-by-row, the

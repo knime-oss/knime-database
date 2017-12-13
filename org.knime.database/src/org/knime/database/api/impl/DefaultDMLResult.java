@@ -29,10 +29,10 @@ import org.knime.database.api.DMLResult;
  */
 public class DefaultDMLResult implements DMLResult {
 
-
     private List<String> m_warning;
 
-    /**Constructor for class DefaultDMLResult.
+    /**
+     * Constructor for class DefaultDMLResult.
      *
      */
     public DefaultDMLResult() {

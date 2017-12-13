@@ -58,9 +58,13 @@ import org.knime.database.types.DBTypeConverterFactory;
 public abstract class AbstractDBTypeConverterFactory implements DBTypeConverterFactory {
 
     private final String m_id;
+
     private final String m_name;
+
     private final String m_description;
+
     private final int m_priority;
+
     private final boolean m_deprecated;
 
     /**
@@ -82,6 +86,7 @@ public abstract class AbstractDBTypeConverterFactory implements DBTypeConverterF
         final int priority) {
         this(id, name, description, priority, false);
     }
+
     /**
      * @param id the unique ID of the factory
      * @param name the name of the converter

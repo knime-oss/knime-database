@@ -42,13 +42,17 @@ public class DefaultDBRowOutput implements DBRowOutput {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBRowOutput.class);
 
     private final DataTableSpec m_knimeTableSpec;
+
     private final DBColumn[] m_dbTableSpec;
 
     private final ResultSet m_resultSet;
+
     private final DB2KNIMETypeConverter[] m_db2KNIMETypeConverters;
+
     private long m_rowCounter = 0;
 
     private boolean m_rowReadSinceLastHasNext = true;
+
     private boolean m_hasNext = false;
 
     private boolean m_connectionAlreadyClosed = false;
@@ -72,9 +76,9 @@ public class DefaultDBRowOutput implements DBRowOutput {
      */
     @Override
     public void close() throws IOException {
-       if (!m_connectionAlreadyClosed) {
-           closeResultSet();
-       }
+        if (!m_connectionAlreadyClosed) {
+            closeResultSet();
+        }
     }
 
     /**
@@ -84,10 +88,9 @@ public class DefaultDBRowOutput implements DBRowOutput {
     public boolean hasNext() {
         boolean hasNext;
 
-        if ( m_connectionAlreadyClosed ) {
+        if (m_connectionAlreadyClosed) {
             return false;
         }
-
 
         try {
             if (m_rowReadSinceLastHasNext) {
@@ -95,11 +98,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
                 hasNext = m_hasNext;
                 m_rowReadSinceLastHasNext = false;
 
-                if ( !hasNext ) {
+                if (!hasNext) {
                     closeResultSet();
                 }
 
-            }else {
+            } else {
                 hasNext = m_hasNext;
             }
 
@@ -142,7 +145,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
             connection.close();
         } catch (SQLException ex) {
             LOGGER.warn("SQL Exception while closing result set: " + ex.getMessage(), ex);
-        }finally {
+        } finally {
             m_connectionAlreadyClosed = true;
         }
     }

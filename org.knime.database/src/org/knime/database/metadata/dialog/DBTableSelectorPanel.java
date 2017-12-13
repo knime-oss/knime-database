@@ -147,7 +147,7 @@ public class DBTableSelectorPanel extends JPanel {
 
             if (m_dialog == null || m_updateDialog || (m_dialog != null && m_dialog.isJobCancelled())) {
                 m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, borderLabel,
-                    selectionFilter, selectedElementFilter, m_executionMonitor,m_dbTypeConverterRegistry);
+                    selectionFilter, selectedElementFilter, m_executionMonitor, m_dbTypeConverterRegistry);
                 m_dialog.addWindowListener(new WindowAdapter() {
                     @Override
                     public void windowClosing(final WindowEvent windowEvent) {

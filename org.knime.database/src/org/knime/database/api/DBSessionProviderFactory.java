@@ -56,6 +56,7 @@ public interface DBSessionProviderFactory extends DBSessionProviderID {
 
     /**
      * Factory method for the {@link: DBSessionProvider} instantiating
+     * 
      * @param sessionParameters {@link: DBSessionProviderParameters}
      * @return {@link: DBSessionProvider} instance
      */

@@ -64,11 +64,11 @@ public interface DBConnectionFactory extends DBTypeProvider {
 
     /**
      * @param param {@link DBConnectionProperties} e.g. user name, password, JDBC URL
-     * @param knimeProperties {@link KNIMEDBProperties} can be used to pass on any db specific settings that can be
-     * used to change the DB specific behavior of this method
+     * @param knimeProperties {@link KNIMEDBProperties} can be used to pass on any db specific settings that can be used
+     *            to change the DB specific behavior of this method
      * @param properties {@link JdbcProperties} these properties should be passed on to the
      * @return DB {@link Connection}
      */
-    Connection createConnection(DBConnectionProperties param , KNIMEDBProperties knimeProperties,
+    Connection createConnection(DBConnectionProperties param, KNIMEDBProperties knimeProperties,
         JdbcProperties properties);
 }

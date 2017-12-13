@@ -32,7 +32,6 @@ import org.knime.database.metadata.model.DBMetadata;
  */
 public interface DBMetadataProvider {
 
-
     /**
      * Get the metadata.
      *
@@ -43,6 +42,7 @@ public interface DBMetadataProvider {
 
     /**
      * Fetch the metadata from the database.
+     * 
      * @param executionMonitor
      * @return the {@link DBMetadata}
      *
@@ -63,11 +63,10 @@ public interface DBMetadataProvider {
      * Interface used to get the {@link DBMetadata}.
      */
     @FunctionalInterface
-    interface DBMetadataCreator{
+    interface DBMetadataCreator {
 
         DBMetadata getMetadata(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
 
     }
-
 
 }

@@ -55,7 +55,9 @@ package org.knime.database.metadata.model;
  */
 public interface DBObject {
 
-    /** Get the name of the object.
+    /**
+     * Get the name of the object.
+     * 
      * @return the object name
      */
     String getName();

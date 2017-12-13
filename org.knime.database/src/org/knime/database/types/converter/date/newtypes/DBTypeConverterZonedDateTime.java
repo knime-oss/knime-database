@@ -67,18 +67,20 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Mor_Kalla
  */
-public class DBTypeConverterZonedDateTime extends AbstractBidirectionalDBTypeConverter<ZonedDateTimeValue, ZonedDateTimeCell, Timestamp> {
+public class DBTypeConverterZonedDateTime
+    extends AbstractBidirectionalDBTypeConverter<ZonedDateTimeValue, ZonedDateTimeCell, Timestamp> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DBTypeConverterZonedDateTime INSTANCE = new DBTypeConverterZonedDateTime(TimeZone.getDefault());
 
     private TimeZone m_timezone;
 
     /**
      * @param timezone {@link TimeZone} to calculate the offset of the date
-     * */
+     */
     public DBTypeConverterZonedDateTime(final TimeZone timezone) {
-        super("zonedDateTimeConverter", "ZonedDateTime converter", ZonedDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP_WITH_TIMEZONE);
+        super("zonedDateTimeConverter", "ZonedDateTime converter", ZonedDateTimeCellFactory.TYPE,
+            JDBCType.TIMESTAMP_WITH_TIMEZONE);
         m_timezone = timezone;
     }
 
@@ -86,7 +88,8 @@ public class DBTypeConverterZonedDateTime extends AbstractBidirectionalDBTypeCon
      * {@inheritDoc}
      */
     @Override
-    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final ZonedDateTimeValue zonedDateTimevalue) throws SQLException {
+    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
+        final ZonedDateTimeValue zonedDateTimevalue) throws SQLException {
         Instant zonedDateTimeInstant = zonedDateTimevalue.getZonedDateTime().toInstant();
         ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(zonedDateTimeInstant, m_timezone.toZoneId());
         stmt.setTimestamp(parameterIndex, Timestamp.from(zonedDateTime.toInstant()));
@@ -106,7 +109,7 @@ public class DBTypeConverterZonedDateTime extends AbstractBidirectionalDBTypeCon
     @Override
     protected ZonedDateTimeCell convertValue(final Timestamp timestamp) throws SQLException, IOException {
         ZonedDateTime zonedDateTime = timestamp.toLocalDateTime().atZone(m_timezone.toZoneId());
-        return (ZonedDateTimeCell) ZonedDateTimeCellFactory.create(zonedDateTime);
+        return (ZonedDateTimeCell)ZonedDateTimeCellFactory.create(zonedDateTime);
     }
 
 }

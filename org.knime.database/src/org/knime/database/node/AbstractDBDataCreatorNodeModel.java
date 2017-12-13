@@ -77,7 +77,7 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
      *
      */
     protected AbstractDBDataCreatorNodeModel() {
-        super(new PortType[] {DBSessionPortObject.TYPE}, new PortType[] {DBDataPortObject.TYPE});
+        super(new PortType[]{DBSessionPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
     }
 
     /**
@@ -86,10 +86,10 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
     @SuppressWarnings("resource")
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec) inSpecs[0];
+        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)inSpecs[0];
         final DBSession session = sessionSpec.getDBSession();
         final DBDataObject data = configure(session);
-        return new PortObjectSpec[] {new DBDataPortObjectSpec(session.getID(), data)};
+        return new PortObjectSpec[]{new DBDataPortObjectSpec(session.getID(), data)};
     }
 
     /**
@@ -105,10 +105,10 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
     @SuppressWarnings("resource")
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        final AbstractDBSessionPortObject sessionPortObject = (AbstractDBSessionPortObject) inObjects[0];
+        final AbstractDBSessionPortObject sessionPortObject = (AbstractDBSessionPortObject)inObjects[0];
         final DBSession session = sessionPortObject.getDBSession();
         final DBDataObject data = execute(exec, session);
-        return new PortObject[] {new DBDataPortObject(session.getID(), data)};
+        return new PortObject[]{new DBDataPortObject(session.getID(), data)};
     }
 
     /**

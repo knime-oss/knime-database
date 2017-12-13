@@ -66,7 +66,6 @@ public interface DBWriter {
 
     //DBWriter needs to support any number of DMLStatus and DMLWarningListener
 
-
     /**
      * @param listener {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
@@ -87,7 +86,7 @@ public interface DBWriter {
      * @throws ExecutionException if there is a problem while polling rows
      */
     DMLResult insert(ExecutionMonitor exec, DBTableName table, InsertParameters params)
-            throws SQLException, CanceledExecutionException, ExecutionException;
+        throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
@@ -99,7 +98,7 @@ public interface DBWriter {
      * @throws ExecutionException if there is a problem while polling rows
      */
     DMLResult update(ExecutionMonitor exec, DBTableName table, UpdateParameters params)
-            throws SQLException, CanceledExecutionException, ExecutionException;
+        throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
@@ -111,7 +110,7 @@ public interface DBWriter {
      * @throws ExecutionException if there is a problem while polling rows
      */
     DMLResult merge(ExecutionMonitor exec, DBTableName table, MergeParameters params)
-            throws SQLException, CanceledExecutionException, ExecutionException;
+        throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
@@ -123,5 +122,5 @@ public interface DBWriter {
      * @throws ExecutionException if there is a problem while polling rows
      */
     DMLResult delete(ExecutionMonitor exec, DBTableName table, DeleteParameters params)
-            throws SQLException, CanceledExecutionException, ExecutionException;
+        throws SQLException, CanceledExecutionException, ExecutionException;
 }

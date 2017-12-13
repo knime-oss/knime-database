@@ -80,8 +80,9 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
     @Override
     public SQLQuery getCreateTableStatment(final CreateTableParameters parameters) {
         final StringBuilder builder = new StringBuilder();
-        builder.append(
-            getCreateTableFragment(parameters.getTableName(), parameters.isTemporary(), parameters.isIfNotExists()))
+        builder
+            .append(
+                getCreateTableFragment(parameters.getTableName(), parameters.isTemporary(), parameters.isIfNotExists()))
             .append(" (").append(getColumnDefinitionFragment(parameters.getColumns()));
         if (parameters.getKeys().length == 0) {
             builder.append(")");

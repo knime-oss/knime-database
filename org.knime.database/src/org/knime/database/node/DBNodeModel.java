@@ -71,8 +71,7 @@ public abstract class DBNodeModel extends NodeModel {
      * @param outPortTypes an array of non-null out-port types
      * @see NodeModel
      */
-    protected DBNodeModel(final PortType[] inPortTypes,
-        final PortType[] outPortTypes) {
+    protected DBNodeModel(final PortType[] inPortTypes, final PortType[] outPortTypes) {
         super(inPortTypes, outPortTypes);
     }
 
@@ -93,7 +92,7 @@ public abstract class DBNodeModel extends NodeModel {
      * @see #loadInternals(File, ExecutionMonitor)
      */
     protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
-            throws IOException, CanceledExecutionException{
+        throws IOException, CanceledExecutionException {
 
     }
 
@@ -114,7 +113,7 @@ public abstract class DBNodeModel extends NodeModel {
      * @see #saveInternals(File, ExecutionMonitor)
      */
     protected void saveAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
-            throws IOException, CanceledExecutionException {
+        throws IOException, CanceledExecutionException {
 
     }
 
@@ -128,6 +127,7 @@ public abstract class DBNodeModel extends NodeModel {
 
     /**
      * To reset internal saved resources.
+     * 
      * @see #reset()
      */
     protected void resetInternal() {
@@ -177,6 +177,6 @@ public abstract class DBNodeModel extends NodeModel {
      * @see #loadValidatedSettingsFrom(NodeSettingsRO)
      */
     protected abstract void loadValidatedSettingsFromInternal(final NodeSettingsRO settings)
-            throws InvalidSettingsException;
+        throws InvalidSettingsException;
 
 }

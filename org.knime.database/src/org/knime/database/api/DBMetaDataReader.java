@@ -67,17 +67,17 @@ public interface DBMetaDataReader {
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
-    DatabaseMetaData readDatabaseMetaData(ExecutionMonitor exec) throws CanceledExecutionException,  SQLException;
+    DatabaseMetaData readDatabaseMetaData(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
     ////TK_TODO: We shouldn't expose the DatabaseMetaData itself since it requires a connection that needs to stay open
 
-//    /**
-//     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-//     * @param query the {@link SQLQuery} to retrieve the {@link ResultSetMetaData} for
-//     * @return the {@link DatabaseMetaData}
-//     * @throws CanceledExecutionException if the user has canceled the operation
-//     * @throws SQLException
-//     */
-//    ResultSetMetaData readQueryMetaData(ExecutionMonitor exec, SQLQuery query) throws CanceledExecutionException, SQLException;
+    //    /**
+    //     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+    //     * @param query the {@link SQLQuery} to retrieve the {@link ResultSetMetaData} for
+    //     * @return the {@link DatabaseMetaData}
+    //     * @throws CanceledExecutionException if the user has canceled the operation
+    //     * @throws SQLException
+    //     */
+    //    ResultSetMetaData readQueryMetaData(ExecutionMonitor exec, SQLQuery query) throws CanceledExecutionException, SQLException;
 
     /**
      * @param exec {@link ExecutionContext} to provide progress
@@ -87,6 +87,5 @@ public interface DBMetaDataReader {
      * @throws SQLException
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query) throws CanceledExecutionException, SQLException;
-
 
 }

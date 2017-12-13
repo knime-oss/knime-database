@@ -62,7 +62,7 @@ import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
  */
 public class DefaultDB2KNIMETypeConverter extends AbstractDB2KNIMETypeConverter<StringCell, Object> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DefaultDB2KNIMETypeConverter INSTANCE = new DefaultDB2KNIMETypeConverter();
 
     /**

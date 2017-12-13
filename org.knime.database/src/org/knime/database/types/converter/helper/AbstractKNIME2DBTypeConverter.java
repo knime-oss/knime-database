@@ -61,16 +61,17 @@ import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 
 /**
- * Abstract implementation of the {@link DB2KNIMETypeConverter} interface for one to one converter e.g. converters
- * that convert between a single KNIME and database type.
+ * Abstract implementation of the {@link DB2KNIMETypeConverter} interface for one to one converter e.g. converters that
+ * convert between a single KNIME and database type.
  *
  * @author Tobias Koetter, KNIME.com
  * @param <V> the {@link DataValue} type this converter supports
  */
-public abstract class AbstractKNIME2DBTypeConverter<V extends DataValue>
-extends AbstractDBTypeConverterFactory implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
+public abstract class AbstractKNIME2DBTypeConverter<V extends DataValue> extends AbstractDBTypeConverterFactory
+    implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
 
     private final DataType m_knimeType;
+
     private final SQLType m_sqlType;
 
     /**
@@ -114,7 +115,6 @@ extends AbstractDBTypeConverterFactory implements KNIME2DBTypeConverter, KNIME2D
         return m_knimeType;
     }
 
-
     /**
      * {@inheritDoc}
      */
@@ -127,12 +127,13 @@ extends AbstractDBTypeConverterFactory implements KNIME2DBTypeConverter, KNIME2D
      * {@inheritDoc}
      */
     @Override
-    public void writeValue(final PreparedStatement stmt, final int parameterIndex, final DataCell cell) throws SQLException {
+    public void writeValue(final PreparedStatement stmt, final int parameterIndex, final DataCell cell)
+        throws SQLException {
         if (cell == null || cell.isMissing()) {
             stmt.setNull(parameterIndex, m_sqlType.getVendorTypeNumber());
         }
         @SuppressWarnings("unchecked")
-        V value = (V) cell;
+        V value = (V)cell;
         writeNonNullValue(stmt, parameterIndex, value);
     }
 
@@ -143,6 +144,6 @@ extends AbstractDBTypeConverterFactory implements KNIME2DBTypeConverter, KNIME2D
      * @throws SQLException if an exception occurs
      */
     protected abstract void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final V value)
-            throws SQLException;
+        throws SQLException;
 
 }

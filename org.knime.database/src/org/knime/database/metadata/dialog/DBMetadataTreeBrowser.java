@@ -587,14 +587,14 @@ public class DBMetadataTreeBrowser extends JPanel {
 
     }
 
-    private static class DBMetaDataTreeBrowserCellRenderer extends DefaultTreeCellRenderer  {
+    private static class DBMetaDataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
         private static final long serialVersionUID = 2873103713192152036L;
 
         private SelectedElementFilter m_selectedElementFilter;
 
-
-
-        /**Constructor for class DBMetaDataTreeBrowserCellRenderer.
+        /**
+         * Constructor for class DBMetaDataTreeBrowserCellRenderer.
+         * 
          * @param selectedElementFilter
          */
         public DBMetaDataTreeBrowserCellRenderer(final SelectedElementFilter selectedElementFilter) {

@@ -55,6 +55,7 @@ import org.knime.database.driver.DriverDefinition;
 
 /**
  * Container for DB session related information such as UUID, JDBC URL, username, password,
+ * 
  * @author Tobias Koetter, KNIME
  */
 public interface DBSessionInformation extends DBTypeProvider {

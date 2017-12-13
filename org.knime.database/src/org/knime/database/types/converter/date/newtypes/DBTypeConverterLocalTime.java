@@ -65,9 +65,10 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Mor_Kalla
  */
-public class DBTypeConverterLocalTime extends AbstractBidirectionalDBTypeConverter<LocalTimeValue, LocalTimeCell, Time> {
+public class DBTypeConverterLocalTime
+    extends AbstractBidirectionalDBTypeConverter<LocalTimeValue, LocalTimeCell, Time> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DBTypeConverterLocalTime INSTANCE = new DBTypeConverterLocalTime();
 
     /***/
@@ -80,7 +81,8 @@ public class DBTypeConverterLocalTime extends AbstractBidirectionalDBTypeConvert
      * {@inheritDoc}
      */
     @Override
-    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final LocalTimeValue localTimeValue) throws SQLException {
+    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
+        final LocalTimeValue localTimeValue) throws SQLException {
         LocalTime localTime = localTimeValue.getLocalTime();
         stmt.setTime(parameterIndex, Time.valueOf(localTime));
     }
@@ -99,7 +101,7 @@ public class DBTypeConverterLocalTime extends AbstractBidirectionalDBTypeConvert
     @Override
     protected LocalTimeCell convertValue(final Time time) throws SQLException, IOException {
         LocalTime localTime = time.toLocalTime();
-        return (LocalTimeCell) LocalTimeCellFactory.create(localTime);
+        return (LocalTimeCell)LocalTimeCellFactory.create(localTime);
     }
 
 }

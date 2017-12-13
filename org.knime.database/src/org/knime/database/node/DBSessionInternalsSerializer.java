@@ -72,7 +72,7 @@ import org.knime.database.driver.DriverDefinition;
 import org.knime.database.session.DefaultDBSessionInformation;
 
 /**
- *  This class provide functionality to save and restore a {@link DBSessionInformation} from the Node internals
+ * This class provide functionality to save and restore a {@link DBSessionInformation} from the Node internals
  *
  * @author Viktor Buria, KNIME
  *

@@ -53,6 +53,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * Interface that bundles methods to work with a DB such as reading and writing data.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public interface DBSessionProvider extends DBSessionProviderID {
@@ -73,8 +74,8 @@ public interface DBSessionProvider extends DBSessionProviderID {
     DBReader getDBReader();
 
     /**
-     * @return the {@link DBStatementManipulator} that provides methods to execute DDL statements e.g
-     * . create or drop tables
+     * @return the {@link DBStatementManipulator} that provides methods to execute DDL statements e.g . create or drop
+     *         tables
      */
     DBStructureManipulator getDBStructureManipulator();
 
@@ -84,14 +85,14 @@ public interface DBSessionProvider extends DBSessionProviderID {
     DBWriter getDBWriter();
 
     /**
-     * @return the {@link DBStatementManipulator} that provides basic methods to create an SQL statement e.g.
-     * identifier quoting
+     * @return the {@link DBStatementManipulator} that provides basic methods to create an SQL statement e.g. identifier
+     *         quoting
      */
     DBStatementManipulator getDBStatmentManipulator();
 
     /**
      * @return the {@link DBStatementGenerator} that provides methods for predefined complex SQL statements e.g. to
-     * create a new table
+     *         create a new table
      */
     DBStatementGenerator getDBStatmentGenerator();
 

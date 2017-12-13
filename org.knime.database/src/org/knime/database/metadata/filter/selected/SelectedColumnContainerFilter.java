@@ -52,8 +52,8 @@ import org.knime.database.metadata.model.DBColumnContainer;
 import org.knime.database.metadata.model.DBObject;
 
 /**
- * Implementation of the SelectedElementFilter for selecting Column Container. In this case, the selected
- * column container name and its corresponding schema name are stored.
+ * Implementation of the SelectedElementFilter for selecting Column Container. In this case, the selected column
+ * container name and its corresponding schema name are stored.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
@@ -118,7 +118,8 @@ public class SelectedColumnContainerFilter implements SelectedElementFilter {
         }
         if (object instanceof DBColumnContainer) {
             DBColumnContainer columnContainer = (DBColumnContainer)object;
-            return m_schemaName.equals(columnContainer.getSchemaName()) && m_tableName.equals(columnContainer.getName());
+            return m_schemaName.equals(columnContainer.getSchemaName())
+                && m_tableName.equals(columnContainer.getName());
         }
         return false;
     }

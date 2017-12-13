@@ -64,9 +64,10 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Mor_Kalla
  */
-public class DBTypeConverterDuration extends AbstractBidirectionalDBTypeConverter<DurationValue, DurationCell, Duration> {
+public class DBTypeConverterDuration
+    extends AbstractBidirectionalDBTypeConverter<DurationValue, DurationCell, Duration> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DBTypeConverterDuration INSTANCE = new DBTypeConverterDuration();
 
     /***/
@@ -78,7 +79,8 @@ public class DBTypeConverterDuration extends AbstractBidirectionalDBTypeConverte
      * {@inheritDoc}
      */
     @Override
-    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final DurationValue durationValue) throws SQLException {
+    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
+        final DurationValue durationValue) throws SQLException {
         final Duration duration = durationValue.getDuration();
         stmt.setLong(parameterIndex, duration.getSeconds());
     }
@@ -90,14 +92,14 @@ public class DBTypeConverterDuration extends AbstractBidirectionalDBTypeConverte
     protected Duration readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         long durationLong = rs.getLong(columnIndex);
         return Duration.ofSeconds(durationLong);
-     }
+    }
 
     /**
      * {@inheritDoc}
      */
     @Override
     protected DurationCell convertValue(final Duration duration) throws SQLException, IOException {
-        return (DurationCell) DurationCellFactory.create(duration);
+        return (DurationCell)DurationCellFactory.create(duration);
     }
 
 }

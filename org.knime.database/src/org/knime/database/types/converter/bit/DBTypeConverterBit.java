@@ -62,10 +62,11 @@ import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
  */
 public class DBTypeConverterBit extends AbstractDB2KNIMETypeConverter<BooleanCell, Boolean> {
 
-    /**The only instance.*/
+    /** The only instance. */
     public static final DBTypeConverterBit INSTANCE = new DBTypeConverterBit();
 
-    /**Constructor for class DBTypeConverterBit.
+    /**
+     * Constructor for class DBTypeConverterBit.
      *
      */
     private DBTypeConverterBit() {

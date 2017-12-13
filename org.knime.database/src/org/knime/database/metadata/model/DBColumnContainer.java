@@ -59,6 +59,7 @@ public interface DBColumnContainer extends DBSchemaObject {
 
     /**
      * Get the columns that have already fetched before or null.
+     * 
      * @param executionMonitor
      * @return an Iterable of @{DBColumn}
      */
@@ -66,6 +67,7 @@ public interface DBColumnContainer extends DBSchemaObject {
 
     /**
      * Fetch and get columns.
+     * 
      * @param executionMonitor
      * @return an Iterable of @{DBColumn}
      */

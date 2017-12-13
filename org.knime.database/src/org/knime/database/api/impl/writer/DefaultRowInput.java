@@ -32,11 +32,14 @@ import org.knime.core.node.streamable.RowInput;
 public class DefaultRowInput extends RowInput {
 
     private DataTableSpec m_dataTableSpec;
+
     private List<DataRow> m_dataRowList;
+
     private Iterator<DataRow> m_iterator;
 
-
-    /**Constructor for class DefaultRowInput.
+    /**
+     * Constructor for class DefaultRowInput.
+     * 
      * @param dataTableSpec
      * @param dataRowList
      */

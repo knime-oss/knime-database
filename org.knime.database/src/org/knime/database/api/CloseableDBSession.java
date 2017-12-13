@@ -56,6 +56,7 @@ public interface CloseableDBSession extends DBSession, AutoCloseable {
 
     /**
      * Method that destroys the session and frees up all resources e.g. database connections.
+     * 
      * @throws Exception
      */
     default void destroy() throws Exception {

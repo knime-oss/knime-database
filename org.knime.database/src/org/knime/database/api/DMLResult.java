@@ -50,6 +50,7 @@ package org.knime.database.api;
 
 /**
  * Container for results of a DML operation e.g. insert, update or delete.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public interface DMLResult {

@@ -60,11 +60,12 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
 
 /**
  * String converter.
+ * 
  * @author Tobias Koetter, KNIME.com
  */
 public class DBTypeConverterString extends AbstractBidirectionalDBTypeConverter<StringValue, StringCell, String> {
 
-    /**The only instance.*/
+    /** The only instance. */
     public static final DBTypeConverterString INSTANCE = new DBTypeConverterString();
 
     private DBTypeConverterString() {

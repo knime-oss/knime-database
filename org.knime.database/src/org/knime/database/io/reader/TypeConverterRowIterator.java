@@ -67,6 +67,7 @@ import org.knime.database.types.DB2KNIMETypeConverter;
 
 /**
  * RowIterator via a database ResultSet.
+ * 
  * @author Tobias Koetter, KNIME.com
  */
 @SuppressWarnings("javadoc")
@@ -122,7 +123,7 @@ public class TypeConverterRowIterator extends RowIterator implements Closeable {
             try {
                 int dbIdx = i + 1;
                 cells[i] = m_converter[i].readValue(m_result, dbIdx);
-            } catch (SQLException|IOException ex) {
+            } catch (SQLException | IOException ex) {
                 handlerException("Exception reading value in column " + i + " of row" + m_rowCounter, ex);
                 cells[i] = new MissingCell(ex.getMessage());
             }
@@ -139,8 +140,9 @@ public class TypeConverterRowIterator extends RowIterator implements Closeable {
             if (cause == null) {
                 cause = ex;
             }
-            LOGGER.error(msg + cause.getMessage() + " - all further errors are suppressed "
-                + "and reported on debug level only", ex);
+            LOGGER.error(
+                msg + cause.getMessage() + " - all further errors are suppressed " + "and reported on debug level only",
+                ex);
         }
     }
 

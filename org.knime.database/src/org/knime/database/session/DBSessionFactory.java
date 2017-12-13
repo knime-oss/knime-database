@@ -53,6 +53,7 @@ import org.knime.database.api.DBSessionInformation;
 
 /**
  * Factory class to create new {@link DBSession}s.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public class DBSessionFactory {

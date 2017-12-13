@@ -123,8 +123,8 @@ public class FilteredDBMetadata implements DBMetadata {
 
                     @Override
                     public Iterable<DBColumnContainer> getColumnContainers() {
-                        return new DBObjectFilterIterator<>(schemaObject.getColumnContainers(),
-                            m_searchFilter, new ElementWrapper<DBColumnContainer, DBColumnContainer>() {
+                        return new DBObjectFilterIterator<>(schemaObject.getColumnContainers(), m_searchFilter,
+                            new ElementWrapper<DBColumnContainer, DBColumnContainer>() {
 
                                 @Override
                                 public DBColumnContainer wrapElement(final DBColumnContainer colContainerObject) {

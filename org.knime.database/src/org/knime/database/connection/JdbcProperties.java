@@ -83,7 +83,6 @@ public class JdbcProperties {
         m_properties.putAll(properties);
     }
 
-
     /**
      * @return {@link Properties} that should be passed on to the driver when the connection is created
      */

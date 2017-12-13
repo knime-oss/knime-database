@@ -88,10 +88,9 @@ public interface DBReader {
     DBRowOutput readResult(ExecutionMonitor exec, ResultSet rs, final BinaryObjectCellFactory blobFactory,
         DB2KNIMETypeConverterFactory[] converterFactories) throws CanceledExecutionException, SQLException, IOException;
 
-
-//    RowOutput readBatchTable(ExecutionMonitor exec, SQLQuery queryWithWildcard, RowInput input,
-//        KNIME2DBTypeConverter[] knime2db, DB2KNIMETypeConverterFactory[] converter);
-//Don't know if this is the right place for it
+    //    RowOutput readBatchTable(ExecutionMonitor exec, SQLQuery queryWithWildcard, RowInput input,
+    //        KNIME2DBTypeConverter[] knime2db, DB2KNIMETypeConverterFactory[] converter);
+    //Don't know if this is the right place for it
 
     //Class will handle all query execution that provides cancellation
 }

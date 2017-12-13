@@ -72,8 +72,8 @@ import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DefaultDBTableSpec;
 
 /**
- *{@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database
- * and a {@link DBDataObject} that represents a data object within the database.
+ * {@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database and a
+ * {@link DBDataObject} that represents a data object within the database.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -88,19 +88,23 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
     public static class Serializer extends PortObjectSpecSerializer<DBDataPortObjectSpec> {
 
         private static final String ZIP_ENTRY = "DBDataObject";
+
         private static final String CFG_DATA = "DBData";
+
         private static final String CFG_SESSION = "DBSession";
+
         private static final String CFG_QUERY = "sqlQuery";
+
         private static final String CFG_KNIME_SPEC = "knimeSpec";
+
         private static final String CFG_DB_SPEC = "dbSpec";
 
         @SuppressWarnings("resource")
         @Override
-        public DBDataPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in)
-            throws IOException {
+        public DBDataPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in) throws IOException {
             ZipEntry ze = in.getNextEntry();
             if (!ze.getName().equals(ZIP_ENTRY)) {
-                throw new IOException(String.format( "Key \"%s\" does not match expected zip entry name", ze.getName()));
+                throw new IOException(String.format("Key \"%s\" does not match expected zip entry name", ze.getName()));
             }
             final ModelContentRO model = ModelContent.loadFromXML(new NonClosableInputStream.Zip(in));
             try {
@@ -154,7 +158,7 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
      */
     @Override
     public JComponent[] getViews() {
-        return new JComponent[] {getDBSessionInfoView(), getDBDataObjectView()};
+        return new JComponent[]{getDBSessionInfoView(), getDBDataObjectView()};
     }
 
     /**

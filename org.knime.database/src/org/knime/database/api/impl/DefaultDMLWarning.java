@@ -28,9 +28,12 @@ import org.knime.database.api.DMLWarning;
 public class DefaultDMLWarning implements DMLWarning {
 
     private String m_warning;
+
     private SQLException m_cause;
 
-    /**Constructor for class DefaultDMLWarning.
+    /**
+     * Constructor for class DefaultDMLWarning.
+     * 
      * @param warning
      * @param cause
      */

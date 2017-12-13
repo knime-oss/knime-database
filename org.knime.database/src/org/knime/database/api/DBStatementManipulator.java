@@ -52,6 +52,7 @@ import org.knime.database.api.impl.DBTableName;
 
 /**
  * Interface that provides basic methods to create an SQL statement e.g. identifier quoting
+ * 
  * @author Tobias Koetter, KNIME
  */
 public interface DBStatementManipulator {
@@ -61,7 +62,6 @@ public interface DBStatementManipulator {
      * @return the quoted identifier
      */
     String quoteIdentifier(String identifier);
-
 
     /**
      * @param schema the optional schema of the table
@@ -76,7 +76,6 @@ public interface DBStatementManipulator {
      */
     String getSQLTableName(DBTableName table);
 
-
     /**
      * Modifies the query so that it does not return any rows. This is usually used for just getting the result's
      * metadata from the database.
@@ -85,7 +84,6 @@ public interface DBStatementManipulator {
      * @return an SQL query
      */
     public SQLQuery forMetadataOnly(final SQLQuery sql);
-
 
     /**
      * Returns a random name for a temporary table.
@@ -101,7 +99,8 @@ public interface DBStatementManipulator {
     String terminalCharacter();
 
     /**
-     * Enrich a name of temporary table if it is needed. For example the # symbol will be added to the name for the MSSQLServer database.
+     * Enrich a name of temporary table if it is needed. For example the # symbol will be added to the name for the
+     * MSSQLServer database.
      *
      * @param tempTable temporary table name
      * @return the enriched name of temporary table that can be used in SQL statements
@@ -115,9 +114,9 @@ public interface DBStatementManipulator {
     String temporary();
 
     /**
-    *
-    * @return representation of IF NOT EXISTS SQL keywords
-    */
+     *
+     * @return representation of IF NOT EXISTS SQL keywords
+     */
     String ifNotExists();
 
     /**

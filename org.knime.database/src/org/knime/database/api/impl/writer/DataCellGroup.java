@@ -30,7 +30,9 @@ public class DataCellGroup {
 
     private DataCell[] m_dataCells;
 
-    /**Constructor for class DefaultDBWriter.DataCellGroup.
+    /**
+     * Constructor for class DefaultDBWriter.DataCellGroup.
+     * 
      * @param dataCells
      *
      */

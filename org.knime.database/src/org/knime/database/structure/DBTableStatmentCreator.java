@@ -52,6 +52,7 @@ import org.knime.database.api.SQLQuery;
 
 /**
  * Interface that provides methods to create a new DB table.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public interface DBTableStatmentCreator {

@@ -82,7 +82,8 @@ public interface DBStatementGenerator {
     /**
      * @param table the {@link DBTableName} name of the table to create
      * @param sql the {@link SQLQuery} that should be used to create the table
-     * @return the array of {@link SQLQuery} statements that creates a table with the given name from the given sql query
+     * @return the array of {@link SQLQuery} statements that creates a table with the given name from the given sql
+     *         query
      */
     SQLQuery[] getCreateTableAsSelectStatement(DBTableName table, SQLQuery sql);
 
@@ -115,7 +116,6 @@ public interface DBStatementGenerator {
      * @return the delete statement
      */
     SQLQuery createDeleteStatement(DBTableName table, String[] whereColumns);
-
 
     /**
      * @param pivotParameters - all parameters that need to create the pivot statement

@@ -69,7 +69,7 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterDate extends AbstractBidirectionalDBTypeConverter<DateAndTimeCell, DateAndTimeCell, Date> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DBTypeConverterDate INSTANCE = new DBTypeConverterDate(TimeZone.getDefault());
 
     private TimeZone m_tz;
@@ -114,8 +114,8 @@ public class DBTypeConverterDate extends AbstractBidirectionalDBTypeConverter<Da
      * {@inheritDoc}
      */
     @Override
-    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final DateAndTimeCell value)
-        throws SQLException {
+    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
+        final DateAndTimeCell value) throws SQLException {
         final long corrDate = value.getUTCTimeInMillis() - m_tz.getOffset(value.getUTCTimeInMillis());
         java.sql.Date date = new java.sql.Date(corrDate);
         stmt.setDate(parameterIndex, date);

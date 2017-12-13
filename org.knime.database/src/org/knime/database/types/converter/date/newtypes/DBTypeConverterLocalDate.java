@@ -65,21 +65,23 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Mor_Kalla
  */
-public class DBTypeConverterLocalDate extends AbstractBidirectionalDBTypeConverter<LocalDateValue, LocalDateCell, Date> {
+public class DBTypeConverterLocalDate
+    extends AbstractBidirectionalDBTypeConverter<LocalDateValue, LocalDateCell, Date> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DBTypeConverterLocalDate INSTANCE = new DBTypeConverterLocalDate();
 
     /***/
     private DBTypeConverterLocalDate() {
-        super("localDateConverter", "LocalDate converter", LocalDateCellFactory.TYPE , JDBCType.DATE);
+        super("localDateConverter", "LocalDate converter", LocalDateCellFactory.TYPE, JDBCType.DATE);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final LocalDateValue localDateValue) throws SQLException {
+    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
+        final LocalDateValue localDateValue) throws SQLException {
         LocalDate localDate = localDateValue.getLocalDate();
         stmt.setDate(parameterIndex, Date.valueOf(localDate));
     }
@@ -97,7 +99,7 @@ public class DBTypeConverterLocalDate extends AbstractBidirectionalDBTypeConvert
      */
     @Override
     protected LocalDateCell convertValue(final Date date) throws SQLException, IOException {
-       return (LocalDateCell) LocalDateCellFactory.create(date.toLocalDate());
+        return (LocalDateCell)LocalDateCellFactory.create(date.toLocalDate());
     }
 
 }

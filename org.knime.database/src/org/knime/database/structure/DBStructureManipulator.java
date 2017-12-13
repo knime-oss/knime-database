@@ -99,7 +99,7 @@ public interface DBStructureManipulator {
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
-    void createTableAsSelect(ExecutionMonitor executionMonitor, DBTableName table, DBTableName oldTable, String[] columns)
-        throws CanceledExecutionException, SQLException;
+    void createTableAsSelect(ExecutionMonitor executionMonitor, DBTableName table, DBTableName oldTable,
+        String[] columns) throws CanceledExecutionException, SQLException;
 
 }

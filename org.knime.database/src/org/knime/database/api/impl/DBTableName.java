@@ -42,8 +42,7 @@ public class DBTableName extends DefaultDBColumnContainer implements DBTable {
      * @param schemaName
      */
     public DBTableName(final String tableName, final String schemaName) {
-        super(tableName,schemaName);
+        super(tableName, schemaName);
     }
-
 
 }

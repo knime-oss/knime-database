@@ -82,8 +82,7 @@ public class DBSessionPortObjectSpec extends AbstractDBSessionPortObject impleme
 
         @SuppressWarnings("resource")
         @Override
-        public DBSessionPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in)
-            throws IOException {
+        public DBSessionPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in) throws IOException {
             ZipEntry ze = in.getNextEntry();
             if (!ze.getName().equals(ZIP_ENTRY)) {
                 throw new IOException(String.format("Key \"%s\" does not match expected zip entry name", ze.getName()));
@@ -121,6 +120,6 @@ public class DBSessionPortObjectSpec extends AbstractDBSessionPortObject impleme
      */
     @Override
     public JComponent[] getViews() {
-        return new JComponent[] {getDBSessionInfoView()};
+        return new JComponent[]{getDBSessionInfoView()};
     }
 }

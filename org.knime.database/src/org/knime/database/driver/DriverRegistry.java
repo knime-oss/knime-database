@@ -97,7 +97,6 @@ public interface DriverRegistry {
      */
     List<DBType> getRegisteredDBTypes();
 
-
     /**
      * @param name {@link DBType}'s name
      * @return {@link DBType}

@@ -76,8 +76,8 @@ public interface DBTypeConverterFactory {
 
     /**
      * @return the priority of this converter which specifies the priority the converter should be used e.g. the
-     * {@link DBTypeConverterRegistry} is returning the converter with the highest priority first. The priority
-     * can be positive and negative. The default priority is 0.
+     *         {@link DBTypeConverterRegistry} is returning the converter with the highest priority first. The priority
+     *         can be positive and negative. The default priority is 0.
      */
     public int getPriority();
 

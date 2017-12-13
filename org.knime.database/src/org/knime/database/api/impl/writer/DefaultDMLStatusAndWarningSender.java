@@ -34,6 +34,7 @@ import org.knime.database.api.impl.DefaultDMLWarning;
 
 /**
  * This is the default Status and Warning Sender implementation for DBWriter.
+ * 
  * @author Mor Kalla, KNIME.com
  */
 public class DefaultDMLStatusAndWarningSender {
@@ -42,7 +43,9 @@ public class DefaultDMLStatusAndWarningSender {
 
     final List<DMLWarningListener> m_dmlWarningListenerList = new ArrayList<>();
 
-    /** add a @{DMLStatusListener} to listeners
+    /**
+     * add a @{DMLStatusListener} to listeners
+     * 
      * @param statusListener
      */
     public void addStatusListener(final DMLStatusListener statusListener) {
@@ -50,14 +53,18 @@ public class DefaultDMLStatusAndWarningSender {
 
     }
 
-    /** add a @{DMLWarningListener} to listeners
+    /**
+     * add a @{DMLWarningListener} to listeners
+     * 
      * @param warningListener
      */
     public void addWarningListener(final DMLWarningListener warningListener) {
         m_dmlWarningListenerList.add(warningListener);
     }
 
-    /** send a single status to listeners
+    /**
+     * send a single status to listeners
+     * 
      * @param dataRow - current data row
      * @param result - result for data row
      */
@@ -66,7 +73,9 @@ public class DefaultDMLStatusAndWarningSender {
         sendStatusesToListeners(dmlStatus);
     }
 
-    /** send a single status to listeners
+    /**
+     * send a single status to listeners
+     * 
      * @param dataRow - current data row
      * @param result - result for data row
      * @param warning - @{SQLException} exception from database
@@ -76,7 +85,9 @@ public class DefaultDMLStatusAndWarningSender {
         sendStatusesToListeners(dmlStatus);
     }
 
-    /** send statuses to listeners based on results and exception
+    /**
+     * send statuses to listeners based on results and exception
+     * 
      * @param dataRows - data rows that was executed by batch
      * @param results - result array from database
      * @param sqlException - original exception from database
@@ -90,23 +101,27 @@ public class DefaultDMLStatusAndWarningSender {
             DMLStatus[] dmlStatusArray = makeStatusForEveryRow(dataRows, results, sqlExceptions);
             sendStatusesToListeners(dmlStatusArray);
         } else {
-            DMLStatus[] dmlStatusArray =  makeDMLStatusesWithTheSameWarning(dataRows);
+            DMLStatus[] dmlStatusArray = makeDMLStatusesWithTheSameWarning(dataRows);
             sendStatusesToListeners(dmlStatusArray);
         }
     }
 
-    /** iterate through sql exceptions and make a stack
+    /**
+     * iterate through sql exceptions and make a stack
+     * 
      * @param sqlException - original exception from database
      * @return stack of @{SQLException}
      */
     protected Stack<SQLException> makeExceptionStack(final SQLException sqlException) {
 
         if (sqlException != null) {
-            Stack<SQLException> sqlExceptions= new Stack<>();
-            sqlException.forEach( ex -> { sqlExceptions.add((SQLException)ex); } );
+            Stack<SQLException> sqlExceptions = new Stack<>();
+            sqlException.forEach(ex -> {
+                sqlExceptions.add((SQLException)ex);
+            });
             return sqlExceptions;
 
-        }else {
+        } else {
             return null;
         }
     }
@@ -125,7 +140,7 @@ public class DefaultDMLStatusAndWarningSender {
         for (DataRow row : dataRows) {
             if (results[i] == Statement.EXECUTE_FAILED) {
                 dmlStatuses[i] = makeStatusWithRealOrFakeWarning(row, sqlExceptions);
-            }else {
+            } else {
                 dmlStatuses[i] = new DefaultDMLStatus(row, results[i]);
             }
             i++;
@@ -133,7 +148,9 @@ public class DefaultDMLStatusAndWarningSender {
         return dmlStatuses;
     }
 
-    /** create @{DMLStatus} for the current row, based on sql exceptions
+    /**
+     * create @{DMLStatus} for the current row, based on sql exceptions
+     * 
      * @param row - current data row
      * @param sqlExceptions - sql exception stack from the original sql exception
      * @return @{DMLStatus} for current row
@@ -142,8 +159,8 @@ public class DefaultDMLStatusAndWarningSender {
         DMLStatus dmlStatus;
         if (sqlExceptions == null || sqlExceptions.isEmpty()) {
             dmlStatus = new DefaultDMLStatus(row, Statement.EXECUTE_FAILED,
-                 new SQLException("Something happened with this row while batch execution."));
-        }else {
+                new SQLException("Something happened with this row while batch execution."));
+        } else {
             dmlStatus = new DefaultDMLStatus(row, Statement.EXECUTE_FAILED, sqlExceptions.pop());
         }
         return dmlStatus;
@@ -157,13 +174,12 @@ public class DefaultDMLStatusAndWarningSender {
         DMLStatus[] dmlStatuses = new DefaultDMLStatus[dataRows.size()];
         int i = 0;
         for (DataRow row : dataRows) {
-            dmlStatuses[i] = ( new DefaultDMLStatus(row, Statement.EXECUTE_FAILED,
-                new SQLException("Something happened while batch execution. Some of the rows could be executed.")) );
+            dmlStatuses[i] = (new DefaultDMLStatus(row, Statement.EXECUTE_FAILED,
+                new SQLException("Something happened while batch execution. Some of the rows could be executed.")));
             i++;
         }
         return dmlStatuses;
     }
-
 
     /**
      * @param dmlStatuses - @{DMLStatus} array to send

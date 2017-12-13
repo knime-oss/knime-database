@@ -65,10 +65,13 @@ import org.knime.database.metadata.model.DBColumn;
 public class DefaultDBTableSpec implements DBTableSpec {
 
     private static final String CFG_COL = "dbCol_";
+
     private static final String CFG_TYPE = "colType";
+
     private static final String CFG_TYPE_NAME = "colTypeName";
+
     private static final String CFG_NAME = "colName";
-    
+
     private DBColumn[] m_columns;
 
     /**
@@ -127,8 +130,8 @@ public class DefaultDBTableSpec implements DBTableSpec {
         final DBColumn[] cols = new DBColumn[length];
         for (int i = 0; i < length; i++) {
             Config colConf = conf.getConfig(CFG_COL + i);
-            cols[i] = new DefaultDBColumn(colConf.getString(CFG_NAME),
-                JDBCType.valueOf(colConf.getString(CFG_TYPE)), colConf.getString(CFG_TYPE_NAME));
+            cols[i] = new DefaultDBColumn(colConf.getString(CFG_NAME), JDBCType.valueOf(colConf.getString(CFG_TYPE)),
+                colConf.getString(CFG_TYPE_NAME));
         }
         return new DefaultDBTableSpec(cols);
     }

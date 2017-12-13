@@ -65,7 +65,7 @@ import org.knime.database.types.converter.helper.AbstractKNIME2DBTypeConverter;
  */
 public class DefaultKNIME2DBTypeConverter extends AbstractKNIME2DBTypeConverter<DataValue> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DefaultKNIME2DBTypeConverter INSTANCE = new DefaultKNIME2DBTypeConverter();
 
     /**
@@ -88,7 +88,8 @@ public class DefaultKNIME2DBTypeConverter extends AbstractKNIME2DBTypeConverter<
      * {@inheritDoc}
      */
     @Override
-    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final DataValue value) throws SQLException {
+    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final DataValue value)
+        throws SQLException {
         stmt.setObject(parameterIndex, value.toString());
     }
 }

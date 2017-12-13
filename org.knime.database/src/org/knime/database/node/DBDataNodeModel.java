@@ -61,6 +61,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
 /**
  * Abstract class that all db nodes that expect a {@link DBDataPortObject} as input and that return a
  * {@link DBDataPortObject} should extend.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public abstract class DBDataNodeModel extends DBNodeModel {
@@ -69,7 +70,7 @@ public abstract class DBDataNodeModel extends DBNodeModel {
      * Constructor.
      */
     protected DBDataNodeModel() {
-        super(new PortType[] {DBDataPortObject.TYPE}, new PortType[] {DBDataPortObject.TYPE});
+        super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
     }
 
     /**
@@ -78,10 +79,10 @@ public abstract class DBDataNodeModel extends DBNodeModel {
     @SuppressWarnings("resource")
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec) inSpecs[0];
+        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
         final DBSession session = sessionSpec.getDBSession();
         final DBDataObject data = configure(session, sessionSpec.getData());
-        return new PortObjectSpec[] {new DBDataPortObjectSpec(sessionSpec.getSessionID(), data)};
+        return new PortObjectSpec[]{new DBDataPortObjectSpec(sessionSpec.getSessionID(), data)};
     }
 
     /**
@@ -97,10 +98,10 @@ public abstract class DBDataNodeModel extends DBNodeModel {
     @SuppressWarnings("resource")
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        final DBDataPortObject sessionSpec = (DBDataPortObject) inObjects[0];
+        final DBDataPortObject sessionSpec = (DBDataPortObject)inObjects[0];
         final DBSession session = sessionSpec.getDBSession();
         final DBDataObject data = execute(exec, session, sessionSpec.getData());
-        return new PortObject[] {new DBDataPortObject(sessionSpec.getSessionID(), data)};
+        return new PortObject[]{new DBDataPortObject(sessionSpec.getSessionID(), data)};
     }
 
     /**

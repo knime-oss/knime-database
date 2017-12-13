@@ -61,6 +61,7 @@ import org.knime.database.transaction.TransactionalConnection;
 public abstract class TransactionDBSession implements CloseableDBSession {
 
     private DBSession m_session;
+
     private TransactionConnection m_transactionalConnection;
 
     /**
@@ -72,7 +73,6 @@ public abstract class TransactionDBSession implements CloseableDBSession {
         m_transactionalConnection = new TransactionalConnection(m_session.getConnection());
         m_transactionalConnection = null;
     }
-
 
     /**
      * {@inheritDoc}

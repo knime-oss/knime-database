@@ -26,7 +26,9 @@ import org.knime.database.metadata.model.DBView;
  */
 public class DBViewName extends DefaultDBColumnContainer implements DBView {
 
-    /**Constructor for class DBViewName.
+    /**
+     * Constructor for class DBViewName.
+     * 
      * @param viewName
      */
     public DBViewName(final String viewName) {
@@ -40,7 +42,7 @@ public class DBViewName extends DefaultDBColumnContainer implements DBView {
      * @param schemaName
      */
     public DBViewName(final String viewName, final String schemaName) {
-        super(viewName,schemaName);
+        super(viewName, schemaName);
     }
 
 }

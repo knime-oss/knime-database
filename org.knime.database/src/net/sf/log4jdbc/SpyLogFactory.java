@@ -48,25 +48,24 @@
  */
 package net.sf.log4jdbc;
 
-public class SpyLogFactory
-{
-  /**
-   * Do not allow instantiation.  Access is through static method.
-   */
-  private SpyLogFactory() {}
+public class SpyLogFactory {
+    /**
+     * Do not allow instantiation. Access is through static method.
+     */
+    private SpyLogFactory() {
+    }
 
-  /**
-   * The logging system of choice.
-   */
-  private static final SpyLogDelegator logger = new KNIMELogDelegator();
+    /**
+     * The logging system of choice.
+     */
+    private static final SpyLogDelegator logger = new KNIMELogDelegator();
 
-  /**
-   * Get the default logger for logging to the logger.
-   *
-   * @return the default SpyLogDelegator for logging to the logger.
-   */
-  public static SpyLogDelegator getSpyLogDelegator()
-  {
-    return logger;
-  }
+    /**
+     * Get the default logger for logging to the logger.
+     *
+     * @return the default SpyLogDelegator for logging to the logger.
+     */
+    public static SpyLogDelegator getSpyLogDelegator() {
+        return logger;
+    }
 }

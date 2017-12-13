@@ -34,13 +34,14 @@ import org.knime.database.api.DBTypeProvider;
  */
 public abstract class DBTypeProviderRegistry<P extends DBTypeProvider> {
 
-    /**The attribute of the extension point.*/
+    /** The attribute of the extension point. */
     private static final String EXT_POINT_ATTR_DF = "ProviderClass";
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBTypeProviderRegistry.class);
 
     /**
      * Registers all extension point implementations.
+     * 
      * @param extPointId
      */
     protected void registerExtensions(final String extPointId) {
@@ -49,6 +50,7 @@ public abstract class DBTypeProviderRegistry<P extends DBTypeProvider> {
 
     /**
      * Registers all extension point implementations.
+     * 
      * @param extPointId
      * @param extPointAttrDf
      */
@@ -64,8 +66,8 @@ public abstract class DBTypeProviderRegistry<P extends DBTypeProvider> {
                 final String helperClass = elem.getAttribute(extPointAttrDf);
                 final String decl = elem.getDeclaringExtension().getNamespaceIdentifier();
                 if (helperClass == null || helperClass.isEmpty()) {
-                    LOGGER.error("The extension '" + decl + "' doesn't provide the required attribute '"
-                            + extPointAttrDf + "'");
+                    LOGGER.error(
+                        "The extension '" + decl + "' doesn't provide the required attribute '" + extPointAttrDf + "'");
                     LOGGER.error("Extension " + decl + " ignored.");
                     continue;
                 }

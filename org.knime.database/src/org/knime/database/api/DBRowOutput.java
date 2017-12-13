@@ -57,6 +57,7 @@ import org.knime.database.metadata.model.DBColumn;
 
 /**
  * Encapsulates the result of a DB query.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public interface DBRowOutput extends Closeable, Iterator<DataRow> {

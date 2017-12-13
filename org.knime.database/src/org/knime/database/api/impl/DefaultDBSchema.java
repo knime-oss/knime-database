@@ -30,10 +30,12 @@ import org.knime.database.metadata.model.DBSchema;
 public class DefaultDBSchema implements DBSchema {
 
     private final String m_name;
+
     private final Collection<DBColumnContainer> m_columnContainers;
 
-
-    /**Constructor for class DefaultDBSchema.
+    /**
+     * Constructor for class DefaultDBSchema.
+     * 
      * @param name
      * @param columnContainers
      */
@@ -66,7 +68,5 @@ public class DefaultDBSchema implements DBSchema {
     public String toString() {
         return getName();
     }
-
-
 
 }

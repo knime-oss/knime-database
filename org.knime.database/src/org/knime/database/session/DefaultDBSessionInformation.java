@@ -95,7 +95,6 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
         this(type, dbVersion, new DBSessionID(), driverDefinition, connProperties, knimeProperties, jdbcProperties);
     }
 
-
     /**
      * @param type {@link DBType}
      * @param dbVersion {@link Version} of the {@link DBSessionProvider} to use

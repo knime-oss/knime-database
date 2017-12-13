@@ -78,7 +78,7 @@ import org.knime.database.api.SQLQuery;
 public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
 
     /**
-     *  Constructor of DefaultPivotStatementGenerator
+     * Constructor of DefaultPivotStatementGenerator
      */
     public DefaultPivotStatementGenerator() {
 
@@ -156,8 +156,8 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
      * @param pivotColGenerator Column name generator
      * @return Inner SQL statement
      */
-    protected StringBuilder createInnerStatement(final DBStatementManipulator statementManipulator,
-        final String query, final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
+    protected StringBuilder createInnerStatement(final DBStatementManipulator statementManipulator, final String query,
+        final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
         final StringBuilder aggregationValueBuilder = new StringBuilder();

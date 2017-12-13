@@ -52,13 +52,14 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
-  * Add auto-rollback capability for the try-with-resource syntax
-  *
+ * Add auto-rollback capability for the try-with-resource syntax
+ *
  * @author Viktor Buria, KNIME
  */
 public class AutoRollback implements AutoCloseable {
 
     private Connection m_connection;
+
     private boolean m_committed;
 
     public AutoRollback(final Connection connection) throws SQLException {
@@ -72,7 +73,7 @@ public class AutoRollback implements AutoCloseable {
 
     @Override
     public void close() throws SQLException {
-        if(!m_committed) {
+        if (!m_committed) {
             m_connection.rollback();
         }
     }

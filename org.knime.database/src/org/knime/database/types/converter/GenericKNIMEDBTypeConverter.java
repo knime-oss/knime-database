@@ -63,14 +63,14 @@ import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
- * Abstract implementation of the {@link DB2KNIMETypeConverter} interface that handles all methods except for the converter
- * methods.
+ * Abstract implementation of the {@link DB2KNIMETypeConverter} interface that handles all methods except for the
+ * converter methods.
  *
  * @author Tobias Koetter, KNIME.com
  */
 public abstract class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConverter {
 
-    /**The only instance of the generic type converter.*/
+    /** The only instance of the generic type converter. */
     // FIXME
     // public static final DB2KNIMETypeConverter INSTANCE = new GenericKNIMEDBTypeConverter();
 
@@ -80,7 +80,7 @@ public abstract class GenericKNIMEDBTypeConverter extends AbstractBidirectionalD
             BinaryObjectDataCell.TYPE, JDBCType.BINARY);
 
         // FIXME
-/*        super("Generic converter", "This converter supports all KNIME data types and converts them into a BLOB value",
+        /*        super("Generic converter", "This converter supports all KNIME data types and converts them into a BLOB value",
             BinaryObjectDataCell.TYPE, new DataType[] {DataType.getType(DataCell.class)},
             JDBCType.BINARY, new SQLType[] {JDBCType.BINARY});*/
     }
@@ -103,7 +103,7 @@ public abstract class GenericKNIMEDBTypeConverter extends AbstractBidirectionalD
             stmt.setNull(idx, getSQLType().getVendorTypeNumber());
         } else {
             Optional<DataCellSerializer<DataCell>> optional =
-                    DataTypeRegistry.getInstance().getSerializer(cell.getClass());
+                DataTypeRegistry.getInstance().getSerializer(cell.getClass());
             if (optional.isPresent()) {
                 final DataCellSerializer<DataCell> serializer = optional.get();
                 // FIXME

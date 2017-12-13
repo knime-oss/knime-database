@@ -61,7 +61,9 @@ import org.knime.database.metadata.model.DBColumn;
 public class DefaultDBColumn implements DBColumn {
 
     private String m_name;
+
     private SQLType m_columnType;
+
     private String m_columnTypeName;
 
     /**

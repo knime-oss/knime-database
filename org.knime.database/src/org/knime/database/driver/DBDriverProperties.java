@@ -64,7 +64,6 @@ public interface DBDriverProperties {
      */
     KNIMEDBProperties getKNIMEDBProperties();
 
-
     /**
      *
      * @return {@link JdbcProperties} the JDBC properties

@@ -29,7 +29,9 @@ import org.knime.database.api.DMLStatus;
 public class DefaultDMLStatus implements DMLStatus {
 
     private DataRow m_row;
+
     private long m_noOfRowsAffected;
+
     private SQLException m_warning;
 
     /**
@@ -42,7 +44,9 @@ public class DefaultDMLStatus implements DMLStatus {
         m_noOfRowsAffected = noOfRowsAffected;
     }
 
-    /**Constructor for class DefaultDMLStatus.
+    /**
+     * Constructor for class DefaultDMLStatus.
+     * 
      * @param row
      * @param warning
      */
@@ -52,7 +56,9 @@ public class DefaultDMLStatus implements DMLStatus {
         m_warning = warning;
     }
 
-    /**Constructor for class DefaultDMLStatus.
+    /**
+     * Constructor for class DefaultDMLStatus.
+     * 
      * @param row
      * @param noOfRowsAffected
      * @param warning

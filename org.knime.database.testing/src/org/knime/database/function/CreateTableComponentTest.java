@@ -33,7 +33,6 @@ import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.CloseableDBSession;
 import org.knime.database.api.DBType;
-import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
@@ -77,6 +76,7 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 		}
 	}
 
+	@SuppressWarnings("boxing")
 	@Test
 	public void canCreateTableWithPrimaryKey() throws Exception {
 		// given
@@ -101,19 +101,17 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 			// then
 			Assert.assertThat(m_validator.hasTable(tableWithPK), is(TRUE));
 
-			final Map<DBType, String> expectTableNames = new HashMap<>();
-			expectTableNames.put(DBType.H2, tableWithPK.toUpperCase());
-			expectTableNames.put(DBType.ORACLE, tableWithPK.toUpperCase());
-
 			final Map<DBType, String> expectPKNames = new HashMap<>();
 			expectPKNames.put(DBType.MY_SQL, "primary");
 
 			m_validator.verifyMetadata(metadata -> {
-				try (final ResultSet rs = metadata.getPrimaryKeys(null, null, expectTableNames.getOrDefault(m_type, tableWithPK))) {
-					assertThat(rs.next(), is(TRUE));
-					assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(), is(expectPKNames.getOrDefault(m_type, "pk01")));
-					assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));
-					assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is("userid"));
+				try (final ResultSet rs = metadata.getPrimaryKeys(null, null,tableWithPK)) {
+					assertThat(rs.next(), is(TRUE));					
+					String expectedPrimaryKey = DBType.SQL_LITE.equals(m_type) ?  "\"pk01\"" :  "pk01";					
+					assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(), is(expectPKNames.getOrDefault(m_type, expectedPrimaryKey)));				
+					assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));					
+					String expectedColumnName = DBType.SQL_LITE.equals(m_type) ?  "\"userid\"" :  "userid";
+					assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is(expectedColumnName));
 					assertThat(rs.next(), is(FALSE));
 				}
 			});
@@ -202,8 +200,9 @@ public class CreateTableComponentTest extends AbstractParametrizedDBTest {
 
 			// when
 			final DBTableName newTable = new DBTableName(newUserTable, "");
-			final SQLQuery query = new SQLQuery("SELECT userid, username FROM " + oldUserTable);
-			structureManipulator.createTableAsSelect(executionMonitor, newTable, query);
+			final DBTableName oldTable = new DBTableName(oldUserTable, "");
+			
+			structureManipulator.createTableAsSelect(executionMonitor, newTable, oldTable, new String[] {"userid", "username"});
 
 			// then
 			Assert.assertThat(m_validator.hasTable(newUserTable), is(TRUE));

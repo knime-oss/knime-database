@@ -24,7 +24,8 @@ public class DefaultDBValidator implements DBValidator {
 
 	private final Random m_random = new Random();
 
-	/** Constructor for class DefaultDBValidator.
+	/**
+	 * Constructor for class DefaultDBValidator.
 	 *
 	 * @param connection
 	 * @throws SQLException
@@ -52,13 +53,17 @@ public class DefaultDBValidator implements DBValidator {
 	 */
 	@Override
 	public Boolean hasTable(final String tableName) throws SQLException {
-		final String sql = forMetadataOnly("SELECT 1 as tmpcol FROM " + tableName);
+		final String sql = forMetadataOnly("SELECT 1 as tmpcol FROM " + quoteIdentifier(tableName));
 		try (Statement statement = m_connection.createStatement(); ResultSet rs = m_connection.createStatement().executeQuery(sql)) {
 			return TRUE;
 		} catch (final Exception e) {
 			return FALSE;
 		}
 
+	}
+	
+	protected String quoteIdentifier(String identifier) {
+		return "\""+identifier+"\"";
 	}
 
 	protected String forMetadataOnly(final String sql) {
@@ -73,7 +78,10 @@ public class DefaultDBValidator implements DBValidator {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public int queryRowNumbers(final String query) throws SQLException {
+	public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
+
+		String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), whereClause);
+
 		try (Statement stmt = m_connection.createStatement(); ResultSet rs = stmt.executeQuery(query)) {
 			int count = 0;
 			while (rs.next()) {

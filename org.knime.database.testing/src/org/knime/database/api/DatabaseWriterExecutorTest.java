@@ -89,12 +89,12 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest {
 			throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
+		final String script = "CREATE TABLE \"users\" (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterexecutor/singleInsertWithProblem.csv");
 		initCommonParameters(dataTableFromCSV);
-		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
+		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false, new SQLQuery("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"));
 
 		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
@@ -107,7 +107,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest {
 		databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
 
 		// then
-		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
 		Assert.assertThat(actualRowNumbers, Matchers.is(2));
 	}
 
@@ -135,7 +135,7 @@ public class DatabaseWriterExecutorTest extends AbstractDBTest {
 			databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
 		} catch (final SQLException e) {
 			// then
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 
 			throw e;

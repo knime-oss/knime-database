@@ -127,7 +127,11 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 	}
 
 	private void commonInsertInit() throws SQLException, IOException, InterruptedException {
-		final String script = "CREATE TABLE asd (id NUMBER(8), CONSTRAINT asd_pk PRIMARY KEY (id)); CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, asd NUMBER(8),  CONSTRAINT users_pk PRIMARY KEY (userid),CONSTRAINT asd_fk FOREIGN KEY (asd) REFERENCES asd(id)); INSERT INTO asd VALUES(1);";
+		final String script = "CREATE TABLE \"asd\" (id NUMBER(8), CONSTRAINT asd_pk PRIMARY KEY (id)); "
+				+ "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20) UNIQUE, \"asd\" NUMBER(8),  "
+				+ "CONSTRAINT users_pk PRIMARY KEY (\"userid\"),CONSTRAINT asd_fk FOREIGN KEY (\"asd\") REFERENCES \"asd\"(id)); "
+				+ "INSERT INTO \"asd\" VALUES(1);";
+
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -150,10 +154,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 
 		// then
-		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 		Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username='Steve'");
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='Steve'");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
@@ -172,10 +176,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 
 		// then
-		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 		Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username='Steve'");
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='Steve'");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
@@ -193,7 +197,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		try {
 			dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 		} catch (final SQLException e) {
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 
 			throw e;
@@ -217,7 +221,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		try {
 			dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 		} catch (final CanceledExecutionException e) {
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(3));
 			throw e;
 		}
@@ -240,7 +244,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		try {
 			dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 		} catch (final CanceledExecutionException e) {
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 			throw e;
 		}
@@ -249,8 +253,9 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 	@Test
 	public void canDeleteFromH2Database_whenModeIsBatch() throws Exception {
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " + "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "
-				+ "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20)); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\") VALUES(2, 'Sarah'); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\") VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -267,15 +272,16 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.delete(m_executionMonitor, m_dbTable, m_deleteParameters);
 
 		// then
-		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
 	@Test
 	public void canDeleteFromH2Database_whenModeisSingle() throws Exception {
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " + "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "
-				+ "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20)); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\") VALUES(2, 'Sarah'); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\") VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -292,15 +298,16 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.delete(m_executionMonitor, m_dbTable, m_deleteParameters);
 
 		// then
-		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
 	@Test(expected = ExecutionException.class)
 	public void failDeleteFromH2Database_whenInterruptTheRowPollingWithoutFailOnError() throws Exception {
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " + "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "
-				+ "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20)); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\") VALUES(2, 'Sarah'); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\") VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -325,7 +332,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 			dbWriter.delete(m_executionMonitor, m_dbTable, m_deleteParameters);
 		} catch (final ExecutionException e) {
 			// then
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(1));
 			throw e;
 		}
@@ -334,8 +341,9 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 	@Test(expected = ExecutionException.class)
 	public void failDeleteFromH2Database_whenInterruptTheRowPollingWithFailOnError() throws Exception {
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " + "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "
-				+ "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20)); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\") VALUES(2, 'Sarah'); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\") VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -360,7 +368,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 			dbWriter.delete(m_executionMonitor, m_dbTable, m_deleteParameters);
 		} catch (final ExecutionException e) {
 			// then
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(2));
 			throw e;
 		}
@@ -370,10 +378,10 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 	@Test
 	public void canUpdateH2Database() throws Exception {
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), age NUMBER(2), weight NUMBER(3), height NUMBER(3)); "
-				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(1, 'John', 22, 70, 170); "
-				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(2, 'Steve', 25, 80, 170); "
-				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(3, 'Sarah', 30, 60, 160);";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20), \"age\" NUMBER(2), \"weight\" NUMBER(3), \"height\" NUMBER(3)); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\", \"age\", \"weight\", \"height\") VALUES(1, 'John', 22, 70, 170); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\", \"age\", \"weight\", \"height\") VALUES(2, 'Steve', 25, 80, 170); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\", \"age\", \"weight\", \"height\") VALUES(3, 'Sarah', 30, 60, 160);";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -391,18 +399,18 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.update(m_executionMonitor, m_dbTable, m_updateParameters);
 
 		// then
-		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE age = 26 and weight=75");
+		int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"age\" = 26 and \"weight\"=75");
 		Assert.assertThat(actualRowNumbers, Matchers.is(2));
 
-		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah' and height=160");
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah' and \"height\"=160");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
 	private void commonMergeDatabaseInit() throws Exception {
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), age NUMBER(2), weight NUMBER(3), height NUMBER(3), CONSTRAINT users_pk PRIMARY KEY (userid)); "
-				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(1, 'John', 22, 70, 170); "
-				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(2, 'Steve', 25, 80, 175); "
-				+ "INSERT INTO users(userid, username, age, weight, height) VALUES(3, 'Sarah', 30, 60, 160);";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20), \"age\" NUMBER(2), \"weight\" NUMBER(3), \"height\" NUMBER(3), CONSTRAINT users_pk PRIMARY KEY (\"userid\")); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\", \"age\", \"weight\", \"height\") VALUES(1, 'John', 22, 70, 170); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\", \"age\", \"weight\", \"height\") VALUES(2, 'Steve', 25, 80, 175); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\", \"age\", \"weight\", \"height\") VALUES(3, 'Sarah', 30, 60, 160);";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -427,13 +435,13 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.merge(m_executionMonitor, m_dbTable, m_mergeParameters);
 
 		// then
-		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 		Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
-		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Monica'");
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Monica'");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 
-		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'John' and weight = 75");
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'John' and \"weight\" = 75");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
@@ -454,20 +462,20 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		dbWriter.merge(m_executionMonitor, m_dbTable, m_mergeParameters);
 
 		// then
-		int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 		Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
-		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Monica'");
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Monica'");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 
-		actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'John' and weight = 75");
+		actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'John' and \"weight\" = 75");
 		Assert.assertThat(actualRowNumbers, Matchers.is(1));
 	}
 
 	@Test
 	public void canSendStatusesAndWarnings_whenInsertBatchModeWithoutFailOnError() throws Exception {
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (\"userid\"))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -487,7 +495,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 
 		// then
-		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 		Assert.assertThat(actualRowNumbers, Matchers.is(8));
 
 		verify(m_dmlStatusListener, times(5)).accept(any(DMLStatus[].class));
@@ -500,7 +508,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 	@Test(expected = SQLException.class)
 	public void canSendStatusesAndWarnings_whenInsertBatchModeWithFailOnError() throws Exception {
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -520,7 +528,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		try {
 			dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 		} catch (final SQLException e) {
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 
 			verify(m_dmlStatusListener, times(2)).accept(any(DMLStatus[].class));
@@ -533,7 +541,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 	@Test
 	public void canSendStatusesAndWarnings_whenInsertSingleMode() throws Exception {
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (\"userid\"))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -553,7 +561,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 
 		// then
-		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 		Assert.assertThat(actualRowNumbers, Matchers.is(8));
 
 		verify(m_dmlStatusListener, times(8)).accept(any(DMLStatus[].class));
@@ -566,9 +574,9 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 	@Test
 	public void sendValidStatusesAndWarnings_whenInsertBatchMode() throws Exception {
 		// given
-		final String script = "CREATE TABLE asd (id NUMBER(8), CONSTRAINT asd_pk PRIMARY KEY (id)); "
-				+ "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, asd NUMBER(8),  CONSTRAINT users_pk PRIMARY KEY (userid),CONSTRAINT asd_fk FOREIGN KEY (asd) REFERENCES asd(id)); "
-				+ "INSERT INTO asd VALUES(1);";
+		final String script = "CREATE TABLE \"asd\" (id NUMBER(8), CONSTRAINT asd_pk PRIMARY KEY (id)); "
+				+ "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20) UNIQUE, \"asd\" NUMBER(8),  CONSTRAINT users_pk PRIMARY KEY (\"userid\"),"
+				+ "CONSTRAINT asd_fk FOREIGN KEY (\"asd\") REFERENCES \"asd\"(id)); " + "INSERT INTO \"asd\" VALUES(1);";
 
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
@@ -591,7 +599,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		final DMLResult dmlResult = dbWriter.insert(m_executionMonitor, m_dbTable, m_insertParameters);
 
 		// then
-		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 		Assert.assertThat(actualRowNumbers, Matchers.is(7));
 
 		verify(m_dmlStatusListener, times(5)).accept(dmlStatusCaptor.capture());
@@ -625,8 +633,9 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 	@Test
 	public void isConnectionClosed_whenDeleteAndModeisSingle() throws Exception {
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20)); " + "INSERT INTO users(userid, username) VALUES(2, 'Sarah'); "
-				+ "INSERT INTO users(userid, username) VALUES(1, 'John'); ";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20)); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\") VALUES(2, 'Sarah'); "
+				+ "INSERT INTO \"users\"(\"userid\", \"username\") VALUES(1, 'John'); ";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 
@@ -649,7 +658,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 	@Test(expected = SQLException.class)
 	public void isConnectionClosed_whenInsertBatchModeWithFailOnError() throws Exception {
 		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
+		final String script = "CREATE TABLE \"users\" (\"userid\" NUMBER(8), \"username\" VARCHAR(20), CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
 

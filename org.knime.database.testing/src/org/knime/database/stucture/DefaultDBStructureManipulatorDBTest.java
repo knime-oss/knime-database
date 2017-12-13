@@ -117,7 +117,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 		m_database.getValidator().verifyMetadata(metadata -> {
 			try (final ResultSet rs = metadata.getColumns(null, null, "TEST_TABLE", null)) {
 				assertThat(rs.next(), is(TRUE));
-				assertThat(rs.getString(DBValidator.COLUMN_NAME), is("USER_NAME"));
+				assertThat(rs.getString(DBValidator.COLUMN_NAME), is("user_name"));
 				assertThat(rs.getString(DBValidator.TYPE_NAME), is("VARCHAR"));
 				assertThat(rs.getInt(DBValidator.COLUMN_SIZE), is(250));
 				assertThat(rs.getBoolean(DBValidator.NULLABLE), is(FALSE));
@@ -147,9 +147,9 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 		m_database.getValidator().verifyMetadata(metadata -> {
 			try (final ResultSet rs = metadata.getPrimaryKeys(null, null, "TEST_TABLE")) {
 				assertThat(rs.next(), is(TRUE));
-				assertThat(rs.getString(DBValidator.PK_NAME), is("PK"));
+				assertThat(rs.getString(DBValidator.PK_NAME), is("pk"));
 				assertThat(rs.getString(DBValidator.TABLE_NAME), is("TEST_TABLE"));
-				assertThat(rs.getString(DBValidator.COLUMN_NAME), is("USER_NAME"));
+				assertThat(rs.getString(DBValidator.COLUMN_NAME), is("user_name"));
 				assertThat(rs.next(), is(FALSE));
 			}
 		});

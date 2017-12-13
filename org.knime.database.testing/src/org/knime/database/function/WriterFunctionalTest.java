@@ -86,7 +86,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			// then
-			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
+			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
 			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
 			final List<String> userNameColumnData = readedData.get(1);
 
@@ -142,7 +142,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			dbWriter.update(executionMonitor, table, updateParameters);
 
 			// then
-			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
+			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
 			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
 			final List<String> userNameColumnData = readedData.get(1);
 
@@ -198,7 +198,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			dbWriter.delete(executionMonitor, table, deleteParameters);
 
 			// then
-			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
+			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
 			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
 			final List<String> userNameColumnData = readedData.get(1);
 
@@ -244,9 +244,9 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			// then
 			final Map<Integer, List<String>> readedData;
 			if (DBType.POSTGRES.equals(m_type)) {
-				readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1 ORDER BY userid");
+				readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\" ORDER BY \"userid\"");
 			} else {
-				readedData = readData(session, executionMonitor, "SELECT userid, username FROM user1");
+				readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
 			}
 			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
 			final List<String> userNameColumnData = readedData.get(1);
@@ -262,7 +262,10 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			throws CanceledExecutionException, SQLException, IOException {
 
 		final DBReader dbReader = session.getDBReader();
-		final SQLQuery sqlQuery = new SQLQuery(sqlSelectStmt);
+
+		final String correctedStmt = DBType.MY_SQL.equals(m_type) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
+
+		final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
 		final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
 		final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();

@@ -101,10 +101,10 @@ public class DBWriter_BatchMode_DBTest extends AbstractParametrizedDBTest {
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			// then
-			int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username='Steve'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='Steve'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(1));
 		}
 	}
@@ -135,10 +135,10 @@ public class DBWriter_BatchMode_DBTest extends AbstractParametrizedDBTest {
 			dbWriter.delete(executionMonitor, table, deleteParameters);
 
 			// then
-			int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(3));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username='John' or username='Tiffany'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='John' or \"username\"='Tiffany'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 		}
 	}
@@ -169,10 +169,10 @@ public class DBWriter_BatchMode_DBTest extends AbstractParametrizedDBTest {
 			dbWriter.delete(executionMonitor, table, deleteParameters);
 
 			// then
-			int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username='John'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='John'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 		}
 	}
@@ -208,7 +208,7 @@ public class DBWriter_BatchMode_DBTest extends AbstractParametrizedDBTest {
 				dbWriter.delete(executionMonitor, table, deleteParameters);
 			} catch (final ExecutionException e) {
 				// then
-				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 				throw e;
 			}
@@ -243,16 +243,16 @@ public class DBWriter_BatchMode_DBTest extends AbstractParametrizedDBTest {
 			dbWriter.update(executionMonitor, table, updateParameters);
 
 			// then
-			int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(2));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'William'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'William'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(1));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Emma'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Emma'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 		}
 	}
@@ -285,13 +285,13 @@ public class DBWriter_BatchMode_DBTest extends AbstractParametrizedDBTest {
 			dbWriter.update(executionMonitor, table, updateParameters);
 
 			// then
-			int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(2));
 
-			actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Tiffany'");
+			actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Tiffany'");
 			Assert.assertThat(actualRowNumbers, Matchers.is(1));
 		}
 	}
@@ -326,16 +326,16 @@ public class DBWriter_BatchMode_DBTest extends AbstractParametrizedDBTest {
 
 			// then
 			if (DBType.ORACLE.equals(m_type)) {
-				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(2));
 			} else {
-				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(3));
 			}
 		}
@@ -371,16 +371,16 @@ public class DBWriter_BatchMode_DBTest extends AbstractParametrizedDBTest {
 
 			// then
 			if (DBType.ORACLE.equals(m_type)) {
-				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(1));
 			} else {
-				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(2));
 			}
 		}

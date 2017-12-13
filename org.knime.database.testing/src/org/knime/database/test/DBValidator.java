@@ -62,7 +62,7 @@ public interface DBValidator {
 	 */
 	Boolean hasTable(String tableName) throws SQLException;
 
-	int queryRowNumbers(String query) throws SQLException;
+	int queryRowNumbers(String tableName, String whereClause) throws SQLException;
 
 	String getDatabaseProductName() throws SQLException;
 

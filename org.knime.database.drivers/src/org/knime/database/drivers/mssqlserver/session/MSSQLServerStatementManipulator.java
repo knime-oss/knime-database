@@ -24,7 +24,7 @@ import org.knime.database.api.impl.DefaultDBStatementManipulator;
  * @author Viktor Buria, KNIME.com
  */
 public class MSSQLServerStatementManipulator extends DefaultDBStatementManipulator {
-
+	
     /**
      * {@inheritDoc}
      */

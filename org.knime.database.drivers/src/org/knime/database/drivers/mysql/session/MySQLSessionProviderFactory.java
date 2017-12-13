@@ -28,7 +28,6 @@ import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBMetadataProvider;
-import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
@@ -63,7 +62,7 @@ public class MySQLSessionProviderFactory implements DBSessionProviderFactory {
 		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
 				getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
+		final DBStatementManipulator statementManipulator = new MySQLServerStatementManipulator();
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
 				statementManipulator, typeConverterRegistry);

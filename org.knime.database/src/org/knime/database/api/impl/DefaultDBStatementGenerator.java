@@ -48,6 +48,9 @@
  */
 package org.knime.database.api.impl;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.PivotParameters;
@@ -147,9 +150,10 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         }
         wildcard.append(")");
 
-        String columnNameString = "(" + String.join(",", columnNames) + ")";
-        final String query = "INSERT INTO " + m_statementManipulator.getSQLTableName(table) + " " + columnNameString
-            + " VALUES " + wildcard;
+        String columnNameString =
+            Arrays.stream(columnNames).map(m_statementManipulator::quoteIdentifier).collect(Collectors.joining(", "));
+        final String query = "INSERT INTO " + m_statementManipulator.getSQLTableName(table) + " (" + columnNameString
+            + ") VALUES " + wildcard;
 
         return new SQLQuery(query.toString());
     }

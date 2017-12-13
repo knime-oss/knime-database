@@ -104,7 +104,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest extends Ab
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			// then
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
 
 			if (DBType.SQL_LITE.equals(m_type)) {
 				Assert.assertThat(actualRowNumbers, Matchers.is(1));
@@ -135,7 +135,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest extends Ab
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			// then
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 		}
 	}
@@ -172,7 +172,7 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest extends Ab
 				dbWriter.delete(executionMonitor, table, deleteParameters);
 			} catch (final ExecutionException e) {
 				// then
-				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
 				Assert.assertThat(actualRowNumbers, Matchers.is(4));
 				throw e;
 			}
@@ -210,10 +210,10 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest extends Ab
 				dbWriter.update(m_executionMonitor, table, updateParameters);
 			} catch (final CanceledExecutionException e) {
 				// then
-				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("users","WHERE \"username\" = 'Sarah'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(2));
 				throw e;
 			}
@@ -250,16 +250,16 @@ public class DBWriter_SingleModeWithProblemsWithoutFailOnError_DBTest extends Ab
 			// then
 			// TODO check merge problems with SQLLite
 			if (DBType.SQL_LITE.equals(m_type)) {
-				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Joe'");
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("users","WHERE \"username\" = 'Joe'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(0));
 			} else {
-				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users","");
 				Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Joe'");
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("users","WHERE \"username\" = 'Joe'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(1));
 			}
 

@@ -120,9 +120,9 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			// then
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 
-			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT userid, username FROM users");
+			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"users\"");
 			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
 			final List<String> userNameColumnData = readedData.get(1);
 
@@ -142,7 +142,10 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 			throws CanceledExecutionException, SQLException, IOException {
 
 		final DBReader dbReader = session.getDBReader();
-		final SQLQuery sqlQuery = new SQLQuery(sqlSelectStmt);
+
+		final String correctedStmt = DBType.MY_SQL.equals(m_type) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
+
+		final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
 		final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
 		final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
@@ -205,7 +208,7 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
 			// then
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(0));
 		}
 	}
@@ -235,14 +238,13 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 			Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
 			Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0)).thenThrow(InterruptedException.class);
 
-			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR,  m_rowInput,
-					new String[] { "userid", "username" });
+			final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, m_rowInput, new String[] { "userid", "username" });
 			// when
 			try {
 				dbWriter.delete(executionMonitor, table, deleteParameters);
 			} catch (final ExecutionException e) {
 				// then
-				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 				throw e;
 			}
@@ -280,10 +282,10 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 				dbWriter.update(m_executionMonitor, table, updateParameters);
 			} catch (final CanceledExecutionException e) {
 				// then
-				int actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users");
+				int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 				Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-				actualRowNumbers = m_database.getValidator().queryRowNumbers("SELECT * FROM users WHERE username = 'Sarah'");
+				actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
 				Assert.assertThat(actualRowNumbers, Matchers.is(1));
 				throw e;
 			}

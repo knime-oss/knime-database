@@ -19,9 +19,9 @@
 package org.knime.database.drivers.h2.session;
 
 import org.knime.core.util.Version;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBType;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 
@@ -52,6 +52,7 @@ public class H2SessionProviderFactory implements DBSessionProviderFactory {
 	 */
 	@Override
 	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+
 		return DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters).build();
 	}
 

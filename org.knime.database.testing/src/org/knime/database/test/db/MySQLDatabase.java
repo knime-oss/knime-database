@@ -16,6 +16,7 @@ import org.knime.database.api.DBType;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.test.DBProperties;
 import org.knime.database.test.validator.DefaultDBValidator;
+import org.knime.database.test.validator.MySQLDBValidator;
 
 /**
  *
@@ -30,7 +31,7 @@ public class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 	}
 
 	private MySQLDatabase(final DatabaseVO databaseVO) throws SQLException {
-		super(databaseVO, connection -> new DefaultDBValidator(connection));
+		super(databaseVO, connection -> new MySQLDBValidator(connection));
 	}
 
 	@Override

@@ -111,7 +111,7 @@ public class DBWriterNodeModelTest extends AbstractDBNodeModelTest<DBWriterNodeM
 		settings.addBoolean("failOnError", true);
 
 		// Type Converter table...
-		final Config elements = settings.addConfig("DBReaderRowElements");
+		final Config elements = settings.addConfig("DBWriterRowElements");
 
 		// USERID
 		final Config row_0 = elements.addConfig("row_0");

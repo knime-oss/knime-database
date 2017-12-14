@@ -50,7 +50,12 @@ package org.knime.database.node.io.writer;
 
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DataType;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
@@ -65,9 +70,11 @@ import org.knime.database.api.DMLResult;
 import org.knime.database.api.InsertParameters;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.io.typeconverter.TypeConverterTableRow;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -113,11 +120,9 @@ public class DBWriterNodeModel extends DBNodeModel {
 
         final DataTableRowInput rowInput = new DataTableRowInput(dataTable);
 
-        //FIXME: implement it!
-        final KNIME2DBTypeConverterFactory[] converterFactories = null;
-
+        final KNIME2DBTypeConverterFactory[] converters = getConverters(dbSession.getTypeConverterRegistry());
         final InsertParameters insertParameters =
-            new InsertParameters(batchSize, failOnError, rowInput, converterFactories);
+            new InsertParameters(batchSize, failOnError, rowInput, converters);
 
         exec.setMessage("Execute writing...");
         final DMLResult result = dbSession.getDBWriter().insert(exec, tableName, insertParameters);
@@ -128,6 +133,28 @@ public class DBWriterNodeModel extends DBNodeModel {
 
         //TODO: What should be returned (new BufferedDataTable[0] or null)?
         return null;
+    }
+
+    private KNIME2DBTypeConverterFactory[] getConverters(final DBTypeConverterRegistry dbTypeConverterRegistry)
+        throws InvalidSettingsException {
+
+        final List<KNIME2DBTypeConverterFactory> converters = new ArrayList<>();
+
+        final List<TypeConverterTableRow<DataType>> rows = m_config.getTypeConverter().getRows();
+        for (TypeConverterTableRow<DataType> row : rows) {
+            String converterId = row.getTypeConverterId();
+
+            Optional<KNIME2DBTypeConverterFactory> converter =
+                dbTypeConverterRegistry.getKNIME2DBConverter(converterId);
+
+            if (!converter.isPresent()) {
+                throw new InvalidSettingsException(String.format("Converter [%s] doesn't exists", converterId));
+            } else {
+                converters.add(converter.get());
+            }
+        }
+
+        return converters.toArray(new KNIME2DBTypeConverterFactory[converters.size()]);
     }
 
     /**

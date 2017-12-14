@@ -98,6 +98,36 @@ public class SQLTypeUI implements TypeUI<SQLType> {
     }
 
     @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((m_sqlType == null) ? 0 : m_sqlType.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        SQLTypeUI other = (SQLTypeUI)obj;
+        if (m_sqlType == null) {
+            if (other.m_sqlType != null) {
+                return false;
+            }
+        } else if (!m_sqlType.equals(other.m_sqlType)) {
+            return false;
+        }
+        return true;
+    }
+
+    @Override
     public String toString() {
         return getName();
     }

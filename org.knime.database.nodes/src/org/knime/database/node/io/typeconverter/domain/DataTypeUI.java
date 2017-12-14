@@ -98,6 +98,36 @@ public class DataTypeUI implements TypeUI<DataType> {
     }
 
     @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((m_dataType == null) ? 0 : m_dataType.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        DataTypeUI other = (DataTypeUI)obj;
+        if (m_dataType == null) {
+            if (other.m_dataType != null) {
+                return false;
+            }
+        } else if (!m_dataType.equals(other.m_dataType)) {
+            return false;
+        }
+        return true;
+    }
+
+    @Override
     public String toString() {
         return getName();
     }

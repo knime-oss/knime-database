@@ -78,13 +78,27 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  *
  * @author Viktor Buria, KNIME
  */
-public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConverter<SQLType> {
+public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConverter<SQLType> implements Cloneable {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(SettingsModelSQLToDataTypeConverter.class);
 
     private static final int LIMIT_OF_COLUMNS_IN_UI_WARNING = 5;
 
     private static final int NUMBER_OF_COLUMNS_IN_UI_WARNING = 3;
+
+
+    /**
+     * @return the clone object of DBReaderConfig
+     * @throws InvalidSettingsException
+     */
+    public SettingsModelSQLToDataTypeConverter cloneObject() throws InvalidSettingsException {
+        try {
+            return (SettingsModelSQLToDataTypeConverter)super.clone();
+        } catch (CloneNotSupportedException e) {
+            LOGGER.debug("Problem while cloning SettingsModelSQLToDataTypeConverter object.", e);
+            throw new InvalidSettingsException("Something went wrong. Please check the logs.");
+        }
+    }
 
     /**
      * @param config
@@ -160,7 +174,7 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
     }
 
     /**
-     * @param dbDataObject 
+     * @param dbDataObject
      * @param typeConverterRegistry - type converter registry from {@link DBSession}
      */
     public void loadData(final DBDataObject dbDataObject, final DBTypeConverterRegistry typeConverterRegistry) {

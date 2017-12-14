@@ -75,7 +75,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
     private final TypeConverterHelper<SQLType, DataType> m_typeSelectorHelper = new SQLToDataTypeConverterHelper();
 
     private final TypeConverterDialogComponent<SQLType, DataType> m_typeSelector =
-        new TypeConverterDialogComponent<>(m_config.getTypeConverter(), m_typeSelectorHelper);
+        new TypeConverterDialogComponent<>(m_config.getTypeConverterModel(), m_typeSelectorHelper);
 
     /**
      * Default Constructor.
@@ -107,6 +107,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
      */
     @Override
     public void saveAdditionalSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+        m_typeSelector.stopTableCellEditing();
         m_config.saveSettingsTo(settings);
     }
 

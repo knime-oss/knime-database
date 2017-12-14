@@ -81,6 +81,8 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
 
     private final TypeConverterHelper<T, CT> m_typeSelectorHelper;
 
+    private  final JTable m_table;
+
     /**
      * Constructor
      *
@@ -96,13 +98,13 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
         final JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
 
-        final JTable table = new JTable(model.getTableModel());
-        table.getTableHeader().setReorderingAllowed(false);
-        table.setFillsViewportHeight(true);
-        table.addMouseListener(new TypeConverterTableMouseListener<>(typeConverterHelper));
-        final JScrollPane scrollPane = new JScrollPane(table);
+        m_table = new JTable(model.getTableModel());
+        m_table.getTableHeader().setReorderingAllowed(false);
+        m_table.setFillsViewportHeight(true);
+        m_table.addMouseListener(new TypeConverterTableMouseListener<>(typeConverterHelper));
+        final JScrollPane scrollPane = new JScrollPane(m_table);
 
-        final TableColumnModel tableModel = table.getColumnModel();
+        final TableColumnModel tableModel = m_table.getColumnModel();
         tableModel.getColumn(COLUMN_TYPE_IDX).setCellRenderer(new TypeCellRenderer());
 
         TableColumn sqlTypeColumn = tableModel.getColumn(COLUMN_CONVERT_TO_TYPE_IDX);
@@ -121,6 +123,16 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
     public void setDBTypeConverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
         m_typeSelectorHelper.setDBTypeConverterRegistry(typeConverterRegistry);
     }
+
+    /**
+     * To stop cell editing.
+     */
+    public void stopTableCellEditing() {
+        if (m_table.isEditing()) {
+            m_table.getCellEditor().stopCellEditing();
+        }
+    }
+
 
     /**
      * {@inheritDoc}

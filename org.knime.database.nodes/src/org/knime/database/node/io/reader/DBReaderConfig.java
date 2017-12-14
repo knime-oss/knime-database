@@ -49,7 +49,6 @@
 package org.knime.database.node.io.reader;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -62,15 +61,13 @@ import org.knime.database.node.io.typeconverter.sqltype.SettingsModelSQLToDataTy
  */
 public class DBReaderConfig implements Cloneable {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBReaderConfig.class);
-
     private final SettingsModelSQLToDataTypeConverter m_typeConverterModel =
         new SettingsModelSQLToDataTypeConverter("DBReaderRowElements");
 
     /**
      * @return the TypeSelector component model
      */
-    public SettingsModelSQLToDataTypeConverter getTypeConverter() {
+    public SettingsModelSQLToDataTypeConverter getTypeConverterModel() {
         return m_typeConverterModel;
     }
 

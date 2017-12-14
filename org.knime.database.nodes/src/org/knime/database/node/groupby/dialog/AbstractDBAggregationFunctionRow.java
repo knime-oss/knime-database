@@ -48,16 +48,16 @@
  */
 package org.knime.database.node.groupby.dialog;
 
-import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.port.database.aggregation.AggregationFunction;
-import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
-import org.knime.core.node.port.database.aggregation.InvalidAggregationFunction;
-import org.knime.core.node.port.database.aggregation.InvalidDBAggregationFunction;
+import org.knime.database.aggregation.AggregationFunction;
+import org.knime.database.aggregation.DBAggregationFunction;
+import org.knime.database.aggregation.InvalidAggregationFunction;
+import org.knime.database.aggregation.InvalidDBAggregationFunction;
+import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionRow;
 
 /**
  *
@@ -65,7 +65,7 @@ import org.knime.core.node.port.database.aggregation.InvalidDBAggregationFunctio
  * @param <F> the {@link DBAggregationFunction}
  */
 public abstract class AbstractDBAggregationFunctionRow<F extends DBAggregationFunction>
-implements AggregationFunctionRow<F> {
+    implements AggregationFunctionRow<F> {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBAggregationFunctionRow.class);
 
@@ -142,8 +142,8 @@ implements AggregationFunctionRow<F> {
                 final NodeSettingsWO subConfig = cfg.addNodeSettings("functionSettings");
                 function.saveSettingsTo(subConfig);
             } catch (Exception e) {
-                LOGGER.error("Exception while saving settings for aggreation function '"
-                    + function.getId() + "', reason: " + e.getMessage());
+                LOGGER.error("Exception while saving settings for aggreation function '" + function.getId()
+                    + "', reason: " + e.getMessage());
             }
         }
     }
@@ -157,12 +157,12 @@ implements AggregationFunctionRow<F> {
      */
     public static DBAggregationFunction loadFunction(final DataTableSpec tableSpec,
         final DBAggregationFunctionProvider functionProvider, final NodeSettingsRO cfg)
-                throws InvalidSettingsException {
+        throws InvalidSettingsException {
         final String functionId = cfg.getString(CNFG_AGGR_COL_SECTION);
         DBAggregationFunction function = functionProvider.getFunction(functionId);
         if (function instanceof InvalidAggregationFunction) {
             final String errMsg = "Exception while loading database aggregation functions. "
-                    + ((InvalidAggregationFunction)function).getErrorMessage();
+                + ((InvalidAggregationFunction)function).getErrorMessage();
             LOGGER.warn(errMsg);
         } else {
             if (function.hasOptionalSettings()) {

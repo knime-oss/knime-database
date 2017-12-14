@@ -14,10 +14,12 @@ Require-Bundle: org.knime.core;bundle-version="[3.0.0,4.0.0)",
  org.apache.commons.lang3;bundle-version="3.2.1"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
-Export-Package: org.knime.database.api,
+Export-Package: org.knime.database.aggregation,
+ org.knime.database.aggregation.function,
+ org.knime.database.api,
  org.knime.database.api.impl,
+ org.knime.database.api.impl.pivot,
  org.knime.database.api.impl.writer,
-  org.knime.database.api.impl.pivot,
  org.knime.database.common.session,
  org.knime.database.connection,
  org.knime.database.driver,

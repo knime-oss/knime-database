@@ -50,8 +50,7 @@ package org.knime.database.api.impl.pivot;
 
 import java.util.List;
 
-import org.knime.core.node.port.database.StatementManipulator;
-import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
+import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.core.util.Pair;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.PivotColumnNameGenerator;
@@ -106,7 +105,7 @@ public class CasePivotStatementGenerator extends DefaultPivotStatementGenerator 
                 String columnName = entry.getFirst();
                 //TODO check statement manipulator
                 DBAggregationFunction aggMethod = entry.getSecond();
-                caseStatement.append(aggMethod.getSQLFragment4SubQuery(new StatementManipulator(), "T", "CASE WHEN "
+                caseStatement.append(aggMethod.getSQLFragment4SubQuery(statementManipulator, "T", "CASE WHEN "
                     + pivotData.getQuery() + " THEN " + statementManipulator.quoteIdentifier(columnName) + " END"));
                 caseStatement.append(" ");
                 caseStatement.append(statementManipulator

@@ -49,11 +49,11 @@ package org.knime.database.node.groupby.dialog.column;
 import javax.swing.DefaultCellEditor;
 import javax.swing.JTable;
 
-import org.knime.base.data.aggregation.dialogutil.AbstractAggregationFunctionTableCellEditor;
+import org.knime.database.node.util.aggregation.dialogutil.AbstractAggregationFunctionTableCellEditor;
 import org.knime.core.data.DataType;
-import org.knime.core.node.port.database.aggregation.AggregationFunction;
-import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
-import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
+import org.knime.database.aggregation.AggregationFunction;
+import org.knime.database.aggregation.AggregationFunctionProvider;
+import org.knime.database.aggregation.DBAggregationFunction;
 
 
 /**

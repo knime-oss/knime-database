@@ -56,8 +56,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.knime.core.data.DataColumnSpec;
-import org.knime.core.node.port.database.StatementManipulator;
-import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
+import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.core.util.Pair;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.PivotColumnNameGenerator;
@@ -165,7 +164,7 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
         for (Pair<String, DBAggregationFunction> entry : aggValues) {
             //TODO add new dbstatement manipulator
             aggregationValueBuilder
-                .append(entry.getSecond().getSQLFragment(new StatementManipulator(), "A", entry.getFirst()) + " c"
+                .append(entry.getSecond().getSQLFragment(statementManipulator, "A", entry.getFirst()) + " c"
                     + agg_counter + ", ");
             agg_counter++;
         }

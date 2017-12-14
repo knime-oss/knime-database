@@ -61,10 +61,9 @@ import javax.swing.ScrollPaneConstants;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.port.database.DatabaseUtility;
-import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
-import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
-import org.knime.core.node.port.database.aggregation.DBAggregationFunctionLabelComparator;
-
+import org.knime.database.aggregation.AggregationFunctionProvider;
+import org.knime.database.aggregation.DBAggregationFunction;
+import org.knime.database.aggregation.DBAggregationFunctionLabelComparator;
 
 /**
  *
@@ -87,7 +86,9 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     @Override
     public List<DBAggregationFunction> getCompatibleFunctions(final DataType type, final boolean sorted) {
-        final Collection<DBAggregationFunction> aggregationFunctions = m_utility.getAggregationFunctions();
+        //FIXME: change Utils to DBSession
+        //final Collection<DBAggregationFunction> aggregationFunctions = m_utility.getAggregationFunctions();
+        final Collection<DBAggregationFunction> aggregationFunctions = Collections.emptyList();
         final List<DBAggregationFunction> compatible = new ArrayList<>(aggregationFunctions.size());
         for (DBAggregationFunction function : aggregationFunctions) {
             if (type == null || function.isCompatible(type)) {
@@ -105,7 +106,9 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     @Override
     public DBAggregationFunction getFunction(final String id) {
-        return m_utility.getAggregationFunction(id);
+        //FIXME: change Utils to DBSession
+        //return m_utility.getAggregationFunction(id);
+        return null;
     }
 
     /**
@@ -113,7 +116,9 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     @Override
     public DBAggregationFunction getDefaultFunction(final DataType type) {
-        final Collection<DBAggregationFunction> aggregationFunctions = m_utility.getAggregationFunctions();
+        //FIXME: change Utils to DBSession
+        //final Collection<DBAggregationFunction> aggregationFunctions = m_utility.getAggregationFunctions();
+        final Collection<DBAggregationFunction> aggregationFunctions = Collections.emptyList();
         for (DBAggregationFunction function : aggregationFunctions) {
             if (function.isCompatible(type)) {
                 return function;
@@ -139,13 +144,12 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
         final JEditorPane editorPane = new JEditorPane("text/html", buf.toString());
         editorPane.setEditable(false);
         final JScrollPane scrollPane = new JScrollPane(editorPane, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
-                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         return scrollPane;
     }
 
     /**
-     * @return the HTML String that lists all available aggregation methods
-     * and their description as a definition list.
+     * @return the HTML String that lists all available aggregation methods and their description as a definition list.
      */
     private StringBuilder getHTMLDescription() {
         final List<DBAggregationFunction> functions = getFunctions(true);

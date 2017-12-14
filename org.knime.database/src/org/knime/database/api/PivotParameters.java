@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.knime.core.data.DataColumnSpec;
-import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
+import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.core.util.Pair;
 
 /**

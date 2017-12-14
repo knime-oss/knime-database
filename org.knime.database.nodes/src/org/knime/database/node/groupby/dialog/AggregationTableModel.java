@@ -49,8 +49,7 @@ import java.util.List;
 
 import javax.swing.table.TableModel;
 
-import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRow;
-
+import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionRow;
 
 /**
  * {@link TableModel} that allows the displaying and editing of {@link AggregationFunctionRow}s.
@@ -82,8 +81,9 @@ public interface AggregationTableModel<R extends AggregationFunctionRow<?>> exte
     public void toggleMissingCellOption(int[] idxs);
 
     /**
-     * This method is used to initialize the {@link TableModel} with the
-     * initial selected {@link AggregationFunctionRow}s.
+     * This method is used to initialize the {@link TableModel} with the initial selected
+     * {@link AggregationFunctionRow}s.
+     * 
      * @param rows initial selected {@link AggregationFunctionRow}s
      */
     public void initialize(final List<R> rows);
@@ -97,7 +97,6 @@ public interface AggregationTableModel<R extends AggregationFunctionRow<?>> exte
      * @return the index of the aggregation operator settings button column
      */
     public int getSettingsButtonColIdx();
-
 
     /**
      * @param row the index of the row

@@ -50,7 +50,7 @@ package org.knime.database.api;
 
 import java.util.List;
 
-import org.knime.core.node.port.database.aggregation.DBAggregationFunction;
+import org.knime.database.aggregation.DBAggregationFunction;
 
 /**
  * Interface to name columns of pivot table

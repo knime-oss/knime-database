@@ -42,10 +42,10 @@ import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.impl.DefaultDBAggregationFunctionRegistry;
+import org.knime.database.api.impl.DefaultDBStatementGenerator;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.api.impl.pivot.CasePivotStatementGenerator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
-import org.knime.database.drivers.mssqlserver.session.MSSQLServerStatementGenerator;
 
 /**
  *
@@ -78,7 +78,7 @@ public class H2SessionProviderFactory implements DBSessionProviderFactory {
 		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator(
 				sessionParameters.getKnimedbProperties());
 		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-		final DBStatementGenerator statementGenerator = new MSSQLServerStatementGenerator(statementManipulator,
+		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator,
 				pivotStatementGenerator);
 
 		final DBAggregationFunctionRegistry funtionRegistry = new DefaultDBAggregationFunctionRegistry(

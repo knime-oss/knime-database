@@ -72,17 +72,17 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
     private final DBReaderConfig m_config = new DBReaderConfig();
 
-    private final TypeConverterHelper<SQLType, DataType> m_typeSelectorHelper = new SQLToDataTypeConverterHelper();
+    private final TypeConverterHelper<SQLType, DataType> m_typeConverterHelper = new SQLToDataTypeConverterHelper();
 
-    private final TypeConverterDialogComponent<SQLType, DataType> m_typeSelector =
-        new TypeConverterDialogComponent<>(m_config.getTypeConverterModel(), m_typeSelectorHelper);
+    private final TypeConverterDialogComponent<SQLType, DataType> m_typeConverter =
+        new TypeConverterDialogComponent<>(m_config.getTypeConverterModel(), m_typeConverterHelper);
 
     /**
      * Default Constructor.
      *
      */
     public DBReaderNodeDialog() {
-        addDialogComponent(m_typeSelector);
+        addDialogComponent(m_typeConverter);
     }
 
     /**
@@ -97,7 +97,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         }
 
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)specs[0];
-        m_typeSelector.setDBTypeConverterRegistry(sessionSpec.getDBSession().getTypeConverterRegistry());
+        m_typeConverter.setDBTypeConverterRegistry(sessionSpec.getDBSession().getTypeConverterRegistry());
 
         m_config.loadSettingsForDialog(settings, specs);
     }
@@ -107,7 +107,6 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
      */
     @Override
     public void saveAdditionalSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        m_typeSelector.stopTableCellEditing();
         m_config.saveSettingsTo(settings);
     }
 

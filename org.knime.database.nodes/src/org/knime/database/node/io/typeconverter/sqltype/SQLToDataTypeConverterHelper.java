@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.io.typeconverter.sqltype;
 
+import static org.knime.database.node.io.typeconverter.TypeConverterTableModel.COLUMN_CONVERT_TO_TYPE_IDX;
+
 import java.awt.event.ActionEvent;
 import java.sql.SQLType;
 import java.util.List;
@@ -59,7 +61,6 @@ import javax.swing.JMenuItem;
 import javax.swing.JTable;
 
 import org.knime.core.data.DataType;
-import org.knime.database.node.io.reader.util.DBReaderTableModel;
 import org.knime.database.node.io.typeconverter.TypeConverterHelper;
 import org.knime.database.node.io.typeconverter.TypeConverterTableModel;
 import org.knime.database.node.io.typeconverter.TypeUI;
@@ -103,7 +104,7 @@ public class SQLToDataTypeConverterHelper implements TypeConverterHelper<SQLType
             final JMenuItem item = new JMenuItem(type.toString());
             item.addActionListener((final ActionEvent e) -> {
                 for (final int row : table.getSelectedRows()) {
-                    tableModel.setValueAt(converter.getID(), row, DBReaderTableModel.COLUMN_KNIME_TYPE_IDX);
+                    tableModel.setValueAt(converter.getID(), row, COLUMN_CONVERT_TO_TYPE_IDX);
                 }
             });
             menu.add(item);

@@ -82,7 +82,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private final DBStatementGenerator m_statementGenerator;
 
-    private final DBTableStatmentCreator m_statmentCreator;
+    private final DBTableStatementCreator m_statmentCreator;
 
     /**
      * Constructor
@@ -101,7 +101,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         m_connectionProvider = sessionParameters.getConnectionProvider();
         m_statementManipulator = statementManipulator;
         m_statementGenerator = statementGenerator;
-        m_statmentCreator = statementGenerator.getDBTableStatmentCreator();
+        m_statmentCreator = statementGenerator.getDBTableStatementCreator();
         requireNonNull(m_statmentCreator);
     }
 

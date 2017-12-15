@@ -49,7 +49,7 @@
 package org.knime.database.api;
 
 import org.knime.database.api.impl.DBTableName;
-import org.knime.database.structure.DBTableStatmentCreator;
+import org.knime.database.structure.DBTableStatementCreator;
 
 /**
  * Interface that provides methods to create predefined complex SQL statements e.g. to create a new table.
@@ -59,9 +59,9 @@ import org.knime.database.structure.DBTableStatmentCreator;
 public interface DBStatementGenerator {
 
     /**
-     * @return the {@link DBTableStatmentCreator}
+     * @return the {@link DBTableStatementCreator}
      */
-    DBTableStatmentCreator getDBTableStatmentCreator();
+    DBTableStatementCreator getDBTableStatementCreator();
 
     /**
      * Returns the {@link SQLQuery} to check if a table exists if no query is returned the DB provides means to deal

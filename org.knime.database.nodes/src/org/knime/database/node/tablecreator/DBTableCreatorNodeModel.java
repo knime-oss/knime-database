@@ -22,7 +22,7 @@ import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DBStructureManipulator;
-import org.knime.database.structure.DBTableStatmentCreator;
+import org.knime.database.structure.DBTableStatementCreator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
@@ -51,7 +51,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        if (inSpecs[0] == null && !(inSpecs[0] instanceof DBSessionPortObjectSpec)) {
+        if (inSpecs[0] == null || !(inSpecs[0] instanceof DBSessionPortObjectSpec)) {
             throw new InvalidSettingsException("No valid database connection available.");
         }
 
@@ -87,11 +87,11 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             .withTemporary(m_config.isTempTable()).build();
 
         DBStatementGenerator dbStatementGenerator = dbSession.getDBStatmentGenerator();
-        DBTableStatmentCreator dbTableStatmentCreator = dbStatementGenerator.getDBTableStatmentCreator();
-        dbTableStatmentCreator.getCreateTableStatment(tableParameters);
+        DBTableStatementCreator dbTableStatementCreator = dbStatementGenerator.getDBTableStatementCreator();
+        dbTableStatementCreator.getCreateTableStatment(tableParameters);
 
         try {
-            dbTableStatmentCreator.getCreateTableStatment(tableParameters);
+            dbTableStatementCreator.getCreateTableStatment(tableParameters);
         } catch (Exception e) {
             throw new InvalidSettingsException(e.getMessage());
         }
@@ -112,8 +112,8 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         DBSession dbSession = dbSpec.getDBSession();
         final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
 
-        final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
-        final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
+        final DBColumn[] columns = m_config.getColumns().toArray(new DBColumn[0]);
+        final DBKey[] keys = m_config.getKeys().toArray(new DBKey[0]);
 
         DBTableName tableName = new DBTableName(getTableName(), m_config.getSchema());
 

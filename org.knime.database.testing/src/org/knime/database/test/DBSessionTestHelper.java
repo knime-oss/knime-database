@@ -20,6 +20,7 @@ package org.knime.database.test;
 
 import static org.knime.database.api.KNIMEDBProperties.DEFAULT_PROPERTIES;
 import static org.knime.database.api.KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
+import static org.knime.database.api.KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES;
 import static org.knime.database.api.KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES;
 
 import java.util.HashMap;
@@ -52,6 +53,7 @@ public class DBSessionTestHelper {
 	private static final Map<DBType, KNIMEDBProperties> DB_TYPE_TO_PROPERTIES_MAP = new HashMap<>();
 	static {
 		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.DEFAULT, DEFAULT_PROPERTIES);
+		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.MY_SQL, MYSQL_DEFAULT_PROPERTIES);
 		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.ORACLE, ORACLE_DEFAULT_PROPERTIES);
 		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.IBM_DB2, IBM_DB2_DEFAULT_PROPERTIES);
 	}

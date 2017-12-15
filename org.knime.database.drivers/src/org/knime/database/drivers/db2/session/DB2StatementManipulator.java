@@ -17,6 +17,7 @@
  */
 package org.knime.database.drivers.db2.session;
 
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
 
 /**
@@ -24,6 +25,15 @@ import org.knime.database.api.impl.DefaultDBStatementManipulator;
  * @author Viktor Buria, KNIME.com
  */
 public class DB2StatementManipulator extends DefaultDBStatementManipulator {
+
+    /**
+     * Constructor
+     *
+     * @param properties KNIME DB advanced properties
+     */
+    public DB2StatementManipulator(final KNIMEDBProperties properties) {
+        super(properties);
+    }
 
     /**
      * {@inheritDoc}

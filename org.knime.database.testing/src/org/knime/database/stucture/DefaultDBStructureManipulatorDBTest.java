@@ -64,12 +64,10 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
 	private DBStatementGenerator m_statementGenerator;
 
-	private PivotStatementGenerator m_pivotStatementGenerator;
-
 	@Before
 	public void setUp() {
-		m_statementManipulator = new DefaultDBStatementManipulator();
-		m_pivotStatementGenerator = new DefaultPivotStatementGenerator();
+		m_statementManipulator = new DefaultDBStatementManipulator(KNIMEDBProperties.DEFAULT_PROPERTIES);
+		final PivotStatementGenerator m_pivotStatementGenerator = new DefaultPivotStatementGenerator();
 		m_statementGenerator = new DefaultDBStatementGenerator(m_statementManipulator, m_pivotStatementGenerator);
 	}
 

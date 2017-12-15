@@ -65,7 +65,7 @@ public class OracleDBSessionProviderFactory implements DBSessionProviderFactory 
 		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
 				getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new OracleStatementManipulator();
+		final DBStatementManipulator statementManipulator = new OracleStatementManipulator(sessionParameters.getKnimedbProperties());
 		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
 		final DBStatementGenerator statementGenerator = new OracleStatementGenerator(statementManipulator,
 				pivotStatementGenerator);

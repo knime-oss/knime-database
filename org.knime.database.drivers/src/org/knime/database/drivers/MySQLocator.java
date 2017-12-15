@@ -21,6 +21,7 @@ package org.knime.database.drivers;
 import static org.knime.database.api.URLTemplate.NAME_DEFAULT;
 
 import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.URLTemplate;
 import org.knime.database.api.URLTemplates;
 
@@ -28,6 +29,13 @@ import org.knime.database.api.URLTemplates;
  * Class providing information about the My SQL driver for fetching the driver over extension point
  */
 public class MySQLocator extends AbstractDriverLocator {
+
+	/**
+	 * Default Constructor
+	 */
+	public MySQLocator() {
+		super(KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES);
+	}
 
 	@Override
 	public String getDriverName() {

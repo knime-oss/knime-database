@@ -59,7 +59,7 @@ public class MSSQLServerSessionProviderFactory implements DBSessionProviderFacto
 		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
 				getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new MSSQLServerStatementManipulator();
+		final DBStatementManipulator statementManipulator = new MSSQLServerStatementManipulator(sessionParameters.getKnimedbProperties());
 		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
 		final DBStatementGenerator statementGenerator = new MSSQLServerStatementGenerator(statementManipulator,
 				pivotStatementGenerator);

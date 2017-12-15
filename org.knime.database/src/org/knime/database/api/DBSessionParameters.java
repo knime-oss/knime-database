@@ -69,7 +69,6 @@ public class DBSessionParameters {
      * @param connectionProvider {@link ConnectionProvider}
      * @param knimedbProperties {@link KNIMEDBProperties}
      * @param transactionHandler {@link TransactionHandler}
-     * @param typeConverterRegistry {@link DBTypeConverterRegistry}
      */
     public DBSessionParameters(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
         final TransactionHandler transactionHandler) {

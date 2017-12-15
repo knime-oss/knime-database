@@ -17,6 +17,7 @@
  */
 package org.knime.database.drivers.mssqlserver.session;
 
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
 
 /**
@@ -24,7 +25,16 @@ import org.knime.database.api.impl.DefaultDBStatementManipulator;
  * @author Viktor Buria, KNIME.com
  */
 public class MSSQLServerStatementManipulator extends DefaultDBStatementManipulator {
-	
+
+    /**
+     * Constructor
+     *
+     * @param properties KNIME DB advanced properties
+     */
+    public MSSQLServerStatementManipulator(KNIMEDBProperties properties) {
+        super(properties);
+    }
+
     /**
      * {@inheritDoc}
      */

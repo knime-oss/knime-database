@@ -55,7 +55,7 @@ import org.knime.database.api.SQLQuery;
  * 
  * @author Tobias Koetter, KNIME
  */
-public interface DBTableStatmentCreator {
+public interface DBTableStatementCreator {
 
     /**
      * @param parameters the instance of {@link CreateTableParameters} class

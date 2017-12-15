@@ -67,17 +67,17 @@ public class KNIMEDBProperties {
     /**
      * property key for the quote identifier
      */
-    public static final String KEY_QUOTE_IDENTIFIER = "knime.db.quote_identifier";
+    private static final String KEY_QUOTE_IDENTIFIER = "knime.db.quote_identifier";
 
     /**
      * property key for the connection pool size
      */
-    public static final String KEY_CONNECTION_POOL_SIZE = "knime.db.connection.pool_size";
+    private static final String KEY_CONNECTION_POOL_SIZE = "knime.db.connection.pool_size";
 
     /**
      * property key for the SQL query to validate DB connection
      */
-    public static final String KEY_VALIDATION_QUERY = "knime.db.connection.validation_query";
+    private static final String KEY_VALIDATION_QUERY = "knime.db.connection.validation_query";
 
     private static final Map<String, String> DEFAULTS = new HashMap<>();
     static {
@@ -92,6 +92,12 @@ public class KNIMEDBProperties {
      * The Default KNIME Properties set
      */
     public static final KNIMEDBProperties DEFAULT_PROPERTIES = new KNIMEDBProperties();
+
+    /**
+     * The KNIME Properties set for an Oracle database
+     */
+    public static final KNIMEDBProperties MYSQL_DEFAULT_PROPERTIES =
+        new KNIMEDBProperties(10, "`", new SQLQuery("SELECT 1"));
 
     /**
      * The KNIME Properties set for an Oracle database

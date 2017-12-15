@@ -46,7 +46,7 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 	@Mock
 	private ExecutionMonitor executionMonitor;
 
-	private DBStatementManipulator m_dbStatmentManipulator;
+	private DBStatementManipulator m_dbStatementManipulator;
 
 	private DBTypeConverterRegistry m_typeRegistry;
 
@@ -56,11 +56,11 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 		// given
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
 		m_database = H2Database.builder().withInitialScript(script).build();
-		m_dbStatmentManipulator = new DefaultDBStatementManipulator();
+		m_dbStatementManipulator = new DefaultDBStatementManipulator(KNIMEDBProperties.DEFAULT_PROPERTIES);
 		m_typeRegistry = new DefaultDBTypeConverterRegistry();
 
 		// when
-		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(), m_dbStatmentManipulator, m_typeRegistry);
+		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(), m_dbStatementManipulator, m_typeRegistry);
 
 		final SQLQuery query = new SQLQuery("SELECT * FROM users");
 		final DBDataObject actual = metaDataReader.getDBDataObject(executionMonitor, query);

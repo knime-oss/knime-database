@@ -60,9 +60,7 @@ import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.core.node.port.database.StatementManipulator;
-import org.knime.database.aggregation.AggregationFunctionProvider;
 import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.node.groupby.dialog.AbstractDBAggregationFunctionRow;
@@ -75,6 +73,7 @@ import org.knime.database.node.groupby.dialog.DBAggregationFunctionProvider;
 public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctionRow<DBAggregationFunction> {
 
     private static final String CNFG_COL_NAMES = "columnName";
+
     private static final String CNFG_COL_TYPES = "columnType";
 
     private final DataColumnSpec m_col;
@@ -125,26 +124,25 @@ public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctio
 
     /**
      * Loads the functions and handles invalid aggregation functions graceful.
+     *
      * @param settings {@link NodeSettingsRO}
      * @param key the config key
-     * @param dbIdentifier the {@link AggregationFunctionProvider}
+     * @param functionProvider
      * @param tableSpec the input {@link DataTableSpec}
      * @return {@link List} of {@link DBColumnAggregationFunctionRow}s
      * @throws InvalidSettingsException if the settings are invalid
      */
     public static List<DBColumnAggregationFunctionRow> loadFunctions(final NodeSettingsRO settings, final String key,
-        final String dbIdentifier, final DataTableSpec tableSpec) throws InvalidSettingsException {
+        final DBAggregationFunctionProvider functionProvider, final DataTableSpec tableSpec)
+        throws InvalidSettingsException {
         if (key == null || key.isEmpty()) {
             throw new IllegalArgumentException("key must not be null");
         }
-        if (dbIdentifier == null || dbIdentifier.isEmpty()) {
-            throw new IllegalArgumentException("dbIdentifier must not be empty");
-        }
+
         if (settings == null || !settings.containsKey(key)) {
             return Collections.emptyList();
         }
-        final DatabaseUtility utility = DatabaseUtility.getUtility(dbIdentifier);
-        DBAggregationFunctionProvider functionProvider = new DBAggregationFunctionProvider(utility);
+
         final NodeSettingsRO root = settings.getNodeSettings(key);
         final Set<String> settingsKeys = root.keySet();
         final List<DBColumnAggregationFunctionRow> colAggrList = new ArrayList<>(settingsKeys.size());
@@ -154,9 +152,9 @@ public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctio
             final DataType colType = cfg.getDataType(CNFG_COL_TYPES);
             final DataColumnSpec colSpec = new DataColumnSpecCreator(colName, colType).createSpec();
             DBAggregationFunction function =
-                    AbstractDBAggregationFunctionRow.loadFunction(tableSpec, functionProvider, cfg);
+                AbstractDBAggregationFunctionRow.loadFunction(tableSpec, functionProvider, cfg);
             final DBColumnAggregationFunctionRow aggrFunctionRow =
-                    new DBColumnAggregationFunctionRow(colSpec, function);
+                new DBColumnAggregationFunctionRow(colSpec, function);
             colAggrList.add(aggrFunctionRow);
         }
         return colAggrList;

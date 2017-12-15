@@ -236,7 +236,7 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
             m_rows = elements;
         }
 
-        final String warningMessage = checkWorningMessages(columnsChanged);
+        final String warningMessage = checkWarningMessages(columnsChanged);
 
         return Optional.ofNullable(warningMessage);
     }
@@ -260,7 +260,7 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
         return removedColumns;
     }
 
-    private String checkWorningMessages(final List<String> columnsChanged) {
+    private String checkWarningMessages(final List<String> columnsChanged) {
         String warningMessage = null;
 
         if (!columnsChanged.isEmpty()) {

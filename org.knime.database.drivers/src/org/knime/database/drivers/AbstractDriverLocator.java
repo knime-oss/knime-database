@@ -35,10 +35,11 @@ public abstract class AbstractDriverLocator implements DBDriverLocator {
 	private final JdbcProperties m_jdbcProperties;
 
 	/**
-	 * Default Constructor
+	 * Constructor
+	 *
 	 */
-	public AbstractDriverLocator() {
-		m_knimedbProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
+	public AbstractDriverLocator(final KNIMEDBProperties knimedbProperties) {
+		m_knimedbProperties = knimedbProperties;
 		m_jdbcProperties = new JdbcProperties(new Properties());
 	}
 

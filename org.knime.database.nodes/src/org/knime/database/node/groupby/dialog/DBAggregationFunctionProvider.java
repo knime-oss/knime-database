@@ -60,10 +60,10 @@ import javax.swing.ScrollPaneConstants;
 
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.knime.core.data.DataType;
-import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.database.aggregation.AggregationFunctionProvider;
 import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.aggregation.DBAggregationFunctionLabelComparator;
+import org.knime.database.api.DBAggregationFunctionRegistry;
 
 /**
  *
@@ -72,13 +72,13 @@ import org.knime.database.aggregation.DBAggregationFunctionLabelComparator;
  */
 public class DBAggregationFunctionProvider implements AggregationFunctionProvider<DBAggregationFunction> {
 
-    private final DatabaseUtility m_utility;
+    private final DBAggregationFunctionRegistry m_aggregationFunctionRegistry;
 
     /**
-     * @param utility {@link DatabaseUtility}
+     * @param aggregationFunctionRegistry
      */
-    public DBAggregationFunctionProvider(final DatabaseUtility utility) {
-        m_utility = utility;
+    public DBAggregationFunctionProvider(final DBAggregationFunctionRegistry aggregationFunctionRegistry) {
+        m_aggregationFunctionRegistry = aggregationFunctionRegistry;
     }
 
     /**
@@ -86,9 +86,7 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     @Override
     public List<DBAggregationFunction> getCompatibleFunctions(final DataType type, final boolean sorted) {
-        //FIXME: change Utils to DBSession
-        //final Collection<DBAggregationFunction> aggregationFunctions = m_utility.getAggregationFunctions();
-        final Collection<DBAggregationFunction> aggregationFunctions = Collections.emptyList();
+        final Collection<DBAggregationFunction> aggregationFunctions = m_aggregationFunctionRegistry.getAggregationFunctions();
         final List<DBAggregationFunction> compatible = new ArrayList<>(aggregationFunctions.size());
         for (DBAggregationFunction function : aggregationFunctions) {
             if (type == null || function.isCompatible(type)) {
@@ -106,9 +104,7 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     @Override
     public DBAggregationFunction getFunction(final String id) {
-        //FIXME: change Utils to DBSession
-        //return m_utility.getAggregationFunction(id);
-        return null;
+        return m_aggregationFunctionRegistry.getAggregationFunction(id);
     }
 
     /**
@@ -116,9 +112,7 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     @Override
     public DBAggregationFunction getDefaultFunction(final DataType type) {
-        //FIXME: change Utils to DBSession
-        //final Collection<DBAggregationFunction> aggregationFunctions = m_utility.getAggregationFunctions();
-        final Collection<DBAggregationFunction> aggregationFunctions = Collections.emptyList();
+        final Collection<DBAggregationFunction> aggregationFunctions = m_aggregationFunctionRegistry.getAggregationFunctions();
         for (DBAggregationFunction function : aggregationFunctions) {
             if (function.isCompatible(type)) {
                 return function;

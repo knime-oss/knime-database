@@ -61,7 +61,6 @@ import javax.swing.JTabbedPane;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
-import org.knime.database.node.util.aggregation.dialogutil.column.AggregationColumnPanel;
 import org.knime.base.node.preproc.groupby.ColumnNamePolicy;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataValue;
@@ -75,11 +74,12 @@ import org.knime.core.node.defaultnodesettings.DialogComponentStringSelection;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.core.node.util.DataValueColumnFilter;
+import org.knime.database.api.DBAggregationFunctionRegistry;
 import org.knime.database.api.DBSession;
 import org.knime.database.node.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.groupby.dialog.column.DBColumnAggregationFunctionPanel;
+import org.knime.database.node.util.aggregation.dialogutil.column.AggregationColumnPanel;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -235,14 +235,16 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         final DataTableSpec spec = dbSpec.getData().getKNIMETableSpec();
         final DBSession dbSession = dbSpec.getDBSession();
 
+        final DBAggregationFunctionRegistry aggregationFunctionRegistry = dbSession.getAggregationFunctionRegistry();
+
         try {
+            final DBAggregationFunctionProvider functionProvider =
+                    new DBAggregationFunctionProvider(aggregationFunctionRegistry);
+
             m_columnNamePolicy.loadSettingsFrom(settings);
             final String dbType = dbSession.getDBType().getName();
-            m_aggregationPanel.loadSettingsFrom(settings, dbType, spec);
+            m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
 
-            //TODO get database utility
-            final DBAggregationFunctionProvider functionProvider =
-                new DBAggregationFunctionProvider(DatabaseUtility.getUtility(dbType));
 
             m_descriptionTab.removeAll();
             final GridBagConstraints c = new GridBagConstraints();

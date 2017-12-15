@@ -3,6 +3,7 @@ package org.knime.database.drivers;
 import static org.knime.database.api.URLTemplate.NAME_DEFAULT;
 
 import org.knime.database.api.DBType;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.URLTemplate;
 import org.knime.database.api.URLTemplates;
 
@@ -13,6 +14,13 @@ import org.knime.database.api.URLTemplates;
  * @author Viktor Buria, KNIME
  */
 public class H2DriverLocator extends AbstractDriverLocator {
+
+	/**
+	 * Default Constructor
+	 */
+	public H2DriverLocator() {
+		super(KNIMEDBProperties.DEFAULT_PROPERTIES);
+	}
 
 	@Override
 	public String getDriverName() {

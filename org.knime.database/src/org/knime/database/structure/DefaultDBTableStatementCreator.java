@@ -54,11 +54,11 @@ import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DBTableName;
 
 /**
- * Default implementation of {@link DBTableStatmentCreator} interface
+ * Default implementation of {@link DBTableStatementCreator} interface
  *
  * @author Viktor_Buria
  */
-public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
+public class DefaultDBTableStatementCreator implements DBTableStatementCreator {
 
     /**
      * An instance of {@link DBStatementManipulator} class to create an SQL statement
@@ -70,7 +70,7 @@ public class DefaultDBTableStatmentCreator implements DBTableStatmentCreator {
      *
      * @param statementManipulator the {@link DBStatementManipulator} object to create an SQL statement
      */
-    public DefaultDBTableStatmentCreator(final DBStatementManipulator statementManipulator) {
+    public DefaultDBTableStatementCreator(final DBStatementManipulator statementManipulator) {
         m_statementManipulator = statementManipulator;
     }
 

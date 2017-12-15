@@ -107,7 +107,7 @@ public class DefaultDBWriterDBTest extends AbstractDBTest {
 		final DefaultDBTypeConverterRegistry converterRegistry = new DefaultDBTypeConverterRegistry();
 		final KNIMEDBProperties dbprops = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
 
-		final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator();
+		final DBStatementManipulator dbStatementManipulator = new DefaultDBStatementManipulator(KNIMEDBProperties.DEFAULT_PROPERTIES);
 		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
 		final DBStatementGenerator dbStatementGenerator = new DefaultDBStatementGenerator(dbStatementManipulator, pivotStatementGenerator);
 

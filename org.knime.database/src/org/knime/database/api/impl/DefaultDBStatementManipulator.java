@@ -21,6 +21,7 @@ import java.util.Random;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
 
 /**
@@ -32,14 +33,19 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
 
     private final Random m_random = new Random();
 
+    private final KNIMEDBProperties m_properties;
+
+    public DefaultDBStatementManipulator(KNIMEDBProperties properties) {
+        m_properties = properties;
+    }
+
     /**
      * {@inheritDoc}
      */
     @Override
     public String quoteIdentifier(final String identifier) {
-        //TODO implement
-        return "\"" + identifier + "\"";
-        //return identifier;
+        final String quote = m_properties.getIdentifierQuoteString();
+        return StringUtils.isBlank(quote) ? identifier : quote + identifier + quote;
     }
 
     /**

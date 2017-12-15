@@ -45,6 +45,7 @@ import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBMetadataProvider;
+import org.knime.database.api.impl.DefaultDBStatementManipulator;
 import org.knime.database.api.impl.pivot.CasePivotStatementGenerator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.drivers.oracle.session.OracleStatementGenerator;
@@ -81,7 +82,8 @@ public class MySQLSessionProviderFactory implements DBSessionProviderFactory {
 		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
 				getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new MySQLServerStatementManipulator();
+		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator(
+				sessionParameters.getKnimedbProperties());
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
 		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
 				statementManipulator, typeConverterRegistry);

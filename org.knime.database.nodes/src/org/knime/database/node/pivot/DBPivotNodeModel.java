@@ -72,10 +72,11 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
+import org.knime.core.util.Pair;
 import org.knime.database.aggregation.AggregationFunction;
 import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.aggregation.InvalidAggregationFunction;
-import org.knime.core.util.Pair;
+import org.knime.database.api.DBAggregationFunctionRegistry;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBReader;
@@ -89,6 +90,7 @@ import org.knime.database.api.PivotParameters;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.groupby.dialog.column.DBColumnAggregationFunctionRow;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -161,9 +163,11 @@ final class DBPivotNodeModel extends DBNodeModel {
         final DataTableSpec tableSpec = dbSpec.getData().getKNIMETableSpec();
         final DBSession dbSession = dbSpec.getDBSession();
 
-        final String dbType = dbSession.getDBType().getName();
+        final DBAggregationFunctionRegistry functionRegistry = dbSession.getAggregationFunctionRegistry();
+        final DBAggregationFunctionProvider functionProvider = new DBAggregationFunctionProvider(functionRegistry);
+
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
-            .loadFunctions(m_settings, DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS, dbType, tableSpec);
+            .loadFunctions(m_settings, DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
         final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs = new ArrayList<>(1);
         final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
 

@@ -24,7 +24,7 @@ import org.knime.database.api.TransactionHandler;
 import org.knime.database.api.impl.DBTableName;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.structure.CreateTableParameters;
-import org.knime.database.structure.DBTableStatmentCreator;
+import org.knime.database.structure.DBTableStatementCreator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.knime.database.structure.DropTableParameters;
 import org.knime.database.test.AbstractTest;
@@ -63,7 +63,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	@Mock
 	private DBStatementGenerator m_statementGenerator;
 	@Mock
-	private DBTableStatmentCreator m_statmentCreator;
+	private DBTableStatementCreator m_statmentCreator;
 	@Mock
 	private CreateTableParameters m_createTableParameters;
 
@@ -75,7 +75,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	@Before
 	public void setUp() throws SQLException {
 		when(m_connectionProvider.getConnection()).thenReturn(m_connection);
-		when(m_statementGenerator.getDBTableStatmentCreator()).thenReturn(m_statmentCreator);
+		when(m_statementGenerator.getDBTableStatementCreator()).thenReturn(m_statmentCreator);
 		m_parameters = new DropTableParameters(new DBTableName("myTable"), false);
 		final DBSessionParameters sessionParameters = new DBSessionParameters(m_connectionProvider, m_knimedbProperties, m_transactionHandler);
 		structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);

@@ -61,7 +61,8 @@ public class DB2SessionProviderFactory implements DBSessionProviderFactory {
 		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
 				getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new DB2StatementManipulator();
+		final DBStatementManipulator statementManipulator = new DB2StatementManipulator(
+				sessionParameters.getKnimedbProperties());
 		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
 		final DBStatementGenerator statementGenerator = new DB2StatementGenerator(statementManipulator,
 				pivotStatementGenerator);

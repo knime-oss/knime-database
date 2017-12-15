@@ -81,7 +81,7 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
 
     private final TypeConverterHelper<T, CT> m_typeSelectorHelper;
 
-    private  final JTable m_table;
+    private final JTable m_table;
 
     /**
      * Constructor
@@ -125,16 +125,6 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
     }
 
     /**
-     * To stop cell editing.
-     */
-    public void stopTableCellEditing() {
-        if (m_table.isEditing()) {
-            m_table.getCellEditor().stopCellEditing();
-        }
-    }
-
-
-    /**
      * {@inheritDoc}
      */
     @Override
@@ -147,7 +137,16 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
      */
     @Override
     protected void validateSettingsBeforeSave() throws InvalidSettingsException {
+        stopTableCellEditing();
+    }
 
+    /**
+     * To stop cell editing.
+     */
+    private void stopTableCellEditing() {
+        if (m_table.isEditing()) {
+            m_table.getCellEditor().stopCellEditing();
+        }
     }
 
     /**

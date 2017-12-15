@@ -56,8 +56,8 @@ import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.PivotParameters;
 import org.knime.database.api.PivotStatementGenerator;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.structure.DBTableStatmentCreator;
-import org.knime.database.structure.DefaultDBTableStatmentCreator;
+import org.knime.database.structure.DBTableStatementCreator;
+import org.knime.database.structure.DefaultDBTableStatementCreator;
 
 /**
  *
@@ -89,8 +89,8 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      * {@inheritDoc}
      */
     @Override
-    public DBTableStatmentCreator getDBTableStatmentCreator() {
-        return new DefaultDBTableStatmentCreator(m_statementManipulator);
+    public DBTableStatementCreator getDBTableStatementCreator() {
+        return new DefaultDBTableStatementCreator(m_statementManipulator);
     }
 
     /**
@@ -140,7 +140,7 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
 
         final StringBuilder wildcard = new StringBuilder("(");
         boolean first = true;
-        for (int i = 0; i < columnNames.length; i++) {
+        for (String columnName : columnNames) {
             if (first) {
                 first = false;
             } else {
@@ -155,7 +155,7 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         final String query = "INSERT INTO " + m_statementManipulator.getSQLTableName(table) + " (" + columnNameString
             + ") VALUES " + wildcard;
 
-        return new SQLQuery(query.toString());
+        return new SQLQuery(query);
     }
 
     /**

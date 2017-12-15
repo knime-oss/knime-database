@@ -95,7 +95,7 @@ public class PostgresSessionProviderFactory implements DBSessionProviderFactory 
 				getSupportedDBVersion(), sessionParameters);
 
 		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
+		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
 		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
 		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator,
 				pivotStatementGenerator);

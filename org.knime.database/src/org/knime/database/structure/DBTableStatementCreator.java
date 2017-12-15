@@ -44,58 +44,23 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. nov. 23. (Mor_Kalla): created
+ *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.node.io.reader.util;
+package org.knime.database.structure;
 
-import java.util.Optional;
-
-import javax.swing.table.DefaultTableCellRenderer;
-
-import org.knime.core.data.DataType;
-import org.knime.database.api.DBSession;
-import org.knime.database.types.DB2KNIMETypeConverterFactory;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.api.SQLQuery;
 
 /**
- *
- * @author Mor_Kalla
+ * Interface that provides methods to create a new DB table.
+ * 
+ * @author Tobias Koetter, KNIME
  */
-@Deprecated
-public class DBReaderKnimeTypeColumnCellRenderer extends DefaultTableCellRenderer {
-
-    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
-
-    private static final long serialVersionUID = 4825319757654841792L;
+public interface DBTableStatementCreator {
 
     /**
-     * @param dbTypeConverterRegistry - type converter registry from {@link DBSession}
+     * @param parameters the instance of {@link CreateTableParameters} class
+     * @return the {@link SQLQuery} that creates a new table
      */
-    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        this.m_dbTypeConverterRegistry = dbTypeConverterRegistry;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void setValue(final Object value) {
-        String converterId = (String)value;
-        if (converterId == null) {
-            setText("");
-        } else {
-            Optional<DB2KNIMETypeConverterFactory> converter =
-                m_dbTypeConverterRegistry.getDB2KNIMEConverter(converterId);
-
-            if (converter.isPresent()) {
-                DataType dataType = converter.get().getKNIMEType();
-                setText(dataType.toString());
-                setIcon(dataType.getIcon());
-            } else {
-                throw new IllegalArgumentException(String.format("Converter [%s] doesn't exists", converterId));
-            }
-
-        }
-    }
+    SQLQuery getCreateTableStatment(CreateTableParameters parameters);
 
 }

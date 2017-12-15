@@ -58,7 +58,7 @@ import java.sql.SQLException;
 public interface ConnectionProvider {
 
     /**
-     * @return an existing {@link DBConnection}
+     * @return an existing {@link SQLException}
      * @throws SQLException
      */
     Connection getConnection() throws SQLException;

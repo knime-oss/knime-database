@@ -76,7 +76,7 @@ public class SQLiteSessionProviderFactory implements DBSessionProviderFactory {
 		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
 				getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator();
+		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
 		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
 		final DBStatementGenerator statementGenerator = new SQLiteStatementGenerator(statementManipulator,
 				pivotStatementGenerator);

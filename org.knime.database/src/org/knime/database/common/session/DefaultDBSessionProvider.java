@@ -320,10 +320,10 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
                 getOrCompute(m_dbReader, () -> new DefaultDBReader(connectionProvider, knimedbProperties));
 
             final DBStatementManipulator statementManipulator =
-                getOrCompute(m_dbStatementManipulator, () -> new DefaultDBStatementManipulator());
+                getOrCompute(m_dbStatementManipulator, () -> new DefaultDBStatementManipulator(knimedbProperties));
 
             final PivotStatementGenerator pivotStatementGenerator =
-                getOrCompute(m_pivotStatementGenerator, () -> new DefaultPivotStatementGenerator());
+                getOrCompute(m_pivotStatementGenerator, DefaultPivotStatementGenerator::new);
 
             final DBStatementGenerator statementGenerator = getOrCompute(m_dbStatementGenerator,
                 () -> new DefaultDBStatementGenerator(statementManipulator, pivotStatementGenerator));
@@ -332,7 +332,7 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
                 () -> new DefaultDBStructureManipulator(m_sessionParameters, statementManipulator, statementGenerator));
 
             final DBTypeConverterRegistry typeConverterRegistry =
-                getOrCompute(m_typeConverterRegistry, () -> new DefaultDBTypeConverterRegistry());
+                getOrCompute(m_typeConverterRegistry, DefaultDBTypeConverterRegistry::new);
 
             final DBAggregationFunctionRegistry aggregationFunctionRegistry =
                 getOrCompute(m_dbAggregationFunctionRegistry,

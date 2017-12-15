@@ -19,14 +19,30 @@
 package org.knime.database.drivers.mssqlserver.session;
 
 import org.knime.core.util.Version;
+import org.knime.database.aggregation.function.AvgDBAggregationFunction;
+import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
+import org.knime.database.aggregation.function.CountDBAggregationFunction;
+import org.knime.database.aggregation.function.CountDistinctDBAggregationFunction;
+import org.knime.database.aggregation.function.MaxDBAggregationFunction;
+import org.knime.database.aggregation.function.MinDBAggregationFunction;
+import org.knime.database.aggregation.function.SumDBAggregationFunction;
+import org.knime.database.aggregation.function.SumDistinctDBAggregationFunction;
+import org.knime.database.aggregation.function.sqlserver.ChecksumDBAggregationFunction;
+import org.knime.database.aggregation.function.sqlserver.CountBigDistinctDBAggregationFunction;
+import org.knime.database.aggregation.function.sqlserver.StdDevDBAggregationFunction;
+import org.knime.database.aggregation.function.sqlserver.StdDevPDBAggregationFunction;
+import org.knime.database.aggregation.function.sqlserver.VarDBAggregationFunction;
+import org.knime.database.aggregation.function.sqlserver.VarPDBAggregationFunction;
+import org.knime.database.api.DBAggregationFunctionRegistry;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.PivotStatementGenerator;
-import org.knime.database.api.impl.pivot.DefaultPivotStatementGenerator;
+import org.knime.database.api.impl.DefaultDBAggregationFunctionRegistry;
+import org.knime.database.api.impl.pivot.CasePivotStatementGenerator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 
 /**
@@ -60,12 +76,22 @@ public class MSSQLServerSessionProviderFactory implements DBSessionProviderFacto
 				getSupportedDBVersion(), sessionParameters);
 
 		final DBStatementManipulator statementManipulator = new MSSQLServerStatementManipulator();
-		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
+		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
 		final DBStatementGenerator statementGenerator = new MSSQLServerStatementGenerator(statementManipulator,
 				pivotStatementGenerator);
 
+		final DBAggregationFunctionRegistry funtionRegistry = new DefaultDBAggregationFunctionRegistry(
+				statementManipulator, new AvgDBAggregationFunction.Factory(),
+				new AvgDistinctDBAggregationFunction.Factory(), new ChecksumDBAggregationFunction.Factory(),
+				new CountDBAggregationFunction.Factory(), new CountBigDistinctDBAggregationFunction.Factory(),
+				new CountDistinctDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
+				new MinDBAggregationFunction.Factory(), new SumDBAggregationFunction.Factory(),
+				new SumDistinctDBAggregationFunction.Factory(), new StdDevDBAggregationFunction.Factory(),
+				new StdDevPDBAggregationFunction.Factory(), new VarDBAggregationFunction.Factory(),
+				new VarPDBAggregationFunction.Factory());
+
 		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
-				.build();
+				.withDbAggregationFunctionRegistry(funtionRegistry).build();
 	}
 
 }

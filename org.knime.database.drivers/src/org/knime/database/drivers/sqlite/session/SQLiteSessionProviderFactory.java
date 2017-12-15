@@ -19,6 +19,14 @@
 package org.knime.database.drivers.sqlite.session;
 
 import org.knime.core.util.Version;
+import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
+import org.knime.database.aggregation.function.CountDistinctDBAggregationFunction;
+import org.knime.database.aggregation.function.GroupConcatDBAggregationFunction;
+import org.knime.database.aggregation.function.MaxDBAggregationFunction;
+import org.knime.database.aggregation.function.MinDBAggregationFunction;
+import org.knime.database.aggregation.function.SumDistinctDBAggregationFunction;
+import org.knime.database.aggregation.function.sqlite.TotalDBAggregationFunction;
+import org.knime.database.api.DBAggregationFunctionRegistry;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBSessionParameters;
@@ -28,6 +36,7 @@ import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.PivotStatementGenerator;
+import org.knime.database.api.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBMetadataProvider;
 import org.knime.database.api.impl.DefaultDBStatementManipulator;
@@ -78,9 +87,15 @@ public class SQLiteSessionProviderFactory implements DBSessionProviderFactory {
 		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
 				executionMonitor -> new SQLiteDBMetadata(dbMetaDataReader, executionMonitor));
 
+		final DBAggregationFunctionRegistry funtionRegistry = new DefaultDBAggregationFunctionRegistry(
+				statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
+				new CountDistinctDBAggregationFunction.Factory(), new GroupConcatDBAggregationFunction.Factory(),
+				new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
+				new SumDistinctDBAggregationFunction.Factory(), new TotalDBAggregationFunction.Factory());
+
 		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
 				.withTypeConverterRegistry(typeConverterRegistry).withDbMetaDataReader(dbMetaDataReader)
-				.withDbMetadataProvider(dbMetadataProvider).build();
+				.withDbMetadataProvider(dbMetadataProvider).withDbAggregationFunctionRegistry(funtionRegistry).build();
 	}
 
 }

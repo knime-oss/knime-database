@@ -22,6 +22,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.knime.core.util.Version;
+import org.knime.database.api.DBAggregationFunctionRegistry;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBReader;
@@ -33,6 +34,7 @@ import org.knime.database.api.DBType;
 import org.knime.database.api.DBWriter;
 import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.PivotStatementGenerator;
+import org.knime.database.api.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBMetadataProvider;
 import org.knime.database.api.impl.DefaultDBReader;
@@ -73,6 +75,8 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
 
     private final DBTypeConverterRegistry m_typeConverterRegistry;
 
+    private final DBAggregationFunctionRegistry m_aggregationFunctionRegistry;
+
     /**
      * Constructor for class DefaultDBSessionProvider.
      *
@@ -86,12 +90,14 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
      * @param dbStatementManipulator
      * @param dbStatementGenerator
      * @param typeConverterRegistry
+     * @param aggregationFunctionRegistry
      */
     protected DefaultDBSessionProvider(final DBType dbType, final Version supportedDBVersion,
         final DBMetaDataReader dbMetaDataReader, final DBMetadataProvider dbMetadataProvider, final DBReader dbReader,
         final DBStructureManipulator dbStructureManipulator, final DBWriter dbWriter,
         final DBStatementManipulator dbStatementManipulator, final DBStatementGenerator dbStatementGenerator,
-        final DBTypeConverterRegistry typeConverterRegistry) {
+        final DBTypeConverterRegistry typeConverterRegistry,
+        final DBAggregationFunctionRegistry aggregationFunctionRegistry) {
         m_dbType = dbType;
         m_supportedDBVersion = supportedDBVersion;
         m_dbMetaDataReader = dbMetaDataReader;
@@ -102,6 +108,7 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
         m_dbStatementManipulator = dbStatementManipulator;
         m_dbStatementGenerator = dbStatementGenerator;
         m_typeConverterRegistry = typeConverterRegistry;
+        m_aggregationFunctionRegistry = aggregationFunctionRegistry;
     }
 
     @Override
@@ -154,6 +161,11 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
         return m_typeConverterRegistry;
     }
 
+    @Override
+    public DBAggregationFunctionRegistry getAggregationFunctionRegistry() {
+        return m_aggregationFunctionRegistry;
+    }
+
     /**
      * @param dbType
      * @param supportedDBVersion
@@ -191,6 +203,8 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
         private DBStructureManipulator m_dbStructureManipulator;
 
         private DBWriter m_dbWriter;
+
+        private DBAggregationFunctionRegistry m_dbAggregationFunctionRegistry;
 
         private DBStatementManipulator m_dbStatementManipulator;
 
@@ -262,6 +276,12 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
             return this;
         }
 
+        public Builder
+            withDbAggregationFunctionRegistry(final DBAggregationFunctionRegistry dbAggregationFunctionRegistry) {
+            m_dbAggregationFunctionRegistry = dbAggregationFunctionRegistry;
+            return this;
+        }
+
         /**
          * @param dbStatementManipulator
          * @return this
@@ -314,6 +334,10 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
             final DBTypeConverterRegistry typeConverterRegistry =
                 getOrCompute(m_typeConverterRegistry, () -> new DefaultDBTypeConverterRegistry());
 
+            final DBAggregationFunctionRegistry aggregationFunctionRegistry =
+                getOrCompute(m_dbAggregationFunctionRegistry,
+                    () -> new DefaultDBAggregationFunctionRegistry(statementManipulator, null));
+
             final DBMetaDataReader dbMetaDataReader = getOrCompute(m_dbMetaDataReader,
                 () -> new DefaultDBMetaDataReader(connectionProvider, statementManipulator, typeConverterRegistry));
 
@@ -326,7 +350,7 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
 
             return new DefaultDBSessionProvider(m_dbType, m_supportedDBVersion, dbMetaDataReader, dbMetaDataProvider,
                 dbReader, dbStructureManipulator, dbWriter, statementManipulator, statementGenerator,
-                typeConverterRegistry);
+                typeConverterRegistry, aggregationFunctionRegistry);
         }
 
         /**

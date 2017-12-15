@@ -16,6 +16,11 @@ Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
 Export-Package: org.knime.database.aggregation,
  org.knime.database.aggregation.function,
+ org.knime.database.aggregation.function.h2,
+ org.knime.database.aggregation.function.oracle,
+ org.knime.database.aggregation.function.postgresql,
+ org.knime.database.aggregation.function.sqlserver,
+ org.knime.database.aggregation.function.sqlite,
  org.knime.database.api,
  org.knime.database.api.impl,
  org.knime.database.api.impl.pivot,

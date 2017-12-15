@@ -19,14 +19,14 @@
 package org.knime.database.drivers.db2.session;
 
 import org.knime.core.util.Version;
+import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
 import org.knime.database.api.PivotStatementGenerator;
-import org.knime.database.api.impl.pivot.DefaultPivotStatementGenerator;
+import org.knime.database.api.impl.pivot.CasePivotStatementGenerator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
 import org.knime.database.structure.DBStructureManipulator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
@@ -62,7 +62,7 @@ public class DB2SessionProviderFactory implements DBSessionProviderFactory {
 				getSupportedDBVersion(), sessionParameters);
 
 		final DBStatementManipulator statementManipulator = new DB2StatementManipulator();
-		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
+		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
 		final DBStatementGenerator statementGenerator = new DB2StatementGenerator(statementManipulator,
 				pivotStatementGenerator);
 		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(sessionParameters,

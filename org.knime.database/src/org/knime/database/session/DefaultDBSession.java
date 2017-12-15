@@ -56,6 +56,7 @@ import java.util.Objects;
 
 import org.knime.core.util.Version;
 import org.knime.database.api.CloseableDBSession;
+import org.knime.database.api.DBAggregationFunctionRegistry;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBReader;
@@ -195,6 +196,14 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
+    public DBAggregationFunctionRegistry getAggregationFunctionRegistry() {
+        return m_dbSessionProvider.getAggregationFunctionRegistry();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public DBSessionID getID() {
         return m_sessionInfo.getID();
     }
@@ -279,5 +288,6 @@ public class DefaultDBSession implements CloseableDBSession {
             throw new IllegalStateException(String.format("DB Session %s is invalid. %s", getID(), e.getMessage()), e);
         }
     }
+
 
 }

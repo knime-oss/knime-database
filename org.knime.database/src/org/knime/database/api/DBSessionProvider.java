@@ -53,7 +53,7 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * Interface that bundles methods to work with a DB such as reading and writing data.
- * 
+ *
  * @author Tobias Koetter, KNIME
  */
 public interface DBSessionProvider extends DBSessionProviderID {
@@ -100,4 +100,10 @@ public interface DBSessionProvider extends DBSessionProviderID {
      * @return the {@link DBTypeConverterRegistry} which provides converters to convert between DB and KNIME data types
      */
     DBTypeConverterRegistry getTypeConverterRegistry();
+
+    /**
+     * @return the @{link DBAggregationFunctionProvider} which provides aggregation functions to a selected database
+     */
+    DBAggregationFunctionRegistry getAggregationFunctionRegistry();
+
 }

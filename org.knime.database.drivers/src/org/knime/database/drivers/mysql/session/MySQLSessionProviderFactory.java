@@ -19,16 +19,35 @@
 package org.knime.database.drivers.mysql.session;
 
 import org.knime.core.util.Version;
+import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
+import org.knime.database.aggregation.function.BitAndDBAggregationFunction;
+import org.knime.database.aggregation.function.BitOrDBAggregationFunction;
+import org.knime.database.aggregation.function.BitXOrDBAggregationFunction;
+import org.knime.database.aggregation.function.CountDistinctDBAggregationFunction;
+import org.knime.database.aggregation.function.GroupConcatDBAggregationFunction;
+import org.knime.database.aggregation.function.MaxDBAggregationFunction;
+import org.knime.database.aggregation.function.MinDBAggregationFunction;
+import org.knime.database.aggregation.function.StdDevPopDBAggregationFunction;
+import org.knime.database.aggregation.function.StdDevSampDBAggregationFunction;
+import org.knime.database.aggregation.function.SumDistinctDBAggregationFunction;
+import org.knime.database.aggregation.function.VarPopDBAggregationFunction;
+import org.knime.database.aggregation.function.VarSampDBAggregationFunction;
+import org.knime.database.api.DBAggregationFunctionRegistry;
 import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.DBMetadataProvider;
 import org.knime.database.api.DBSessionParameters;
 import org.knime.database.api.DBSessionProvider;
 import org.knime.database.api.DBSessionProviderFactory;
+import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.DBType;
+import org.knime.database.api.PivotStatementGenerator;
+import org.knime.database.api.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.api.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.impl.DefaultDBMetadataProvider;
+import org.knime.database.api.impl.pivot.CasePivotStatementGenerator;
 import org.knime.database.common.session.DefaultDBSessionProvider;
+import org.knime.database.drivers.oracle.session.OracleStatementGenerator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 
@@ -69,8 +88,22 @@ public class MySQLSessionProviderFactory implements DBSessionProviderFactory {
 		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
 				executionMonitor -> new MySQLDBMetadata(dbMetaDataReader, executionMonitor));
 
+		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
+		final DBStatementGenerator statementGenerator = new OracleStatementGenerator(statementManipulator,
+				pivotStatementGenerator);
+
+		final DBAggregationFunctionRegistry funtionRegistry = new DefaultDBAggregationFunctionRegistry(
+				statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
+				new BitAndDBAggregationFunction.Factory(), new BitOrDBAggregationFunction.Factory(),
+				new BitXOrDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
+				new GroupConcatDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
+				new MinDBAggregationFunction.Factory(), new StdDevPopDBAggregationFunction.Factory(),
+				new StdDevSampDBAggregationFunction.Factory(), new SumDistinctDBAggregationFunction.Factory(),
+				new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
+
 		return builder.withDbStatementManipulator(statementManipulator).withTypeConverterRegistry(typeConverterRegistry)
-				.withDbMetadataProvider(dbMetadataProvider).build();
+				.withDbAggregationFunctionRegistry(funtionRegistry).withDbMetadataProvider(dbMetadataProvider)
+				.withDbStatementGenerator(statementGenerator).build();
 	}
 
 }

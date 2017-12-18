@@ -49,7 +49,6 @@
 package org.knime.database.api.impl.pivot;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -116,12 +115,7 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
      */
     protected List<PivotData> getPivotDataQueries(final DBStatementManipulator statementManipulator,
         final Map<DataColumnSpec, Set<Object>> pivotElements) {
-        List<DataColumnSpec> columnSpecs = new LinkedList<>();
-        Set<DataColumnSpec> columnSpecSet = pivotElements.keySet();
-        Iterator<DataColumnSpec> iterator = columnSpecSet.iterator();
-        while (iterator.hasNext()) {
-            columnSpecs.add(iterator.next());
-        }
+        List<DataColumnSpec> columnSpecs = new LinkedList<>(pivotElements.keySet());
         final List<PivotData> pivotDataQueries = new LinkedList<>();
         getPivotData(statementManipulator, pivotElements, columnSpecs, null, null, pivotDataQueries);
         return pivotDataQueries;

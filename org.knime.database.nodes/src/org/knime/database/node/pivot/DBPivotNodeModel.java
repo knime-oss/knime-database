@@ -49,14 +49,12 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.knime.base.node.preproc.groupby.ColumnNamePolicy;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
@@ -88,6 +86,8 @@ import org.knime.database.api.DBTableSpec;
 import org.knime.database.api.PivotColumnNameGenerator;
 import org.knime.database.api.PivotParameters;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.api.impl.pivot.ColumnNamePolicy;
+import org.knime.database.api.impl.pivot.DefaultPivotColumnNameGenerator;
 import org.knime.database.metadata.model.DBColumn;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.groupby.dialog.DBAggregationFunctionProvider;
@@ -274,7 +274,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
 
         final ColumnNamePolicy pivotColPolicy = ColumnNamePolicy.getPolicy4Label(m_columnNamePolicy.getStringValue());
-        final PivotColumnNameGenerator pivotColName = new PivotColumnNameGeneratorImpl(pivotColPolicy);
+        final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(pivotColPolicy);
 
         PivotParameters pivotParameters =
             new PivotParameters(sqlQuery, groupByColumns, pivotElements, aggregationValues, pivotColName);
@@ -393,39 +393,5 @@ final class DBPivotNodeModel extends DBNodeModel {
         settings.copyTo(m_settings);
     }
 
-    private static class PivotColumnNameGeneratorImpl implements PivotColumnNameGenerator {
-
-        private final ColumnNamePolicy m_pivotColPolicy;
-
-        /**
-         * @param pivotColPolicy
-         */
-        public PivotColumnNameGeneratorImpl(final ColumnNamePolicy pivotColPolicy) {
-            super();
-            m_pivotColPolicy = pivotColPolicy;
-        }
-
-        @Override
-        public String createColumnName(final String columnName, final DBAggregationFunction function,
-            final List<Object> pivotValues) {
-            String vals = "";
-            Iterator<Object> iterator = pivotValues.iterator();
-            while (iterator.hasNext()) {
-                vals = vals + iterator.next() + "_";
-            }
-            vals = vals.substring(0, vals.length() - 1);
-            String method = function.getColumnName();
-            switch (m_pivotColPolicy) {
-                case KEEP_ORIGINAL_NAME:
-                    return vals + "+" + columnName;
-                case AGGREGATION_METHOD_COLUMN_NAME:
-                    return vals + "+" + method + "(" + columnName + ")";
-                case COLUMN_NAME_AGGREGATION_METHOD:
-                    return vals + "+" + columnName + " (" + method + ")";
-                default:
-                    throw new IllegalStateException("Unhandled column naming policy: " + m_pivotColPolicy);
-            }
-        }
-    }
 
 }

@@ -56,8 +56,8 @@ import java.util.Map;
 import java.util.Set;
 
 import org.knime.core.data.DataColumnSpec;
-import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.core.util.Pair;
+import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.PivotColumnNameGenerator;
 import org.knime.database.api.PivotParameters;
@@ -106,6 +106,52 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
             groupByColumns, pivotDataQueries, aggValues, pivotColGenerator);
         return getResultStatement(outerSelectStatement, innerStatement, outerGroupByStatement).toString();
 
+    }
+
+    /**
+     *
+     * @param statementManipulator The {@link DBStatementManipulator} to use
+     * @param pivotElements Columns and corresponding elements used as pivot
+     * @return A list of {@link PivotData}s containing all combinations of values in pivot columns
+     */
+    protected List<PivotData> getPivotDataQueries(final DBStatementManipulator statementManipulator,
+        final Map<DataColumnSpec, Set<Object>> pivotElements) {
+        List<DataColumnSpec> columnSpecs = new LinkedList<>();
+        Set<DataColumnSpec> columnSpecSet = pivotElements.keySet();
+        Iterator<DataColumnSpec> iterator = columnSpecSet.iterator();
+        while (iterator.hasNext()) {
+            columnSpecs.add(iterator.next());
+        }
+        final List<PivotData> pivotDataQueries = new LinkedList<>();
+        getPivotData(statementManipulator, pivotElements, columnSpecs, null, null, pivotDataQueries);
+        return pivotDataQueries;
+    }
+
+    private void getPivotData(final DBStatementManipulator statementManipulator,
+        final Map<DataColumnSpec, Set<Object>> pivotElements, final List<DataColumnSpec> columnSpecs,
+        final List<Object> parentVals, final List<DataColumnSpec> parentCols, final List<PivotData> pivotDataQueries) {
+        final DataColumnSpec rootColumn = columnSpecs.get(0);
+        final LinkedList<DataColumnSpec> restColNames = new LinkedList<>(columnSpecs);
+        restColNames.remove(rootColumn);
+        final Set<Object> vals = pivotElements.get(rootColumn);
+        for (Object val : vals) {
+            final List<Object> myVals;
+            final List<DataColumnSpec> myCols;
+            if (parentVals != null) {
+                myVals = new LinkedList<>(parentVals);
+                myCols = new LinkedList<>(parentCols);
+            } else {
+                myVals = new LinkedList<>();
+                myCols = new LinkedList<>();
+            }
+            myVals.add(val);
+            myCols.add(rootColumn);
+            if (!restColNames.isEmpty()) {
+                getPivotData(statementManipulator, pivotElements, restColNames, myVals, myCols, pivotDataQueries);
+            } else {
+                pivotDataQueries.add(new PivotData(statementManipulator, myCols, myVals));
+            }
+        }
     }
 
     /**
@@ -162,10 +208,8 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
         final StringBuilder aggregationValueBuilder = new StringBuilder();
         int agg_counter = 1;
         for (Pair<String, DBAggregationFunction> entry : aggValues) {
-            //TODO add new dbstatement manipulator
-            aggregationValueBuilder
-                .append(entry.getSecond().getSQLFragment(statementManipulator, "A", entry.getFirst()) + " c"
-                    + agg_counter + ", ");
+            aggregationValueBuilder.append(entry.getSecond().getSQLFragment(statementManipulator, "A", entry.getFirst())
+                + " c" + agg_counter + ", ");
             agg_counter++;
         }
         final String aggregationValues = aggregationValueBuilder.substring(0, aggregationValueBuilder.length() - 2);
@@ -250,52 +294,6 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
             result.append(" GROUP BY " + outerGroupByStatement);
         }
         return result;
-    }
-
-    /**
-     *
-     * @param statementManipulator The {@link DBStatementManipulator} to use
-     * @param pivotElements Columns and corresponding elements used as pivot
-     * @return A list of {@link PivotData}s containing all combinations of values in pivot columns
-     */
-    protected List<PivotData> getPivotDataQueries(final DBStatementManipulator statementManipulator,
-        final Map<DataColumnSpec, Set<Object>> pivotElements) {
-        List<DataColumnSpec> columnSpecs = new LinkedList<>();
-        Set<DataColumnSpec> columnSpecSet = pivotElements.keySet();
-        Iterator<DataColumnSpec> iterator = columnSpecSet.iterator();
-        while (iterator.hasNext()) {
-            columnSpecs.add(iterator.next());
-        }
-        final List<PivotData> pivotDataQueries = new LinkedList<>();
-        getPivotData(statementManipulator, pivotElements, columnSpecs, null, null, pivotDataQueries);
-        return pivotDataQueries;
-    }
-
-    private void getPivotData(final DBStatementManipulator statementManipulator,
-        final Map<DataColumnSpec, Set<Object>> pivotElements, final List<DataColumnSpec> columnSpecs,
-        final List<Object> parentVals, final List<DataColumnSpec> parentCols, final List<PivotData> pivotDataQueries) {
-        final DataColumnSpec rootColumn = columnSpecs.get(0);
-        final LinkedList<DataColumnSpec> restColNames = new LinkedList<>(columnSpecs);
-        restColNames.remove(rootColumn);
-        final Set<Object> vals = pivotElements.get(rootColumn);
-        for (Object val : vals) {
-            final List<Object> myVals;
-            final List<DataColumnSpec> myCols;
-            if (parentVals != null) {
-                myVals = new LinkedList<>(parentVals);
-                myCols = new LinkedList<>(parentCols);
-            } else {
-                myVals = new LinkedList<>();
-                myCols = new LinkedList<>();
-            }
-            myVals.add(val);
-            myCols.add(rootColumn);
-            if (!restColNames.isEmpty()) {
-                getPivotData(statementManipulator, pivotElements, restColNames, myVals, myCols, pivotDataQueries);
-            } else {
-                pivotDataQueries.add(new PivotData(statementManipulator, myCols, myVals));
-            }
-        }
     }
 
 }

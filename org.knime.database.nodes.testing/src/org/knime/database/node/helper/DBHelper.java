@@ -27,8 +27,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
 
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DefaultDriverRegistry;
+import org.knime.database.api.session.driver.DBDriverWrapper;
+import org.knime.database.session.driver.DefaultDriverRegistry;
 
 /**
  * H2 Database helper class to support Node Model testing

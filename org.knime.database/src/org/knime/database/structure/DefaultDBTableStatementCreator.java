@@ -49,9 +49,10 @@
 package org.knime.database.structure;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DBTableName;
+import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.api.statement.DBTableStatementCreator;
 
 /**
  * Default implementation of {@link DBTableStatementCreator} interface

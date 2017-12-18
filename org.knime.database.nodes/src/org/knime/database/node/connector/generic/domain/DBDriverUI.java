@@ -55,9 +55,9 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.database.api.URLTemplate;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
+import org.knime.database.api.session.driver.DBDriverWrapper;
+import org.knime.database.api.session.driver.DriverDefinition;
+import org.knime.database.api.session.driver.URLTemplate;
 
 /**
  * Represent a driver information for the DBConnectore's node dialog

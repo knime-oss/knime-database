@@ -67,9 +67,9 @@ import org.knime.core.node.defaultnodesettings.DialogComponentNumberEdit;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
-import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.aggregation.DBAggregationFunctionFactory;
+import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
  * This class adds support for the <tt>APPROX_PERCENTILE</tt> aggregation function.

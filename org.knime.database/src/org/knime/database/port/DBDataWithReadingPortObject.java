@@ -56,11 +56,11 @@ import org.knime.core.node.workflow.SingleNodeContainer;
 import org.knime.core.node.workflow.virtual.parchunk.VirtualParallelizedChunkPortObjectInNodeFactory;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.api.DBDataObject;
-import org.knime.database.api.DBReader;
 import org.knime.database.api.DBRowOutput;
-import org.knime.database.api.DBSessionID;
 import org.knime.database.api.DBTableSpec;
-import org.knime.database.metadata.model.DBColumn;
+import org.knime.database.api.metadata.model.DBColumn;
+import org.knime.database.api.reader.DBReader;
+import org.knime.database.api.session.DBSessionID;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 

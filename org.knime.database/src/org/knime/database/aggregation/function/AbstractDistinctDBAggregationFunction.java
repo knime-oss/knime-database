@@ -49,8 +49,8 @@
 package org.knime.database.aggregation.function;
 
 
-import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.aggregation.function.booleanoption.AbstractBooleanDBAggregationFunction;
+import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
  * Abstract class that provides a dialog where the user can select if distinct should be used in the function.

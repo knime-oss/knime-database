@@ -48,9 +48,9 @@
  */
 package org.knime.database.metadata.filter.selection;
 
-import org.knime.database.metadata.model.DBObject;
-import org.knime.database.metadata.model.DBTable;
-import org.knime.database.metadata.model.DBView;
+import org.knime.database.api.metadata.model.DBObject;
+import org.knime.database.api.metadata.model.DBTable;
+import org.knime.database.api.metadata.model.DBView;
 
 /**
  * Implementation of the SelectionFilter for enabling the selection of a table in the tree browser.

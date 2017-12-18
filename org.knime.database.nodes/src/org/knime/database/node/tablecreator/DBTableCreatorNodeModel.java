@@ -12,17 +12,17 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.database.api.DBSession;
-import org.knime.database.api.DBStatementGenerator;
 import org.knime.database.api.impl.DBTableName;
+import org.knime.database.api.session.DBSession;
+import org.knime.database.api.statement.DBStatementGenerator;
+import org.knime.database.api.statement.DBTableStatementCreator;
+import org.knime.database.api.structure.DBStructureManipulator;
 import org.knime.database.node.tablecreator.util.DBTableCreatorConfiguration;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
-import org.knime.database.structure.DBStructureManipulator;
-import org.knime.database.structure.DBTableStatementCreator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**

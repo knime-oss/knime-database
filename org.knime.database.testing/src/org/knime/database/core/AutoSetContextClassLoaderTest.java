@@ -26,6 +26,7 @@ import java.net.URLClassLoader;
 
 import org.junit.Test;
 import org.knime.database.test.AbstractTest;
+import org.knime.database.util.closeable.AutoSetContextClassLoader;
 
 @SuppressWarnings("javadoc")
 public class AutoSetContextClassLoaderTest extends AbstractTest {

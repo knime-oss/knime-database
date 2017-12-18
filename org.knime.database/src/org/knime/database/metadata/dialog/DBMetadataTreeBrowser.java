@@ -78,20 +78,20 @@ import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.SwingWorkerWithContext;
-import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.metadata.DBMetadataProvider;
+import org.knime.database.api.metadata.model.DBColumn;
+import org.knime.database.api.metadata.model.DBColumnContainer;
+import org.knime.database.api.metadata.model.DBMetadata;
+import org.knime.database.api.metadata.model.DBObject;
+import org.knime.database.api.metadata.model.DBSchema;
+import org.knime.database.api.metadata.model.DBTable;
+import org.knime.database.api.metadata.model.DBView;
 import org.knime.database.metadata.filter.search.EmptyNodeFilter;
 import org.knime.database.metadata.filter.search.FilteredDBMetadata;
 import org.knime.database.metadata.filter.search.SearchFilter;
 import org.knime.database.metadata.filter.search.TableSearchFilter;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
-import org.knime.database.metadata.model.DBColumn;
-import org.knime.database.metadata.model.DBColumnContainer;
-import org.knime.database.metadata.model.DBMetadata;
-import org.knime.database.metadata.model.DBObject;
-import org.knime.database.metadata.model.DBSchema;
-import org.knime.database.metadata.model.DBTable;
-import org.knime.database.metadata.model.DBView;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**

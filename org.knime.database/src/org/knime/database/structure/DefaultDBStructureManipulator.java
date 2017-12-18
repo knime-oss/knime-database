@@ -58,14 +58,16 @@ import java.sql.Statement;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.api.DBSessionParameters;
-import org.knime.database.api.DBStatementGenerator;
-import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DBTableName;
-import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.core.AutoRollback;
-import org.knime.database.core.AutoSetAutoCommit;
+import org.knime.database.api.session.DBSessionParameters;
+import org.knime.database.api.session.connection.ConnectionProvider;
+import org.knime.database.api.statement.DBStatementGenerator;
+import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.api.statement.DBTableStatementCreator;
+import org.knime.database.api.structure.DBStructureManipulator;
+import org.knime.database.util.closeable.AutoRollback;
+import org.knime.database.util.closeable.AutoSetAutoCommit;
 
 /**
  * Default implementation of {@link DBStructureManipulator} interface

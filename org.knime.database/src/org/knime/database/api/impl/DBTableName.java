@@ -18,7 +18,7 @@
 
 package org.knime.database.api.impl;
 
-import org.knime.database.metadata.model.DBTable;
+import org.knime.database.api.metadata.model.DBTable;
 
 /**
  *

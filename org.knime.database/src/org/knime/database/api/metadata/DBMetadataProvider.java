@@ -1,0 +1,72 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME.com, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.api.metadata;
+
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.Optional;
+
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.api.metadata.model.DBMetadata;
+
+/**
+ *
+ * @author Mor Kalla, KNIME.com
+ */
+public interface DBMetadataProvider {
+
+    /**
+     * Get the metadata.
+     *
+     * @return the {@link DBMetadata} if already fetched from the database.
+     * @see #refresh(ExecutionMonitor)
+     */
+    Optional<DBMetadata> getMetadata();
+
+    /**
+     * Fetch the metadata from the database.
+     * 
+     * @param executionMonitor
+     * @return the {@link DBMetadata}
+     *
+     * @throws SQLException
+     * @throws CanceledExecutionException
+     */
+    DBMetadata refresh(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
+
+    /**
+     * The timestamp when the metadata is last refreshed.
+     *
+     * @return the timestamp
+     * @see #refresh(ExecutionMonitor)
+     */
+    Optional<Timestamp> getTimestamp();
+
+    /**
+     * Interface used to get the {@link DBMetadata}.
+     */
+    @FunctionalInterface
+    interface DBMetadataCreator {
+
+        DBMetadata getMetadata(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
+
+    }
+
+}

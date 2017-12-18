@@ -60,7 +60,7 @@ import java.util.TimeZone;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.date.DateAndTimeCell;
 import org.knime.core.data.date.DateAndTimeValue;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 

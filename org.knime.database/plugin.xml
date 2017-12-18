@@ -40,7 +40,7 @@
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.session.h2.H2SessionProviderFactory">            
+            ProviderClass="org.knime.database.session.type.h2.H2SessionProviderFactory">            
       </DBSessionProvider>
    </extension>
    
@@ -48,7 +48,7 @@
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.session.sqlite.SQLiteSessionProviderFactory">            
+            ProviderClass="org.knime.database.session.type.sqlite.SQLiteSessionProviderFactory">            
       </DBSessionProvider>
    </extension>   
    
@@ -56,7 +56,7 @@
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.session.mysql.MySQLSessionProviderFactory">            
+            ProviderClass="org.knime.database.session.type.mysql.MySQLSessionProviderFactory">            
       </DBSessionProvider>
    </extension>
    
@@ -64,7 +64,7 @@
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.session.postgres.PostgresSessionProviderFactory">            
+            ProviderClass="org.knime.database.session.type.postgres.PostgresSessionProviderFactory">            
       </DBSessionProvider>
    </extension>   
    
@@ -72,7 +72,7 @@
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.session.oracle.OracleDBSessionProviderFactory">
+            ProviderClass="org.knime.database.session.type.oracle.OracleDBSessionProviderFactory">
       </DBSessionProvider>
    </extension>   
         
@@ -80,7 +80,7 @@
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.session.mssql.MSSQLServerSessionProviderFactory">            
+            ProviderClass="org.knime.database.session.type.mssql.MSSQLServerSessionProviderFactory">            
       </DBSessionProvider>
    </extension>   
    
@@ -88,7 +88,7 @@
    <extension
          point="org.knime.database.DBSessionProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.session.db2.DB2SessionProviderFactory">            
+            ProviderClass="org.knime.database.session.type.db2.DB2SessionProviderFactory">            
       </DBSessionProvider>
    </extension>
 

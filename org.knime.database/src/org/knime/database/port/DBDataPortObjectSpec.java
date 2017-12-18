@@ -65,11 +65,11 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
 import org.knime.database.api.DBDataObject;
-import org.knime.database.api.DBSessionID;
-import org.knime.database.api.DBSessionInformation;
 import org.knime.database.api.DBTableSpec;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.impl.DefaultDBTableSpec;
+import org.knime.database.api.session.DBSessionID;
+import org.knime.database.api.session.DBSessionInformation;
 
 /**
  * {@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database and a

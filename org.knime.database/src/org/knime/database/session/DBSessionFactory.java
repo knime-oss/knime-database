@@ -48,8 +48,8 @@
  */
 package org.knime.database.session;
 
-import org.knime.database.api.DBSession;
-import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.session.DBSession;
+import org.knime.database.api.session.DBSessionInformation;
 
 /**
  * Factory class to create new {@link DBSession}s.

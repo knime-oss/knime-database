@@ -58,7 +58,7 @@ public class SQLQuery {
     private final String m_query;
 
     /**
-     * @param m_query
+     * @param query
      */
     public SQLQuery(final String query) {
         super();

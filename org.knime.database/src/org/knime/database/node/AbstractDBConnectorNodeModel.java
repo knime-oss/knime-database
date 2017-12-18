@@ -60,9 +60,9 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.database.api.DBSession;
-import org.knime.database.api.DBSessionID;
-import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.session.DBSession;
+import org.knime.database.api.session.DBSessionID;
+import org.knime.database.api.session.DBSessionInformation;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionCache;
 

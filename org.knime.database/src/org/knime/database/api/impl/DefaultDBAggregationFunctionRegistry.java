@@ -37,8 +37,8 @@ import org.knime.database.aggregation.function.MaxDBAggregationFunction;
 import org.knime.database.aggregation.function.MinDBAggregationFunction;
 import org.knime.database.aggregation.function.SumDBAggregationFunction;
 import org.knime.database.aggregation.function.custom.CustomDBAggregationFunction;
-import org.knime.database.api.DBAggregationFunctionRegistry;
-import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
  *

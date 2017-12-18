@@ -53,10 +53,10 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.knime.core.node.NodeLogger;
-import org.knime.database.api.CloseableDBSession;
-import org.knime.database.api.DBSession;
-import org.knime.database.api.DBSessionID;
-import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.session.CloseableDBSession;
+import org.knime.database.api.session.DBSession;
+import org.knime.database.api.session.DBSessionID;
+import org.knime.database.api.session.DBSessionInformation;
 
 /**
  * Singleton that caches {@link DBSession} based on their unique id that is returned by the {@link DBSession#getID()}

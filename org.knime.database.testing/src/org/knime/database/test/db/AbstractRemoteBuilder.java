@@ -20,7 +20,7 @@ package org.knime.database.test.db;
 
 import java.util.Objects;
 
-import org.knime.database.api.DBType;
+import org.knime.database.api.session.DBType;
 import org.knime.database.test.Database;
 import org.knime.database.test.Database.RemoteDatabaseBuilder;
 

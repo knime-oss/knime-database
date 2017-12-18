@@ -18,16 +18,16 @@
 
 package org.knime.database.drivers.oracle;
 
-import static org.knime.database.api.URLTemplate.NAME_SERVICE;
-import static org.knime.database.api.URLTemplate.NAME_SID;
+import static org.knime.database.api.session.driver.URLTemplate.NAME_SERVICE;
+import static org.knime.database.api.session.driver.URLTemplate.NAME_SID;
 
 import java.util.Properties;
 
-import org.knime.database.api.DBType;
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.URLTemplate;
-import org.knime.database.api.URLTemplates;
-import org.knime.database.connection.JdbcProperties;
+import org.knime.database.api.session.DBType;
+import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.api.session.connection.JdbcProperties;
+import org.knime.database.api.session.driver.URLTemplate;
+import org.knime.database.api.session.driver.URLTemplates;
 import org.knime.database.drivers.AbstractDriverLocator;
 
 /**

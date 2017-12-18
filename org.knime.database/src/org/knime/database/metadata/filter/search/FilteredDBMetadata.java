@@ -50,10 +50,9 @@ package org.knime.database.metadata.filter.search;
 
 import java.util.Objects;
 
-import org.knime.database.metadata.impl.ElementWrapper;
-import org.knime.database.metadata.model.DBColumnContainer;
-import org.knime.database.metadata.model.DBMetadata;
-import org.knime.database.metadata.model.DBSchema;
+import org.knime.database.api.metadata.model.DBColumnContainer;
+import org.knime.database.api.metadata.model.DBMetadata;
+import org.knime.database.api.metadata.model.DBSchema;
 
 /**
  * The class for the filtered DBMetadata.

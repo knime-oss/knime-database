@@ -55,7 +55,7 @@ import java.sql.SQLException;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.converter.helper.AbstractKNIME2DBTypeConverter;
 

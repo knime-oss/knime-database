@@ -59,7 +59,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.api.DBDataObject;
-import org.knime.database.api.DBSession;
+import org.knime.database.api.session.DBSession;
 import org.knime.database.port.AbstractDBSessionPortObject;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;

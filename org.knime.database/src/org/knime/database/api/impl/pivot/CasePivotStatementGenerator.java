@@ -52,8 +52,8 @@ import java.util.List;
 
 import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.core.util.Pair;
-import org.knime.database.api.DBStatementManipulator;
-import org.knime.database.api.PivotColumnNameGenerator;
+import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.api.statement.PivotColumnNameGenerator;
 
 /**
  * This class creates a SQL statement for pivoting using CASE WHEN keyword. A SQL statement for pivoting is built as

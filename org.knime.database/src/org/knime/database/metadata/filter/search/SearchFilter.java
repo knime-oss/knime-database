@@ -48,7 +48,7 @@
  */
 package org.knime.database.metadata.filter.search;
 
-import org.knime.database.metadata.model.DBObject;
+import org.knime.database.api.metadata.model.DBObject;
 
 /**
  * Interface for the search filter.

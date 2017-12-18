@@ -77,7 +77,7 @@ import org.eclipse.swt.widgets.TabFolder;
 import org.eclipse.swt.widgets.TabItem;
 import org.eclipse.swt.widgets.Text;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.api.DBType;
+import org.knime.database.api.session.DBType;
 import org.knime.database.ui.data.SettableDriverLocator;
 import org.knime.database.ui.generalhelper.FindDriverImplementations;
 import org.knime.database.ui.guihelper.GuiHelper;

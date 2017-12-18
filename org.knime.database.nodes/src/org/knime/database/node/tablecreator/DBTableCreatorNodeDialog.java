@@ -22,7 +22,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.api.DBSession;
+import org.knime.database.api.session.DBSession;
 import org.knime.database.node.tablecreator.util.AdditionalSQLStatementPanel;
 import org.knime.database.node.tablecreator.util.ColumnsPanel;
 import org.knime.database.node.tablecreator.util.DBTableCreatorConfiguration;

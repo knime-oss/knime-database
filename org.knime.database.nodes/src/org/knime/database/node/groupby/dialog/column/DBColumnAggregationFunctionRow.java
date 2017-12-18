@@ -62,7 +62,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.database.aggregation.DBAggregationFunction;
-import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.node.groupby.dialog.AbstractDBAggregationFunctionRow;
 import org.knime.database.node.groupby.dialog.DBAggregationFunctionProvider;
 

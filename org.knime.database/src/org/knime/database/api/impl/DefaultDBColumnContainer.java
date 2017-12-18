@@ -24,10 +24,10 @@ import java.util.Arrays;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBDataObject;
-import org.knime.database.api.DBMetaDataReader;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.metadata.model.DBColumn;
-import org.knime.database.metadata.model.DBColumnContainer;
+import org.knime.database.api.metadata.DBMetaDataReader;
+import org.knime.database.api.metadata.model.DBColumn;
+import org.knime.database.api.metadata.model.DBColumnContainer;
 
 /**
  *

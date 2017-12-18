@@ -56,7 +56,7 @@ import java.util.Optional;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.database.api.DBTableSpec;
-import org.knime.database.metadata.model.DBColumnContainer;
+import org.knime.database.api.metadata.model.DBColumnContainer;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 

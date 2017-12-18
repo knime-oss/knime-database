@@ -27,10 +27,10 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings;
 import org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettingsPanel;
+import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
  * Abstract class that can be used by concatenation functions. It provides a simple dialog that allows to set

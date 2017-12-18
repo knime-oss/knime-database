@@ -10,7 +10,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Random;
 
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.test.DBValidator;
 
 /**

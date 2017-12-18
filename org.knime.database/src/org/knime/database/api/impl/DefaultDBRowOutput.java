@@ -30,7 +30,7 @@ import org.knime.core.data.MissingCell;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBRowOutput;
-import org.knime.database.metadata.model.DBColumn;
+import org.knime.database.api.metadata.model.DBColumn;
 import org.knime.database.types.DB2KNIMETypeConverter;
 
 /**

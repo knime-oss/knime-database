@@ -53,7 +53,7 @@ import java.util.List;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.node.port.database.StatementManipulator;
-import org.knime.database.api.DBStatementManipulator;
+import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
  * This class holds pivot columns and corresponding values

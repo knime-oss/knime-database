@@ -1,6 +1,6 @@
 package org.knime.database.test.db;
 
-import static org.knime.database.api.URLTemplate.NAME_DEFAULT;
+import static org.knime.database.api.session.driver.URLTemplate.NAME_DEFAULT;
 import static org.knime.database.test.DBProperties.DATABASE;
 import static org.knime.database.test.DBProperties.HOST;
 import static org.knime.database.test.DBProperties.PASSWORD;
@@ -15,15 +15,15 @@ import java.sql.Statement;
 import java.util.Objects;
 import java.util.Properties;
 
-import org.knime.database.api.DBType;
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.api.URLTemplate;
-import org.knime.database.api.URLTemplates;
-import org.knime.database.connection.JdbcProperties;
-import org.knime.database.driver.DBDriverLocator;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DefaultDriverRegistry;
-import org.knime.database.driver.DriverRegistry;
+import org.knime.database.api.session.DBType;
+import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.api.session.connection.JdbcProperties;
+import org.knime.database.api.session.driver.DBDriverLocator;
+import org.knime.database.api.session.driver.DBDriverWrapper;
+import org.knime.database.api.session.driver.DriverRegistry;
+import org.knime.database.api.session.driver.URLTemplate;
+import org.knime.database.api.session.driver.URLTemplates;
+import org.knime.database.session.driver.DefaultDriverRegistry;
 import org.knime.database.test.DBProperties;
 import org.knime.database.test.validator.DB2Validator;
 

@@ -63,7 +63,7 @@ import org.knime.core.data.DataType;
 import org.knime.database.aggregation.AggregationFunctionProvider;
 import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.aggregation.DBAggregationFunctionLabelComparator;
-import org.knime.database.api.DBAggregationFunctionRegistry;
+import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
 
 /**
  *

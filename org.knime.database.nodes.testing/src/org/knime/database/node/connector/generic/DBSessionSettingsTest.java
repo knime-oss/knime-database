@@ -26,8 +26,8 @@ import java.util.Collections;
 import org.junit.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
-import org.knime.database.api.DBType;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.session.DBType;
+import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.node.connector.generic.DBSessionSettings;
 
 @SuppressWarnings("javadoc")

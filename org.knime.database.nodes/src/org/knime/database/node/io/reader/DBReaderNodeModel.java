@@ -69,7 +69,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBRowOutput;
-import org.knime.database.api.DBSession;
+import org.knime.database.api.session.DBSession;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.io.typeconverter.TypeConverterTableRow;
 import org.knime.database.node.io.typeconverter.sqltype.SettingsModelSQLToDataTypeConverter;

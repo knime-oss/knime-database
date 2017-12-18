@@ -56,10 +56,10 @@ import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
-import org.knime.database.api.DBType;
-import org.knime.database.api.KNIMEDBProperties;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.connection.JdbcProperties;
+import org.knime.database.api.session.DBType;
+import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.api.session.connection.JdbcProperties;
 import org.knime.database.ui.DriverEditorDialog;
 import org.knime.database.ui.data.SettableDriverLocator;
 

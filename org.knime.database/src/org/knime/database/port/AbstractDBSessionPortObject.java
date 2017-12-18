@@ -51,9 +51,9 @@ package org.knime.database.port;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-import org.knime.database.api.DBSession;
-import org.knime.database.api.DBSessionID;
-import org.knime.database.api.DBSessionInformation;
+import org.knime.database.api.session.DBSession;
+import org.knime.database.api.session.DBSessionID;
+import org.knime.database.api.session.DBSessionInformation;
 import org.knime.database.session.DBSessionCache;
 
 /**

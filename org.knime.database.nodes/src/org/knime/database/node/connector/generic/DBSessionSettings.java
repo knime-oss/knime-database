@@ -60,9 +60,9 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
-import org.knime.database.api.DBType;
-import org.knime.database.driver.DefaultDriverRegistry;
-import org.knime.database.driver.DriverRegistry;
+import org.knime.database.api.session.DBType;
+import org.knime.database.api.session.driver.DriverRegistry;
+import org.knime.database.session.driver.DefaultDriverRegistry;
 
 /**
  * Data Transfer Object to exchange settings between the DB Connector's dialog and the model entities

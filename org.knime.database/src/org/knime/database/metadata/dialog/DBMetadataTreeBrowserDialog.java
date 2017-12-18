@@ -61,10 +61,10 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.DBMetadataProvider;
+import org.knime.database.api.metadata.DBMetadataProvider;
+import org.knime.database.api.metadata.model.DBObject;
 import org.knime.database.metadata.filter.selected.SelectedElementFilter;
 import org.knime.database.metadata.filter.selection.SelectionFilter;
-import org.knime.database.metadata.model.DBObject;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**

@@ -20,8 +20,8 @@ package org.knime.database.api.impl;
 
 import java.util.Collection;
 
-import org.knime.database.metadata.model.DBColumnContainer;
-import org.knime.database.metadata.model.DBSchema;
+import org.knime.database.api.metadata.model.DBColumnContainer;
+import org.knime.database.api.metadata.model.DBSchema;
 
 /**
  *

@@ -51,7 +51,7 @@ package org.knime.database.node.connector.generic.domain;
 import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.database.api.DBType;
+import org.knime.database.api.session.DBType;
 
 /**
  * Represents a database type for the DBConnectore's node dialog

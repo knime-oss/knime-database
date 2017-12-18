@@ -50,8 +50,7 @@ package org.knime.database.metadata.filter.search;
 
 import java.util.Iterator;
 
-import org.knime.database.metadata.impl.ElementWrapper;
-import org.knime.database.metadata.model.DBObject;
+import org.knime.database.api.metadata.model.DBObject;
 
 /**
  * An iterator for filtering DBObjects. It will iterate an array of DBObjects and apply a filter to each one.

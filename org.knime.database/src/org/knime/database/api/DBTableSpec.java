@@ -48,7 +48,7 @@
  */
 package org.knime.database.api;
 
-import org.knime.database.metadata.model.DBColumn;
+import org.knime.database.api.metadata.model.DBColumn;
 
 /**
  *

@@ -18,25 +18,25 @@
 
 package org.knime.database.test;
 
-import static org.knime.database.api.KNIMEDBProperties.DEFAULT_PROPERTIES;
-import static org.knime.database.api.KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
-import static org.knime.database.api.KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES;
-import static org.knime.database.api.KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES;
+import static org.knime.database.api.session.KNIMEDBProperties.DEFAULT_PROPERTIES;
+import static org.knime.database.api.session.KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
+import static org.knime.database.api.session.KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES;
+import static org.knime.database.api.session.KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
 import org.knime.core.util.Version;
-import org.knime.database.api.CloseableDBSession;
-import org.knime.database.api.DBSessionID;
-import org.knime.database.api.DBSessionInformation;
-import org.knime.database.api.DBType;
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
+import org.knime.database.api.session.CloseableDBSession;
+import org.knime.database.api.session.DBSessionID;
+import org.knime.database.api.session.DBSessionInformation;
+import org.knime.database.api.session.DBType;
+import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.api.session.connection.DBConnectionProperties;
+import org.knime.database.api.session.connection.JdbcProperties;
+import org.knime.database.api.session.driver.DBDriverWrapper;
+import org.knime.database.api.session.driver.DriverDefinition;
 import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DefaultDBSessionInformation;
 import org.mockito.Mockito;

@@ -57,7 +57,7 @@ import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.StringCell;
-import org.knime.database.metadata.model.DBColumn;
+import org.knime.database.api.metadata.model.DBColumn;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**

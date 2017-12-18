@@ -49,8 +49,8 @@
 package org.knime.database.aggregation;
 
 import org.knime.core.data.DataType;
-import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.aggregation.AggregationFunction;
+import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
  * This interface defines a database specific aggregation function such as count. Before implementing you own function

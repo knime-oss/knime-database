@@ -22,7 +22,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
 
 import org.junit.Test;
-import org.knime.database.api.DBType;
+import org.knime.database.api.session.DBType;
 import org.knime.database.node.connector.generic.domain.DBTypeUI;
 
 @SuppressWarnings("javadoc")

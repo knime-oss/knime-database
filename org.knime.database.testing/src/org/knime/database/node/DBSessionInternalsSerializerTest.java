@@ -35,13 +35,13 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.api.DBSessionID;
-import org.knime.database.api.DBSessionInformation;
-import org.knime.database.api.DBType;
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
-import org.knime.database.driver.DriverDefinition;
+import org.knime.database.api.session.DBSessionID;
+import org.knime.database.api.session.DBSessionInformation;
+import org.knime.database.api.session.DBType;
+import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.api.session.connection.DBConnectionProperties;
+import org.knime.database.api.session.connection.JdbcProperties;
+import org.knime.database.api.session.driver.DriverDefinition;
 import org.knime.database.session.DefaultDBSessionInformation;
 
 @SuppressWarnings("javadoc")

@@ -18,7 +18,7 @@
 
 package org.knime.database.api.impl;
 
-import org.knime.database.metadata.model.DBView;
+import org.knime.database.api.metadata.model.DBView;
 
 /**
  *

@@ -48,8 +48,8 @@
  */
 package org.knime.database.metadata.filter.selected;
 
-import org.knime.database.metadata.model.DBColumnContainer;
-import org.knime.database.metadata.model.DBObject;
+import org.knime.database.api.metadata.model.DBColumnContainer;
+import org.knime.database.api.metadata.model.DBObject;
 
 /**
  * Implementation of the SelectedElementFilter for selecting Column Container. In this case, the selected column

@@ -33,7 +33,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.node.AbstractNodeDialogTest;
 import org.knime.database.node.connector.generic.DBConnectorNodeDialog;
 import org.knime.database.node.connector.generic.DBConnectorNodeFactory;

@@ -52,7 +52,7 @@ import java.sql.SQLType;
 import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.database.metadata.model.DBColumn;
+import org.knime.database.api.metadata.model.DBColumn;
 
 /**
  *

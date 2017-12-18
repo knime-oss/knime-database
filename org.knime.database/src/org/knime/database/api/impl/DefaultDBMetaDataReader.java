@@ -35,11 +35,11 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.Pair;
 import org.knime.database.api.DBDataObject;
-import org.knime.database.api.DBMetaDataReader;
-import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.metadata.model.DBColumn;
+import org.knime.database.api.metadata.DBMetaDataReader;
+import org.knime.database.api.metadata.model.DBColumn;
+import org.knime.database.api.session.connection.ConnectionProvider;
+import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 

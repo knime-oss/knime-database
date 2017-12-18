@@ -55,8 +55,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.api.DBStatementManipulator;
 import org.knime.database.aggregation.DBAggregationFunction;
+import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
  * This class should be extended by {@link DBAggregationFunction}s that do not need additional settings. Abstract class

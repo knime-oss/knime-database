@@ -59,11 +59,9 @@ import java.util.TreeSet;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
-import org.knime.database.api.DBSessionProvider;
-import org.knime.database.api.DBSessionProviderFactory;
-import org.knime.database.api.DBType;
-import org.knime.database.common.session.DefaultDBSessionProviderFactory;
-import org.knime.database.helper.DBTypeProviderRegistry;
+import org.knime.database.api.session.DBSessionProvider;
+import org.knime.database.api.session.DBSessionProviderFactory;
+import org.knime.database.api.session.DBType;
 
 /**
  * Registry for all {@link DBSessionProvider} implementations.

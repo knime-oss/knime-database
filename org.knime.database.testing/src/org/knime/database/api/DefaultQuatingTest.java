@@ -31,6 +31,8 @@ import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.api.session.CloseableDBSession;
+import org.knime.database.api.session.DBType;
 import org.knime.database.test.AbstractParametrizedDBTest;
 import org.knime.database.test.DBSessionTestHelper;
 import org.knime.database.test.Database;

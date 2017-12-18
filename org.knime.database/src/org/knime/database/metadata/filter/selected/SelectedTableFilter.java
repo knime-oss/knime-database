@@ -48,8 +48,8 @@
  */
 package org.knime.database.metadata.filter.selected;
 
-import org.knime.database.metadata.model.DBObject;
-import org.knime.database.metadata.model.DBTable;
+import org.knime.database.api.metadata.model.DBObject;
+import org.knime.database.api.metadata.model.DBTable;
 
 /**
  * Implementation of the SelectedElementFilter for selecting Table. In this case, the selected table name and its

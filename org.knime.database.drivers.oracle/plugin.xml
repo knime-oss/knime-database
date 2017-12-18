@@ -4,13 +4,13 @@
    <extension
          point="org.knime.database.DBDriverLocatorExtensionPoint">
       <DBDriverLocator
-            driverLocator="org.knime.database.drivers.OracleOjdbc6DriverLocator">
+            driverLocator="org.knime.database.drivers.oracle.OracleOjdbc6DriverLocator">
       </DBDriverLocator>
    </extension>
    <extension
          point="org.knime.database.DBDriverLocatorExtensionPoint">
       <DBDriverLocator
-            driverLocator="org.knime.database.drivers.OracleOjdbc7DriverLocator">
+            driverLocator="org.knime.database.drivers.oracle.OracleOjdbc7DriverLocator">
       </DBDriverLocator>
    </extension>
 </plugin>

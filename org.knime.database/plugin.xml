@@ -33,4 +33,63 @@
             specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
       </portType>
    </extension>
+   
+	<!--************************** Session Providers **************************-->
+
+	<!-- H2 -->	
+   <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.session.h2.H2SessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>
+   
+   <!-- SQLite -->
+   <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.session.sqlite.SQLiteSessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>   
+   
+   <!-- MySQL -->
+   <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.session.mysql.MySQLSessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>
+   
+   <!-- Postgres -->
+   <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.session.postgres.PostgresSessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>   
+   
+   <!-- Oracle -->   
+   <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.session.oracle.OracleDBSessionProviderFactory">
+      </DBSessionProvider>
+   </extension>   
+        
+	<!-- MSSQL Server -->
+   <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.session.mssql.MSSQLServerSessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>   
+   
+	<!-- IBM DB2 -->
+   <extension
+         point="org.knime.database.DBSessionProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.session.db2.DB2SessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>
+
 </plugin>

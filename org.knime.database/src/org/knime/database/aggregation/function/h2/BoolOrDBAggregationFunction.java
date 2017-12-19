@@ -49,9 +49,9 @@
 package org.knime.database.aggregation.function.h2;
 
 import org.knime.core.data.BooleanValue;
-import org.knime.database.aggregation.DBAggregationFunction;
-import org.knime.database.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.aggregation.SimpleDBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * The <tt>BOOL_OR</tt> aggregation function.

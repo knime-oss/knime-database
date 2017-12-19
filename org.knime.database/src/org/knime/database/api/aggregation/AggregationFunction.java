@@ -46,7 +46,7 @@
  * History
  *   20.08.2014 (koetter): created
  */
-package org.knime.database.aggregation;
+package org.knime.database.api.aggregation;
 
 import java.awt.*;
 
@@ -58,7 +58,7 @@ import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 
 /**
  * Methods are not thread safe since they might have internal state.
@@ -168,7 +168,7 @@ public interface AggregationFunction {
 
     /**
      * Validates the internal state (e.g. settings) of the function. This method is typically called in the node dialog
-     * in order to validate the settings of each {@link org.knime.database.aggregation.AggregationFunction} before
+     * in order to validate the settings of each {@link org.knime.database.api.aggregation.AggregationFunction} before
      * saving it.
      * 
      * @throws InvalidSettingsException if the internal state is invalid

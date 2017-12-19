@@ -44,23 +44,72 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. dec. 12. (Mor_Kalla): created
+ *   Mar 7, 2017 (adewi): created
  */
-package org.knime.database.api.statement;
+package org.knime.database.metadata;
+
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.Objects;
+import java.util.Optional;
+
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.api.metadata.DBMetadataProvider;
+import org.knime.database.api.metadata.model.DBMetadata;
 
 /**
+ * Default DB metadata provider to provide DBMetadata.
  *
- * @author Mor_Kalla
+ * @author Andisa Dewi, KNIME.com, Berlin, Germany
+ * @since 3.4
  */
-public interface PivotStatementGenerator {
+public class DefaultDBMetadataProvider implements DBMetadataProvider {
+
+    private Timestamp m_timestamp;
+
+    private DBMetadata m_metadata;
+
+    private final DBMetadataCreator m_metadataCreator;
+
     /**
-     * Returns a SQL Statement for pivoting.
-     *
-     * @param statementManipulator
-     * @param pivotParameters
-     *
-     * @return SQL query that applies pivoting to the input query
+     * Create a new DBMetadataProvider.
+     * 
+     * @param metadataCreator
      */
-    public String getPivotStatement(final DBStatementManipulator statementManipulator, PivotParameters pivotParameters);
+    public DefaultDBMetadataProvider(final DBMetadataCreator metadataCreator) {
+        Objects.requireNonNull(metadataCreator);
+        m_metadataCreator = metadataCreator;
+        m_metadata = null;
+        m_timestamp = null;
+    }
+
+    /**
+     * {@inheritDoc}
+     * 
+     * @throws CanceledExecutionException
+     */
+    @Override
+    public DBMetadata refresh(final ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException {
+        m_metadata = m_metadataCreator.getMetadata(executionMonitor);
+        m_timestamp = new Timestamp(System.currentTimeMillis());
+        return m_metadata;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Optional<Timestamp> getTimestamp() {
+        return Optional.ofNullable(m_timestamp);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Optional<DBMetadata> getMetadata() {
+        return Optional.ofNullable(m_metadata);
+    }
 
 }

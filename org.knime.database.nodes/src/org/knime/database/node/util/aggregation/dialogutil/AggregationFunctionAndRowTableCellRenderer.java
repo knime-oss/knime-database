@@ -54,10 +54,10 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableCellRenderer;
 
+import org.knime.database.api.aggregation.AggregationFunction;
+import org.knime.database.api.aggregation.InvalidAggregationFunction;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
-import org.knime.database.aggregation.AggregationFunction;
-import org.knime.database.aggregation.InvalidAggregationFunction;
 
 /**
  * {@link TableCellRenderer} that checks if the value being renderer is of type {@link AggregationFunction}

@@ -29,11 +29,11 @@ import java.util.Set;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.impl.DefaultDBSchema;
 import org.knime.database.api.metadata.DBMetaDataReader;
 import org.knime.database.api.metadata.model.DBColumnContainer;
 import org.knime.database.api.metadata.model.DBSchema;
 import org.knime.database.metadata.DefaultDBMetadata;
+import org.knime.database.metadata.model.DefaultDBSchema;
 
 /**
  *

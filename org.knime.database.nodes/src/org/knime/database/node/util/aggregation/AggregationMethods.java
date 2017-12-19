@@ -77,7 +77,7 @@ import org.knime.core.data.DoubleValue;
 import org.knime.core.data.collection.CollectionDataValue;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.database.aggregation.AggregationFunctionProvider;
+import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.node.util.aggregation.bitvector.BitVectorIntersectionOperator;
 import org.knime.database.node.util.aggregation.bitvector.BitVectorNotSetCountOperator;
 import org.knime.database.node.util.aggregation.bitvector.BitVectorSetCountOperator;

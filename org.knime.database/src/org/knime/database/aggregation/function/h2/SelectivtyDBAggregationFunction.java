@@ -49,9 +49,9 @@
 package org.knime.database.aggregation.function.h2;
 
 import org.knime.core.data.DataValue;
-import org.knime.database.aggregation.DBAggregationFunction;
-import org.knime.database.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.aggregation.SimpleDBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * The <tt>SELECTIVITY</tt> aggregation function. It's defined as <tt>100 * distinctCount / rowCount</tt>.

@@ -50,8 +50,8 @@ import java.awt.*;
 
 import javax.swing.*;
 
+import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionRow;
-import org.knime.database.aggregation.AggregationFunction;
 
 
 /**

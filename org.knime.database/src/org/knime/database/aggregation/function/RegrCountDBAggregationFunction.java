@@ -23,9 +23,9 @@ package org.knime.database.aggregation.function;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.def.LongCell;
-import org.knime.database.aggregation.DBAggregationFunction;
-import org.knime.database.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.aggregation.function.column.AbstractColumnDBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * Aggregation function.

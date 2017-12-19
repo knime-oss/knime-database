@@ -44,73 +44,96 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. dec. 12. (Mor_Kalla): created
+ *   Oct 18, 2017 (Tobias): created
  */
-package org.knime.database.api.impl.pivot;
+package org.knime.database.metadata;
 
-import java.util.List;
+import java.sql.JDBCType;
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.Objects;
 
-import org.knime.core.data.DataColumnSpec;
-import org.knime.core.data.DoubleValue;
-import org.knime.core.node.port.database.StatementManipulator;
-import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.config.Config;
+import org.knime.database.api.DBTableSpec;
+import org.knime.database.api.metadata.model.DBColumn;
+import org.knime.database.metadata.model.DefaultDBColumn;
 
 /**
- * This class holds pivot columns and corresponding values
  *
- * @author Mor_Kalla
+ * @author Tobias Koetter, KNIME
  */
-public class PivotColumnData {
+public class DefaultDBTableSpec implements DBTableSpec {
 
-    private final DBStatementManipulator m_statementManipulator;
+    private static final String CFG_COL = "dbCol_";
 
-    private final List<DataColumnSpec> m_myCols;
+    private static final String CFG_TYPE = "colType";
 
-    private final List<Object> m_myVals;
+    private static final String CFG_TYPE_NAME = "colTypeName";
+
+    private static final String CFG_NAME = "colName";
+
+    private DBColumn[] m_columns;
 
     /**
-     * Constructor of class {@link PivotColumnData}
+     * @param columns
      *
-     * @param myCols List of {@link DataColumnSpec} holding pivot values
-     * @param myVals List of pivot values
-     * @param statementManipulator The {@link StatementManipulator} to use
      */
-    public PivotColumnData(final DBStatementManipulator statementManipulator, final List<DataColumnSpec> myCols,
-        final List<Object> myVals) {
-        m_statementManipulator = statementManipulator;
-        m_myCols = myCols;
-        m_myVals = myVals;
+    public DefaultDBTableSpec(final DBColumn[] columns) {
+        Objects.nonNull(columns);
+        m_columns = columns;
     }
 
     /**
-     * @return String for pivot statement
+     * {@inheritDoc}
      */
-    public String getQuery() {
-        StringBuilder buf = new StringBuilder();
-        for (int i = 0; i < m_myCols.size(); i++) {
-            if (i != 0) {
-                buf.append(" AND ");
-            }
-            final DataColumnSpec col = m_myCols.get(i);
-            buf.append(m_statementManipulator.quoteIdentifier(col.getName()));
-            buf.append("=");
-            final boolean quoteVal = !col.getType().isCompatible(DoubleValue.class);
-            if (quoteVal) {
-                buf.append("'");
-            }
-            buf.append(m_myVals.get(i));
-            if (quoteVal) {
-                buf.append("'");
-            }
+    @Override
+    public DBColumn[] getColumns() {
+        return m_columns;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Iterator<DBColumn> iterator() {
+        return Arrays.stream(m_columns).iterator();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int getColumnCount() {
+        return m_columns.length;
+    }
+
+    /**
+     * @param conf {@link Config} to write to
+     */
+    public void save(final Config conf) {
+        for (int i = 0, length = m_columns.length; i < length; i++) {
+            final DBColumn col = m_columns[i];
+            final Config colConf = conf.addConfig(CFG_COL + i);
+            colConf.addString(CFG_NAME, col.getName());
+            colConf.addString(CFG_TYPE_NAME, col.getColumnTypeName());
+            colConf.addString(CFG_TYPE, col.getColumnType().getName());
         }
-        return buf.toString();
     }
 
     /**
-     * @return List of values in pivot column
+     * @param conf {@link Config} to read from
+     * @return new {@link DBTableSpec} based on the input {@link Config}
+     * @throws InvalidSettingsException if the {@link Config} is invalid
      */
-    public List<Object> getValues() {
-        return m_myVals;
+    public static DBTableSpec load(final Config conf) throws InvalidSettingsException {
+        final int length = conf.getChildCount();
+        final DBColumn[] cols = new DBColumn[length];
+        for (int i = 0; i < length; i++) {
+            Config colConf = conf.getConfig(CFG_COL + i);
+            cols[i] = new DefaultDBColumn(colConf.getString(CFG_NAME), JDBCType.valueOf(colConf.getString(CFG_TYPE)),
+                colConf.getString(CFG_TYPE_NAME));
+        }
+        return new DefaultDBTableSpec(cols);
     }
-
 }

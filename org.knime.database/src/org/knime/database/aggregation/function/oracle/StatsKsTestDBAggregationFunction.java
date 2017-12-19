@@ -55,9 +55,9 @@ import java.util.List;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.def.StringCell;
-import org.knime.database.aggregation.DBAggregationFunction;
-import org.knime.database.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.aggregation.function.column.AbstractColumnFunctionSelectDBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  *

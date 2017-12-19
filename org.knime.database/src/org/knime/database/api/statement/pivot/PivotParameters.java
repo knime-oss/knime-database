@@ -16,15 +16,15 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.api.statement;
+package org.knime.database.api.statement.pivot;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import org.knime.core.data.DataColumnSpec;
-import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.core.util.Pair;
 
 /**

@@ -48,6 +48,7 @@ package org.knime.database.node.util.aggregation;
 import java.util.Collection;
 import java.util.Comparator;
 
+import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.node.util.aggregation.AggregationOperator;
 import org.knime.database.node.util.aggregation.GlobalSettings;
 import org.knime.database.node.util.aggregation.OperatorColumnSettings;
@@ -55,7 +56,6 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataValue;
-import org.knime.database.aggregation.AggregationFunction;
 
 
 /**

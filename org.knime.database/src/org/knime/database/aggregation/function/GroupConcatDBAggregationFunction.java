@@ -24,10 +24,10 @@ package org.knime.database.aggregation.function;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.def.StringCell;
-import org.knime.database.aggregation.DBAggregationFunction;
-import org.knime.database.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.aggregation.function.concatenate.AbstractConcatDBAggregationFunction;
 import org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  *

@@ -20,7 +20,6 @@ package org.knime.database.api.aggregation;
 
 import java.util.Collection;
 
-import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.aggregation.InvalidDBAggregationFunction;
 
 

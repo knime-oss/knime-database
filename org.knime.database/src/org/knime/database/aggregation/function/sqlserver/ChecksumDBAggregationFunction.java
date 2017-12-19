@@ -51,9 +51,9 @@ package org.knime.database.aggregation.function.sqlserver;
 import org.knime.core.data.DataType;
 import org.knime.core.data.IntValue;
 import org.knime.core.data.def.IntCell;
-import org.knime.database.aggregation.DBAggregationFunction;
-import org.knime.database.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.aggregation.function.AbstractDistinctDBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * This class adds support for the <tt>CHECKSUM_AGG</tt> aggregation function.

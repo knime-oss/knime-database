@@ -57,11 +57,11 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.aggregation.function.parameter.NumberParameterSettings;
 import org.knime.database.aggregation.function.parameter.NumberParameterSettingsPanel;
 import org.knime.database.aggregation.function.parameter.SelectFunctionSettings;
 import org.knime.database.aggregation.function.parameter.SelectFunctionSettingsPanel;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
 
 /**

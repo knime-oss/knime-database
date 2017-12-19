@@ -15,7 +15,7 @@
  * email: contact@knime.com
  * ---------------------------------------------------------------------
  */
-package org.knime.database.api.impl;
+package org.knime.database.metadata;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -40,6 +40,7 @@ import org.knime.database.api.metadata.DBMetaDataReader;
 import org.knime.database.api.metadata.model.DBColumn;
 import org.knime.database.api.session.connection.ConnectionProvider;
 import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.metadata.model.DefaultDBColumn;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 

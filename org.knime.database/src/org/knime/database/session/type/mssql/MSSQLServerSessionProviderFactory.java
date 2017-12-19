@@ -19,6 +19,7 @@
 package org.knime.database.session.type.mssql;
 
 import org.knime.core.util.Version;
+import org.knime.database.aggregation.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.aggregation.function.AvgDBAggregationFunction;
 import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
 import org.knime.database.aggregation.function.CountDBAggregationFunction;
@@ -35,15 +36,14 @@ import org.knime.database.aggregation.function.sqlserver.VarDBAggregationFunctio
 import org.knime.database.aggregation.function.sqlserver.VarPDBAggregationFunction;
 import org.knime.database.api.DBType;
 import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
-import org.knime.database.api.impl.DefaultDBAggregationFunctionRegistry;
-import org.knime.database.api.impl.pivot.CasePivotStatementGenerator;
 import org.knime.database.api.session.DBSessionParameters;
 import org.knime.database.api.session.DBSessionProvider;
 import org.knime.database.api.session.DBSessionProviderFactory;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.PivotStatementGenerator;
+import org.knime.database.api.statement.pivot.PivotStatementGenerator;
 import org.knime.database.session.DefaultDBSessionProvider;
+import org.knime.database.statement.pivot.CasePivotStatementGenerator;
 
 /**
  *

@@ -1,6 +1,5 @@
 /*
  * ------------------------------------------------------------------------
- *
  *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
@@ -41,26 +40,71 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * ---------------------------------------------------------------------
+ * -------------------------------------------------------------------
  *
  * History
- *   04.09.2014 (koetter): created
+ *    20.11.2008 (Tobias Koetter): created
  */
-package org.knime.database.aggregation;
 
-import org.knime.database.aggregation.AggregationFunction;
+package org.knime.database.statement.pivot;
+
 
 /**
- * Interface that indicates an invalid aggregation function.
+ *  This enum defines the different aggregation column name versions.
  *
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
+ * @author Tobias Koetter, University of Konstanz
  */
-public interface InvalidAggregationFunction extends AggregationFunction {
+public enum ColumnNamePolicy {
+
+    /**Keeps the original column name.*/
+    KEEP_ORIGINAL_NAME("Keep original name(s)"),
+    /**Combines the aggregation method with the column name e.g. Avg(col1).*/
+    AGGREGATION_METHOD_COLUMN_NAME("Aggregation method (column name)"),
+    /**Combines the column name with the aggregation method e.g. col1(Avg).*/
+    COLUMN_NAME_AGGREGATION_METHOD("Column name (aggregation method)");
+
+    private final String m_label;
+
+    private ColumnNamePolicy(final String label) {
+        m_label = label;
+    }
 
     /**
-     * @return the reason why the method is invalid
+     * @return the label of this column name policy
      */
-    public abstract String getErrorMessage();
+    public String getLabel() {
+        return m_label;
+    }
 
+    /**
+     * @param label the label of the {@link ColumnNamePolicy}
+     * @return the {@link ColumnNamePolicy} with the given label
+     */
+    public static ColumnNamePolicy getPolicy4Label(final String label) {
+        for (final ColumnNamePolicy namePolicy : values()) {
+            if (namePolicy.getLabel().equals(label)) {
+                return namePolicy;
+            }
+        }
+        throw new IllegalArgumentException("Invalid ColumnNamePolicy label");
+    }
+
+    /**
+     * @return the labels of all available {@link ColumnNamePolicy} options
+     */
+    public static String[] getPolicyLabels() {
+        final ColumnNamePolicy[] values = values();
+        final String[] labels = new String[values.length];
+        for (int i = 0, length = values.length; i < length; i++) {
+            labels[i] = values[i].getLabel();
+        }
+        return labels;
+    }
+
+    /**
+     * @return the default {@link ColumnNamePolicy}
+     */
+    public static ColumnNamePolicy getDefault() {
+        return AGGREGATION_METHOD_COLUMN_NAME;
+    }
 }

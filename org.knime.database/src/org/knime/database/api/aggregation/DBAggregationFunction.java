@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -44,73 +44,50 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 18, 2017 (Tobias): created
+ *   01.08.2014 (koetter): created
  */
-package org.knime.database.api.impl;
+package org.knime.database.api.aggregation;
 
-import java.sql.SQLType;
-import java.util.Objects;
-
-import org.apache.commons.lang3.StringUtils;
-import org.knime.database.api.metadata.model.DBColumn;
+import org.knime.core.data.DataType;
+import org.knime.database.api.aggregation.AggregationFunction;
+import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
- *
- * @author Tobias Koetter, KNIME
+ * This interface defines a database specific aggregation function such as count. Before implementing you own function
+ * have a look at the already existing implementations and reuse them. This allows the user to switch seamlessly between
+ * databases that support the same aggregation functions. Otherwise the user needs to adapt the aggregation function
+ * after each db switch.
+ * 
+ * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
+ * @since 2.11
  */
-public class DefaultDBColumn implements DBColumn {
-
-    private String m_name;
-
-    private SQLType m_columnType;
-
-    private String m_columnTypeName;
+public interface DBAggregationFunction extends AggregationFunction {
 
     /**
-     * @param name column name
-     * @param columnType column {@link SQLType}
-     * @param columnTypeName column type name
-     *
+     * @param originalType Type of the column that will be aggregated
+     * @return The type of the aggregated column
      */
-    public DefaultDBColumn(final String name, final SQLType columnType, final String columnTypeName) {
-        StringUtils.isNoneEmpty(name);
-        StringUtils.isNoneEmpty(columnTypeName);
-        Objects.requireNonNull(columnType);
-        m_name = name;
-        m_columnType = columnType;
-        m_columnTypeName = columnTypeName;
-    }
+    DataType getType(final DataType originalType);
 
     /**
-     * {@inheritDoc}
+     * @param manipulator {@link DBStatementManipulator} for quoting the column name if necessary
+     * @param columnName the column to use
+     * @param tableName the name of the table the column belongs to
+     * @return the sql fragment to use in the sql query e.g. SUM(colName)
      */
-    @Override
-    public String getName() {
-        return m_name;
-    }
+    String getSQLFragment(DBStatementManipulator manipulator, String tableName, String columnName);
 
     /**
-     * {@inheritDoc}
+     * @param manipulator {@link DBStatementManipulator} for quoting the column name if necessary
+     * @param subQuery the sub query to use e.g. CASE statement
+     * @param tableName the name of the table the column belongs to
+     * @return the sql fragment to use in the sql query e.g. SUM(colName)
+     * @since 3.1
      */
-    @Override
-    public String getColumnTypeName() {
-        return m_columnTypeName;
-    }
+    String getSQLFragment4SubQuery(DBStatementManipulator manipulator, String tableName, String subQuery);
 
     /**
-     * {@inheritDoc}
+     * @return the name of the function used in the column name
      */
-    @Override
-    public SQLType getColumnType() {
-        return m_columnType;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String toString() {
-        return getName();
-    }
-
+    String getColumnName();
 }

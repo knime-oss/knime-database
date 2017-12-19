@@ -46,9 +46,9 @@
  * History
  *   18.11.2014 (koetter): created
  */
-package org.knime.database.aggregation;
+package org.knime.database.api.aggregation;
 
-import org.knime.database.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 
 /**
  * Factory for creating {@link DBAggregationFunction}.

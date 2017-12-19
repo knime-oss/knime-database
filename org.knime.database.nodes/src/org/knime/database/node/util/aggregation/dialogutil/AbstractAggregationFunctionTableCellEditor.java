@@ -53,12 +53,12 @@ import java.util.List;
 
 import javax.swing.*;
 
+import org.knime.database.api.aggregation.AggregationFunction;
+import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.node.util.aggregation.AggregationMethod;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionComboBox;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.core.data.DataType;
-import org.knime.database.aggregation.AggregationFunction;
-import org.knime.database.aggregation.AggregationFunctionProvider;
 
 /**
  * This class extends the {@link DefaultCellEditor} class to provide a combobox which allows the user to choose

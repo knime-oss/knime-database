@@ -50,7 +50,7 @@ package org.knime.database.aggregation;
 
 import java.util.Comparator;
 
-import org.knime.database.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 
 /**
  * Compares two {@link DBAggregationFunction}s based on their name.

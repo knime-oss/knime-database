@@ -58,6 +58,7 @@ import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 
+import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.node.util.aggregation.AggregationOperator;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
@@ -65,7 +66,6 @@ import org.knime.core.node.KNIMEConstants;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.AggregationFunction;
 import org.knime.core.util.DesktopUtil;
 
 /**

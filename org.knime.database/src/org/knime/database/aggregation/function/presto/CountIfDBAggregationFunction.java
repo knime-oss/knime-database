@@ -50,9 +50,9 @@ package org.knime.database.aggregation.function.presto;
 
 import org.knime.core.data.BooleanValue;
 import org.knime.core.data.def.LongCell;
-import org.knime.database.aggregation.DBAggregationFunction;
-import org.knime.database.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.aggregation.SimpleDBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * This class adds support for the <tt>COUNT_IF</tt> aggregation function.

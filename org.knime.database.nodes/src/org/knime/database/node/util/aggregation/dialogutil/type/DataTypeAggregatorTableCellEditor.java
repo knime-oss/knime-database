@@ -50,12 +50,12 @@ package org.knime.database.node.util.aggregation.dialogutil.type;
 
 import javax.swing.*;
 
+import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.node.util.aggregation.AggregationMethod;
 import org.knime.database.node.util.aggregation.AggregationMethods;
 import org.knime.database.node.util.aggregation.dialogutil.AbstractAggregationFunctionTableCellEditor;
 import org.knime.database.node.util.aggregation.dialogutil.type.DataTypeAggregator;
 import org.knime.core.data.DataType;
-import org.knime.database.aggregation.AggregationFunction;
 
 /**
  * {@link DataTypeAggregator} table cell editor class that allows the user to choose from the supported

@@ -52,7 +52,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 
 import org.knime.core.data.DataType;
-import org.knime.database.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 
 /**
  *

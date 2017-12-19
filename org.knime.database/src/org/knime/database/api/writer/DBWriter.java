@@ -53,10 +53,10 @@ import java.util.concurrent.ExecutionException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.writer.dml.DMLResult;
 import org.knime.database.api.writer.dml.DMLStatusListener;
 import org.knime.database.api.writer.dml.DMLWarningListener;
+import org.knime.database.metadata.model.DBTableName;
 
 /**
  * Interface that provides methods to insert, update and delete data in the DB.

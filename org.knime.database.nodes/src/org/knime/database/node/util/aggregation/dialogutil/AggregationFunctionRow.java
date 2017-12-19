@@ -48,7 +48,7 @@
  */
 package org.knime.database.node.util.aggregation.dialogutil;
 
-import org.knime.database.aggregation.AggregationFunction;
+import org.knime.database.api.aggregation.AggregationFunction;
 
 /**
  * Interface that describes a row in an {@link AggregationFunction} table. It provides functions to check

@@ -60,9 +60,9 @@ import javax.swing.ScrollPaneConstants;
 
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.knime.core.data.DataType;
-import org.knime.database.aggregation.AggregationFunctionProvider;
-import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.aggregation.DBAggregationFunctionLabelComparator;
+import org.knime.database.api.aggregation.AggregationFunctionProvider;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
 
 /**

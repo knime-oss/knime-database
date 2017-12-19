@@ -47,6 +47,8 @@ package org.knime.database.node.util.aggregation;
 import java.awt.*;
 import java.util.Collection;
 
+import org.knime.database.api.aggregation.AggregationFunction;
+import org.knime.database.api.aggregation.InvalidAggregationFunction;
 import org.knime.database.node.util.aggregation.AggregationMethod;
 import org.knime.database.node.util.aggregation.AggregationMethods;
 import org.knime.database.node.util.aggregation.AggregationOperator;
@@ -63,8 +65,6 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.AggregationFunction;
-import org.knime.database.aggregation.InvalidAggregationFunction;
 
 /**
  * Utility class that bundles an {@link AggregationMethod} with an

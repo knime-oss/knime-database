@@ -15,7 +15,7 @@
  * email: contact@knime.com
  * ---------------------------------------------------------------------
  */
-package org.knime.database.api.impl;
+package org.knime.database.reader;
 
 import java.io.IOException;
 import java.sql.Connection;

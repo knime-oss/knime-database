@@ -46,14 +46,14 @@
  * History
  *   2017. dec. 12. (Mor_Kalla): created
  */
-package org.knime.database.api.impl.pivot;
+package org.knime.database.statement.pivot;
 
 import java.util.List;
 
-import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.core.util.Pair;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.PivotColumnNameGenerator;
+import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
 
 /**
  * This class creates a SQL statement for pivoting using CASE WHEN keyword. A SQL statement for pivoting is built as

@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.api.impl;
+package org.knime.database.aggregation;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -26,9 +26,6 @@ import java.util.Map;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.DatabaseUtility;
-import org.knime.database.aggregation.DBAggregationFunction;
-import org.knime.database.aggregation.DBAggregationFunctionFactory;
-import org.knime.database.aggregation.InvalidDBAggregationFunction;
 import org.knime.database.aggregation.function.AvgDBAggregationFunction;
 import org.knime.database.aggregation.function.CountDBAggregationFunction;
 import org.knime.database.aggregation.function.FirstDBAggregationFunction;
@@ -37,6 +34,8 @@ import org.knime.database.aggregation.function.MaxDBAggregationFunction;
 import org.knime.database.aggregation.function.MinDBAggregationFunction;
 import org.knime.database.aggregation.function.SumDBAggregationFunction;
 import org.knime.database.aggregation.function.custom.CustomDBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.api.statement.DBStatementManipulator;
 

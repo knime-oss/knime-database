@@ -49,7 +49,8 @@
 package org.knime.database.api.statement;
 
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.impl.DBTableName;
+import org.knime.database.api.statement.pivot.PivotParameters;
+import org.knime.database.metadata.model.DBTableName;
 
 /**
  * Interface that provides methods to create predefined complex SQL statements e.g. to create a new table.

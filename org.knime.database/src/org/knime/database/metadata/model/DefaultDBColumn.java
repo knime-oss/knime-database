@@ -1,7 +1,8 @@
 /*
  * ------------------------------------------------------------------------
- *  Copyright by KNIME AG, Zurich, Switzerland
- *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  Copyright by KNIME GmbH, Konstanz, Germany
+ *  Website: http://www.knime.org; Email: contact@knime.org
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -40,71 +41,76 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * -------------------------------------------------------------------
+ * ---------------------------------------------------------------------
  *
  * History
- *    20.11.2008 (Tobias Koetter): created
+ *   Oct 18, 2017 (Tobias): created
  */
+package org.knime.database.metadata.model;
 
-package org.knime.database.api.impl.pivot;
+import java.sql.SQLType;
+import java.util.Objects;
 
+import org.apache.commons.lang3.StringUtils;
+import org.knime.database.api.metadata.model.DBColumn;
 
 /**
- *  This enum defines the different aggregation column name versions.
  *
- * @author Tobias Koetter, University of Konstanz
+ * @author Tobias Koetter, KNIME
  */
-public enum ColumnNamePolicy {
+public class DefaultDBColumn implements DBColumn {
 
-    /**Keeps the original column name.*/
-    KEEP_ORIGINAL_NAME("Keep original name(s)"),
-    /**Combines the aggregation method with the column name e.g. Avg(col1).*/
-    AGGREGATION_METHOD_COLUMN_NAME("Aggregation method (column name)"),
-    /**Combines the column name with the aggregation method e.g. col1(Avg).*/
-    COLUMN_NAME_AGGREGATION_METHOD("Column name (aggregation method)");
+    private String m_name;
 
-    private final String m_label;
+    private SQLType m_columnType;
 
-    private ColumnNamePolicy(final String label) {
-        m_label = label;
+    private String m_columnTypeName;
+
+    /**
+     * @param name column name
+     * @param columnType column {@link SQLType}
+     * @param columnTypeName column type name
+     *
+     */
+    public DefaultDBColumn(final String name, final SQLType columnType, final String columnTypeName) {
+        StringUtils.isNoneEmpty(name);
+        StringUtils.isNoneEmpty(columnTypeName);
+        Objects.requireNonNull(columnType);
+        m_name = name;
+        m_columnType = columnType;
+        m_columnTypeName = columnTypeName;
     }
 
     /**
-     * @return the label of this column name policy
+     * {@inheritDoc}
      */
-    public String getLabel() {
-        return m_label;
+    @Override
+    public String getName() {
+        return m_name;
     }
 
     /**
-     * @param label the label of the {@link ColumnNamePolicy}
-     * @return the {@link ColumnNamePolicy} with the given label
+     * {@inheritDoc}
      */
-    public static ColumnNamePolicy getPolicy4Label(final String label) {
-        for (final ColumnNamePolicy namePolicy : values()) {
-            if (namePolicy.getLabel().equals(label)) {
-                return namePolicy;
-            }
-        }
-        throw new IllegalArgumentException("Invalid ColumnNamePolicy label");
+    @Override
+    public String getColumnTypeName() {
+        return m_columnTypeName;
     }
 
     /**
-     * @return the labels of all available {@link ColumnNamePolicy} options
+     * {@inheritDoc}
      */
-    public static String[] getPolicyLabels() {
-        final ColumnNamePolicy[] values = values();
-        final String[] labels = new String[values.length];
-        for (int i = 0, length = values.length; i < length; i++) {
-            labels[i] = values[i].getLabel();
-        }
-        return labels;
+    @Override
+    public SQLType getColumnType() {
+        return m_columnType;
     }
 
     /**
-     * @return the default {@link ColumnNamePolicy}
+     * {@inheritDoc}
      */
-    public static ColumnNamePolicy getDefault() {
-        return AGGREGATION_METHOD_COLUMN_NAME;
+    @Override
+    public String toString() {
+        return getName();
     }
+
 }

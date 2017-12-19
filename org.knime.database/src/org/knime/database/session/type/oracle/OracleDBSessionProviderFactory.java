@@ -19,6 +19,7 @@
 package org.knime.database.session.type.oracle;
 
 import org.knime.core.util.Version;
+import org.knime.database.aggregation.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
 import org.knime.database.aggregation.function.CorrDBAggregationFunction;
 import org.knime.database.aggregation.function.CountDistinctDBAggregationFunction;
@@ -60,10 +61,6 @@ import org.knime.database.aggregation.function.oracle.VarianceDBAggregationFunct
 import org.knime.database.aggregation.function.sqlserver.StdDevDBAggregationFunction;
 import org.knime.database.api.DBType;
 import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
-import org.knime.database.api.impl.DefaultDBAggregationFunctionRegistry;
-import org.knime.database.api.impl.DefaultDBMetaDataReader;
-import org.knime.database.api.impl.DefaultDBMetadataProvider;
-import org.knime.database.api.impl.pivot.CasePivotStatementGenerator;
 import org.knime.database.api.metadata.DBMetaDataReader;
 import org.knime.database.api.metadata.DBMetadataProvider;
 import org.knime.database.api.session.DBSessionParameters;
@@ -71,8 +68,11 @@ import org.knime.database.api.session.DBSessionProvider;
 import org.knime.database.api.session.DBSessionProviderFactory;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.PivotStatementGenerator;
+import org.knime.database.api.statement.pivot.PivotStatementGenerator;
+import org.knime.database.metadata.DefaultDBMetaDataReader;
+import org.knime.database.metadata.DefaultDBMetadataProvider;
 import org.knime.database.session.DefaultDBSessionProvider;
+import org.knime.database.statement.pivot.CasePivotStatementGenerator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 

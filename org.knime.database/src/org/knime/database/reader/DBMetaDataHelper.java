@@ -46,7 +46,7 @@
  * History
  *   Oct 2, 2017 (Tobias): created
  */
-package org.knime.database.api.impl;
+package org.knime.database.reader;
 
 import java.sql.JDBCType;
 import java.sql.ResultSetMetaData;
@@ -58,6 +58,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.StringCell;
 import org.knime.database.api.metadata.model.DBColumn;
+import org.knime.database.metadata.model.DefaultDBColumn;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**

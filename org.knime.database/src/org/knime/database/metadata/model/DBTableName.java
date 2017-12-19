@@ -16,33 +16,33 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.api.impl;
+package org.knime.database.metadata.model;
 
-import org.knime.database.api.metadata.model.DBView;
+import org.knime.database.api.metadata.model.DBTable;
 
 /**
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor_Kalla
  */
-public class DBViewName extends DefaultDBColumnContainer implements DBView {
+public class DBTableName extends DefaultDBColumnContainer implements DBTable {
 
     /**
-     * Constructor for class DBViewName.
-     * 
-     * @param viewName
+     * Constructor for class DBTableName.
+     *
+     * @param tableName
      */
-    public DBViewName(final String viewName) {
-        super(viewName);
+    public DBTableName(final String tableName) {
+        super(tableName);
     }
 
     /**
      * Constructor for class DBTableName.
      *
-     * @param viewName
+     * @param tableName
      * @param schemaName
      */
-    public DBViewName(final String viewName, final String schemaName) {
-        super(viewName, schemaName);
+    public DBTableName(final String tableName, final String schemaName) {
+        super(tableName, schemaName);
     }
 
 }

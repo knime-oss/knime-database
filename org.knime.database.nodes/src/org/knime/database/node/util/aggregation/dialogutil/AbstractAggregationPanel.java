@@ -62,6 +62,7 @@ import javax.swing.border.TitledBorder;
 import javax.swing.table.TableColumnModel;
 import javax.swing.table.TableModel;
 
+import org.knime.database.api.aggregation.InvalidAggregationFunction;
 import org.knime.database.node.util.aggregation.AggregationMethodDecorator;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationSettingsButtonCellRenderer;
@@ -69,7 +70,6 @@ import org.knime.database.node.util.aggregation.dialogutil.AggregationTableModel
 import org.knime.database.node.util.aggregation.dialogutil.IncludeMissingCellRenderer;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.database.aggregation.InvalidAggregationFunction;
 
 
 /**

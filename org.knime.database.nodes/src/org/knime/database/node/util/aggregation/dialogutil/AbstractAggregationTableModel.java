@@ -54,13 +54,13 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableModel;
 
+import org.knime.database.api.aggregation.AggregationFunction;
+import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.node.util.aggregation.AggregationMethodDecorator;
 import org.knime.database.node.util.aggregation.AggregationMethods;
 import org.knime.database.node.util.aggregation.ColumnAggregator;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationTableModel;
-import org.knime.database.aggregation.AggregationFunction;
-import org.knime.database.aggregation.AggregationFunctionProvider;
 
 
 /**

@@ -46,7 +46,7 @@
  * History
  *   2017. dec. 12. (Mor_Kalla): created
  */
-package org.knime.database.api.impl.pivot;
+package org.knime.database.statement.pivot;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -56,12 +56,12 @@ import java.util.Set;
 
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.util.Pair;
-import org.knime.database.aggregation.DBAggregationFunction;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.PivotColumnNameGenerator;
-import org.knime.database.api.statement.PivotParameters;
-import org.knime.database.api.statement.PivotStatementGenerator;
+import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
+import org.knime.database.api.statement.pivot.PivotParameters;
+import org.knime.database.api.statement.pivot.PivotStatementGenerator;
 
 /**
  * This class creates a SQL statement for pivoting using basic SQL. A SQL statement for pivoting is built as follows:

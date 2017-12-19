@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.api.impl;
+package org.knime.database.metadata.model;
 
 import java.util.Collection;
 

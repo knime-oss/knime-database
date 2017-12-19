@@ -46,14 +46,14 @@
  * History
  *   20.08.2014 (koetter): created
  */
-package org.knime.database.aggregation;
+package org.knime.database.api.aggregation;
 
 import java.util.List;
 
 import javax.swing.*;
 
 import org.knime.core.data.DataType;
-import org.knime.database.aggregation.AggregationFunction;
+import org.knime.database.api.aggregation.AggregationFunction;
 
 /**
  *

@@ -49,9 +49,9 @@
 package org.knime.database.session.type.db2;
 
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.PivotStatementGenerator;
+import org.knime.database.api.statement.pivot.PivotStatementGenerator;
+import org.knime.database.metadata.model.DBTableName;
 import org.knime.database.statement.DefaultDBStatementGenerator;
 
 /**

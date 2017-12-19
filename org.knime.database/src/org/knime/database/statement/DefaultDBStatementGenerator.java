@@ -52,12 +52,12 @@ import java.util.Arrays;
 import java.util.stream.Collectors;
 
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.DBTableStatementCreator;
-import org.knime.database.api.statement.PivotParameters;
-import org.knime.database.api.statement.PivotStatementGenerator;
+import org.knime.database.api.statement.pivot.PivotParameters;
+import org.knime.database.api.statement.pivot.PivotStatementGenerator;
+import org.knime.database.metadata.model.DBTableName;
 import org.knime.database.structure.DefaultDBTableStatementCreator;
 
 /**

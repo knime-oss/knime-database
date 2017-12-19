@@ -59,13 +59,13 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.session.DBSessionParameters;
 import org.knime.database.api.session.connection.ConnectionProvider;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.DBTableStatementCreator;
 import org.knime.database.api.structure.DBStructureManipulator;
+import org.knime.database.metadata.model.DBTableName;
 import org.knime.database.util.closeable.AutoRollback;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
 

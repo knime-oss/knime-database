@@ -44,50 +44,23 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   01.08.2014 (koetter): created
+ *   04.09.2014 (koetter): created
  */
-package org.knime.database.aggregation;
+package org.knime.database.api.aggregation;
 
-import org.knime.core.data.DataType;
-import org.knime.database.aggregation.AggregationFunction;
-import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.api.aggregation.AggregationFunction;
 
 /**
- * This interface defines a database specific aggregation function such as count. Before implementing you own function
- * have a look at the already existing implementations and reuse them. This allows the user to switch seamlessly between
- * databases that support the same aggregation functions. Otherwise the user needs to adapt the aggregation function
- * after each db switch.
- * 
+ * Interface that indicates an invalid aggregation function.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
-public interface DBAggregationFunction extends AggregationFunction {
+public interface InvalidAggregationFunction extends AggregationFunction {
 
     /**
-     * @param originalType Type of the column that will be aggregated
-     * @return The type of the aggregated column
+     * @return the reason why the method is invalid
      */
-    DataType getType(final DataType originalType);
+    public abstract String getErrorMessage();
 
-    /**
-     * @param manipulator {@link DBStatementManipulator} for quoting the column name if necessary
-     * @param columnName the column to use
-     * @param tableName the name of the table the column belongs to
-     * @return the sql fragment to use in the sql query e.g. SUM(colName)
-     */
-    String getSQLFragment(DBStatementManipulator manipulator, String tableName, String columnName);
-
-    /**
-     * @param manipulator {@link DBStatementManipulator} for quoting the column name if necessary
-     * @param subQuery the sub query to use e.g. CASE statement
-     * @param tableName the name of the table the column belongs to
-     * @return the sql fragment to use in the sql query e.g. SUM(colName)
-     * @since 3.1
-     */
-    String getSQLFragment4SubQuery(DBStatementManipulator manipulator, String tableName, String subQuery);
-
-    /**
-     * @return the name of the function used in the column name
-     */
-    String getColumnName();
 }

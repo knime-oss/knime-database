@@ -33,9 +33,9 @@ import org.knime.core.node.ExecutionContext;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBTableSpec;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.impl.DefaultDBColumn;
-import org.knime.database.api.impl.DefaultDBTableSpec;
 import org.knime.database.api.metadata.model.DBColumn;
+import org.knime.database.metadata.DefaultDBTableSpec;
+import org.knime.database.metadata.model.DefaultDBColumn;
 
 public class DBDataHelper {
 

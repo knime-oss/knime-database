@@ -30,8 +30,6 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.impl.DBMetaDataHelper;
-import org.knime.database.api.impl.DefaultDBRowOutput;
 import org.knime.database.api.metadata.model.DBColumn;
 import org.knime.database.api.reader.DBReader;
 import org.knime.database.api.session.KNIMEDBProperties;

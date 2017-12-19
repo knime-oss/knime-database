@@ -28,7 +28,6 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.impl.DBTableName;
 import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.api.session.connection.ConnectionProvider;
 import org.knime.database.api.statement.DBStatementGenerator;
@@ -40,6 +39,7 @@ import org.knime.database.api.writer.UpdateParameters;
 import org.knime.database.api.writer.dml.DMLResult;
 import org.knime.database.api.writer.dml.DMLStatusListener;
 import org.knime.database.api.writer.dml.DMLWarningListener;
+import org.knime.database.metadata.model.DBTableName;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 

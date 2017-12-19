@@ -50,12 +50,12 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.event.ListDataEvent;
 
+import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.node.util.aggregation.AggregationMethod;
 import org.knime.database.node.util.aggregation.AggregationMethods;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionAndRowListCellRenderer;
 import org.knime.database.node.util.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.core.data.DataType;
-import org.knime.database.aggregation.AggregationFunction;
 
 /**
  * This combo box is used in the aggregation column table to let the user

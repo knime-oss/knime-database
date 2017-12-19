@@ -49,6 +49,7 @@
 package org.knime.database.statement.pivot;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.knime.core.util.Pair;
 import org.knime.database.api.aggregation.DBAggregationFunction;
@@ -78,15 +79,14 @@ public class CasePivotStatementGenerator extends DefaultPivotStatementGenerator 
      * {@inheritDoc}
      */
     @Override
-    protected StringBuilder createOuterSelectStatement(final DBStatementManipulator statementManipulator,
-        final String query, final List<String> groupByColumnsList, final List<PivotColumnData> pivotDataQueries,
+    protected String createOuterSelectStatement(final DBStatementManipulator statementManipulator, final String query,
+        final List<String> groupByColumnsList, final List<PivotColumnData> pivotColumnDatas,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
-        StringBuilder outerSelectStatement = new StringBuilder();
-        for (int i = 0; i < groupByColumnsList.size(); i++) {
-            final String groupColName = statementManipulator.quoteIdentifier(groupByColumnsList.get(i));
-            outerSelectStatement.append("T." + groupColName + ", ");
-        }
+        final String outerSelectStatement =
+            groupByColumnsList.stream().map(columnName -> "T." + statementManipulator.quoteIdentifier(columnName))
+                .collect(Collectors.joining(", "));
+
         return outerSelectStatement;
     }
 
@@ -95,29 +95,27 @@ public class CasePivotStatementGenerator extends DefaultPivotStatementGenerator 
      */
     @Override
     protected StringBuilder createInnerStatement(final DBStatementManipulator statementManipulator, final String query,
-        final List<String> groupByColumnsList, final List<PivotColumnData> pivotDataQueries,
+        final List<String> groupByColumnsList, final List<PivotColumnData> pivotColumnDatas,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
-        StringBuilder innerStatementBuilder = new StringBuilder();
-        for (PivotColumnData pivotData : pivotDataQueries) {
-            StringBuilder caseStatement = new StringBuilder();
+        final StringBuilder innerStatementBuilder = new StringBuilder();
+        for (final PivotColumnData pivotData : pivotColumnDatas) {
+            final StringBuilder caseStatement = new StringBuilder();
             for (Pair<String, DBAggregationFunction> entry : aggValues) {
                 String columnName = entry.getFirst();
-                //TODO check statement manipulator
                 DBAggregationFunction aggMethod = entry.getSecond();
+                caseStatement.append(", ");
                 caseStatement.append(aggMethod.getSQLFragment4SubQuery(statementManipulator, "T", "CASE WHEN "
                     + pivotData.getQuery() + " THEN " + statementManipulator.quoteIdentifier(columnName) + " END"));
                 caseStatement.append(" ");
                 caseStatement.append(statementManipulator
                     .quoteIdentifier(pivotColGenerator.createColumnName(columnName, aggMethod, pivotData.getValues())));
-                caseStatement.append(", ");
             }
             innerStatementBuilder.append(caseStatement);
         }
-        StringBuilder innerStatement = new StringBuilder();
-        innerStatement.append(innerStatementBuilder.substring(0, innerStatementBuilder.length() - 2));
-        innerStatement.append(" FROM (" + query + ") T");
-        return innerStatement;
+
+        innerStatementBuilder.append(" FROM (" + query + ") T");
+        return innerStatementBuilder;
 
     }
 
@@ -125,17 +123,12 @@ public class CasePivotStatementGenerator extends DefaultPivotStatementGenerator 
      * {@inheritDoc}
      */
     @Override
-    protected StringBuilder createOuterGroupByStatement(final DBStatementManipulator statementManipulator,
-        final String query, final List<String> groupByColumnsList, final List<PivotColumnData> pivotDataQueries,
+    protected String createOuterGroupByStatement(final DBStatementManipulator statementManipulator, final String query,
+        final List<String> groupByColumnsList, final List<PivotColumnData> pivotColumnDatas,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
-        StringBuilder outerGroupByStatement = new StringBuilder();
-        StringBuilder outerSelectStatement = createOuterSelectStatement(statementManipulator, query, groupByColumnsList,
-            pivotDataQueries, aggValues, pivotColGenerator);
-        if (outerSelectStatement.length() > 2) {
-            outerGroupByStatement.append(outerSelectStatement.substring(0, outerSelectStatement.length() - 2));
-        }
-        return outerGroupByStatement;
+        return createOuterSelectStatement(statementManipulator, query, groupByColumnsList, pivotColumnDatas, aggValues,
+            pivotColGenerator);
     }
 
 }

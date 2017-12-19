@@ -52,8 +52,6 @@ import org.knime.database.api.statement.pivot.PivotParameters;
 import org.knime.database.api.writer.DBWriter;
 import org.knime.database.api.writer.InsertParameters;
 import org.knime.database.metadata.model.DBTableName;
-import org.knime.database.statement.pivot.ColumnNamePolicy;
-import org.knime.database.statement.pivot.DefaultPivotColumnNameGenerator;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
@@ -78,6 +76,57 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 	 */
 	public PivotStatementGeneratorDBTest(String testsetName, Database<?> database) {
 		super(testsetName, database);
+	}
+
+	@Test
+	public void canGenerateTheRightPivotStatement_WithoutValues() throws Exception {
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			DBTableName table = new DBTableName("dailyincome");
+
+			DBColumn[] columns = { new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true),
+					new DBColumn("incomeamount", "INTEGER", true) };
+			CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
+			ExecutionMonitor executionMonitor = new ExecutionMonitor();
+			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+
+			DBStatementManipulator statementManipulator = session.getDBStatmentManipulator();
+			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+
+			final List<String> groupByColumns = Arrays.asList("vendorid");
+
+			SQLQuery metadataQuery = new SQLQuery(
+					"SELECT " + statementManipulator.quoteIdentifier("incomeday") + " FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+			DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(executionMonitor, metadataQuery);
+
+			DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
+			DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
+
+			final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
+			pivotElements.put(columnSpec, new HashSet<>());
+
+			final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+			aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+
+			final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
+
+			PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
+
+			// when
+			SQLQuery pivotQuery = session.getDBStatmentGenerator().createPivotStatement(pivotParameters);
+
+			// then
+			try (Statement stmt = session.getConnection().createStatement(); ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
+
+				ResultSetMetaData metadata = rs.getMetaData();
+
+				int columnCount = metadata.getColumnCount();
+
+				assertThat(columnCount, CoreMatchers.is(1));
+				assertThat(metadata.getColumnName(1), CoreMatchers.containsString("vendorid"));
+			}
+		}
 	}
 
 	@Test
@@ -152,7 +201,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 
 		Object[][] values = new Object[3][8];
 
-		String[] columnsNames = new String[] {"THU+AVG(incomeamount)", "TUE+AVG(incomeamount)", "WED+AVG(incomeamount)", "SAT+AVG(incomeamount)",
+		String[] columnsNames = new String[] { "THU+AVG(incomeamount)", "TUE+AVG(incomeamount)", "WED+AVG(incomeamount)", "SAT+AVG(incomeamount)",
 				"FRI+AVG(incomeamount)", "SUN+AVG(incomeamount)", "MON+AVG(incomeamount)" };
 
 		List<String> nameOrders = Arrays.asList("JOHNS", "SPIKE", "FREDS");
@@ -164,7 +213,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 			values[index][0] = name;
 
 			for (int j = 1; j < columnCount; j++) {
-				values[index][j] = rs.getInt(columnsNames[j-1]);
+				values[index][j] = rs.getInt(columnsNames[j - 1]);
 			}
 		}
 

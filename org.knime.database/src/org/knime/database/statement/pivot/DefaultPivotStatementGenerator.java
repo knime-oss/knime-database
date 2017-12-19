@@ -53,6 +53,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.util.Pair;
@@ -97,11 +98,11 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
         final PivotColumnNameGenerator pivotColGenerator = pivotParameters.getPivotColName();
 
         final List<PivotColumnData> pivotColumnDatas = getPivotDataQueries(statementManipulator, pivotElements);
-        final StringBuilder outerSelectStatement = createOuterSelectStatement(statementManipulator, queryString,
+        final String outerSelectStatement = createOuterSelectStatement(statementManipulator, queryString,
             groupByColumns, pivotColumnDatas, aggValues, pivotColGenerator);
         final StringBuilder innerStatement = createInnerStatement(statementManipulator, queryString, groupByColumns,
             pivotColumnDatas, aggValues, pivotColGenerator);
-        final StringBuilder outerGroupByStatement = createOuterGroupByStatement(statementManipulator, queryString,
+        final String outerGroupByStatement = createOuterGroupByStatement(statementManipulator, queryString,
             groupByColumns, pivotColumnDatas, aggValues, pivotColGenerator);
         return getResultStatement(outerSelectStatement, innerStatement, outerGroupByStatement).toString();
 
@@ -155,38 +156,42 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
      * @param pivotColGenerator Column name generator
      * @return Outer SELECT statement
      */
-    protected StringBuilder createOuterSelectStatement(final DBStatementManipulator statementManipulator,
-        final String query, final List<String> groupByColumnsList, final List<PivotColumnData> pivotColumnDatas,
+    protected String createOuterSelectStatement(final DBStatementManipulator statementManipulator, final String query,
+        final List<String> groupByColumnsList, final List<PivotColumnData> pivotColumnDatas,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
-        StringBuilder outerSelectStatement = new StringBuilder();
 
-        for (String groupByColName : groupByColumnsList) {
-            String columnName = "T." + statementManipulator.quoteIdentifier(groupByColName);
-            outerSelectStatement.append(columnName).append(", ");
-        }
+        String groupbyColumns =
+            groupByColumnsList.stream().map(columnName -> "T." + statementManipulator.quoteIdentifier(columnName))
+                .collect(Collectors.joining(", "));
 
-        int id_counter = 1;
+        StringBuilder outerSelectStatement = new StringBuilder(groupbyColumns);
+
+        int idx = 1;
         for (PivotColumnData pivotColumnData : pivotColumnDatas) {
-            String identifier = statementManipulator.quoteIdentifier("P_" + id_counter);
+            String identifier = statementManipulator.quoteIdentifier("P_" + idx);
             int j = 1;
             for (Pair<String, DBAggregationFunction> pair : aggValues) {
+                outerSelectStatement.append(", ");
                 String pivotColName =
                     pivotColGenerator.createColumnName(pair.getFirst(), pair.getSecond(), pivotColumnData.getValues());
                 String columnIdentifier = identifier + ".c" + j;
                 outerSelectStatement.append(columnIdentifier).append(" ")
-                    .append(statementManipulator.quoteIdentifier(pivotColName)).append(", ");
+                    .append(statementManipulator.quoteIdentifier(pivotColName));
                 j++;
             }
-            id_counter++;
+            idx++;
         }
 
-        deleteTheLastComaFromOuterSelect(outerSelectStatement);
-
         outerSelectStatement.append(" FROM (" + query + ") T");
-        return outerSelectStatement;
+        return outerSelectStatement.toString();
     }
 
-    private void deleteTheLastComaFromOuterSelect(final StringBuilder outerSelectStatement) {
+    /**
+     * delete the last coma if any from the given parameter
+     *
+     * @param outerSelectStatement
+     */
+    protected void deleteTheLastCommaFromStringBuilder(final StringBuilder outerSelectStatement) {
         if (outerSelectStatement.length() > 2) {
             outerSelectStatement.delete(outerSelectStatement.length() - 2, outerSelectStatement.length());
         }
@@ -206,37 +211,45 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
         final StringBuilder aggregationValueBuilder = new StringBuilder();
-        int agg_counter = 1;
+        int idx = 1;
         for (Pair<String, DBAggregationFunction> entry : aggValues) {
-            aggregationValueBuilder.append(entry.getSecond().getSQLFragment(statementManipulator, "A", entry.getFirst())
-                + " c" + agg_counter + ", ");
-            agg_counter++;
+            final String columnName = entry.getFirst();
+            final String sqlFragment = entry.getSecond().getSQLFragment(statementManipulator, "A", columnName);
+            aggregationValueBuilder.append(sqlFragment + " c" + idx + ", ");
+            idx++;
         }
-        final String aggregationValues = aggregationValueBuilder.substring(0, aggregationValueBuilder.length() - 2);
+        deleteTheLastCommaFromStringBuilder(aggregationValueBuilder);
 
         StringBuilder columnsGroupBy = new StringBuilder();
         StringBuilder columnsGroupByOperator = new StringBuilder();
         ArrayList<String> columnsGroupByOuterSelection = new ArrayList<>(groupByColumnsList.size());
-        for (int i = 1; i < groupByColumnsList.size() + 1; i++) {
-            final String groupColName = statementManipulator.quoteIdentifier(groupByColumnsList.get(i - 1));
-            columnsGroupBy.append(groupColName + " g" + i).append(", ");
-            columnsGroupByOuterSelection.add("T." + groupColName);
-            columnsGroupByOperator.append(groupColName).append(", ");
+
+        idx = 1;
+        for (final String columnName : groupByColumnsList) {
+            final String quotedColumnName = statementManipulator.quoteIdentifier(columnName);
+            columnsGroupBy.append(quotedColumnName + " g" + idx).append(", ");
+            columnsGroupByOuterSelection.add("T." + quotedColumnName);
+            columnsGroupByOperator.append(quotedColumnName).append(", ");
+            idx++;
         }
-        deleteTheLastComaFromOuterSelect(columnsGroupByOperator);
+        deleteTheLastCommaFromStringBuilder(columnsGroupByOperator);
 
         StringBuilder innerStatement = new StringBuilder();
-        int id_counter = 1;
+
+        idx = 1;
         for (PivotColumnData pivotData : pivotColumnDatas) {
             innerStatement.append(" LEFT JOIN ");
-            String identifier = statementManipulator.quoteIdentifier("P_" + id_counter);
-            innerStatement.append("(SELECT ").append(columnsGroupBy).append(aggregationValues).append(" FROM (")
+            final String identifier = statementManipulator.quoteIdentifier("P_" + idx);
+
+            innerStatement.append("(SELECT ").append(columnsGroupBy).append(aggregationValueBuilder).append(" FROM (")
                 .append(query).append(") A WHERE ").append(pivotData.getQuery());
+
             if (columnsGroupByOperator.length() > 0) {
                 innerStatement.append(" GROUP BY ").append(columnsGroupByOperator);
             }
+
             innerStatement.append(") ").append(identifier);
-            id_counter++;
+            idx++;
             StringBuilder onStatement = new StringBuilder();
             for (int i = 1; i < columnsGroupByOuterSelection.size() + 1; i++) {
                 if (i != 1) {
@@ -249,6 +262,7 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
                 innerStatement.append(" ON ").append(onStatement);
             }
         }
+
         return innerStatement;
     }
 
@@ -261,14 +275,15 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
      * @param pivotColGenerator Column name generator
      * @return Outer GROUP BY statement
      */
-    protected StringBuilder createOuterGroupByStatement(final DBStatementManipulator statementManipulator,
-        final String query, final List<String> groupByColumnsList, final List<PivotColumnData> pivotColumnDatas,
+    protected String createOuterGroupByStatement(final DBStatementManipulator statementManipulator, final String query,
+        final List<String> groupByColumnsList, final List<PivotColumnData> pivotColumnDatas,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
         StringBuilder outerGroupByStatement = new StringBuilder();
-        for (int i = 1; i < groupByColumnsList.size() + 1; i++) {
-            final String groupColName = "T." + statementManipulator.quoteIdentifier(groupByColumnsList.get(i - 1));
-            outerGroupByStatement.append(groupColName).append(", ");
+
+        for (String columnName : groupByColumnsList) {
+            final String quotedColumnName = "T." + statementManipulator.quoteIdentifier(columnName);
+            outerGroupByStatement.append(quotedColumnName).append(", ");
         }
 
         for (int i = 1; i < pivotColumnDatas.size() + 1; i++) {
@@ -277,12 +292,13 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
                 outerGroupByStatement.append(identifier).append(".c").append(j).append(", ");
             }
         }
-        deleteTheLastComaFromOuterSelect(outerGroupByStatement);
-        return outerGroupByStatement;
+        deleteTheLastCommaFromStringBuilder(outerGroupByStatement);
+        return outerGroupByStatement.toString();
     }
 
-    private StringBuilder getResultStatement(final StringBuilder outerSelectStatement,
-        final StringBuilder innerStatement, final StringBuilder outerGroupByStatement) {
+    private StringBuilder getResultStatement(final String outerSelectStatement, final StringBuilder innerStatement,
+        final String outerGroupByStatement) {
+
         StringBuilder result = new StringBuilder();
         result.append(" SELECT " + outerSelectStatement);
         result.append(innerStatement);
@@ -290,6 +306,7 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
             result.append(" GROUP BY " + outerGroupByStatement);
         }
         return result;
+
     }
 
 }

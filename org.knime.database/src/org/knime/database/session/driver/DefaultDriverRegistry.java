@@ -67,7 +67,7 @@ import org.eclipse.core.runtime.Path;
 import org.eclipse.core.runtime.Platform;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
-import org.knime.database.api.session.DBType;
+import org.knime.database.api.DBType;
 import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.api.session.connection.JdbcProperties;
 import org.knime.database.api.session.driver.DBDriverLocator;

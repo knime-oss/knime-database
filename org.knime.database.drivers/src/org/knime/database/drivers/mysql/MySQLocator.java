@@ -22,7 +22,7 @@ import static org.knime.database.api.session.driver.URLTemplate.NAME_DEFAULT;
 
 import java.util.Properties;
 
-import org.knime.database.api.session.DBType;
+import org.knime.database.api.DBType;
 import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.api.session.connection.JdbcProperties;
 import org.knime.database.api.session.driver.URLTemplate;

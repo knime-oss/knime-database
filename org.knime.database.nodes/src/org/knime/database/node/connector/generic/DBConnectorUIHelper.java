@@ -52,7 +52,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.database.api.session.DBType;
+import org.knime.database.api.DBType;
 import org.knime.database.api.session.driver.DBDriverWrapper;
 import org.knime.database.node.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connector.generic.domain.DBTypeUI;

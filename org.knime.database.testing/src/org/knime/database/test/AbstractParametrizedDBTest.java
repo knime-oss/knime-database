@@ -26,7 +26,7 @@ import org.junit.After;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
-import org.knime.database.api.session.DBType;
+import org.knime.database.api.DBType;
 
 @SuppressWarnings("javadoc")
 @RunWith(Parameterized.class)

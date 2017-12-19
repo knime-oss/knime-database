@@ -19,10 +19,10 @@
 package org.knime.database.session;
 
 import org.knime.core.util.Version;
+import org.knime.database.api.DBType;
 import org.knime.database.api.session.DBSessionParameters;
 import org.knime.database.api.session.DBSessionProvider;
 import org.knime.database.api.session.DBSessionProviderFactory;
-import org.knime.database.api.session.DBType;
 
 /**
  *

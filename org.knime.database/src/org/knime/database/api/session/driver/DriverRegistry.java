@@ -50,7 +50,7 @@ package org.knime.database.api.session.driver;
 
 import java.util.List;
 
-import org.knime.database.api.session.DBType;
+import org.knime.database.api.DBType;
 
 /**
  * Interface of the JDBC driver registry that manages all JDBC drivers.

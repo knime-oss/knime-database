@@ -31,7 +31,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.util.Version;
-import org.knime.database.api.session.DBType;
+import org.knime.database.api.DBType;
 import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.api.session.connection.JdbcProperties;
 import org.knime.database.api.session.driver.DBDriverWrapper;

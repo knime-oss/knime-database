@@ -46,7 +46,7 @@
  * History
  *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.api.session;
+package org.knime.database.api;
 
 import org.apache.commons.lang3.Validate;
 

@@ -48,6 +48,8 @@
  */
 package org.knime.database.api.session;
 
+import org.knime.database.api.DBType;
+
 /**
  * Interface that should be extended by all interfaces that provide DB specific behavior and that are registered via an
  * extension point.

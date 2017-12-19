@@ -21,7 +21,7 @@ package org.knime.database.test.db;
 import java.util.Objects;
 import java.util.Properties;
 
-import org.knime.database.api.session.DBType;
+import org.knime.database.api.DBType;
 import org.knime.database.api.session.driver.DriverRegistry;
 import org.knime.database.session.driver.DefaultDriverRegistry;
 import org.knime.database.test.Database;

@@ -8,7 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import org.knime.database.api.session.DBType;
+import org.knime.database.api.DBType;
 import org.knime.database.api.session.driver.DBDriverWrapper;
 import org.knime.database.test.DBProperties;
 import org.knime.database.test.validator.DefaultDBValidator;

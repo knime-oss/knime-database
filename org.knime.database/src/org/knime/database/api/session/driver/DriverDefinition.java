@@ -53,7 +53,7 @@ import java.util.Objects;
 
 import org.apache.commons.lang3.Validate;
 import org.knime.core.util.Version;
-import org.knime.database.api.session.DBType;
+import org.knime.database.api.DBType;
 import org.knime.database.api.session.DBTypeProvider;
 
 /**

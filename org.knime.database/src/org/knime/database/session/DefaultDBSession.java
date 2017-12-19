@@ -55,6 +55,7 @@ import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.core.util.Version;
+import org.knime.database.api.DBType;
 import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.api.metadata.DBMetaDataReader;
 import org.knime.database.api.metadata.DBMetadataProvider;
@@ -66,7 +67,6 @@ import org.knime.database.api.session.DBSessionInformation;
 import org.knime.database.api.session.DBSessionParameters;
 import org.knime.database.api.session.DBSessionProvider;
 import org.knime.database.api.session.DBSessionProviderFactory;
-import org.knime.database.api.session.DBType;
 import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.api.session.connection.DBConnectionManager;
 import org.knime.database.api.session.connection.DBConnectionProperties;

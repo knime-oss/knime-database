@@ -28,10 +28,10 @@ import java.util.Map;
 import java.util.Properties;
 
 import org.knime.core.util.Version;
+import org.knime.database.api.DBType;
 import org.knime.database.api.session.CloseableDBSession;
 import org.knime.database.api.session.DBSessionID;
 import org.knime.database.api.session.DBSessionInformation;
-import org.knime.database.api.session.DBType;
 import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.api.session.connection.DBConnectionProperties;
 import org.knime.database.api.session.connection.JdbcProperties;

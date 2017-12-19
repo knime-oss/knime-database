@@ -3,7 +3,7 @@ package org.knime.database.test;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-import org.knime.database.api.session.DBType;
+import org.knime.database.api.DBType;
 import org.knime.database.api.session.connection.ConnectionProvider;
 import org.knime.database.api.session.driver.DBDriverWrapper;
 

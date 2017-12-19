@@ -60,7 +60,7 @@ import org.knime.database.api.statement.DBStatementManipulator;
  *
  * @author Mor_Kalla
  */
-public class PivotData {
+public class PivotColumnData {
 
     private final DBStatementManipulator m_statementManipulator;
 
@@ -69,13 +69,13 @@ public class PivotData {
     private final List<Object> m_myVals;
 
     /**
-     * Constructor of class {@link PivotData}
+     * Constructor of class {@link PivotColumnData}
      *
      * @param myCols List of {@link DataColumnSpec} holding pivot values
      * @param myVals List of pivot values
      * @param statementManipulator The {@link StatementManipulator} to use
      */
-    public PivotData(final DBStatementManipulator statementManipulator, final List<DataColumnSpec> myCols,
+    public PivotColumnData(final DBStatementManipulator statementManipulator, final List<DataColumnSpec> myCols,
         final List<Object> myVals) {
         m_statementManipulator = statementManipulator;
         m_myCols = myCols;

@@ -79,7 +79,7 @@ public class CasePivotStatementGenerator extends DefaultPivotStatementGenerator 
      */
     @Override
     protected StringBuilder createOuterSelectStatement(final DBStatementManipulator statementManipulator,
-        final String query, final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
+        final String query, final List<String> groupByColumnsList, final List<PivotColumnData> pivotDataQueries,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
         StringBuilder outerSelectStatement = new StringBuilder();
@@ -95,11 +95,11 @@ public class CasePivotStatementGenerator extends DefaultPivotStatementGenerator 
      */
     @Override
     protected StringBuilder createInnerStatement(final DBStatementManipulator statementManipulator, final String query,
-        final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
+        final List<String> groupByColumnsList, final List<PivotColumnData> pivotDataQueries,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
         StringBuilder innerStatementBuilder = new StringBuilder();
-        for (PivotData pivotData : pivotDataQueries) {
+        for (PivotColumnData pivotData : pivotDataQueries) {
             StringBuilder caseStatement = new StringBuilder();
             for (Pair<String, DBAggregationFunction> entry : aggValues) {
                 String columnName = entry.getFirst();
@@ -126,7 +126,7 @@ public class CasePivotStatementGenerator extends DefaultPivotStatementGenerator 
      */
     @Override
     protected StringBuilder createOuterGroupByStatement(final DBStatementManipulator statementManipulator,
-        final String query, final List<String> groupByColumnsList, final List<PivotData> pivotDataQueries,
+        final String query, final List<String> groupByColumnsList, final List<PivotColumnData> pivotDataQueries,
         final List<Pair<String, DBAggregationFunction>> aggValues, final PivotColumnNameGenerator pivotColGenerator) {
 
         StringBuilder outerGroupByStatement = new StringBuilder();

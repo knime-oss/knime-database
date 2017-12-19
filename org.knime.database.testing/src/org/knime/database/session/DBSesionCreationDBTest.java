@@ -25,9 +25,9 @@ import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.structure.DBStructureManipulator;
 import org.knime.database.api.writer.DBWriter;
-import org.knime.database.test.AbstractParametrizedDBTest;
-import org.knime.database.test.DBSessionTestHelper;
-import org.knime.database.test.Database;
+import org.knime.database.testing.framework.AbstractParametrizedDBTest;
+import org.knime.database.testing.framework.DBSessionTestHelper;
+import org.knime.database.testing.framework.Database;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**

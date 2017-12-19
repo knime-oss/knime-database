@@ -1,0 +1,216 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME.com, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.functional;
+
+import static java.lang.Boolean.FALSE;
+import static java.lang.Boolean.TRUE;
+import static org.hamcrest.CoreMatchers.is;
+import static org.junit.Assert.assertThat;
+
+import java.sql.ResultSet;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.junit.Assert;
+import org.junit.Test;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.api.DBType;
+import org.knime.database.api.SQLQuery;
+import org.knime.database.api.session.CloseableDBSession;
+import org.knime.database.api.structure.DBStructureManipulator;
+import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.structure.CreateTableParameters;
+import org.knime.database.structure.DBColumn;
+import org.knime.database.structure.DBKey;
+import org.knime.database.testing.framework.AbstractParametrizedDBTest;
+import org.knime.database.testing.framework.DBSessionTestHelper;
+import org.knime.database.testing.framework.DBValidator;
+import org.knime.database.testing.framework.Database;
+
+@SuppressWarnings("javadoc")
+public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
+
+	public CreateTableFunctionalTest(final String testsetName, final Database<?> database) {
+		super(testsetName, database);
+	}
+
+	@Test
+	public void canCreateTable() throws Exception {
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			final String userTable = "user_table";
+
+			Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
+
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+
+			final DBTableName table = new DBTableName(userTable, "");
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false),
+					new DBColumn("username", "varchar(20)", false) };
+
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			// when
+			structureManipulator.createTable(executionMonitor, tableParameters);
+
+			// then
+			Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+		}
+	}
+
+	@SuppressWarnings("boxing")
+	@Test
+	public void canCreateTableWithPrimaryKey() throws Exception {
+		// given
+		final String tableWithPK = "table_with_pk";
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			Assert.assertThat(m_validator.hasTable(tableWithPK), is(FALSE));
+
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+
+			final DBTableName table = new DBTableName(tableWithPK, "");
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false),
+					new DBColumn("username", "varchar(20)", true) };
+
+			final CreateTableParameters tableParameters = CreateTableParameters
+					.builder(table, dbColumns, new DBKey[] { new DBKey("pk01", Collections.singleton(dbColumns[0]), true) }).build();
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			// when
+			structureManipulator.createTable(executionMonitor, tableParameters);
+
+			// then
+			Assert.assertThat(m_validator.hasTable(tableWithPK), is(TRUE));
+
+			final Map<DBType, String> expectPKNames = new HashMap<>();
+			expectPKNames.put(DBType.MY_SQL, "primary");
+
+			m_validator.verifyMetadata(metadata -> {
+				try (final ResultSet rs = metadata.getPrimaryKeys(null, null, tableWithPK)) {
+					assertThat(rs.next(), is(TRUE));
+					String expectedPrimaryKey = DBType.SQL_LITE.equals(m_type) ? "\"pk01\"" : "pk01";
+					assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(), is(expectPKNames.getOrDefault(m_type, expectedPrimaryKey)));
+					assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));
+					String expectedColumnName = DBType.SQL_LITE.equals(m_type) ? "\"userid\"" : "userid";
+					assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is(expectedColumnName));
+					assertThat(rs.next(), is(FALSE));
+				}
+			});
+
+		}
+	}
+
+	@Test
+	public void canCreateTemporaryTable() throws Exception {
+		// given
+		final String tempTable = "temp_table";
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			Assert.assertThat(m_validator.hasTable(tempTable), is(FALSE));
+
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+
+			final DBTableName table = new DBTableName(tempTable, "");
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false),
+					new DBColumn("username", "varchar(20)", true) };
+
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).withTemporary(true).build();
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			// when
+			structureManipulator.createTable(executionMonitor, tableParameters);
+
+			// then
+			if (DBType.H2.equals(m_type) || DBType.ORACLE.equals(m_type)) {
+				Assert.assertThat(m_validator.hasTable(tempTable), is(TRUE));
+			} else {
+				m_logger.warnWithFormat("Can't test a creation of Temporary Table for the %s", m_type);
+			}
+		}
+	}
+
+	@Test
+	public void canHandleIfNotExistsCase() throws Exception {
+		// given
+		final String userTable = "user_table";
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
+
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+
+			final DBTableName table = new DBTableName(userTable, "");
+			final org.knime.database.structure.DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false),
+					new DBColumn("username", "varchar(20)", true) };
+
+			final CreateTableParameters.Builder builder = CreateTableParameters.builder(table, dbColumns, new DBKey[0]);
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			structureManipulator.createTable(executionMonitor, builder.build());
+
+			Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+
+			// when
+			structureManipulator.createTable(executionMonitor, builder.withIfNotExists(true).build());
+
+			// then
+			Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+		}
+	}
+
+	@Test
+	public void canCreateTableAsSelect() throws Exception {
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			final String oldUserTable = "old_user_table";
+			final String newUserTable = "new_user_table";
+
+			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+
+			final DBTableName table = new DBTableName(oldUserTable, "");
+			final DBColumn[] dbColumns = new DBColumn[] { new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false) };
+
+			final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
+			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+			structureManipulator.createTable(executionMonitor, tableParameters);
+
+			Assert.assertThat(m_validator.hasTable(oldUserTable), is(TRUE));
+			Assert.assertThat(m_validator.hasTable(newUserTable), is(FALSE));
+
+			final DBTableName newTable = new DBTableName(newUserTable, "");
+
+			String queryString = DBType.MY_SQL.equals(m_type) ? "SELECT `userid`, `username` FROM `" + oldUserTable + "`"
+					: "SELECT \"userid\", \"username\" FROM \"" + oldUserTable + "\"";
+
+			final SQLQuery query = new SQLQuery(queryString);
+
+			structureManipulator.createTableAsSelect(executionMonitor, newTable, query);
+
+			// then
+			Assert.assertThat(m_validator.hasTable(newUserTable), is(TRUE));
+		}
+	}
+
+}

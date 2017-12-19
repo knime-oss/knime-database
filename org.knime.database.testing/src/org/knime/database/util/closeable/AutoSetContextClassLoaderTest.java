@@ -1,0 +1,50 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME.com, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.util.closeable;
+
+import static org.hamcrest.Matchers.is;
+import static org.junit.Assert.assertThat;
+
+import java.net.URL;
+import java.net.URLClassLoader;
+
+import org.junit.Test;
+import org.knime.database.testing.framework.AbstractTest;
+import org.knime.database.util.closeable.AutoSetContextClassLoader;
+
+@SuppressWarnings("javadoc")
+public class AutoSetContextClassLoaderTest extends AbstractTest {
+
+	@Test
+	public void canRestoreContextClassLoader() throws Exception {
+		// given
+		final ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
+		final ClassLoader newClassLoader = new URLClassLoader(new URL[0], originalClassLoader);
+
+		// when
+		try (final AutoSetContextClassLoader auroSetclassLoader = new AutoSetContextClassLoader(newClassLoader)) {
+
+			// then
+			assertThat(Thread.currentThread().getContextClassLoader(), is(newClassLoader));
+		}
+		assertThat(Thread.currentThread().getContextClassLoader(), is(originalClassLoader));
+
+	}
+
+}

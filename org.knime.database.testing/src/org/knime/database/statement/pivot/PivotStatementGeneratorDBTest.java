@@ -1,0 +1,174 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME AG, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.statement.pivot;
+
+import static org.junit.Assert.assertThat;
+import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
+
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.hamcrest.CoreMatchers;
+import org.hamcrest.Matchers;
+import org.junit.Assert;
+import org.junit.Test;
+import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.util.Pair;
+import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
+import org.knime.database.api.DBDataObject;
+import org.knime.database.api.SQLQuery;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.api.session.CloseableDBSession;
+import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
+import org.knime.database.api.statement.pivot.PivotParameters;
+import org.knime.database.api.writer.DBWriter;
+import org.knime.database.api.writer.InsertParameters;
+import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.statement.pivot.ColumnNamePolicy;
+import org.knime.database.statement.pivot.DefaultPivotColumnNameGenerator;
+import org.knime.database.structure.CreateTableParameters;
+import org.knime.database.structure.DBColumn;
+import org.knime.database.structure.DBKey;
+import org.knime.database.testing.framework.AbstractParametrizedDBTest;
+import org.knime.database.testing.framework.DBSessionTestHelper;
+import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.util.DataTableFromCSV;
+import org.knime.database.writer.DefaultRowInput;
+
+/**
+ * 
+ * @author Mor Kalla, KNIME AG, Zurich, Switzerland
+ */
+@SuppressWarnings({ "javadoc", "boxing" })
+public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
+
+	/**
+	 * Constructor for class PivotStatementGeneratorTest.
+	 * 
+	 * @param testsetName
+	 * @param database
+	 */
+	public PivotStatementGeneratorDBTest(String testsetName, Database<?> database) {
+		super(testsetName, database);
+	}
+
+	@Test
+	public void canGenerateTheRightPivotStatement() throws Exception {
+		// given
+		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+			DBTableName table = new DBTableName("dailyincome");
+
+			DBColumn[] columns = { new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true),
+					new DBColumn("incomeamount", "INTEGER", true) };
+			CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
+			ExecutionMonitor executionMonitor = new ExecutionMonitor();
+			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+
+			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/pivot/insert.csv");
+			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+			final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
+
+			final DBWriter dbWriter = session.getDBWriter();
+			dbWriter.insert(executionMonitor, table, insertParameters);
+			int actualRowNumbers = m_database.getValidator().queryRowNumbers("dailyincome", "");
+			Assert.assertThat(actualRowNumbers, Matchers.is(28));
+
+			DBStatementManipulator statementManipulator = session.getDBStatmentManipulator();
+			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+
+			final List<String> groupByColumns = Arrays.asList("vendorid");
+
+			SQLQuery metadataQuery = new SQLQuery(
+					"SELECT " + statementManipulator.quoteIdentifier("incomeday") + " FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+			DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(executionMonitor, metadataQuery);
+
+			DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
+			DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
+
+			final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
+			pivotElements.put(columnSpec, new HashSet<>(Arrays.asList("THU", "TUE", "WED", "SAT", "FRI", "SUN", "MON")));
+
+			final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+			aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+
+			final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
+
+			PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
+
+			// when
+			SQLQuery pivotQuery = session.getDBStatmentGenerator().createPivotStatement(pivotParameters);
+
+			// then
+			try (Statement stmt = session.getConnection().createStatement(); ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
+
+				ResultSetMetaData metadata = rs.getMetaData();
+
+				int columnCount = metadata.getColumnCount();
+
+				assertThat(columnCount, CoreMatchers.is(8));
+				assertThat(metadata.getColumnName(4), CoreMatchers.is("WED+AVG(incomeamount)"));
+
+				Object[][] values = readDataWithReordering(rs, columnCount);
+
+				assertThat(values[1][0], CoreMatchers.is("SPIKE"));
+				assertThat(values[1][3], CoreMatchers.is(500));
+				assertThat(values[2][5], CoreMatchers.is(900));
+				assertThat(values[0][7], CoreMatchers.is(300));
+
+			}
+		}
+	}
+
+	public Object[][] readDataWithReordering(ResultSet rs, int columnCount) throws SQLException {
+
+		Object[][] values = new Object[3][8];
+
+		String[] columnsNames = new String[] {"THU+AVG(incomeamount)", "TUE+AVG(incomeamount)", "WED+AVG(incomeamount)", "SAT+AVG(incomeamount)",
+				"FRI+AVG(incomeamount)", "SUN+AVG(incomeamount)", "MON+AVG(incomeamount)" };
+
+		List<String> nameOrders = Arrays.asList("JOHNS", "SPIKE", "FREDS");
+
+		while (rs.next()) {
+
+			String name = rs.getString(1);
+			int index = nameOrders.indexOf(name);
+			values[index][0] = name;
+
+			for (int j = 1; j < columnCount; j++) {
+				values[index][j] = rs.getInt(columnsNames[j-1]);
+			}
+		}
+
+		return values;
+	}
+
+}

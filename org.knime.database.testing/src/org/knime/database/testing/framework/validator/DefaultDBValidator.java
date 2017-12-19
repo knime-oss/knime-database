@@ -1,0 +1,99 @@
+package org.knime.database.testing.framework.validator;
+
+import static java.lang.Boolean.FALSE;
+import static java.lang.Boolean.TRUE;
+
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Random;
+
+import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.testing.framework.DBValidator;
+
+/**
+ *
+ * @author Viktor Buria, KNIME.com
+ */
+public class DefaultDBValidator implements DBValidator {
+
+	final protected Connection m_connection;
+	final protected DatabaseMetaData m_metaData;
+
+	private final Random m_random = new Random();
+
+	/**
+	 * Constructor for class DefaultDBValidator.
+	 *
+	 * @param connection
+	 * @throws SQLException
+	 */
+	public DefaultDBValidator(final Connection connection) throws SQLException {
+		m_connection = connection;
+		m_metaData = m_connection.getMetaData();
+	}
+
+	@Override
+	public void verifyMetadata(final MetadataConsumer consumer) throws SQLException {
+		consumer.verify(m_metaData);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public String getValidationQuery() {
+		return KNIMEDBProperties.DEFAULT_PROPERTIES.getValidateConnectionQuery().getQuery();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public Boolean hasTable(final String tableName) throws SQLException {
+		final String sql = forMetadataOnly("SELECT 1 as tmpcol FROM " + quoteIdentifier(tableName));
+		try (Statement statement = m_connection.createStatement(); ResultSet rs = m_connection.createStatement().executeQuery(sql)) {
+			return TRUE;
+		} catch (final Exception e) {
+			return FALSE;
+		}
+
+	}
+
+	protected String quoteIdentifier(String identifier) {
+		return "\"" + identifier + "\"";
+	}
+
+	protected String forMetadataOnly(final String sql) {
+		return "SELECT * FROM (" + sql + ") " + getTempTableName() + " WHERE (1 = 0)";
+	}
+
+	protected final String getTempTableName() {
+		return "tempTable_" + Math.abs(m_random.nextLong());
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
+
+		String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), whereClause);
+
+		try (Statement stmt = m_connection.createStatement(); ResultSet rs = stmt.executeQuery(query)) {
+			int count = 0;
+			while (rs.next()) {
+				count++;
+			}
+			return count;
+		}
+	}
+
+	@Override
+	public String getDatabaseProductName() throws SQLException {
+		return m_metaData.getDatabaseProductName();
+	}
+
+}

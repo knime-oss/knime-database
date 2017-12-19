@@ -27,7 +27,7 @@ import org.knime.database.metadata.model.DBTableName;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.knime.database.structure.DropTableParameters;
-import org.knime.database.test.AbstractTest;
+import org.knime.database.testing.framework.AbstractTest;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;

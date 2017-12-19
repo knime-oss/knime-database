@@ -39,7 +39,7 @@ import org.knime.database.api.session.DBSessionProviderFactory;
 import org.knime.database.api.session.KNIMEDBProperties;
 import org.knime.database.api.session.connection.ConnectionProvider;
 import org.knime.database.api.session.transaction.TransactionHandler;
-import org.knime.database.test.AbstractTest;
+import org.knime.database.testing.framework.AbstractTest;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;

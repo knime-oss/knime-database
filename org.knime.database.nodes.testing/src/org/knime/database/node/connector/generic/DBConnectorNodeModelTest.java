@@ -40,7 +40,7 @@ import org.knime.database.api.DBType;
 import org.knime.database.api.session.DBSession;
 import org.knime.database.api.session.DBSessionID;
 import org.knime.database.api.session.KNIMEDBProperties;
-import org.knime.database.node.AbstractNodeModelTest;
+import org.knime.database.node.testing.framework.AbstractNodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionCache;
 

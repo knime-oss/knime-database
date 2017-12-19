@@ -70,7 +70,7 @@ import org.knime.database.api.writer.InsertParameters;
 import org.knime.database.api.writer.dml.DMLResult;
 import org.knime.database.metadata.model.DBTableName;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.io.typeconverter.TypeConverterTableRow;
+import org.knime.database.node.component.typeconverter.TypeConverterTableRow;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;

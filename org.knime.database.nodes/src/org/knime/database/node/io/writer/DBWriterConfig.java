@@ -56,8 +56,8 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.metadata.dialog.SettingsModelDBMetadata;
-import org.knime.database.node.io.typeconverter.datatype.SettingsModelDataToSQLTypeConverter;
+import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.node.component.typeconverter.datatype.SettingsModelDataToSQLTypeConverter;
 
 /**
  *

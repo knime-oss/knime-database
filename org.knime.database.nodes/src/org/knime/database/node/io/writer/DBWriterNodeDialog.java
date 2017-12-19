@@ -62,10 +62,10 @@ import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.metadata.dialog.DBTableSelectorDialogComponent;
-import org.knime.database.node.io.typeconverter.TypeConverterDialogComponent;
-import org.knime.database.node.io.typeconverter.TypeConverterHelper;
-import org.knime.database.node.io.typeconverter.datatype.DataToSQLTypeConverterHelper;
+import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
+import org.knime.database.node.component.typeconverter.TypeConverterDialogComponent;
+import org.knime.database.node.component.typeconverter.TypeConverterHelper;
+import org.knime.database.node.component.typeconverter.datatype.DataToSQLTypeConverterHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**

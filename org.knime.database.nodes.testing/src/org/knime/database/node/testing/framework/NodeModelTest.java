@@ -31,21 +31,15 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.node.testing.framework.invoker.NodeModelInvoker;
 import org.mockito.Mockito;
 
-@SuppressWarnings("javadoc")
-public abstract class AbstractNodeModelTest<M extends NodeModel> {
+public abstract class NodeModelTest<M extends NodeModel> extends NodeTest<M> {
 
-	protected final NodeFactory<M> m_nodeFactory;
 	protected M m_nodeModel;
-	protected NodeModelInvoker m_nodeModelInvoker;
+	private NodeModelInvoker m_nodeModelInvoker;
+
 	protected ExecutionContext m_context;
-
-	abstract protected NodeFactory<M> createNodeFactory();
-
-	protected AbstractNodeModelTest() {
-		m_nodeFactory = createNodeFactory();
-	}
 
 	@After
 	public void tearDownNode() throws Throwable {
@@ -54,7 +48,7 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 		}
 	}
 
-	/*************************** DSL for testing ***************************/
+	/*************************** DSL ***************************/
 
 	/**
 	 * Drop previous NodeModel and create new one
@@ -75,11 +69,11 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 		registerNodeModel();
 	}
 
-	protected PortObjectSpec[] connectToInPort(final PortObjectSpec[] portSpecs) throws Throwable {
+	protected PortObjectSpec[] connectToInPorts(final PortObjectSpec[] portSpecs) throws Throwable {
 		return m_nodeModelInvoker.configureModel(portSpecs);
 	}
 
-	protected void removeInPort() throws Throwable {
+	protected void removeInPorts() throws Throwable {
 		m_nodeModelInvoker.resetModel();
 	}
 
@@ -87,7 +81,12 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 		m_nodeModelInvoker.saveSettingsTo(settings);
 	}
 
-	protected PortObjectSpec[] applyConfiureDialog(final NodeSettingsRO settings, final PortObjectSpec[] portObjectSpecs) throws Throwable {
+	protected void validateConfigureDialog(final NodeSettingsRO settings) throws Throwable {
+		m_nodeModelInvoker.validateSettings(settings);
+	}
+
+	protected PortObjectSpec[] closeConfiureDialog(final NodeSettingsRO settings, final PortObjectSpec[] portObjectSpecs) throws Throwable {
+		validateConfigureDialog(settings);
 		m_nodeModelInvoker.resetModel();
 		m_nodeModelInvoker.loadSettingsFrom(settings);
 		return m_nodeModelInvoker.configureModel(portObjectSpecs);
@@ -102,7 +101,7 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 		// execute Node
 		final PortObject[] result = m_nodeModelInvoker.executeModel(fixedPOs, m_context);
 
-		//remove first element from the result (VariableConstants port)
+		// remove first element from the result (VariableConstants port)
 		return Arrays.copyOfRange(result, 1, result.length);
 	}
 
@@ -128,20 +127,15 @@ public abstract class AbstractNodeModelTest<M extends NodeModel> {
 	private void registerNodeModel() {
 		m_nodeModel = m_nodeFactory.createNodeModel();
 		m_nodeModelInvoker = new NodeModelInvoker(m_nodeModel);
-		m_context = spyExecutionContext();
+		m_context = spyExecutionContext(m_nodeFactory);
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes", "deprecation" })
-	private ExecutionContext spyExecutionContext() {
+	private ExecutionContext spyExecutionContext(final NodeFactory<M> nodeFactory) {
 		final NodeProgressMonitor progMon = Mockito.mock(NodeProgressMonitor.class);
-		final Node node = new Node((NodeFactory) m_nodeFactory);
+		final Node node = new Node((NodeFactory) nodeFactory);
 		final ExecutionContext executionContext = new ExecutionContext(progMon, node);
 		return Mockito.spy(executionContext);
 	}
-
-	/*private ExecutionMonitor mockExecutionMonitor() {
-		final ExecutionMonitor executionMonitor = Mockito.mock(ExecutionMonitor.class);
-		return executionMonitor;
-	}*/
 
 }

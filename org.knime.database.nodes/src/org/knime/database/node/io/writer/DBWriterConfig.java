@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.io.writer;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
@@ -113,6 +114,27 @@ public class DBWriterConfig implements Cloneable {
         m_batchSizeModel.saveSettingsTo(settings);
         m_failOnErrorModel.saveSettingsTo(settings);
         m_typeConverterModel.saveSettingsTo(settings);
+    }
+
+    /**
+     * Validate settings before a loading
+     *
+     * @param settings NodeSettings
+     * @throws InvalidSettingsException
+     */
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        m_tableSelectorModel.validateSettings(settings);
+        m_batchSizeModel.validateSettings(settings);
+        m_failOnErrorModel.validateSettings(settings);
+        m_typeConverterModel.validateSettings(settings);
+
+        // check table name
+        final SettingsModelDBMetadata tmpTableSelector = m_tableSelectorModel.createCloneWithValidatedValue(settings);
+        final String table = tmpTableSelector.getTable();
+        if (StringUtils.isBlank(table)) {
+            throw new InvalidSettingsException("Configure node and enter a valid table name.");
+        }
+
     }
 
     /**

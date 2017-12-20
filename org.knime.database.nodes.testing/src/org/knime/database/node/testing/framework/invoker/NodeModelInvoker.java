@@ -16,12 +16,9 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node.testing.framework;
+package org.knime.database.node.testing.framework.invoker;
 
 import java.io.File;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.Objects;
 
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -38,12 +35,7 @@ import org.knime.core.node.workflow.ExecutionEnvironment;
  * @author Viktor Buria, KNIME
  */
 @SuppressWarnings("javadoc")
-public class NodeModelInvoker {
-
-	private static final Object[] NO_PARAMETERS = new Object[0];
-	private static final Class<?>[] NO_PARAMETER_TYPES = new Class[0];
-
-	private final NodeModel m_nodeModel;
+public class NodeModelInvoker extends ObjectInvoker<NodeModel> {
 
 	/**
 	 * Constructor
@@ -52,12 +44,15 @@ public class NodeModelInvoker {
 	 *            wrapped {@link NodeModel} instance
 	 */
 	public NodeModelInvoker(final NodeModel nodeModel) {
-		Objects.requireNonNull(nodeModel, "nodeModel must not be null");
-		m_nodeModel = nodeModel;
+		super(nodeModel);
 	}
 
 	public void saveSettingsTo(final NodeSettingsWO settings) throws Throwable {
 		invokeMethod("saveSettingsTo", new Class[] { NodeSettingsWO.class }, new Object[] { settings });
+	}
+
+	public void validateSettings(final NodeSettingsRO settings) throws Throwable {
+		invokeMethod("validateSettings", new Class[] { NodeSettingsRO.class }, new Object[] { settings });
 	}
 
 	public void loadSettingsFrom(final NodeSettingsRO settings) throws Throwable {
@@ -91,39 +86,6 @@ public class NodeModelInvoker {
 
 	public String getWarningMessage() throws Throwable {
 		return (String) invokeMethod("getWarningMessage", NO_PARAMETER_TYPES, NO_PARAMETERS);
-	}
-
-	/*********************** private members ***********************/
-
-	@FunctionalInterface
-	private interface MethodSupplier {
-		Method getMethod(Class<?> clazz) throws NoSuchMethodException, SecurityException;
-	}
-
-	private Object invokeMethod(final String methodName, final Class<?>[] parameterTypes, final Object[] parameters) throws Throwable {
-		final Method method = findMethod(m_nodeModel.getClass(), c -> c.getDeclaredMethod(methodName, parameterTypes));
-		try {
-			return method.invoke(m_nodeModel, parameters);
-		} catch (final InvocationTargetException ite) {
-			throw ite.getTargetException();
-		}
-	}
-
-	private Method findMethod(final Class<?> lastClazz, final MethodSupplier methodSupplier) throws NoSuchMethodException, SecurityException {
-		Class<?> clazz = lastClazz;
-		NoSuchMethodException noMethodException = null;
-		while (clazz != null) {
-			final Method method;
-			try {
-				method = methodSupplier.getMethod(clazz);
-				method.setAccessible(true);
-				return method;
-			} catch (final NoSuchMethodException e) {
-				noMethodException = e;
-			}
-			clazz = clazz.getSuperclass();
-		}
-		throw noMethodException != null ? noMethodException : new NoSuchMethodException("Can't find method to call");
 	}
 
 }

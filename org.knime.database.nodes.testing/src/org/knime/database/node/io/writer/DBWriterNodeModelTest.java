@@ -27,7 +27,9 @@ import static org.knime.database.node.component.typeconverter.SettingsModelTypeC
 import static org.mockito.Mockito.mock;
 
 import org.junit.Assert;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -39,7 +41,8 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBDataObject;
-import org.knime.database.node.testing.framework.AbstractDBNodeModelTest;
+import org.knime.database.api.session.DBSessionID;
+import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBDataHelper;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -47,7 +50,10 @@ import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 @SuppressWarnings("javadoc")
-public class DBWriterNodeModelTest extends AbstractDBNodeModelTest<DBWriterNodeModel> {
+public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
+
+	@Rule
+	public final ExpectedException thrown = ExpectedException.none();
 
 	@Override
 	protected NodeFactory<DBWriterNodeModel> createNodeFactory() {
@@ -64,38 +70,84 @@ public class DBWriterNodeModelTest extends AbstractDBNodeModelTest<DBWriterNodeM
 	}
 
 	@Test
-	public void canConnectToInPort() throws Throwable {
+	public void throwException_whenConnectToInPort_andWrongInputPortType() throws Throwable {
+		// given
+		createNodeWithInputPorts();
+
+		// expect
+		thrown.expect(IllegalArgumentException.class);
+		thrown.expectMessage("Wrong input port specifications");
+
+		// when
+		connectToInPorts(new PortObjectSpec[] { getDataTableSpec(), new DBDataPortObjectSpec(new DBSessionID("Any ID"), mock(DBDataObject.class)) });
+	}
+
+	@Test
+	public void throwException_whenConnectToInPort_andNoDBSession() throws Throwable {
+		// given
+		createNodeWithInputPorts();
+
+		// expect
+		thrown.expect(InvalidSettingsException.class);
+		thrown.expectMessage("No valid database session provided");
+
+		// when
+		connectToInPorts(new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
+	}
+
+	@Test
+	public void throwException_whenConnectToInPort_andTableNameNotProvided() throws Throwable {
 		// given
 		registerDBSession();
 		createNodeWithInputPorts();
 
-		// when
-		final PortObjectSpec[] portObjectSpec = connectToInPort(new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
+		// expect
+		thrown.expect(InvalidSettingsException.class);
+		thrown.expectMessage("enter a valid table name");
 
-		// then
-		assertThat(portObjectSpec, arrayWithSize(0));
+		// when
+		connectToInPorts(new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
 	}
 
-	@Test(expected = InvalidSettingsException.class)
-	public void shouldThrowException_whenInputPortsToConnectAreInvalid() throws Throwable {
+	@Test
+	public void throwException_whenValidateConfigureDialog_andTableNameNotProvided() throws Throwable {
 		// given
+		registerDBSession();
 		createNodeWithInputPorts();
+		try {
+			connectToInPorts(new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
+		} catch (final InvalidSettingsException e) {
+			// ignore invalid table name
+		}
+
+		final NodeSettings settings = new NodeSettings("node_settings");
+		openConfigureDialog(settings);
+
+		// expect
+		thrown.expect(InvalidSettingsException.class);
+		thrown.expectMessage("enter a valid table name");
 
 		// when
-		connectToInPort(new PortObjectSpec[] { getDataTableSpec(), new DBDataPortObjectSpec(SESSION_ID, mock(DBDataObject.class)) });
+		validateConfigureDialog(settings);
 	}
 
 	@Test
 	public void canConfigureNode() throws Throwable {
 		// given
-		canConnectToInPort();
+		registerDBSession();
+		createNodeWithInputPorts();
+		try {
+			connectToInPorts(new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
+		} catch (final InvalidSettingsException e) {
+			// ignore invalid table name
+		}
 
 		final NodeSettings settings = new NodeSettings("node_settings");
 		openConfigureDialog(settings);
 
 		// when
 		updateDialogSettings(settings);
-		final PortObjectSpec[] portObjectSpec = applyConfiureDialog(settings, new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
+		final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
 
 		// then
 		assertThat(portObjectSpec, arrayWithSize(0));

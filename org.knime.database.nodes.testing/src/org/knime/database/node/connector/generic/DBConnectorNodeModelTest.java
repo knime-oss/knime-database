@@ -40,12 +40,12 @@ import org.knime.database.api.DBType;
 import org.knime.database.api.session.DBSession;
 import org.knime.database.api.session.DBSessionID;
 import org.knime.database.api.session.KNIMEDBProperties;
-import org.knime.database.node.testing.framework.AbstractNodeModelTest;
+import org.knime.database.node.testing.framework.NodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionCache;
 
 @SuppressWarnings({ "javadoc" })
-public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorNodeModel> {
+public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel> {
 
 	@Rule
 	public TemporaryFolder m_nodeInternDir = new TemporaryFolder();
@@ -83,7 +83,7 @@ public class DBConnectorNodeModelTest extends AbstractNodeModelTest<DBConnectorN
 
 		// when
 		updateDialogSettings(settings);
-		final PortObjectSpec[] actualPortSpec = applyConfiureDialog(settings, new PortObjectSpec[0]);
+		final PortObjectSpec[] actualPortSpec = closeConfiureDialog(settings, new PortObjectSpec[0]);
 
 		// then
 		assertThat(actualPortSpec, arrayWithSize(1));

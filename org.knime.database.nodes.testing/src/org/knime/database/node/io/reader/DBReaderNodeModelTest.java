@@ -41,14 +41,14 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBDataObject;
-import org.knime.database.node.testing.framework.AbstractDBNodeModelTest;
+import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBDataHelper;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 @SuppressWarnings("javadoc")
-public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeModel> {
+public class DBReaderNodeModelTest extends DBNodeModelTest<DBReaderNodeModel> {
 
 	@Override
 	protected NodeFactory<DBReaderNodeModel> createNodeFactory() {
@@ -71,7 +71,7 @@ public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeM
 		createNodeWithInputPorts();
 
 		// when
-		final PortObjectSpec[] portObjectSpec = connectToInPort(new PortObjectSpec[] { getDataPortObjectSpec() });
+		final PortObjectSpec[] portObjectSpec = connectToInPorts(new PortObjectSpec[] { getDataPortObjectSpec() });
 
 		// then
 		assertThat(portObjectSpec, Matchers.arrayWithSize(1));
@@ -88,7 +88,7 @@ public class DBReaderNodeModelTest extends AbstractDBNodeModelTest<DBReaderNodeM
 
 		// when
 		updateDialogSettings(settings);
-		final PortObjectSpec[] portObjectSpec = applyConfiureDialog(settings, new PortObjectSpec[] { getDataPortObjectSpec() });
+		final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[] { getDataPortObjectSpec() });
 
 		// then
 		assertThat(portObjectSpec, arrayWithSize(1));

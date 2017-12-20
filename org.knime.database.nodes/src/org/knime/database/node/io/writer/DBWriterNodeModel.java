@@ -54,6 +54,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.BufferedDataTable;
@@ -96,9 +97,22 @@ public class DBWriterNodeModel extends DBNodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        // checking type of  input ports
         if (isClassNotEqual(inSpecs[0], DataTableSpec.class)
             || isClassNotEqual(inSpecs[1], DBSessionPortObjectSpec.class)) {
-            throw new InvalidSettingsException("Wrong input port specifications");
+            throw new IllegalArgumentException("Wrong input port specifications");
+        }
+
+        // DB Session should be present
+        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)inSpecs[1];
+        if (!sessionSpec.isSessionExists()) {
+            throw new InvalidSettingsException("No valid database session provided via second input port");
+        }
+
+        // check output table name
+        final String table = m_config.getTableSelector().getTable();
+        if (StringUtils.isBlank(table)) {
+            throw new InvalidSettingsException("Configure node and enter a valid table name.");
         }
 
         return null;
@@ -121,10 +135,9 @@ public class DBWriterNodeModel extends DBNodeModel {
         final DataTableRowInput rowInput = new DataTableRowInput(dataTable);
 
         final KNIME2DBTypeConverterFactory[] converters = getConverters(dbSession.getTypeConverterRegistry());
-        final InsertParameters insertParameters =
-            new InsertParameters(batchSize, failOnError, rowInput, converters);
+        final InsertParameters insertParameters = new InsertParameters(batchSize, failOnError, rowInput, converters);
 
-        exec.setMessage("Execute writing...");
+        exec.setMessage("Writing data...");
         final DMLResult result = dbSession.getDBWriter().insert(exec, tableName, insertParameters);
         if (result.hasWarnings()) {
             //TODO: Could be more then one warning. How to show it?
@@ -170,7 +183,7 @@ public class DBWriterNodeModel extends DBNodeModel {
      */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-
+        m_config.validateSettings(settings);
     }
 
     /**

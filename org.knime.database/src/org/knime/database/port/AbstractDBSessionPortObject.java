@@ -49,7 +49,6 @@
 package org.knime.database.port;
 
 import java.util.Objects;
-import java.util.function.Supplier;
 
 import org.knime.database.api.session.DBSession;
 import org.knime.database.api.session.DBSessionID;
@@ -87,14 +86,18 @@ public class AbstractDBSessionPortObject {
     }
 
     /**
+     * @return <code>true</code> when DB session was created, otherwise <code>false</code>
+     */
+    public boolean isSessionExists() {
+        return DBSessionCache.getInstance().get(m_sessionID).isPresent();
+    }
+
+    /**
      * @return the {@link DBSession}
      */
     public DBSession getDBSession() {
-        return DBSessionCache.getInstance().get(m_sessionID).orElseGet(new Supplier<DBSession>() {
-            @Override
-            public DBSession get() {
-                throw new IllegalStateException("DBSession with ID: " + m_sessionID + " not found in DBSessionCache");
-            }
+        return DBSessionCache.getInstance().get(m_sessionID).orElseGet(() -> {
+            throw new IllegalStateException("DBSession with ID: " + m_sessionID + " not found in DBSessionCache");
         });
     }
 

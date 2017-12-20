@@ -23,11 +23,24 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Properties;
 
+import org.knime.core.util.Version;
+import org.knime.database.api.DBType;
+import org.knime.database.api.session.DBSession;
+import org.knime.database.api.session.DBSessionID;
+import org.knime.database.api.session.DBSessionInformation;
+import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.api.session.connection.DBConnectionProperties;
+import org.knime.database.api.session.connection.JdbcProperties;
 import org.knime.database.api.session.driver.DBDriverWrapper;
+import org.knime.database.api.session.driver.DriverDefinition;
+import org.knime.database.session.DBSessionCache;
+import org.knime.database.session.DefaultDBSessionInformation;
 import org.knime.database.session.driver.DefaultDriverRegistry;
 
 /**
@@ -37,28 +50,25 @@ import org.knime.database.session.driver.DefaultDriverRegistry;
  */
 public class DBHelper {
 
-	public static final String JDBC_URL = "jdbc:h2:mem:test";
+	/**
+	 * Default Session ID for tests
+	 */
+	public static final DBSessionID SESSION_ID = new DBSessionID("test_h2_session");
 
-	public static final DBDriverWrapper DRIVER = DefaultDriverRegistry.getInstance().getDriver("H2 driver");
+	private static final String JDBC_URL = "jdbc:h2:mem:test";
+
+	private static final DBDriverWrapper DRIVER = DefaultDriverRegistry.getInstance().getDriver("H2 driver");
 
 	private static Connection m_connection;
 
-	private static synchronized Connection getConnection() throws SQLException {
-		if (m_connection == null) {
-			final Properties jdbcProperties = new Properties();
-			m_connection = DRIVER.getDriver().connect(JDBC_URL, jdbcProperties);
-		}
-		return m_connection;
-	}
-
-	public static void execute(final String sql) throws SQLException {
+	public static synchronized void execute(final String sql) throws SQLException {
 		Objects.requireNonNull(sql, "sql string must not be empty");
 		try (final Statement statement = getConnection().createStatement()) {
 			statement.execute(sql);
 		}
 	}
 
-	public static Object[][] executeQuery(final String sql) throws SQLException {
+	public static synchronized Object[][] executeQuery(final String sql) throws SQLException {
 		Objects.requireNonNull(sql, "sql string must not be empty");
 		final List<Object[]> result = new ArrayList<>();
 		try (final Statement statement = getConnection().createStatement(); final ResultSet rs = statement.executeQuery(sql)) {
@@ -75,13 +85,44 @@ public class DBHelper {
 		return result.toArray(new Object[result.size()][]);
 	}
 
-	public static void disposeDatabase() throws SQLException {
-		if (m_connection != null) {
+	/**
+	 * Register default DB Session for testing purpose
+	 */
+	public static synchronized void registerDBSession() {
+		final DriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
+		final DBConnectionProperties connProperties = new DBConnectionProperties(DBHelper.JDBC_URL, "", "");
+		final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
+		final JdbcProperties jdbcProperties = new JdbcProperties(Collections.emptyMap());
+		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, new Version(1, 0, 0), SESSION_ID, driverDefinition, connProperties,
+				knimeProperties, jdbcProperties);
+
+		DBSessionCache.getInstance().getOrCreate(sessionInfo);
+	}
+
+	/**
+	 * Clean-up database
+	 *
+	 * @throws SQLException
+	 */
+	public static synchronized void disposeDatabase() throws SQLException {
+		final Optional<DBSession> session = DBSessionCache.getInstance().get(SESSION_ID);
+		if (session.isPresent() || m_connection != null) {
 			try (final Connection connection = getConnection(); final Statement statement = connection.createStatement()) {
 				statement.execute("DROP ALL OBJECTS");
 			}
 		}
+		DBSessionCache.getInstance().destroy(SESSION_ID);
 		m_connection = null;
+	}
+
+	/************************** private methods **************************/
+
+	private static synchronized Connection getConnection() throws SQLException {
+		if (m_connection == null) {
+			final Properties jdbcProperties = new Properties();
+			m_connection = DRIVER.getDriver().connect(JDBC_URL, jdbcProperties);
+		}
+		return m_connection;
 	}
 
 }

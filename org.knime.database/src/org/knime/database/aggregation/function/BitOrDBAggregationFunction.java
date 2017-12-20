@@ -61,9 +61,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class BitOrDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "BIT_OR";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.BitOrDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.BitOrDBAggregationFunction();
+        private static final BitOrDBAggregationFunction INSTANCE = new BitOrDBAggregationFunction();
 
         /**
          * {@inheritDoc}

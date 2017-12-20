@@ -63,14 +63,19 @@ import org.knime.database.aggregation.function.parameter.StringParameterSettings
 
 /**
  *
- * Abstract class on top of the {@link AbstractColumnFunctionSelectDBAggregationFunction} class. Allowing to set a parameter after selecting
- * another column. (Often used for statistics in databases such as Oracle.) And also allows entering a string parameter.
+ * Abstract class on top of the {@link AbstractColumnFunctionSelectDBAggregationFunction} class. Allowing to set a
+ * parameter after selecting another column. (Often used for statistics in databases such as Oracle.) And also allows
+ * entering a string parameter.
+ * 
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */
-public abstract class  AbstractColumnFunctionSelectOptionalParameterAggregationFunction extends AbstractColumnFunctionSelectDBAggregationFunction {
+public abstract class AbstractColumnFunctionSelectOptionalParameterAggregationFunction
+    extends AbstractColumnFunctionSelectDBAggregationFunction {
     private StringParameterSettingsPanel m_stringParameterSettingsPanel;
+
     private StringParameterSettings m_stringParameterSettings;
+
     private String m_stringParameterLabel;
 
     /**
@@ -84,9 +89,10 @@ public abstract class  AbstractColumnFunctionSelectOptionalParameterAggregationF
      * @param stringParameterDefault The default parameter for the parameter
      */
     @SafeVarargs
-    protected AbstractColumnFunctionSelectOptionalParameterAggregationFunction(final String selectionLabel, final String defaultSelection,
-        final List<String> functions, final String stringParameterLabel, final String stringParameterDefault, final String colLabel,
-        final String defaultColName, final Class<? extends DataValue>... classFilter) {
+    protected AbstractColumnFunctionSelectOptionalParameterAggregationFunction(final String selectionLabel,
+        final String defaultSelection, final List<String> functions, final String stringParameterLabel,
+        final String stringParameterDefault, final String colLabel, final String defaultColName,
+        final Class<? extends DataValue>... classFilter) {
         super(selectionLabel, defaultSelection, functions, colLabel, defaultColName, classFilter);
 
         m_stringParameterLabel = stringParameterLabel;
@@ -132,7 +138,7 @@ public abstract class  AbstractColumnFunctionSelectOptionalParameterAggregationF
      */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
+        throws NotConfigurableException {
         super.loadSettingsFrom(settings, spec);
         verifySettingsPanel();
         m_stringParameterSettingsPanel.loadSettingsFrom(settings, spec);
@@ -143,7 +149,8 @@ public abstract class  AbstractColumnFunctionSelectOptionalParameterAggregationF
      */
     private void verifySettingsPanel() {
         if (m_stringParameterSettingsPanel == null) {
-            m_stringParameterSettingsPanel = new StringParameterSettingsPanel(m_stringParameterSettings, m_stringParameterLabel);
+            m_stringParameterSettingsPanel =
+                new StringParameterSettingsPanel(m_stringParameterSettings, m_stringParameterLabel);
         }
     }
 

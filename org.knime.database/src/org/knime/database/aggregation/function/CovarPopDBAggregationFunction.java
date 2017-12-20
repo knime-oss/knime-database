@@ -29,13 +29,15 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * COmputes the co variance of two columns.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public class CovarPopDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 
     private static final String ID = "COVAR_POP";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -50,7 +52,7 @@ public class CovarPopDBAggregationFunction extends AbstractColumnDBAggregationFu
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.CovarPopDBAggregationFunction();
+            return new CovarPopDBAggregationFunction();
         }
     }
 

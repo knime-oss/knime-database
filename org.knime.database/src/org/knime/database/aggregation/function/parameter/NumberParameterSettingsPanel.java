@@ -45,7 +45,6 @@
 
 package org.knime.database.aggregation.function.parameter;
 
-
 import java.awt.*;
 
 import javax.swing.*;
@@ -57,7 +56,6 @@ import org.knime.core.node.defaultnodesettings.DialogComponentNumberEdit;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.database.aggregation.function.parameter.NumberParameterSettings;
 
-
 /**
  * {@link JPanel} that allows the user to specify layout mapping settings.
  *
@@ -67,6 +65,7 @@ import org.knime.database.aggregation.function.parameter.NumberParameterSettings
 public class NumberParameterSettingsPanel extends JPanel {
 
     private static final long serialVersionUID = 1;
+
     private final DialogComponentNumberEdit m_numberComponent;
 
     /**
@@ -81,23 +80,21 @@ public class NumberParameterSettingsPanel extends JPanel {
         c.gridy = 0;
         final SettingsModelDoubleBounded parameterModel = settings.getModel();
         m_numberComponent = new DialogComponentNumberEdit(parameterModel, label);
-        rootPanel.add(m_numberComponent.getComponentPanel(),
-            c);
+        rootPanel.add(m_numberComponent.getComponentPanel(), c);
         add(rootPanel);
     }
 
     /**
-     * Read value(s) of this dialog component from the configuration object.
-     * This method will be called by the dialog pane only.
+     * Read value(s) of this dialog component from the configuration object. This method will be called by the dialog
+     * pane only.
      *
      * @param settings the <code>NodeSettings</code> to read from
      * @param spec the input {@link DataTableSpec}
-     * @throws NotConfigurableException If there is no chance for the dialog
-     *             component to be valid (i.e. the settings are valid), e.g. if
-     *             the given spec lacks some important columns or column types.
+     * @throws NotConfigurableException If there is no chance for the dialog component to be valid (i.e. the settings
+     *             are valid), e.g. if the given spec lacks some important columns or column types.
      */
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
-        m_numberComponent.loadSettingsFrom(settings, new DataTableSpec[] {spec});
+        throws NotConfigurableException {
+        m_numberComponent.loadSettingsFrom(settings, new DataTableSpec[]{spec});
     }
 }

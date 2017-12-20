@@ -33,14 +33,16 @@ import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
- * Abstract class that can be used by concatenation functions. It provides a simple dialog that allows to set
- * the concatenation separator.
+ * Abstract class that can be used by concatenation functions. It provides a simple dialog that allows to set the
+ * concatenation separator.
+ * 
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public abstract class AbstractConcatDBAggregationFunction implements DBAggregationFunction {
 
     private ConcatDBAggregationFuntionSettingsPanel m_settingsPanel;
+
     private final ConcatDBAggregationFuntionSettings m_settings;
 
     /**
@@ -57,23 +59,27 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
         return m_settings;
     }
 
+    /**
+     * {@inheritDoc}
+     * 
+     * @since 3.1
+     */
+    @Override
+    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName,
+        final String colName) {
+        return getFunction() + "(" + tableName + "." + manipulator.quoteIdentifier(colName) + ", "
+            + quoteSeparator(getSettings().getSeparator()) + ")";
+    }
 
     /**
      * {@inheritDoc}
+     * 
      * @since 3.1
      */
     @Override
-    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName, final String colName) {
-        return getFunction() + "(" + tableName + "." + manipulator.quoteIdentifier(colName)
-                + ", " + quoteSeparator(getSettings().getSeparator()) + ")";
-    }
-    /**
-     * {@inheritDoc}
-     * @since 3.1
-     */
-    @Override
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName, final String subQuery) {
-        return getFunction() + "((" + subQuery  + "), " + quoteSeparator(getSettings().getSeparator()) + ")";
+    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
+        final String subQuery) {
+        return getFunction() + "((" + subQuery + "), " + quoteSeparator(getSettings().getSeparator()) + ")";
     }
 
     /**
@@ -123,7 +129,7 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
      */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
+        throws NotConfigurableException {
         try {
             m_settings.loadSettingsFrom(settings);
         } catch (InvalidSettingsException e) {

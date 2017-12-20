@@ -65,7 +65,7 @@ public final class MaxByDBAggregationFunction extends AbstractColumnDBAggregatio
 
     private static final String ID = "MAX_BY";
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -80,7 +80,7 @@ public final class MaxByDBAggregationFunction extends AbstractColumnDBAggregatio
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.presto.MaxByDBAggregationFunction();
+            return new MaxByDBAggregationFunction();
         }
     }
 
@@ -90,6 +90,7 @@ public final class MaxByDBAggregationFunction extends AbstractColumnDBAggregatio
     private MaxByDBAggregationFunction() {
         super("Second column: ", null, DoubleValue.class);
     }
+
     /**
      * {@inheritDoc}
      */

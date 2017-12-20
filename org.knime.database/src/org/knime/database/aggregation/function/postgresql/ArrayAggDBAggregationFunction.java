@@ -62,9 +62,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class ArrayAggDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "ARRAY_AGG";
 
-    /**Factory for {@link org.knime.database.aggregation.function.postgresql.ArrayAggDBAggregationFunction}.*/
+    /** Factory for {@link org.knime.database.aggregation.function.postgresql.ArrayAggDBAggregationFunction}. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.postgresql.ArrayAggDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.postgresql.ArrayAggDBAggregationFunction();
+        private static final ArrayAggDBAggregationFunction INSTANCE = new ArrayAggDBAggregationFunction();
 
         /**
          * {@inheritDoc}

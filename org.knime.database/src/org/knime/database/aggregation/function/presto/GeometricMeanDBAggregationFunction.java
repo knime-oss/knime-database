@@ -63,9 +63,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class GeometricMeanDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "GEOMETRIC_MEAN";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.presto.GeometricMeanDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.presto.GeometricMeanDBAggregationFunction();
+        private static final GeometricMeanDBAggregationFunction INSTANCE = new GeometricMeanDBAggregationFunction();
 
         /**
          * {@inheritDoc}

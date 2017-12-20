@@ -64,7 +64,7 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class ChecksumDBAggregationFunction extends AbstractDistinctDBAggregationFunction {
     private static final String LABEL = "CHECKSUM_AGG";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -79,7 +79,7 @@ public final class ChecksumDBAggregationFunction extends AbstractDistinctDBAggre
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.sqlserver.ChecksumDBAggregationFunction();
+            return new ChecksumDBAggregationFunction();
         }
     }
 
@@ -120,8 +120,7 @@ public final class ChecksumDBAggregationFunction extends AbstractDistinctDBAggre
      */
     @Override
     public String getDescription() {
-        return "Returns the checksum of the values in a group. "
-                + "Null values are ignored.";
+        return "Returns the checksum of the values in a group. " + "Null values are ignored.";
     }
 
     /**

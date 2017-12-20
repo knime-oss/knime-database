@@ -65,16 +65,17 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */
-public final class StatsTTestIndepUDBAggregationFunction extends AbstractColumnFunctionSelectOptionalParameterAggregationFunction {
+public final class StatsTTestIndepUDBAggregationFunction
+    extends AbstractColumnFunctionSelectOptionalParameterAggregationFunction {
 
     private static final String ID = "STATS_T_TEST_INDEPU";
 
     private static final String DEFAULT = "TWO_SIDED_SIG";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList("TWO_SIDED_SIG", "ONE_SIDED_SIG", "STATISTIC", "DF"));
+    private static final List<String> RETURN_VALUES =
+        Collections.unmodifiableList(Arrays.asList("TWO_SIDED_SIG", "ONE_SIDED_SIG", "STATISTIC", "DF"));
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -89,7 +90,7 @@ public final class StatsTTestIndepUDBAggregationFunction extends AbstractColumnF
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StatsTTestIndepUDBAggregationFunction();
+            return new StatsTTestIndepUDBAggregationFunction();
         }
 
     }
@@ -98,7 +99,8 @@ public final class StatsTTestIndepUDBAggregationFunction extends AbstractColumnF
      * Constructor.
      */
     private StatsTTestIndepUDBAggregationFunction() {
-        super("Return value: ", DEFAULT, RETURN_VALUES, "High/Upper tail in first column: ", "", "Second column: ", null, DataValue.class);
+        super("Return value: ", DEFAULT, RETURN_VALUES, "High/Upper tail in first column: ", "", "Second column: ",
+            null, DataValue.class);
     }
 
     /**
@@ -147,13 +149,12 @@ public final class StatsTTestIndepUDBAggregationFunction extends AbstractColumnF
 
     /**
      * Returns the description for the return value parameters.
+     *
      * @return Description for return value parameters
      */
     public String getReturnDescription() {
-        return "(TWO_SIDED_SIG: Two-tailed significance of t, "
-            + "STATISTIC: The observed value of t, "
-            + "DF: Degree of freedom, "
-            + "ONE_SIDED_SIG: One-tailed significance of t)";
+        return "(TWO_SIDED_SIG: Two-tailed significance of t, " + "STATISTIC: The observed value of t, "
+            + "DF: Degree of freedom, " + "ONE_SIDED_SIG: One-tailed significance of t)";
     }
 
     /**

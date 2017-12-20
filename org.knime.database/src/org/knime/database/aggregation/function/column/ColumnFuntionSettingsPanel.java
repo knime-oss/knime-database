@@ -45,10 +45,10 @@
 
 package org.knime.database.aggregation.function.column;
 
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 
-import java.awt.*;
-
-import javax.swing.*;
+import javax.swing.JPanel;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataValue;
@@ -56,8 +56,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentColumnNameSelection;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.database.aggregation.function.column.ColumnFuntionSettings;
-
 
 /**
  * {@link JPanel} that allows the user to specify layout mapping settings.
@@ -68,7 +66,9 @@ import org.knime.database.aggregation.function.column.ColumnFuntionSettings;
 public class ColumnFuntionSettingsPanel extends JPanel {
 
     private static final long serialVersionUID = 1;
+
     private final DialogComponentColumnNameSelection m_columnComponent;
+
     /**
      * @param settings the {@link ColumnFuntionSettings} to use
      * @param label label for dialog in front of column name select box
@@ -78,31 +78,29 @@ public class ColumnFuntionSettingsPanel extends JPanel {
     public ColumnFuntionSettingsPanel(final ColumnFuntionSettings settings, final String label,
         final Class<? extends DataValue>... classFilter) {
         final JPanel rootPanel = new JPanel(new GridBagLayout());
-//        rootPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory
-//                .createEtchedBorder(), " Settings "));
+        //        rootPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory
+        //                .createEtchedBorder(), " Settings "));
         final GridBagConstraints c = new GridBagConstraints();
         c.anchor = GridBagConstraints.FIRST_LINE_START;
         c.gridx = 0;
         c.gridy = 0;
         final SettingsModelString xModel = settings.getModel();
         m_columnComponent = new DialogComponentColumnNameSelection(xModel, label, 0, classFilter);
-        rootPanel.add(m_columnComponent.getComponentPanel(),
-            c);
+        rootPanel.add(m_columnComponent.getComponentPanel(), c);
         add(rootPanel);
     }
 
     /**
-     * Read value(s) of this dialog component from the configuration object.
-     * This method will be called by the dialog pane only.
+     * Read value(s) of this dialog component from the configuration object. This method will be called by the dialog
+     * pane only.
      *
      * @param settings the <code>NodeSettings</code> to read from
      * @param spec the input {@link DataTableSpec}
-     * @throws NotConfigurableException If there is no chance for the dialog
-     *             component to be valid (i.e. the settings are valid), e.g. if
-     *             the given spec lacks some important columns or column types.
+     * @throws NotConfigurableException If there is no chance for the dialog component to be valid (i.e. the settings
+     *             are valid), e.g. if the given spec lacks some important columns or column types.
      */
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
-        m_columnComponent.loadSettingsFrom(settings, new DataTableSpec[] {spec});
+        throws NotConfigurableException {
+        m_columnComponent.loadSettingsFrom(settings, new DataTableSpec[]{spec});
     }
 }

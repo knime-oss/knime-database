@@ -71,11 +71,10 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
 
     private static final String DEFAULT = "CHISQ_SIG";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList(DEFAULT, "CHISQ_OBS", "CHISQ_DF", "PHI_COEFFICIENT",
-            "CRAMERS_V", "CONT_COEFFICIENT", "COHENS_K"));
+    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(Arrays.asList(DEFAULT, "CHISQ_OBS",
+        "CHISQ_DF", "PHI_COEFFICIENT", "CRAMERS_V", "CONT_COEFFICIENT", "COHENS_K"));
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -90,7 +89,7 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StatsCrosstabDBAggregationFunction();
+            return new StatsCrosstabDBAggregationFunction();
         }
 
     }
@@ -144,15 +143,13 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
 
     /**
      * Returns the description for the return value parameters.
+     *
      * @return Description for return value parameters
      */
     public String getReturnDescription() {
-        return "(CHISQ_OBS: Observed value of chi-squared, "
-            + "CHISQ_SIG: Significance of observed chi-squared, "
-            + "CHISQ_DF: Degree of freedom for chi-squared, "
-            + "PHI-COEFFICIENT: Phi coefficient, "
-            + "CRAMERS_V: Cramer's V statistic, "
-            + "CONT_COEFFICIENT: Contingency coefficient, "
+        return "(CHISQ_OBS: Observed value of chi-squared, " + "CHISQ_SIG: Significance of observed chi-squared, "
+            + "CHISQ_DF: Degree of freedom for chi-squared, " + "PHI-COEFFICIENT: Phi coefficient, "
+            + "CRAMERS_V: Cramer's V statistic, " + "CONT_COEFFICIENT: Contingency coefficient, "
             + "COHENS_K: Cohen's Kappa)";
     }
 

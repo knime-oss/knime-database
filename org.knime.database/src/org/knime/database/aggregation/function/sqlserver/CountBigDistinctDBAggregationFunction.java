@@ -64,7 +64,8 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public class CountBigDistinctDBAggregationFunction extends AbstractDistinctDBAggregationFunction {
 
     private static final String LABEL = "COUNT_BIG";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -79,7 +80,7 @@ public class CountBigDistinctDBAggregationFunction extends AbstractDistinctDBAgg
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.sqlserver.CountBigDistinctDBAggregationFunction();
+            return new CountBigDistinctDBAggregationFunction();
         }
     }
 

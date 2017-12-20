@@ -45,7 +45,6 @@
 
 package org.knime.database.aggregation.function.parameter;
 
-
 import java.awt.*;
 import java.util.List;
 
@@ -58,7 +57,6 @@ import org.knime.core.node.defaultnodesettings.DialogComponentStringSelection;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.aggregation.function.parameter.SelectFunctionSettings;
 
-
 /**
  * {@link JPanel} that allows the user to specify layout mapping settings.
  *
@@ -68,6 +66,7 @@ import org.knime.database.aggregation.function.parameter.SelectFunctionSettings;
 public class SelectFunctionSettingsPanel extends JPanel {
 
     private static final long serialVersionUID = 1;
+
     private final DialogComponentStringSelection m_parameterComponent;
 
     /**
@@ -84,23 +83,21 @@ public class SelectFunctionSettingsPanel extends JPanel {
         c.gridy = 0;
         final SettingsModelString parameterModel = settings.getModel();
         m_parameterComponent = new DialogComponentStringSelection(parameterModel, label, parameters);
-        rootPanel.add(m_parameterComponent.getComponentPanel(),
-            c);
+        rootPanel.add(m_parameterComponent.getComponentPanel(), c);
         add(rootPanel);
     }
 
     /**
-     * Read value(s) of this dialog component from the configuration object.
-     * This method will be called by the dialog pane only.
+     * Read value(s) of this dialog component from the configuration object. This method will be called by the dialog
+     * pane only.
      *
      * @param settings the <code>NodeSettings</code> to read from
      * @param spec the input {@link DataTableSpec}
-     * @throws NotConfigurableException If there is no chance for the dialog
-     *             component to be valid (i.e. the settings are valid), e.g. if
-     *             the given spec lacks some important columns or column types.
+     * @throws NotConfigurableException If there is no chance for the dialog component to be valid (i.e. the settings
+     *             are valid), e.g. if the given spec lacks some important columns or column types.
      */
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
-        m_parameterComponent.loadSettingsFrom(settings, new DataTableSpec[] {spec});
+        throws NotConfigurableException {
+        m_parameterComponent.loadSettingsFrom(settings, new DataTableSpec[]{spec});
     }
 }

@@ -64,9 +64,10 @@ public final class ApproxCountDistinctDBAggregationFunction extends SimpleDBAggr
     /** Only available starting with OracleDB 12c (12.1.0.2) */
     private static final String ID = "APPROX_COUNT_DISTINCT";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.oracle.ApproxCountDistinctDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.oracle.ApproxCountDistinctDBAggregationFunction();
+        private static final ApproxCountDistinctDBAggregationFunction INSTANCE =
+            new ApproxCountDistinctDBAggregationFunction();
 
         /**
          * {@inheritDoc}
@@ -94,6 +95,8 @@ public final class ApproxCountDistinctDBAggregationFunction extends SimpleDBAggr
     }
 
     private ApproxCountDistinctDBAggregationFunction() {
-        super(ID, "Returns the approximate number of rows that contain distinct vallues. Available starting with OracleDB 12c [12.1.0.2]", DoubleCell.TYPE, DataValue.class);
+        super(ID,
+            "Returns the approximate number of rows that contain distinct vallues. Available starting with OracleDB 12c [12.1.0.2]",
+            DoubleCell.TYPE, DataValue.class);
     }
 }

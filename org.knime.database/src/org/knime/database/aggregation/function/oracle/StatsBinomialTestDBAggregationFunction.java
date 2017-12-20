@@ -71,8 +71,8 @@ public final class StatsBinomialTestDBAggregationFunction
 
     private static final String DEFAULT = "TWO_SIDED_PROB";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList(DEFAULT, "EXACT_PROB", "ONE_SIDED_PROB_OR_MORE", "ONE_SIDED_PROB_OR_LESS"));
+    private static final List<String> RETURN_VALUES = Collections
+        .unmodifiableList(Arrays.asList(DEFAULT, "EXACT_PROB", "ONE_SIDED_PROB_OR_MORE", "ONE_SIDED_PROB_OR_LESS"));
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
@@ -89,7 +89,7 @@ public final class StatsBinomialTestDBAggregationFunction
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StatsBinomialTestDBAggregationFunction();
+            return new StatsBinomialTestDBAggregationFunction();
         }
 
     }
@@ -134,14 +134,13 @@ public final class StatsBinomialTestDBAggregationFunction
         String function = getSelectedFunction();
         if (function.contains("MORE")) {
             function = "ONE_MORE";
-        } else if(function.contains("LESS")) {
+        } else if (function.contains("LESS")) {
             function = "ONE_LESS";
         } else {
             function = function.substring(0, 5);
         }
 
-        return "BINOM" + "_" + getStringParameter() + "_" +
-        getNumberParameter().toString() + "_" + function;
+        return "BINOM" + "_" + getStringParameter() + "_" + getNumberParameter().toString() + "_" + function;
     }
 
     /**
@@ -154,6 +153,7 @@ public final class StatsBinomialTestDBAggregationFunction
 
     /**
      * Returns the description for the return value parameters.
+     *
      * @return Description for return value parameters
      */
     public String getReturnDescription() {

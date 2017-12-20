@@ -62,9 +62,9 @@ public class StatsModeDBAggregationFunction extends SimpleDBAggregationFunction 
 
     private static final String ID = "STATS_MODE";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.oracle.StatsModeDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.oracle.StatsModeDBAggregationFunction();
+        private static final StatsModeDBAggregationFunction INSTANCE = new StatsModeDBAggregationFunction();
 
         /**
          * {@inheritDoc}

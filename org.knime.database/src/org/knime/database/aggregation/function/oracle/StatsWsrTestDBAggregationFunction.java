@@ -70,10 +70,10 @@ public final class StatsWsrTestDBAggregationFunction extends AbstractColumnFunct
 
     private static final String DEFAULT = "TWO_SIDED_SIG";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList(DEFAULT, "ONE_SIDED_SIG","STATISTIC"));
+    private static final List<String> RETURN_VALUES =
+        Collections.unmodifiableList(Arrays.asList(DEFAULT, "ONE_SIDED_SIG", "STATISTIC"));
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -88,7 +88,7 @@ public final class StatsWsrTestDBAggregationFunction extends AbstractColumnFunct
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StatsWsrTestDBAggregationFunction();
+            return new StatsWsrTestDBAggregationFunction();
         }
 
     }
@@ -129,7 +129,7 @@ public final class StatsWsrTestDBAggregationFunction extends AbstractColumnFunct
      */
     @Override
     public String getColumnName() {
-        return "WSR" + "_" + getSelectedParameter().subSequence(0, 3) + "_" + getSelectedColumnName() ;
+        return "WSR" + "_" + getSelectedParameter().subSequence(0, 3) + "_" + getSelectedColumnName();
     }
 
     /**
@@ -142,11 +142,11 @@ public final class StatsWsrTestDBAggregationFunction extends AbstractColumnFunct
 
     /**
      * Returns the description for the return value parameters.
+     *
      * @return Description for return value parameters
      */
     public String getReturnDescription() {
-        return "(STATISTIC: The observed value of Z, "
-            + "ONE_SIDED_SIG: One-tailed significance of Z, "
+        return "(STATISTIC: The observed value of Z, " + "ONE_SIDED_SIG: One-tailed significance of Z, "
             + "TWO_SIDED_SIG: Two-tailed significance of Z)";
     }
 

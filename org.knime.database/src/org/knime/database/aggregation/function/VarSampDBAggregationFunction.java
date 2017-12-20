@@ -34,9 +34,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class VarSampDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "VAR_SAMP";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.VarSampDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.VarSampDBAggregationFunction();
+        private static final VarSampDBAggregationFunction INSTANCE = new VarSampDBAggregationFunction();
 
         /**
          * {@inheritDoc}
@@ -56,8 +56,9 @@ public final class VarSampDBAggregationFunction extends SimpleDBAggregationFunct
     }
 
     private VarSampDBAggregationFunction() {
-        super(ID, "The function computes the sample variance, respectively, of the input values."
+        super(ID,
+            "The function computes the sample variance, respectively, of the input values."
                 + "The function evaluates all input rows matched by the query and is scaled by 1/(N-1)",
-                DoubleCell.TYPE, DoubleValue.class);
+            DoubleCell.TYPE, DoubleValue.class);
     }
 }

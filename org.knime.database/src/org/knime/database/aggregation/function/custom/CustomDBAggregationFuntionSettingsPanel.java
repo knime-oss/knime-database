@@ -45,7 +45,6 @@
 
 package org.knime.database.aggregation.function.custom;
 
-
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -61,7 +60,6 @@ import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.aggregation.function.custom.CustomDBAggregationFuntionSettings;
 
-
 /**
  * {@link JPanel} that allows the user to specify layout mapping settings.
  *
@@ -71,8 +69,11 @@ import org.knime.database.aggregation.function.custom.CustomDBAggregationFuntion
 public class CustomDBAggregationFuntionSettingsPanel extends JPanel {
 
     private static final long serialVersionUID = 1;
+
     private final DialogComponentColumnNameSelection m_secondColumnComponent;
+
     private DialogComponentString m_resultColComponent;
+
     private DialogComponentString m_functionComponent;
 
     /**
@@ -86,16 +87,16 @@ public class CustomDBAggregationFuntionSettingsPanel extends JPanel {
         c.gridx = 0;
         c.gridy = 0;
         //resizing does not work with default dialog components
-//        c.weightx = 1;
-//        c.fill = GridBagConstraints.HORIZONTAL;
+        //        c.weightx = 1;
+        //        c.fill = GridBagConstraints.HORIZONTAL;
         final SettingsModelString functionModel = settings.getFunctionModel();
         m_functionComponent = new DialogComponentString(functionModel, "Function: ", true, 47);
         m_functionComponent.setToolTipText("The place holder '" + CustomDBAggregationFuntionSettings.COLUMN_NAME
             + "' is replaced by the actual column name if present.");
         add(m_functionComponent.getComponentPanel(), c);
         c.gridx++;
-//        c.weightx = 0;
-//        c.fill = GridBagConstraints.NONE;
+        //        c.weightx = 0;
+        //        c.fill = GridBagConstraints.NONE;
         final JButton resetButton = new JButton("Reset");
         resetButton.addActionListener(new ActionListener() {
 
@@ -109,16 +110,16 @@ public class CustomDBAggregationFuntionSettingsPanel extends JPanel {
         c.gridx = 0;
         c.gridwidth = 2;
         m_resultColComponent =
-                new DialogComponentString(settings.getResultColumnNameModel(), "Result column name: ", true, 40);
+            new DialogComponentString(settings.getResultColumnNameModel(), "Result column name: ", true, 40);
         add(m_resultColComponent.getComponentPanel(), c);
         c.gridwidth = 1;
         c.gridx = 0;
         c.gridy++;
         m_secondColumnComponent = new DialogComponentColumnNameSelection(settings.getSecondColumnModel(),
             "Optional second column: ", 0, false, true, DataValue.class);
-        m_secondColumnComponent.setToolTipText("The place holder '"
-            + CustomDBAggregationFuntionSettings.SECOND_COLUMN_NAME
-            + "' is replaced by the actual column name if present.");
+        m_secondColumnComponent
+            .setToolTipText("The place holder '" + CustomDBAggregationFuntionSettings.SECOND_COLUMN_NAME
+                + "' is replaced by the actual column name if present.");
         add(m_secondColumnComponent.getComponentPanel(), c);
         c.gridx++;
         final JButton addPlaceHolderButton = new JButton("Add place holder");
@@ -141,18 +142,17 @@ public class CustomDBAggregationFuntionSettingsPanel extends JPanel {
     }
 
     /**
-     * Read value(s) of this dialog component from the configuration object.
-     * This method will be called by the dialog pane only.
+     * Read value(s) of this dialog component from the configuration object. This method will be called by the dialog
+     * pane only.
      *
      * @param settings the <code>NodeSettings</code> to read from
      * @param spec the input {@link DataTableSpec}
-     * @throws NotConfigurableException If there is no chance for the dialog
-     *             component to be valid (i.e. the settings are valid), e.g. if
-     *             the given spec lacks some important columns or column types.
+     * @throws NotConfigurableException If there is no chance for the dialog component to be valid (i.e. the settings
+     *             are valid), e.g. if the given spec lacks some important columns or column types.
      */
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
-        final DataTableSpec[] specs = new DataTableSpec[] {spec};
+        throws NotConfigurableException {
+        final DataTableSpec[] specs = new DataTableSpec[]{spec};
         m_functionComponent.loadSettingsFrom(settings, specs);
         m_resultColComponent.loadSettingsFrom(settings, specs);
         m_secondColumnComponent.loadSettingsFrom(settings, specs);

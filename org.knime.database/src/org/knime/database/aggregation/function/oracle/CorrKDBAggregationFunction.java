@@ -70,10 +70,10 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
 
     private static final String DEFAULT = "COEFFICIENT";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList(DEFAULT, "ONE_SIDED_SIG", "ONE_SIDED_SIG_NEG", "TWO_SIDED_SIG"));
+    private static final List<String> RETURN_VALUES =
+        Collections.unmodifiableList(Arrays.asList(DEFAULT, "ONE_SIDED_SIG", "ONE_SIDED_SIG_NEG", "TWO_SIDED_SIG"));
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -88,7 +88,7 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.CorrKDBAggregationFunction();
+            return new CorrKDBAggregationFunction();
         }
     }
 
@@ -98,6 +98,7 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
     protected CorrKDBAggregationFunction() {
         super("Return value: ", DEFAULT, RETURN_VALUES, "Second column: ", null, DoubleValue.class);
     }
+
     /**
      * {@inheritDoc}
      */
@@ -138,9 +139,8 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
         } else if (parameter.startsWith("COEF")) {
             parameter = "COEFF";
         }
-            return getLabel() + "_" + parameter + "_" + getSelectedColumnName();
+        return getLabel() + "_" + parameter + "_" + getSelectedColumnName();
     }
-
 
     /**
      * {@inheritDoc}
@@ -152,6 +152,7 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
 
     /**
      * Returns the description for the return value parameters.
+     *
      * @return Description for return value parameters
      */
     public String getReturnDescription() {

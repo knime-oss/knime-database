@@ -71,11 +71,11 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
 
     private static final String DEFAULT = "SIG";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList(DEFAULT, "SUM_SQUARES_BETWEEN", "SUM_SQUARES_WITHIN", "DF_BETWEEN",
+    private static final List<String> RETURN_VALUES =
+        Collections.unmodifiableList(Arrays.asList(DEFAULT, "SUM_SQUARES_BETWEEN", "SUM_SQUARES_WITHIN", "DF_BETWEEN",
             "DF_WITHIN", "MEAN_SQUARES_BETWEEN", "MEAN_SQUARES_WITHIN", "F_RATIO"));
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -90,7 +90,7 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StatsOneWayAnovaDBAggregationFunction();
+            return new StatsOneWayAnovaDBAggregationFunction();
         }
 
     }
@@ -132,12 +132,12 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
     @Override
     public String getColumnName() {
         String selectedParameter;
-        if (getSelectedParameter().length() < 14){
+        if (getSelectedParameter().length() < 14) {
             selectedParameter = getSelectedParameter();
         } else {
             selectedParameter = getSelectedParameter().substring(0, 14);
         }
-        return "OWA" + "_" + selectedParameter + "_" + getSelectedColumnName() ;
+        return "OWA" + "_" + selectedParameter + "_" + getSelectedColumnName();
     }
 
     /**
@@ -150,19 +150,16 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
 
     /**
      * Returns the description for the return value parameters.
+     *
      * @return Description for return value parameters
      */
     public String getReturnDescription() {
-        return "(SIG: Significance, "
-            + "SUM_SQUARES_BETWEEN: Sum of squares between groups, "
-            + "SUM_SQUARES_WITHIN: Sum of squares within groups, "
-            + "DF_BETWEEN: Degree of freedom between groups, "
-            + "DF_WITHIN: Degree of freedom within groups, "
-            + "MEAN_SQUARES_BETWEEN: Mean squares between groups, "
+        return "(SIG: Significance, " + "SUM_SQUARES_BETWEEN: Sum of squares between groups, "
+            + "SUM_SQUARES_WITHIN: Sum of squares within groups, " + "DF_BETWEEN: Degree of freedom between groups, "
+            + "DF_WITHIN: Degree of freedom within groups, " + "MEAN_SQUARES_BETWEEN: Mean squares between groups, "
             + "MEAN_SQUARES_WITHIN: Mean squares within groups, "
             + "F_RATIO: Ratio of the mean squares between to the mean squares within)";
     }
-
 
     /**
      * {@inheritDoc}
@@ -171,7 +168,6 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
     public String getDescription() {
         return "The one-way analysis of variance function tests "
             + "differences in means (for groups or variables) for "
-            + "statistical significance by comparing two different estimates of variance. "
-            + getReturnDescription();
+            + "statistical significance by comparing two different estimates of variance. " + getReturnDescription();
     }
 }

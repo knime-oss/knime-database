@@ -72,16 +72,19 @@ import org.knime.database.api.statement.DBStatementManipulator;
  */
 public abstract class AbstractNumberSelectFunctionDBAggregationFunction implements DBAggregationFunction {
 
-
     private NumberParameterSettingsPanel m_numberParameterPanel;
+
     private NumberParameterSettings m_numberParameterSettings;
+
     private String m_numberParameterLabel;
 
     private SelectFunctionSettingsPanel m_selectFunctionPanel;
-    private SelectFunctionSettings m_selectFunctionSettings;
-    private String m_selectFunctionLabel;
-    private List<String> m_parameters;
 
+    private SelectFunctionSettings m_selectFunctionSettings;
+
+    private String m_selectFunctionLabel;
+
+    private List<String> m_parameters;
 
     /**
      * @param numberParameterLabel The label for the number parameter field
@@ -92,13 +95,13 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
      * @param selectFunctionDefault The parameter selection default
      * @param parameters The parameters that can be selected
      */
-    protected AbstractNumberSelectFunctionDBAggregationFunction(final String numberParameterLabel,final double numberParameterMin,
-        final double numberParameterMax, final double numberParameterDefault,
+    protected AbstractNumberSelectFunctionDBAggregationFunction(final String numberParameterLabel,
+        final double numberParameterMin, final double numberParameterMax, final double numberParameterDefault,
         final String selectFuntionLabel, final String selectFunctionDefault, final List<String> parameters) {
 
         m_numberParameterLabel = numberParameterLabel;
-        m_numberParameterSettings = new NumberParameterSettings(numberParameterMin,
-            numberParameterMax, numberParameterDefault);
+        m_numberParameterSettings =
+            new NumberParameterSettings(numberParameterMin, numberParameterMax, numberParameterDefault);
 
         m_selectFunctionLabel = selectFuntionLabel;
         m_selectFunctionSettings = new SelectFunctionSettings(selectFunctionDefault);
@@ -106,45 +109,45 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
     }
 
     @Override
-    public String getSQLFragment (final DBStatementManipulator manipulator, final String tableName,
+    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName,
         final String columnName) {
         return getLabel() + "(" + manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(columnName)
-              + ", "  + m_numberParameterSettings.getParameter() +
-              ", '" + m_selectFunctionSettings.getParameter() + "')";
+            + ", " + m_numberParameterSettings.getParameter() + ", '" + m_selectFunctionSettings.getParameter() + "')";
     }
 
     @Override
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName, final String subQuery) {
-        return getLabel() + "((" + subQuery + "), " + + m_numberParameterSettings.getParameter() +
-              ", '" + m_selectFunctionSettings.getParameter() + "')";
+    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
+        final String subQuery) {
+        return getLabel() + "((" + subQuery + "), " + +m_numberParameterSettings.getParameter() + ", '"
+            + m_selectFunctionSettings.getParameter() + "')";
     }
 
-     /**
-        * {@inheritDoc}
-        */
-       @Override
-       public boolean hasOptionalSettings() {
-           return true;
-       }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean hasOptionalSettings() {
+        return true;
+    }
 
-
-       /**
-      * {@inheritDoc}
-      */
-     @Override
-     public JPanel getSettingsPanel() {
-         JPanel panel = new JPanel();
-         if (m_numberParameterPanel == null) {
-             m_numberParameterPanel = new NumberParameterSettingsPanel(m_numberParameterSettings, m_numberParameterLabel);
-         }
-         if (m_selectFunctionPanel == null) {
-             m_selectFunctionPanel = new SelectFunctionSettingsPanel(m_selectFunctionSettings, m_selectFunctionLabel, m_parameters);
-         }
-         panel.add(m_numberParameterPanel);
-         panel.add(m_selectFunctionPanel);
-         return panel;
-     }
-
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public JPanel getSettingsPanel() {
+        JPanel panel = new JPanel();
+        if (m_numberParameterPanel == null) {
+            m_numberParameterPanel =
+                new NumberParameterSettingsPanel(m_numberParameterSettings, m_numberParameterLabel);
+        }
+        if (m_selectFunctionPanel == null) {
+            m_selectFunctionPanel =
+                new SelectFunctionSettingsPanel(m_selectFunctionSettings, m_selectFunctionLabel, m_parameters);
+        }
+        panel.add(m_numberParameterPanel);
+        panel.add(m_selectFunctionPanel);
+        return panel;
+    }
 
     /**
      * {@inheritDoc}
@@ -160,7 +163,7 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
      */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
+        throws NotConfigurableException {
         getSettingsPanel();
         m_numberParameterPanel.loadSettingsFrom(settings, spec);
         m_selectFunctionPanel.loadSettingsFrom(settings, spec);
@@ -202,6 +205,7 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
 
     /**
      * Returns the number parameter from the numberParameterSettings
+     * 
      * @return the number parameter from the numberParameterSettings
      */
     public Double getNumberParameter() {
@@ -210,6 +214,7 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
 
     /**
      * Returns the selected function from the selectFunctionSettings
+     * 
      * @return the selected function from the selectFunctionSettings
      */
     public String getSelectedFunction() {

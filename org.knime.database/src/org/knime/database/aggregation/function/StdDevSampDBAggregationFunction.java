@@ -34,9 +34,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class StdDevSampDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "STDDEV_SAMP";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.StdDevSampDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.StdDevSampDBAggregationFunction();
+        private static final StdDevSampDBAggregationFunction INSTANCE = new StdDevSampDBAggregationFunction();
 
         /**
          * {@inheritDoc}
@@ -56,8 +56,9 @@ public final class StdDevSampDBAggregationFunction extends SimpleDBAggregationFu
     }
 
     private StdDevSampDBAggregationFunction() {
-        super(ID, "The function computes the sample standard deviation, respectively, of the input values."
+        super(ID,
+            "The function computes the sample standard deviation, respectively, of the input values."
                 + "The function evaluates all input rows matched by the query and is scaled by 1/(N-1)",
-                DoubleCell.TYPE, DoubleValue.class);
+            DoubleCell.TYPE, DoubleValue.class);
     }
 }

@@ -64,7 +64,7 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class VarDBAggregationFunction extends AbstractDistinctDBAggregationFunction {
     private static final String LABEL = "VAR";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -79,7 +79,7 @@ public final class VarDBAggregationFunction extends AbstractDistinctDBAggregatio
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.sqlserver.VarDBAggregationFunction();
+            return new VarDBAggregationFunction();
         }
     }
 

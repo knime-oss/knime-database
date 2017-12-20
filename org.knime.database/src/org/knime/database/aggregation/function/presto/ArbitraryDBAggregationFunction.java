@@ -62,9 +62,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class ArbitraryDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "ARBITRARY";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.presto.ArbitraryDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.presto.ArbitraryDBAggregationFunction();
+        private static final ArbitraryDBAggregationFunction INSTANCE = new ArbitraryDBAggregationFunction();
 
         /**
          * {@inheritDoc}
@@ -84,6 +84,6 @@ public final class ArbitraryDBAggregationFunction extends SimpleDBAggregationFun
     }
 
     private ArbitraryDBAggregationFunction() {
-        super(ID, "Returns an arbitrary non-null value, if one exists.", null,  DataValue.class);
+        super(ID, "Returns an arbitrary non-null value, if one exists.", null, DataValue.class);
     }
 }

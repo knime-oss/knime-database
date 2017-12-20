@@ -49,8 +49,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
-import org.knime.database.aggregation.function.booleanoption.BooleanFuntionSettingsPanel;
-
 
 /**
  * Class that save the settings of the {@link BooleanFuntionSettingsPanel}.
@@ -82,8 +80,7 @@ public class BooleanFuntionSettings {
      * @param settings the {@link NodeSettingsRO} to read the settings from
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public void validateSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_option.validateSettings(settings);
     }
 
@@ -94,6 +91,7 @@ public class BooleanFuntionSettings {
     public void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_option.loadSettingsFrom(settings);
     }
+
     /**
      * @param settings the {@link NodeSettingsWO} to write to
      */
@@ -140,7 +138,8 @@ public class BooleanFuntionSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.aggregation.function.booleanoption.BooleanFuntionSettings other = (org.knime.database.aggregation.function.booleanoption.BooleanFuntionSettings)obj;
+        org.knime.database.aggregation.function.booleanoption.BooleanFuntionSettings other =
+            (org.knime.database.aggregation.function.booleanoption.BooleanFuntionSettings)obj;
         if (m_option == null) {
             if (other.m_option != null) {
                 return false;

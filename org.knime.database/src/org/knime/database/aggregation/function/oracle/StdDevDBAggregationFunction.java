@@ -63,7 +63,7 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class StdDevDBAggregationFunction extends AbstractDistinctDBAggregationFunction {
     private static final String LABEL = "STDDEV";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -78,7 +78,7 @@ public final class StdDevDBAggregationFunction extends AbstractDistinctDBAggrega
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StdDevDBAggregationFunction();
+            return new StdDevDBAggregationFunction();
         }
     }
 

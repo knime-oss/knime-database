@@ -29,13 +29,15 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * Aggregation function.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public class RegrSXXDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 
     private static final String ID = "REGR_SXX";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -50,7 +52,7 @@ public class RegrSXXDBAggregationFunction extends AbstractColumnDBAggregationFun
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.RegrSXXDBAggregationFunction();
+            return new RegrSXXDBAggregationFunction();
         }
     }
 
@@ -99,6 +101,6 @@ public class RegrSXXDBAggregationFunction extends AbstractColumnDBAggregationFun
     @Override
     public String getDescription() {
         return "The function regr_sxx(Y, X) returns the 'sum of squares' of the independent variable "
-                + "(sum(X^2) - sum(X)^2/N).";
+            + "(sum(X^2) - sum(X)^2/N).";
     }
 }

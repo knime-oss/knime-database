@@ -29,13 +29,15 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * Aggregation function.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public class RegrSYYDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 
     private static final String ID = "REGR_SYY";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -50,7 +52,7 @@ public class RegrSYYDBAggregationFunction extends AbstractColumnDBAggregationFun
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.RegrSYYDBAggregationFunction();
+            return new RegrSYYDBAggregationFunction();
         }
     }
 
@@ -99,6 +101,6 @@ public class RegrSYYDBAggregationFunction extends AbstractColumnDBAggregationFun
     @Override
     public String getDescription() {
         return "The function regr_syy(Y, X) returns the 'sum of squares' of the dependent variable "
-                + "(sum(Y^2) - sum(Y)^2/N).";
+            + "(sum(Y^2) - sum(Y)^2/N).";
     }
 }

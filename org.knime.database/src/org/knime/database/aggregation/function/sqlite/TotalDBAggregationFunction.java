@@ -61,9 +61,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class TotalDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "TOTAL";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.sqlite.TotalDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.sqlite.TotalDBAggregationFunction();
+        private static final TotalDBAggregationFunction INSTANCE = new TotalDBAggregationFunction();
 
         /**
          * {@inheritDoc}

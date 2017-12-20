@@ -51,7 +51,6 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.database.aggregation.function.parameter.SelectFunctionSettingsPanel;
 
-
 /**
  * Class that saves the settings of the {@link SelectFunctionSettingsPanel}.
  *
@@ -84,8 +83,7 @@ public class NumberParameterSettings {
      * @param settings the {@link NodeSettingsRO} to read the settings from
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public void validateSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_number.validateSettings(settings);
     }
 
@@ -96,6 +94,7 @@ public class NumberParameterSettings {
     public void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_number.loadSettingsFrom(settings);
     }
+
     /**
      * @param settings the {@link NodeSettingsWO} to write to
      */
@@ -128,7 +127,8 @@ public class NumberParameterSettings {
      * @return a clone of this settings object
      */
     public org.knime.database.aggregation.function.parameter.NumberParameterSettings createClone() {
-        return new org.knime.database.aggregation.function.parameter.NumberParameterSettings(getMin(), getMax(), getParameter());
+        return new org.knime.database.aggregation.function.parameter.NumberParameterSettings(getMin(), getMax(),
+            getParameter());
     }
 
     /**
@@ -156,7 +156,8 @@ public class NumberParameterSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.aggregation.function.parameter.NumberParameterSettings other = (org.knime.database.aggregation.function.parameter.NumberParameterSettings)obj;
+        org.knime.database.aggregation.function.parameter.NumberParameterSettings other =
+            (org.knime.database.aggregation.function.parameter.NumberParameterSettings)obj;
         if (m_number == null) {
             if (other.m_number != null) {
                 return false;

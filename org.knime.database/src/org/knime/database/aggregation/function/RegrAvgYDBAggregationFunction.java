@@ -29,13 +29,15 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * Aggregation function.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public class RegrAvgYDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 
     private static final String ID = "REGR_AVGY";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -50,7 +52,7 @@ public class RegrAvgYDBAggregationFunction extends AbstractColumnDBAggregationFu
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.RegrAvgYDBAggregationFunction();
+            return new RegrAvgYDBAggregationFunction();
         }
     }
 

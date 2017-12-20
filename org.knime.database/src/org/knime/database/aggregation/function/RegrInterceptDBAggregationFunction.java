@@ -29,13 +29,15 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * Aggregation function.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public class RegrInterceptDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 
     private static final String ID = "REGR_INTERCEPT";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -50,7 +52,7 @@ public class RegrInterceptDBAggregationFunction extends AbstractColumnDBAggregat
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.RegrInterceptDBAggregationFunction();
+            return new RegrInterceptDBAggregationFunction();
         }
     }
 
@@ -99,6 +101,6 @@ public class RegrInterceptDBAggregationFunction extends AbstractColumnDBAggregat
     @Override
     public String getDescription() {
         return "The function regr_intercept(Y, X) returns the y-intercept of the least-squares-fit linear equation "
-                + "determined by the (X, Y) pairs.";
+            + "determined by the (X, Y) pairs.";
     }
 }

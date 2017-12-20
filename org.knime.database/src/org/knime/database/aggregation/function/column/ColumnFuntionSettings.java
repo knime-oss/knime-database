@@ -49,8 +49,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.database.aggregation.function.column.ColumnFuntionSettingsPanel;
-
 
 /**
  * Class that save the settings of the {@link ColumnFuntionSettingsPanel}.
@@ -82,9 +80,8 @@ public class ColumnFuntionSettings {
      * @param settings the {@link NodeSettingsRO} to read the settings from
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public void validateSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
-        final String val = ((SettingsModelString) m_column.createCloneWithValidatedValue(settings)).getStringValue();
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        final String val = ((SettingsModelString)m_column.createCloneWithValidatedValue(settings)).getStringValue();
         validateColumn(val);
     }
 
@@ -100,6 +97,7 @@ public class ColumnFuntionSettings {
 
     /**
      * Validates the internal state.
+     *
      * @throws InvalidSettingsException if the internal state is invalid
      */
     public void validate() throws InvalidSettingsException {
@@ -114,6 +112,7 @@ public class ColumnFuntionSettings {
     public void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_column.loadSettingsFrom(settings);
     }
+
     /**
      * @param settings the {@link NodeSettingsWO} to write to
      */
@@ -160,7 +159,8 @@ public class ColumnFuntionSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.aggregation.function.column.ColumnFuntionSettings other = (org.knime.database.aggregation.function.column.ColumnFuntionSettings)obj;
+        org.knime.database.aggregation.function.column.ColumnFuntionSettings other =
+            (org.knime.database.aggregation.function.column.ColumnFuntionSettings)obj;
         if (m_column == null) {
             if (other.m_column != null) {
                 return false;

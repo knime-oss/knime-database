@@ -147,21 +147,20 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     private StringBuilder getHTMLDescription() {
         final List<DBAggregationFunction> functions = getFunctions(true);
-        final StringBuilder buf = new StringBuilder();
-        buf.append("<dl>");
-        buf.append("\n");
+        final StringBuilder htmlDesc = new StringBuilder();
+        htmlDesc.append("<dl>");
+        htmlDesc.append("\n");
         for (final DBAggregationFunction function : functions) {
-            buf.append("<dt><b>");
-            buf.append(function.getLabel());
-            buf.append("</b></dt>");
-            buf.append("\n");
-            buf.append("<dd>");
-            buf.append(StringEscapeUtils.escapeHtml4(function.getDescription()));
-            buf.append("</dd>");
-            buf.append("\n");
+            htmlDesc.append("<dt><b>");
+            htmlDesc.append(function.getLabel());
+            htmlDesc.append("</b></dt>");
+            htmlDesc.append("\n");
+            htmlDesc.append("<dd>");
+            htmlDesc.append(StringEscapeUtils.escapeHtml4(function.getDescription()));
+            htmlDesc.append("</dd>");
+            htmlDesc.append("\n");
         }
-        //close the last definition list
-        buf.append("</dl>");
-        return buf;
+        htmlDesc.append("</dl>");
+        return htmlDesc;
     }
 }

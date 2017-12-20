@@ -20,7 +20,6 @@
  */
 package org.knime.database.aggregation.function;
 
-
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.def.StringCell;
@@ -36,16 +35,22 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
  */
 public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggregationFunction {
     private final String m_name;
+
     private final String m_function;
+
     private final Class<? extends DataValue> m_supportedValueClass;
 
     private static final String ID = "GROUP_CONCAT";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
 
         private final String m_name;
+
         private final String m_function;
+
         private final Class<? extends DataValue> m_supportedValueClass;
+
         /**
          * Constructor.
          */
@@ -55,6 +60,7 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
 
         /**
          * Constructor.
+         *
          * @param compatibleClasses the supported {@link DataValue} class
          */
         public Factory(final Class<? extends DataValue> compatibleClasses) {
@@ -74,8 +80,7 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
          * @param function the function to use in the sql fragment
          * @param compatibleClasses the supported {@link DataValue} class
          */
-        public Factory(final String name, final String function,
-            final Class<? extends DataValue> compatibleClasses) {
+        public Factory(final String name, final String function, final Class<? extends DataValue> compatibleClasses) {
             m_name = name;
             m_function = function;
             m_supportedValueClass = compatibleClasses;
@@ -94,7 +99,7 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.GroupConcatDBAggregationFunction(m_name, m_function, m_supportedValueClass);
+            return new GroupConcatDBAggregationFunction(m_name, m_function, m_supportedValueClass);
         }
     }
 
@@ -107,6 +112,7 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
 
     /**
      * Constructor.
+     *
      * @param compatibleClasses the supported {@link DataValue} class
      */
     public GroupConcatDBAggregationFunction(final Class<? extends DataValue> compatibleClasses) {
@@ -164,8 +170,8 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
     @Override
     public String getDescription() {
         return "An aggregate function that returns a single string representing the argument value concatenated "
-                + "together for each row of the result set. The value separator can be specified in the function "
-                + "settings dialog.";
+            + "together for each row of the result set. The value separator can be specified in the function "
+            + "settings dialog.";
     }
 
     /**

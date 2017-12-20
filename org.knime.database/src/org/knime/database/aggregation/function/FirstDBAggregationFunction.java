@@ -61,9 +61,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class FirstDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "FIRST";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.FirstDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.FirstDBAggregationFunction();
+        private static final FirstDBAggregationFunction INSTANCE = new FirstDBAggregationFunction();
 
         /**
          * {@inheritDoc}

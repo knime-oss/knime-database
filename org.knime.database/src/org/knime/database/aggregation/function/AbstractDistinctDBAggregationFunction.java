@@ -48,7 +48,6 @@
  */
 package org.knime.database.aggregation.function;
 
-
 import org.knime.database.aggregation.function.booleanoption.AbstractBooleanDBAggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
 
@@ -60,7 +59,7 @@ import org.knime.database.api.statement.DBStatementManipulator;
  */
 public abstract class AbstractDistinctDBAggregationFunction extends AbstractBooleanDBAggregationFunction {
 
-    /**The string that is attached to the label as returned by the {@link #getLabel()} method to generate the id.*/
+    /** The string that is attached to the label as returned by the {@link #getLabel()} method to generate the id. */
     protected static final String LABEL_POSTIX = "_DISTINCT";
 
     /**
@@ -97,20 +96,24 @@ public abstract class AbstractDistinctDBAggregationFunction extends AbstractBool
 
     /**
      * {@inheritDoc}
+     * 
      * @since 3.1
      */
     @Override
-    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName, final String columnName) {
-        return getFunction() + "(" + (isSelected() ? "DISTINCT " : "")
-                + manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(columnName) + ")";
+    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName,
+        final String columnName) {
+        return getFunction() + "(" + (isSelected() ? "DISTINCT " : "") + manipulator.quoteIdentifier(tableName) + "."
+            + manipulator.quoteIdentifier(columnName) + ")";
     }
 
     /**
      * {@inheritDoc}
+     * 
      * @since 3.1
      */
     @Override
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName, final String subQuery) {
+    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
+        final String subQuery) {
         return getFunction() + "(" + (isSelected() ? "DISTINCT (" : "") + subQuery + (isSelected() ? ")" : "") + ")";
     }
 }

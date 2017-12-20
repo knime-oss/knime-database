@@ -49,15 +49,14 @@
 package org.knime.database.api.aggregation;
 
 import org.knime.core.data.DataType;
-import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
- * This interface defines a database specific aggregation function such as count. Before implementing you own function
+ * This interface defines a database specific aggregation function such as count. Before implementing your own function
  * have a look at the already existing implementations and reuse them. This allows the user to switch seamlessly between
  * databases that support the same aggregation functions. Otherwise the user needs to adapt the aggregation function
  * after each db switch.
- * 
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
@@ -71,16 +70,16 @@ public interface DBAggregationFunction extends AggregationFunction {
 
     /**
      * @param manipulator {@link DBStatementManipulator} for quoting the column name if necessary
-     * @param columnName the column to use
      * @param tableName the name of the table the column belongs to
+     * @param columnName the column to use
      * @return the sql fragment to use in the sql query e.g. SUM(colName)
      */
     String getSQLFragment(DBStatementManipulator manipulator, String tableName, String columnName);
 
     /**
      * @param manipulator {@link DBStatementManipulator} for quoting the column name if necessary
-     * @param subQuery the sub query to use e.g. CASE statement
      * @param tableName the name of the table the column belongs to
+     * @param subQuery the sub query to use e.g. CASE statement
      * @return the sql fragment to use in the sql query e.g. SUM(colName)
      * @since 3.1
      */

@@ -50,9 +50,9 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 
-
 /**
- * Class that saves the settings of the {@link org.knime.database.aggregation.function.parameter.StringParameterSettings}.
+ * Class that saves the settings of the
+ * {@link org.knime.database.aggregation.function.parameter.StringParameterSettings}.
  *
  * @author Ole Ostergaard
  * @since 3.4
@@ -81,8 +81,7 @@ public class StringParameterSettings {
      * @param settings the {@link NodeSettingsRO} to read the settings from
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public void validateSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_string.validateSettings(settings);
     }
 
@@ -93,6 +92,7 @@ public class StringParameterSettings {
     public void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_string.loadSettingsFrom(settings);
     }
+
     /**
      * @param settings the {@link NodeSettingsWO} to write to
      */
@@ -139,7 +139,8 @@ public class StringParameterSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.aggregation.function.parameter.StringParameterSettings other = (org.knime.database.aggregation.function.parameter.StringParameterSettings)obj;
+        org.knime.database.aggregation.function.parameter.StringParameterSettings other =
+            (org.knime.database.aggregation.function.parameter.StringParameterSettings)obj;
         if (m_string == null) {
             if (other.m_string != null) {
                 return false;

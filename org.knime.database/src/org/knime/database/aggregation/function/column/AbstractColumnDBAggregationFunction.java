@@ -54,27 +54,29 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.function.column.ColumnFuntionSettings;
-import org.knime.database.aggregation.function.column.ColumnFuntionSettingsPanel;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
  * Abstract class that allows the user to select a column from the input table.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public abstract class AbstractColumnDBAggregationFunction implements DBAggregationFunction {
 
     private ColumnFuntionSettingsPanel m_settingsPanel;
+
     private final ColumnFuntionSettings m_settings;
+
     private final String m_label;
+
     private final Class<? extends DataValue>[] m_classFilter;
 
     /**
      * @param label the label of the column option
      * @param defaultColName the column name to select as default or <code>null</code> for none
-     *@param classFilter which classes are available for selection
+     * @param classFilter which classes are available for selection
      */
     @SafeVarargs
     protected AbstractColumnDBAggregationFunction(final String label, final String defaultColName,
@@ -86,24 +88,27 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
 
     /**
      * {@inheritDoc}
+     *
      * @since 3.1
      */
     @Override
     public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName,
         final String columnName) {
         return getLabel() + "(" + manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(columnName)
-                + ", " + manipulator.quoteIdentifier(tableName) + "."
-                + manipulator.quoteIdentifier(getSelectedColumnName()) + getExtraFragment() + ")";
+            + ", " + manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(getSelectedColumnName())
+            + getExtraFragment() + ")";
     }
 
     /**
      * {@inheritDoc}
+     *
      * @since 3.1
      */
     @Override
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName, final String subQuery) {
+    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
+        final String subQuery) {
         return getLabel() + "((" + subQuery + "), " + manipulator.quoteIdentifier(tableName) + "."
-                + manipulator.quoteIdentifier(getSelectedColumnName()) +  getExtraFragment() + ")";
+            + manipulator.quoteIdentifier(getSelectedColumnName()) + getExtraFragment() + ")";
     }
 
     /**
@@ -163,7 +168,7 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
      */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
+        throws NotConfigurableException {
         getSettingsPanel().loadSettingsFrom(settings, spec);
     }
 

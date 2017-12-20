@@ -53,7 +53,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.aggregation.function.custom.CustomDBAggregationFuntionSettingsPanel;
 import org.knime.database.api.statement.DBStatementManipulator;
 
-
 /**
  * Class that save the settings of the {@link CustomDBAggregationFuntionSettingsPanel}.
  *
@@ -64,13 +63,13 @@ public class CustomDBAggregationFuntionSettings {
 
     private static final String CFG_CUSTOM_FUNCTION = "customFunction";
 
-    /**The column name place holder.*/
+    /** The column name place holder. */
     public static final String COLUMN_NAME = "#COLUMN_NAME#";
 
-    /**The optional second column name place holder.*/
+    /** The optional second column name place holder. */
     public static final String SECOND_COLUMN_NAME = "#SECOND_COLUMN_NAME#";
 
-    /**The default custom function.*/
+    /** The default custom function. */
     public static final String DEFAULT_FUNCTION = "FUNCTION(" + COLUMN_NAME + ")";
 
     private final SettingsModelString m_function;
@@ -115,15 +114,15 @@ public class CustomDBAggregationFuntionSettings {
      * @param settings the {@link NodeSettingsRO} to read the settings from
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public void validateSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
-        validateState(((SettingsModelString) m_function.createCloneWithValidatedValue(settings)).getStringValue(),
-            ((SettingsModelString) m_secondColumn.createCloneWithValidatedValue(settings)).getStringValue(),
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        validateState(((SettingsModelString)m_function.createCloneWithValidatedValue(settings)).getStringValue(),
+            ((SettingsModelString)m_secondColumn.createCloneWithValidatedValue(settings)).getStringValue(),
             ((SettingsModelString)m_resultColumnName.createCloneWithValidatedValue(settings)).getStringValue());
     }
 
     /**
      * Validates the internal settings.
+     * 
      * @throws InvalidSettingsException if the internal settings are invalid
      */
     public void validate() throws InvalidSettingsException {
@@ -182,19 +181,19 @@ public class CustomDBAggregationFuntionSettings {
      * @param colName the column name
      * @return the custom aggregation function
      */
-    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName, final String colName) {
+    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName,
+        final String colName) {
         final String quoteColName = manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(colName);
         final String function = m_function.getStringValue();
         String replacedFunction = function.replaceAll(COLUMN_NAME, quoteColName);
         final String secondCol = m_secondColumn.getStringValue();
         if (secondCol != null && !secondCol.isEmpty()) {
             final String quotedSecondCol =
-                    manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(secondCol);
+                manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(secondCol);
             replacedFunction = replacedFunction.replaceAll(SECOND_COLUMN_NAME, quotedSecondCol);
         }
         return replacedFunction;
     }
-
 
     /**
      * @param manipulator {@link DBStatementManipulator}
@@ -202,14 +201,15 @@ public class CustomDBAggregationFuntionSettings {
      * @param subQuery the sub query to use as first db column
      * @return the custom aggregation function
      */
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName, final String subQuery) {
+    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
+        final String subQuery) {
         String replacedFunction = m_function.getStringValue();
         final String secondCol = m_secondColumn.getStringValue();
         final String firstCol;
         if (secondCol != null && !secondCol.isEmpty()) {
             firstCol = "(" + subQuery + ")";
             final String quotedSecondCol =
-                    manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(secondCol);
+                manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(secondCol);
             replacedFunction = replacedFunction.replaceAll(SECOND_COLUMN_NAME, quotedSecondCol);
         } else {
             firstCol = subQuery;

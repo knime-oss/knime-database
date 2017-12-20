@@ -70,10 +70,9 @@ public final class StatsKsTestDBAggregationFunction extends AbstractColumnFuncti
 
     private static final String DEFAULT = "SIG";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList("SIG", "STATISTIC"));
+    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(Arrays.asList("SIG", "STATISTIC"));
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -88,7 +87,7 @@ public final class StatsKsTestDBAggregationFunction extends AbstractColumnFuncti
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StatsKsTestDBAggregationFunction();
+            return new StatsKsTestDBAggregationFunction();
         }
 
     }
@@ -129,7 +128,7 @@ public final class StatsKsTestDBAggregationFunction extends AbstractColumnFuncti
      */
     @Override
     public String getColumnName() {
-        return "KS" + "_" + getSelectedParameter().subSequence(0, 3) + "_" + getSelectedColumnName() ;
+        return "KS" + "_" + getSelectedParameter().subSequence(0, 3) + "_" + getSelectedColumnName();
     }
 
     /**
@@ -139,7 +138,6 @@ public final class StatsKsTestDBAggregationFunction extends AbstractColumnFuncti
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DataValue.class);
     }
-
 
     /**
      * {@inheritDoc}

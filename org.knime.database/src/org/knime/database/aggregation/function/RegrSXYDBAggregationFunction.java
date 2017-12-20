@@ -29,13 +29,15 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * Aggregation function.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public class RegrSXYDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 
     private static final String ID = "REGR_SXY";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -50,7 +52,7 @@ public class RegrSXYDBAggregationFunction extends AbstractColumnDBAggregationFun
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.RegrSXYDBAggregationFunction();
+            return new RegrSXYDBAggregationFunction();
         }
     }
 
@@ -99,6 +101,6 @@ public class RegrSXYDBAggregationFunction extends AbstractColumnDBAggregationFun
     @Override
     public String getDescription() {
         return "The function regr_sxy(Y, X) returns the 'sum of products' of  of independent times dependent variable "
-                + "(sum(X*Y) - sum(X) * sum(Y)/N).";
+            + "(sum(X*Y) - sum(X) * sum(Y)/N).";
     }
 }

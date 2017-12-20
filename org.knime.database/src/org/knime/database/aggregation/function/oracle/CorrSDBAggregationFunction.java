@@ -48,7 +48,6 @@
  */
 package org.knime.database.aggregation.function.oracle;
 
-import org.knime.database.aggregation.function.oracle.CorrKDBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
@@ -61,7 +60,7 @@ public final class CorrSDBAggregationFunction extends CorrKDBAggregationFunction
 
     private static final String ID = "CORR_S";
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -76,7 +75,7 @@ public final class CorrSDBAggregationFunction extends CorrKDBAggregationFunction
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.CorrSDBAggregationFunction();
+            return new CorrSDBAggregationFunction();
         }
     }
 

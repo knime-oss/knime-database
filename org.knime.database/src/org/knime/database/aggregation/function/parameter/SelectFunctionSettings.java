@@ -51,7 +51,6 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.aggregation.function.parameter.SelectFunctionSettingsPanel;
 
-
 /**
  * Class that saves the settings of the {@link SelectFunctionSettingsPanel}.
  *
@@ -82,8 +81,7 @@ public class SelectFunctionSettings {
      * @param settings the {@link NodeSettingsRO} to read the settings from
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public void validateSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_parameter.validateSettings(settings);
     }
 
@@ -94,6 +92,7 @@ public class SelectFunctionSettings {
     public void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_parameter.loadSettingsFrom(settings);
     }
+
     /**
      * @param settings the {@link NodeSettingsWO} to write to
      */
@@ -140,7 +139,8 @@ public class SelectFunctionSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.aggregation.function.parameter.SelectFunctionSettings other = (org.knime.database.aggregation.function.parameter.SelectFunctionSettings)obj;
+        org.knime.database.aggregation.function.parameter.SelectFunctionSettings other =
+            (org.knime.database.aggregation.function.parameter.SelectFunctionSettings)obj;
         if (m_parameter == null) {
             if (other.m_parameter != null) {
                 return false;

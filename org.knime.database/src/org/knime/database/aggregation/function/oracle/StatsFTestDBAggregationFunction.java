@@ -64,16 +64,17 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */
-public final class StatsFTestDBAggregationFunction extends AbstractColumnFunctionSelectOptionalParameterAggregationFunction {
+public final class StatsFTestDBAggregationFunction
+    extends AbstractColumnFunctionSelectOptionalParameterAggregationFunction {
 
     private static final String ID = "STATS_F_TEST";
 
     private static final String DEFAULT = "TWO_SIDED_SIG";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList(DEFAULT, "STATISTIC", "DF_NUM", "DF_DEN", "ONE_SIDED_SIG"));
+    private static final List<String> RETURN_VALUES =
+        Collections.unmodifiableList(Arrays.asList(DEFAULT, "STATISTIC", "DF_NUM", "DF_DEN", "ONE_SIDED_SIG"));
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -88,7 +89,7 @@ public final class StatsFTestDBAggregationFunction extends AbstractColumnFunctio
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StatsFTestDBAggregationFunction();
+            return new StatsFTestDBAggregationFunction();
         }
 
     }
@@ -97,7 +98,8 @@ public final class StatsFTestDBAggregationFunction extends AbstractColumnFunctio
      * Constructor.
      */
     private StatsFTestDBAggregationFunction() {
-        super("Return value: ", DEFAULT, RETURN_VALUES, "Numerator group: ", "", "Second column: ", null, DataValue.class);
+        super("Return value: ", DEFAULT, RETURN_VALUES, "Numerator group: ", "", "Second column: ", null,
+            DataValue.class);
     }
 
     /**
@@ -142,13 +144,12 @@ public final class StatsFTestDBAggregationFunction extends AbstractColumnFunctio
 
     /**
      * Returns the description for the return value parameters.
+     *
      * @return Description for return value parameters
      */
     public String getReturnDescription() {
-        return "(STATSTIC: The observed value of f, "
-            + "DF_NUM: Degree of freedom for the numerator, "
-            + "D_DEN: Degree of freeom for the denominator, "
-            + "ONE_SIDED_SIG: One-tailed significance of f, "
+        return "(STATSTIC: The observed value of f, " + "DF_NUM: Degree of freedom for the numerator, "
+            + "D_DEN: Degree of freeom for the denominator, " + "ONE_SIDED_SIG: One-tailed significance of f, "
             + "TWO_SIDED_SID: Two-taled significance of f)";
     }
 
@@ -159,7 +160,6 @@ public final class StatsFTestDBAggregationFunction extends AbstractColumnFunctio
     public String getDescription() {
         return "Tests whether two variances are significantly different. "
             + "The observed value of f is the ratio of one variance to the other, "
-            + "so values very different from 1 usually indicate significant differences."
-            + getReturnDescription();
+            + "so values very different from 1 usually indicate significant differences." + getReturnDescription();
     }
 }

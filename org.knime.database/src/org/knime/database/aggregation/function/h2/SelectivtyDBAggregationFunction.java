@@ -62,9 +62,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public class SelectivtyDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "SELECTIVITY";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.h2.SelectivtyDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.h2.SelectivtyDBAggregationFunction();
+        private static final SelectivtyDBAggregationFunction INSTANCE = new SelectivtyDBAggregationFunction();
 
         /**
          * {@inheritDoc}

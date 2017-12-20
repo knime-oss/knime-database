@@ -64,16 +64,17 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */
-public final class StatsMwTestDBAggregationFunction extends AbstractColumnFunctionSelectOptionalParameterAggregationFunction {
+public final class StatsMwTestDBAggregationFunction
+    extends AbstractColumnFunctionSelectOptionalParameterAggregationFunction {
 
     private static final String ID = "STATS_MW_TEST";
 
     private static final String DEFAULT = "TWO_SIDED_SIG";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList(DEFAULT, "ONE_SIDED_SIG", "U_STATISTIC", "STATISTIC"));
+    private static final List<String> RETURN_VALUES =
+        Collections.unmodifiableList(Arrays.asList(DEFAULT, "ONE_SIDED_SIG", "U_STATISTIC", "STATISTIC"));
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -88,7 +89,7 @@ public final class StatsMwTestDBAggregationFunction extends AbstractColumnFuncti
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StatsMwTestDBAggregationFunction();
+            return new StatsMwTestDBAggregationFunction();
         }
 
     }
@@ -97,7 +98,8 @@ public final class StatsMwTestDBAggregationFunction extends AbstractColumnFuncti
      * Constructor.
      */
     private StatsMwTestDBAggregationFunction() {
-        super("Return value: ", DEFAULT, RETURN_VALUES, "High Value of groups: ", "", "Second column: ", null, DataValue.class);
+        super("Return value: ", DEFAULT, RETURN_VALUES, "High Value of groups: ", "", "Second column: ", null,
+            DataValue.class);
     }
 
     /**
@@ -142,13 +144,12 @@ public final class StatsMwTestDBAggregationFunction extends AbstractColumnFuncti
 
     /**
      * Returns the description for the return value parameters.
+     *
      * @return Description for return value parameters
      */
     public String getReturnDescription() {
-        return "(STATISTIC: The observed value of Z, "
-            + "U_STATISTIC: The observed value of U, "
-            + "ONE_SIDED_SIG: One-tailed significance of Z, "
-            + "TWO_SIDED_SIG: Two-tailed significance of Z)";
+        return "(STATISTIC: The observed value of Z, " + "U_STATISTIC: The observed value of U, "
+            + "ONE_SIDED_SIG: One-tailed significance of Z, " + "TWO_SIDED_SIG: Two-tailed significance of Z)";
     }
 
     /**
@@ -159,7 +160,6 @@ public final class StatsMwTestDBAggregationFunction extends AbstractColumnFuncti
         return "A Mann Whitney test compares two independent samples"
             + " to test the null hypothesis that two populations have"
             + " the same distribution function against the alternative"
-            + " hypothesis that the two distribution functions are different. "
-            + getReturnDescription();
+            + " hypothesis that the two distribution functions are different. " + getReturnDescription();
     }
 }

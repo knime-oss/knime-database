@@ -77,7 +77,7 @@ public final class SumDistinctDBAggregationFunction extends AbstractDistinctDBAg
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.SumDistinctDBAggregationFunction();
+            return new SumDistinctDBAggregationFunction();
         }
     }
 

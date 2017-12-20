@@ -34,9 +34,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class StdDevPopDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "STDDEV_POP";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.StdDevPopDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.StdDevPopDBAggregationFunction();
+        private static final StdDevPopDBAggregationFunction INSTANCE = new StdDevPopDBAggregationFunction();
 
         /**
          * {@inheritDoc}
@@ -56,8 +56,9 @@ public final class StdDevPopDBAggregationFunction extends SimpleDBAggregationFun
     }
 
     private StdDevPopDBAggregationFunction() {
-        super(ID, "The function computes the population standard deviation, respectively, of the input "
+        super(ID,
+            "The function computes the population standard deviation, respectively, of the input "
                 + "values. The function evaluates all input rows matched by the query and is scaled by 1/N",
-                DoubleCell.TYPE, DoubleValue.class);
+            DoubleCell.TYPE, DoubleValue.class);
     }
 }

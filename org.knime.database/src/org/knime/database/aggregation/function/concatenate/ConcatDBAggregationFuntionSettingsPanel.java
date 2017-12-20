@@ -45,7 +45,6 @@
 
 package org.knime.database.aggregation.function.concatenate;
 
-
 import java.awt.*;
 
 import javax.swing.*;
@@ -53,7 +52,6 @@ import javax.swing.*;
 import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings;
-
 
 /**
  * {@link JPanel} that allows the user to specify layout mapping settings.
@@ -64,13 +62,14 @@ import org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFu
 public class ConcatDBAggregationFuntionSettingsPanel extends JPanel {
 
     private static final long serialVersionUID = 1;
+
     /**
      * @param settings the {@link ConcatDBAggregationFuntionSettings} to use
      */
     public ConcatDBAggregationFuntionSettingsPanel(final ConcatDBAggregationFuntionSettings settings) {
         final JPanel rootPanel = new JPanel(new GridBagLayout());
-//        rootPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory
-//                .createEtchedBorder(), " Settings "));
+        //        rootPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory
+        //                .createEtchedBorder(), " Settings "));
         final GridBagConstraints c = new GridBagConstraints();
         c.anchor = GridBagConstraints.FIRST_LINE_START;
         c.gridx = 0;

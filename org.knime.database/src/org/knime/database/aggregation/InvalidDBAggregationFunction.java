@@ -50,7 +50,6 @@ package org.knime.database.aggregation;
 
 import org.knime.core.data.DataValue;
 import org.knime.core.data.def.StringCell;
-import org.knime.database.aggregation.SimpleDBAggregationFunction;
 import org.knime.database.api.aggregation.InvalidAggregationFunction;
 
 /**

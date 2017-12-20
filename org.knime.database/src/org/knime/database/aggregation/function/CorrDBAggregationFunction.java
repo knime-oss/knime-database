@@ -63,7 +63,8 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class CorrDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 
     private static final String ID = "CORR";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -78,7 +79,7 @@ public final class CorrDBAggregationFunction extends AbstractColumnDBAggregation
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.CorrDBAggregationFunction();
+            return new CorrDBAggregationFunction();
         }
     }
 
@@ -88,6 +89,7 @@ public final class CorrDBAggregationFunction extends AbstractColumnDBAggregation
     private CorrDBAggregationFunction() {
         super("Second column: ", null, DoubleValue.class);
     }
+
     /**
      * {@inheritDoc}
      */

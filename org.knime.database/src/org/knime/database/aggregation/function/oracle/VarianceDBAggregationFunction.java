@@ -63,7 +63,7 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class VarianceDBAggregationFunction extends AbstractDistinctDBAggregationFunction {
     private static final String LABEL = "VARIANCE";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -78,7 +78,7 @@ public final class VarianceDBAggregationFunction extends AbstractDistinctDBAggre
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.VarianceDBAggregationFunction();
+            return new VarianceDBAggregationFunction();
         }
     }
 

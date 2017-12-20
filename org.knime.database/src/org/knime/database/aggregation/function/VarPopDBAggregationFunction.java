@@ -34,9 +34,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class VarPopDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "VAR_POP";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.VarPopDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.VarPopDBAggregationFunction();
+        private static final VarPopDBAggregationFunction INSTANCE = new VarPopDBAggregationFunction();
 
         /**
          * {@inheritDoc}
@@ -56,8 +56,9 @@ public final class VarPopDBAggregationFunction extends SimpleDBAggregationFuncti
     }
 
     private VarPopDBAggregationFunction() {
-        super(ID, "The function computes the population variance, respectively, of the input values."
-                + "The function evaluates all input rows matched by the query and is scaled by 1/N", DoubleCell.TYPE,
-                DoubleValue.class);
+        super(ID,
+            "The function computes the population variance, respectively, of the input values."
+                + "The function evaluates all input rows matched by the query and is scaled by 1/N",
+            DoubleCell.TYPE, DoubleValue.class);
     }
 }

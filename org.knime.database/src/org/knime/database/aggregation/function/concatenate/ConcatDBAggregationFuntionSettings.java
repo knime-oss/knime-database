@@ -51,7 +51,6 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettingsPanel;
 
-
 /**
  * Class that save the settings of the {@link ConcatDBAggregationFuntionSettingsPanel}.
  *
@@ -82,9 +81,8 @@ public class ConcatDBAggregationFuntionSettings {
      * @param settings the {@link NodeSettingsRO} to read the settings from
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public void validateSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
-        String val = ((SettingsModelString) m_separator.createCloneWithValidatedValue(settings)).getStringValue();
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        String val = ((SettingsModelString)m_separator.createCloneWithValidatedValue(settings)).getStringValue();
         if (val == null || val.trim().isEmpty()) {
             throw new InvalidSettingsException("Please specify the group separator");
         }
@@ -97,6 +95,7 @@ public class ConcatDBAggregationFuntionSettings {
     public void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_separator.loadSettingsFrom(settings);
     }
+
     /**
      * @param settings the {@link NodeSettingsWO} to write to
      */
@@ -115,7 +114,8 @@ public class ConcatDBAggregationFuntionSettings {
      * @return a clone of this settings object
      */
     public org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings createClone() {
-        return new org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings(m_separator.getStringValue());
+        return new org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings(
+            m_separator.getStringValue());
     }
 
     /**
@@ -143,7 +143,8 @@ public class ConcatDBAggregationFuntionSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings other = (org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings)obj;
+        org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings other =
+            (org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings)obj;
         if (m_separator == null) {
             if (other.m_separator != null) {
                 return false;

@@ -48,9 +48,11 @@
  */
 package org.knime.database.aggregation.function.presto;
 
-import java.awt.*;
+import java.awt.Component;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 
-import javax.swing.*;
+import javax.swing.JPanel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -77,32 +79,37 @@ import org.knime.database.api.statement.DBStatementManipulator;
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */
-public class ApproxPercentileDBAggregationFunction implements DBAggregationFunction{
+public class ApproxPercentileDBAggregationFunction implements DBAggregationFunction {
 
     private static final String ID = "APPROX_PERCENTILE";
 
     private final SettingsModelBoolean m_useWeightModel = new SettingsModelBoolean("useWeight", false);
-    private final SettingsModelIntegerBounded m_weightModel =
-            new SettingsModelIntegerBounded("weightParameter", 1, 1,Integer.MAX_VALUE);
 
-    private final DialogComponentBoolean m_useWeightComponent = new DialogComponentBoolean(m_useWeightModel, "Weight: ");
+    private final SettingsModelIntegerBounded m_weightModel =
+        new SettingsModelIntegerBounded("weightParameter", 1, 1, Integer.MAX_VALUE);
+
+    private final DialogComponentBoolean m_useWeightComponent =
+        new DialogComponentBoolean(m_useWeightModel, "Weight: ");
+
     private final DialogComponentNumberEdit m_weightComponent = new DialogComponentNumberEdit(m_weightModel, "");
 
     private final SettingsModelDoubleBounded m_percentageModel =
-            new SettingsModelDoubleBounded("percentageParameter", 0.5,0, 1);
+        new SettingsModelDoubleBounded("percentageParameter", 0.5, 0, 1);
 
     private final DialogComponentNumberEdit m_percentageComponent =
-            new DialogComponentNumberEdit(m_percentageModel, "Percentage: ");
+        new DialogComponentNumberEdit(m_percentageModel, "Percentage: ");
 
     private final SettingsModelBoolean m_useAccuracyModel = new SettingsModelBoolean("useAccuracy", false);
-    private final SettingsModelDoubleBounded m_accuracyModel =
-            new SettingsModelDoubleBounded("accuracyParameter", 0.5, 0, 1);
 
-    private final DialogComponentBoolean m_useAccuracyComponent = new DialogComponentBoolean(m_useAccuracyModel, "Accuracy: ");
+    private final SettingsModelDoubleBounded m_accuracyModel =
+        new SettingsModelDoubleBounded("accuracyParameter", 0.5, 0, 1);
+
+    private final DialogComponentBoolean m_useAccuracyComponent =
+        new DialogComponentBoolean(m_useAccuracyModel, "Accuracy: ");
+
     private final DialogComponentNumberEdit m_accuracyComponent = new DialogComponentNumberEdit(m_accuracyModel, "");
 
-
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
 
         /**
@@ -118,7 +125,7 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.presto.ApproxPercentileDBAggregationFunction();
+            return new ApproxPercentileDBAggregationFunction();
         }
     }
 
@@ -183,14 +190,14 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
                 m_weightModel.setEnabled(m_useWeightModel.getBooleanValue());
                 m_useAccuracyModel.setEnabled(m_useWeightModel.getBooleanValue());
                 m_accuracyModel.setEnabled(m_useWeightModel.getBooleanValue());
-           }
+            }
         });
         rootPanel.add(m_useWeightComponent.getComponentPanel(), c);
         c.gridx++;
-        rootPanel.add(m_weightComponent.getComponentPanel(),c);
+        rootPanel.add(m_weightComponent.getComponentPanel(), c);
 
         c.gridx++;
-        rootPanel.add(m_percentageComponent.getComponentPanel(),c);
+        rootPanel.add(m_percentageComponent.getComponentPanel(), c);
         c.gridx++;
         m_useAccuracyModel.addChangeListener(new ChangeListener() {
 
@@ -199,9 +206,9 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
                 m_accuracyModel.setEnabled(m_useAccuracyModel.getBooleanValue());
             }
         });
-        rootPanel.add(m_useAccuracyComponent.getComponentPanel(),c);
+        rootPanel.add(m_useAccuracyComponent.getComponentPanel(), c);
         c.gridx++;
-        rootPanel.add(m_accuracyComponent.getComponentPanel(),c);
+        rootPanel.add(m_accuracyComponent.getComponentPanel(), c);
         return rootPanel;
     }
 
@@ -223,8 +230,9 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
      * {@inheritDoc}
      */
     @Override
-    public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec) throws NotConfigurableException {
-        DataTableSpec[] specs = (new DataTableSpec[] {spec});
+    public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
+        throws NotConfigurableException {
+        DataTableSpec[] specs = (new DataTableSpec[]{spec});
         m_useWeightComponent.loadSettingsFrom(settings, specs);
         m_weightComponent.loadSettingsFrom(settings, specs);
         m_weightModel.setEnabled(m_useWeightModel.getBooleanValue());
@@ -233,7 +241,7 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
         m_useAccuracyComponent.loadSettingsFrom(settings, specs);
         m_accuracyComponent.loadSettingsFrom(settings, specs);
         m_useAccuracyModel.setEnabled(m_useWeightModel.getBooleanValue());
-        m_accuracyModel.setEnabled(m_useAccuracyModel.getBooleanValue()&& m_useWeightModel.getBooleanValue());
+        m_accuracyModel.setEnabled(m_useAccuracyModel.getBooleanValue() && m_useWeightModel.getBooleanValue());
 
     }
 
@@ -293,16 +301,17 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
      * {@inheritDoc}
      */
     @Override
-    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName, final String columnName) {
+    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName,
+        final String columnName) {
         StringBuilder builder = new StringBuilder();
         builder.append(getLabel());
-        builder.append("(" + manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(columnName)
-        + ", ");
+        builder.append(
+            "(" + manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(columnName) + ", ");
         if (m_useWeightModel.getBooleanValue()) {
-            builder.append( m_weightModel.getIntValue() + ", ");
+            builder.append(m_weightModel.getIntValue() + ", ");
         }
         builder.append(m_percentageModel.getDoubleValue());
-        if(m_useAccuracyModel.getBooleanValue() && m_useWeightModel.getBooleanValue()) {
+        if (m_useAccuracyModel.getBooleanValue() && m_useWeightModel.getBooleanValue()) {
             builder.append(", " + m_accuracyModel.getDoubleValue());
         }
         builder.append(")");
@@ -313,15 +322,16 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
      * {@inheritDoc}
      */
     @Override
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName, final String subQuery) {
+    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
+        final String subQuery) {
         StringBuilder builder = new StringBuilder();
         builder.append(getLabel());
         builder.append("((" + subQuery + "), ");
         if (m_useWeightModel.getBooleanValue()) {
-            builder.append( m_weightModel.getIntValue() + ", ");
+            builder.append(m_weightModel.getIntValue() + ", ");
         }
         builder.append(m_percentageModel.getDoubleValue());
-        if(m_useAccuracyModel.getBooleanValue() && m_useWeightModel.getBooleanValue()) {
+        if (m_useAccuracyModel.getBooleanValue() && m_useWeightModel.getBooleanValue()) {
             builder.append(", " + m_accuracyModel.getDoubleValue());
         }
         builder.append(")");

@@ -62,16 +62,20 @@ import org.knime.database.aggregation.function.parameter.SelectFunctionSettings;
 import org.knime.database.aggregation.function.parameter.SelectFunctionSettingsPanel;
 
 /**
- * Abstract class on top of the {@link AbstractColumnDBAggregationFunction} class. Allowing to set a parameter after selecting
- * another column. (Often used for statistics in databases such as Oracle.)
+ * Abstract class on top of the {@link AbstractColumnDBAggregationFunction} class. Allowing to set a parameter after
+ * selecting another column. (Often used for statistics in databases such as Oracle.)
+ * 
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */
 public abstract class AbstractColumnFunctionSelectDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 
     private SelectFunctionSettingsPanel m_parameterSettingsPanel;
+
     private final SelectFunctionSettings m_parameterSettings;
+
     private List<String> m_parameters;
+
     private String m_parameterLabel;
 
     /**
@@ -83,14 +87,14 @@ public abstract class AbstractColumnFunctionSelectDBAggregationFunction extends 
      * @param classFilter Which classes are available for selection
      */
     @SafeVarargs
-    protected AbstractColumnFunctionSelectDBAggregationFunction(final String selectionLabel, final String defaultSelection,
-        final List<String> functions, final String colLabel,final String defaultColName, final Class<? extends DataValue>... classFilter) {
+    protected AbstractColumnFunctionSelectDBAggregationFunction(final String selectionLabel,
+        final String defaultSelection, final List<String> functions, final String colLabel, final String defaultColName,
+        final Class<? extends DataValue>... classFilter) {
         super(colLabel, defaultColName, classFilter);
         m_parameterLabel = selectionLabel;
         m_parameters = functions;
         m_parameterSettings = new SelectFunctionSettings(defaultSelection);
     }
-
 
     @Override
     public String getExtraFragment() {
@@ -114,7 +118,8 @@ public abstract class AbstractColumnFunctionSelectDBAggregationFunction extends 
 
     private void checkParameterPanel() {
         if (m_parameterSettingsPanel == null) {
-            m_parameterSettingsPanel = new SelectFunctionSettingsPanel(m_parameterSettings, m_parameterLabel, m_parameters);
+            m_parameterSettingsPanel =
+                new SelectFunctionSettingsPanel(m_parameterSettings, m_parameterLabel, m_parameters);
         }
     }
 
@@ -132,9 +137,8 @@ public abstract class AbstractColumnFunctionSelectDBAggregationFunction extends 
      */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
-        super.
-        getSettingsPanel().loadSettingsFrom(settings, spec);
+        throws NotConfigurableException {
+        super.getSettingsPanel().loadSettingsFrom(settings, spec);
         checkParameterPanel();
         m_parameterSettingsPanel.loadSettingsFrom(settings, spec);
     }

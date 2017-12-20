@@ -51,7 +51,6 @@ package org.knime.database.aggregation.function;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.def.DoubleCell;
-import org.knime.database.aggregation.function.AbstractDistinctDBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
@@ -63,7 +62,8 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class AvgDistinctDBAggregationFunction extends AbstractDistinctDBAggregationFunction {
 
     private static final String LABEL = "AVG";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -78,7 +78,7 @@ public final class AvgDistinctDBAggregationFunction extends AbstractDistinctDBAg
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction();
+            return new AvgDistinctDBAggregationFunction();
         }
     }
 
@@ -116,6 +116,7 @@ public final class AvgDistinctDBAggregationFunction extends AbstractDistinctDBAg
     public String getDescription() {
         return "Returns the average of the (distinct) values.";
     }
+
     /**
      * {@inheritDoc}
      */

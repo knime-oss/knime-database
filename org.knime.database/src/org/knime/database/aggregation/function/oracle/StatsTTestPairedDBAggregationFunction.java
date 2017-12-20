@@ -59,7 +59,6 @@ import org.knime.database.aggregation.function.column.AbstractColumnFunctionSele
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
-
 /**
  *
  * @author Ole Ostergaard, KNIME.com
@@ -71,10 +70,10 @@ public final class StatsTTestPairedDBAggregationFunction extends AbstractColumnF
 
     private static final String DEFAULT = "TWO_SIDED_SIG";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList(DEFAULT,"STATISTIC", "ONE_SIDED_SIG","DF"));
+    private static final List<String> RETURN_VALUES =
+        Collections.unmodifiableList(Arrays.asList(DEFAULT, "STATISTIC", "ONE_SIDED_SIG", "DF"));
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -89,7 +88,7 @@ public final class StatsTTestPairedDBAggregationFunction extends AbstractColumnF
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StatsTTestPairedDBAggregationFunction();
+            return new StatsTTestPairedDBAggregationFunction();
         }
 
     }
@@ -134,7 +133,7 @@ public final class StatsTTestPairedDBAggregationFunction extends AbstractColumnF
         if (selectedParam.length() >= 5) {
             selectedParam = selectedParam.substring(0, 5);
         }
-        return "TPaired" + "_" + selectedParam + "_" + getSelectedColumnName() ;
+        return "TPaired" + "_" + selectedParam + "_" + getSelectedColumnName();
     }
 
     /**
@@ -147,20 +146,19 @@ public final class StatsTTestPairedDBAggregationFunction extends AbstractColumnF
 
     /**
      * Returns the description for the return value parameters.
+     *
      * @return Description for return value parameters
      */
     public String getReturnDescription() {
-        return "(TWO_SIDED_SIG: Two-tailed significance of t, "
-            + "STATISTIC: The observed value of t, "
-            + "DF: Degree of freedom, "
-            + "ONE_SIDED_SIG: One-tailed significance of t)";
+        return "(TWO_SIDED_SIG: Two-tailed significance of t, " + "STATISTIC: The observed value of t, "
+            + "DF: Degree of freedom, " + "ONE_SIDED_SIG: One-tailed significance of t)";
     }
+
     /**
      * {@inheritDoc}
      */
     @Override
     public String getDescription() {
-        return "Measures the significance of the difference between two means. "
-                + getReturnDescription();
+        return "Measures the significance of the difference between two means. " + getReturnDescription();
     }
 }

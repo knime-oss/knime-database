@@ -65,9 +65,9 @@ public class MedianDBAggregationFunction extends SimpleDBAggregationFunction {
 
     private static final String ID = "MEDIAN";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.oracle.MedianDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.oracle.MedianDBAggregationFunction();
+        private static final MedianDBAggregationFunction INSTANCE = new MedianDBAggregationFunction();
 
         /**
          * {@inheritDoc}

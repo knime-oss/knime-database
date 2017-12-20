@@ -62,9 +62,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class AvgDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "AVG";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.AvgDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.AvgDBAggregationFunction();
+        private static final AvgDBAggregationFunction INSTANCE = new AvgDBAggregationFunction();
 
         /**
          * {@inheritDoc}

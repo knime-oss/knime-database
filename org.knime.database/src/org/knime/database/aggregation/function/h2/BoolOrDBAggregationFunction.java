@@ -62,9 +62,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public class BoolOrDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "BOOL_OR";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.h2.BoolOrDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.h2.BoolOrDBAggregationFunction();
+        private static final BoolOrDBAggregationFunction INSTANCE = new BoolOrDBAggregationFunction();
 
         /**
          * {@inheritDoc}

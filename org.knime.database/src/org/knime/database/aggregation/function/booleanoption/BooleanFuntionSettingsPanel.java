@@ -45,15 +45,13 @@
 
 package org.knime.database.aggregation.function.booleanoption;
 
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 
-import java.awt.*;
-
-import javax.swing.*;
+import javax.swing.JPanel;
 
 import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
-import org.knime.database.aggregation.function.booleanoption.BooleanFuntionSettings;
-
 
 /**
  * {@link JPanel} that allows the user to specify layout mapping settings.
@@ -64,14 +62,15 @@ import org.knime.database.aggregation.function.booleanoption.BooleanFuntionSetti
 public class BooleanFuntionSettingsPanel extends JPanel {
 
     private static final long serialVersionUID = 1;
+
     /**
      * @param settings the {@link BooleanFuntionSettings} to use
      * @param label the label of the boolean option
      */
     public BooleanFuntionSettingsPanel(final BooleanFuntionSettings settings, final String label) {
         final JPanel rootPanel = new JPanel(new GridBagLayout());
-//        rootPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory
-//                .createEtchedBorder(), " Settings "));
+        //        rootPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory
+        //                .createEtchedBorder(), " Settings "));
         final GridBagConstraints c = new GridBagConstraints();
         c.anchor = GridBagConstraints.FIRST_LINE_START;
         c.gridx = 0;

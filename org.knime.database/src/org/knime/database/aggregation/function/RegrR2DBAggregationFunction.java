@@ -29,13 +29,15 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
 /**
  * Aggregation function.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public class RegrR2DBAggregationFunction extends AbstractColumnDBAggregationFunction {
 
     private static final String ID = "REGR_R2";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -50,7 +52,7 @@ public class RegrR2DBAggregationFunction extends AbstractColumnDBAggregationFunc
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.RegrR2DBAggregationFunction();
+            return new RegrR2DBAggregationFunction();
         }
     }
 

@@ -56,21 +56,21 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.function.custom.CustomDBAggregationFuntionSettings;
-import org.knime.database.aggregation.function.custom.CustomDBAggregationFuntionSettingsPanel;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
  * Database aggregation function that allows the user to manually specify the aggregation function to use.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  */
 public class CustomDBAggregationFunction implements DBAggregationFunction {
 
-    /**The id of the custom aggregation function.*/
+    /** The id of the custom aggregation function. */
     public static final String ID = "custom";
-    /**Factory for {@link org.knime.database.aggregation.function.custom.CustomDBAggregationFunction}.*/
+
+    /** Factory for {@link org.knime.database.aggregation.function.custom.CustomDBAggregationFunction}. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -85,11 +85,12 @@ public class CustomDBAggregationFunction implements DBAggregationFunction {
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.custom.CustomDBAggregationFunction();
+            return new CustomDBAggregationFunction();
         }
     }
 
     private CustomDBAggregationFuntionSettingsPanel m_settingsPanel;
+
     private final CustomDBAggregationFuntionSettings m_settings;
 
     /**
@@ -164,7 +165,8 @@ public class CustomDBAggregationFunction implements DBAggregationFunction {
      * {@inheritDoc}
      */
     @Override
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName, final String subQuery) {
+    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
+        final String subQuery) {
         return m_settings.getSQLFragment4SubQuery(manipulator, tableName, subQuery);
     }
 
@@ -207,7 +209,7 @@ public class CustomDBAggregationFunction implements DBAggregationFunction {
      */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
+        throws NotConfigurableException {
         getSettingsPanel().loadSettingsFrom(settings, spec);
     }
 

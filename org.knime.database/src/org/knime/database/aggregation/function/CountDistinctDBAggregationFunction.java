@@ -51,7 +51,6 @@ package org.knime.database.aggregation.function;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.def.LongCell;
-import org.knime.database.aggregation.function.AbstractDistinctDBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
@@ -63,7 +62,8 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public class CountDistinctDBAggregationFunction extends AbstractDistinctDBAggregationFunction {
 
     private static final String LABEL = "COUNT";
-    /**Factory for parent class.*/
+
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -78,7 +78,7 @@ public class CountDistinctDBAggregationFunction extends AbstractDistinctDBAggreg
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.CountDistinctDBAggregationFunction();
+            return new CountDistinctDBAggregationFunction();
         }
     }
 

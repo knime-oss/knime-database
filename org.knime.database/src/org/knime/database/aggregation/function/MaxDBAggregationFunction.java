@@ -61,9 +61,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class MaxDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "MAX";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.MaxDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.MaxDBAggregationFunction();
+        private static final MaxDBAggregationFunction INSTANCE = new MaxDBAggregationFunction();
 
         /**
          * {@inheritDoc}

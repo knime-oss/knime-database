@@ -22,14 +22,11 @@ import java.util.Collection;
 
 import org.knime.database.aggregation.InvalidDBAggregationFunction;
 
-
-
 /**
  *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
 public interface DBAggregationFunctionRegistry {
-
 
     /**
      * Returns a list if all aggregation functions that the current database supports.
@@ -40,12 +37,12 @@ public interface DBAggregationFunctionRegistry {
     public Collection<DBAggregationFunction> getAggregationFunctions();
 
     /**
-     * Returns the aggregation function with the given id, if the current database supports it.
-     * Otherwise a {@link InvalidDBAggregationFunction} is returned.
+     * Returns the aggregation function with the given id, if the current database supports it. Otherwise a
+     * {@link InvalidDBAggregationFunction} is returned.
      *
      * @param id the id as returned by {@link DBAggregationFunction#getId()}
      * @return the {@link DBAggregationFunction} for the given name or an instance of the
-     * {@link InvalidDBAggregationFunction} that has the given id
+     *         {@link InvalidDBAggregationFunction} that has the given id
      * @since 2.11
      */
     public DBAggregationFunction getAggregationFunction(final String id);

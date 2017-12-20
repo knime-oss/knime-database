@@ -59,7 +59,6 @@ import org.knime.database.aggregation.function.parameter.AbstractNumberSelectFun
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 
-
 /**
  *
  * @author Ole Ostergaard, KNIME.com
@@ -71,10 +70,10 @@ public final class StatsTTestOneDBAggregationFunction extends AbstractNumberSele
 
     private static final String DEFAULT = "TWO_SIDED_SIG";
 
-    private static final List<String> RETURN_VALUES = Collections.unmodifiableList(
-        Arrays.asList(DEFAULT,"STATISTIC", "ONE_SIDED_SIG","DF"));
+    private static final List<String> RETURN_VALUES =
+        Collections.unmodifiableList(Arrays.asList(DEFAULT, "STATISTIC", "ONE_SIDED_SIG", "DF"));
 
-    /**Factory for parent class.*/
+    /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
         /**
          * {@inheritDoc}
@@ -89,7 +88,7 @@ public final class StatsTTestOneDBAggregationFunction extends AbstractNumberSele
          */
         @Override
         public DBAggregationFunction createInstance() {
-            return new org.knime.database.aggregation.function.oracle.StatsTTestOneDBAggregationFunction();
+            return new StatsTTestOneDBAggregationFunction();
         }
 
     }
@@ -98,7 +97,8 @@ public final class StatsTTestOneDBAggregationFunction extends AbstractNumberSele
      * Constructor.
      */
     private StatsTTestOneDBAggregationFunction() {
-        super("Constant mean to test against: ", -Double.MAX_VALUE,Double.MAX_VALUE, 0,"Return value: ", DEFAULT, RETURN_VALUES);
+        super("Constant mean to test against: ", -Double.MAX_VALUE, Double.MAX_VALUE, 0, "Return value: ", DEFAULT,
+            RETURN_VALUES);
     }
 
     /**
@@ -145,23 +145,22 @@ public final class StatsTTestOneDBAggregationFunction extends AbstractNumberSele
         return type.isCompatible(DoubleValue.class);
     }
 
-
     /**
      * Returns the description for the return value parameters.
+     *
      * @return Description for return value parameters
      */
     public String getReturnDescription() {
-        return "(TWO_SIDED_SIG: Two-tailed significance of t, "
-            + "STATISTIC: The observed value of t, "
-            + "DF: Degree of freedom, "
-            + "ONE_SIDED_SIG: One-tailed significance of t)";
+        return "(TWO_SIDED_SIG: Two-tailed significance of t, " + "STATISTIC: The observed value of t, "
+            + "DF: Degree of freedom, " + "ONE_SIDED_SIG: One-tailed significance of t)";
     }
+
     /**
      * {@inheritDoc}
      */
     @Override
     public String getDescription() {
         return "Measures the significance of the difference between the sample mean against a given constant mean. "
-                + getReturnDescription();
+            + getReturnDescription();
     }
 }

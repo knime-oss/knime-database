@@ -63,9 +63,9 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
 public final class ApproxDistinctDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "APPROX_DISTINCT";
 
-    /**Factory for the parent class.*/
+    /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        private static final org.knime.database.aggregation.function.presto.ApproxDistinctDBAggregationFunction INSTANCE = new org.knime.database.aggregation.function.presto.ApproxDistinctDBAggregationFunction();
+        private static final ApproxDistinctDBAggregationFunction INSTANCE = new ApproxDistinctDBAggregationFunction();
 
         /**
          * {@inheritDoc}

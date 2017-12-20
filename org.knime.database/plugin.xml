@@ -27,8 +27,8 @@
             color="#800000"
             hidden="false"
             name="DBData with reading"
-            objectClass="org.knime.database.port.DBDataWithReadingPortObject"
-            objectSerializer="org.knime.database.port.DBDataWithReadingPortObject$Serializer"
+            objectClass="org.knime.database.port.DBDataPortObject"
+            objectSerializer="org.knime.database.port.DBDataPortObject$Serializer"
             specClass="org.knime.database.port.DBDataPortObjectSpec"
             specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
       </portType>

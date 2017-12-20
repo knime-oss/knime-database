@@ -74,6 +74,8 @@ public interface DBReader {
      * @param converterFactories the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
      * @return {@link DBRowOutput} the result of the {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
+     * @throws IOException
      */
     DBRowOutput readTable(ExecutionMonitor exec, SQLQuery query, final BinaryObjectCellFactory blobFactory,
         DB2KNIMETypeConverterFactory[] converterFactories) throws CanceledExecutionException, SQLException, IOException;
@@ -86,6 +88,8 @@ public interface DBReader {
      * @param converterFactories the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
      * @return {@link DBRowOutput} the result of the {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
+     * @throws IOException
      */
     DBRowOutput readResult(ExecutionMonitor exec, ResultSet rs, final BinaryObjectCellFactory blobFactory,
         DB2KNIMETypeConverterFactory[] converterFactories) throws CanceledExecutionException, SQLException, IOException;

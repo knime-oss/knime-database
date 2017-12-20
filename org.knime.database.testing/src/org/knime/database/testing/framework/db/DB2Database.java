@@ -31,6 +31,7 @@ import org.knime.database.testing.framework.validator.DB2Validator;
  *
  * @author Viktor Buria, KNIME.com
  */
+@SuppressWarnings({"javadoc", "boxing"})
 public class DB2Database extends AbstractDatabase<DB2Validator> {
 
 	private static final DBProperties PROPERTIES = new DBProperties(DBType.IBM_DB2);
@@ -71,7 +72,6 @@ public class DB2Database extends AbstractDatabase<DB2Validator> {
 
 		private String m_database = PROPERTIES.get(DATABASE);
 
-		@SuppressWarnings("boxing")
 		private DB2Builder() {
 			super(DBType.IBM_DB2, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.valueOf(PROPERTIES.get(PORT)));
 		}
@@ -83,7 +83,6 @@ public class DB2Database extends AbstractDatabase<DB2Validator> {
 		}
 
 		@Override
-		@SuppressWarnings("resource")
 		public DB2Database build() throws SQLException {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;

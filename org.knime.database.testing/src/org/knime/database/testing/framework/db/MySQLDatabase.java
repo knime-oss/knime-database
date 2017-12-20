@@ -22,6 +22,7 @@ import org.knime.database.testing.framework.validator.MySQLDBValidator;
  *
  * @author Viktor Buria, KNIME.com
  */
+@SuppressWarnings("javadoc")
 public class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
 	private static final DBProperties PROPERTIES = new DBProperties(DBType.MY_SQL);
@@ -61,7 +62,6 @@ public class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 		}
 
 		@Override
-		@SuppressWarnings("resource")
 		public MySQLDatabase build() throws SQLException {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;

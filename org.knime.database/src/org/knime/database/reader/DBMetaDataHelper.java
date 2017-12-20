@@ -67,6 +67,12 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
  */
 public class DBMetaDataHelper {
 
+    /**
+     * @param rs
+     * @param converterFactories
+     * @return @{link DataTableSpec}
+     * @throws SQLException
+     */
     public static DataTableSpec createKNIMETableSpec(final ResultSetMetaData rs,
         final DB2KNIMETypeConverterFactory[] converterFactories) throws SQLException {
         final int length = rs.getColumnCount();
@@ -82,9 +88,10 @@ public class DBMetaDataHelper {
         return new DataTableSpec(colSpecs);
     }
 
+
     /**
-     * @param resultSetMetaData
-     * @return
+     * @param rs
+     * @return array of @{link DBColumn}
      * @throws SQLException
      */
     public static DBColumn[] createDBTableSpec(final ResultSetMetaData rs) throws SQLException {

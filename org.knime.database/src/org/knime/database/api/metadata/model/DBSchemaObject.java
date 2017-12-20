@@ -48,8 +48,6 @@
  */
 package org.knime.database.api.metadata.model;
 
-import org.apache.commons.lang3.StringUtils;
-
 /**
  * Interface for DBSchemaObject.
  *

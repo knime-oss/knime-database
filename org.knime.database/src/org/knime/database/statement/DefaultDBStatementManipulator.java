@@ -29,14 +29,16 @@ import org.knime.database.metadata.model.DBTableName;
  *
  * @author Mor Kalla, KNIME.com
  */
-//TODO check
 public class DefaultDBStatementManipulator implements DBStatementManipulator {
 
     private final Random m_random = new Random();
 
     private final KNIMEDBProperties m_properties;
 
-    public DefaultDBStatementManipulator(KNIMEDBProperties properties) {
+    /**Constructor for class DefaultDBStatementManipulator.
+     * @param properties
+     */
+    public DefaultDBStatementManipulator(final KNIMEDBProperties properties) {
         m_properties = properties;
     }
 

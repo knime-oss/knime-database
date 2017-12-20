@@ -26,6 +26,7 @@ import java.sql.SQLException;
  *
  * @author Viktor Buria, KNIME.com
  */
+@SuppressWarnings("javadoc")
 public interface DBValidator {
 
 	// Metadata constants

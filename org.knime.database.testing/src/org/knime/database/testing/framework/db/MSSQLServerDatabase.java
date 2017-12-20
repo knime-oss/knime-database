@@ -21,6 +21,7 @@ import org.knime.database.testing.framework.validator.DefaultDBValidator;
  *
  * @author Viktor Buria, KNIME.com
  */
+@SuppressWarnings("javadoc")
 public class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidator> {
 
 	private static final DBProperties PROPERTIES = new DBProperties(DBType.MS_SQL_SERVER);
@@ -58,7 +59,6 @@ public class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidator> {
 		}
 
 		@Override
-		@SuppressWarnings("resource")
 		public MSSQLServerDatabase build() throws SQLException {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;

@@ -21,6 +21,7 @@ import org.knime.database.testing.framework.validator.OracleDBValidator;
  *
  * @author Viktor Buria, KNIME.com
  */
+@SuppressWarnings("javadoc")
 public class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 
 	private static final DBProperties PROPERTIES = new DBProperties(DBType.ORACLE);
@@ -58,7 +59,6 @@ public class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 		}
 
 		@Override
-		@SuppressWarnings("resource")
 		public OracleDatabase build() throws SQLException {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_sid;

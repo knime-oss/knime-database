@@ -67,7 +67,7 @@ import org.knime.database.api.session.DBSessionInformation;
 /**
  * {@link PortObject} implementation that contains {@link DBSessionInformation} to connect to a database and a
  * {@link DBDataObject} that represents a data object within the database.
- * 
+ *
  * @author Tobias Koetter, KNIME
  */
 public class DBDataPortObject extends DBSessionPortObject {
@@ -114,6 +114,9 @@ public class DBDataPortObject extends DBSessionPortObject {
 
     }
 
+    /**
+     *
+     */
     protected final DBDataObject m_data;
 
     /**

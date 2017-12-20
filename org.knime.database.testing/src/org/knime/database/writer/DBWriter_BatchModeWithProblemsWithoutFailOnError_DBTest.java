@@ -67,7 +67,6 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.converter.character.DBTypeConverterString;
 import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
-import org.knime.database.writer.DefaultRowInput;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;

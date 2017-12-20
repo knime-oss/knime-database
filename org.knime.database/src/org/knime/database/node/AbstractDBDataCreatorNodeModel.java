@@ -83,7 +83,6 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
     /**
      * {@inheritDoc}
      */
-    @SuppressWarnings("resource")
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)inSpecs[0];
@@ -102,7 +101,6 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
     /**
      * {@inheritDoc}
      */
-    @SuppressWarnings("resource")
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final AbstractDBSessionPortObject sessionPortObject = (AbstractDBSessionPortObject)inObjects[0];

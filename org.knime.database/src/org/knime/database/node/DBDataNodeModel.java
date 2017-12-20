@@ -61,7 +61,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
 /**
  * Abstract class that all db nodes that expect a {@link DBDataPortObject} as input and that return a
  * {@link DBDataPortObject} should extend.
- * 
+ *
  * @author Tobias Koetter, KNIME
  */
 public abstract class DBDataNodeModel extends DBNodeModel {
@@ -76,7 +76,6 @@ public abstract class DBDataNodeModel extends DBNodeModel {
     /**
      * {@inheritDoc}
      */
-    @SuppressWarnings("resource")
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
@@ -95,7 +94,6 @@ public abstract class DBDataNodeModel extends DBNodeModel {
     /**
      * {@inheritDoc}
      */
-    @SuppressWarnings("resource")
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final DBDataPortObject sessionSpec = (DBDataPortObject)inObjects[0];

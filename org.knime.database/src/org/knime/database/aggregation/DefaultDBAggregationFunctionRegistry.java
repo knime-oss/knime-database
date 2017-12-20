@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.database.aggregation.function.AvgDBAggregationFunction;
 import org.knime.database.aggregation.function.CountDBAggregationFunction;
 import org.knime.database.aggregation.function.FirstDBAggregationFunction;
@@ -62,23 +61,25 @@ public class DefaultDBAggregationFunctionRegistry implements DBAggregationFuncti
     public DefaultDBAggregationFunctionRegistry(final DBStatementManipulator stmtManipulator,
         final DBAggregationFunctionFactory... aggregationFunctions) {
 
-        final DBAggregationFunctionFactory[] f;
-        if (aggregationFunctions != null) {
-            f = aggregationFunctions;
-        } else {
-            f = DEFAULT_AGGREGATION_FUNCTIONS;
-        }
-        m_aggregationFunctions = new HashMap<>(f.length);
-        for (DBAggregationFunctionFactory function : f) {
+        final DBAggregationFunctionFactory[] aggFunctions =
+            aggregationFunctions != null ? aggregationFunctions : DEFAULT_AGGREGATION_FUNCTIONS;
+
+        m_aggregationFunctions = new HashMap<>(aggFunctions.length);
+        for (DBAggregationFunctionFactory function : aggFunctions) {
             final DBAggregationFunctionFactory duplicateFunction =
                 m_aggregationFunctions.put(function.getId(), function);
             if (duplicateFunction != null) {
-                NodeLogger.getLogger(DatabaseUtility.class)
+                NodeLogger.getLogger(DefaultDBAggregationFunctionRegistry.class)
                     .error("Duplicate aggregation function found for id: " + function.getId() + " class 1: "
                         + function.getClass().getName() + " class 2: " + duplicateFunction.getClass().getName());
             }
         }
-        //add the custom function if it does not exists since it is of use to all databases
+
+        addTheCustomIfItDoesNotExists();
+
+    }
+
+    private void addTheCustomIfItDoesNotExists() {
         if (!m_aggregationFunctions.containsKey(CustomDBAggregationFunction.ID)) {
             final DBAggregationFunctionFactory customFunction = new CustomDBAggregationFunction.Factory();
             m_aggregationFunctions.put(customFunction.getId(), customFunction);
@@ -106,15 +107,8 @@ public class DefaultDBAggregationFunctionRegistry implements DBAggregationFuncti
         if (function != null) {
             return function.createInstance();
         }
-        //TODO
-        final String dbIdentifier = "default";//getDatabaseIdentifier();
-        String msg = "The function '" + id + "' is not supported by ";
-        if (dbIdentifier != null) {
-            msg += dbIdentifier + ".";
-        } else {
-            msg += "the current database.";
-        }
-        return new InvalidDBAggregationFunction(id, msg, dbIdentifier);
+        final String msg = "The function '" + id + "' is not supported by the current database.";
+        return new InvalidDBAggregationFunction(id, msg, null);
     }
 
 }

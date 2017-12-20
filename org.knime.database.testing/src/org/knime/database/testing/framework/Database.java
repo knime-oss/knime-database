@@ -11,6 +11,7 @@ import org.knime.database.api.session.driver.DBDriverWrapper;
  *
  * @author Viktor Buria, KNIME.com
  */
+@SuppressWarnings("javadoc")
 public interface Database<V extends DBValidator> {
 
 	String JDBC_PROPERTY_USER = "user";

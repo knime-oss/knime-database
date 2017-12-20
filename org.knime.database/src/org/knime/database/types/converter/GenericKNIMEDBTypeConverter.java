@@ -85,9 +85,6 @@ public abstract class GenericKNIMEDBTypeConverter extends AbstractBidirectionalD
             JDBCType.BINARY, new SQLType[] {JDBCType.BINARY});*/
     }
 
-    /**
-     * {@inheritDoc}
-     */
     // FIXME
     // @Override
     public int priority() {

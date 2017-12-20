@@ -21,6 +21,7 @@ import org.knime.database.testing.framework.validator.DefaultDBValidator;
  *
  * @author Viktor Buria, KNIME.com
  */
+@SuppressWarnings("javadoc")
 public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
 	private static final DBProperties PROPERTIES = new DBProperties(DBType.H2);
@@ -92,7 +93,6 @@ public class H2Database extends AbstractDatabase<DefaultDBValidator> {
 		}
 
 		@Override
-		@SuppressWarnings("resource")
 		public H2Database build() throws SQLException {
 			final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
 			final String url = DB_URL_PREFIX + m_schema;

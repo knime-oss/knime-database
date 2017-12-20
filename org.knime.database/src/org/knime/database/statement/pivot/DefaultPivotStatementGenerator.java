@@ -187,7 +187,7 @@ public class DefaultPivotStatementGenerator implements PivotStatementGenerator {
     }
 
     /**
-     * delete the last coma if any from the given parameter
+     * delete the last comma if any from the given parameter
      *
      * @param outerSelectStatement
      */

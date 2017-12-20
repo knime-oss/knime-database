@@ -139,17 +139,8 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
     @Override
     public SQLQuery createInsertStatement(final DBTableName table, final String[] columnNames) {
 
-        final StringBuilder wildcard = new StringBuilder("(");
-        boolean first = true;
-        for (String columnName : columnNames) {
-            if (first) {
-                first = false;
-            } else {
-                wildcard.append(", ");
-            }
-            wildcard.append("?");
-        }
-        wildcard.append(")");
+        final String wildCards = Arrays.stream(columnNames).map(v -> "?").collect(Collectors.joining(","));
+        final StringBuilder wildcard = new StringBuilder("(").append(wildCards).append(")");
 
         String columnNameString =
             Arrays.stream(columnNames).map(m_statementManipulator::quoteIdentifier).collect(Collectors.joining(", "));
@@ -166,22 +157,18 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
     public SQLQuery createUpdateStatement(final DBTableName table, final String[] setColumns,
         final String[] whereColumns) {
         final StringBuilder query =
-            new StringBuilder("UPDATE " + m_statementManipulator.getSQLTableName(table) + " SET");
-        for (int i = 0; i < setColumns.length; i++) {
-            if (i > 0) {
-                query.append(",");
-            }
-            final String newColumnName = m_statementManipulator.quoteIdentifier(setColumns[i]);
-            query.append(" " + newColumnName + " = ?");
-        }
-        query.append(" WHERE");
-        for (int i = 0; i < whereColumns.length; i++) {
-            if (i > 0) {
-                query.append(" AND");
-            }
-            final String newColumnName = m_statementManipulator.quoteIdentifier(whereColumns[i]);
-            query.append(" " + newColumnName + " = ?");
-        }
+            new StringBuilder("UPDATE " + m_statementManipulator.getSQLTableName(table) + " SET ");
+
+        final String setColumnString =
+            Arrays.stream(setColumns).map(columnName -> m_statementManipulator.quoteIdentifier(columnName) + " = ?")
+                .collect(Collectors.joining(","));
+        query.append(setColumnString + " WHERE ");
+
+        final String whereColumnString =
+            Arrays.stream(whereColumns).map(columnName -> m_statementManipulator.quoteIdentifier(columnName) + " = ?")
+                .collect(Collectors.joining(" AND "));
+        query.append(whereColumnString);
+
         return new SQLQuery(query.toString());
     }
 
@@ -192,13 +179,13 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
     public SQLQuery createDeleteStatement(final DBTableName table, final String[] whereColumns) {
         final StringBuilder query =
             new StringBuilder("DELETE FROM " + m_statementManipulator.getSQLTableName(table) + " WHERE");
-        for (int i = 0; i < whereColumns.length; i++) {
-            if (i > 0) {
-                query.append(" AND");
-            }
-            final String newColumnName = m_statementManipulator.quoteIdentifier(whereColumns[i]);
-            query.append(" " + newColumnName + " = ?");
-        }
+
+        final String whereColumnString =
+            Arrays.stream(whereColumns).map(columnName -> m_statementManipulator.quoteIdentifier(columnName) + " = ?")
+                .collect(Collectors.joining(" AND "));
+
+        query.append(whereColumnString);
+
         return new SQLQuery(query.toString());
     }
 

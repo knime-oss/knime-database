@@ -276,6 +276,10 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
             return this;
         }
 
+        /**
+         * @param dbAggregationFunctionRegistry
+         * @return this
+         */
         public Builder
             withDbAggregationFunctionRegistry(final DBAggregationFunctionRegistry dbAggregationFunctionRegistry) {
             m_dbAggregationFunctionRegistry = dbAggregationFunctionRegistry;
@@ -336,7 +340,7 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
 
             final DBAggregationFunctionRegistry aggregationFunctionRegistry =
                 getOrCompute(m_dbAggregationFunctionRegistry,
-                    () -> new DefaultDBAggregationFunctionRegistry(statementManipulator, null));
+                    () -> new DefaultDBAggregationFunctionRegistry(statementManipulator));
 
             final DBMetaDataReader dbMetaDataReader = getOrCompute(m_dbMetaDataReader,
                 () -> new DefaultDBMetaDataReader(connectionProvider, statementManipulator, typeConverterRegistry));

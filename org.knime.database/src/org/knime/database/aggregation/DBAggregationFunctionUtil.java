@@ -62,7 +62,7 @@ import org.knime.database.api.aggregation.DBAggregationFunction;
 public final class DBAggregationFunctionUtil {
 
     private DBAggregationFunctionUtil() {
-        // TK_TODO Auto-generated constructor stub
+
     }
 
     /**

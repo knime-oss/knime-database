@@ -92,7 +92,6 @@ import org.knime.database.node.manipulation.groupby.DBAggregationFunctionProvide
 import org.knime.database.node.manipulation.groupby.column.DBColumnAggregationFunctionRow;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
-import org.knime.database.port.DBDataWithReadingPortObject;
 import org.knime.database.statement.pivot.ColumnNamePolicy;
 import org.knime.database.statement.pivot.DefaultPivotColumnNameGenerator;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
@@ -148,8 +147,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         exec.setMessage("Retrieving metadata from database");
         final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
         final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec);
-        final DBDataWithReadingPortObject outObject =
-            new DBDataWithReadingPortObject(spec.getSessionID(), spec.getData());
+        final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
         return new PortObject[]{outObject};
     }
 
@@ -392,6 +390,5 @@ final class DBPivotNodeModel extends DBNodeModel {
         m_settings = new NodeSettings("copy");
         settings.copyTo(m_settings);
     }
-
 
 }

@@ -103,37 +103,37 @@ public class DataTypeAggregator extends AggregationMethodDecorator {
 
     /**
      * @param dataType {@link DataType} to check
-     * @return <code>true</code> if the given {@link DataType} is compatible to the user selected {@link DataType}
-     * of this aggregator
+     * @return <code>true</code> if the given {@link DataType} is compatible to the user selected {@link DataType} of
+     *         this aggregator
      */
     public boolean isCompatibleType(final DataType dataType) {
         return m_type.equals(dataType) || m_type.isASuperTypeOf(dataType);
     }
+
     /**
-     * Creates a {@link List} with all {@link org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator}s that were
-     * stored in the settings.
+     * Creates a {@link List} with all {@link DataTypeAggregator}s that were stored in the settings.
      *
      * @param settings the settings object to read from
      * @param key the unique settings key
-     * @return {@link List} with the {@link org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator}s
+     * @return {@link List} with the {@link DataTypeAggregator}s
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public static List<org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator> loadAggregators(final NodeSettingsRO settings, final String key)
-            throws InvalidSettingsException {
+    public static List<DataTypeAggregator> loadAggregators(final NodeSettingsRO settings, final String key)
+        throws InvalidSettingsException {
         return loadAggregators(settings, key, null);
     }
+
     /**
-     * Creates a {@link List} with all {@link org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator}s that were
-     * stored in the settings.
+     * Creates a {@link List} with all {@link DataTypeAggregator}s that were stored in the settings.
      *
      * @param settings the settings object to read from
      * @param key the unique settings key
      * @param spec {@link DataTableSpec} of the input table if available
-     * @return {@link List} with the {@link org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator}s
+     * @return {@link List} with the {@link DataTypeAggregator}s
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public static List<org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator> loadAggregators(final NodeSettingsRO settings, final String key,
-                                                                                                           final DataTableSpec spec) throws InvalidSettingsException {
+    public static List<DataTypeAggregator> loadAggregators(final NodeSettingsRO settings, final String key,
+        final DataTableSpec spec) throws InvalidSettingsException {
         if (settings == null) {
             throw new IllegalArgumentException("settings must not be null");
         }
@@ -141,17 +141,17 @@ public class DataTypeAggregator extends AggregationMethodDecorator {
             throw new IllegalArgumentException("key must not be empty");
         }
         if (!settings.containsKey(key)) {
-            return Collections.EMPTY_LIST;
+            return Collections.emptyList();
         }
         final NodeSettingsRO root = settings.getNodeSettings(key);
         final Set<String> settingsKeys = root.keySet();
-        final List<org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator> aggrList = new ArrayList<>(settingsKeys.size());
+        final List<DataTypeAggregator> aggrList = new ArrayList<>(settingsKeys.size());
         for (String settingsKey : settingsKeys) {
             final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
             final DataType colType = cfg.getDataType(CNFG_DATA_TYPE);
             final boolean inclMissing = cfg.getBoolean(CNFG_INCL_MISSING_VALS);
             final AggregationMethod method = AggregationMethodDecorator.loadMethod(spec, cfg);
-            aggrList.add(new org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator(colType, method, inclMissing));
+            aggrList.add(new DataTypeAggregator(colType, method, inclMissing));
         }
         return aggrList;
     }
@@ -159,10 +159,10 @@ public class DataTypeAggregator extends AggregationMethodDecorator {
     /**
      * @param settings the settings object to write to
      * @param key the unique settings key
-     * @param aggregators the {@link org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator} objects to save
+     * @param aggregators the {@link DataTypeAggregator} objects to save
      */
     public static void saveAggregators(final NodeSettingsWO settings, final String key,
-        final Collection<org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator> aggregators) {
+        final Collection<DataTypeAggregator> aggregators) {
         if (key == null || key.isEmpty()) {
             throw new IllegalArgumentException("key must not be empty");
         }
@@ -174,7 +174,7 @@ public class DataTypeAggregator extends AggregationMethodDecorator {
         }
         final NodeSettingsWO root = settings.addNodeSettings(key);
         int idx = 0;
-        for (org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator aggr : aggregators) {
+        for (DataTypeAggregator aggr : aggregators) {
             final NodeSettingsWO cfg = root.addNodeSettings("f_" + idx++);
             cfg.addDataType(CNFG_DATA_TYPE, aggr.getDataType());
             cfg.addBoolean(CNFG_INCL_MISSING_VALS, aggr.inclMissingCells());

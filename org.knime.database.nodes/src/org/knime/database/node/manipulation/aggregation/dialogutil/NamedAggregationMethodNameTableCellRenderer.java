@@ -54,26 +54,23 @@ import javax.swing.table.DefaultTableCellRenderer;
 
 import org.knime.database.node.manipulation.aggregation.NamedAggregationOperator;
 
-
 /**
- * Table cell renderer that checks if the value being renderer is of type
- * <code>AggregationMethod</code> if so it will renderer the name of the method.
- * If not, the passed value's toString() method is used for rendering. It is used in the Column Aggregator node
- * which allows to specify a set of aggregation methods for a selected list of columns.
+ * Table cell renderer that checks if the value being renderer is of type <code>AggregationMethod</code> if so it will
+ * renderer the name of the method. If not, the passed value's toString() method is used for rendering. It is used in
+ * the Column Aggregator node which allows to specify a set of aggregation methods for a selected list of columns.
  *
  * @author Tobias Koetter, University of Konstanz
  * @since 2.6
  */
-public class NamedAggregationMethodNameTableCellRenderer
-    extends DefaultTableCellRenderer {
-  private static final long serialVersionUID = 1;
+public class NamedAggregationMethodNameTableCellRenderer extends DefaultTableCellRenderer {
+    private static final long serialVersionUID = 1;
 
     /**
      * {@inheritDoc}
      */
     @Override
     public Component getTableCellRendererComponent(final JTable table, final Object value, final boolean isSelected,
-            final boolean hasFocus, final int row, final int column) {
+        final boolean hasFocus, final int row, final int column) {
         final Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
         assert (c == this);
         if (value instanceof NamedAggregationOperator) {

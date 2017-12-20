@@ -59,9 +59,9 @@ import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 
-
 /**
  * Date operator that calculates the median date.
+ *
  * @author Tobias Koetter, University of Konstanz
  */
 public class MedianDateOperator extends AggregationOperator {
@@ -69,45 +69,44 @@ public class MedianDateOperator extends AggregationOperator {
     private static final DataType TYPE = DateAndTimeCell.TYPE;
 
     private final List<DataCell> m_cells;
+
     private final Comparator<DataCell> m_comparator = TYPE.getComparator();
 
-
-    /**Constructor for class MedianDateOperator.
+    /**
+     * Constructor for class MedianDateOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected MedianDateOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected MedianDateOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         try {
             m_cells = new ArrayList<>(getMaxUniqueValues());
         } catch (final OutOfMemoryError e) {
-            throw new IllegalArgumentException(
-            "Maximum unique values number to big");
+            throw new IllegalArgumentException("Maximum unique values number to big");
         }
     }
 
-    /**Constructor for class MedianDateOperator.
+    /**
+     * Constructor for class MedianDateOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public MedianDateOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Median date", true, false,
-                DateAndTimeValue.class, false), globalSettings,
-                AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public MedianDateOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Median date", true, false, DateAndTimeValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.date.MedianDateOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new MedianDateOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -149,18 +148,12 @@ public class MedianDateOperator extends AggregationOperator {
             return m_cells.get((int)middle);
         }
         //the list is even return the middle two
-        final DateAndTimeValue date1 =
-            (DateAndTimeValue)m_cells.get((int) middle - 1);
-        final DateAndTimeValue date2 =
-            (DateAndTimeValue)m_cells.get((int) middle);
-        final long millis1 =
-            date1.getUTCTimeInMillis();
-        final long millis2 =
-            date2.getUTCTimeInMillis();
-        return new DateAndTimeCell((millis1 + millis2) / 2,
-                date1.hasDate() || date2.hasDate(),
-                date1.hasTime() || date2.hasTime(),
-                date1.hasMillis() || date2.hasMillis());
+        final DateAndTimeValue date1 = (DateAndTimeValue)m_cells.get((int)middle - 1);
+        final DateAndTimeValue date2 = (DateAndTimeValue)m_cells.get((int)middle);
+        final long millis1 = date1.getUTCTimeInMillis();
+        final long millis2 = date2.getUTCTimeInMillis();
+        return new DateAndTimeCell((millis1 + millis2) / 2, date1.hasDate() || date2.hasDate(),
+            date1.hasTime() || date2.hasTime(), date1.hasMillis() || date2.hasMillis());
     }
 
     /**
@@ -177,9 +170,8 @@ public class MedianDateOperator extends AggregationOperator {
     @Override
     public String getDescription() {
         return "Calculates the median of all date per group. "
-        + "If the number of dates is even the mean is returned with "
-        + "date/time/milliseconds if one two middle dates has a "
-        + "date/time/milliseconds set.";
+            + "If the number of dates is even the mean is returned with "
+            + "date/time/milliseconds if one two middle dates has a " + "date/time/milliseconds set.";
     }
 
 }

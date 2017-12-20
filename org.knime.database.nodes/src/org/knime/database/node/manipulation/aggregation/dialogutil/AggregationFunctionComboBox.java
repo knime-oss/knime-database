@@ -47,20 +47,17 @@ package org.knime.database.node.manipulation.aggregation.dialogutil;
 
 import java.util.List;
 
-import javax.swing.*;
+import javax.swing.JComboBox;
 import javax.swing.event.ListDataEvent;
 
+import org.knime.core.data.DataType;
 import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.node.manipulation.aggregation.AggregationMethod;
 import org.knime.database.node.manipulation.aggregation.AggregationMethods;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionAndRowListCellRenderer;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
-import org.knime.core.data.DataType;
 
 /**
- * This combo box is used in the aggregation column table to let the user
- * choose from the different compatible aggregation methods per aggregation
- * column.
+ * This combo box is used in the aggregation column table to let the user choose from the different compatible
+ * aggregation methods per aggregation column.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
@@ -74,8 +71,7 @@ public class AggregationFunctionComboBox extends JComboBox<AggregationFunction> 
     private boolean m_selectingItem;
 
     /**
-     * Creates AggregationMethod selection combo box with the allowed
-     * methods.
+     * Creates AggregationMethod selection combo box with the allowed methods.
      */
     public AggregationFunctionComboBox() {
         super();
@@ -85,6 +81,7 @@ public class AggregationFunctionComboBox extends JComboBox<AggregationFunction> 
 
     /**
      * Resets the type to force an update aggregation method options the user can select from.
+     *
      * @since 2.12
      */
     public void resetType() {
@@ -119,7 +116,7 @@ public class AggregationFunctionComboBox extends JComboBox<AggregationFunction> 
             if (anObject instanceof AggregationFunctionRow<?>) {
                 functionToSelect = ((AggregationFunctionRow<?>)anObject).getFunction();
             } else if (anObject instanceof AggregationFunction) {
-                functionToSelect = (AggregationFunction) anObject;
+                functionToSelect = (AggregationFunction)anObject;
             } else {
                 functionToSelect = null;
             }
@@ -164,7 +161,7 @@ public class AggregationFunctionComboBox extends JComboBox<AggregationFunction> 
             return;
         }
         if ((oldSelection == null || oldSelection instanceof AggregationFunction)
-                && (newSelection instanceof AggregationFunction)) {
+            && (newSelection instanceof AggregationFunction)) {
             final AggregationFunction oldFunction = (AggregationFunction)oldSelection;
             final AggregationFunction newFunction = (AggregationFunction)newSelection;
             if (oldFunction == null || !oldFunction.getId().equals(newFunction.getId())) {

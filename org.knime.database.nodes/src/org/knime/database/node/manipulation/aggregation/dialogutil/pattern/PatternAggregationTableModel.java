@@ -48,38 +48,39 @@
  */
 package org.knime.database.node.manipulation.aggregation.dialogutil.pattern;
 
-import java.awt.*;
+import java.awt.Component;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
-import javax.swing.*;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 import org.knime.core.data.DataType;
 import org.knime.database.node.manipulation.aggregation.AggregationMethod;
 import org.knime.database.node.manipulation.aggregation.AggregationMethods;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationTableModel;
-import org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator;
-
 
 /**
  * {@link AbstractAggregationTableModel} that stores {@link DataType}s and the {@link AggregationMethod} to use.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public class PatternAggregationTableModel extends AbstractAggregationTableModel<AggregationMethod, PatternAggregator> {
 
     private static final long serialVersionUID = 1L;
+
     private JPanel m_panel;
 
     /**
      * Constructor.
      */
     PatternAggregationTableModel() {
-        super(new String[] {"Search pattern (double click to change)", "RegEx", "Aggregation (click to change)"},
-            new Class[] {PatternAggregator.class, Boolean.class, PatternAggregator.class}, true,
+        super(new String[]{"Search pattern (double click to change)", "RegEx", "Aggregation (click to change)"},
+            new Class[]{PatternAggregator.class, Boolean.class, PatternAggregator.class}, true,
             AggregationMethods.getInstance());
     }
-
 
     /**
      * {@inheritDoc}
@@ -119,7 +120,6 @@ public class PatternAggregationTableModel extends AbstractAggregationTableModel<
         updateRegex(row, old.getInputPattern(), isRegex, old);
     }
 
-
     /**
      * @param row the row index
      * @param regex the new regular expression to use
@@ -134,24 +134,24 @@ public class PatternAggregationTableModel extends AbstractAggregationTableModel<
     }
 
     private void updateRegex(final int row, final String pattern, final boolean isRegex, final PatternAggregator old) {
-      //create a new operator each time it is updated to guarantee that
+        //create a new operator each time it is updated to guarantee that
         //each column has its own operator instance
         final AggregationMethod methodClone = AggregationMethods.getMethod4Id(old.getMethodTemplate().getId());
         final PatternAggregator regexAggregator =
-                new PatternAggregator(pattern, isRegex, methodClone, old.inclMissingCells());
+            new PatternAggregator(pattern, isRegex, methodClone, old.inclMissingCells());
         if (!regexAggregator.isValid()) {
             try {
                 Pattern.compile(pattern);
             } catch (PatternSyntaxException e) {
                 final Component root = SwingUtilities.getRoot(m_panel);
-                JOptionPane.showMessageDialog(root, "<html><body><p>Invalid regular expression:</p><p>"
-                        + pattern + "</p><p>" + e.getDescription() + " at position " + e.getIndex() + "</p>",
+                JOptionPane.showMessageDialog(root,
+                    "<html><body><p>Invalid regular expression:</p><p>" + pattern + "</p><p>" + e.getDescription()
+                        + " at position " + e.getIndex() + "</p>",
                     "Invalid regular expression", JOptionPane.ERROR_MESSAGE);
             }
         }
         updateRow(row, regexAggregator);
     }
-
 
     /**
      * @param row the row to update
@@ -166,8 +166,8 @@ public class PatternAggregationTableModel extends AbstractAggregationTableModel<
         //create a new operator each time it is updated to guarantee that
         //each column has its own operator instance
         final AggregationMethod methodClone = AggregationMethods.getMethod4Id(method.getId());
-        final PatternAggregator newRow = new PatternAggregator(old.getInputPattern(), old.isRegex(), methodClone,
-            old.inclMissingCells());
+        final PatternAggregator newRow =
+            new PatternAggregator(old.getInputPattern(), old.isRegex(), methodClone, old.inclMissingCells());
         newRow.setValid(old.isValid());
         updateRow(row, newRow);
     }
@@ -209,15 +209,15 @@ public class PatternAggregationTableModel extends AbstractAggregationTableModel<
     protected Object getValueAtRow(final int row, final int columnIndex) {
         final PatternAggregator aggregator = getRow(row);
         switch (columnIndex) {
-        case 0:
-            return aggregator;
-        case 1:
-            return Boolean.valueOf(aggregator.isRegex());
-        case 2:
-            return aggregator;
+            case 0:
+                return aggregator;
+            case 1:
+                return Boolean.valueOf(aggregator.isRegex());
+            case 2:
+                return aggregator;
 
-        default:
-            break;
+            default:
+                break;
         }
         return null;
     }

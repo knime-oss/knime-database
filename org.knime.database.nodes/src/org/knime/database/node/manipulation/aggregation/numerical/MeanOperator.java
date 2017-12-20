@@ -62,28 +62,32 @@ import org.knime.database.node.manipulation.aggregation.OperatorData;
 public class MeanOperator extends AggregationOperator {
 
     private final DataType m_type = DoubleCell.TYPE;
+
     private int m_count = 0;
+
     private double m_mean = 0;
 
-    /**Constructor for class MeanOperator.
+    /**
+     * Constructor for class MeanOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected MeanOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected MeanOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
-    /**Constructor for class MeanOperator.
+    /**
+     * Constructor for class MeanOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public MeanOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Mean", false, false, DoubleValue.class, false),
-                globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public MeanOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Mean", false, false, DoubleValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
     /**
@@ -98,10 +102,9 @@ public class MeanOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.MeanOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new MeanOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -110,8 +113,7 @@ public class MeanOperator extends AggregationOperator {
     @Override
     protected boolean computeInternal(final DataCell cell) {
         final double d = ((DoubleValue)cell).getDoubleValue();
-        m_mean = m_mean * ((double)m_count / (m_count + 1))
-                    + d * (1.0 / (m_count + 1));
+        m_mean = m_mean * ((double)m_count / (m_count + 1)) + d * (1.0 / (m_count + 1));
         m_count++;
         return false;
     }

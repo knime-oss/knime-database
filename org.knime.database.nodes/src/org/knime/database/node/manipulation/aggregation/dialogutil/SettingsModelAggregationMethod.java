@@ -101,42 +101,40 @@ public class SettingsModelAggregationMethod extends SettingsModel {
     /**
      * Creates a new object holding an {@link AggregationMethod}.
      *
-     * @param configName the identifier the value is stored with in the
-     *            {@link org.knime.core.node.NodeSettings} object
+     * @param configName the identifier the value is stored with in the {@link org.knime.core.node.NodeSettings} object
      * @param defaultMethod the default {@link AggregationMethod} to use
      *
      */
     public SettingsModelAggregationMethod(final String configName, final AggregationMethod defaultMethod) {
-        this(configName, -1, DEFAULT_SETTINGS.getValueDelimiter(),
-             DEFAULT_SETTINGS.getMaxUniqueValues(), defaultMethod);
+        this(configName, -1, DEFAULT_SETTINGS.getValueDelimiter(), DEFAULT_SETTINGS.getMaxUniqueValues(),
+            defaultMethod);
     }
 
     /**
      * Creates a new object holding an {@link AggregationMethod}.
      *
-     * @param configName the identifier the value is stored with in the
-     *            {@link org.knime.core.node.NodeSettings} object
+     * @param configName the identifier the value is stored with in the {@link org.knime.core.node.NodeSettings} object
      * @param inputPortIndex the index of the input port that contains the data table spec
      * @param defaultMethod the default {@link AggregationMethod} to use
      *
      */
     public SettingsModelAggregationMethod(final String configName, final int inputPortIndex,
         final AggregationMethod defaultMethod) {
-        this(configName, inputPortIndex, DEFAULT_SETTINGS.getValueDelimiter(),
-             DEFAULT_SETTINGS.getMaxUniqueValues(), defaultMethod);
+        this(configName, inputPortIndex, DEFAULT_SETTINGS.getValueDelimiter(), DEFAULT_SETTINGS.getMaxUniqueValues(),
+            defaultMethod);
     }
+
     /**
      * Creates a new object holding an {@link AggregationMethod}.
      *
-     * @param configName the identifier the value is stored with in the
-     *            {@link org.knime.core.node.NodeSettings} object
+     * @param configName the identifier the value is stored with in the {@link org.knime.core.node.NodeSettings} object
      * @param inputPortIndex the index of the input port that contains the data table spec
      * @param separator the default separator to use
      * @param maxUniqueValues the number of maximum unique values
      * @param defaultMethod the default {@link AggregationMethod} to use
      */
-    public SettingsModelAggregationMethod(final String configName, final int inputPortIndex,
-                  final String separator, final int maxUniqueValues, final AggregationMethod defaultMethod) {
+    public SettingsModelAggregationMethod(final String configName, final int inputPortIndex, final String separator,
+        final int maxUniqueValues, final AggregationMethod defaultMethod) {
         if (configName == null || configName.isEmpty()) {
             throw new IllegalArgumentException("The configName must not be empty");
         }
@@ -171,8 +169,8 @@ public class SettingsModelAggregationMethod extends SettingsModel {
         } else {
             clone = operator.createInstance(operator.getGlobalSettings(), operator.getOperatorColumnSettings());
         }
-        return new org.knime.database.node.manipulation.aggregation.dialogutil.SettingsModelAggregationMethod(m_configName, m_inputPortIndex, m_valueDelimiter,
-            m_maxUniqueValues, clone);
+        return new org.knime.database.node.manipulation.aggregation.dialogutil.SettingsModelAggregationMethod(
+            m_configName, m_inputPortIndex, m_valueDelimiter, m_maxUniqueValues, clone);
     }
 
     /**
@@ -190,6 +188,7 @@ public class SettingsModelAggregationMethod extends SettingsModel {
     protected String getConfigName() {
         return m_configName;
     }
+
     /**
      * @param method the possibly new {@link AggregationMethod}
      * @param valueDelimiter the possibly new value separator
@@ -241,16 +240,15 @@ public class SettingsModelAggregationMethod extends SettingsModel {
      * @param groupColNames the names of the columns to group by
      * @param spec the {@link DataTableSpec} of the table to process
      * @param noOfRows the number of rows of the input table
-     * @param origColSpec the {@link DataColumnSpec} from the column to
-     * aggregate
+     * @param origColSpec the {@link DataColumnSpec} from the column to aggregate
      * @return the {@link AggregationOperator} to use
      */
     public AggregationOperator getAggregationOperator(final FileStoreFactory fileStoreFactory,
         final List<String> groupColNames, final DataTableSpec spec, final DataColumnSpec origColSpec,
         final int noOfRows) {
-        return m_method.createOperator(new GlobalSettings(fileStoreFactory, groupColNames,
-                          m_maxUniqueValues, m_valueDelimiter, spec, noOfRows),
-                              new OperatorColumnSettings(m_method.inclMissingCells(), origColSpec));
+        return m_method.createOperator(
+            new GlobalSettings(fileStoreFactory, groupColNames, m_maxUniqueValues, m_valueDelimiter, spec, noOfRows),
+            new OperatorColumnSettings(m_method.inclMissingCells(), origColSpec));
     }
 
     /**
@@ -335,8 +333,7 @@ public class SettingsModelAggregationMethod extends SettingsModel {
      * {@inheritDoc}
      */
     @Override
-    protected void validateSettingsForModel(final NodeSettingsRO settings)
-            throws InvalidSettingsException {
+    protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         settings.getNodeSettings(m_configName);
     }
 
@@ -344,8 +341,7 @@ public class SettingsModelAggregationMethod extends SettingsModel {
      * {@inheritDoc}
      */
     @Override
-    protected void loadSettingsForModel(final NodeSettingsRO settings)
-            throws InvalidSettingsException {
+    protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         try {
             final NodeSettingsRO subSettings = settings.getNodeSettings(m_configName);
             final String methodId = subSettings.getString(CFG_METHOD_ID);
@@ -368,12 +364,12 @@ public class SettingsModelAggregationMethod extends SettingsModel {
      * {@inheritDoc}
      */
     @Override
-    protected void loadSettingsForDialog(final NodeSettingsRO settings,
-            final PortObjectSpec[] specs) throws NotConfigurableException {
+    protected void loadSettingsForDialog(final NodeSettingsRO settings, final PortObjectSpec[] specs)
+        throws NotConfigurableException {
         try {
             DataTableSpec spec;
-            if (m_inputPortIndex < 0 || specs == null
-                    || specs.length < m_inputPortIndex || specs[m_inputPortIndex] == null) {
+            if (m_inputPortIndex < 0 || specs == null || specs.length < m_inputPortIndex
+                || specs[m_inputPortIndex] == null) {
                 //we do not have a data table spec available this might be the reason if
                 //the dialog component is used in a node that does not aggregate an input
                 //data table
@@ -418,8 +414,7 @@ public class SettingsModelAggregationMethod extends SettingsModel {
      * {@inheritDoc}
      */
     @Override
-    protected void saveSettingsForDialog(final NodeSettingsWO settings)
-            throws InvalidSettingsException {
+    protected void saveSettingsForDialog(final NodeSettingsWO settings) throws InvalidSettingsException {
         saveSettingsForModel(settings);
     }
 

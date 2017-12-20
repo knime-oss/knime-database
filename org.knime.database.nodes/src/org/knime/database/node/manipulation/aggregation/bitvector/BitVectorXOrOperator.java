@@ -65,25 +65,29 @@ public class BitVectorXOrOperator extends AggregationOperator {
     private final DataType m_type = DenseBitVectorCell.TYPE;
 
     private DenseBitVectorCellFactory m_v = null;
+
     private DenseBitVectorCellFactory m_allSetBits = null;
 
-    /**Constructor for class TrueCountOperator.
+    /**
+     * Constructor for class TrueCountOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public BitVectorXOrOperator(final GlobalSettings globalSettings,
-        final OperatorColumnSettings opColSettings) {
+    public BitVectorXOrOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
         this(new OperatorData("Bit vector exclusive-or", "BV exclusive-or", false, false, BitVectorValue.class, false),
-                globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
+            globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
-    /**Constructor for class TrueCountOperator.
+    /**
+     * Constructor for class TrueCountOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     public BitVectorXOrOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
@@ -100,8 +104,8 @@ public class BitVectorXOrOperator extends AggregationOperator {
      */
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.bitvector.BitVectorXOrOperator(globalSettings, opColSettings);
+        final OperatorColumnSettings opColSettings) {
+        return new BitVectorXOrOperator(globalSettings, opColSettings);
     }
 
     /**
@@ -110,7 +114,7 @@ public class BitVectorXOrOperator extends AggregationOperator {
     @Override
     protected boolean computeInternal(final DataCell cell) {
         if (cell instanceof BitVectorValue) {
-            final BitVectorValue val = (BitVectorValue) cell;
+            final BitVectorValue val = (BitVectorValue)cell;
             if (m_v == null) {
                 m_v = new DenseBitVectorCellFactory(val.length());
                 m_allSetBits = new DenseBitVectorCellFactory(val.length());

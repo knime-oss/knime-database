@@ -56,7 +56,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.numerical.StorelessUnivariantStatisticOperator;
 
 /**
  * Computes the kurtosis per group. At least four observations per group are required.
@@ -74,8 +73,8 @@ public class KurtosisOperator extends StorelessUnivariantStatisticOperator {
      */
     public KurtosisOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
 
-        super(new OperatorData("Kurtosis", false, false, DoubleValue.class, false), globalSettings, AggregationOperator
-            .setInclMissingFlag(opColSettings, false), new Kurtosis());
+        super(new OperatorData("Kurtosis", false, false, DoubleValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false), new Kurtosis());
 
     }
 
@@ -85,7 +84,7 @@ public class KurtosisOperator extends StorelessUnivariantStatisticOperator {
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.KurtosisOperator(globalSettings, opColSettings);
+        return new KurtosisOperator(globalSettings, opColSettings);
     }
 
     /**

@@ -61,8 +61,7 @@ import org.knime.database.node.manipulation.aggregation.OperatorData;
  * Returns the concatenation of all different values per group.
  *
  * @author Tobias Koetter, University of Konstanz
- * @deprecated changed in version 2.4 to return missing cell if group
- * contains only missing cells
+ * @deprecated changed in version 2.4 to return missing cell if group contains only missing cells
  */
 @Deprecated
 public class UniqueConcatenateOperator extends AggregationOperator {
@@ -71,30 +70,31 @@ public class UniqueConcatenateOperator extends AggregationOperator {
 
     private final Set<String> m_vals;
 
-    /**Constructor for class Concatenate.
+    /**
+     * Constructor for class Concatenate.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public UniqueConcatenateOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public UniqueConcatenateOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
         this(new OperatorData("Unique concatenate", "Unique concatenate(deprecated)", "Unique concatenate", true, false,
-                DataValue.class, false), globalSettings, opColSettings);
+            DataValue.class, false), globalSettings, opColSettings);
     }
 
-    /**Constructor for class UniqueConcatenateOperator.
+    /**
+     * Constructor for class UniqueConcatenateOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected UniqueConcatenateOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected UniqueConcatenateOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         try {
             m_vals = new LinkedHashSet<>(getMaxUniqueValues());
         } catch (final OutOfMemoryError e) {
-            throw new IllegalArgumentException(
-                    "Maximum unique values number to big");
+            throw new IllegalArgumentException("Maximum unique values number to big");
         }
     }
 
@@ -110,11 +110,9 @@ public class UniqueConcatenateOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.deprecated.UniqueConcatenateOperator(globalSettings,
-                opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new UniqueConcatenateOperator(globalSettings, opColSettings);
     }
 
     /**

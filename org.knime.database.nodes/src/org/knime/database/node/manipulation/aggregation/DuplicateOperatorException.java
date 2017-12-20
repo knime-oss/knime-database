@@ -45,13 +45,9 @@
 
 package org.knime.database.node.manipulation.aggregation;
 
-
-import org.knime.database.node.manipulation.aggregation.AggregationOperator;
-
 /**
- * Indicates that an operator with the name already exists.
- * The already registered operator can be retrieved by the
- * {@link org.knime.database.node.manipulation.aggregation.DuplicateOperatorException}{@link #getOperator()} method.
+ * Indicates that an operator with the name already exists. The already registered operator can be retrieved by the
+ * {@link DuplicateOperatorException}{@link #getOperator()} method.
  *
  * @author Tobias Koetter, University of Konstanz
  */
@@ -61,16 +57,16 @@ public class DuplicateOperatorException extends Exception {
 
     private final AggregationOperator m_operator;
 
-    /**Constructor for class DuplicateOperatorException.
+    /**
+     * Constructor for class DuplicateOperatorException.
+     *
      * @param msg the error message
      * @param operator the already registered {@link AggregationOperator}
      */
-    public DuplicateOperatorException(final String msg,
-            final AggregationOperator operator) {
+    public DuplicateOperatorException(final String msg, final AggregationOperator operator) {
         super(msg);
         m_operator = operator;
     }
-
 
     /**
      * @return the already registered operator

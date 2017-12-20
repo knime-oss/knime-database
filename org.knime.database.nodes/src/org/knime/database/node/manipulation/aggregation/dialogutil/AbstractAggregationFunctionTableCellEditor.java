@@ -48,33 +48,35 @@
  */
 package org.knime.database.node.manipulation.aggregation.dialogutil;
 
-import java.awt.*;
+import java.awt.Component;
 import java.util.List;
 
-import javax.swing.*;
+import javax.swing.DefaultCellEditor;
+import javax.swing.JTable;
 
+import org.knime.core.data.DataType;
 import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.node.manipulation.aggregation.AggregationMethod;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionComboBox;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
-import org.knime.core.data.DataType;
 
 /**
- * This class extends the {@link DefaultCellEditor} class to provide a combobox which allows the user to choose
- * one of the available {@link AggregationFunction}s.
+ * This class extends the {@link DefaultCellEditor} class to provide a combobox which allows the user to choose one of
+ * the available {@link AggregationFunction}s.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @param <F> {@link AggregationFunction} implementation to work with
  * @param <R> {@link AggregationFunctionRow} implementation to work with
  * @since 2.11
  */
-public abstract class AbstractAggregationFunctionTableCellEditor<F extends AggregationFunction,
-    R extends AggregationFunctionRow<F>> extends DefaultCellEditor {
+public abstract class AbstractAggregationFunctionTableCellEditor<F extends AggregationFunction, R extends AggregationFunctionRow<F>>
+    extends DefaultCellEditor {
     private static final long serialVersionUID = 1L;
+
     private AggregationFunctionProvider<F> m_provider;
 
-    /**Constructor for class AggregationMethodTableCellEditor.
+    /**
+     * Constructor for class AggregationMethodTableCellEditor.
+     *
      * @param provider {@link AggregationFunctionProvider}
      */
     public AbstractAggregationFunctionTableCellEditor(final AggregationFunctionProvider<F> provider) {
@@ -82,13 +84,12 @@ public abstract class AbstractAggregationFunctionTableCellEditor<F extends Aggre
         m_provider = provider;
     }
 
-
     /**
      * @param provider {@link AggregationFunctionProvider}
      */
     public void setAggregationFunctionProvider(final AggregationFunctionProvider<F> provider) {
         if (!provider.equals(m_provider)) {
-        	//reset the provider if it has changed. This might happen when the user changes the db connector
+            //reset the provider if it has changed. This might happen when the user changes the db connector
             m_provider = provider;
             //also reset the type in the method combobox to force the method reloading
             getBox().resetType();
@@ -113,7 +114,7 @@ public abstract class AbstractAggregationFunctionTableCellEditor<F extends Aggre
             R row = (R)value;
             final DataType type = getDataType(table, row, isSelected, rowIdx, column);
             final AggregationFunction selectedMethod =
-                    getSelectedAggregationMethod(table, row, isSelected, rowIdx, column);
+                getSelectedAggregationMethod(table, row, isSelected, rowIdx, column);
             final List<? extends AggregationFunction> compatibleMethods = getCompatibleMethods(type);
             if (type != null) {
                 getBox().update(type, compatibleMethods, selectedMethod);
@@ -131,40 +132,28 @@ public abstract class AbstractAggregationFunctionTableCellEditor<F extends Aggre
     }
 
     /**
-     * @param   table           the <code>JTable</code> that is asking the
-     *                          editor to edit; can be <code>null</code>
-     * @param   value           the value of the cell to be edited; it is
-     *                          up to the specific editor to interpret
-     *                          and draw the value.  For example, if value is
-     *                          the string "true", it could be rendered as a
-     *                          string or it could be rendered as a check
-     *                          box that is checked.  <code>null</code>
-     *                          is a valid value
-     * @param   isSelected      true if the cell is to be rendered with
-     *                          highlighting
-     * @param   row             the row of the cell being edited
-     * @param   column          the column of the cell being edited
+     * @param table the <code>JTable</code> that is asking the editor to edit; can be <code>null</code>
+     * @param value the value of the cell to be edited; it is up to the specific editor to interpret and draw the value.
+     *            For example, if value is the string "true", it could be rendered as a string or it could be rendered
+     *            as a check box that is checked. <code>null</code> is a valid value
+     * @param isSelected true if the cell is to be rendered with highlighting
+     * @param row the row of the cell being edited
+     * @param column the column of the cell being edited
      * @return the {@link AggregationMethod} of the selected value or <code>null</code> if it cannot be retrieved
      */
     protected abstract AggregationFunction getSelectedAggregationMethod(JTable table, R value, boolean isSelected,
         int row, int column);
 
     /**
-     * @param   table           the <code>JTable</code> that is asking the
-     *                          editor to edit; can be <code>null</code>
-     * @param   value           the value of the cell to be edited; it is
-     *                          up to the specific editor to interpret
-     *                          and draw the value.  For example, if value is
-     *                          the string "true", it could be rendered as a
-     *                          string or it could be rendered as a check
-     *                          box that is checked.  <code>null</code>
-     *                          is a valid value
-     * @param   isSelected      true if the cell is to be rendered with
-     *                          highlighting
-     * @param   row             the row of the cell being edited
-     * @param   column          the column of the cell being edited
+     * @param table the <code>JTable</code> that is asking the editor to edit; can be <code>null</code>
+     * @param value the value of the cell to be edited; it is up to the specific editor to interpret and draw the value.
+     *            For example, if value is the string "true", it could be rendered as a string or it could be rendered
+     *            as a check box that is checked. <code>null</code> is a valid value
+     * @param isSelected true if the cell is to be rendered with highlighting
+     * @param row the row of the cell being edited
+     * @param column the column of the cell being edited
      * @return the {@link DataType} of the row to determine the supported {@link AggregationMethod}s that are displayed
-     * in the drop down box or <code>null</code> if it cannot be retrieved
+     *         in the drop down box or <code>null</code> if it cannot be retrieved
      */
     protected abstract DataType getDataType(JTable table, R value, boolean isSelected, int row, int column);
 

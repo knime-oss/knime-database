@@ -66,23 +66,27 @@ public class BitVectorIntersectionOperator extends AggregationOperator {
 
     private DenseBitVectorCell m_v = null;
 
-    /**Constructor for class TrueCountOperator.
+    /**
+     * Constructor for class TrueCountOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     public BitVectorIntersectionOperator(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
         this(new OperatorData("Bit vector intersection", "BV intersection", false, false, BitVectorValue.class, false),
-                globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
+            globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
-    /**Constructor for class TrueCountOperator.
+    /**
+     * Constructor for class TrueCountOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     public BitVectorIntersectionOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
@@ -99,8 +103,8 @@ public class BitVectorIntersectionOperator extends AggregationOperator {
      */
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.bitvector.BitVectorIntersectionOperator(globalSettings, opColSettings);
+        final OperatorColumnSettings opColSettings) {
+        return new BitVectorIntersectionOperator(globalSettings, opColSettings);
     }
 
     /**
@@ -109,7 +113,7 @@ public class BitVectorIntersectionOperator extends AggregationOperator {
     @Override
     protected boolean computeInternal(final DataCell cell) {
         if (cell instanceof BitVectorValue) {
-            BitVectorValue val = (BitVectorValue) cell;
+            BitVectorValue val = (BitVectorValue)cell;
             if (m_v == null) {
                 final DenseBitVectorCellFactory dbv = new DenseBitVectorCellFactory(val.length());
                 long nextSetBit = val.nextSetBit(0);

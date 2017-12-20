@@ -52,11 +52,10 @@ import org.knime.core.data.DataType;
 import org.knime.database.node.manipulation.aggregation.AggregationMethod;
 import org.knime.database.node.manipulation.aggregation.AggregationMethods;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationTableModel;
-import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator;
-
 
 /**
  * {@link AbstractAggregationTableModel} that stores {@link DataType}s and the {@link AggregationMethod} to use.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
@@ -69,10 +68,9 @@ public class DataTypeAggregationTableModel
      * Constructor.
      */
     DataTypeAggregationTableModel() {
-        super(new String[] {"Data type", "Aggregation (click to change)"},
-            new Class[] {DataTypeAggregator.class, DataTypeAggregator.class}, true, AggregationMethods.getInstance());
+        super(new String[]{"Data type", "Aggregation (click to change)"},
+            new Class[]{DataTypeAggregator.class, DataTypeAggregator.class}, true, AggregationMethods.getInstance());
     }
-
 
     /**
      * {@inheritDoc}
@@ -103,7 +101,7 @@ public class DataTypeAggregationTableModel
         //each column has its own operator instance
         final AggregationMethod methodClone = AggregationMethods.getMethod4Id(method.getId());
         final DataTypeAggregator newRow =
-                new DataTypeAggregator(old.getDataType(), methodClone, old.inclMissingCells());
+            new DataTypeAggregator(old.getDataType(), methodClone, old.inclMissingCells());
         newRow.setValid(old.isValid());
         updateRow(row, newRow);
     }
@@ -128,13 +126,13 @@ public class DataTypeAggregationTableModel
     protected Object getValueAtRow(final int row, final int columnIndex) {
         final DataTypeAggregator aggregator = getRow(row);
         switch (columnIndex) {
-        case 0:
-            return aggregator;
-        case 1:
-            return aggregator;
+            case 0:
+                return aggregator;
+            case 1:
+                return aggregator;
 
-        default:
-            break;
+            default:
+                break;
         }
         return null;
     }

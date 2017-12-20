@@ -50,74 +50,66 @@ import java.util.Map;
 
 import org.knime.core.data.DataColumnSpec;
 
-
 /**
- * Contains the operator specific settings for a specific column such as
- * if missing values should be considered during aggregation.
- * The informations might be provided by the user in the node dialog.
+ * Contains the operator specific settings for a specific column such as if missing values should be considered during
+ * aggregation. The informations might be provided by the user in the node dialog.
  *
  * @author Tobias Koetter, University of Konstanz
  */
 public class OperatorColumnSettings {
 
-    /**Default include missing values {@link org.knime.database.node.manipulation.aggregation.OperatorColumnSettings} object
-     * used in operator templates.*/
-    public static final org.knime.database.node.manipulation.aggregation.OperatorColumnSettings DEFAULT_INCL_MISSING =
-        new org.knime.database.node.manipulation.aggregation.OperatorColumnSettings(true, null);
+    /**
+     * Default include missing values {@link OperatorColumnSettings} object used in operator templates.
+     */
+    public static final OperatorColumnSettings DEFAULT_INCL_MISSING = new OperatorColumnSettings(true, null);
 
-    /**Default exclude missing values {@link org.knime.database.node.manipulation.aggregation.OperatorColumnSettings} object
-     * used in operator templates.*/
-    public static final org.knime.database.node.manipulation.aggregation.OperatorColumnSettings DEFAULT_EXCL_MISSING =
-        new org.knime.database.node.manipulation.aggregation.OperatorColumnSettings(false, null);
+    /**
+     * Default exclude missing values {@link OperatorColumnSettings} object used in operator templates.
+     */
+    public static final OperatorColumnSettings DEFAULT_EXCL_MISSING = new OperatorColumnSettings(false, null);
 
-    /**If missing values should be considered during calculation.*/
+    /** If missing values should be considered during calculation. */
     private boolean m_inclMissingCells;
 
-    /**The original {@link DataColumnSpec} of the column to aggregate.*/
+    /** The original {@link DataColumnSpec} of the column to aggregate. */
     private final DataColumnSpec m_origColSpec;
 
-    /**This key value map allows the storing of arbitrary objects associated
-     * with a unique key which are accessible in the
-     * <code>AggregationMethod</code> implementations.
+    /**
+     * This key value map allows the storing of arbitrary objects associated with a unique key which are accessible in
+     * the <code>AggregationMethod</code> implementations.
      */
     private final Map<String, Object> m_keyValueMap = new HashMap<>();
 
-    /**Constructor for class OperatorSeetings.
+    /**
+     * Constructor for class OperatorSeetings.
      *
-     * @param origColSpec the {@link DataColumnSpec} from the column to
-     * aggregate
-     * @param inclMissingCells <code>true</code> if missing values should
-     * be considered during aggregation <code>false</code> if missing values
-     * should be omitted
+     * @param origColSpec the {@link DataColumnSpec} from the column to aggregate
+     * @param inclMissingCells <code>true</code> if missing values should be considered during aggregation
+     *            <code>false</code> if missing values should be omitted
      */
-    public OperatorColumnSettings(final boolean inclMissingCells,
-            final DataColumnSpec origColSpec) {
+    public OperatorColumnSettings(final boolean inclMissingCells, final DataColumnSpec origColSpec) {
         m_origColSpec = origColSpec;
         m_inclMissingCells = inclMissingCells;
     }
 
     /**
-     * @param inclMissingCells <code>true</code> if missing cells should be
-     * considered during aggregation
+     * @param inclMissingCells <code>true</code> if missing cells should be considered during aggregation
      */
     public void setInclMissing(final boolean inclMissingCells) {
         m_inclMissingCells = inclMissingCells;
     }
 
     /**
-     * @return <code>true</code> if missing cells are considered during
-     * aggregation
+     * @return <code>true</code> if missing cells are considered during aggregation
      */
     public boolean inclMissingCells() {
         return m_inclMissingCells;
     }
 
     /**
-     * @return the original {@link DataColumnSpec} of the column to aggregate
-     * <b>Notice:</b>The original column spec is <code>null</code> when
-     * registering the operator during plugin initialization phase.
-     * When the operator is used the method always returns the original column
-     * specification.
+     * @return the original {@link DataColumnSpec} of the column to aggregate <b>Notice:</b>The original column spec is
+     *         <code>null</code> when registering the operator during plugin initialization phase. When the operator is
+     *         used the method always returns the original column specification.
      */
     public DataColumnSpec getOriginalColSpec() {
         return m_origColSpec;
@@ -125,10 +117,11 @@ public class OperatorColumnSettings {
 
     /**
      * Allows the adding of arbitrary objects with a given <tt>key</tt>.
+     *
      * @param key the <tt>key</tt> to use. Must not be <code>null</code>.
      * @param value the value to store. Must not be <code>null</code>.
-     * @return the previous value associated with <tt>key</tt>, or
-     *         <code>null</code> if there was no mapping for <tt>key</tt>.
+     * @return the previous value associated with <tt>key</tt>, or <code>null</code> if there was no mapping for
+     *         <tt>key</tt>.
      * @since 2.6
      */
     public Object addValue(final String key, final Object value) {
@@ -142,12 +135,12 @@ public class OperatorColumnSettings {
     }
 
     /**
-     * Returns the value to which the specified key is mapped,
-     * or {@code null} if this map contains no mapping for the key.
+     * Returns the value to which the specified key is mapped, or {@code null} if this map contains no mapping for the
+     * key.
      *
      * @param key the key whose associated value is to be returned
-     * @return the value to which the specified key is mapped, or
-     *         {@code null} if this map contains no mapping for the key
+     * @return the value to which the specified key is mapped, or {@code null} if this map contains no mapping for the
+     *         key
      * @since 2.6
      */
     public Object getValue(final String key) {
@@ -184,7 +177,7 @@ public class OperatorColumnSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.node.manipulation.aggregation.OperatorColumnSettings other = (org.knime.database.node.manipulation.aggregation.OperatorColumnSettings)obj;
+        OperatorColumnSettings other = (OperatorColumnSettings)obj;
         if (m_inclMissingCells != other.m_inclMissingCells) {
             return false;
         }

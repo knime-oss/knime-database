@@ -102,7 +102,7 @@ public class CountOperator extends AggregationOperator {
     public AggregationOperator createInstance(
             final GlobalSettings globalSettings,
             final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.CountOperator(getOperatorData(), globalSettings, opColSettings);
+        return new CountOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

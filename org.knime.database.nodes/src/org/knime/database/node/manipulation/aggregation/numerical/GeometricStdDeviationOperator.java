@@ -52,39 +52,36 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.numerical.StdDeviationOperator;
-
 
 /**
- * Returns the geometric standard deviation per group. The geometric standard
- * deviation can be computed using the standard deviation by taking the
- * natural logarithm of all values before computing the standard deviation and
- * taking the exponential of the result.
+ * Returns the geometric standard deviation per group. The geometric standard deviation can be computed using the
+ * standard deviation by taking the natural logarithm of all values before computing the standard deviation and taking
+ * the exponential of the result.
  *
  * @author Tobias Koetter, University of Konstanz
  * @since 2.6
  */
 public class GeometricStdDeviationOperator extends StdDeviationOperator {
 
-    /**Constructor for class StdDeviationOperator.
+    /**
+     * Constructor for class StdDeviationOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     public GeometricStdDeviationOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        super(new OperatorData("Geometric standard deviation",
-                "Geom. standard deviation", false, false,
-                DoubleValue.class, false), globalSettings, opColSettings);
+        final OperatorColumnSettings opColSettings) {
+        super(new OperatorData("Geometric standard deviation", "Geom. standard deviation", false, false,
+            DoubleValue.class, false), globalSettings, opColSettings);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.GeometricStdDeviationOperator(globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new GeometricStdDeviationOperator(globalSettings, opColSettings);
     }
 
     /**
@@ -115,6 +112,6 @@ public class GeometricStdDeviationOperator extends StdDeviationOperator {
     @Override
     public String getDescription() {
         return "Calculates the geometric standard deviation per group."
-        + " The method returns NaN if any of the values is <= 0.";
+            + " The method returns NaN if any of the values is <= 0.";
     }
 }

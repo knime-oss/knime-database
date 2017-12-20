@@ -60,7 +60,6 @@ import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 
-
 /**
  * Collection operator that returns the union of all elements.
  *
@@ -70,13 +69,15 @@ public class OrElementOperator extends AggregationOperator {
 
     private final Set<DataCell> m_vals;
 
-    /**Constructor for class UnionOperator.
+    /**
+     * Constructor for class UnionOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     protected OrElementOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         try {
             m_vals = new LinkedHashSet<>(getMaxUniqueValues());
@@ -85,25 +86,24 @@ public class OrElementOperator extends AggregationOperator {
         }
     }
 
-    /**Constructor for class OrElementOperator.
+    /**
+     * Constructor for class OrElementOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public OrElementOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Union", "Union", true, false,
-                CollectionDataValue.class, true),
-                globalSettings, opColSettings);
+    public OrElementOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Union", "Union", true, false, CollectionDataValue.class, true), globalSettings,
+            opColSettings);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.collection.OrElementOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new OrElementOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -139,8 +139,7 @@ public class OrElementOperator extends AggregationOperator {
     }
 
     /**
-     * @return the values that have been collected so far as
-     * an unmodifiable collection
+     * @return the values that have been collected so far as an unmodifiable collection
      */
     protected Collection<DataCell> getValues() {
         return Collections.unmodifiableCollection(m_vals);

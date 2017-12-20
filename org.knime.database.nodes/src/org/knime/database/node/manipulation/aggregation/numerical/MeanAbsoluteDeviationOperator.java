@@ -57,7 +57,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.numerical.StoreResizableDoubleArrayOperator;
 
 /**
  * Calculates the mean absolute deviation per group.
@@ -115,7 +114,7 @@ public class MeanAbsoluteDeviationOperator extends StoreResizableDoubleArrayOper
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.MeanAbsoluteDeviationOperator(getOperatorData(), globalSettings, opColSettings);
+        return new MeanAbsoluteDeviationOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

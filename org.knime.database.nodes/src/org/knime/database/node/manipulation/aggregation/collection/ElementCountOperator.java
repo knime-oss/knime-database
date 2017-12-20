@@ -54,45 +54,45 @@ import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 
-
 /**
  * Collection operator that counts the elements of all member collections.
+ *
  * @author Tobias Koetter, University of Konstanz
  */
 public class ElementCountOperator extends AggregationOperator {
 
     private int m_counter = 0;
 
-    /**Constructor for class ElementCountOperator.
+    /**
+     * Constructor for class ElementCountOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected ElementCountOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected ElementCountOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
-    /**Constructor for class ElementCountOperator.
+    /**
+     * Constructor for class ElementCountOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public ElementCountOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Element count", false, false,
-                CollectionDataValue.class, true),
-                globalSettings, opColSettings);
+    public ElementCountOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Element count", false, false, CollectionDataValue.class, true), globalSettings,
+            opColSettings);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.collection.ElementCountOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new ElementCountOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -102,8 +102,7 @@ public class ElementCountOperator extends AggregationOperator {
     protected boolean computeInternal(final DataCell cell) {
         if (cell instanceof CollectionDataValue) {
             //missing cells are skipped
-            final CollectionDataValue collectionCell =
-                (CollectionDataValue)cell;
+            final CollectionDataValue collectionCell = (CollectionDataValue)cell;
             m_counter += collectionCell.size();
         }
         //has no limit that's why we always return false
@@ -139,8 +138,7 @@ public class ElementCountOperator extends AggregationOperator {
      */
     @Override
     public String getDescription() {
-        return "Counts the elements of all collections by "
-        + "adding the size of all collections per group.";
+        return "Counts the elements of all collections by " + "adding the size of all collections per group.";
     }
 
 }

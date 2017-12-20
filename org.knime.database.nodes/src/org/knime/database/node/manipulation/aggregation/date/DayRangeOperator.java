@@ -53,42 +53,40 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.date.MillisRangeOperator;
-
 
 /**
- * Date operator that returns the range between the last and first
- * date per group in days.
+ * Date operator that returns the range between the last and first date per group in days.
+ * 
  * @author Tobias Koetter, University of Konstanz
  */
 public class DayRangeOperator extends MillisRangeOperator {
 
     private static final DataType TYPE = DoubleCell.TYPE;
 
-    /**The number of milliseconds per day.
-     * 24 hour * 60 minutes * 60 seconds * 1000 milliseconds.*/
+    /**
+     * The number of milliseconds per day. 24 hour * 60 minutes * 60 seconds * 1000 milliseconds.
+     */
     private static final double MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-    /**Constructor for class DayRangeOperator.
+    /**
+     * Constructor for class DayRangeOperator.
+     * 
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      *
      */
-    public DayRangeOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        super(new OperatorData("Date range(day)", false, false,
-                DateAndTimeValue.class, false), globalSettings,
-                AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public DayRangeOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        super(new OperatorData("Date range(day)", false, false, DateAndTimeValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.date.DayRangeOperator(globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new DayRangeOperator(globalSettings, opColSettings);
     }
 
     /**
@@ -121,7 +119,6 @@ public class DayRangeOperator extends MillisRangeOperator {
      */
     @Override
     public String getDescription() {
-        return "Calculates the range between the first and last date "
-        + "in days.";
+        return "Calculates the range between the first and last date " + "in days.";
     }
 }

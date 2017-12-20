@@ -53,36 +53,32 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.collection.AndElementOperator;
-
 
 /**
- * Collection operator that counts the number of elements in
- * the intersection of all elements.
+ * Collection operator that counts the number of elements in the intersection of all elements.
  *
  * @author Tobias Koetter, University of Konstanz
  */
 public class AndElementCountOperator extends AndElementOperator {
 
-    /**Constructor for class AndElementCountOperator.
+    /**
+     * Constructor for class AndElementCountOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public AndElementCountOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public AndElementCountOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
         super(new OperatorData("Intersection count_2.12", "Intersection count", "Intersection count", true, false,
-                CollectionDataValue.class, true), globalSettings,
-                opColSettings);
+            CollectionDataValue.class, true), globalSettings, opColSettings);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.collection.AndElementCountOperator(globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new AndElementCountOperator(globalSettings, opColSettings);
     }
 
     /**
@@ -107,7 +103,7 @@ public class AndElementCountOperator extends AndElementOperator {
     @Override
     public String getDescription() {
         return "Creates an IntCell that contains the size of the intersection of all collection elements per group. "
-        + "Only elements that are present in all collections count.";
+            + "Only elements that are present in all collections count.";
     }
 
 }

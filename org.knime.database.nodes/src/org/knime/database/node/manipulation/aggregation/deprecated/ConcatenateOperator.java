@@ -58,8 +58,7 @@ import org.knime.database.node.manipulation.aggregation.OperatorData;
  * Returns the all values concatenated per group.
  *
  * @author Tobias Koetter, University of Konstanz
- * @deprecated changed in version 2.4 to return missing cell if group
- * contains only missing cells
+ * @deprecated changed in version 2.4 to return missing cell if group contains only missing cells
  */
 @Deprecated
 public class ConcatenateOperator extends AggregationOperator {
@@ -70,27 +69,26 @@ public class ConcatenateOperator extends AggregationOperator {
 
     private boolean m_first = true;
 
-    /**Constructor for class Concatenate.
+    /**
+     * Constructor for class Concatenate.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
-     * */
-    public ConcatenateOperator(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Concatenate", "Concatenate(deprecated)", "Concatenate", false, false,
-                DataValue.class, true), globalSettings,
-                opColSettings);
+     */
+    public ConcatenateOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Concatenate", "Concatenate(deprecated)", "Concatenate", false, false, DataValue.class,
+            true), globalSettings, opColSettings);
     }
 
-
-    /**Constructor for class ConcatenateOperator.
+    /**
+     * Constructor for class ConcatenateOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected ConcatenateOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected ConcatenateOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
@@ -106,10 +104,9 @@ public class ConcatenateOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.deprecated.ConcatenateOperator(globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new ConcatenateOperator(globalSettings, opColSettings);
     }
 
     /**

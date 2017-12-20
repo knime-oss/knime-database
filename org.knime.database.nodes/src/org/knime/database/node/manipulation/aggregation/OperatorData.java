@@ -48,96 +48,89 @@ package org.knime.database.node.manipulation.aggregation;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataValue;
 
-
 /**
- * This class holds all information of an <code>AggregationOperator</code>
- * such as its name and the supported data types.
- * These informations are used to register the operator and to provide
- * information about the operator for the user.
+ * This class holds all information of an <code>AggregationOperator</code> such as its name and the supported data
+ * types. These informations are used to register the operator and to provide information about the operator for the
+ * user.
  *
  * @author Tobias Koetter, University of Konstanz
  */
 public class OperatorData {
-    /**Flag that indicates if the aggregator uses limits.*/
+    /** Flag that indicates if the aggregator uses limits. */
     private final boolean m_usesLimit;
-    /**The DataValues this method supports.*/
+
+    /** The DataValues this method supports. */
     private final Class<? extends DataValue> m_supportedType;
-    /**If the method supports the setting of the missing value flag
-     * by the user.*/
+
+    /**
+     * If the method supports the setting of the missing value flag by the user.
+     */
     private final boolean m_supportsMissingVals;
-    /**The unique id that is used for registration.*/
+
+    /** The unique id that is used for registration. */
     private final String m_id;
-    /**The label that is displayed to the user.*/
+
+    /** The label that is displayed to the user. */
     private final String m_label;
-    /**The label of the aggregation method which is
-    * used in the column name.*/
+
+    /**
+     * The label of the aggregation method which is used in the column name.
+     */
     private final String m_colName;
-    /**Flag that indicates if the original column specification should be
-     * used.*/
+
+    /**
+     * Flag that indicates if the original column specification should be used.
+     */
     private final boolean m_keepColSpec;
 
-    /**Constructor for class OperatorData.
-     * @param label unique user readable label. The label need to be unique
-     * since it is used for registration and column name generation.
-     * It is also displayed to the user in the aggregation method selection box.
-     * @param usesLimit <code>true</code> if the method checks the number of
-     * unique values limit.
-     * @param keepColSpec <code>true</code> if the original column specification
-     * should be kept if possible
-     * @param supportedClass the {@link DataValue} class supported by
-     * this method
-     * @param supportMissingValsOption <code>true</code> if the operator
-     * supports the alternation of the missing value flag
+    /**
+     * Constructor for class OperatorData.
+     *
+     * @param label unique user readable label. The label need to be unique since it is used for registration and column
+     *            name generation. It is also displayed to the user in the aggregation method selection box.
+     * @param usesLimit <code>true</code> if the method checks the number of unique values limit.
+     * @param keepColSpec <code>true</code> if the original column specification should be kept if possible
+     * @param supportedClass the {@link DataValue} class supported by this method
+     * @param supportMissingValsOption <code>true</code> if the operator supports the alternation of the missing value
+     *            flag
      */
-    public OperatorData(final String label,
-            final boolean usesLimit,
-            final boolean keepColSpec,
-            final Class<? extends DataValue> supportedClass,
-            final boolean supportMissingValsOption) {
-        this(label, label, usesLimit, keepColSpec, supportedClass,
-                supportMissingValsOption);
+    public OperatorData(final String label, final boolean usesLimit, final boolean keepColSpec,
+        final Class<? extends DataValue> supportedClass, final boolean supportMissingValsOption) {
+        this(label, label, usesLimit, keepColSpec, supportedClass, supportMissingValsOption);
     }
 
-    /**Constructor for class OperatorData.
-     *@param label unique user readable label. The label need to be unique
-     * since it is used for registration.
-     * It is also displayed to the user in the aggregation method selection box.
+    /**
+     * Constructor for class OperatorData.
+     *
+     * @param label unique user readable label. The label need to be unique since it is used for registration. It is
+     *            also displayed to the user in the aggregation method selection box.
      * @param colName the name of the result column
-     * @param usesLimit <code>true</code> if the method checks the number of
-     * unique values limit.
-     * @param keepColSpec <code>true</code> if the original column specification
-     * should be kept if possible
-     * @param supportedClass the {@link DataValue} class supported by
-     * this method
-     * @param supportMissingValsOption <code>true</code> if the operator
-     * supports the alternation of the missing value flag
+     * @param usesLimit <code>true</code> if the method checks the number of unique values limit.
+     * @param keepColSpec <code>true</code> if the original column specification should be kept if possible
+     * @param supportedClass the {@link DataValue} class supported by this method
+     * @param supportMissingValsOption <code>true</code> if the operator supports the alternation of the missing value
+     *            flag
      */
-    public OperatorData(final String label, final String colName,
-            final boolean usesLimit, final boolean keepColSpec,
-            final Class<? extends DataValue> supportedClass,
-            final boolean supportMissingValsOption) {
-        this(label, label, colName, usesLimit, keepColSpec, supportedClass,
-                supportMissingValsOption);
+    public OperatorData(final String label, final String colName, final boolean usesLimit, final boolean keepColSpec,
+        final Class<? extends DataValue> supportedClass, final boolean supportMissingValsOption) {
+        this(label, label, colName, usesLimit, keepColSpec, supportedClass, supportMissingValsOption);
     }
 
-    /**Constructor for class OperatorData.
+    /**
+     * Constructor for class OperatorData.
+     *
      * @param id the unique identifier used for registration
-     *@param label user readable label
+     * @param label user readable label
      * @param colName the name of the result column
-     * @param usesLimit <code>true</code> if the method checks the number of
-     * unique values limit.
-     * @param keepColSpec <code>true</code> if the original column specification
-     * should be kept if possible
-     * @param supportedClass the {@link DataValue} class supported by
-     * this method
-     * @param supportMissingValsOption <code>true</code> if the operator
-     * supports the alternation of the missing value flag
+     * @param usesLimit <code>true</code> if the method checks the number of unique values limit.
+     * @param keepColSpec <code>true</code> if the original column specification should be kept if possible
+     * @param supportedClass the {@link DataValue} class supported by this method
+     * @param supportMissingValsOption <code>true</code> if the operator supports the alternation of the missing value
+     *            flag
      */
-    public OperatorData(final String id, final String label,
-            final String colName, final boolean usesLimit,
-            final boolean keepColSpec,
-            final Class<? extends DataValue> supportedClass,
-            final boolean supportMissingValsOption) {
+    public OperatorData(final String id, final String label, final String colName, final boolean usesLimit,
+        final boolean keepColSpec, final Class<? extends DataValue> supportedClass,
+        final boolean supportMissingValsOption) {
         if (id == null || id.isEmpty()) {
             throw new IllegalArgumentException("id must not be empty");
         }
@@ -161,21 +154,18 @@ public class OperatorData {
     }
 
     /**
-     * @return <code>true</code> if the operator supports the alteration of
-     * the missing cell option
+     * @return <code>true</code> if the operator supports the alteration of the missing cell option
      */
     public boolean supportsMissingValueOption() {
         return m_supportsMissingVals;
     }
 
     /**
-     * @return <code>true</code> if the original {@link DataColumnSpec} should
-     * be kept.
+     * @return <code>true</code> if the original {@link DataColumnSpec} should be kept.
      */
     public boolean keepColumnSpec() {
         return m_keepColSpec;
     }
-
 
     /**
      * @return the unique identifier
@@ -185,24 +175,21 @@ public class OperatorData {
     }
 
     /**
-     * @return the unique label that is displayed to the user and that
-     * is used for registration
+     * @return the unique label that is displayed to the user and that is used for registration
      */
     public String getLabel() {
         return m_label;
     }
 
     /**
-     * @return the label of the aggregation method which is
-     * used in the column name
+     * @return the label of the aggregation method which is used in the column name
      */
     public String getColumnLabel() {
         return m_colName;
     }
 
     /**
-     * @return <code>true</code> if this method checks the maximum unique
-     * values limit.
+     * @return <code>true</code> if this method checks the maximum unique values limit.
      */
     public boolean usesLimit() {
         return m_usesLimit;
@@ -239,7 +226,7 @@ public class OperatorData {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.node.manipulation.aggregation.OperatorData other = (org.knime.database.node.manipulation.aggregation.OperatorData)obj;
+        OperatorData other = (OperatorData)obj;
         if (m_id == null) {
             if (other.m_id != null) {
                 return false;
@@ -279,6 +266,5 @@ public class OperatorData {
         }
         return true;
     }
-
 
 }

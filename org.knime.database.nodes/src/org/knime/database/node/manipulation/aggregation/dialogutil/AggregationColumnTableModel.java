@@ -61,33 +61,29 @@ import org.knime.core.data.DoubleValue;
 import org.knime.database.node.manipulation.aggregation.AggregationMethod;
 import org.knime.database.node.manipulation.aggregation.AggregationMethods;
 import org.knime.database.node.manipulation.aggregation.ColumnAggregator;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationTableModel;
-
 
 /**
- * This {@link DefaultTableModel} holds all aggregation columns and their
- * aggregation method.
+ * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.
  *
  * @author Tobias Koetter, University of Konstanz
  * @see org.knime.database.node.manipulation.aggregation.dialogutil.column.AggregationColumnTableModel
  */
 @Deprecated
-public class AggregationColumnTableModel
-    extends AbstractAggregationTableModel<AggregationMethod, ColumnAggregator> {
+public class AggregationColumnTableModel extends AbstractAggregationTableModel<AggregationMethod, ColumnAggregator> {
 
-    /**Constructor for class AggregationColumnTableModel.
+    /**
+     * Constructor for class AggregationColumnTableModel.
      */
     public AggregationColumnTableModel() {
-        super(new String[] {"Column", "Aggregation (click to change)"},
-                new Class<?>[] {ColumnAggregator.class, ColumnAggregator.class}, true,
-                AggregationMethods.getInstance());
+        super(new String[]{"Column", "Aggregation (click to change)"},
+            new Class<?>[]{ColumnAggregator.class, ColumnAggregator.class}, true, AggregationMethods.getInstance());
     }
+
     private static final long serialVersionUID = 7331177164907480373L;
 
     /**
      * @param type the type to check for compatibility
-     * @return indices of all rows that are compatible with the given type
-     * or an empty collection if none is compatible
+     * @return indices of all rows that are compatible with the given type or an empty collection if none is compatible
      */
     public Collection<Integer> getCompatibleRowIdxs(final Class<? extends DataValue> type) {
         return getRowIdxs(true, type);
@@ -95,8 +91,8 @@ public class AggregationColumnTableModel
 
     /**
      * @param type the type to check for compatibility
-     * @return indices of all rows that are not compatible with the given type
-     * or an empty collection if all are compatible
+     * @return indices of all rows that are not compatible with the given type or an empty collection if all are
+     *         compatible
      * @since 2.6
      */
     public Collection<Integer> getNotCompatibleRowIdxs(final Class<? extends DoubleValue> type) {
@@ -106,8 +102,7 @@ public class AggregationColumnTableModel
     private Collection<Integer> getRowIdxs(final boolean compatible, final Class<? extends DataValue> type) {
         final Collection<Integer> result = new LinkedList<>();
         for (int i = 0, length = getRowCount(); i < length; i++) {
-            if ((compatible && isCompatible(i, type))
-                    || (!compatible && !isCompatible(i, type))) {
+            if ((compatible && isCompatible(i, type)) || (!compatible && !isCompatible(i, type))) {
                 result.add(Integer.valueOf(i));
             }
         }
@@ -185,17 +180,16 @@ public class AggregationColumnTableModel
     protected Object getValueAtRow(final int row, final int columnIndex) {
         final ColumnAggregator columnAggregator = getRow(row);
         switch (columnIndex) {
-        case 0:
-            return columnAggregator;
-        case 1:
-            return columnAggregator;
+            case 0:
+                return columnAggregator;
+            case 1:
+                return columnAggregator;
 
-        default:
-            break;
+            default:
+                break;
         }
         return null;
     }
-
 
     /**
      * @param row the index of the row
@@ -227,7 +221,7 @@ public class AggregationColumnTableModel
 
     /**
      * @param idxs the indices of the columns to remove
-     * @see org.knime.database.node.manipulation.aggregation.dialogutil.AggregationColumnTableModel#remove(int...)
+     * @see AggregationColumnTableModel#remove(int...)
      */
     @Deprecated
     protected void removeColumn(final int... idxs) {
@@ -254,8 +248,7 @@ public class AggregationColumnTableModel
         }
         final List<ColumnAggregator> aggregators = new ArrayList<>(specs.length);
         for (final DataColumnSpec spec : specs) {
-            final AggregationMethod defaultMethod =
-                AggregationMethods.getDefaultMethod(spec);
+            final AggregationMethod defaultMethod = AggregationMethods.getDefaultMethod(spec);
             aggregators.add(new ColumnAggregator(spec, defaultMethod));
         }
         add(aggregators);

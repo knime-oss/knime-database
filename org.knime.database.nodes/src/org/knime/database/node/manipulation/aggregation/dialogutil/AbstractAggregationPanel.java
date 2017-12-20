@@ -45,7 +45,9 @@
  */
 package org.knime.database.node.manipulation.aggregation.dialogutil;
 
-import java.awt.*;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
@@ -56,28 +58,34 @@ import java.util.Enumeration;
 import java.util.LinkedList;
 import java.util.List;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JList;
+import javax.swing.JMenuItem;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.ListCellRenderer;
+import javax.swing.ListSelectionModel;
 import javax.swing.border.Border;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.TableColumnModel;
 import javax.swing.table.TableModel;
 
-import org.knime.database.api.aggregation.InvalidAggregationFunction;
-import org.knime.database.node.manipulation.aggregation.AggregationMethodDecorator;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationSettingsButtonCellRenderer;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationTableModel;
-import org.knime.database.node.manipulation.aggregation.dialogutil.IncludeMissingCellRenderer;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
-
+import org.knime.database.api.aggregation.InvalidAggregationFunction;
+import org.knime.database.node.manipulation.aggregation.AggregationMethodDecorator;
 
 /**
- * Abstract class that creates a panel which contains a list of Objects defined
- * by the parameter <code>O</code> to select from on the left side of the
- * panel, a box with add an remove buttons in the middle and a table
- * of type {@link AggregationTableModel} that contains the selected options
- * from the left with additional information on the right.
+ * Abstract class that creates a panel which contains a list of Objects defined by the parameter <code>O</code> to
+ * select from on the left side of the panel, a box with add an remove buttons in the middle and a table of type
+ * {@link AggregationTableModel} that contains the selected options from the left with additional information on the
+ * right.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @param <T> the {@link AggregationTableModel} implementation to work with
@@ -86,16 +94,16 @@ import org.knime.core.node.InvalidSettingsException;
  * @see AggregationTableModel
  * @see AggregationFunctionRow
  */
-public abstract class AbstractAggregationPanel <T extends AggregationTableModel<R>, R extends AggregationFunctionRow<?>,
-L extends Object> extends MouseAdapter {
+public abstract class AbstractAggregationPanel<T extends AggregationTableModel<R>, R extends AggregationFunctionRow<?>, L extends Object>
+    extends MouseAdapter {
 
-    /**The size of the incl./excl. missing cells column.*/
+    /** The size of the incl./excl. missing cells column. */
     public static final int MISSING_CELL_OPTION_SIZE = 45;
 
-    /**The size of the settings button cells column.*/
+    /** The size of the settings button cells column. */
     public static final int SETTINGS_BUTTON_CELL_SIZE = 60;
 
-    /**The initial dimension of this panel.*/
+    /** The initial dimension of this panel. */
     public static final Dimension PANEL_DIMENSION = new Dimension(725, 200);
 
     private static final int BUTTON_WIDTH = 125;
@@ -116,11 +124,13 @@ L extends Object> extends MouseAdapter {
 
     /**
      * This class implements the context menu functionality of the table.
+     *
      * @author Tobias Koetter, University of Konstanz
      */
     private class TableListener extends MouseAdapter {
 
-        /**Constructor for class AggregationColumnTableListener.
+        /**
+         * Constructor for class AggregationColumnTableListener.
          *
          */
         TableListener() {
@@ -158,9 +168,8 @@ L extends Object> extends MouseAdapter {
                 final JPopupMenu menu;
                 if (getNoOfTableRows() == 0) {
                     menu = new JPopupMenu();
-                  //the table contains no rows
-                    final JMenuItem item =
-                        new JMenuItem("No rows available");
+                    //the table contains no rows
+                    final JMenuItem item = new JMenuItem("No rows available");
                     item.setEnabled(false);
                     menu.add(item);
                 } else {
@@ -227,25 +236,25 @@ L extends Object> extends MouseAdapter {
         }
     }
 
-    /**Constructor for class AbstractAggregatorPanel.
-     * @param title the title of the panel.
-     * (<code>null</code> = no border, empty string = border)
-     * @param listTitle the title of the list component on the left.
-     * (<code>null</code> = no border, empty string = border)
+    /**
+     * Constructor for class AbstractAggregatorPanel.
+     *
+     * @param title the title of the panel. (<code>null</code> = no border, empty string = border)
+     * @param listTitle the title of the list component on the left. (<code>null</code> = no border, empty string =
+     *            border)
      * @param cellRenderer the {@link ListCellRenderer}
-     * @param tableTitle the title of the table component on the right.
-     * (<code>null</code> = no border, empty string = border)
+     * @param tableTitle the title of the table component on the right. (<code>null</code> = no border, empty string =
+     *            border)
      * @param tableModel the {@link AggregationTableModel} to use
      */
-    protected  AbstractAggregationPanel(final String title, final String listTitle,
+    protected AbstractAggregationPanel(final String title, final String listTitle,
         final ListCellRenderer<? super L> cellRenderer, final String tableTitle, final T tableModel) {
         m_tableModel = tableModel;
         m_list = new JList<>(getListModel());
         m_list.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(final MouseEvent e) {
-                if (e.getButton() == MouseEvent.BUTTON1
-                        && e.getClickCount() == 2) {
+                if (e.getButton() == MouseEvent.BUTTON1 && e.getClickCount() == 2) {
                     onAddIt();
                 }
             }
@@ -256,19 +265,14 @@ L extends Object> extends MouseAdapter {
         m_table.getTableHeader().setReorderingAllowed(false);
         m_table.addMouseListener(getTableMouseAdapter());
         final TableColumnModel columnModel = m_table.getColumnModel();
-        final int missingCellOptionColIdx =
-            m_tableModel.getMissingCellOptionColIdx();
+        final int missingCellOptionColIdx = m_tableModel.getMissingCellOptionColIdx();
         if (missingCellOptionColIdx >= 0) {
-            columnModel.getColumn(missingCellOptionColIdx).setCellRenderer(
-                    getMissingCellRenderer());
-            columnModel.getColumn(missingCellOptionColIdx).setMinWidth(
-                    MISSING_CELL_OPTION_SIZE);
-            columnModel.getColumn(missingCellOptionColIdx).setMaxWidth(
-                    MISSING_CELL_OPTION_SIZE);
+            columnModel.getColumn(missingCellOptionColIdx).setCellRenderer(getMissingCellRenderer());
+            columnModel.getColumn(missingCellOptionColIdx).setMinWidth(MISSING_CELL_OPTION_SIZE);
+            columnModel.getColumn(missingCellOptionColIdx).setMaxWidth(MISSING_CELL_OPTION_SIZE);
         }
         int buttonColIdx = m_tableModel.getSettingsButtonColIdx();
-        final AggregationSettingsButtonCellRenderer settingsButton =
-            new AggregationSettingsButtonCellRenderer(this);
+        final AggregationSettingsButtonCellRenderer settingsButton = new AggregationSettingsButtonCellRenderer(this);
         columnModel.getColumn(buttonColIdx).setCellEditor(settingsButton);
         columnModel.getColumn(buttonColIdx).setCellRenderer(settingsButton);
         columnModel.getColumn(buttonColIdx).setMinWidth(SETTINGS_BUTTON_CELL_SIZE);
@@ -280,8 +284,7 @@ L extends Object> extends MouseAdapter {
         m_panel.setLayout(new BoxLayout(m_panel, BoxLayout.X_AXIS));
         final Box rootBox = new Box(BoxLayout.X_AXIS);
         if (title != null) {
-            final Border border = BorderFactory.createTitledBorder(BorderFactory
-                    .createEtchedBorder(), title);
+            final Border border = BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), title);
             rootBox.setBorder(border);
         }
         final Component listComponent = createListComponent(listTitle);
@@ -312,10 +315,8 @@ L extends Object> extends MouseAdapter {
     protected abstract R createRow(final L selectedListElement);
 
     /**
-     * @param selectedListElement the list element to create the
-     * {@link AggregationMethodDecorator} for
-     * @return the concrete implementation of the used
-     * {@link AggregationMethodDecorator} class
+     * @param selectedListElement the list element to create the {@link AggregationMethodDecorator} for
+     * @return the concrete implementation of the used {@link AggregationMethodDecorator} class
      * @see #createRow(Object)
      */
     @Deprecated
@@ -324,16 +325,15 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-     * @return the {@link MouseAdapter} that should be registered for
-     * listening to mouse events on the table
+     * @return the {@link MouseAdapter} that should be registered for listening to mouse events on the table
      */
     protected MouseAdapter getTableMouseAdapter() {
         return new TableListener();
     }
 
     /**
-     * Override this method to set specific renderer and column widths.
-     * The missing cell option column is
+     * Override this method to set specific renderer and column widths. The missing cell option column is
+     *
      * @param columnModel the {@link TableColumnModel} to adapt
      */
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
@@ -341,20 +341,17 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-     * @return helper class that creates an {@link IncludeMissingCellRenderer}
-     * with the actual {@link TableModel}
+     * @return helper class that creates an {@link IncludeMissingCellRenderer} with the actual {@link TableModel}
      */
     public IncludeMissingCellRenderer getMissingCellRenderer() {
         return new IncludeMissingCellRenderer(getTableModel());
     }
 
     /**
-     * Appends the toggle missing values entry at the end of the given menu
-     * if at least one row is selected and the table model contains
-     * the missing cell option column.
+     * Appends the toggle missing values entry at the end of the given menu if at least one row is selected and the
+     * table model contains the missing cell option column.
      *
-     * @param menu the {@link JPopupMenu} to create the toggle missing values
-     * entry in
+     * @param menu the {@link JPopupMenu} to create the toggle missing values entry in
      */
     protected void appendMissingValuesEntry(final JPopupMenu menu) {
         if (!tableRowsSelected() || getTableModel().getMissingCellOptionColIdx() < 0) {
@@ -362,7 +359,7 @@ L extends Object> extends MouseAdapter {
             //the table contains the missing option
             return;
         }
-      //add the select all columns entry
+        //add the select all columns entry
         final JMenuItem toggleMissing = new JMenuItem("Toggle missing cell option");
         toggleMissing.setToolTipText("Changes the include missing cell option");
         toggleMissing.addActionListener(new ActionListener() {
@@ -378,12 +375,10 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-     * Creates the list component that contains the possible options to
-     * choose from (displayed on the left hand).
-     * @param title the optional title of the list component.
-     * (<code>null</code> = no border, empty string = border)
-     * @return the list component which contains the list of available
-     * options to choose from
+     * Creates the list component that contains the possible options to choose from (displayed on the left hand).
+     *
+     * @param title the optional title of the list component. (<code>null</code> = no border, empty string = border)
+     * @return the list component which contains the list of available options to choose from
      */
     protected Component createListComponent(final String title) {
         final Box listBox = new Box(BoxLayout.X_AXIS);
@@ -400,17 +395,16 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-     * @return the {@link JList} that is displayed on the left hand side
-     * which contains the available options
-     * @see org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationPanel#getListModel()
+     * @return the {@link JList} that is displayed on the left hand side which contains the available options
+     * @see AbstractAggregationPanel#getListModel()
      */
     protected JList<L> getList() {
         return m_list;
     }
 
     /**
-     * @return the {@link DefaultListModel} of the list that is displayed on
-     * the left hand side which contains the available options
+     * @return the {@link DefaultListModel} of the list that is displayed on the left hand side which contains the
+     *         available options
      * @see #getList()
      */
     protected DefaultListModel<L> getListModel() {
@@ -418,8 +412,7 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-     * @return the {@link JTable} that contains all selected options and that
-     * is displayed on the right hand side
+     * @return the {@link JTable} that contains all selected options and that is displayed on the right hand side
      * @see #getTableModel()
      */
     protected JTable getTable() {
@@ -427,8 +420,8 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-     * @return the {@link AggregationTableModel} that contains all selected
-     * options and that is displayed on the right hand side
+     * @return the {@link AggregationTableModel} that contains all selected options and that is displayed on the right
+     *         hand side
      * @see #getTable()
      */
     protected T getTableModel() {
@@ -436,8 +429,8 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-     * @return the {@link Component} that contains the buttons
-     * (add, add all, remove and remove all) in the middle of the dialog.
+     * @return the {@link Component} that contains the buttons (add, add all, remove and remove all) in the middle of
+     *         the dialog.
      */
     protected Component createButtonComponent() {
         final JPanel buttonBox = new JPanel();
@@ -502,18 +495,16 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-     * Creates the table {@link Component} that contains all selected options
-     * (displayed on the right).
-     * @param title the optional title of the list component.
-     * (<code>null</code> = no border, empty string = border)
-     * @return the {@link Component} that contains the table which displays
-     * all selected items
+     * Creates the table {@link Component} that contains all selected options (displayed on the right).
+     *
+     * @param title the optional title of the list component. (<code>null</code> = no border, empty string = border)
+     * @return the {@link Component} that contains the table which displays all selected items
      */
     protected Component createTableComponent(final String title) {
         final JScrollPane pane = new JScrollPane(getTable());
         if (title != null) {
-            pane.setBorder(BorderFactory.createTitledBorder(null, title,
-                    TitledBorder.CENTER, TitledBorder.DEFAULT_POSITION));
+            pane.setBorder(
+                BorderFactory.createTitledBorder(null, title, TitledBorder.CENTER, TitledBorder.DEFAULT_POSITION));
         }
         return pane;
     }
@@ -531,7 +522,7 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-     *  Adds all list objects as new rows to the aggregation column table.
+     * Adds all list objects as new rows to the aggregation column table.
      */
     protected void onAddAll() {
         final List<R> rows = createRows(getListModel());
@@ -560,7 +551,6 @@ L extends Object> extends MouseAdapter {
         }
     }
 
-
     /**
      * Removes the selected columns from the aggregation column table.
      */
@@ -576,13 +566,13 @@ L extends Object> extends MouseAdapter {
     }
 
     private List<R> createRows(final DefaultListModel<L> listModel) {
-      final List<R> rows = new ArrayList<>(listModel.size());
-      for (int i = 0, size = listModel.getSize(); i < size; i++) {
-          final L listEntry = listModel.get(i);
-          final R row = createRow(listEntry);
-          rows.add(row);
-      }
-      return rows;
+        final List<R> rows = new ArrayList<>(listModel.size());
+        for (int i = 0, size = listModel.getSize(); i < size; i++) {
+            final L listEntry = listModel.get(i);
+            final R row = createRow(listEntry);
+            rows.add(row);
+        }
+        return rows;
     }
 
     /**
@@ -607,13 +597,16 @@ L extends Object> extends MouseAdapter {
 
     /**
      * Selects all selected methods.
+     *
      * @since 2.11
      */
     protected void selectAllRows() {
         getTable().selectAll();
     }
+
     /**
      * Selects all selected methods.
+     *
      * @see #selectAllRows()
      */
     @Deprecated
@@ -623,6 +616,7 @@ L extends Object> extends MouseAdapter {
 
     /**
      * Selects all compatible methods.
+     *
      * @since 2.11
      */
     protected void selectAllCompatibleRows() {
@@ -636,17 +630,19 @@ L extends Object> extends MouseAdapter {
 
     /**
      * Selects all compatible methods.
+     *
      * @see #selectAllCompatibleRows()
      */
     @Deprecated
     protected void selectAllCompatibleMethods() {
         selectAllCompatibleRows();
     }
+
     /**
      * @return <code>true</code> if at least one row is selected
      */
     protected boolean tableRowsSelected() {
-         return getNoOfSelectedRows() > 0;
+        return getNoOfSelectedRows() > 0;
     }
 
     /**
@@ -657,11 +653,10 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-    * Returns the indices of all selected rows.
-    *
-    * @return an array of integers containing the indices of all selected rows,
-    *         or an empty array if no row is selected
-    */
+     * Returns the indices of all selected rows.
+     *
+     * @return an array of integers containing the indices of all selected rows, or an empty array if no row is selected
+     */
     protected int[] getSelectedRows() {
         return getTable().getSelectedRows();
     }
@@ -675,8 +670,8 @@ L extends Object> extends MouseAdapter {
     }
 
     /**
-     * @return the panel in which all sub-components of this component are
-     *         arranged. This panel can be added to the dialog pane.
+     * @return the panel in which all sub-components of this component are arranged. This panel can be added to the
+     *         dialog pane.
      */
     public JPanel getComponentPanel() {
         return m_panel;
@@ -704,6 +699,7 @@ L extends Object> extends MouseAdapter {
 
     /**
      * Initializes the panel.
+     *
      * @param listElements the elements the user can choose from
      * @param rows {@link AggregationFunctionRow}s that are initially used
      * @param spec input {@link DataTableSpec}
@@ -720,6 +716,7 @@ L extends Object> extends MouseAdapter {
 
     /**
      * Validates the internal state of the aggregation functions.
+     *
      * @throws InvalidSettingsException if the internal state of a function is invalid
      * @since 2.11
      */
@@ -727,8 +724,8 @@ L extends Object> extends MouseAdapter {
         final List<R> rows = getTableModel().getRows();
         for (R r : rows) {
             if (!r.isValid()) {
-                throw new InvalidSettingsException("Invalid row found for aggregation function: "
-                        + r.getFunction().getLabel());
+                throw new InvalidSettingsException(
+                    "Invalid row found for aggregation function: " + r.getFunction().getLabel());
             }
             r.getFunction().validate();
         }

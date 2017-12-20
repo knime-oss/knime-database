@@ -61,41 +61,44 @@ import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 
-
 /**
  * Collections operator that performs an exclusive-or on all elements.
+ *
  * @author Tobias Koetter, University of Konstanz
  */
 public class XORElementOperator extends AggregationOperator {
 
     private final Set<DataCell> m_vals;
+
     private final Set<DataCell> m_allVals;
 
-    /**Constructor for class XORElementOperator.
+    /**
+     * Constructor for class XORElementOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     protected XORElementOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         try {
             m_vals = new LinkedHashSet<>(getMaxUniqueValues());
             m_allVals = new HashSet<>(getMaxUniqueValues());
         } catch (final OutOfMemoryError e) {
-            throw new IllegalArgumentException(
-                    "Maximum unique values number to big");
+            throw new IllegalArgumentException("Maximum unique values number to big");
         }
     }
 
-    /**Constructor for class XORElementOperator.
+    /**
+     * Constructor for class XORElementOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public XORElementOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public XORElementOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
         this(new OperatorData("Exclusive-or", "Exclusive-or", true, false, CollectionDataValue.class, true),
-                globalSettings, opColSettings);
+            globalSettings, opColSettings);
     }
 
     /**
@@ -103,8 +106,8 @@ public class XORElementOperator extends AggregationOperator {
      */
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.collection.XORElementOperator(getOperatorData(), globalSettings, opColSettings);
+        final OperatorColumnSettings opColSettings) {
+        return new XORElementOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -142,8 +145,7 @@ public class XORElementOperator extends AggregationOperator {
     }
 
     /**
-     * @return the values that have been collected so far as
-     * an unmodifiable collection
+     * @return the values that have been collected so far as an unmodifiable collection
      */
     protected Collection<DataCell> getValues() {
         return Collections.unmodifiableCollection(m_vals);
@@ -172,7 +174,7 @@ public class XORElementOperator extends AggregationOperator {
     @Override
     public String getDescription() {
         return "Creates a set cell that contains all exclusive elements that exist in only one collection per group."
-                + " This is a memory intensive computation since all unique elements have to be stored per group.";
+            + " This is a memory intensive computation since all unique elements have to be stored per group.";
     }
 
 }

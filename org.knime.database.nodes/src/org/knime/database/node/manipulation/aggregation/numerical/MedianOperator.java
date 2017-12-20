@@ -58,9 +58,9 @@ import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 import org.knime.database.node.manipulation.aggregation.general.AbstractMedianOperator;
 
-
 /**
  * Computes the median of a list of numbers.
+ *
  * @author Tobias Koetter, University of Konstanz
  * @author Marcel Wiedenmann, KNIME.com, Konstanz, Germany
  * @since 3.4
@@ -83,26 +83,28 @@ public class MedianOperator extends AbstractMedianOperator {
         };
     }
 
-    /**Constructor for class MedianOperator.
+    /**
+     * Constructor for class MedianOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected MedianOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        super(createDefaultMedianMethodDescriptions(createCustomMeanMedianMethod()), operatorData,
-            globalSettings, opColSettings);
+    protected MedianOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        super(createDefaultMedianMethodDescriptions(createCustomMeanMedianMethod()), operatorData, globalSettings,
+            opColSettings);
     }
 
-    /**Constructor for class MedianOperator.
+    /**
+     * Constructor for class MedianOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public MedianOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        super("Median_V3.4", false, DoubleValue.class, createCustomMeanMedianMethod(),
-            globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public MedianOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        super("Median_V3.4", false, DoubleValue.class, createCustomMeanMedianMethod(), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
     /**
@@ -117,11 +119,9 @@ public class MedianOperator extends AbstractMedianOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        final org.knime.database.node.manipulation.aggregation.numerical.MedianOperator operator = new org.knime.database.node.manipulation.aggregation.numerical.MedianOperator(getOperatorData(), globalSettings,
-            opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        final MedianOperator operator = new MedianOperator(getOperatorData(), globalSettings, opColSettings);
         operator.setMedianMethod(getMedianMethod());
         return operator;
     }
@@ -134,8 +134,10 @@ public class MedianOperator extends AbstractMedianOperator {
         return convertToDoubleCellIfNecessary(median);
     }
 
-    /** Converts argument to DoubleCell if it does not fully support the
-     * DataValue interfaces supported by DoubleCell.TYPE .
+    /**
+     * Converts argument to DoubleCell if it does not fully support the DataValue interfaces supported by
+     * DoubleCell.TYPE .
+     *
      * @param cell Cell to convert (or not)
      * @return The argument or a new DoubleCell.
      */
@@ -154,8 +156,7 @@ public class MedianOperator extends AbstractMedianOperator {
      */
     @Override
     public String getDescription() {
-        return "Calculates the median of a list of numbers. "
-                + "Missing cells are skipped.";
+        return "Calculates the median of a list of numbers. " + "Missing cells are skipped.";
     }
 
 }

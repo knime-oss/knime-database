@@ -48,13 +48,14 @@
  */
 package org.knime.database.node.manipulation.aggregation.dialogutil.pattern;
 
-import java.awt.*;
+import java.awt.Component;
 
-import javax.swing.*;
+import javax.swing.DefaultCellEditor;
+import javax.swing.JTable;
+import javax.swing.JTextField;
 
 import org.knime.core.data.DataType;
 import org.knime.database.node.manipulation.aggregation.AggregationMethod;
-import org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator;
 import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator;
 
 /**
@@ -68,7 +69,8 @@ public class PatternTableCellEditor extends DefaultCellEditor {
 
     private static final long serialVersionUID = 1;
 
-    /**Constructor for class AggregationMethodTableCellEditor.
+    /**
+     * Constructor for class AggregationMethodTableCellEditor.
      */
     public PatternTableCellEditor() {
         super(new JTextField());

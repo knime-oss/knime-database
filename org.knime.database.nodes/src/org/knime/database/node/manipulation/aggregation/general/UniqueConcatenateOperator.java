@@ -55,7 +55,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.general.SetCellOperator;
 
 /**
  * Returns the concatenation of all different values per group.
@@ -66,15 +65,15 @@ public class UniqueConcatenateOperator extends SetCellOperator {
 
     private final DataType m_type = StringCell.TYPE;
 
-    /**Constructor for class Concatenate.
+    /**
+     * Constructor for class Concatenate.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public UniqueConcatenateOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        super(new OperatorData("uniqueConcatenate_V2.4", "Unique concatenate",
-                "Unique concatenate", true, false,
-                DataValue.class, true), globalSettings, opColSettings);
+    public UniqueConcatenateOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        super(new OperatorData("uniqueConcatenate_V2.4", "Unique concatenate", "Unique concatenate", true, false,
+            DataValue.class, true), globalSettings, opColSettings);
     }
 
     /**
@@ -89,11 +88,9 @@ public class UniqueConcatenateOperator extends SetCellOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.UniqueConcatenateOperator(globalSettings,
-                opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new UniqueConcatenateOperator(globalSettings, opColSettings);
     }
 
     /**

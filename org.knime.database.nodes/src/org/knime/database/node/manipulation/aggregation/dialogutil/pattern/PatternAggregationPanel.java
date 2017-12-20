@@ -48,14 +48,22 @@
  */
 package org.knime.database.node.manipulation.aggregation.dialogutil.pattern;
 
-import java.awt.*;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
-import javax.swing.*;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JMenuItem;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
@@ -67,12 +75,8 @@ import org.knime.database.node.manipulation.aggregation.AggregationMethods;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationPanel;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionAndRowTableCellRenderer;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
-import org.knime.database.node.manipulation.aggregation.dialogutil.BooleanCellRenderer;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
-import org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregationTableModel;
-import org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator;
-import org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregatorTableCellEditor;
-import org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternTableCellEditor;
+import org.knime.database.node.manipulation.aggregation.dialogutil.BooleanCellRenderer;
 
 /**
  *
@@ -80,8 +84,8 @@ import org.knime.database.node.manipulation.aggregation.dialogutil.pattern.Patte
  * @since 2.11
  */
 public class PatternAggregationPanel
-extends AbstractAggregationPanel<PatternAggregationTableModel, PatternAggregator, Object> {
-    /**The default title of the panel to display in a dialog.*/
+    extends AbstractAggregationPanel<PatternAggregationTableModel, PatternAggregator, Object> {
+    /** The default title of the panel to display in a dialog. */
     public static final String DEFAULT_TITLE = "Pattern Based Aggregation";
 
     private static final int REGEX_SIZE = 45;
@@ -90,6 +94,7 @@ extends AbstractAggregationPanel<PatternAggregationTableModel, PatternAggregator
 
     /**
      * Constructor.
+     *
      * @param key the unique settings key
      */
     public PatternAggregationPanel(final String key) {
@@ -138,11 +143,12 @@ extends AbstractAggregationPanel<PatternAggregationTableModel, PatternAggregator
                 onRemAll();
             }
         });
-        final int width = Math.max(Math.max(addRegexButton.getPreferredSize().width,
-            removeSelectedButton.getPreferredSize().width), removeAllButton.getPreferredSize().width);
+        final int width =
+            Math.max(Math.max(addRegexButton.getPreferredSize().width, removeSelectedButton.getPreferredSize().width),
+                removeAllButton.getPreferredSize().width);
         final Dimension dimension = new Dimension(width, 150);
         final JPanel panel = new JPanel(new GridBagLayout());
-//        panel.setBorder(BorderFactory.createBevelBorder(1));
+        //        panel.setBorder(BorderFactory.createBevelBorder(1));
         panel.setPreferredSize(dimension);
         panel.setMaximumSize(dimension);
         panel.setMinimumSize(dimension);
@@ -178,8 +184,8 @@ extends AbstractAggregationPanel<PatternAggregationTableModel, PatternAggregator
      */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
-        columnModel.getColumn(0).setCellRenderer(
-            new AggregationFunctionRowTableCellRenderer<>(new ValueRenderer<PatternAggregator>() {
+        columnModel.getColumn(0)
+            .setCellRenderer(new AggregationFunctionRowTableCellRenderer<>(new ValueRenderer<PatternAggregator>() {
                 @Override
                 public void renderComponent(final DefaultTableCellRenderer c, final PatternAggregator row) {
                     final String regex = row.getInputPattern();
@@ -187,8 +193,8 @@ extends AbstractAggregationPanel<PatternAggregationTableModel, PatternAggregator
                 }
             }, true, "Double click to change search pattern. Right mouse click for context menu."));
         columnModel.getColumn(0).setCellEditor(new PatternTableCellEditor());
-        columnModel.getColumn(1).setCellRenderer(new BooleanCellRenderer(
-            "Tick if the pattern is a regular expression"));
+        columnModel.getColumn(1)
+            .setCellRenderer(new BooleanCellRenderer("Tick if the pattern is a regular expression"));
         columnModel.getColumn(1).setMinWidth(REGEX_SIZE);
         columnModel.getColumn(1).setMaxWidth(REGEX_SIZE);
         columnModel.getColumn(2).setCellEditor(new PatternAggregatorTableCellEditor());
@@ -210,8 +216,7 @@ extends AbstractAggregationPanel<PatternAggregationTableModel, PatternAggregator
         }
         if (getNoOfSelectedRows() < getNoOfTableRows()) {
             //add this option only if at least one row is not selected
-            final JMenuItem item =
-                new JMenuItem("Select all");
+            final JMenuItem item = new JMenuItem("Select all");
             item.addActionListener(new ActionListener() {
                 /**
                  * {@inheritDoc}
@@ -233,7 +238,7 @@ extends AbstractAggregationPanel<PatternAggregationTableModel, PatternAggregator
      * @throws InvalidSettingsException if the settings are invalid
      */
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-    throws InvalidSettingsException {
+        throws InvalidSettingsException {
         final List<PatternAggregator> aggregators = PatternAggregator.loadAggregators(settings, m_key, spec);
         initialize(Collections.EMPTY_LIST, aggregators, spec);
     }

@@ -60,18 +60,17 @@ import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggre
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationParameterDialog;
 
 /**
- * This class implements the aggregation operator settings button that is
- * displayed in the aggregation operator table. It opens a settings dialog
- * that allows the user to adjust operator specific settings.
+ * This class implements the aggregation operator settings button that is displayed in the aggregation operator table.
+ * It opens a settings dialog that allows the user to adjust operator specific settings.
  *
- * The code was partially taken from
- * <a href="http://tips4java.wordpress.com/2009/07/12/table-button-column/">
- * Rob Camick</a>.
+ * The code was partially taken from <a href="http://tips4java.wordpress.com/2009/07/12/table-button-column/"> Rob
+ * Camick</a>.
+ * 
  * @since 2.7
  */
 @Deprecated
 public class OperatorSettingsButtonCellRenderer extends AbstractCellEditor
-implements TableCellRenderer, TableCellEditor, MouseListener {
+    implements TableCellRenderer, TableCellEditor, MouseListener {
 
     private static final JLabel NO_SETTINGS_COMPONENT = new JLabel("");
 
@@ -92,9 +91,9 @@ implements TableCellRenderer, TableCellEditor, MouseListener {
     private final AbstractAggregationPanel<?, ?, ?> m_rootPanel;
 
     /**
-     * Create the ButtonColumn to be used as a renderer and editor.
-     * The renderer and editor will automatically be installed on the
-     * TableColumn of the specified column.
+     * Create the ButtonColumn to be used as a renderer and editor. The renderer and editor will automatically be
+     * installed on the TableColumn of the specified column.
+     * 
      * @param rootPanel the AbstractAggregationPanel this button is added
      */
     public OperatorSettingsButtonCellRenderer(final AbstractAggregationPanel<?, ?, ?> rootPanel) {
@@ -109,7 +108,6 @@ implements TableCellRenderer, TableCellEditor, MouseListener {
         setFocusBorder(new LineBorder(Color.BLUE));
         m_rootPanel.getTable().addMouseListener(this);
     }
-
 
     /**
      * Get foreground color of the button when the cell has focus.
@@ -163,8 +161,7 @@ implements TableCellRenderer, TableCellEditor, MouseListener {
             m_renderButton.setBackground(table.getSelectionBackground());
         } else {
             m_renderButton.setForeground(table.getForeground());
-            m_renderButton.setBackground(
-                                 UIManager.getColor("Button.background"));
+            m_renderButton.setBackground(UIManager.getColor("Button.background"));
         }
         if (hasFocus) {
             m_renderButton.setBorder(m_focusBorder);
@@ -201,7 +198,7 @@ implements TableCellRenderer, TableCellEditor, MouseListener {
         }
         try {
             final AggregationParameterDialog dialog =
-                    new AggregationParameterDialog(f, aggr, m_rootPanel.getInputTableSpec());
+                new AggregationParameterDialog(f, aggr, m_rootPanel.getInputTableSpec());
             //center the dialog
             dialog.setLocationRelativeTo(c);
             dialog.pack();
@@ -209,10 +206,10 @@ implements TableCellRenderer, TableCellEditor, MouseListener {
             dialog.setVisible(true);
         } catch (NotConfigurableException e) {
             //show the error message
-              JOptionPane.showMessageDialog(m_rootPanel.getComponentPanel(), e.getMessage(),
-                                "Unable to open dialog", JOptionPane.ERROR_MESSAGE);
-              return;
-          }
+            JOptionPane.showMessageDialog(m_rootPanel.getComponentPanel(), e.getMessage(), "Unable to open dialog",
+                JOptionPane.ERROR_MESSAGE);
+            return;
+        }
     }
 
     //

@@ -52,7 +52,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.swing.*;
+import javax.swing.JPanel;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataTableSpec;
@@ -72,7 +72,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.general.SortedListCellOperator;
 
 /**
  * Abstract base class for aggregation operators that return the median of a group. This class covers
@@ -474,7 +473,7 @@ public abstract class AbstractMedianOperator extends SortedListCellOperator {
     /**
      * Class that saves the user-selected behavior for this class, e.g. how to extract the median from an even list.
      *
-     * @see org.knime.database.node.manipulation.aggregation.general.AbstractMedianOperator
+     * @see AbstractMedianOperator
      */
     protected static class MedianSettings {
 

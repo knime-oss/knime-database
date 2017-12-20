@@ -48,7 +48,8 @@
  */
 package org.knime.database.node.manipulation.aggregation.numerical;
 
-import javax.swing.*;
+import javax.swing.JComponent;
+import javax.swing.JTabbedPane;
 
 import org.apache.commons.math.stat.correlation.PearsonsCorrelation;
 import org.apache.commons.math.util.ResizableDoubleArray;
@@ -166,8 +167,8 @@ public class CorrelationOperator extends ColumnSelectorOperator {
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.CorrelationOperator(globalSettings, opColSettings, getColumnName(), m_settings
-            .getCorrelationMethodModel().getStringValue());
+        return new CorrelationOperator(globalSettings, opColSettings, getColumnName(),
+            m_settings.getCorrelationMethodModel().getStringValue());
     }
 
     /**
@@ -189,7 +190,7 @@ public class CorrelationOperator extends ColumnSelectorOperator {
      */
     @Override
     protected DataType getDataType(final DataType origType) {
-        return org.knime.database.node.manipulation.aggregation.numerical.CorrelationOperator.TYPE;
+        return CorrelationOperator.TYPE;
     }
 
     /**
@@ -245,9 +246,8 @@ public class CorrelationOperator extends ColumnSelectorOperator {
     private DialogComponentButtonGroup getDialogComponent() {
         if (m_correlationComponent == null) {
             final SettingsModelString correlationModel = m_settings.getCorrelationMethodModel();
-            m_correlationComponent =
-                new DialogComponentButtonGroup(correlationModel, "Correlation method", false,
-                    CorrelationMethods.values());
+            m_correlationComponent = new DialogComponentButtonGroup(correlationModel, "Correlation method", false,
+                CorrelationMethods.values());
         }
         return m_correlationComponent;
     }
@@ -301,29 +301,29 @@ public class CorrelationOperator extends ColumnSelectorOperator {
     }
 
     enum CorrelationMethods implements ButtonGroupEnumInterface {
-        PEARSON("Pearson", "Computes the Pearson correlation coefficient.", new Method() {
-            @Override
-            public double compute(final double[] x, final double[] y) {
-                PearsonsCorrelation corr = new PearsonsCorrelation();
-                return corr.correlation(x, y);
-            }
-        }),
+            PEARSON("Pearson", "Computes the Pearson correlation coefficient.", new Method() {
+                @Override
+                public double compute(final double[] x, final double[] y) {
+                    PearsonsCorrelation corr = new PearsonsCorrelation();
+                    return corr.correlation(x, y);
+                }
+            }),
 
-        SPEARMAN("Spearman", "Computes the Spearman correlation coefficient.", new Method() {
-            @Override
-            public double compute(final double[] x, final double[] y) {
-                SpearmansCorrelation corr = new SpearmansCorrelation();
-                return corr.correlation(x, y);
-            }
-        }),
+            SPEARMAN("Spearman", "Computes the Spearman correlation coefficient.", new Method() {
+                @Override
+                public double compute(final double[] x, final double[] y) {
+                    SpearmansCorrelation corr = new SpearmansCorrelation();
+                    return corr.correlation(x, y);
+                }
+            }),
 
-        KENDALL("Kendall", "Computes the Kendall correlation coefficient.", new Method() {
-            @Override
-            public double compute(final double[] x, final double[] y) {
-                KendallsCorrelation corr = new KendallsCorrelation();
-                return corr.correlation(x, y);
-            }
-        });
+            KENDALL("Kendall", "Computes the Kendall correlation coefficient.", new Method() {
+                @Override
+                public double compute(final double[] x, final double[] y) {
+                    KendallsCorrelation corr = new KendallsCorrelation();
+                    return corr.correlation(x, y);
+                }
+            });
 
         private String m_label;
 
@@ -375,7 +375,7 @@ public class CorrelationOperator extends ColumnSelectorOperator {
     }
 
     /**
-     * Class that save the settings of the {@link org.knime.database.node.manipulation.aggregation.numerical.CorrelationOperator}.
+     * Class that save the settings of the {@link CorrelationOperator}.
      *
      * @author Lara Gorini
      */
@@ -430,9 +430,8 @@ public class CorrelationOperator extends ColumnSelectorOperator {
          * @throws InvalidSettingsException if the settings are invalid
          */
         public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-            final String val =
-                ((SettingsModelString)m_correlationMethodModel.createCloneWithValidatedValue(settings))
-                    .getStringValue();
+            final String val = ((SettingsModelString)m_correlationMethodModel.createCloneWithValidatedValue(settings))
+                .getStringValue();
             if (val == null) {
                 throw new InvalidSettingsException("No method selected.");
             }

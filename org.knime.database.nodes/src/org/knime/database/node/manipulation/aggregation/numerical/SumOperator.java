@@ -67,27 +67,31 @@ import org.knime.database.node.manipulation.aggregation.OperatorData;
 public class SumOperator extends AggregationOperator {
 
     private final DataType m_type;
+
     private boolean m_valid = false;
+
     private double m_sum = 0;
 
-    /**Constructor for class SumOperator.
+    /**
+     * Constructor for class SumOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public SumOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Sum_V2.5.2", "Sum", "Sum", false, false,
-                DoubleValue.class, false), globalSettings, opColSettings);
+    public SumOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Sum_V2.5.2", "Sum", "Sum", false, false, DoubleValue.class, false), globalSettings,
+            opColSettings);
     }
 
-    /**Constructor for class SumOperator.
+    /**
+     * Constructor for class SumOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected SumOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected SumOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         final DataColumnSpec origSpec = opColSettings.getOriginalColSpec();
         if (origSpec != null) {
@@ -120,10 +124,9 @@ public class SumOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.SumOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new SumOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -149,8 +152,7 @@ public class SumOperator extends AggregationOperator {
             //check if the double value is to big for an integer
             if (m_sum > Integer.MAX_VALUE) {
                 setSkipped(true);
-                setSkipMessage("Sum > maximum int value. "
-                        + "Convert column to long.");
+                setSkipMessage("Sum > maximum int value. " + "Convert column to long.");
                 return DataType.getMissingCell();
             }
             return new IntCell((int)m_sum);
@@ -158,8 +160,7 @@ public class SumOperator extends AggregationOperator {
             //check if the double value is to big for a long
             if (m_sum > Long.MAX_VALUE) {
                 setSkipped(true);
-                setSkipMessage("Sum > maximum long value. "
-                        + "Convert column to double.");
+                setSkipMessage("Sum > maximum long value. " + "Convert column to double.");
                 return DataType.getMissingCell();
             }
             return new LongCell((long)m_sum);
@@ -183,7 +184,6 @@ public class SumOperator extends AggregationOperator {
     public String getDescription() {
         return "Calculates the sum per group. For int and long cells, the "
             + "operator might return a missing cell and mark the column as "
-            + "skipped if the sum exceeds the limit of int (2^31-1)"
-            + " resp. long (2^62-1).";
+            + "skipped if the sum exceeds the limit of int (2^31-1)" + " resp. long (2^62-1).";
     }
 }

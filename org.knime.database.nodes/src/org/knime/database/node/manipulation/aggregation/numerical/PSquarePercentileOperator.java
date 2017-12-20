@@ -48,7 +48,7 @@
  */
 package org.knime.database.node.manipulation.aggregation.numerical;
 
-import javax.swing.*;
+import javax.swing.JPanel;
 
 import org.apache.commons.math3.stat.descriptive.rank.PSquarePercentile;
 import org.knime.core.data.DataTableSpec;
@@ -63,7 +63,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.numerical.StorelessUnivariantStatisticOperator;
 
 /**
  * Computes the percentiles using the P^2 algorithm
@@ -94,11 +93,11 @@ public class PSquarePercentileOperator extends StorelessUnivariantStatisticOpera
      * @param opColSettings the operator column specific settings
      * @param percentile the percentile value
      */
-    protected PSquarePercentileOperator(final GlobalSettings globalSettings,
-        final OperatorColumnSettings opColSettings, final double percentile) {
+    protected PSquarePercentileOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings,
+        final double percentile) {
         super(new OperatorData("P^2 Percentile", "P^2 percentile", false, false, DoubleValue.class, false),
-            globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false), new PSquarePercentile(
-                percentile));
+            globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false),
+            new PSquarePercentile(percentile));
         m_settings.setPercentile(percentile);
 
     }
@@ -109,8 +108,8 @@ public class PSquarePercentileOperator extends StorelessUnivariantStatisticOpera
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.PSquarePercentileOperator(globalSettings, opColSettings, m_settings.getFunctionModel()
-            .getDoubleValue());
+        return new PSquarePercentileOperator(globalSettings, opColSettings,
+            m_settings.getFunctionModel().getDoubleValue());
 
     }
 

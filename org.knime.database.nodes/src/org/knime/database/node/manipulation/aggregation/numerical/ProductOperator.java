@@ -63,29 +63,32 @@ public class ProductOperator extends AggregationOperator {
 
     // TK_TODO: Add long support???
     private final DataType m_type = DoubleCell.TYPE;
+
     private boolean m_valid = false;
+
     private double m_product = 1;
 
-    /**Constructor for class ProductOperator.
+    /**
+     * Constructor for class ProductOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected ProductOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected ProductOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
-    /**Constructor for class ProductOperator.
+    /**
+     * Constructor for class ProductOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public ProductOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Product", false, false,
-                DoubleValue.class, false), globalSettings,
-                AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public ProductOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Product", false, false, DoubleValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
     /**
@@ -100,10 +103,9 @@ public class ProductOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.ProductOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new ProductOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

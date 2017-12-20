@@ -65,22 +65,26 @@ public class BitVectorSetCountOperator extends AggregationOperator {
 
     private long m_counter = 0;
 
-    /**Constructor for class TrueCountOperator.
+    /**
+     * Constructor for class TrueCountOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     public BitVectorSetCountOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
         this(new OperatorData("Bit vector set count", "#set", false, false, BitVectorValue.class, false),
-                globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
+            globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
-    /**Constructor for class TrueCountOperator.
+    /**
+     * Constructor for class TrueCountOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     public BitVectorSetCountOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
@@ -97,8 +101,8 @@ public class BitVectorSetCountOperator extends AggregationOperator {
      */
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.bitvector.BitVectorSetCountOperator(globalSettings, opColSettings);
+        final OperatorColumnSettings opColSettings) {
+        return new BitVectorSetCountOperator(globalSettings, opColSettings);
     }
 
     /**

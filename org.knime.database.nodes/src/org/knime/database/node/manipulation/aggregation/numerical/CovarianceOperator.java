@@ -119,7 +119,6 @@ public class CovarianceOperator extends ColumnSelectorOperator {
             + "the latter does not hold, a missing cell will be returned.";
     }
 
-
     /**
      * {@inheritDoc}
      */
@@ -134,7 +133,7 @@ public class CovarianceOperator extends ColumnSelectorOperator {
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.CovarianceOperator(globalSettings, opColSettings, getColumnName());
+        return new CovarianceOperator(globalSettings, opColSettings, getColumnName());
     }
 
     /**

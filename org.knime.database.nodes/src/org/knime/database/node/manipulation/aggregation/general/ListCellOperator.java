@@ -67,30 +67,30 @@ public class ListCellOperator extends AggregationOperator {
 
     private final List<DataCell> m_cells;
 
-    /**Constructor for class ListCellOperator.
+    /**
+     * Constructor for class ListCellOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public ListCellOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("List", true, false,
-                DataValue.class, true), globalSettings, opColSettings);
+    public ListCellOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("List", true, false, DataValue.class, true), globalSettings, opColSettings);
     }
 
-    /**Constructor for class ListCellOperator.
+    /**
+     * Constructor for class ListCellOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected ListCellOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected ListCellOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         try {
             m_cells = new ArrayList<>(getMaxUniqueValues());
         } catch (final OutOfMemoryError e) {
-            throw new IllegalArgumentException(
-            "Maximum unique values number too big");
+            throw new IllegalArgumentException("Maximum unique values number too big");
         }
     }
 
@@ -113,10 +113,9 @@ public class ListCellOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.ListCellOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new ListCellOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

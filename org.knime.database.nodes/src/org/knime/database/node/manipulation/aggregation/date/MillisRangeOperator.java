@@ -56,10 +56,8 @@ import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 
-
 /**
- * Date operator that computes the range between the first and last date
- * in milliseconds.
+ * Date operator that computes the range between the first and last date in milliseconds.
  *
  * @author Tobias Koetter, University of Konstanz
  */
@@ -71,39 +69,38 @@ public class MillisRangeOperator extends AggregationOperator {
 
     private DataCell m_max = null;
 
-    private final DataValueComparator m_comparator =
-        DateAndTimeCell.TYPE.getComparator();
+    private final DataValueComparator m_comparator = DateAndTimeCell.TYPE.getComparator();
 
-    /**Constructor for class MillisRangeOperator.
+    /**
+     * Constructor for class MillisRangeOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected MillisRangeOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected MillisRangeOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
-    /**Constructor for class MillisRangeOperator.
+    /**
+     * Constructor for class MillisRangeOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public MillisRangeOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Date range(ms)", false, false,
-                DateAndTimeValue.class, false), globalSettings,
-                AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public MillisRangeOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Date range(ms)", false, false, DateAndTimeValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.date.MillisRangeOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new MillisRangeOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -157,19 +154,15 @@ public class MillisRangeOperator extends AggregationOperator {
         m_max = null;
     }
 
-
     /**
-     * @return the most distant date or <code>null</code> if
-     * the group contained only missing cells
+     * @return the most distant date or <code>null</code> if the group contained only missing cells
      */
     protected DateAndTimeValue getMin() {
         return m_min == null ? null : (DateAndTimeValue)m_min;
     }
 
-
     /**
-     * @return the most resent date or <code>null</code> if the group contained
-     * only missing cells
+     * @return the most resent date or <code>null</code> if the group contained only missing cells
      */
     protected DateAndTimeValue getMax() {
         return m_max == null ? null : (DateAndTimeValue)m_max;
@@ -180,8 +173,7 @@ public class MillisRangeOperator extends AggregationOperator {
      */
     @Override
     public String getDescription() {
-        return "Calculates the range between the first and last date "
-            + "in milliseconds.";
+        return "Calculates the range between the first and last date " + "in milliseconds.";
     }
 
 }

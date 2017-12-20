@@ -52,25 +52,25 @@ import javax.swing.table.TableModel;
 
 import org.knime.database.node.manipulation.aggregation.dialogutil.BooleanCellRenderer;
 
-
 /**
- * Include missing cell table cell renderer that contains most
- * of the code from the {JTable$BooleanRenderer} class.
+ * Include missing cell table cell renderer that contains most of the code from the {JTable$BooleanRenderer} class.
+ * 
  * @author Tobias Koetter, University of Konstanz
  */
 public class IncludeMissingCellRenderer extends BooleanCellRenderer {
     private static final long serialVersionUID = 4646190851811197484L;
+
     private final TableModel m_model;
 
-    /**Constructor for class IncludeMissingCellRenderer.
-     * @param tableModel the table model with the values that should
-     * be rendered
+    /**
+     * Constructor for class IncludeMissingCellRenderer.
+     * 
+     * @param tableModel the table model with the values that should be rendered
      */
     public IncludeMissingCellRenderer(final TableModel tableModel) {
         super("Tick to include missing cells");
         if (tableModel == null) {
-            throw new NullPointerException(
-                    "Table model must not be null");
+            throw new NullPointerException("Table model must not be null");
         }
         m_model = tableModel;
     }
@@ -80,7 +80,7 @@ public class IncludeMissingCellRenderer extends BooleanCellRenderer {
      */
     @Override
     public Component getTableCellRendererComponent(final JTable table, final Object value, final boolean isSelected,
-            final boolean hasFocus, final int row, final int column) {
+        final boolean hasFocus, final int row, final int column) {
         super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
         setEnabled(m_model.isCellEditable(row, column));
         return this;

@@ -57,12 +57,12 @@ import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 import org.knime.database.node.manipulation.aggregation.general.SortedListCellOperator;
 
-
 /**
  * Computes the median of a list of numbers.
  *
  * @author Tobias Koetter, University of Konstanz
- * @deprecated has been replaced by the new {@link org.knime.database.node.manipulation.aggregation.numerical.MedianOperator} that offers
+ * @deprecated has been replaced by the new
+ *             {@link org.knime.database.node.manipulation.aggregation.numerical.MedianOperator} that offers
  *             user-defined behavior when dealing with even lists
  * @since 3.4
  */
@@ -71,37 +71,37 @@ public class MedianOperator extends SortedListCellOperator {
 
     private static final DataType TYPE = DoubleCell.TYPE;
 
-
-    /**Constructor for class MedianOperator.
+    /**
+     * Constructor for class MedianOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected MedianOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected MedianOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
-    /**Constructor for class MedianOperator.
+    /**
+     * Constructor for class MedianOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public MedianOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Median", "Median(deprecated)", "Median", true, false, DoubleValue.class,
-                false), globalSettings, setInclMissingFlag(opColSettings));
+    public MedianOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Median", "Median(deprecated)", "Median", true, false, DoubleValue.class, false),
+            globalSettings, setInclMissingFlag(opColSettings));
     }
 
     /**
-     * Ensure that the flag is set correctly since this method does not
-     * support changing of the missing cell handling option.
+     * Ensure that the flag is set correctly since this method does not support changing of the missing cell handling
+     * option.
      *
      * @param opColSettings the {@link OperatorColumnSettings} to set
      * @return the correct {@link OperatorColumnSettings}
      */
-    private static OperatorColumnSettings setInclMissingFlag(
-            final OperatorColumnSettings opColSettings) {
+    private static OperatorColumnSettings setInclMissingFlag(final OperatorColumnSettings opColSettings) {
         opColSettings.setInclMissing(false);
         return opColSettings;
     }
@@ -118,10 +118,9 @@ public class MedianOperator extends SortedListCellOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.deprecated.MedianOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new MedianOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -142,15 +141,15 @@ public class MedianOperator extends SortedListCellOperator {
             return convertToDoubleCellIfNecessary(cells.get((int)middle));
         }
         //the list is even return the middle two
-        final double val1 =
-            ((DoubleValue)cells.get((int) middle - 1)).getDoubleValue();
-        final double val2 =
-            ((DoubleValue)cells.get((int) middle)).getDoubleValue();
+        final double val1 = ((DoubleValue)cells.get((int)middle - 1)).getDoubleValue();
+        final double val2 = ((DoubleValue)cells.get((int)middle)).getDoubleValue();
         return new DoubleCell((val1 + val2) / 2);
     }
 
-    /** Converts argument to DoubleCell if it does not fully support the
-     * DataValue interfaces supported by DoubleCell.TYPE .
+    /**
+     * Converts argument to DoubleCell if it does not fully support the DataValue interfaces supported by
+     * DoubleCell.TYPE .
+     *
      * @param cell Cell to convert (or not)
      * @return The argument or a new DoubleCell.
      */
@@ -169,8 +168,7 @@ public class MedianOperator extends SortedListCellOperator {
      */
     @Override
     public String getDescription() {
-        return "Calculates the median of a list of numbers. "
-                + "Missing cells are skipped.";
+        return "Calculates the median of a list of numbers. " + "Missing cells are skipped.";
     }
 
 }

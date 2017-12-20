@@ -227,7 +227,7 @@ public class AggregationColumnTableModel extends AbstractAggregationTableModel<A
 
     /**
      * @param idxs the indices of the columns to remove
-     * @see org.knime.database.node.manipulation.aggregation.dialogutil.column.AggregationColumnTableModel#remove(int...)
+     * @see AggregationColumnTableModel#remove(int...)
      */
     @Deprecated
     protected void removeColumn(final int... idxs) {

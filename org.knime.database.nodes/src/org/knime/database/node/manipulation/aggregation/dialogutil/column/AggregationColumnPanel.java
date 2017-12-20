@@ -55,7 +55,9 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import javax.swing.*;
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
@@ -76,24 +78,22 @@ import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggre
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionAndRowTableCellRenderer;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
-import org.knime.database.node.manipulation.aggregation.dialogutil.column.AggregationColumnTableModel;
-import org.knime.database.node.manipulation.aggregation.dialogutil.column.ColumnAggregatorTableCellEditor;
-
 
 /**
- * This class creates the aggregation column panel that allows the user to
- * define the aggregation columns and their aggregation method.
+ * This class creates the aggregation column panel that allows the user to define the aggregation columns and their
+ * aggregation method.
  *
  * @author Tobias Koetter, University of Konstanz
  * @since 2.11
  */
 public class AggregationColumnPanel
     extends AbstractAggregationPanel<AggregationColumnTableModel, ColumnAggregator, DataColumnSpec> {
-    /**The default title of the panel to display in a dialog.*/
+    /** The default title of the panel to display in a dialog. */
     public static final String DEFAULT_TITLE = "Manual Aggregation";
 
-    /**This field holds all columns of the input table.*/
+    /** This field holds all columns of the input table. */
     private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
+
     private final String m_key;
 
     /**
@@ -116,9 +116,9 @@ public class AggregationColumnPanel
     }
 
     /**
-     * Adds the column selection section to the given menu.
-     * This section allows the user to select all rows that are compatible
-     * to the chosen data type at once.
+     * Adds the column selection section to the given menu. This section allows the user to select all rows that are
+     * compatible to the chosen data type at once.
+     *
      * @param menu the menu to append the column selection section
      */
     private void createColumnSelectionMenu(final JPopupMenu menu) {
@@ -166,9 +166,8 @@ public class AggregationColumnPanel
                 supportedMenu.add(selectCompatible);
             }
         }
-      //add the select numerical columns entry if they are available
-        final Collection<Integer> numericIdxs =
-            getTableModel().getCompatibleRowIdxs(DoubleValue.class);
+        //add the select numerical columns entry if they are available
+        final Collection<Integer> numericIdxs = getTableModel().getCompatibleRowIdxs(DoubleValue.class);
         if (numericIdxs != null && !numericIdxs.isEmpty()) {
             final JMenuItem selectNoneNumerical = new JMenuItem("Select all numerical columns");
             selectNoneNumerical.addActionListener(new ActionListener() {
@@ -183,8 +182,7 @@ public class AggregationColumnPanel
             menu.add(selectNoneNumerical);
         }
         //add the select none numerical columns entry if they are available
-        final Collection<Integer> nonNumericIdxs =
-            getTableModel().getNotCompatibleRowIdxs(DoubleValue.class);
+        final Collection<Integer> nonNumericIdxs = getTableModel().getNotCompatibleRowIdxs(DoubleValue.class);
         if (nonNumericIdxs != null && !nonNumericIdxs.isEmpty()) {
             final JMenuItem selectNoneNumerical = new JMenuItem("Select all non-numerical columns");
             selectNoneNumerical.addActionListener(new ActionListener() {
@@ -213,25 +211,23 @@ public class AggregationColumnPanel
     }
 
     /**
-     * Adds the aggregation method section to the given menu.
-     * This section allows the user to set an aggregation method for
-     * all selected columns.
+     * Adds the aggregation method section to the given menu. This section allows the user to set an aggregation method
+     * for all selected columns.
+     *
      * @param menu the menu to append the aggregation section
      */
     private void createAggregationSection(final JPopupMenu menu) {
         if (getSelectedRows().length <= 0) {
-                final JMenuItem noneSelected = new JMenuItem("Select a column to change method");
-                noneSelected.setEnabled(false);
-                menu.add(noneSelected);
-                return;
+            final JMenuItem noneSelected = new JMenuItem("Select a column to change method");
+            noneSelected.setEnabled(false);
+            menu.add(noneSelected);
+            return;
         }
         final List<Entry<String, List<AggregationMethod>>> methodList = getMethods4SelectedItems();
         if (methodList.size() == 1) {
             //we need no sub menu for a single group
-            for (final AggregationMethod method
-                    : methodList.get(0).getValue()) {
-                final JMenuItem methodItem =
-                    new JMenuItem(method.getLabel());
+            for (final AggregationMethod method : methodList.get(0).getValue()) {
+                final JMenuItem methodItem = new JMenuItem(method.getLabel());
                 methodItem.setToolTipText(method.getDescription());
                 methodItem.addActionListener(new ActionListener() {
                     /**
@@ -258,8 +254,7 @@ public class AggregationColumnPanel
                          * {@inheritDoc}
                          */
                         @Override
-                        public void actionPerformed(
-                                final ActionEvent e) {
+                        public void actionPerformed(final ActionEvent e) {
                             changeAggregationMethod(method.getId());
                         }
                     });
@@ -269,48 +264,50 @@ public class AggregationColumnPanel
         }
     }
 
-
-    /**Constructor for class AggregationColumnPanel.
+    /**
+     * Constructor for class AggregationColumnPanel.
      *
      */
     public AggregationColumnPanel() {
         this(" Aggregation settings ");
     }
 
-    /**Constructor for class AggregationColumnPanel.
+    /**
+     * Constructor for class AggregationColumnPanel.
+     *
      * @param title the title of the border or <code>null</code> for no border
      * @since 2.10
-    */
-   public AggregationColumnPanel(final String title) {
+     */
+    public AggregationColumnPanel(final String title) {
         this(title, null);
     }
 
-   /**
+    /**
      * @param title the title of the border or <code>null</code> for no border
      * @param key the unique settings key
      * @since 2.11
      */
     public AggregationColumnPanel(final String title, final String key) {
-       super(title, " Available columns ", new DataColumnSpecListCellRenderer(),
-           " To change multiple columns use right mouse click for context menu. ", new AggregationColumnTableModel());
+        super(title, " Available columns ", new DataColumnSpecListCellRenderer(),
+            " To change multiple columns use right mouse click for context menu. ", new AggregationColumnTableModel());
         m_key = key;
-   }
+    }
 
     /**
      * {@inheritDoc}
      */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
-        columnModel.getColumn(0).setCellRenderer(
-                new AggregationFunctionRowTableCellRenderer<>(new ValueRenderer<ColumnAggregator>() {
+        columnModel.getColumn(0)
+            .setCellRenderer(new AggregationFunctionRowTableCellRenderer<>(new ValueRenderer<ColumnAggregator>() {
 
-                    @Override
-                    public void renderComponent(final DefaultTableCellRenderer c, final ColumnAggregator row) {
-                        final DataColumnSpec spec = row.getOriginalColSpec();
-                        c.setText(spec.getName());
-                        c.setIcon(spec.getType().getIcon());
-                    }
-                }, true, "Double click to remove column. Right mouse click for context menu."));
+                @Override
+                public void renderComponent(final DefaultTableCellRenderer c, final ColumnAggregator row) {
+                    final DataColumnSpec spec = row.getOriginalColSpec();
+                    c.setText(spec.getName());
+                    c.setIcon(spec.getType().getIcon());
+                }
+            }, true, "Double click to remove column. Right mouse click for context menu."));
         columnModel.getColumn(1).setCellEditor(new ColumnAggregatorTableCellEditor());
         columnModel.getColumn(1).setCellRenderer(new AggregationFunctionAndRowTableCellRenderer());
         columnModel.getColumn(0).setPreferredWidth(170);
@@ -333,8 +330,8 @@ public class AggregationColumnPanel
     }
 
     /**
-     * Changes the aggregation method of all selected rows to the method
-     * with the given label.
+     * Changes the aggregation method of all selected rows to the method with the given label.
+     *
      * @param methodId the label of the aggregation method
      */
     protected void changeAggregationMethod(final String methodId) {
@@ -349,6 +346,7 @@ public class AggregationColumnPanel
 
     /**
      * Selects all rows that are compatible with the given type.
+     *
      * @param type the type to check for compatibility
      */
     protected void selectCompatibleRows(final Class<? extends DataValue> type) {
@@ -358,6 +356,7 @@ public class AggregationColumnPanel
 
     /**
      * Returns the number of rows that are compatible to the given type.
+     *
      * @param type the type to check for
      * @return the number of compatible rows
      */
@@ -366,8 +365,7 @@ public class AggregationColumnPanel
     }
 
     /**
-     * @param excludeColNames the name of all columns that should be
-     * excluded from the aggregation panel
+     * @param excludeColNames the name of all columns that should be excluded from the aggregation panel
      */
     public void excludeColsChange(final Collection<String> excludeColNames) {
         final Set<String> excludeColNameSet = new HashSet<>(excludeColNames);
@@ -401,15 +399,15 @@ public class AggregationColumnPanel
      * @throws InvalidSettingsException if the settings are invalid
      */
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-    throws InvalidSettingsException {
+        throws InvalidSettingsException {
         initialize(spec, ColumnAggregator.loadColumnAggregators(settings, m_key, spec));
     }
 
     /**
      * Initializes the panel.
+     *
      * @param spec the {@link DataTableSpec} of the input table
-     * @param colAggrs the {@link List} of {@link ColumnAggregator}s that are
-     * initially used
+     * @param colAggrs the {@link List} of {@link ColumnAggregator}s that are initially used
      */
     public void initialize(final DataTableSpec spec, final List<ColumnAggregator> colAggrs) {
         m_avAggrColSpecs.clear();
@@ -418,7 +416,7 @@ public class AggregationColumnPanel
             m_avAggrColSpecs.add(colSpec);
             listElements.add(colSpec);
         }
-      //remove all invalid column aggregator
+        //remove all invalid column aggregator
         final List<ColumnAggregator> colAggrs2Use = new ArrayList<>(colAggrs.size());
         for (final ColumnAggregator colAggr : colAggrs) {
             final DataColumnSpec colSpec = spec.getColumnSpec(colAggr.getOriginalColName());
@@ -435,8 +433,7 @@ public class AggregationColumnPanel
     }
 
     /**
-     * @return a label list of all supported methods for the currently
-     * selected rows
+     * @return a label list of all supported methods for the currently selected rows
      */
     protected List<Entry<String, List<AggregationMethod>>> getMethods4SelectedItems() {
         final int[] selectedColumns = getSelectedRows();
@@ -447,7 +444,7 @@ public class AggregationColumnPanel
         }
         final DataType superType = CollectionCellFactory.getElementType(types.toArray(new DataType[0]));
         final List<Entry<String, List<AggregationMethod>>> list =
-                AggregationMethods.getCompatibleMethodGroupList(superType);
+            AggregationMethods.getCompatibleMethodGroupList(superType);
         return list;
     }
 
@@ -460,9 +457,10 @@ public class AggregationColumnPanel
         return new ColumnAggregator(colSpec, defaultMethod);
     }
 
-
-    /**Use the {@link #getTableModel()} method instead to get the
-     * table model where you can call the <code>getRowCount()</code> method.
+    /**
+     * Use the {@link #getTableModel()} method instead to get the table model where you can call the
+     * <code>getRowCount()</code> method.
+     *
      * @return the number of aggregation columns
      * @see #getTableModel()
      */
@@ -471,10 +469,10 @@ public class AggregationColumnPanel
         return getTableModel().getRowCount();
     }
 
-
     /**
-     * Selects all rows. Use the {@link #getTable()} method instead to get the
-     * table model where you can call the <code>selectAll()</code> method.
+     * Selects all rows. Use the {@link #getTable()} method instead to get the table model where you can call the
+     * <code>selectAll()</code> method.
+     *
      * @see #getTable()
      */
     @Override

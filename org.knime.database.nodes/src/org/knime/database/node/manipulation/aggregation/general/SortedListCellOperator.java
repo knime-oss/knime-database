@@ -59,7 +59,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.general.ListCellOperator;
 
 /**
  * Returns all values as a sorted {@link ListCell} per group.
@@ -70,32 +69,32 @@ public class SortedListCellOperator extends ListCellOperator {
 
     private final DataValueComparator m_comparator;
 
-
-    /**Constructor for class SortedListCellOperator.
+    /**
+     * Constructor for class SortedListCellOperator.
+     * 
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public SortedListCellOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("List (sorted)", "Sorted list", true, false,
-                DataValue.class, true), globalSettings, opColSettings);
+    public SortedListCellOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("List (sorted)", "Sorted list", true, false, DataValue.class, true), globalSettings,
+            opColSettings);
     }
 
-    /**Constructor for class SortedListCellOperator.
+    /**
+     * Constructor for class SortedListCellOperator.
+     * 
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected SortedListCellOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected SortedListCellOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         if (opColSettings.getOriginalColSpec() == null) {
             //use the default comparator
             m_comparator = GeneralDataValueComparator.getInstance();
         } else {
-            m_comparator =
-                opColSettings.getOriginalColSpec().getType().getComparator();
+            m_comparator = opColSettings.getOriginalColSpec().getType().getComparator();
         }
     }
 
@@ -103,10 +102,9 @@ public class SortedListCellOperator extends ListCellOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.SortedListCellOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new SortedListCellOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -123,8 +121,8 @@ public class SortedListCellOperator extends ListCellOperator {
     }
 
     /**
-     * @param cells the cells sorted using the {@link DataValueComparator} for
-     * the original {@link DataType} of the column to group
+     * @param cells the cells sorted using the {@link DataValueComparator} for the original {@link DataType} of the
+     *            column to group
      */
     protected void sortCells(final List<DataCell> cells) {
         Collections.sort(cells, m_comparator);

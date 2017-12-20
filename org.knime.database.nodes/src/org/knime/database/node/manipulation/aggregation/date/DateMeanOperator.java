@@ -54,52 +54,54 @@ import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 
-
 /**
- * Date operator that calculates the mean date per group. The resulting
- * date has date/time/milliseconds set if at least one member of the group
- * had date/time/milliseconds set.
+ * Date operator that calculates the mean date per group. The resulting date has date/time/milliseconds set if at least
+ * one member of the group had date/time/milliseconds set.
  *
  * @author Tobias Koetter, University of Konstanz
  */
 public class DateMeanOperator extends AggregationOperator {
 
     private int m_count = 0;
+
     private double m_mean = 0;
 
     private boolean m_hasDate = false;
+
     private boolean m_hasTime = false;
+
     private boolean m_hasMilis = false;
 
-    /**Constructor for class DateMeanOperator.
+    /**
+     * Constructor for class DateMeanOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      *
      */
-    protected DateMeanOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected DateMeanOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
-    /**Constructor for class DateMeanOperator.
+    /**
+     * Constructor for class DateMeanOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public DateMeanOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Mean date", false, true, DateAndTimeValue.class, false),
-             globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public DateMeanOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Mean date", false, true, DateAndTimeValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         return new DateMeanOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
@@ -115,8 +117,7 @@ public class DateMeanOperator extends AggregationOperator {
             m_hasTime |= dateCell.hasTime();
             m_hasMilis |= dateCell.hasMillis();
             final double d = dateCell.getUTCTimeInMillis();
-            m_mean = m_mean * ((double)m_count / (m_count  + 1))
-              + d * (1.0 / (m_count + 1));
+            m_mean = m_mean * ((double)m_count / (m_count + 1)) + d * (1.0 / (m_count + 1));
             m_count++;
         }
         return false;
@@ -138,8 +139,7 @@ public class DateMeanOperator extends AggregationOperator {
         if (m_count == 0) {
             return DataType.getMissingCell();
         }
-        return new DateAndTimeCell(
-                (long)m_mean, m_hasDate, m_hasTime, m_hasMilis);
+        return new DateAndTimeCell((long)m_mean, m_hasDate, m_hasTime, m_hasMilis);
     }
 
     /**
@@ -160,8 +160,8 @@ public class DateMeanOperator extends AggregationOperator {
     @Override
     public String getDescription() {
         return "Calculates the mean over all dates per group. "
-        + "The result date contains a date/time/milliseconds if at least "
-        + "one dates has a date/time/milliseconds set per group";
+            + "The result date contains a date/time/milliseconds if at least "
+            + "one dates has a date/time/milliseconds set per group";
     }
 
 }

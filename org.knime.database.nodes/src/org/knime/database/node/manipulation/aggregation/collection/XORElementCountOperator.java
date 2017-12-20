@@ -53,36 +53,32 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.collection.XORElementOperator;
-
 
 /**
- * Collection operator that counts the number of elements in
- * the set of the exclusive-or on all elements.
+ * Collection operator that counts the number of elements in the set of the exclusive-or on all elements.
  *
  * @author Tobias Koetter, University of Konstanz
  */
 public class XORElementCountOperator extends XORElementOperator {
 
-    /**Constructor for class UnionOperator.
+    /**
+     * Constructor for class UnionOperator.
+     * 
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public XORElementCountOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        super(new OperatorData("Exclusive-or count", true, false,
-                CollectionDataValue.class, true),
-                globalSettings, opColSettings);
+    public XORElementCountOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        super(new OperatorData("Exclusive-or count", true, false, CollectionDataValue.class, true), globalSettings,
+            opColSettings);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.collection.XORElementCountOperator(globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new XORElementCountOperator(globalSettings, opColSettings);
     }
 
     /**
@@ -107,7 +103,7 @@ public class XORElementCountOperator extends XORElementOperator {
     @Override
     public String getDescription() {
         return "Creates an IntCell that contains the size of all exclusive "
-        + "elements that exist in only one collection per group";
+            + "elements that exist in only one collection per group";
     }
 
 }

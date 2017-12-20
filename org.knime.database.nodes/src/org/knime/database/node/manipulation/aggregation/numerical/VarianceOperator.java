@@ -64,28 +64,32 @@ public class VarianceOperator extends AggregationOperator {
     private final DataType m_type = DoubleCell.TYPE;
 
     private double m_sumSquare = 0;
+
     private double m_sum = 0;
+
     private int m_validCount = 0;
 
-    /**Constructor for class VarianceOperator.
+    /**
+     * Constructor for class VarianceOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected VarianceOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected VarianceOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
-    /**Constructor for class VarianceOperator.
+    /**
+     * Constructor for class VarianceOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public VarianceOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Variance", false, false, DoubleValue.class, false),
-             globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public VarianceOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Variance", false, false, DoubleValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
     /**
@@ -100,10 +104,9 @@ public class VarianceOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.VarianceOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new VarianceOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -129,8 +132,7 @@ public class VarianceOperator extends AggregationOperator {
         if (m_validCount == 1) {
             return new DoubleCell(0);
         }
-        double variance = (m_sumSquare - ((m_sum * m_sum)
-                / m_validCount)) / (m_validCount - 1);
+        double variance = (m_sumSquare - ((m_sum * m_sum) / m_validCount)) / (m_validCount - 1);
         // unreported bug fix: in cases in which a column contains
         // almost only one value (for instance 1.0) but one single
         // 'outlier' whose value is, for instance 0.9999998, we get

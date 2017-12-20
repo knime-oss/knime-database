@@ -133,27 +133,23 @@ import org.knime.database.node.manipulation.aggregation.numerical.SumOfSquaresOp
 import org.knime.database.node.manipulation.aggregation.numerical.SumOperator;
 import org.knime.database.node.manipulation.aggregation.numerical.VarianceOperator;
 
-
 /**
- * Singleton that lists all available aggregation methods including
- * helper methods to retrieve meaningful methods.
+ * Singleton that lists all available aggregation methods including helper methods to retrieve meaningful methods.
  *
  * @author Tobias Koetter, University of Konstanz
  */
 public final class AggregationMethods implements AggregationFunctionProvider<AggregationMethod> {
 
-    private static final class DataValueClassComparator implements
-    Comparator<Class<? extends DataValue>> {
+    private static final class DataValueClassComparator implements Comparator<Class<? extends DataValue>> {
 
-        /**The only instance of this comparator.*/
-        static final org.knime.database.node.manipulation.aggregation.AggregationMethods.DataValueClassComparator COMPARATOR = new DataValueClassComparator();
+        /** The only instance of this comparator. */
+        static final DataValueClassComparator COMPARATOR = new DataValueClassComparator();
 
         /**
          * {@inheritDoc}
          */
         @Override
-        public int compare(final Class<? extends DataValue> o1,
-            final Class<? extends DataValue> o2) {
+        public int compare(final Class<? extends DataValue> o1, final Class<? extends DataValue> o2) {
             if (o1 == null) {
                 if (o2 == null) {
                     return 0;
@@ -169,168 +165,168 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
         }
     }
 
-    private static final NodeLogger LOGGER =
-            NodeLogger.getLogger(org.knime.database.node.manipulation.aggregation.AggregationMethods.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AggregationMethods.class);
 
-    /**The id of the AggregationMethod extension point.*/
-    public static final String EXT_POINT_ID =
-            "org.knime.base.AggregationOperator";
+    /** The id of the AggregationMethod extension point. */
+    public static final String EXT_POINT_ID = "org.knime.base.AggregationOperator";
 
-    /**The attribute of the aggregation method extension point.*/
+    /** The attribute of the aggregation method extension point. */
     public static final String EXT_POINT_ATTR_DF = "AggregationOperator";
 
-    private static volatile org.knime.database.node.manipulation.aggregation.AggregationMethods instance;
+    private static volatile AggregationMethods instance;
 
-
-    /**Map with all valid operators that are available to the user.*/
+    /** Map with all valid operators that are available to the user. */
     private final Map<String, AggregationOperator> m_operators = new LinkedHashMap<>();
-    /**Map with previously used but now deprecated operators. These
-     * operators are not shown to the user.*/
+
+    /**
+     * Map with previously used but now deprecated operators. These operators are not shown to the user.
+     */
     private final Map<String, AggregationOperator> m_deprecatedOperators = new HashMap<>();
 
     private final AggregationMethod m_defNotNumericalMeth;
+
     private final AggregationMethod m_defNumericalMeth;
+
     private final AggregationMethod m_rowOrderMethod;
 
     private AggregationMethods() {
         //add all default methods
         try {
             //The collection methods
-            /**And.*/
+            /** And. */
             addOperator(new AndElementOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**And count.*/
-            addOperator(new AndElementCountOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Or.*/
+            /** And count. */
+            addOperator(
+                new AndElementCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
+            /** Or. */
             addOperator(new OrElementOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Or count.*/
-            addOperator(new OrElementCountOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**XOR.*/
+            /** Or count. */
+            addOperator(
+                new OrElementCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
+            /** XOR. */
             addOperator(new XORElementOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**XOR count.*/
-            addOperator(new XORElementCountOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Element counter.*/
+            /** XOR count. */
+            addOperator(
+                new XORElementCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
+            /** Element counter. */
             addOperator(new ElementCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Append.*/
+            /** Append. */
             addOperator(new AppendElementOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
             //The date methods
-            /**Date mean operator.*/
+            /** Date mean operator. */
             addOperator(new DateMeanOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Median date operator.*/
+            /** Median date operator. */
             addOperator(new MedianDateOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Day range operator.*/
+            /** Day range operator. */
             addOperator(new DayRangeOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Milliseconds range operator.*/
+            /** Milliseconds range operator. */
             addOperator(new MillisRangeOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
 
             //The numerical methods
-            /**Mean.*/
-            final AggregationOperator meanOperator = new MeanOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_EXCL_MISSING);
+            /** Mean. */
+            final AggregationOperator meanOperator =
+                new MeanOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING);
             addOperator(meanOperator);
             m_defNumericalMeth = getOperator(meanOperator.getId());
-            /**Standard deviation.*/
+            /** Standard deviation. */
             addOperator(new StdDeviationOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Variance.*/
+            /** Variance. */
             addOperator(new VarianceOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Median.*/
+            /** Median. */
             addOperator(new MedianOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Sum.*/
+            /** Sum. */
             addOperator(new SumOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Product.*/
+            /** Product. */
             addOperator(new ProductOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Range.*/
+            /** Range. */
             addOperator(new RangeOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Geometric Mean.*/
+            /** Geometric Mean. */
             addOperator(new GeometricMeanOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Geometric deviation.*/
-            addOperator(new GeometricStdDeviationOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+            /** Geometric deviation. */
+            addOperator(
+                new GeometricStdDeviationOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
             addOperator(new QuantileOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
             addOperator(new KurtosisOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
             addOperator(new SkewnessOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            addOperator(new PSquarePercentileOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+            addOperator(
+                new PSquarePercentileOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
             addOperator(new SumOfSquaresOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
             addOperator(new SumOfLogsOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
             addOperator(new CorrelationOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
             addOperator(new CovarianceOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            addOperator(new MeanAbsoluteDeviationOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+            addOperator(
+                new MeanAbsoluteDeviationOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
             addOperator(new MedianAbsoluteDeviationOperator(GlobalSettings.DEFAULT,
                 OperatorColumnSettings.DEFAULT_EXCL_MISSING));
             addOperator(new SecondMomentOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
 
             //The boolean methods
-            /**True count operator.*/
+            /** True count operator. */
             addOperator(new TrueCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**False count operator.*/
+            /** False count operator. */
             addOperator(new FalseCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
 
             // Bit vector methods
-            /**Set count operator.*/
-            addOperator(new BitVectorSetCountOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Not set count operator.*/
-            addOperator(new BitVectorNotSetCountOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Union bit vector operator.*/
-            addOperator(new BitVectorUnionOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Intersection bit vector operator.*/
-            addOperator(new BitVectorIntersectionOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**XOR bit vector operator.*/
-            addOperator(new BitVectorXOrOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+            /** Set count operator. */
+            addOperator(
+                new BitVectorSetCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+            /** Not set count operator. */
+            addOperator(
+                new BitVectorNotSetCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+            /** Union bit vector operator. */
+            addOperator(
+                new BitVectorUnionOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+            /** Intersection bit vector operator. */
+            addOperator(
+                new BitVectorIntersectionOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+            /** XOR bit vector operator. */
+            addOperator(new BitVectorXOrOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
 
             //The general methods that work with all DataCells
-            /**Takes the first cell per group.*/
-            final AggregationOperator firstOperator = new FirstOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_INCL_MISSING);
+            /** Takes the first cell per group. */
+            final AggregationOperator firstOperator =
+                new FirstOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING);
             addOperator(firstOperator);
             m_defNotNumericalMeth = getOperator(firstOperator.getId());
             m_rowOrderMethod = new FirstOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING);
-            /**Takes the last cell per group.*/
+            /** Takes the last cell per group. */
             addOperator(new LastOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Minimum.*/
+            /** Minimum. */
             addOperator(new MinOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Maximum.*/
+            /** Maximum. */
             addOperator(new MaxOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Takes the value which occurs most.*/
+            /** Takes the value which occurs most. */
             addOperator(new ModeOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Concatenates all cell values.*/
+            /** Concatenates all cell values. */
             addOperator(new ConcatenateOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Concatenates all distinct cell values.*/
-            addOperator(new UniqueConcatenateOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Concatenates all distinct cell values and counts the members.*/
+            /** Concatenates all distinct cell values. */
+            addOperator(
+                new UniqueConcatenateOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+            /** Concatenates all distinct cell values and counts the members. */
             addOperator(new UniqueConcatenateWithCountOperator(GlobalSettings.DEFAULT,
                 OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-            /**Counts the number of unique group members.*/
+            /** Counts the number of unique group members. */
             addOperator(new UniqueCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Counts the number of group members.*/
+            /** Counts the number of group members. */
             addOperator(new CountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Returns the percentage of the group.*/
+            /** Returns the percentage of the group. */
             addOperator(new PercentOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /**Counts the number of missing values per group.*/
-            addOperator(new MissingValueCountOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /** Set collection.*/
+            /** Counts the number of missing values per group. */
+            addOperator(
+                new MissingValueCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
+            /** Set collection. */
             addOperator(new SetCellOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /** List collection.*/
+            /** List collection. */
             addOperator(new ListCellOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
-            /** Sorted list collection.*/
-            addOperator(new SortedListCellOperator(GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_INCL_MISSING));
+            /** Sorted list collection. */
+            addOperator(
+                new SortedListCellOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
 
             //add old and deprecated operators to be backward compatible
             registerDeprecatedOperators();
         } catch (final DuplicateOperatorException e) {
-            throw new IllegalStateException("Exception while initializing class: "
-                    + getClass().getName() + " Exception: " + e.getMessage());
+            throw new IllegalStateException(
+                "Exception while initializing class: " + getClass().getName() + " Exception: " + e.getMessage());
         }
         //register all extension point implementations
         registerExtensionPoints();
@@ -338,14 +334,15 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * Returns the only instance of this class.
+     *
      * @return the only instance
      * @since 2.11
      */
-    public static org.knime.database.node.manipulation.aggregation.AggregationMethods getInstance() {
+    public static AggregationMethods getInstance() {
         if (instance == null) {
-            synchronized (org.knime.database.node.manipulation.aggregation.AggregationMethods.class) {
+            synchronized (AggregationMethods.class) {
                 if (instance == null) {
-                    instance = new org.knime.database.node.manipulation.aggregation.AggregationMethods();
+                    instance = new AggregationMethods();
                 }
             }
         }
@@ -353,16 +350,16 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
     }
 
     /**
-     * This method registers previous methods which are deprecated in order to
-     * be backward compatible. The methods are stored separate from the
-     * methods to use.
+     * This method registers previous methods which are deprecated in order to be backward compatible. The methods are
+     * stored separate from the methods to use.
      *
      * @throws DuplicateOperatorException if one of the methods already exists
      */
     @SuppressWarnings("deprecation")
     private void registerDeprecatedOperators() throws DuplicateOperatorException {
-        addDeprecatedOperator(new OrElementCountOperator(new OperatorData("Unique element count", true, false,
-            CollectionDataValue.class, false), GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
+        addDeprecatedOperator(new OrElementCountOperator(
+            new OperatorData("Unique element count", true, false, CollectionDataValue.class, false),
+            GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
         addDeprecatedOperator(new FirstOperator(new OperatorData("First value", false, true, DataValue.class, false),
             GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
         addDeprecatedOperator(new LastOperator(new OperatorData("Last value", false, true, DataValue.class, false),
@@ -372,33 +369,31 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
         //methods changed in KNIME version 2.4
         /** Concatenates all cell values. */
-        addDeprecatedOperator(new org.knime.database.node.manipulation.aggregation.deprecated.ConcatenateOperator(GlobalSettings.DEFAULT,
-            OperatorColumnSettings.DEFAULT_INCL_MISSING));
+        addDeprecatedOperator(
+            new ConcatenateOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING));
         /** Concatenates all distinct cell values. */
-        addDeprecatedOperator(new org.knime.database.node.manipulation.aggregation.deprecated.UniqueConcatenateOperator(
-            GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+        addDeprecatedOperator(
+            new UniqueConcatenateOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
         /** Concatenates all distinct cell values and counts the members. */
-        addDeprecatedOperator(new org.knime.database.node.manipulation.aggregation.deprecated.UniqueConcatenateWithCountOperator(
-            GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+        addDeprecatedOperator(new UniqueConcatenateWithCountOperator(GlobalSettings.DEFAULT,
+            OperatorColumnSettings.DEFAULT_EXCL_MISSING));
 
         //methods changed in KNIME version 2.5.2
-        addDeprecatedOperator(new org.knime.database.node.manipulation.aggregation.deprecated.SumOperator(GlobalSettings.DEFAULT,
-            OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+        addDeprecatedOperator(new SumOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
 
         //methods changed in KNIME version 2.12.0
-        addDeprecatedOperator(new org.knime.database.node.manipulation.aggregation.deprecated.AndElementOperator(GlobalSettings.DEFAULT,
-                        OperatorColumnSettings.DEFAULT_EXCL_MISSING));
-        addDeprecatedOperator(new org.knime.database.node.manipulation.aggregation.deprecated.AndElementCountOperator(
-            GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+        addDeprecatedOperator(
+            new AndElementOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+        addDeprecatedOperator(
+            new AndElementCountOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
 
         //methods changed in KNIME version 3.4
-        addDeprecatedOperator(new org.knime.database.node.manipulation.aggregation.deprecated.MedianOperator(GlobalSettings.DEFAULT,
-            OperatorColumnSettings.DEFAULT_EXCL_MISSING));
+        addDeprecatedOperator(new MedianOperator(GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_EXCL_MISSING));
     }
 
     /**
-     * Registers the given operator as a deprecated operator. The operator is
-     * accessible via the
+     * Registers the given operator as a deprecated operator. The operator is accessible via the
+     *
      * @param operator the deprecated operator to register
      * @throws DuplicateOperatorException if the method already exists
      */
@@ -431,22 +426,22 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
                 if (operator == null || operator.isEmpty()) {
                     LOGGER.error("The extension '" + decl + "' doesn't provide the required attribute '"
-                            + EXT_POINT_ATTR_DF + "'");
+                        + EXT_POINT_ATTR_DF + "'");
                     LOGGER.error("Extension " + decl + " ignored.");
                     continue;
                 }
                 boolean isDeprecated = Boolean.parseBoolean(elem.getAttribute("deprecated"));
                 try {
                     final AggregationOperator aggrOperator =
-                            (AggregationOperator)elem.createExecutableExtension(EXT_POINT_ATTR_DF);
+                        (AggregationOperator)elem.createExecutableExtension(EXT_POINT_ATTR_DF);
                     if (isDeprecated) {
                         addDeprecatedOperator(aggrOperator);
                     } else {
                         addOperator(aggrOperator);
                     }
                 } catch (final Throwable t) {
-                    LOGGER.error("Problems during initialization of aggregation operator (with id '" + operator
-                        + "'.)", t);
+                    LOGGER.error("Problems during initialization of aggregation operator (with id '" + operator + "'.)",
+                        t);
                     if (decl != null) {
                         LOGGER.error("Extension " + decl + " ignored.", t);
                     }
@@ -457,8 +452,7 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
         }
     }
 
-    private void addOperator(final AggregationOperator operator)
-            throws DuplicateOperatorException {
+    private void addOperator(final AggregationOperator operator) throws DuplicateOperatorException {
         if (operator == null) {
             throw new NullPointerException("operator must not be null");
         }
@@ -471,13 +465,12 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
     }
 
     /**
-     * This method allows the registration of new {@link AggregationOperator}s.
-     * Check first if an {@link AggregationOperator} with the same name
-     * is already registered using the {{@link #operatorExists(String)} method.
+     * This method allows the registration of new {@link AggregationOperator}s. Check first if an
+     * {@link AggregationOperator} with the same name is already registered using the {{@link #operatorExists(String)}
+     * method.
      *
      * @param operator the {@link AggregationOperator} to register
-     * @throws DuplicateOperatorException if an operator with the same name
-     * already exists
+     * @throws DuplicateOperatorException if an operator with the same name already exists
      */
     public static void registerOperator(final AggregationOperator operator) throws DuplicateOperatorException {
         getInstance().addOperator(operator);
@@ -485,16 +478,14 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * @param id the unique id to check
-     * @return <code>true</code> if an operator with the given name is already
-     * registered
+     * @return <code>true</code> if an operator with the given name is already registered
      */
     public static boolean operatorExists(final String id) {
         return getInstance().getOperator(id) != null;
     }
 
     /**
-     * @return an unmodifiable {@link Collection} with all registered
-     * {@link AggregationOperator}s
+     * @return an unmodifiable {@link Collection} with all registered {@link AggregationOperator}s
      */
     private Collection<AggregationOperator> getOperators() {
         return Collections.unmodifiableCollection(m_operators.values());
@@ -502,10 +493,8 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * @param colSpec the {@link DataColumnSpec} to check
-     * @param numericColMethod the {@link AggregationMethod} for
-     * numerical columns
-     * @param nominalColMethod the {@link AggregationMethod} for none
-     * numerical columns
+     * @param numericColMethod the {@link AggregationMethod} for numerical columns
+     * @param nominalColMethod the {@link AggregationMethod} for none numerical columns
      * @return the {@link AggregationMethod} to use
      */
     public static AggregationMethod getAggregationMethod(final DataColumnSpec colSpec,
@@ -518,8 +507,8 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * @param type the {@link DataType} to check
-     * @return all {@link AggregationOperator}s that are compatible with
-     * the given {@link DataType} or an empty list if none is compatible
+     * @return all {@link AggregationOperator}s that are compatible with the given {@link DataType} or an empty list if
+     *         none is compatible
      */
     public static List<AggregationMethod> getCompatibleMethods(final DataType type) {
         return getCompatibleMethods(type, false);
@@ -527,10 +516,10 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * @param type the {@link DataType} to check
-     * @param sorted <code>true</code> if the compatible methods should be sorted in ascending order by the
-     * user displayed label
-     * @return all {@link AggregationOperator}s that are compatible with
-     * the given {@link DataType} or an empty list if none is compatible
+     * @param sorted <code>true</code> if the compatible methods should be sorted in ascending order by the user
+     *            displayed label
+     * @return all {@link AggregationOperator}s that are compatible with the given {@link DataType} or an empty list if
+     *         none is compatible
      * @since 2.10
      */
     public static List<AggregationMethod> getCompatibleMethods(final DataType type, final boolean sorted) {
@@ -559,11 +548,11 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * @param type the {@link DataType} to check
-     * @return the aggregation methods that are compatible
-     * with the given {@link DataType} grouped by the supported data type
+     * @return the aggregation methods that are compatible with the given {@link DataType} grouped by the supported data
+     *         type
      */
-    public static Map<Class<? extends DataValue>, List<AggregationMethod>> getCompatibleMethodGroups(
-        final DataType type) {
+    public static Map<Class<? extends DataValue>, List<AggregationMethod>>
+        getCompatibleMethodGroups(final DataType type) {
         final List<AggregationMethod> methods = getCompatibleMethods(type);
         final Map<Class<? extends DataValue>, List<AggregationMethod>> methodGroups = groupMethodsByType(methods);
         return methodGroups;
@@ -571,18 +560,17 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * @param type the {@link DataType} to check
-     * @return the aggregation methods that are compatible
-     * with the given {@link DataType} grouped by the supported data type
+     * @return the aggregation methods that are compatible with the given {@link DataType} grouped by the supported data
+     *         type
      * @since 2.6
      */
     public static List<Entry<String, List<AggregationMethod>>> getCompatibleMethodGroupList(final DataType type) {
-        final Map<Class<? extends DataValue>, List<AggregationMethod>>
-        methodGroups = org.knime.database.node.manipulation.aggregation.AggregationMethods.getCompatibleMethodGroups(type);
+        final Map<Class<? extends DataValue>, List<AggregationMethod>> methodGroups =
+            AggregationMethods.getCompatibleMethodGroups(type);
         final Set<Entry<Class<? extends DataValue>, List<AggregationMethod>>> methodSet = methodGroups.entrySet();
         final List<String> labels = new ArrayList<>(methodSet.size());
         final Map<String, List<AggregationMethod>> labelSet = new HashMap<>(methodSet.size());
-        for (final Entry<Class<? extends DataValue>, List<AggregationMethod>>
-        entry : methodSet) {
+        for (final Entry<Class<? extends DataValue>, List<AggregationMethod>> entry : methodSet) {
             final String label = getUserTypeLabel(entry.getKey());
             labels.add(label);
             labelSet.put(label, entry.getValue());
@@ -591,16 +579,17 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
         final List<Entry<String, List<AggregationMethod>>> list = new ArrayList<>(methodSet.size());
         for (final String label : labels) {
             final List<AggregationMethod> methods = labelSet.get(label);
-            final Entry<String, List<AggregationMethod>> entry =
-                    new Entry<String, List<AggregationMethod>>() {
+            final Entry<String, List<AggregationMethod>> entry = new Entry<String, List<AggregationMethod>>() {
                 @Override
                 public String getKey() {
                     return label;
                 }
+
                 @Override
                 public List<AggregationMethod> getValue() {
                     return methods;
                 }
+
                 @Override
                 public List<AggregationMethod> setValue(final List<AggregationMethod> value) {
                     return methods;
@@ -612,10 +601,9 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
     }
 
     /**
-     * Returns a set with all data types that are supported by at least one
-     * {@link AggregationOperator}.
-     * @return all data types that are supported by at least one
-     * {@link AggregationOperator}
+     * Returns a set with all data types that are supported by at least one {@link AggregationOperator}.
+     *
+     * @return all data types that are supported by at least one {@link AggregationOperator}
      */
     public static Collection<Class<? extends DataValue>> getSupportedTypes() {
         final Set<Class<? extends DataValue>> supportedTypes = new HashSet<>();
@@ -626,11 +614,11 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
     }
 
     /**
-     * Creates a more user friendly string for the given type. The types are
-     * returned starting with a capital letter such as Numerical, Date, etc.
+     * Creates a more user friendly string for the given type. The types are returned starting with a capital letter
+     * such as Numerical, Date, etc.
      *
-     * @param type the type to get the user readable name starting with
-     * a capital letter such as General, Numerical or Date.
+     * @param type the type to get the user readable name starting with a capital letter such as General, Numerical or
+     *            Date.
      * @return the user friendlier name starting with a capital letter
      */
     public static String getUserTypeLabel(final Class<? extends DataValue> type) {
@@ -663,13 +651,12 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * @param methods the methods to group
-     * @return a {@link Map} with the given aggregation methods grouped
-     * by their supported data type.
+     * @return a {@link Map} with the given aggregation methods grouped by their supported data type.
      */
-    public static Map<Class<? extends DataValue>, List<AggregationMethod>> groupMethodsByType(
-        final List<AggregationMethod> methods) {
+    public static Map<Class<? extends DataValue>, List<AggregationMethod>>
+        groupMethodsByType(final List<AggregationMethod> methods) {
         final TreeMap<Class<? extends DataValue>, List<AggregationMethod>> methodGroups =
-                new TreeMap<>(DataValueClassComparator.COMPARATOR);
+            new TreeMap<>(DataValueClassComparator.COMPARATOR);
         for (final AggregationMethod method : methods) {
             final Class<? extends DataValue> type = method.getSupportedType();
             List<AggregationMethod> list = methodGroups.get(type);
@@ -699,16 +686,13 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
     }
 
     /**
-     * @param dataValueClass the {@link DataValue} class to get the default
-     * method for
-     * @return the default {@link AggregationMethod} for the given
-     * {@link DataValue} class
+     * @param dataValueClass the {@link DataValue} class to get the default method for
+     * @return the default {@link AggregationMethod} for the given {@link DataValue} class
      * @since 2.6
      */
-    public static AggregationMethod getDefaultMethod(
-        final Class<? extends DataValue> dataValueClass) {
+    public static AggregationMethod getDefaultMethod(final Class<? extends DataValue> dataValueClass) {
         final Map<Class<? extends DataValue>, List<AggregationMethod>> methods =
-                groupMethodsByType(getAvailableMethods());
+            groupMethodsByType(getAvailableMethods());
         final List<AggregationMethod> compatibleMethods = methods.get(dataValueClass);
         if (compatibleMethods.size() > 0) {
             return compatibleMethods.get(0);
@@ -717,8 +701,7 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
     }
 
     /**
-     * @param model the {@link SettingsModelString} with the id of the
-     * <code>AggregationMethod</code>
+     * @param model the {@link SettingsModelString} with the id of the <code>AggregationMethod</code>
      * @return the <code>AggregationMethod</code> for the given id
      */
     public static AggregationMethod getMethod4SettingsModel(final SettingsModelString model) {
@@ -731,8 +714,7 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
     /**
      * @param id the id to get the <code>AggregationMethod</code> for.
      * @return the <code>AggregationMethod</code> with the given id
-     * @throws IllegalArgumentException if no <code>AggregationMethod</code>
-     * exists for the given id
+     * @throws IllegalArgumentException if no <code>AggregationMethod</code> exists for the given id
      */
     public static AggregationMethod getMethod4Id(final String id) {
         final AggregationOperator operator = getInstance().getOperator(id);
@@ -744,8 +726,7 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * @param id the id of the {@link AggregationOperator} to get
-     * @return the <code>AggregationOperator</code> with the given id or
-     * <code>null</code> if none exists with the id
+     * @return the <code>AggregationOperator</code> with the given id or <code>null</code> if none exists with the id
      */
     private AggregationOperator getOperator(final String id) {
         if (id == null) {
@@ -770,19 +751,20 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.11
      */
     @Override
     public JComponent getDescriptionPane() {
-        return org.knime.database.node.manipulation.aggregation.AggregationMethods.createDescriptionPane();
+        return AggregationMethods.createDescriptionPane();
     }
 
     /**
-     * Creates a {@link JScrollPane} that lists all available aggregation
-     * methods and a short description of each method.
+     * Creates a {@link JScrollPane} that lists all available aggregation methods and a short description of each
+     * method.
      *
-     * @return a {@link JScrollPane} that can be added to any dialog to display
-     * all available aggregation methods and their description.
+     * @return a {@link JScrollPane} that can be added to any dialog to display all available aggregation methods and
+     *         their description.
      */
     public static JScrollPane createDescriptionPane() {
         final StringBuilder buf = getHTMLDescription();
@@ -794,17 +776,15 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
     }
 
     /**
-     * @return the HTML String that lists all available aggregation methods
-     * and their description as a definition list.
+     * @return the HTML String that lists all available aggregation methods and their description as a definition list.
      */
     public static StringBuilder getHTMLDescription() {
         final Map<Class<? extends DataValue>, List<AggregationMethod>> methodGroups =
-                groupMethodsByType(getAvailableMethods());
+            groupMethodsByType(getAvailableMethods());
         final StringBuilder buf = new StringBuilder();
         final Set<Entry<Class<? extends DataValue>, List<AggregationMethod>>> groups = methodGroups.entrySet();
         boolean first = true;
-        for (final Entry<Class<? extends DataValue>, List<AggregationMethod>>
-        group : groups) {
+        for (final Entry<Class<? extends DataValue>, List<AggregationMethod>> group : groups) {
             if (first) {
                 first = false;
             } else {
@@ -837,8 +817,7 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
     }
 
     /**
-     * @return all available methods ordered by the supported type and the
-     * operator name
+     * @return all available methods ordered by the supported type and the operator name
      */
     public static List<AggregationMethod> getAvailableMethods() {
         Collection<AggregationOperator> operators = getInstance().getOperators();
@@ -866,8 +845,7 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
     }
 
     /**
-     * @return the method used to order the rows of the output
-     * table if the row order should be retained
+     * @return the method used to order the rows of the output table if the row order should be retained
      */
     public static AggregationMethod getRowOrderMethod() {
         return getInstance().m_rowOrderMethod;
@@ -875,6 +853,7 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.11
      */
     @Override
@@ -884,6 +863,7 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.11
      */
     @Override
@@ -893,6 +873,7 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.11
      */
     @Override
@@ -902,6 +883,7 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.11
      */
     @Override

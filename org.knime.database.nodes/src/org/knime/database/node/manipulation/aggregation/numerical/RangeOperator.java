@@ -72,37 +72,37 @@ public class RangeOperator extends AbstractRangeOperator {
 
     private final DataType m_type;
 
-    /**Constructor for class RangeOperator.
+    /**
+     * Constructor for class RangeOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected RangeOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        super(specifyType(opColSettings.getOriginalColSpec()), operatorData, globalSettings,
-            opColSettings);
+    protected RangeOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        super(specifyType(opColSettings.getOriginalColSpec()), operatorData, globalSettings, opColSettings);
         m_type = specifyType(opColSettings.getOriginalColSpec());
     }
 
-    /**Constructor for class RangeOperator.
+    /**
+     * Constructor for class RangeOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public RangeOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Range", false, false, DoubleValue.class, false),
-                globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public RangeOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Range", false, false, DoubleValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.RangeOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new RangeOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -121,16 +121,13 @@ public class RangeOperator extends AbstractRangeOperator {
     @Override
     protected DataCell getResultInternal(final DataCell min, final DataCell max) {
         if (m_type == IntCell.TYPE) {
-            final int range = ((IntValue)max).getIntValue()
-                    - ((IntValue)min).getIntValue();
+            final int range = ((IntValue)max).getIntValue() - ((IntValue)min).getIntValue();
             return new IntCell(range);
         } else if (m_type == LongCell.TYPE) {
-            final long range = ((LongValue)max).getLongValue()
-                - ((LongValue)min).getLongValue();
+            final long range = ((LongValue)max).getLongValue() - ((LongValue)min).getLongValue();
             return new LongCell(range);
         }
-        final double range = ((DoubleValue)max).getDoubleValue()
-                - ((DoubleValue)min).getDoubleValue();
+        final double range = ((DoubleValue)max).getDoubleValue() - ((DoubleValue)min).getDoubleValue();
         return new DoubleCell(range);
     }
 }

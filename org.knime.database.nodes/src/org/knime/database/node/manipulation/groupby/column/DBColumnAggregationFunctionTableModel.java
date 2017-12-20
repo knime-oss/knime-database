@@ -58,10 +58,8 @@ import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggre
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.core.data.DataType;
 
-
 /**
- * This {@link DefaultTableModel} holds all aggregation columns and their
- * aggregation method.
+ * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.
  *
  * @author Tobias Koetter, University of Konstanz
  */
@@ -76,19 +74,21 @@ public class DBColumnAggregationFunctionTableModel
     public DBColumnAggregationFunctionTableModel() {
         this(null);
     }
-    /**Constructor for class AggregationColumnTableModel.
+
+    /**
+     * Constructor for class AggregationColumnTableModel.
+     * 
      * @param provider {@link AggregationFunctionProvider}
      */
     public DBColumnAggregationFunctionTableModel(final AggregationFunctionProvider<DBAggregationFunction> provider) {
-        super(new String[] {"Column", "Aggregation (click to change)"},
-            new Class<?>[] {DBColumnAggregationFunctionRow.class, DBColumnAggregationFunctionRow.class}, false,
+        super(new String[]{"Column", "Aggregation (click to change)"},
+            new Class<?>[]{DBColumnAggregationFunctionRow.class, DBColumnAggregationFunctionRow.class}, false,
             provider);
     }
 
     /**
      * @param type the type to check for compatibility
-     * @return indices of all rows that are compatible with the given type
-     * or an empty collection if none is compatible
+     * @return indices of all rows that are compatible with the given type or an empty collection if none is compatible
      */
     public Collection<Integer> getCompatibleRowIdxs(final DataType type) {
         return getRowIdxs(true, type);
@@ -96,8 +96,8 @@ public class DBColumnAggregationFunctionTableModel
 
     /**
      * @param type the type to check for compatibility
-     * @return indices of all rows that are not compatible with the given type
-     * or an empty collection if all are compatible
+     * @return indices of all rows that are not compatible with the given type or an empty collection if all are
+     *         compatible
      */
     public Collection<Integer> getNotCompatibleRowIdxs(final DataType type) {
         return getRowIdxs(false, type);
@@ -170,7 +170,7 @@ public class DBColumnAggregationFunctionTableModel
         //each column has its own operator instance
         final DBAggregationFunction cloneFunction = getAggregationFunctionProvider().getFunction(function.getId());
         final DBColumnAggregationFunctionRow newRow =
-                new DBColumnAggregationFunctionRow(old.getColumnSpec(), cloneFunction);
+            new DBColumnAggregationFunctionRow(old.getColumnSpec(), cloneFunction);
         newRow.setValid(old.isValid());
         updateRow(row, newRow);
     }

@@ -61,47 +61,44 @@ import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 
 /**
- * Returns the concatenation of all different values per group and the
- * number of cells per distinct value.
+ * Returns the concatenation of all different values per group and the number of cells per distinct value.
  *
  * @author Tobias Koetter, University of Konstanz
- * @deprecated changed in version 2.4 to return missing cell if group
- * contains only missing cells
+ * @deprecated changed in version 2.4 to return missing cell if group contains only missing cells
  */
 @Deprecated
-public class UniqueConcatenateWithCountOperator
-    extends AggregationOperator {
+public class UniqueConcatenateWithCountOperator extends AggregationOperator {
 
     private final DataType m_type = StringCell.TYPE;
 
     private final Map<String, MutableInteger> m_vals;
 
-    /**Constructor for class UniqueConcatenateWithCountOperator.
+    /**
+     * Constructor for class UniqueConcatenateWithCountOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public UniqueConcatenateWithCountOperator(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public UniqueConcatenateWithCountOperator(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         this(new OperatorData("Unique concatenate with count", "Unique concatenate with count(deprecated)",
             "Unique concatenate with count", true, false, DataValue.class, false), globalSettings, opColSettings);
     }
 
-    /**Constructor for class UniqueConcatenateWithCountOperator.
+    /**
+     * Constructor for class UniqueConcatenateWithCountOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected UniqueConcatenateWithCountOperator(
-            final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected UniqueConcatenateWithCountOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         try {
             m_vals = new LinkedHashMap<>(getMaxUniqueValues());
         } catch (final OutOfMemoryError e) {
-            throw new IllegalArgumentException(
-                    "Maximum unique values number to big");
+            throw new IllegalArgumentException("Maximum unique values number to big");
         }
     }
 
@@ -117,11 +114,9 @@ public class UniqueConcatenateWithCountOperator
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.deprecated.UniqueConcatenateWithCountOperator(globalSettings,
-                opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new UniqueConcatenateWithCountOperator(globalSettings, opColSettings);
     }
 
     /**
@@ -153,8 +148,7 @@ public class UniqueConcatenateWithCountOperator
     @Override
     protected DataCell getResultInternal() {
         final StringBuilder buf = new StringBuilder();
-        final Set<Entry<String, MutableInteger>> entrySet =
-            m_vals.entrySet();
+        final Set<Entry<String, MutableInteger>> entrySet = m_vals.entrySet();
         boolean first = true;
         for (final Entry<String, MutableInteger> entry : entrySet) {
             if (first) {
@@ -183,7 +177,6 @@ public class UniqueConcatenateWithCountOperator
      */
     @Override
     public String getDescription() {
-        return "Concatenates each value only once with the number of its "
-             + "occurrences per group.";
+        return "Concatenates each value only once with the number of its " + "occurrences per group.";
     }
 }

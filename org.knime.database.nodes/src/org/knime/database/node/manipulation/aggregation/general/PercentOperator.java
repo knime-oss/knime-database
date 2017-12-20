@@ -54,7 +54,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.general.CountOperator;
 
 
 /**
@@ -97,7 +96,7 @@ public class PercentOperator extends CountOperator {
     public AggregationOperator createInstance(
             final GlobalSettings globalSettings,
             final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.PercentOperator(getOperatorData(), globalSettings, opColSettings);
+        return new PercentOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

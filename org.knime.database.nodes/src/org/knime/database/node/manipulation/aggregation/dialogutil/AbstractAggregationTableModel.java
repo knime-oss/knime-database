@@ -59,22 +59,18 @@ import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.node.manipulation.aggregation.AggregationMethodDecorator;
 import org.knime.database.node.manipulation.aggregation.AggregationMethods;
 import org.knime.database.node.manipulation.aggregation.ColumnAggregator;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationTableModel;
-
 
 /**
- * This {@link DefaultTableModel} holds all aggregation columns and their
- * aggregation method.
+ * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @param <F> the {@link AggregationFunction} implementation
  * @param <R> the {@link AggregationFunctionRow} implementation
  */
-public abstract class AbstractAggregationTableModel <F extends AggregationFunction, R extends AggregationFunctionRow<F>>
+public abstract class AbstractAggregationTableModel<F extends AggregationFunction, R extends AggregationFunctionRow<F>>
     extends AbstractTableModel implements AggregationTableModel<R> {
 
-    /**The name of the settings column in the aggregation panel.*/
+    /** The name of the settings column in the aggregation panel. */
     private static final String SETTINGS_COL_NAME = "Parameter";
 
     private static final long serialVersionUID = 1;
@@ -90,11 +86,12 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
     private final String[] m_colNames;
 
     private AggregationFunctionProvider<F> m_provider = null;
-    /**Constructor for class AbstractAggregationTableModel.
-     * include/exclude missing cell option should be added
+
+    /**
+     * Constructor for class AbstractAggregationTableModel. include/exclude missing cell option should be added
+     *
      * @param colNames the column classes without the missing cell option column
-     * @param colClasses the column classes without the missing cell option
-     * column
+     * @param colClasses the column classes without the missing cell option column
      * @param appendMissingCol <code>true</code> if a column to change the
      */
     @Deprecated
@@ -102,11 +99,12 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
         final boolean appendMissingCol) {
         this(colNames, colClasses, appendMissingCol, (AggregationFunctionProvider<F>)AggregationMethods.getInstance());
     }
-    /**Constructor for class AbstractAggregationTableModel.
-     * include/exclude missing cell option should be added
+
+    /**
+     * Constructor for class AbstractAggregationTableModel. include/exclude missing cell option should be added
+     *
      * @param colNames the column classes without the missing cell option column
-     * @param colClasses the column classes without the missing cell option
-     * column
+     * @param colClasses the column classes without the missing cell option column
      * @param appendMissingCol <code>true</code> if a column to change the
      * @param provider {@link AggregationFunctionProvider}
      * @since 2.11
@@ -120,8 +118,7 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
             throw new NullPointerException("colNames must not be null");
         }
         if (colNames.length != colClasses.length) {
-            throw new IllegalArgumentException(
-                    "Number of column names and classes should be equal");
+            throw new IllegalArgumentException("Number of column names and classes should be equal");
         }
         if (appendMissingCol) {
             m_missingColIdx = colClasses.length;
@@ -149,8 +146,8 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
     }
 
     /**
-     * Initializes the column aggregator table with the given
-     * {@link ColumnAggregator}s.
+     * Initializes the column aggregator table with the given {@link ColumnAggregator}s.
+     *
      * @param rows the {@link AggregationFunctionRow} {@link List}
      */
     @Override
@@ -185,10 +182,9 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
     }
 
     /**
-     * Toggles the include missing cell option of all selected rows if they
-     * support it.
-     * @param selectedRows the index of the rows to change the aggregation
-     * method
+     * Toggles the include missing cell option of all selected rows if they support it.
+     *
+     * @param selectedRows the index of the rows to change the aggregation method
      */
     @Override
     public void toggleMissingCellOption(final int[] selectedRows) {
@@ -233,9 +229,8 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
     }
 
     /**
-     * The method is also responsible to call the appropriate table changed
-     * method e.g. {@link #fireTableCellUpdated(int, int)} to notify the
-     * table renderer of the changes.
+     * The method is also responsible to call the appropriate table changed method e.g.
+     * {@link #fireTableCellUpdated(int, int)} to notify the table renderer of the changes.
      *
      * @param aValue the value to set
      * @param row the row to update
@@ -245,8 +240,7 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
 
     /**
      * @param row row index to change the method for
-     * @param inclMissingVals <code>true</code> if missing cells should be
-     * considered during aggregation
+     * @param inclMissingVals <code>true</code> if missing cells should be considered during aggregation
      */
     protected void updateInclMissing(final int row, final boolean inclMissingVals) {
         final R operator = getRow(row);
@@ -275,9 +269,9 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
     }
 
     /**
-     * This method does only need to handle the none missing cell option columns
-     * since the include/exclude missing cell column is handled by this
-     * abstract class.
+     * This method does only need to handle the none missing cell option columns since the include/exclude missing cell
+     * column is handled by this abstract class.
+     *
      * @param row the row index
      * @param columnIdx the index of the column to check
      * @return <code>true</code> if the column can be edited
@@ -285,9 +279,9 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
     protected abstract boolean isEditable(int row, int columnIdx);
 
     /**
-     * This method does only need to handle the none missing cell option columns
-     * since the include/exclude missing cell column is handled by this
-     * abstract class.
+     * This method does only need to handle the none missing cell option columns since the include/exclude missing cell
+     * column is handled by this abstract class.
+     *
      * @param row the row index
      * @param columnIndex the column index
      * @return the value at the corresponding position
@@ -304,6 +298,7 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.11
      */
     @Override
@@ -419,6 +414,7 @@ public abstract class AbstractAggregationTableModel <F extends AggregationFuncti
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.11
      */
     @Override

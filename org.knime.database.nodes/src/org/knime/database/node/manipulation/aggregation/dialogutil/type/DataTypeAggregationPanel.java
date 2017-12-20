@@ -56,7 +56,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import javax.swing.*;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
@@ -82,10 +83,6 @@ import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggre
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionAndRowTableCellRenderer;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
-import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregationTableModel;
-import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator;
-import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregatorTableCellEditor;
-import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeNameSorter;
 
 /**
  *
@@ -93,14 +90,15 @@ import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataType
  * @since 2.11
  */
 public class DataTypeAggregationPanel
-extends AbstractAggregationPanel<DataTypeAggregationTableModel, DataTypeAggregator, DataType> {
-    /**The default title of the panel to display in a dialog.*/
+    extends AbstractAggregationPanel<DataTypeAggregationTableModel, DataTypeAggregator, DataType> {
+    /** The default title of the panel to display in a dialog. */
     public static final String DEFAULT_TITLE = "Type Based Aggregation";
 
     private final String m_key;
 
     /**
      * Constructor.
+     *
      * @param key the unique settings key
      */
     public DataTypeAggregationPanel(final String key) {
@@ -110,7 +108,7 @@ extends AbstractAggregationPanel<DataTypeAggregationTableModel, DataTypeAggregat
             throw new IllegalArgumentException("key must not be empty");
         }
         m_key = key;
-        initialize(getTypeList(null), Collections.EMPTY_LIST, null);
+        initialize(getTypeList(null), Collections.emptyList(), null);
     }
 
     /**
@@ -118,8 +116,8 @@ extends AbstractAggregationPanel<DataTypeAggregationTableModel, DataTypeAggregat
      */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
-        columnModel.getColumn(0).setCellRenderer(
-            new AggregationFunctionRowTableCellRenderer<>(new ValueRenderer<DataTypeAggregator>() {
+        columnModel.getColumn(0)
+            .setCellRenderer(new AggregationFunctionRowTableCellRenderer<>(new ValueRenderer<DataTypeAggregator>() {
                 @Override
                 public void renderComponent(final DefaultTableCellRenderer c, final DataTypeAggregator row) {
                     final DataType dataType = row.getDataType();
@@ -146,8 +144,7 @@ extends AbstractAggregationPanel<DataTypeAggregationTableModel, DataTypeAggregat
         }
         if (getNoOfSelectedRows() < getNoOfTableRows()) {
             //add this option only if at least one row is not selected
-            final JMenuItem item =
-                new JMenuItem("Select all");
+            final JMenuItem item = new JMenuItem("Select all");
             item.addActionListener(new ActionListener() {
                 /**
                  * {@inheritDoc}
@@ -203,7 +200,7 @@ extends AbstractAggregationPanel<DataTypeAggregationTableModel, DataTypeAggregat
      * @throws InvalidSettingsException if the settings are invalid
      */
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-    throws InvalidSettingsException {
+        throws InvalidSettingsException {
         final List<DataType> typeList = getTypeList(spec);
         final List<DataTypeAggregator> aggregators = DataTypeAggregator.loadAggregators(settings, m_key, spec);
 

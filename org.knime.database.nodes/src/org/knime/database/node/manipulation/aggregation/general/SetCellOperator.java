@@ -67,7 +67,9 @@ public class SetCellOperator extends AggregationOperator {
 
     private final Set<DataCell> m_cells;
 
-    /**Constructor for class SetCellOperator.
+    /**
+     * Constructor for class SetCellOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
@@ -75,13 +77,15 @@ public class SetCellOperator extends AggregationOperator {
         this(new OperatorData("Set", true, false, DataValue.class, true), globalSettings, opColSettings);
     }
 
-    /**Constructor for class SetCellOperator.
+    /**
+     * Constructor for class SetCellOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     protected SetCellOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         try {
             m_cells = new LinkedHashSet<>(getMaxUniqueValues());
@@ -104,7 +108,7 @@ public class SetCellOperator extends AggregationOperator {
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.SetCellOperator(getOperatorData(), globalSettings, opColSettings);
+        return new SetCellOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

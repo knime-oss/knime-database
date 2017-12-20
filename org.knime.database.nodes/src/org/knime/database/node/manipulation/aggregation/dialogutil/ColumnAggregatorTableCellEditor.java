@@ -55,12 +55,10 @@ import org.knime.database.node.manipulation.aggregation.ColumnAggregator;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationMethodTableCellEditor;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationMethodComboBox;
 
-
 /**
- * Extends the {@link DefaultCellEditor} class to provide the
- * {@link AggregationMethodComboBox} as cell editor. It passes the
- * {@link DataColumnSpec} of the selected method to the combo box to
- * display only compatible aggregation methods.
+ * Extends the {@link DefaultCellEditor} class to provide the {@link AggregationMethodComboBox} as cell editor. It
+ * passes the {@link DataColumnSpec} of the selected method to the combo box to display only compatible aggregation
+ * methods.
  *
  * @author Tobias Koetter, University of Konstanz
  * @since 2.8
@@ -79,7 +77,7 @@ public class ColumnAggregatorTableCellEditor extends AbstractAggregationMethodTa
     protected AggregationMethod getSelectedAggregationMethod(final JTable table, final Object value,
         final boolean isSelected, final int row, final int column) {
         if (value instanceof ColumnAggregator) {
-            ColumnAggregator aggregator = (ColumnAggregator) value;
+            ColumnAggregator aggregator = (ColumnAggregator)value;
             return aggregator.getMethodTemplate();
         }
         return null;
@@ -89,10 +87,10 @@ public class ColumnAggregatorTableCellEditor extends AbstractAggregationMethodTa
      * {@inheritDoc}
      */
     @Override
-    protected DataType getDataType(final JTable table, final Object value, final boolean isSelected,
-        final int row, final int column) {
+    protected DataType getDataType(final JTable table, final Object value, final boolean isSelected, final int row,
+        final int column) {
         if (value instanceof ColumnAggregator) {
-            ColumnAggregator aggregator = (ColumnAggregator) value;
+            ColumnAggregator aggregator = (ColumnAggregator)value;
             return aggregator.getOriginalColSpec().getType();
         }
         return null;

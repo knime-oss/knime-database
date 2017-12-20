@@ -65,38 +65,38 @@ public class MissingValueCountOperator extends AggregationOperator {
 
     private int m_counter = 0;
 
-    /**Constructor for class MissingValueCountOperator.
+    /**
+     * Constructor for class MissingValueCountOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public MissingValueCountOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Missing value count", false, false,
-                DataValue.class, false), globalSettings,
-                setInclMissingFlag(opColSettings));
+    public MissingValueCountOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Missing value count", false, false, DataValue.class, false), globalSettings,
+            setInclMissingFlag(opColSettings));
     }
 
     /**
-     * Ensure that the flag is set correctly since this method does not
-     * support changing of the missing cell handling option.
+     * Ensure that the flag is set correctly since this method does not support changing of the missing cell handling
+     * option.
      *
      * @param opColSettings the {@link OperatorColumnSettings} to set
      * @return the correct {@link OperatorColumnSettings}
      */
-    private static OperatorColumnSettings setInclMissingFlag(
-            final OperatorColumnSettings opColSettings) {
+    private static OperatorColumnSettings setInclMissingFlag(final OperatorColumnSettings opColSettings) {
         opColSettings.setInclMissing(true);
         return opColSettings;
     }
 
-    /**Constructor for class MissingValueCountOperator.
+    /**
+     * Constructor for class MissingValueCountOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected MissingValueCountOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected MissingValueCountOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
@@ -112,10 +112,9 @@ public class MissingValueCountOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.MissingValueCountOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new MissingValueCountOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

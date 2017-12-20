@@ -45,7 +45,7 @@
 
 package org.knime.database.node.manipulation.aggregation;
 
-import java.awt.*;
+import java.awt.Component;
 import java.util.Collection;
 
 import org.knime.core.data.DataCell;
@@ -58,49 +58,35 @@ import org.knime.core.data.DataValue;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.node.manipulation.aggregation.AggregationMethod;
-import org.knime.database.node.manipulation.aggregation.AggregationMethods;
-import org.knime.database.node.manipulation.aggregation.GlobalSettings;
-import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
-import org.knime.database.node.manipulation.aggregation.OperatorData;
-
 
 /**
- * Abstract class which has to be extended by all aggregation method operators
- * that can be registered using the AggregationOperator extension point.
- * The extending classes have to provide an empty constructor that can
- * call the {@link org.knime.database.node.manipulation.aggregation.AggregationOperator#AggregationOperator(OperatorData)}
+ * Abstract class which has to be extended by all aggregation method operators that can be registered using the
+ * AggregationOperator extension point. The extending classes have to provide an empty constructor that can call the
+ * {@link org.knime.database.node.manipulation.aggregation.AggregationOperator#AggregationOperator(OperatorData)}
  * constructor with the operator specific {@link OperatorData} implementation.
  *
- * The {@link OperatorData} class holds all operator specific information
- * such as the name of the operator and if the operator supports missing values.
+ * The {@link OperatorData} class holds all operator specific information such as the name of the operator and if the
+ * operator supports missing values.
  *
- * The {@link GlobalSettings} class holds global informations such as the
- * column delimiter to use or the maximum number of unique values per group.
- * Implementations can use the {@link GlobalSettings#DEFAULT} object in the
- * constructor which is a dummy object which gets replaced when the operator
- * is created using the
+ * The {@link GlobalSettings} class holds global informations such as the column delimiter to use or the maximum number
+ * of unique values per group. Implementations can use the {@link GlobalSettings#DEFAULT} object in the constructor
+ * which is a dummy object which gets replaced when the operator is created using the
  * {@link #createInstance(GlobalSettings, OperatorColumnSettings)} method.
  *
- * The {@link OperatorColumnSettings} contain column specific information for
- * the operator such as the {@link DataColumnSpec} of the column and if
- * missing values should be considered when aggregating the column.
- * The class also provides two default instances
- * {@link OperatorColumnSettings#DEFAULT_INCL_MISSING} and
- * {@link OperatorColumnSettings#DEFAULT_EXCL_MISSING} which can be used in
- * the constructor. These get like the {@link GlobalSettings} replaced by the
- * actual settings from the node dialog in the
+ * The {@link OperatorColumnSettings} contain column specific information for the operator such as the
+ * {@link DataColumnSpec} of the column and if missing values should be considered when aggregating the column. The
+ * class also provides two default instances {@link OperatorColumnSettings#DEFAULT_INCL_MISSING} and
+ * {@link OperatorColumnSettings#DEFAULT_EXCL_MISSING} which can be used in the constructor. These get like the
+ * {@link GlobalSettings} replaced by the actual settings from the node dialog in the
  * {@link #createInstance(GlobalSettings, OperatorColumnSettings)} method.
  *
- * All registered classes can be used in the nodes that use the
- * aggregation operators such as the group by or pivoting node.
- * AggregationMethods are sorted first by the supported data type and then
- * by the label.
+ * All registered classes can be used in the nodes that use the aggregation operators such as the group by or pivoting
+ * node. AggregationMethods are sorted first by the supported data type and then by the label.
+ *
  * @see OperatorData
  * @see GlobalSettings
  * @see OperatorColumnSettings
@@ -108,32 +94,33 @@ import org.knime.database.node.manipulation.aggregation.OperatorData;
  */
 public abstract class AggregationOperator implements AggregationMethod {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(org.knime.database.node.manipulation.aggregation.AggregationOperator.class);
-    /**If the aggregator should be skipped.*/
+    /** If the aggregator should be skipped. */
     private boolean m_skipped;
+
     private String m_skipMsg = "";
 
     private final GlobalSettings m_globalSettings;
+
     private final OperatorColumnSettings m_opColSettings;
+
     private final OperatorData m_operatorData;
 
-    private long m_missingValuesCount;  // we intentionally do not add it to equals and hashCode in order to not break anything
+    private long m_missingValuesCount; // we intentionally do not add it to equals and hashCode in order to not break anything
 
-
-    /**Constructor for class AggregationOperator. Uses
-     * {@link GlobalSettings#DEFAULT} and
+    /**
+     * Constructor for class AggregationOperator. Uses {@link GlobalSettings#DEFAULT} and
      * {@link OperatorColumnSettings#DEFAULT_INCL_MISSING} and calls the
-     * {@link #AggregationOperator(OperatorData,
-     * GlobalSettings, OperatorColumnSettings)} constructor.
+     * {@link #AggregationOperator(OperatorData, GlobalSettings, OperatorColumnSettings)} constructor.
      *
      * @param operatorData the operator specific data
      */
     public AggregationOperator(final OperatorData operatorData) {
-        this(operatorData, GlobalSettings.DEFAULT,
-                OperatorColumnSettings.DEFAULT_INCL_MISSING);
+        this(operatorData, GlobalSettings.DEFAULT, OperatorColumnSettings.DEFAULT_INCL_MISSING);
     }
 
-    /**Constructor for class AggregationOperator.
+    /**
+     * Constructor for class AggregationOperator.
+     *
      * @param operatorData the operator specific data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
@@ -147,17 +134,17 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * Creates a new instance of this operator. A new instance is created for
-     * each column. Remember to copy all operator specific settings when
-     * creating a new instance!
+     * Creates a new instance of this operator. A new instance is created for each column. Remember to copy all operator
+     * specific settings when creating a new instance!
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      *
      * @return a new instance of this operator
      *
      */
-    public abstract org.knime.database.node.manipulation.aggregation.AggregationOperator createInstance(GlobalSettings globalSettings,
-                                                                                       OperatorColumnSettings opColSettings);
+    public abstract AggregationOperator createInstance(GlobalSettings globalSettings,
+        OperatorColumnSettings opColSettings);
 
     /**
      * @return the {@link OperatorData} of this operator
@@ -196,7 +183,6 @@ public abstract class AggregationOperator implements AggregationMethod {
         return m_globalSettings.getValueDelimiter();
     }
 
-
     /**
      * @return the {@link GlobalSettings} object
      */
@@ -221,8 +207,7 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * @param inclMissingCells <code>true</code> if missing cells should be
-     * considered during aggregation
+     * @param inclMissingCells <code>true</code> if missing cells should be considered during aggregation
      */
     void setInclMissing(final boolean inclMissingCells) {
         m_opColSettings.setInclMissing(inclMissingCells);
@@ -247,8 +232,7 @@ public abstract class AggregationOperator implements AggregationMethod {
     /**
      * This method can be used to mark this group explicitly as skipped.
      *
-     * @param skipped <code>true</code> if the group should be marked as
-     * skipped
+     * @param skipped <code>true</code> if the group should be marked as skipped
      * @see #setSkipMessage(String)
      */
     protected void setSkipped(final boolean skipped) {
@@ -273,6 +257,7 @@ public abstract class AggregationOperator implements AggregationMethod {
 
     /**
      * Returns how many missing values were during the aggregation. If the operator was skipped, the method returns 0.
+     *
      * @return the missingValuesCount
      * @since 3.4
      */
@@ -293,14 +278,13 @@ public abstract class AggregationOperator implements AggregationMethod {
             throw new NullPointerException("cell must not be null");
         }
         if (inclMissingCells() || !cell.isMissing()) {
-                m_skipped = computeInternal(cell);
+            m_skipped = computeInternal(cell);
         }
     }
 
     /**
      * @param row the {@link DataRow} the given cell belongs to
-     * @param idxs the indices of the columns to aggregate. Pass -1 to indicate
-     * that the row key should be used.
+     * @param idxs the indices of the columns to aggregate. Pass -1 to indicate that the row key should be used.
      * @since 2.6
      */
     public final void compute(final DataRow row, final int... idxs) {
@@ -332,32 +316,27 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * @return <code>true</code> if the original {@link DataColumnSpec} should
-     * be kept.
+     * @return <code>true</code> if the original {@link DataColumnSpec} should be kept.
      */
     public boolean keepColumnSpec() {
         return m_operatorData.keepColumnSpec();
     }
 
     /**
-     * Override this method if your {@link org.knime.database.node.manipulation.aggregation.AggregationOperator} also requires
-     * the {@link DataRow} and/or {@link ExecutionContext} during computation.
-     * This method calls by default the {@link #computeInternal(DataCell)}
-     * method. The given {@link DataRow} is filtered and contains only the
-     * group and aggregation columns. The {@link DataColumnSpec}s as well as
-     * the indices of the columns by name can be obtained from the
+     * Override this method if your {@link AggregationOperator} also requires the {@link DataRow} and/or
+     * {@link ExecutionContext} during computation. This method calls by default the {@link #computeInternal(DataCell)}
+     * method. The given {@link DataRow} is filtered and contains only the group and aggregation columns. The
+     * {@link DataColumnSpec}s as well as the indices of the columns by name can be obtained from the
      * {@link GlobalSettings} object.
      *
-     * @param row the filtered row {@link DataRow} the given cell belongs to.
-     * The row contains only the group and aggregation columns.
-     * @param cell the {@link DataCell} to consider during computing the cell
-     * can't be <code>null</code> but can be a missing cell
-     * {@link DataCell#isMissing()} if the {@link #inclMissingCells()}
-     * option is set to <code>true</code>.
-     * @return <code>true</code> if this column should be skipped in further
-     * calculations
+     * @param row the filtered row {@link DataRow} the given cell belongs to. The row contains only the group and
+     *            aggregation columns.
+     * @param cell the {@link DataCell} to consider during computing the cell can't be <code>null</code> but can be a
+     *            missing cell {@link DataCell#isMissing()} if the {@link #inclMissingCells()} option is set to
+     *            <code>true</code>.
+     * @return <code>true</code> if this column should be skipped in further calculations
      * @since 2.6
-     * @see org.knime.database.node.manipulation.aggregation.AggregationOperator#computeInternal(DataCell)
+     * @see AggregationOperator#computeInternal(DataCell)
      * @see GlobalSettings#getOriginalColumnSpec(int)
      * @see GlobalSettings#getOriginalColumnSpec(String)
      * @see GlobalSettings#findColumnIndex(String)
@@ -367,20 +346,16 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * If the {@link org.knime.database.node.manipulation.aggregation.AggregationOperator} implementation also requires
-     * the {@link DataRow} during computation override the
-     * {@link #computeInternal(DataRow, DataCell)} method.
-     * Even if the {@link #computeInternal(DataRow, DataCell)} method is
-     * implemented  this method still might be called by previous
-     * implementations prior version 2.6 and should compute a reasonable result.
+     * If the {@link AggregationOperator} implementation also requires the {@link DataRow} during computation override
+     * the {@link #computeInternal(DataRow, DataCell)} method. Even if the {@link #computeInternal(DataRow, DataCell)}
+     * method is implemented this method still might be called by previous implementations prior version 2.6 and should
+     * compute a reasonable result.
      *
-     * @param cell the {@link DataCell} to consider during computing the cell
-     * can't be <code>null</code> but can be a missing cell
-     * {@link DataCell#isMissing()} if the {@link #inclMissingCells()}
-     * option is set to <code>true</code>.
-     * @return <code>true</code> if this column should be skipped in further
-     * calculations
-     * @see org.knime.database.node.manipulation.aggregation.AggregationOperator#computeInternal(DataRow, DataCell)
+     * @param cell the {@link DataCell} to consider during computing the cell can't be <code>null</code> but can be a
+     *            missing cell {@link DataCell#isMissing()} if the {@link #inclMissingCells()} option is set to
+     *            <code>true</code>.
+     * @return <code>true</code> if this column should be skipped in further calculations
+     * @see AggregationOperator#computeInternal(DataRow, DataCell)
      */
     protected abstract boolean computeInternal(final DataCell cell);
 
@@ -388,16 +363,13 @@ public abstract class AggregationOperator implements AggregationMethod {
      * {@inheritDoc}
      */
     @Override
-    public DataColumnSpec createColumnSpec(final String colName,
-            final DataColumnSpec origSpec) {
+    public DataColumnSpec createColumnSpec(final String colName, final DataColumnSpec origSpec) {
         if (origSpec == null) {
-            throw new NullPointerException(
-            "Original column spec must not be null");
+            throw new NullPointerException("Original column spec must not be null");
         }
         final DataType newType = getDataType(origSpec.getType());
         final DataColumnSpecCreator specCreator;
-        if (keepColumnSpec() && (newType == null
-                || origSpec.getType().equals(newType))) {
+        if (keepColumnSpec() && (newType == null || origSpec.getType().equals(newType))) {
             specCreator = new DataColumnSpecCreator(origSpec);
         } else {
             final DataType type;
@@ -428,8 +400,8 @@ public abstract class AggregationOperator implements AggregationMethod {
         try {
             return getResultInternal();
         } catch (Throwable t) {
-            final String msg = "Computing '" + getOperatorData().getLabel() + "' on column '" + getOperatorColumnSettings().getOriginalColSpec().getName()
-                    + "' failed. Error: " + t.getMessage();
+            final String msg = "Computing '" + getOperatorData().getLabel() + "' on column '"
+                + getOperatorColumnSettings().getOriginalColSpec().getName() + "' failed. Error: " + t.getMessage();
             throw new IllegalStateException(msg, t);
         }
     }
@@ -482,9 +454,8 @@ public abstract class AggregationOperator implements AggregationMethod {
      * {@inheritDoc}
      */
     @Override
-    public org.knime.database.node.manipulation.aggregation.AggregationOperator createOperator(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public AggregationOperator createOperator(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         return createInstance(globalSettings, opColSettings);
     }
 
@@ -512,8 +483,7 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * @return <code>true</code> if this method checks the maximum unique
-     * values limit.
+     * @return <code>true</code> if this method checks the maximum unique values limit.
      */
     public boolean isUsesLimit() {
         return m_operatorData.usesLimit();
@@ -524,16 +494,14 @@ public abstract class AggregationOperator implements AggregationMethod {
      */
     @Override
     public int compareTo(final AggregationMethod o) {
-        if (o instanceof org.knime.database.node.manipulation.aggregation.AggregationOperator) {
-            final org.knime.database.node.manipulation.aggregation.AggregationOperator operator = (org.knime.database.node.manipulation.aggregation.AggregationOperator)o;
-            final int typeComp = getSupportedType().getName().compareTo(
-                    operator.getSupportedType().getName());
+        if (o instanceof AggregationOperator) {
+            final AggregationOperator operator = (AggregationOperator)o;
+            final int typeComp = getSupportedType().getName().compareTo(operator.getSupportedType().getName());
             if (typeComp != 0) {
                 //add the operators that support general types last
                 if (getSupportedType().equals(DataValue.class)) {
                     return 1;
-                } else if (
-                        operator.getSupportedType().equals(DataValue.class)) {
+                } else if (operator.getSupportedType().equals(DataValue.class)) {
                     return -1;
                 }
                 //sort by type first
@@ -546,8 +514,8 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * @return a detailed operator description that can also contain html elements such as hyper-links but no
-     * html and body tag. The description can be opened in the operator settings dialog.
+     * @return a detailed operator description that can also contain html elements such as hyper-links but no html and
+     *         body tag. The description can be opened in the operator settings dialog.
      * @since 2.12
      */
     public String getDetailedDescription() {
@@ -555,10 +523,10 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * Override this method and return <code>true</code> if the operator
-     * requires additional settings.
+     * Override this method and return <code>true</code> if the operator requires additional settings.
      *
      * {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
@@ -568,8 +536,8 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * Override this method if the operator requires additional settings.
-     * {@inheritDoc}
+     * Override this method if the operator requires additional settings. {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
@@ -579,30 +547,29 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * Override this method if the operator requires additional settings.
-     * {@inheritDoc}
+     * Override this method if the operator requires additional settings. {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
-    public void loadValidatedSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
+    public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         //nothing to read by default override if operator requires settings
     }
 
     /**
-     * Override this method if the operator requires additional settings.
-     * {@inheritDoc}
+     * Override this method if the operator requires additional settings. {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
-    public void loadSettingsFrom(final NodeSettingsRO settings,
-                     final DataTableSpec spec) throws NotConfigurableException {
-      //nothing to read by default override if operator requires settings
+    public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
+        throws NotConfigurableException {
+        //nothing to read by default override if operator requires settings
     }
 
     /**
-     * Override this method if the operator requires additional settings.
-     * {@inheritDoc}
+     * Override this method if the operator requires additional settings. {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
@@ -610,21 +577,19 @@ public abstract class AggregationOperator implements AggregationMethod {
         // nothing to save by default override if operator requires settings
     }
 
-
     /**
-     * Override this method if the operator requires additional settings.
-     * {@inheritDoc}
+     * Override this method if the operator requires additional settings. {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
-    public void validateSettings(final NodeSettingsRO settings)
-        throws InvalidSettingsException {
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         // nothing to validate by default override if operator requires settings
     }
 
     /**
-     * Override this method if the operator requires additional settings.
-     * {@inheritDoc}
+     * Override this method if the operator requires additional settings. {@inheritDoc}
+     *
      * @since 2.11
      */
     @Override
@@ -633,17 +598,18 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * Override this method if the operator requires additional settings.
-     * {@inheritDoc}
+     * Override this method if the operator requires additional settings. {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
-     // nothing to validate by default override if operator requires settings
+        // nothing to validate by default override if operator requires settings
     }
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
@@ -658,9 +624,7 @@ public abstract class AggregationOperator implements AggregationMethod {
      */
     @Override
     public String toString() {
-        return getLabel()
-        + " Skipped: " + m_skipped
-        + " Incl. missing: " + inclMissingCells();
+        return getLabel() + " Skipped: " + m_skipped + " Incl. missing: " + inclMissingCells();
     }
 
     /**
@@ -692,7 +656,7 @@ public abstract class AggregationOperator implements AggregationMethod {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.node.manipulation.aggregation.AggregationOperator other = (org.knime.database.node.manipulation.aggregation.AggregationOperator)obj;
+        AggregationOperator other = (AggregationOperator)obj;
         if (m_operatorData == null) {
             if (other.m_operatorData != null) {
                 return false;
@@ -742,17 +706,15 @@ public abstract class AggregationOperator implements AggregationMethod {
     }
 
     /**
-     * Ensure that the include missing flag of the given {@link OperatorColumnSettings} object
-     * is set to the given flag.
+     * Ensure that the include missing flag of the given {@link OperatorColumnSettings} object is set to the given flag.
      *
      * @param opColSettings the {@link OperatorColumnSettings} to set
-     * @param incl <code>true</code> if missing values should be included
-     * otherwise <code>false</code>
+     * @param incl <code>true</code> if missing values should be included otherwise <code>false</code>
      * @return the correct {@link OperatorColumnSettings}
      * @since 2.8
      */
-    public static OperatorColumnSettings setInclMissingFlag(
-            final OperatorColumnSettings opColSettings, final boolean incl) {
+    public static OperatorColumnSettings setInclMissingFlag(final OperatorColumnSettings opColSettings,
+        final boolean incl) {
         opColSettings.setInclMissing(incl);
         return opColSettings;
     }

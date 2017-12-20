@@ -62,29 +62,32 @@ import org.knime.database.node.manipulation.aggregation.OperatorData;
 public class GeometricMeanOperator extends AggregationOperator {
 
     private final DataType m_type = DoubleCell.TYPE;
+
     private int m_count = 0;
+
     private double m_logSum = 0;
 
-    /**Constructor for class MeanOperator.
+    /**
+     * Constructor for class MeanOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected GeometricMeanOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected GeometricMeanOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
-    /**Constructor for class MeanOperator.
+    /**
+     * Constructor for class MeanOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public GeometricMeanOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Geometric Mean", "Geometric mean", "Geom. mean",
-                false, false, DoubleValue.class, false),
-                globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public GeometricMeanOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Geometric Mean", "Geometric mean", "Geom. mean", false, false, DoubleValue.class, false),
+            globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
     /**
@@ -99,10 +102,9 @@ public class GeometricMeanOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.GeometricMeanOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new GeometricMeanOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -142,6 +144,6 @@ public class GeometricMeanOperator extends AggregationOperator {
     @Override
     public String getDescription() {
         return "Calculates the geometric mean value per group. The method returns NaN if any of the values is < 0."
-        + " If any of the values is 0 the result is also 0.";
+            + " If any of the values is 0 the result is also 0.";
     }
 }

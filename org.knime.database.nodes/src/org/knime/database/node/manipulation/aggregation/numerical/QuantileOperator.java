@@ -48,7 +48,8 @@ package org.knime.database.node.manipulation.aggregation.numerical;
 import java.util.LinkedList;
 import java.util.List;
 
-import javax.swing.*;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 
 import org.apache.commons.math3.stat.descriptive.rank.Percentile.EstimationType;
 import org.apache.commons.math3.util.KthSelector;
@@ -69,7 +70,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.numerical.StoreResizableDoubleArrayOperator;
 
 /**
  * Computes the pth quantile per group.
@@ -139,8 +139,8 @@ public class QuantileOperator extends StoreResizableDoubleArrayOperator {
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.QuantileOperator(getOperatorData(), globalSettings, opColSettings, m_settings.getFunctionModel()
-            .getDoubleValue(), m_settings.getEstimationModel().getStringValue());
+        return new QuantileOperator(getOperatorData(), globalSettings, opColSettings,
+            m_settings.getFunctionModel().getDoubleValue(), m_settings.getEstimationModel().getStringValue());
     }
 
     /**

@@ -46,18 +46,18 @@
  */
 package org.knime.database.node.manipulation.aggregation.dialogutil;
 
-import java.awt.*;
+import java.awt.Component;
 
-import javax.swing.*;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JList;
+import javax.swing.ListCellRenderer;
 
 import org.knime.database.api.aggregation.AggregationFunction;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
-
 
 /**
- * {@link ListCellRenderer} that checks if the value being renderer is of type {@link AggregationFunction}
- * or {@link AggregationFunctionRow} if so it will renderer the name of the function.
- * If not, the passed value's toString() method is used for rendering.
+ * {@link ListCellRenderer} that checks if the value being renderer is of type {@link AggregationFunction} or
+ * {@link AggregationFunctionRow} if so it will renderer the name of the function. If not, the passed value's toString()
+ * method is used for rendering.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
@@ -78,7 +78,7 @@ public class AggregationFunctionAndRowListCellRenderer extends DefaultListCellRe
         if (value instanceof AggregationFunctionRow) {
             function = ((AggregationFunctionRow<?>)value).getFunction();
         } else if (value instanceof AggregationFunction) {
-            function = (AggregationFunction) value;
+            function = (AggregationFunction)value;
         } else {
             function = null;
         }

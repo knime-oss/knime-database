@@ -45,7 +45,7 @@
 
 package org.knime.database.node.manipulation.aggregation.collection;
 
-import java.awt.*;
+import java.awt.Component;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
@@ -68,9 +68,9 @@ import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 
-
 /**
  * Collection operator that creates a new List by appending the elements of all lists of the group.
+ *
  * @author Tobias Koetter, University of Konstanz
  * @since 2.11
  */
@@ -82,35 +82,36 @@ public class AppendElementOperator extends AggregationOperator {
 
     private final SettingsModelBoolean m_filterMissing = new SettingsModelBoolean("ignoreMissing", true);
 
-    /**Constructor for class AndElementOperator.
+    /**
+     * Constructor for class AndElementOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected AppendElementOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected AppendElementOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
-    /**Constructor for class AndElementOperator.
+    /**
+     * Constructor for class AndElementOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public AppendElementOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public AppendElementOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
         this(new OperatorData("Append elements", true, false, CollectionDataValue.class, true), globalSettings,
-                opColSettings);
+            opColSettings);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.collection.AppendElementOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new AppendElementOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -140,8 +141,7 @@ public class AppendElementOperator extends AggregationOperator {
     }
 
     /**
-     * @return the values that have been collected so far as
-     * an unmodifiable collection
+     * @return the values that have been collected so far as an unmodifiable collection
      */
     protected Collection<DataCell> getValues() {
         return Collections.unmodifiableCollection(m_vals);
@@ -176,16 +176,15 @@ public class AppendElementOperator extends AggregationOperator {
      */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws NotConfigurableException {
-        getDC().loadSettingsFrom(settings, new DataTableSpec[] {spec});
+        throws NotConfigurableException {
+        getDC().loadSettingsFrom(settings, new DataTableSpec[]{spec});
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public void loadValidatedSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
+    public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_filterMissing.loadSettingsFrom(settings);
     }
 

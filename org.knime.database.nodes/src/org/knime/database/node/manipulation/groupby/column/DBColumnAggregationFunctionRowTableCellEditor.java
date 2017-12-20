@@ -55,7 +55,6 @@ import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationFunctionTableCellEditor;
 import org.knime.core.data.DataType;
 
-
 /**
  * Extends the {@link DefaultCellEditor} class to provide the cell editor.
  *

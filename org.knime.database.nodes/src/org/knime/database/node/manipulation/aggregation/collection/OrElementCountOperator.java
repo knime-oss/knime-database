@@ -53,51 +53,44 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.collection.OrElementOperator;
-
 
 /**
- * Collection operator that returns the number of unique member collection
- * elements.
+ * Collection operator that returns the number of unique member collection elements.
  *
  * @author Tobias Koetter, University of Konstanz
  */
 public class OrElementCountOperator extends OrElementOperator {
 
-    /**Constructor for class FirstOperator.
+    /**
+     * Constructor for class FirstOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public OrElementCountOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Union count", true, false,
-                CollectionDataValue.class, true), globalSettings,
-                opColSettings);
+    public OrElementCountOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Union count", true, false, CollectionDataValue.class, true), globalSettings,
+            opColSettings);
     }
 
-
-
-    /**Constructor for class OrElementCountOperator.
+    /**
+     * Constructor for class OrElementCountOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public OrElementCountOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public OrElementCountOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
-
-
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.collection.OrElementCountOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new OrElementCountOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -121,8 +114,7 @@ public class OrElementCountOperator extends OrElementOperator {
      */
     @Override
     public String getDescription() {
-        return "Creates an IntCell that contains the size of the "
-        + "union of all collection elements per group.";
+        return "Creates an IntCell that contains the size of the " + "union of all collection elements per group.";
     }
 
 }

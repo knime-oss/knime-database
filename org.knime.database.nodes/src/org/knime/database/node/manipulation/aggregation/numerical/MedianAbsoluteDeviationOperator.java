@@ -57,7 +57,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.numerical.StoreResizableDoubleArrayOperator;
 
 /**
  * Calculates the median absolute deviation per group.
@@ -107,7 +106,7 @@ public class MedianAbsoluteDeviationOperator extends StoreResizableDoubleArrayOp
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.MedianAbsoluteDeviationOperator(getOperatorData(), globalSettings, opColSettings);
+        return new MedianAbsoluteDeviationOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -117,7 +116,6 @@ public class MedianAbsoluteDeviationOperator extends StoreResizableDoubleArrayOp
     protected DataType getDataType(final DataType origType) {
         return TYPE;
     }
-
 
     /**
      * {@inheritDoc}

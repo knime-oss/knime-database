@@ -52,8 +52,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.numerical.VarianceOperator;
-
 
 /**
  * Returns the standard deviation per group.
@@ -62,25 +60,27 @@ import org.knime.database.node.manipulation.aggregation.numerical.VarianceOperat
  */
 public class StdDeviationOperator extends VarianceOperator {
 
-    /**Constructor for class StdDeviationOperator.
+    /**
+     * Constructor for class StdDeviationOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public StdDeviationOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        super(new OperatorData("Standard deviation", false, false,
-                DoubleValue.class, false), globalSettings, opColSettings);
+    public StdDeviationOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        super(new OperatorData("Standard deviation", false, false, DoubleValue.class, false), globalSettings,
+            opColSettings);
     }
 
-    /**Constructor for class MeanOperator.
+    /**
+     * Constructor for class MeanOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      * @since 2.6
      */
-    protected StdDeviationOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected StdDeviationOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
@@ -88,10 +88,9 @@ public class StdDeviationOperator extends VarianceOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.StdDeviationOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new StdDeviationOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

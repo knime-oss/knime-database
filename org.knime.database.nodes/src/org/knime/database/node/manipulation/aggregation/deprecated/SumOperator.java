@@ -59,36 +59,39 @@ import org.knime.database.node.manipulation.aggregation.OperatorData;
  *
  * @author Tobias Koetter, University of Konstanz
  * @deprecated has been replaced by the new
- * {@link org.knime.database.node.manipulation.aggregation.numerical.SumOperator} that
- * returns an int, long or double cell depending on the type of the
- * aggregation column
+ *             {@link org.knime.database.node.manipulation.aggregation.numerical.SumOperator} that returns an int, long
+ *             or double cell depending on the type of the aggregation column
  */
 @Deprecated
 public class SumOperator extends AggregationOperator {
 
     private final DataType m_type = DoubleCell.TYPE;
+
     private boolean m_valid = false;
+
     private double m_sum = 0;
 
-    /**Constructor for class SumOperator.
+    /**
+     * Constructor for class SumOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected SumOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected SumOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
-    /**Constructor for class SumOperator.
+    /**
+     * Constructor for class SumOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public SumOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Sum", "Sum(deprecated)", "Sum", false, false, DoubleValue.class, false),
-                globalSettings, opColSettings);
+    public SumOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Sum", "Sum(deprecated)", "Sum", false, false, DoubleValue.class, false), globalSettings,
+            opColSettings);
     }
 
     /**
@@ -103,10 +106,9 @@ public class SumOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.deprecated.SumOperator(globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new SumOperator(globalSettings, opColSettings);
     }
 
     /**

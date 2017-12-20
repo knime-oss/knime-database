@@ -75,6 +75,7 @@ import org.knime.database.node.manipulation.aggregation.AggregationMethodDecorat
 public class PatternAggregator extends AggregationMethodDecorator {
 
     private static final String CNFG_INPUT_PATTERN = "inputPattern";
+
     private static final String CNFG_IS_REGEX = "isRegularExpression";
 
     private final String m_inputPattern;
@@ -121,6 +122,7 @@ public class PatternAggregator extends AggregationMethodDecorator {
         m_pattern = regexPattern;
         setValid(m_pattern != null);
     }
+
     /**
      * @return <code>true</code> if the input pattern was a regular expression otherwise <code>false</code>
      */
@@ -144,30 +146,29 @@ public class PatternAggregator extends AggregationMethodDecorator {
     }
 
     /**
-     * Creates a {@link List} with all {@link org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator}s that were
-     * stored in the settings.
+     * Creates a {@link List} with all {@link PatternAggregator}s that were stored in the settings.
      *
      * @param settings the settings object to read from
      * @param key the unique settings key
-     * @return {@link List} with the {@link org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator}s
+     * @return {@link List} with the {@link PatternAggregator}s
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public static List<org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator> loadAggregators(final NodeSettingsRO settings, final String key)
-            throws InvalidSettingsException {
+    public static List<PatternAggregator> loadAggregators(final NodeSettingsRO settings, final String key)
+        throws InvalidSettingsException {
         return loadAggregators(settings, key, null);
     }
+
     /**
-     * Creates a {@link List} with all {@link org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator}s that were
-     * stored in the settings.
+     * Creates a {@link List} with all {@link PatternAggregator}s that were stored in the settings.
      *
      * @param settings the settings object to read from
      * @param key the unique settings key
      * @param spec {@link DataTableSpec} of the input table if available
-     * @return {@link List} with the {@link org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator}s
+     * @return {@link List} with the {@link PatternAggregator}s
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public static List<org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator> loadAggregators(final NodeSettingsRO settings, final String key,
-                                                                                                             final DataTableSpec spec) throws InvalidSettingsException {
+    public static List<PatternAggregator> loadAggregators(final NodeSettingsRO settings, final String key,
+        final DataTableSpec spec) throws InvalidSettingsException {
         if (settings == null) {
             throw new IllegalArgumentException("settings must not be null");
         }
@@ -179,14 +180,14 @@ public class PatternAggregator extends AggregationMethodDecorator {
         }
         final NodeSettingsRO root = settings.getNodeSettings(key);
         final Set<String> settingsKeys = root.keySet();
-        final List<org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator> aggrList = new ArrayList<>(settingsKeys.size());
+        final List<PatternAggregator> aggrList = new ArrayList<>(settingsKeys.size());
         for (String settingsKey : settingsKeys) {
             final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
             final String inputPattern = cfg.getString(CNFG_INPUT_PATTERN);
             final boolean isRegex = cfg.getBoolean(CNFG_IS_REGEX);
             final boolean inclMissing = cfg.getBoolean(CNFG_INCL_MISSING_VALS);
             final AggregationMethod method = AggregationMethodDecorator.loadMethod(spec, cfg);
-            aggrList.add(new org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator(inputPattern, isRegex, method, inclMissing));
+            aggrList.add(new PatternAggregator(inputPattern, isRegex, method, inclMissing));
         }
         return aggrList;
     }
@@ -194,10 +195,10 @@ public class PatternAggregator extends AggregationMethodDecorator {
     /**
      * @param settings the settings object to write to
      * @param key the unique settings key
-     * @param aggregators the {@link org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator} objects to save
+     * @param aggregators the {@link PatternAggregator} objects to save
      */
     public static void saveAggregators(final NodeSettingsWO settings, final String key,
-        final Collection<org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator> aggregators) {
+        final Collection<PatternAggregator> aggregators) {
         if (key == null || key.isEmpty()) {
             throw new IllegalArgumentException("key must not be empty");
         }
@@ -209,7 +210,7 @@ public class PatternAggregator extends AggregationMethodDecorator {
         }
         final NodeSettingsWO root = settings.addNodeSettings(key);
         int idx = 0;
-        for (org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregator aggr : aggregators) {
+        for (PatternAggregator aggr : aggregators) {
             final NodeSettingsWO cfg = root.addNodeSettings("f_" + idx++);
             cfg.addString(CNFG_INPUT_PATTERN, aggr.getInputPattern());
             cfg.addBoolean(CNFG_IS_REGEX, aggr.m_isRegex);

@@ -62,13 +62,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.Config;
 import org.knime.core.util.MutableInteger;
-import org.knime.database.node.manipulation.aggregation.AggregationMethod;
-import org.knime.database.node.manipulation.aggregation.AggregationMethodDecorator;
-import org.knime.database.node.manipulation.aggregation.AggregationMethods;
-import org.knime.database.node.manipulation.aggregation.AggregationOperator;
-import org.knime.database.node.manipulation.aggregation.GlobalSettings;
-import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
-
 
 /**
  * Class that defines the {@link AggregationMethod} for a column.
@@ -77,20 +70,23 @@ import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
  */
 public class ColumnAggregator extends AggregationMethodDecorator {
 
-    private static final NodeLogger LOGGER =
-        NodeLogger.getLogger(org.knime.database.node.manipulation.aggregation.ColumnAggregator.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(ColumnAggregator.class);
 
     private static final String CNFG_AGGR_COL_SECTION = "aggregationColumn";
+
     private static final String CNFG_COL_NAMES = "columnNames";
+
     private static final String CNFG_COL_TYPES = "columnTypes";
+
     private static final String CNFG_OPERATOR_SETTINGS = "aggregationOperatorSettings";
 
     private final DataColumnSpec m_origColSpec;
+
     private AggregationOperator m_operator;
 
-
-
-    /**Constructor for class ColumnAggregator.
+    /**
+     * Constructor for class ColumnAggregator.
+     *
      * @param origColSpec the {@link DataColumnSpec} of the original column
      * @param method the {@link AggregationMethod} to use for the given column
      * @since 2.6
@@ -99,11 +95,12 @@ public class ColumnAggregator extends AggregationMethodDecorator {
         this(origColSpec, method, method.inclMissingCells());
     }
 
-    /**Constructor for class ColumnAggregator.
+    /**
+     * Constructor for class ColumnAggregator.
+     *
      * @param origColSpec the {@link DataColumnSpec} of the original column
      * @param method the {@link AggregationMethod} to use for the given column
-     * @param inclMissingCells <code>true</code> if missing cells should be
-     * considered during aggregation
+     * @param inclMissingCells <code>true</code> if missing cells should be considered during aggregation
      */
     public ColumnAggregator(final DataColumnSpec origColSpec, final AggregationMethod method,
         final boolean inclMissingCells) {
@@ -115,9 +112,8 @@ public class ColumnAggregator extends AggregationMethodDecorator {
             throw new NullPointerException("method must not be null");
         }
         if (!method.isCompatible(origColSpec)) {
-            throw new IllegalArgumentException("Aggregation method '"
-                    + method.getLabel() + "' not valid for column '"
-                    + origColSpec.getName() + "'");
+            throw new IllegalArgumentException(
+                "Aggregation method '" + method.getLabel() + "' not valid for column '" + origColSpec.getName() + "'");
         }
         m_origColSpec = origColSpec;
     }
@@ -126,9 +122,8 @@ public class ColumnAggregator extends AggregationMethodDecorator {
      * {@inheritDoc}
      */
     @Override
-    public org.knime.database.node.manipulation.aggregation.ColumnAggregator clone() {
-        return new org.knime.database.node.manipulation.aggregation.ColumnAggregator(m_origColSpec, getMethodTemplate(),
-                inclMissingCells());
+    public ColumnAggregator clone() {
+        return new ColumnAggregator(m_origColSpec, getMethodTemplate(), inclMissingCells());
     }
 
     /**
@@ -170,20 +165,16 @@ public class ColumnAggregator extends AggregationMethodDecorator {
     }
 
     /**
-     * Creates only ones an {@link AggregationOperator} that is always
-     * returned by this method.
-     * In order to remove the created {@link AggregationOperator} call the
-     * {@link #reset()} method.
+     * Creates only ones an {@link AggregationOperator} that is always returned by this method. In order to remove the
+     * created {@link AggregationOperator} call the {@link #reset()} method.
      *
      * @param globalSettings the maximum number of unique values
      * @return the operator for this column
      */
     public AggregationOperator getOperator(final GlobalSettings globalSettings) {
         if (m_operator == null) {
-            final OperatorColumnSettings opColSettings =
-                new OperatorColumnSettings(inclMissingCells(), m_origColSpec);
-            m_operator = getMethodTemplate().createOperator(
-                    globalSettings, opColSettings);
+            final OperatorColumnSettings opColSettings = new OperatorColumnSettings(inclMissingCells(), m_origColSpec);
+            m_operator = getMethodTemplate().createOperator(globalSettings, opColSettings);
         }
         return m_operator;
     }
@@ -218,45 +209,43 @@ public class ColumnAggregator extends AggregationMethodDecorator {
     }
 
     /**
-     * Creates a {@link List} with all {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator}s that were
-     * stored in the settings.
+     * Creates a {@link List} with all {@link ColumnAggregator}s that were stored in the settings.
      *
      * @param settings the settings object to read from
-     * @return {@link List} with the {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator}s
+     * @return {@link List} with the {@link ColumnAggregator}s
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public static List<org.knime.database.node.manipulation.aggregation.ColumnAggregator> loadColumnAggregators(final NodeSettingsRO settings)
-            throws InvalidSettingsException {
+    public static List<ColumnAggregator> loadColumnAggregators(final NodeSettingsRO settings)
+        throws InvalidSettingsException {
         return loadColumnAggregators(settings, null);
     }
 
     /**
-     * Creates a {@link List} with all {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator}s that were
-     * stored in the settings.
+     * Creates a {@link List} with all {@link ColumnAggregator}s that were stored in the settings.
      *
      * @param settings the settings object to read from
      * @param spec {@link DataTableSpec} of the input table if available
-     * @return {@link List} with the {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator}s
+     * @return {@link List} with the {@link ColumnAggregator}s
      * @throws InvalidSettingsException if the settings are invalid
      * @since 2.7
      */
-    public static List<org.knime.database.node.manipulation.aggregation.ColumnAggregator> loadColumnAggregators(final NodeSettingsRO settings, final DataTableSpec spec)
-            throws InvalidSettingsException {
+    public static List<ColumnAggregator> loadColumnAggregators(final NodeSettingsRO settings, final DataTableSpec spec)
+        throws InvalidSettingsException {
         return loadColumnAggregators(settings, null, spec);
     }
+
     /**
-     * Creates a {@link List} with all {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator}s that were
-     * stored in the settings.
+     * Creates a {@link List} with all {@link ColumnAggregator}s that were stored in the settings.
      *
      * @param settings the settings object to read from
      * @param key the unique settings key or <code>null</code> if the default should be used
      * @param spec {@link DataTableSpec} of the input table if available
-     * @return {@link List} with the {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator}s
+     * @return {@link List} with the {@link ColumnAggregator}s
      * @throws InvalidSettingsException if the settings are invalid
      * @since 2.11
      */
-    public static List<org.knime.database.node.manipulation.aggregation.ColumnAggregator> loadColumnAggregators(final NodeSettingsRO settings, final String key,
-                                                                                               final DataTableSpec spec) throws InvalidSettingsException {
+    public static List<ColumnAggregator> loadColumnAggregators(final NodeSettingsRO settings, final String key,
+        final DataTableSpec spec) throws InvalidSettingsException {
         final Config cnfg;
         if (key == null || key.isEmpty()) {
             cnfg = settings.getConfig(CNFG_AGGR_COL_SECTION);
@@ -272,7 +261,7 @@ public class ColumnAggregator extends AggregationMethodDecorator {
         } catch (final InvalidSettingsException e) {
             // be compatible to version 2.3 and earlier
         }
-        final List<org.knime.database.node.manipulation.aggregation.ColumnAggregator> colAggrList = new LinkedList<>();
+        final List<ColumnAggregator> colAggrList = new LinkedList<>();
         if (aggrMethods.length != colNames.length) {
             throw new InvalidSettingsException(
                 "Column name array and aggregation method array should be of equal size");
@@ -294,12 +283,13 @@ public class ColumnAggregator extends AggregationMethodDecorator {
                 inclMissingVal = method.inclMissingCells();
             }
             final DataColumnSpec resultSpec = new DataColumnSpecCreator(colNames[i], colTypes[i]).createSpec();
-            final org.knime.database.node.manipulation.aggregation.ColumnAggregator aggrCol = new org.knime.database.node.manipulation.aggregation.ColumnAggregator(resultSpec, method, inclMissingVal);
+            final ColumnAggregator aggrCol = new ColumnAggregator(resultSpec, method, inclMissingVal);
             if (aggrCol.hasOptionalSettings()) {
                 try {
                     //TK_TODO: We should use a settings key but a running number to allow the user to change the columns
                     //to aggregate via flow variables. However we cannot do this now because of backward compatibility
-                    NodeSettingsRO operatorSetting = operatorSettings.getNodeSettings(createSettingsKey(idMap, aggrCol));
+                    NodeSettingsRO operatorSetting =
+                        operatorSettings.getNodeSettings(createSettingsKey(idMap, aggrCol));
                     if (spec != null) {
                         //this method is called from the dialog
                         aggrCol.loadSettingsFrom(operatorSetting, spec);
@@ -309,8 +299,8 @@ public class ColumnAggregator extends AggregationMethodDecorator {
                         aggrCol.loadValidatedSettings(operatorSetting);
                     }
                 } catch (Exception e) {
-                    LOGGER.error("Exception while loading settings for aggreation operator '"
-                        + aggrCol.getId() + "', reason: " + e.getMessage());
+                    LOGGER.error("Exception while loading settings for aggreation operator '" + aggrCol.getId()
+                        + "', reason: " + e.getMessage());
                 }
             }
             colAggrList.add(aggrCol);
@@ -320,20 +310,20 @@ public class ColumnAggregator extends AggregationMethodDecorator {
 
     /**
      * @param settings the settings object to write to
-     * @param aggregators the {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator} objects to save
+     * @param aggregators the {@link ColumnAggregator} objects to save
      */
-    public static void saveColumnAggregators(final NodeSettingsWO settings, final List<org.knime.database.node.manipulation.aggregation.ColumnAggregator> aggregators) {
+    public static void saveColumnAggregators(final NodeSettingsWO settings, final List<ColumnAggregator> aggregators) {
         saveColumnAggregators(settings, null, aggregators);
     }
 
     /**
      * @param settings the settings object to write to
      * @param key the unique settings key or <code>null</code> if the default should be used
-     * @param aggregators the {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator} objects to save
+     * @param aggregators the {@link ColumnAggregator} objects to save
      * @since 2.11
      */
     public static void saveColumnAggregators(final NodeSettingsWO settings, final String key,
-            final List<org.knime.database.node.manipulation.aggregation.ColumnAggregator> aggregators) {
+        final List<ColumnAggregator> aggregators) {
         if (settings == null) {
             throw new NullPointerException("settings must not be null");
         }
@@ -353,7 +343,7 @@ public class ColumnAggregator extends AggregationMethodDecorator {
         final NodeSettingsWO operatorSettings = settings.addNodeSettings(CNFG_OPERATOR_SETTINGS);
         final Map<String, MutableInteger> idMap = new HashMap<>();
         for (int i = 0, length = aggregators.size(); i < length; i++) {
-            final org.knime.database.node.manipulation.aggregation.ColumnAggregator colAggr = aggregators.get(i);
+            final ColumnAggregator colAggr = aggregators.get(i);
             colNames[i] = colAggr.getOriginalColName();
             final AggregationMethod method = colAggr.getMethodTemplate();
             aggrMethods[i] = colAggr.getId();
@@ -361,11 +351,12 @@ public class ColumnAggregator extends AggregationMethodDecorator {
             inclMissingVals[i] = colAggr.inclMissingCells();
             if (colAggr.hasOptionalSettings()) {
                 try {
-                    final NodeSettingsWO operatorSetting = operatorSettings.addNodeSettings(createSettingsKey(idMap, colAggr));
+                    final NodeSettingsWO operatorSetting =
+                        operatorSettings.addNodeSettings(createSettingsKey(idMap, colAggr));
                     method.saveSettingsTo(operatorSetting);
                 } catch (Exception e) {
-                    LOGGER.error("Exception while saving settings for aggreation operator '"
-                            + colAggr.getId() + "', reason: " + e.getMessage());
+                    LOGGER.error("Exception while saving settings for aggreation operator '" + colAggr.getId()
+                        + "', reason: " + e.getMessage());
                 }
             }
         }
@@ -375,10 +366,8 @@ public class ColumnAggregator extends AggregationMethodDecorator {
         cnfg.addBooleanArray(CNFG_INCL_MISSING_VALS, inclMissingVals);
     }
 
-
     /**
-     * Validates the operator specific settings of all {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator}s
-     * that require additional settings.
+     * Validates the operator specific settings of all {@link ColumnAggregator}s that require additional settings.
      *
      * @param settings the settings to validate
      * @param aggregators the operators to validate
@@ -386,31 +375,29 @@ public class ColumnAggregator extends AggregationMethodDecorator {
      * @since 2.7
      */
     @Deprecated
-    public static void validateSettings(final NodeSettingsRO settings, final List<org.knime.database.node.manipulation.aggregation.ColumnAggregator> aggregators)
-            throws InvalidSettingsException {
-        for (org.knime.database.node.manipulation.aggregation.ColumnAggregator columnAggregator : aggregators) {
+    public static void validateSettings(final NodeSettingsRO settings, final List<ColumnAggregator> aggregators)
+        throws InvalidSettingsException {
+        for (ColumnAggregator columnAggregator : aggregators) {
             columnAggregator.validateSettings(settings);
         }
     }
 
     /**
      * @param spec the {@link DataTableSpec} of the input table
-     * @param aggregators the {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator}s to configure
-     * @throws InvalidSettingsException if an {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator} could
-     * not be configured with the given input spec
+     * @param aggregators the {@link ColumnAggregator}s to configure
+     * @throws InvalidSettingsException if an {@link ColumnAggregator} could not be configured with the given input spec
      * @since 2.7
      */
-    public static void configure(final DataTableSpec spec, final List<org.knime.database.node.manipulation.aggregation.ColumnAggregator> aggregators)
+    public static void configure(final DataTableSpec spec, final List<ColumnAggregator> aggregators)
         throws InvalidSettingsException {
-        for (org.knime.database.node.manipulation.aggregation.ColumnAggregator colAggr : aggregators) {
+        for (ColumnAggregator colAggr : aggregators) {
             if (colAggr.hasOptionalSettings()) {
                 //check that the input spec is compatible with the aggregator
                 try {
                     colAggr.configure(spec);
                 } catch (InvalidSettingsException e) {
-                    throw new InvalidSettingsException("Invalid settings for aggreation operator '"
-                        + colAggr.getLabel() + "' for column '" + colAggr.getOriginalColName()
-                        + "', reason: " + e.getMessage());
+                    throw new InvalidSettingsException("Invalid settings for aggreation operator '" + colAggr.getLabel()
+                        + "' for column '" + colAggr.getOriginalColName() + "', reason: " + e.getMessage());
                 }
             }
         }
@@ -418,10 +405,10 @@ public class ColumnAggregator extends AggregationMethodDecorator {
 
     /**
      * @param idMap
-     * @param colAggr the {@link org.knime.database.node.manipulation.aggregation.ColumnAggregator} to use
+     * @param colAggr the {@link ColumnAggregator} to use
      * @return the unique settings key
      */
-    private static String createSettingsKey(final Map<String, MutableInteger> idMap, final org.knime.database.node.manipulation.aggregation.ColumnAggregator colAggr) {
+    private static String createSettingsKey(final Map<String, MutableInteger> idMap, final ColumnAggregator colAggr) {
         //the method id and the original column name are unique since
         //both are used to generate the new column name in the result table
         //which must be unique as well
@@ -441,8 +428,7 @@ public class ColumnAggregator extends AggregationMethodDecorator {
     /**
      * Use {@link #setInclMissingCells(boolean)} instead.
      *
-     * @param inclMissingCells the inclMissingCells to set
-     * see {@link #setInclMissingCells(boolean)}
+     * @param inclMissingCells the inclMissingCells to set see {@link #setInclMissingCells(boolean)}
      */
     @Deprecated
     public void setinclMissingCells(final boolean inclMissingCells) {

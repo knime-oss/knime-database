@@ -48,26 +48,26 @@
  */
 package org.knime.database.node.manipulation.aggregation.dialogutil;
 
-import java.awt.*;
+import java.awt.Component;
 import java.util.List;
 
-import javax.swing.*;
+import javax.swing.DefaultCellEditor;
+import javax.swing.JTable;
 
 import org.knime.core.data.DataType;
 import org.knime.database.node.manipulation.aggregation.AggregationMethod;
 import org.knime.database.node.manipulation.aggregation.AggregationMethods;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionComboBox;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationMethodComboBox;
 
 /**
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
-public abstract class AbstractAggregationMethodTableCellEditor  extends DefaultCellEditor {
+public abstract class AbstractAggregationMethodTableCellEditor extends DefaultCellEditor {
     private static final long serialVersionUID = 1L;
 
-    /**Constructor for class AggregationMethodTableCellEditor.
+    /**
+     * Constructor for class AggregationMethodTableCellEditor.
      */
     public AbstractAggregationMethodTableCellEditor() {
         super(new AggregationFunctionComboBox());
@@ -97,40 +97,28 @@ public abstract class AbstractAggregationMethodTableCellEditor  extends DefaultC
     }
 
     /**
-     * @param   table           the <code>JTable</code> that is asking the
-     *                          editor to edit; can be <code>null</code>
-     * @param   value           the value of the cell to be edited; it is
-     *                          up to the specific editor to interpret
-     *                          and draw the value.  For example, if value is
-     *                          the string "true", it could be rendered as a
-     *                          string or it could be rendered as a check
-     *                          box that is checked.  <code>null</code>
-     *                          is a valid value
-     * @param   isSelected      true if the cell is to be rendered with
-     *                          highlighting
-     * @param   row             the row of the cell being edited
-     * @param   column          the column of the cell being edited
+     * @param table the <code>JTable</code> that is asking the editor to edit; can be <code>null</code>
+     * @param value the value of the cell to be edited; it is up to the specific editor to interpret and draw the value.
+     *            For example, if value is the string "true", it could be rendered as a string or it could be rendered
+     *            as a check box that is checked. <code>null</code> is a valid value
+     * @param isSelected true if the cell is to be rendered with highlighting
+     * @param row the row of the cell being edited
+     * @param column the column of the cell being edited
      * @return the {@link AggregationMethod} of the selected value or <code>null</code> if it cannot be retrieved
      */
     protected abstract AggregationMethod getSelectedAggregationMethod(JTable table, Object value, boolean isSelected,
         int row, int column);
 
     /**
-     * @param   table           the <code>JTable</code> that is asking the
-     *                          editor to edit; can be <code>null</code>
-     * @param   value           the value of the cell to be edited; it is
-     *                          up to the specific editor to interpret
-     *                          and draw the value.  For example, if value is
-     *                          the string "true", it could be rendered as a
-     *                          string or it could be rendered as a check
-     *                          box that is checked.  <code>null</code>
-     *                          is a valid value
-     * @param   isSelected      true if the cell is to be rendered with
-     *                          highlighting
-     * @param   row             the row of the cell being edited
-     * @param   column          the column of the cell being edited
+     * @param table the <code>JTable</code> that is asking the editor to edit; can be <code>null</code>
+     * @param value the value of the cell to be edited; it is up to the specific editor to interpret and draw the value.
+     *            For example, if value is the string "true", it could be rendered as a string or it could be rendered
+     *            as a check box that is checked. <code>null</code> is a valid value
+     * @param isSelected true if the cell is to be rendered with highlighting
+     * @param row the row of the cell being edited
+     * @param column the column of the cell being edited
      * @return the {@link DataType} of the row to determine the supported {@link AggregationMethod}s that are displayed
-     * in the drop down box or <code>null</code> if it cannot be retrieved
+     *         in the drop down box or <code>null</code> if it cannot be retrieved
      */
     protected abstract DataType getDataType(JTable table, Object value, boolean isSelected, int row, int column);
 

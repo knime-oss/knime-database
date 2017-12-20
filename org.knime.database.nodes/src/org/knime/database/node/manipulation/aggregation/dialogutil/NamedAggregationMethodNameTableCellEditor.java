@@ -55,11 +55,9 @@ import javax.swing.tree.DefaultTreeCellEditor;
 
 import org.knime.database.node.manipulation.aggregation.NamedAggregationOperator;
 
-
 /**
- * Extends the {@link DefaultTreeCellEditor} class to allow changing of the
- * method name. It is used in the Column Aggregator node
- * which allows to specify a set of aggregation methods for a selected list of columns.
+ * Extends the {@link DefaultTreeCellEditor} class to allow changing of the method name. It is used in the Column
+ * Aggregator node which allows to specify a set of aggregation methods for a selected list of columns.
  *
  * @author Tobias Koetter, University of Konstanz
  * @since 2.6
@@ -68,7 +66,8 @@ public class NamedAggregationMethodNameTableCellEditor extends DefaultCellEditor
 
     private static final long serialVersionUID = 1;
 
-    /**Constructor for class AggregationMethodTableCellEditor.
+    /**
+     * Constructor for class AggregationMethodTableCellEditor.
      */
     public NamedAggregationMethodNameTableCellEditor() {
         super(new JTextField());

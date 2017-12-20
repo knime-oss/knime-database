@@ -53,7 +53,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.general.SetCellOperator;
 
 /**
  * Returns the count of the unique values per group.
@@ -64,24 +63,25 @@ public class UniqueCountOperator extends SetCellOperator {
 
     private final DataType m_type = IntCell.TYPE;
 
-    /**Constructor for class Concatenate.
+    /**
+     * Constructor for class Concatenate.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public UniqueCountOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Unique count", true, false,
-                DataValue.class, true), globalSettings, opColSettings);
+    public UniqueCountOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Unique count", true, false, DataValue.class, true), globalSettings, opColSettings);
     }
 
-    /**Constructor for class UniqueCountOperator.
+    /**
+     * Constructor for class UniqueCountOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected UniqueCountOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected UniqueCountOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
@@ -89,10 +89,9 @@ public class UniqueCountOperator extends SetCellOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.UniqueCountOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new UniqueCountOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

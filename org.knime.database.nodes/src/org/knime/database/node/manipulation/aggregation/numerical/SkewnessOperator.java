@@ -56,10 +56,10 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.numerical.StorelessUnivariantStatisticOperator;
 
 /**
  * Computes the skewness per group. At least two observations per group are required.
+ *
  * @author Lara Gorini
  * @since 2.12
  */
@@ -73,8 +73,8 @@ public class SkewnessOperator extends StorelessUnivariantStatisticOperator {
      */
     public SkewnessOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
 
-        super(new OperatorData("Skewness", false, false, DoubleValue.class, false), globalSettings, AggregationOperator
-            .setInclMissingFlag(opColSettings, false), new Skewness());
+        super(new OperatorData("Skewness", false, false, DoubleValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false), new Skewness());
     }
 
     /**
@@ -83,7 +83,7 @@ public class SkewnessOperator extends StorelessUnivariantStatisticOperator {
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.SkewnessOperator(globalSettings, opColSettings);
+        return new SkewnessOperator(globalSettings, opColSettings);
     }
 
     /**
@@ -103,8 +103,7 @@ public class SkewnessOperator extends StorelessUnivariantStatisticOperator {
     @Override
     public String getDescription() {
         return "Calculates the skewness per group. Attention: at least two values per group are required. "
-                + "If this does not hold, a missing cell will be returned.";
+            + "If this does not hold, a missing cell will be returned.";
     }
 
 }
-

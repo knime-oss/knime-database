@@ -54,12 +54,13 @@ import org.knime.core.data.DataType;
 
 /**
  * Compares to {@link DataType}s based on their string representation.
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
 public final class DataTypeNameSorter implements Comparator<DataType> {
 
-    private static volatile org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeNameSorter instance;
+    private static volatile DataTypeNameSorter instance;
 
     private DataTypeNameSorter() {
         //avoid object creation
@@ -67,13 +68,14 @@ public final class DataTypeNameSorter implements Comparator<DataType> {
 
     /**
      * Returns the only instance of this class.
+     *
      * @return the only instance
      */
-    public static org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeNameSorter getInstance() {
+    public static DataTypeNameSorter getInstance() {
         if (instance == null) {
-            synchronized (org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeNameSorter.class) {
+            synchronized (DataTypeNameSorter.class) {
                 if (instance == null) {
-                    instance = new org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeNameSorter();
+                    instance = new DataTypeNameSorter();
                 }
             }
         }

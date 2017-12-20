@@ -48,40 +48,34 @@ package org.knime.database.node.manipulation.aggregation;
 import java.util.Collection;
 import java.util.Comparator;
 
-import org.knime.database.api.aggregation.AggregationFunction;
-import org.knime.database.node.manipulation.aggregation.AggregationOperator;
-import org.knime.database.node.manipulation.aggregation.GlobalSettings;
-import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataValue;
-
+import org.knime.database.api.aggregation.AggregationFunction;
 
 /**
- * Interface that implements the main methods of an aggregation method.
- * However the main work is done by the {@link AggregationOperator} that can
- * be created using the
- * {@link #createOperator(GlobalSettings, OperatorColumnSettings)} method.
- * A new {@link AggregationOperator} should be created per column.
- * AggregationMethods are sorted first by the supported data type and then
- * by the label.
+ * Interface that implements the main methods of an aggregation method. However the main work is done by the
+ * {@link AggregationOperator} that can be created using the
+ * {@link #createOperator(GlobalSettings, OperatorColumnSettings)} method. A new {@link AggregationOperator} should be
+ * created per column. AggregationMethods are sorted first by the supported data type and then by the label.
  *
  * @author Tobias Koetter, University of Konstanz
  */
-public interface AggregationMethod extends AggregationFunction, Comparable<org.knime.database.node.manipulation.aggregation.AggregationMethod> {
+public interface AggregationMethod extends AggregationFunction, Comparable<AggregationMethod> {
 
     /**
-     * Comparator that sorts {@link org.knime.database.node.manipulation.aggregation.AggregationMethod}s based on their label that is displayed to the
-     * user in ascending order.
+     * Comparator that sorts {@link org.knime.database.node.manipulation.aggregation.AggregationMethod}s based on their
+     * label that is displayed to the user in ascending order.
+     *
      * @see #getLabel()
      * @since 2.10
      */
-    public static final Comparator<org.knime.database.node.manipulation.aggregation.AggregationMethod> ASC_NAME_COMPARATOR = new Comparator<org.knime.database.node.manipulation.aggregation.AggregationMethod>() {
+    public static final Comparator<AggregationMethod> ASC_NAME_COMPARATOR = new Comparator<AggregationMethod>() {
 
-        /**{@inheritDoc}*/
+        /** {@inheritDoc} */
         @Override
-        public int compare(final org.knime.database.node.manipulation.aggregation.AggregationMethod o1, final org.knime.database.node.manipulation.aggregation.AggregationMethod o2) {
+        public int compare(final AggregationMethod o1, final AggregationMethod o2) {
             if (o1 == o2) {
                 return 0;
             }
@@ -103,37 +97,32 @@ public interface AggregationMethod extends AggregationFunction, Comparable<org.k
     DataColumnSpec createColumnSpec(String colName, DataColumnSpec origSpec);
 
     /**
-     * @return the label of the aggregation method which is
-     * used in the column name
+     * @return the label of the aggregation method which is used in the column name
      */
     String getColumnLabel();
 
     /**
-     * @param origColSpec the {@link DataColumnSpec} of the column to
-     * check for compatibility
+     * @param origColSpec the {@link DataColumnSpec} of the column to check for compatibility
      * @return <code>true</code> if the aggregation method is compatible
      */
     boolean isCompatible(DataColumnSpec origColSpec);
 
     /**
-     * Creates a new instance of this operator and returns it.
-     * A new instance must be created for each column.
+     * Creates a new instance of this operator and returns it. A new instance must be created for each column.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      * @return a new instance of this operator
      */
-    AggregationOperator createOperator(GlobalSettings globalSettings,
-                                       OperatorColumnSettings opColSettings);
+    AggregationOperator createOperator(GlobalSettings globalSettings, OperatorColumnSettings opColSettings);
 
     /**
-     * @return <code>true</code> if the operator supports the alteration of
-     * the missing cell option
+     * @return <code>true</code> if the operator supports the alteration of the missing cell option
      */
     public boolean supportsMissingValueOption();
 
     /**
-     * @return <code>true</code> if missing cells are considered during
-     * aggregation
+     * @return <code>true</code> if missing cells are considered during aggregation
      */
     public boolean inclMissingCells();
 
@@ -142,25 +131,21 @@ public interface AggregationMethod extends AggregationFunction, Comparable<org.k
      */
     public Class<? extends DataValue> getSupportedType();
 
-
     /**
      * @return the user friendly label of the supported {@link DataValue} class
      */
     String getSupportedTypeLabel();
 
     /**
-     * This method should return the name of all column names this operator requires
-     * since the {@link DataRow} that is passed to the
-     * {@link AggregationOperator#compute(DataRow, int...)} method contains only the
-     * group, aggregation and additional column names for performance reasons.
-     * Thus if the operator requires additional columns during the computation
-     * besides the aggregation column itself it must return the names of all
-     * these additional columns here. This is most likely the case for aggregation
-     * operators that have optional setting {@link #hasOptionalSettings()} which
-     * allow the user to select an additional column from the input table.
+     * This method should return the name of all column names this operator requires since the {@link DataRow} that is
+     * passed to the {@link AggregationOperator#compute(DataRow, int...)} method contains only the group, aggregation
+     * and additional column names for performance reasons. Thus if the operator requires additional columns during the
+     * computation besides the aggregation column itself it must return the names of all these additional columns here.
+     * This is most likely the case for aggregation operators that have optional setting {@link #hasOptionalSettings()}
+     * which allow the user to select an additional column from the input table.
      *
-     * @return {@link Collection} of column names that are required by this
-     * aggregation operator in addition to the column that should be aggregated
+     * @return {@link Collection} of column names that are required by this aggregation operator in addition to the
+     *         column that should be aggregated
      * @since 2.7
      */
     public Collection<String> getAdditionalColumnNames();

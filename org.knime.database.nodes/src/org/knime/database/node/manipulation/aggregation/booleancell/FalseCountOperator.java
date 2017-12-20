@@ -65,26 +65,26 @@ public class FalseCountOperator extends AggregationOperator {
 
     private int m_counter = 0;
 
-    /**Constructor for class TrueCountOperator.
+    /**
+     * Constructor for class TrueCountOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public FalseCountOperator(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("False Count", "#False", false, false,
-                BooleanValue.class, false),
-                globalSettings, AggregationOperator.setInclMissingFlag(opColSettings, false));
+    public FalseCountOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("False Count", "#False", false, false, BooleanValue.class, false), globalSettings,
+            AggregationOperator.setInclMissingFlag(opColSettings, false));
     }
 
-    /**Constructor for class TrueCountOperator.
+    /**
+     * Constructor for class TrueCountOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public FalseCountOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public FalseCountOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
@@ -100,10 +100,9 @@ public class FalseCountOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.booleancell.FalseCountOperator(globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new FalseCountOperator(globalSettings, opColSettings);
     }
 
     /**

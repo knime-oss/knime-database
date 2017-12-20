@@ -66,32 +66,31 @@ public class MaxOperator extends AggregationOperator {
 
     private final DataValueComparator m_comparator;
 
-    /**Constructor for class MaxOperator.
+    /**
+     * Constructor for class MaxOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public MaxOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Maximum", "Max", false, true,
-                DataValue.class, true), globalSettings, opColSettings);
+    public MaxOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Maximum", "Max", false, true, DataValue.class, true), globalSettings, opColSettings);
     }
 
-
-    /**Constructor for class MaxOperator.
+    /**
+     * Constructor for class MaxOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected MaxOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected MaxOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         if (opColSettings.getOriginalColSpec() == null) {
             //this could only happen in the enumeration definition
             m_comparator = DoubleCell.TYPE.getComparator();
         } else {
-            m_comparator =
-                opColSettings.getOriginalColSpec().getType().getComparator();
+            m_comparator = opColSettings.getOriginalColSpec().getType().getComparator();
         }
     }
 
@@ -107,10 +106,9 @@ public class MaxOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.MaxOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new MaxOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -121,8 +119,7 @@ public class MaxOperator extends AggregationOperator {
         if (cell.isMissing()) {
             return false;
         }
-        if (m_maxVal == null || m_comparator.compare(cell, m_maxVal)
-                > 0) {
+        if (m_maxVal == null || m_comparator.compare(cell, m_maxVal) > 0) {
             m_maxVal = cell;
         }
         return false;

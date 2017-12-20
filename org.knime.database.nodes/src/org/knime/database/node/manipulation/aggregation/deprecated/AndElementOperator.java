@@ -61,9 +61,9 @@ import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
 
-
 /**
  * Collection operator that returns the intersection of all elements.
+ *
  * @author Tobias Koetter, University of Konstanz
  * @since 2.12
  */
@@ -71,15 +71,18 @@ import org.knime.database.node.manipulation.aggregation.OperatorData;
 public class AndElementOperator extends AggregationOperator {
 
     private final Set<DataCell> m_vals;
+
     private boolean m_first = true;
 
-    /**Constructor for class AndElementOperator.
+    /**
+     * Constructor for class AndElementOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     protected AndElementOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         try {
             m_vals = new LinkedHashSet<>(getMaxUniqueValues());
@@ -88,25 +91,24 @@ public class AndElementOperator extends AggregationOperator {
         }
     }
 
-    /**Constructor for class AndElementOperator.
+    /**
+     * Constructor for class AndElementOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public AndElementOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public AndElementOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
         this(new OperatorData("Intersection", "Intersection(deprecated)", "Intersection", true, false,
-                CollectionDataValue.class, true), globalSettings,
-                opColSettings);
+            CollectionDataValue.class, true), globalSettings, opColSettings);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.deprecated.AndElementOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new AndElementOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -147,8 +149,7 @@ public class AndElementOperator extends AggregationOperator {
     }
 
     /**
-     * @return the values that have been collected so far as
-     * an unmodifiable collection
+     * @return the values that have been collected so far as an unmodifiable collection
      */
     protected Collection<DataCell> getValues() {
         return Collections.unmodifiableCollection(m_vals);
@@ -177,6 +178,6 @@ public class AndElementOperator extends AggregationOperator {
     @Override
     public String getDescription() {
         return "Creates a SetCell that contains the intersection of all collection elements per group."
-                + " Only elements that are present in all collections are kept.";
+            + " Only elements that are present in all collections are kept.";
     }
 }

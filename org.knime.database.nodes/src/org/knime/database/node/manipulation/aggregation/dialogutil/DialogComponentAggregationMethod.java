@@ -74,8 +74,7 @@ import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationSe
 import org.knime.database.node.manipulation.aggregation.dialogutil.SettingsModelAggregationMethod;
 
 /**
- * {@link DialogComponent} that allows the user to select an {@link AggregationMethod} and
- * the corresponding parameters.
+ * {@link DialogComponent} that allows the user to select an {@link AggregationMethod} and the corresponding parameters.
  *
  * @author Tobias Koetter, University of Konstanz
  * @since 2.8
@@ -100,34 +99,30 @@ public class DialogComponentAggregationMethod extends DialogComponent
     /**
      * @param model the model that stores the value for this component.
      * @param label label for dialog in front of combobox
-     * @param addGlobalSetttings <code>true</code> if the user should be able to change the
-     * {@link GlobalSettings}
+     * @param addGlobalSetttings <code>true</code> if the user should be able to change the {@link GlobalSettings}
      * @param supportedType the {@link DataType} the {@link AggregationMethod} must be compatible to
      */
     public DialogComponentAggregationMethod(final SettingsModelAggregationMethod model, final String label,
-                                final boolean addGlobalSetttings, final DataType supportedType) {
+        final boolean addGlobalSetttings, final DataType supportedType) {
         this(model, label, addGlobalSetttings,
-             AggregationMethods.getCompatibleMethods(supportedType, true).toArray(new AggregationMethod[0]));
+            AggregationMethods.getCompatibleMethods(supportedType, true).toArray(new AggregationMethod[0]));
     }
 
     /**
      *
      * @param model the model that stores the value for this component.
      * @param label label for dialog in front of combobox
-     * @param addGlobalSetttings <code>true</code> if the user should be able to change the
-     * {@link GlobalSettings}
-     * @param methods list (not empty) of {@link AggregationMethod}s for
-     *        the combobox. The selected method is stored in the
-     *        {@link SettingsModelAggregationMethod}.
+     * @param addGlobalSetttings <code>true</code> if the user should be able to change the {@link GlobalSettings}
+     * @param methods list (not empty) of {@link AggregationMethod}s for the combobox. The selected method is stored in
+     *            the {@link SettingsModelAggregationMethod}.
      *
      * @throws IllegalArgumentException if the list is empty or null.
      */
     public DialogComponentAggregationMethod(final SettingsModelAggregationMethod model, final String label,
-                                final boolean addGlobalSetttings, final AggregationMethod... methods) {
+        final boolean addGlobalSetttings, final AggregationMethod... methods) {
         super(model);
         if ((methods == null) || (methods.length == 0)) {
-            throw new IllegalArgumentException("Selection list of options "
-                    + "shouldn't be null or empty");
+            throw new IllegalArgumentException("Selection list of options " + "shouldn't be null or empty");
         }
         m_label = new JLabel(label);
         m_aggregationMethodModel = new DefaultComboBoxModel<>();
@@ -136,8 +131,7 @@ public class DialogComponentAggregationMethod extends DialogComponent
 
         for (final AggregationMethod o : methods) {
             if (o == null) {
-                throw new NullPointerException("Options in the selection"
-                        + " list can't be null");
+                throw new NullPointerException("Options in the selection" + " list can't be null");
             }
             m_aggregationMethodModel.addElement(o);
         }
@@ -201,7 +195,6 @@ public class DialogComponentAggregationMethod extends DialogComponent
         updateComponent();
     }
 
-
     /**
      * {@inheritDoc}
      */
@@ -217,16 +210,14 @@ public class DialogComponentAggregationMethod extends DialogComponent
         m_valDelimiter.setText(model.getValueDelimiter());
         m_maxUniqueVals.setText(Integer.toString(model.getMaxUniqueValues()));
 
-
         final AggregationMethod modelVal = model.getAggregationMethod();
         AggregationMethod val = null;
         if (modelVal != null) {
-            for (int i = 0, length = m_aggregationMethod.getItemCount();
-                i < length; i++) {
+            for (int i = 0, length = m_aggregationMethod.getItemCount(); i < length; i++) {
                 final AggregationMethod curVal = m_aggregationMethod.getItemAt(i);
                 if (curVal.getId().equals(modelVal.getId())) {
-                	//replace the instance in the combobox model with the actual instance from the settings model
-                	//to keep all settings
+                    //replace the instance in the combobox model with the actual instance from the settings model
+                    //to keep all settings
                     m_aggregationMethodModel.removeElementAt(i);
                     m_aggregationMethodModel.insertElementAt(modelVal, i);
                     m_aggregationMethodModel.setSelectedItem(modelVal);
@@ -249,13 +240,12 @@ public class DialogComponentAggregationMethod extends DialogComponent
         }
 
         final AggregationMethod selItem = getSelectedAggregationMethod();
-        boolean updateModel = (selItem == null && modelVal != null)
-                || (selItem != null && !selItem.equals(modelVal));
+        boolean updateModel = (selItem == null && modelVal != null) || (selItem != null && !selItem.equals(modelVal));
         if (val != null) {
             //check if this has changed
             if (m_inclMissing.isSelected() != val.inclMissingCells()) {
                 //it has changed set the new value and force the model update
-                updateModel =  true;
+                updateModel = true;
                 m_inclMissing.setSelected(val.inclMissingCells());
             }
         }
@@ -281,6 +271,7 @@ public class DialogComponentAggregationMethod extends DialogComponent
 
     /**
      * Transfers the current value from the component into the model.
+     * 
      * @throws InvalidSettingsException
      */
     private void updateModel() throws InvalidSettingsException {
@@ -345,8 +336,7 @@ public class DialogComponentAggregationMethod extends DialogComponent
      * {@inheritDoc}
      */
     @Override
-    protected void validateSettingsBeforeSave()
-            throws InvalidSettingsException {
+    protected void validateSettingsBeforeSave() throws InvalidSettingsException {
         try {
             getMethodModel().validateSettingsBeforeSave();
         } catch (InvalidSettingsException e) {
@@ -360,8 +350,7 @@ public class DialogComponentAggregationMethod extends DialogComponent
      * {@inheritDoc}
      */
     @Override
-    protected void checkConfigurabilityBeforeLoad(final PortObjectSpec[] specs)
-            throws NotConfigurableException {
+    protected void checkConfigurabilityBeforeLoad(final PortObjectSpec[] specs) throws NotConfigurableException {
         // we are always good.
     }
 
@@ -402,7 +391,7 @@ public class DialogComponentAggregationMethod extends DialogComponent
     public void replaceListItems(final DataType supportedType) {
         final List<AggregationMethod> compatibleMethods = AggregationMethods.getCompatibleMethods(supportedType, true);
         replaceListItems(((SettingsModelAggregationMethod)getModel()).getAggregationMethod(),
-                         compatibleMethods.toArray(new AggregationMethod[0]));
+            compatibleMethods.toArray(new AggregationMethod[0]));
     }
 
     /**
@@ -428,7 +417,7 @@ public class DialogComponentAggregationMethod extends DialogComponent
                 throw new NullPointerException("Options in the selection list can't be null");
             }
             if (option.getId().equals(sel.getId())) {
-            	//in order to not loose the method specific settings we have to use the given method instance
+                //in order to not loose the method specific settings we have to use the given method instance
                 selOption = option;
                 m_aggregationMethodModel.addElement(option);
             } else {
@@ -446,7 +435,6 @@ public class DialogComponentAggregationMethod extends DialogComponent
         m_aggregationMethod.setSize(m_aggregationMethod.getPreferredSize());
         getComponentPanel().validate();
     }
-
 
     /**
      * {@inheritDoc}
@@ -522,19 +510,19 @@ public class DialogComponentAggregationMethod extends DialogComponent
             } else {
                 spec = (DataTableSpec)getLastTableSpec(specIdx);
             }
-            final AggregationSettingsDialog dialog = new AggregationSettingsDialog(f,
-                                           getSelectedAggregationMethod(), spec);
+            final AggregationSettingsDialog dialog =
+                new AggregationSettingsDialog(f, getSelectedAggregationMethod(), spec);
             //center the dialog
             dialog.setLocationRelativeTo(c);
             //show it
             dialog.setVisible(true);
         } catch (NotConfigurableException ex) {
             //show the error message
-              final String erroMessage = ex.getMessage();
-              JOptionPane.showMessageDialog(getComponentPanel(), erroMessage,
-                                "Unable to open dialog", JOptionPane.ERROR_MESSAGE);
-              return;
-          }
+            final String erroMessage = ex.getMessage();
+            JOptionPane.showMessageDialog(getComponentPanel(), erroMessage, "Unable to open dialog",
+                JOptionPane.ERROR_MESSAGE);
+            return;
+        }
     }
 
     /**

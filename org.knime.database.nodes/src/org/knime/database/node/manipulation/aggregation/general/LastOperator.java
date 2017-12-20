@@ -62,24 +62,25 @@ public class LastOperator extends AggregationOperator {
 
     private DataCell m_lastCell = null;
 
-    /**Constructor for class FirstOperator.
+    /**
+     * Constructor for class FirstOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public LastOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Last", false, true, DataValue.class, true),
-                globalSettings, opColSettings);
+    public LastOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Last", false, true, DataValue.class, true), globalSettings, opColSettings);
     }
 
-    /**Constructor for class LastOperator.
+    /**
+     * Constructor for class LastOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public LastOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public LastOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
@@ -95,10 +96,9 @@ public class LastOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.LastOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new LastOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

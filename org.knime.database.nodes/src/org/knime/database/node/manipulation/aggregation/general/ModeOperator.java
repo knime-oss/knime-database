@@ -68,7 +68,9 @@ public class ModeOperator extends AggregationOperator {
 
     private final Map<DataCell, MutableInteger> m_valCounter;
 
-    /**Constructor for class ModeOperator.
+    /**
+     * Constructor for class ModeOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
@@ -76,13 +78,15 @@ public class ModeOperator extends AggregationOperator {
         this(new OperatorData("Mode", true, true, DataValue.class, true), globalSettings, opColSettings);
     }
 
-    /**Constructor for class ModeOperator.
+    /**
+     * Constructor for class ModeOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
     protected ModeOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         try {
             m_valCounter = new LinkedHashMap<>(getMaxUniqueValues());
@@ -103,12 +107,10 @@ public class ModeOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.ModeOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new ModeOperator(getOperatorData(), globalSettings, opColSettings);
     }
-
 
     /**
      * {@inheritDoc}
@@ -165,6 +167,6 @@ public class ModeOperator extends AggregationOperator {
     @Override
     public String getDescription() {
         return "Takes the value with the most occurrences per group. "
-        + "If multiple values match this criterion the first occurrence is written to the output table.";
+            + "If multiple values match this criterion the first occurrence is written to the output table.";
     }
 }

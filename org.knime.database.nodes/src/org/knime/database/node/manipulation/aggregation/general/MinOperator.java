@@ -63,34 +63,34 @@ import org.knime.database.node.manipulation.aggregation.OperatorData;
 public class MinOperator extends AggregationOperator {
 
     private DataCell m_minVal = null;
+
     private final DataValueComparator m_comparator;
 
-    /**Constructor for class MaxOperator.
+    /**
+     * Constructor for class MaxOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public MinOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("Minimum", "Min", false, true,
-                DataValue.class, true), globalSettings, opColSettings);
+    public MinOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("Minimum", "Min", false, true, DataValue.class, true), globalSettings, opColSettings);
     }
 
-
-    /**Constructor for class MaxOperator.
+    /**
+     * Constructor for class MaxOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    protected MinOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    protected MinOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
         if (opColSettings.getOriginalColSpec() == null) {
             //this could only happen in the enumeration definition
             m_comparator = DoubleCell.TYPE.getComparator();
         } else {
-            m_comparator =
-                opColSettings.getOriginalColSpec().getType().getComparator();
+            m_comparator = opColSettings.getOriginalColSpec().getType().getComparator();
         }
     }
 
@@ -106,10 +106,9 @@ public class MinOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.MinOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new MinOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**
@@ -120,8 +119,7 @@ public class MinOperator extends AggregationOperator {
         if (cell.isMissing()) {
             return false;
         }
-        if (m_minVal == null || m_comparator.compare(cell, m_minVal)
-                    < 0) {
+        if (m_minVal == null || m_comparator.compare(cell, m_minVal) < 0) {
             m_minVal = cell;
         }
         return false;

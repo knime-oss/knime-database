@@ -62,24 +62,25 @@ public class FirstOperator extends AggregationOperator {
 
     private DataCell m_firstCell = null;
 
-    /**Constructor for class FirstOperator.
+    /**
+     * Constructor for class FirstOperator.
+     *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public FirstOperator(final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        this(new OperatorData("First", false, true, DataValue.class, true),
-                globalSettings, opColSettings);
+    public FirstOperator(final GlobalSettings globalSettings, final OperatorColumnSettings opColSettings) {
+        this(new OperatorData("First", false, true, DataValue.class, true), globalSettings, opColSettings);
     }
 
-    /**Constructor for class FirstOperator.
+    /**
+     * Constructor for class FirstOperator.
+     *
      * @param operatorData the operator data
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
      */
-    public FirstOperator(final OperatorData operatorData,
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
+    public FirstOperator(final OperatorData operatorData, final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         super(operatorData, globalSettings, opColSettings);
     }
 
@@ -95,10 +96,9 @@ public class FirstOperator extends AggregationOperator {
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createInstance(
-            final GlobalSettings globalSettings,
-            final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.general.FirstOperator(getOperatorData(), globalSettings, opColSettings);
+    public AggregationOperator createInstance(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
+        return new FirstOperator(getOperatorData(), globalSettings, opColSettings);
     }
 
     /**

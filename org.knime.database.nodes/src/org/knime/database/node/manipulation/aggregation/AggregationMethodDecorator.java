@@ -44,18 +44,9 @@
  */
 package org.knime.database.node.manipulation.aggregation;
 
-import java.awt.*;
+import java.awt.Component;
 import java.util.Collection;
 
-import org.knime.database.api.aggregation.AggregationFunction;
-import org.knime.database.api.aggregation.InvalidAggregationFunction;
-import org.knime.database.node.manipulation.aggregation.AggregationMethod;
-import org.knime.database.node.manipulation.aggregation.AggregationMethods;
-import org.knime.database.node.manipulation.aggregation.AggregationOperator;
-import org.knime.database.node.manipulation.aggregation.ColumnAggregator;
-import org.knime.database.node.manipulation.aggregation.GlobalSettings;
-import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
@@ -65,25 +56,26 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
+import org.knime.database.api.aggregation.AggregationFunction;
+import org.knime.database.api.aggregation.InvalidAggregationFunction;
+import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
 
 /**
- * Utility class that bundles an {@link AggregationMethod} with an
- * include missing cells flag. This class is used in the node dialog to add
- * additional properties to an {@link AggregationMethod} such as the include
- * missing cells flag.
+ * Utility class that bundles an {@link AggregationMethod} with an include missing cells flag. This class is used in the
+ * node dialog to add additional properties to an {@link AggregationMethod} such as the include missing cells flag.
  *
  * @author Tobias Koetter, University of Konstanz
  * @since 2.6
  */
-public abstract class AggregationMethodDecorator implements AggregationMethod,
-    AggregationFunctionRow<AggregationMethod> {
+public abstract class AggregationMethodDecorator
+    implements AggregationMethod, AggregationFunctionRow<AggregationMethod> {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(org.knime.database.node.manipulation.aggregation.AggregationMethodDecorator.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AggregationMethodDecorator.class);
 
-    /**Config key for the aggregation method.*/
+    /** Config key for the aggregation method. */
     protected static final String CNFG_AGGR_METHODS = "aggregationMethod";
 
-    /**Config key for the include missing value flag.*/
+    /** Config key for the include missing value flag. */
     protected static final String CNFG_INCL_MISSING_VALS = "inclMissingVals";
 
     private final AggregationMethod m_operatorTemplate;
@@ -92,17 +84,20 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
 
     private boolean m_valid = true;
 
-    /**Constructor for class AggregationOperatorDecorator.
+    /**
+     * Constructor for class AggregationOperatorDecorator.
+     *
      * @param method the {@link AggregationMethod} to use
      */
     public AggregationMethodDecorator(final AggregationMethod method) {
         this(method, method.inclMissingCells());
     }
 
-    /**Constructor for class AggregationMethodDecorator.
+    /**
+     * Constructor for class AggregationMethodDecorator.
+     *
      * @param method the {@link AggregationMethod} to use
-     * @param inclMissingCells <code>true</code> if missing cells should be
-     * considered
+     * @param inclMissingCells <code>true</code> if missing cells should be considered
      */
     public AggregationMethodDecorator(final AggregationMethod method, final boolean inclMissingCells) {
         if (method == null) {
@@ -129,6 +124,7 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.11
      */
     @Override
@@ -137,8 +133,7 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
     }
 
     /**
-     * @return the inclMissingCells <code>true</code> if missing values should
-     * be considered
+     * @return the inclMissingCells <code>true</code> if missing values should be considered
      */
     @Override
     public boolean inclMissingCells() {
@@ -154,8 +149,7 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
     }
 
     /**
-     * @return <code>true</code> if the {@link AggregationMethod} supports
-     * changing the missing value option
+     * @return <code>true</code> if the {@link AggregationMethod} supports changing the missing value option
      */
     @Override
     public boolean supportsMissingValueOption() {
@@ -190,8 +184,7 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
      * {@inheritDoc}
      */
     @Override
-    public DataColumnSpec createColumnSpec(final String colName,
-            final DataColumnSpec origSpec) {
+    public DataColumnSpec createColumnSpec(final String colName, final DataColumnSpec origSpec) {
         return m_operatorTemplate.createColumnSpec(colName, origSpec);
     }
 
@@ -230,12 +223,11 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
     }
 
     /**
-     * Returns <code>true</code> if the method supports the given
-     * {@link DataType} otherwise it returns <code>false</code>.
+     * Returns <code>true</code> if the method supports the given {@link DataType} otherwise it returns
+     * <code>false</code>.
      *
      * @param type the {@link DataType} to check for compatibility
-     * @return <code>true</code> if this method supports the given
-     * {@link DataType}
+     * @return <code>true</code> if this method supports the given {@link DataType}
      */
     @Override
     public boolean isCompatible(final DataType type) {
@@ -249,8 +241,8 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
      * {@inheritDoc}
      */
     @Override
-    public AggregationOperator createOperator(final GlobalSettings
-            globalSettings, final OperatorColumnSettings opColSettings) {
+    public AggregationOperator createOperator(final GlobalSettings globalSettings,
+        final OperatorColumnSettings opColSettings) {
         return m_operatorTemplate.createOperator(globalSettings, opColSettings);
     }
 
@@ -280,6 +272,7 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
@@ -289,6 +282,7 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
@@ -298,16 +292,17 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
-    public void loadValidatedSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
+    public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_operatorTemplate.loadValidatedSettings(settings);
     }
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
@@ -318,6 +313,7 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
@@ -327,16 +323,17 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
-    public void validateSettings(final NodeSettingsRO settings)
-    throws InvalidSettingsException {
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_operatorTemplate.validateSettings(settings);
     }
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.11
      */
     @Override
@@ -346,6 +343,7 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
@@ -355,6 +353,7 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
 
     /**
      * {@inheritDoc}
+     *
      * @since 2.7
      */
     @Override
@@ -382,8 +381,8 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
                 final NodeSettingsWO subConfig = cfg.addNodeSettings("functionSettings");
                 method.saveSettingsTo(subConfig);
             } catch (Exception e) {
-                LOGGER.error("Exception while saving settings for aggreation method '"
-                    + method.getId() + "', reason: " + e.getMessage());
+                LOGGER.error("Exception while saving settings for aggreation method '" + method.getId() + "', reason: "
+                    + e.getMessage());
             }
         }
     }
@@ -396,12 +395,12 @@ public abstract class AggregationMethodDecorator implements AggregationMethod,
      * @since 2.11
      */
     public static AggregationMethod loadMethod(final DataTableSpec tableSpec, final NodeSettingsRO cfg)
-                throws InvalidSettingsException {
+        throws InvalidSettingsException {
         final String functionId = cfg.getString(CNFG_AGGR_METHODS);
         final AggregationMethod function = AggregationMethods.getMethod4Id(functionId);
         if (function instanceof InvalidAggregationFunction) {
             final String errMsg = "Exception while loading aggregation method. "
-                    + ((InvalidAggregationFunction)function).getErrorMessage();
+                + ((InvalidAggregationFunction)function).getErrorMessage();
             LOGGER.warn(errMsg);
         } else {
             if (function.hasOptionalSettings()) {

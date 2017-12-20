@@ -58,11 +58,9 @@ import org.knime.core.data.filestore.FileStore;
 import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.util.CheckUtils;
 
-
 /**
- * Utility class that contains general information such as the
- * column delimiter and the total number of rows.
- * The informations might be provided by the user in the node dialog.
+ * Utility class that contains general information such as the column delimiter and the total number of rows. The
+ * informations might be provided by the user in the node dialog.
  *
  * @author Tobias Koetter, University of Konstanz
  */
@@ -71,6 +69,7 @@ public class GlobalSettings {
     /**
      * A context the aggregation is performed in (e.g. in the GroupBy-node -> row aggregation; in the Column
      * Aggregator-node -> column aggregation).
+     *
      * @since 3.3
      */
     public static enum AggregationContext {
@@ -90,27 +89,29 @@ public class GlobalSettings {
             UNKNOWN;
     }
 
-    /**Default global settings object that should be only used in
-     * operator templates!!!*/
-    public static final org.knime.database.node.manipulation.aggregation.GlobalSettings DEFAULT = new org.knime.database.node.manipulation.aggregation.GlobalSettings();
+    /**
+     * Default global settings object that should be only used in operator templates!!!
+     */
+    public static final GlobalSettings DEFAULT = new GlobalSettings();
 
-    /**The standard delimiter used in concatenation operators.*/
+    /** The standard delimiter used in concatenation operators. */
     public static final String STANDARD_DELIMITER = ", ";
 
-    /**The maximum number of unique values. the threshold is used
-     * if the method uses a limit.*/
+    /**
+     * The maximum number of unique values. the threshold is used if the method uses a limit.
+     */
     private final int m_maxUniqueValues;
 
-    /**The delimiter to use for value separation.*/
+    /** The delimiter to use for value separation. */
     private final String m_valueDelimiter;
 
     private final DataTableSpec m_spec;
 
     private final long m_noOfRows;
 
-    /**This key value map allows the storing of arbitrary objects associated
-     * with a unique key which are accessible in the
-     * <code>AggregationMethod</code> implementations.
+    /**
+     * This key value map allows the storing of arbitrary objects associated with a unique key which are accessible in
+     * the <code>AggregationMethod</code> implementations.
      */
     private final Map<String, Object> m_keyValueMap;
 
@@ -120,27 +121,28 @@ public class GlobalSettings {
 
     private final AggregationContext m_aggregationContext;
 
-    /**Constructor for class GlobalSettings.
-     * This constructor is used to create a dummy object that contains
-     * default settings.
+    /**
+     * Constructor for class GlobalSettings. This constructor is used to create a dummy object that contains default
+     * settings.
      */
     private GlobalSettings() {
         this(0);
     }
 
-    /**Constructor for class GlobalSettings that uses the standard
-     * value delimiter.
+    /**
+     * Constructor for class GlobalSettings that uses the standard value delimiter.
      *
      * @param maxUniqueValues the maximum number of unique values to consider
      * @see #GlobalSettings(FileStoreFactory, List, int, String, DataTableSpec, int)
      */
     @Deprecated
     public GlobalSettings(final int maxUniqueValues) {
-        this(maxUniqueValues, STANDARD_DELIMITER,
-                new DataTableSpec(), 0);
+        this(maxUniqueValues, STANDARD_DELIMITER, new DataTableSpec(), 0);
     }
 
-    /**Constructor for class GlobalSettings.
+    /**
+     * Constructor for class GlobalSettings.
+     *
      * @param maxUniqueValues the maximum number of unique values to consider
      * @param valueDelimiter the delimiter to use for value separation
      * @param spec the {@link DataTableSpec} of the input table
@@ -148,27 +150,27 @@ public class GlobalSettings {
      * @see #GlobalSettings(FileStoreFactory, List, int, String, DataTableSpec, int)
      */
     @Deprecated
-    public GlobalSettings(final int maxUniqueValues,
-            final String valueDelimiter, final DataTableSpec spec,
-            final int noOfRows) {
-        this((FileStoreFactory)null, Collections.emptyList(), maxUniqueValues,
-                valueDelimiter, spec, noOfRows);
+    public GlobalSettings(final int maxUniqueValues, final String valueDelimiter, final DataTableSpec spec,
+        final int noOfRows) {
+        this((FileStoreFactory)null, Collections.emptyList(), maxUniqueValues, valueDelimiter, spec, noOfRows);
     }
 
-    /**Constructor for class GlobalSettings.
+    /**
+     * Constructor for class GlobalSettings.
+     *
      * @param newSpec the {@link DataTableSpec} of the table to process
-     * @param oldSettings the {@link org.knime.database.node.manipulation.aggregation.GlobalSettings} object to change the
-     * {@link DataTableSpec}
+     * @param oldSettings the {@link GlobalSettings} object to change the {@link DataTableSpec}
      * @since 2.6
      */
-    public GlobalSettings(final DataTableSpec newSpec,
-            final org.knime.database.node.manipulation.aggregation.GlobalSettings oldSettings) {
-        this(oldSettings.m_fileStoreFactory, oldSettings.m_groupColNames,
-                oldSettings.m_maxUniqueValues, oldSettings.m_valueDelimiter,
-                newSpec, oldSettings.m_noOfRows, oldSettings.m_keyValueMap, oldSettings.m_aggregationContext);
+    public GlobalSettings(final DataTableSpec newSpec, final GlobalSettings oldSettings) {
+        this(oldSettings.m_fileStoreFactory, oldSettings.m_groupColNames, oldSettings.m_maxUniqueValues,
+            oldSettings.m_valueDelimiter, newSpec, oldSettings.m_noOfRows, oldSettings.m_keyValueMap,
+            oldSettings.m_aggregationContext);
     }
 
-    /**Constructor for class GlobalSettings.
+    /**
+     * Constructor for class GlobalSettings.
+     *
      * @param fileStoreFactory the {@link FileStoreFactory}
      * @param groupColNames the names of the columns to group by
      * @param maxUniqueValues the maximum number of unique values to consider
@@ -179,15 +181,15 @@ public class GlobalSettings {
      * @since 3.0
      */
     @Deprecated
-    public GlobalSettings(final FileStoreFactory fileStoreFactory,
-            final List<String> groupColNames, final int maxUniqueValues,
-            final String valueDelimiter, final DataTableSpec spec,
-            final long noOfRows) {
-        this(fileStoreFactory, groupColNames, maxUniqueValues, valueDelimiter,
-                spec, noOfRows, new HashMap<String, Object>(), AggregationContext.UNKNOWN);
+    public GlobalSettings(final FileStoreFactory fileStoreFactory, final List<String> groupColNames,
+        final int maxUniqueValues, final String valueDelimiter, final DataTableSpec spec, final long noOfRows) {
+        this(fileStoreFactory, groupColNames, maxUniqueValues, valueDelimiter, spec, noOfRows,
+            new HashMap<String, Object>(), AggregationContext.UNKNOWN);
     }
 
-    /**Constructor for class GlobalSettings.
+    /**
+     * Constructor for class GlobalSettings.
+     *
      * @param fileStoreFactory the {@link FileStoreFactory}
      * @param groupColNames the names of the columns to group by
      * @param maxUniqueValues the maximum number of unique values to consider
@@ -197,31 +199,24 @@ public class GlobalSettings {
      * @param aggregationContext Aggregation context, not null
      * @since 2.6
      */
-    private GlobalSettings(final FileStoreFactory fileStoreFactory,
-            final List<String> groupColNames, final int maxUniqueValues,
-            final String valueDelimiter, final DataTableSpec spec,
-            final long noOfRows, final Map<String, Object> keyValueMap, final AggregationContext aggregationContext) {
-        this(builder()
-            .setFileStoreFactory(fileStoreFactory)
-            .setGroupColNames(groupColNames)
-            .setMaxUniqueValues(maxUniqueValues)
-            .setValueDelimiter(valueDelimiter)
-            .setDataTableSpec(spec)
-            .setNoOfRows(noOfRows)
-            .setKeyValueMap(keyValueMap)
-            .setAggregationContext(aggregationContext));
+    private GlobalSettings(final FileStoreFactory fileStoreFactory, final List<String> groupColNames,
+        final int maxUniqueValues, final String valueDelimiter, final DataTableSpec spec, final long noOfRows,
+        final Map<String, Object> keyValueMap, final AggregationContext aggregationContext) {
+        this(builder().setFileStoreFactory(fileStoreFactory).setGroupColNames(groupColNames)
+            .setMaxUniqueValues(maxUniqueValues).setValueDelimiter(valueDelimiter).setDataTableSpec(spec)
+            .setNoOfRows(noOfRows).setKeyValueMap(keyValueMap).setAggregationContext(aggregationContext));
     }
 
     /**
-     * @param builder builder to create a new {@link org.knime.database.node.manipulation.aggregation.GlobalSettings} instance from
+     * @param builder builder to create a new {@link GlobalSettings} instance from
      */
     private GlobalSettings(final GlobalSettingsBuilder builder) {
         m_fileStoreFactory = builder.m_fileStoreFactory;
         m_groupColNames = CheckUtils.checkArgumentNotNull(builder.m_groupColNames, "groupColNames must not be null");
         m_maxUniqueValues = builder.m_maxUniqueValues;
         CheckUtils.checkArgument(m_maxUniqueValues >= 0, "Maximum unique values must be a positive integer");
-        m_valueDelimiter = CheckUtils.checkArgumentNotNull(builder.m_valueDelimiter,
-            "Value delimiter should not be null");
+        m_valueDelimiter =
+            CheckUtils.checkArgumentNotNull(builder.m_valueDelimiter, "Value delimiter should not be null");
         m_spec = CheckUtils.checkArgumentNotNull(builder.m_spec, "spec must not be null");
         m_noOfRows = builder.m_noOfRows;
         //negative row count is allowed, meaning it is not available
@@ -230,7 +225,7 @@ public class GlobalSettings {
         //        }
         m_keyValueMap = CheckUtils.checkArgumentNotNull(builder.m_keyValueMap, "keyValueMap must not be null");
         m_aggregationContext =
-                CheckUtils.checkArgumentNotNull(builder.m_aggregationContext, "aggregationContext must not be null");
+            CheckUtils.checkArgumentNotNull(builder.m_aggregationContext, "aggregationContext must not be null");
     }
 
     /**
@@ -247,9 +242,9 @@ public class GlobalSettings {
         return m_valueDelimiter;
     }
 
-
     /**
-     * @return the total number of rows of the input table, -1 if not available (e.g. if used in a streaming environment)
+     * @return the total number of rows of the input table, -1 if not available (e.g. if used in a streaming
+     *         environment)
      * @since 3.0
      */
     public long getNoOfRows() {
@@ -287,22 +282,18 @@ public class GlobalSettings {
     }
 
     /**
-     * Finds the column with the specified name in the TableSpec of the
-     * original input table and returns its index, or -1 if the name
-     * doesn't exist in the table. This method returns
-     * -1 if the argument is <code>null</code>.
+     * Finds the column with the specified name in the TableSpec of the original input table and returns its index, or
+     * -1 if the name doesn't exist in the table. This method returns -1 if the argument is <code>null</code>.
      *
      * @param columnName the name to search for
-     * @return the index of the column with the specified name, or -1 if not
-     *         found.
+     * @return the index of the column with the specified name, or -1 if not found.
      */
     public int findColumnIndex(final String columnName) {
         return m_spec.findColumnIndex(columnName);
     }
 
     /**
-     * Returns column information of the original column with
-     * the provided index.
+     * Returns column information of the original column with the provided index.
      *
      * @param index the column index within the table
      * @return the column specification
@@ -313,10 +304,8 @@ public class GlobalSettings {
     }
 
     /**
-     * Returns the {@link DataColumnSpec} of the original column with the
-     * provided name.
-     * This method returns <code>null</code> if the argument is
-     * <code>null</code>.
+     * Returns the {@link DataColumnSpec} of the original column with the provided name. This method returns
+     * <code>null</code> if the argument is <code>null</code>.
      *
      * @param column the column name to find the spec for
      * @return the column specification or <code>null</code> if not available
@@ -325,15 +314,12 @@ public class GlobalSettings {
         return m_spec.getColumnSpec(column);
     }
 
-
     /**
-     * Returns the {@link FileStoreFactory} that can be used to create.
-     * The method returns <code>null</code> if the {@link FileStoreFactory} is
-     * not available.
+     * Returns the {@link FileStoreFactory} that can be used to create. The method returns <code>null</code> if the
+     * {@link FileStoreFactory} is not available.
      *
-     * @return the {@link FileStoreFactory} to create new {@link FileStore}
-     * objects. The method might return <code>null</code> if the
-     * {@link FileStoreFactory} is not available
+     * @return the {@link FileStoreFactory} to create new {@link FileStore} objects. The method might return
+     *         <code>null</code> if the {@link FileStoreFactory} is not available
      * @since 2.6
      */
     public FileStoreFactory getFileStoreFactory() {
@@ -341,8 +327,7 @@ public class GlobalSettings {
     }
 
     /**
-     * @return unmodifiable {@link List} that contains the names of the columns
-     * to group by
+     * @return unmodifiable {@link List} that contains the names of the columns to group by
      * @since 2.6
      */
     public List<String> getGroupColNames() {
@@ -351,6 +336,7 @@ public class GlobalSettings {
 
     /**
      * Allows the adding of arbitrary key value pairs.
+     *
      * @param map the {@link Map} with the values to add
      * @since 2.6
      */
@@ -360,8 +346,7 @@ public class GlobalSettings {
         }
         try {
             if (map.containsKey(null)) {
-                throw new IllegalArgumentException(
-                        "Map should not contain null");
+                throw new IllegalArgumentException("Map should not contain null");
             }
         } catch (final NullPointerException e) {
             // map does not support null as key
@@ -372,10 +357,11 @@ public class GlobalSettings {
 
     /**
      * Allows the adding of arbitrary objects with a given <tt>key</tt>.
+     *
      * @param key the <tt>key</tt> to use. Must not be <code>null</code>.
      * @param value the value to store. Must not be <code>null</code>.
-     * @return the previous value associated with <tt>key</tt>, or
-     *         <code>null</code> if there was no mapping for <tt>key</tt>.
+     * @return the previous value associated with <tt>key</tt>, or <code>null</code> if there was no mapping for
+     *         <tt>key</tt>.
      * @since 2.6
      */
     public Object addValue(final String key, final Object value) {
@@ -389,12 +375,12 @@ public class GlobalSettings {
     }
 
     /**
-     * Returns the value to which the specified key is mapped,
-     * or {@code null} if this map contains no mapping for the key.
+     * Returns the value to which the specified key is mapped, or {@code null} if this map contains no mapping for the
+     * key.
      *
      * @param key the key whose associated value is to be returned
-     * @return the value to which the specified key is mapped, or
-     *         {@code null} if this map contains no mapping for the key
+     * @return the value to which the specified key is mapped, or {@code null} if this map contains no mapping for the
+     *         key
      * @since 2.6
      */
     public Object getValue(final String key) {
@@ -415,7 +401,7 @@ public class GlobalSettings {
         result = prime * result + ((m_groupColNames == null) ? 0 : m_groupColNames.hashCode());
         result = prime * result + ((m_keyValueMap == null) ? 0 : m_keyValueMap.hashCode());
         result = prime * result + m_maxUniqueValues;
-        result = prime * result + (int) m_noOfRows;
+        result = prime * result + (int)m_noOfRows;
         result = prime * result + ((m_spec == null) ? 0 : m_spec.hashCode());
         result = prime * result + ((m_valueDelimiter == null) ? 0 : m_valueDelimiter.hashCode());
         result = prime * result + (Objects.hashCode(m_aggregationContext));
@@ -436,7 +422,7 @@ public class GlobalSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.node.manipulation.aggregation.GlobalSettings other = (org.knime.database.node.manipulation.aggregation.GlobalSettings)obj;
+        GlobalSettings other = (GlobalSettings)obj;
         if (m_fileStoreFactory == null) {
             if (other.m_fileStoreFactory != null) {
                 return false;
@@ -485,7 +471,7 @@ public class GlobalSettings {
     }
 
     /**
-     * @return the builder to create {@link org.knime.database.node.manipulation.aggregation.GlobalSettings} instances
+     * @return the builder to create {@link GlobalSettings} instances
      * @since 3.3
      */
     public static GlobalSettingsBuilder builder() {
@@ -493,18 +479,26 @@ public class GlobalSettings {
     }
 
     /**
-     * Builder to create {@link org.knime.database.node.manipulation.aggregation.GlobalSettings}-objects.
+     * Builder to create {@link GlobalSettings}-objects.
+     *
      * @since 3.3
      */
     public static class GlobalSettingsBuilder {
 
         private int m_maxUniqueValues;
+
         private String m_valueDelimiter;
+
         private DataTableSpec m_spec;
+
         private long m_noOfRows = -1;
-        private Map<String, Object> m_keyValueMap = new HashMap<String, Object>();
+
+        private Map<String, Object> m_keyValueMap = new HashMap<>();
+
         private List<String> m_groupColNames;
+
         private FileStoreFactory m_fileStoreFactory;
+
         private AggregationContext m_aggregationContext = AggregationContext.UNKNOWN;
 
         private GlobalSettingsBuilder() {
@@ -539,7 +533,8 @@ public class GlobalSettings {
         }
 
         /**
-         * @param noOfRows the total number of rows of the input table, -1 if not available (e.g. if used in a streaming environment)
+         * @param noOfRows the total number of rows of the input table, -1 if not available (e.g. if used in a streaming
+         *            environment)
          * @return this builder
          */
         public GlobalSettingsBuilder setNoOfRows(final long noOfRows) {
@@ -548,8 +543,7 @@ public class GlobalSettings {
         }
 
         /**
-         * @param groupColNames {@link List} that contains the names of the columns
-         * to group by
+         * @param groupColNames {@link List} that contains the names of the columns to group by
          * @return this builder
          */
         public GlobalSettingsBuilder setGroupColNames(final List<String> groupColNames) {
@@ -565,7 +559,6 @@ public class GlobalSettings {
             m_valueDelimiter = valueDelimiter;
             return this;
         }
-
 
         /**
          * @param keyValueMap the keyValueMap to set
@@ -586,17 +579,16 @@ public class GlobalSettings {
         }
 
         /**
-         * @return a newly created {@link org.knime.database.node.manipulation.aggregation.GlobalSettings} instance with the values taken from this builder
+         * @return a newly created {@link GlobalSettings} instance with the values taken from this builder
          */
-        public org.knime.database.node.manipulation.aggregation.GlobalSettings build() {
-            return new org.knime.database.node.manipulation.aggregation.GlobalSettings(this);
+        public GlobalSettings build() {
+            return new GlobalSettings(this);
         }
 
         @Override
         public String toString() {
             return ToStringBuilder.reflectionToString(this);
         }
-
 
     }
 }

@@ -54,7 +54,6 @@ import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
 import org.knime.database.node.manipulation.aggregation.OperatorData;
-import org.knime.database.node.manipulation.aggregation.numerical.StorelessUnivariantStatisticOperator;
 
 /**
  * Computes the sum of logs per group.
@@ -82,7 +81,7 @@ public class SumOfLogsOperator extends StorelessUnivariantStatisticOperator {
     @Override
     public AggregationOperator createInstance(final GlobalSettings globalSettings,
         final OperatorColumnSettings opColSettings) {
-        return new org.knime.database.node.manipulation.aggregation.numerical.SumOfLogsOperator(globalSettings, opColSettings);
+        return new SumOfLogsOperator(globalSettings, opColSettings);
     }
 
     /**

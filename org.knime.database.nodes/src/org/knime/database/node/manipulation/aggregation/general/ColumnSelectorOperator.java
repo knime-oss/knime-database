@@ -295,12 +295,11 @@ public abstract class ColumnSelectorOperator extends AggregationOperator {
             m_columnName.saveSettingsTo(settings);
         }
 
-
         private void configure(final DataTableSpec spec) throws InvalidSettingsException {
 
             if (spec.findColumnIndex(m_columnName.getStringValue()) < 0) {
-                throw new InvalidSettingsException("Selected column " + m_columnName.getStringValue()
-                    + " is not contained in Data Table");
+                throw new InvalidSettingsException(
+                    "Selected column " + m_columnName.getStringValue() + " is not contained in Data Table");
             }
 
         }

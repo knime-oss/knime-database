@@ -96,8 +96,12 @@ public class DBWriterNodeDialog extends DefaultNodeSettingsPane {
      */
     public DBWriterNodeDialog() {
         addDialogComponent(m_tableSelector);
+
+        setHorizontalPlacement(true);
         addDialogComponent(m_batchSize);
         addDialogComponent(m_failOnError);
+        setHorizontalPlacement(false);
+
         addDialogComponent(m_typeSelector);
     }
 

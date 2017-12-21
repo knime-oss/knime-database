@@ -75,11 +75,11 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  */
 public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
 
-    private static final int PANEL_DEFAULT_WIDTH = 720;
+    private static final int PANEL_DEFAULT_WIDTH = 500;
 
-    private static final int PANEL_DEFAULT_HEIGHT = 380;
+    private static final int PANEL_DEFAULT_HEIGHT = 320;
 
-    private final TypeConverterHelper<T, CT> m_typeSelectorHelper;
+    private final TypeConverterHelper<T, CT> m_typeConverterHelper;
 
     private final JTable m_table;
 
@@ -93,16 +93,15 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
     public TypeConverterDialogComponent(final SettingsModelTypeConverter model,
         final TypeConverterHelper<T, CT> typeConverterHelper) {
         super(model);
-        m_typeSelectorHelper = typeConverterHelper;
+        m_typeConverterHelper = typeConverterHelper;
 
         final JPanel panel = new JPanel(new BorderLayout());
-        panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
 
         m_table = new JTable(model.getTableModel());
+        m_table.setPreferredScrollableViewportSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
         m_table.getTableHeader().setReorderingAllowed(false);
         m_table.setFillsViewportHeight(true);
         m_table.addMouseListener(new TypeConverterTableMouseListener<>(typeConverterHelper));
-        final JScrollPane scrollPane = new JScrollPane(m_table);
 
         final TableColumnModel tableModel = m_table.getColumnModel();
         tableModel.getColumn(COLUMN_TYPE_IDX).setCellRenderer(new TypeCellRenderer());
@@ -111,6 +110,7 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
         sqlTypeColumn.setCellEditor(new ConvertToTypeCellEditor(typeConverterHelper));
         sqlTypeColumn.setCellRenderer(new ConvertToTypeCellRenderer(typeConverterHelper));
 
+        final JScrollPane scrollPane = new JScrollPane(m_table);
         panel.add(scrollPane);
 
         getComponentPanel().add(panel);
@@ -121,7 +121,7 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
      * @param typeConverterRegistry
      */
     public void setDBTypeConverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
-        m_typeSelectorHelper.setDBTypeConverterRegistry(typeConverterRegistry);
+        m_typeConverterHelper.setDBTypeConverterRegistry(typeConverterRegistry);
     }
 
     /**

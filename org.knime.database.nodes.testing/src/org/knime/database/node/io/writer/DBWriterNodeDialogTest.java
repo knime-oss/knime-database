@@ -27,7 +27,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.node.testing.framework.DBNodeDialogTest;
-import org.knime.database.node.testing.framework.helper.DBDataHelper;
+import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 @SuppressWarnings("javadoc")
@@ -48,7 +48,7 @@ public class DBWriterNodeDialogTest extends DBNodeDialogTest<DBWriterNodeDialog,
 		final NodeSettings settings = new NodeSettings("node_settings");
 		settings.addConfig("dbTable");
 
-		final PortObjectSpec[] specs = new PortObjectSpec[] { DBDataHelper.dataTableSpecBulder().build(), null };
+		final PortObjectSpec[] specs = new PortObjectSpec[] { DataHelper.dataTableSpecBulder().build(), null };
 
 		// expect
 		thrown.expect(NotConfigurableException.class);
@@ -75,7 +75,7 @@ public class DBWriterNodeDialogTest extends DBNodeDialogTest<DBWriterNodeDialog,
 
 		settings.addBoolean("failOnError", true);
 
-		final PortObjectSpec[] specs = new PortObjectSpec[] { DBDataHelper.dataTableSpecBulder().build(), new DBSessionPortObjectSpec(SESSION_ID) };
+		final PortObjectSpec[] specs = new PortObjectSpec[] { DataHelper.dataTableSpecBulder().build(), new DBSessionPortObjectSpec(SESSION_ID) };
 
 		// when
 		openDialogPane(settings, specs);

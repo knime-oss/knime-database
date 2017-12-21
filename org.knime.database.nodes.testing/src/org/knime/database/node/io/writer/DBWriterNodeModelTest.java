@@ -43,7 +43,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.session.DBSessionID;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
-import org.knime.database.node.testing.framework.helper.DBDataHelper;
+import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
@@ -200,7 +200,7 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
 	}
 
 	private DataTableSpec getDataTableSpec() {
-		return DBDataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
+		return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
 	}
 
 	private DBSessionPortObjectSpec getDBSessionPortObjectSpec() {
@@ -208,7 +208,7 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
 	}
 
 	private BufferedDataTable getBufferedDataTable() {
-		return DBDataHelper.bufferedDataTableBuilder(getDataTableSpec(), m_context).withRow(new IntCell(1), new StringCell("John"))
+		return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), m_context).withRow(new IntCell(1), new StringCell("John"))
 				.withRow(new IntCell(2), new StringCell("Anna")).build();
 	}
 

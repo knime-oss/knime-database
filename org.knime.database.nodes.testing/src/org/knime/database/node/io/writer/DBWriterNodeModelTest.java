@@ -26,7 +26,6 @@ import static org.knime.database.node.component.typeconverter.SettingsModelTypeC
 import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE_CONVERT_ID;
 import static org.mockito.Mockito.mock;
 
-import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -43,8 +42,8 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.session.DBSessionID;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
-import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.node.testing.framework.helper.DBHelper;
+import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -58,15 +57,6 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
 	@Override
 	protected NodeFactory<DBWriterNodeModel> createNodeFactory() {
 		return new DBWriterNodeFactory();
-	}
-
-	@Test
-	public void canCreateNode() throws Throwable {
-		// when
-		createNodeWithInputPorts();
-
-		// then
-		Assert.assertNotNull(m_nodeModel);
 	}
 
 	@Test

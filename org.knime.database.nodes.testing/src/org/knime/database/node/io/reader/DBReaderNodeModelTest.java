@@ -28,7 +28,6 @@ import static org.knime.database.node.component.typeconverter.SettingsModelTypeC
 import java.sql.JDBCType;
 
 import org.hamcrest.Matchers;
-import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
@@ -42,8 +41,8 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
-import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.node.testing.framework.helper.DBHelper;
+import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 
@@ -53,15 +52,6 @@ public class DBReaderNodeModelTest extends DBNodeModelTest<DBReaderNodeModel> {
 	@Override
 	protected NodeFactory<DBReaderNodeModel> createNodeFactory() {
 		return new DBReaderNodeFactory();
-	}
-
-	@Test
-	public void canCreateNode() throws Throwable {
-		// when
-		createNodeWithInputPorts();
-
-		// then
-		Assert.assertNotNull(m_nodeModel);
 	}
 
 	@Test

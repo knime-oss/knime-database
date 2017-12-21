@@ -25,6 +25,11 @@ import org.knime.core.node.NodeModel;
 import org.knime.database.api.session.DBSessionID;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 
+/**
+ * Base class to test a Node Model with a default Database
+ *
+ * @author Viktor Buria, KNIME
+ */
 public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest<M> {
 
 	/**

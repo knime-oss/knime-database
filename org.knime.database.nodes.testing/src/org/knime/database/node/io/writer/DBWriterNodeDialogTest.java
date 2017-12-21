@@ -18,9 +18,14 @@
 
 package org.knime.database.node.io.writer;
 
+import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_NAME;
+import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE;
+import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE_CONVERT_ID;
+
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
+import org.knime.core.data.def.IntCell;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NotConfigurableException;
@@ -74,6 +79,15 @@ public class DBWriterNodeDialogTest extends DBNodeDialogTest<DBWriterNodeDialog,
 		settings.addInt("batchSize", 3);
 
 		settings.addBoolean("failOnError", true);
+
+		// Type Converter table...
+		final Config elements = settings.addConfig("DBWriterRowElements");
+
+		// USERID
+		final Config row_0 = elements.addConfig("row_0");
+		row_0.addString(KEY_NAME, "USERID");
+		IntCell.TYPE.save(row_0.addConfig(KEY_TYPE));
+		row_0.addString(KEY_TYPE_CONVERT_ID, "intConverter");
 
 		final PortObjectSpec[] specs = new PortObjectSpec[] { DataHelper.dataTableSpecBulder().build(), new DBSessionPortObjectSpec(SESSION_ID) };
 

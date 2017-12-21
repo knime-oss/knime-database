@@ -31,12 +31,15 @@ import org.knime.database.node.testing.framework.invoker.NodeDialogInvoker;
 import org.knime.database.node.testing.framework.invoker.NodeFactoryInvoker;
 import org.mockito.Mockito;
 
+/**
+ * Base class for a Node Dialog testing
+ *
+ * @author Viktor Buria, KNIME
+ */
 public abstract class NodeDialogTest<D extends NodeDialogPane, M extends NodeModel> extends NodeTest<M> {
 
 	protected final D m_nodeDialog;
 	private final NodeDialogInvoker m_nodeDialogInvoker;
-
-	private final NodeFactoryInvoker m_nodeFactoryInvoker;
 
 	@BeforeClass
 	public static void setUpContainer() {
@@ -49,7 +52,7 @@ public abstract class NodeDialogTest<D extends NodeDialogPane, M extends NodeMod
 	 */
 	@SuppressWarnings("unchecked")
 	protected NodeDialogTest() {
-		m_nodeFactoryInvoker = new NodeFactoryInvoker(createNodeFactory());
+		final NodeFactoryInvoker m_nodeFactoryInvoker = new NodeFactoryInvoker(createNodeFactory());
 		try {
 			assertTrue(m_nodeFactoryInvoker.hasDialog());
 			m_nodeDialog = (D) m_nodeFactoryInvoker.createNodeDialogPane();

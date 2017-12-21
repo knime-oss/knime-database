@@ -34,6 +34,11 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.node.testing.framework.invoker.NodeModelInvoker;
 import org.mockito.Mockito;
 
+/**
+ * Base class for a Node Model testing
+ *
+ * @author Viktor Buria, KNIME
+ */
 public abstract class NodeModelTest<M extends NodeModel> extends NodeTest<M> {
 
 	protected M m_nodeModel;

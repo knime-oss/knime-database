@@ -205,6 +205,7 @@ public abstract class AbstractBidirectionalDBTypeConverter<V extends DataValue, 
         throws SQLException {
         if (cell == null || cell.isMissing()) {
             stmt.setNull(parameterIndex, getSQLType().getVendorTypeNumber());
+            return;
         }
         @SuppressWarnings("unchecked")
         V value = (V)cell;

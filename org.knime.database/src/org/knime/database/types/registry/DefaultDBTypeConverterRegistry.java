@@ -77,6 +77,7 @@ import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.converter.DefaultDB2KNIMETypeConverter;
 import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
+import org.knime.database.types.converter.GenericKNIMEDBTypeConverter;
 import org.knime.database.types.converter.bit.DBTypeConverterBit;
 import org.knime.database.types.converter.bit.DBTypeConverterBoolean;
 import org.knime.database.types.converter.character.DBTypeConverterString;
@@ -128,7 +129,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
         super();
         add(DEFAULT_KNIME2DB,
             //binary
-            //TODO: How to handle all different KNIME types in one converter
+            //TODO: How to handle all different KNIME types in one converterDataType knimeType
 
             //bit
             DBTypeConverterBoolean.INSTANCE,
@@ -145,6 +146,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
 
             //numeric
             DBTypeConverterDouble.INSTANCE, DBTypeConverterInteger.INSTANCE, DBTypeConverterLong.INSTANCE);
+        add((KNIME2DBTypeConverterFactory[])GenericKNIMEDBTypeConverter.getDefaultConverter());
         add(DEFAULT_DB2KNIME,
             //binary
             //TODO: How to handle all different KNIME types in one converter
@@ -166,6 +168,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
             DBTypeConverterDecimal.INSTANCE, DBTypeConverterDouble.INSTANCE, DBTypeConverterFloat.INSTANCE,
             DBTypeConverterInteger.INSTANCE, DBTypeConverterLong.INSTANCE, DBTypeConverterNumeric.INSTANCE,
             DBTypeConverterReal.INSTANCE, DBTypeConverterSmallInt.INSTANCE, DBTypeConverterTinyInt.INSTANCE);
+        add((DB2KNIMETypeConverterFactory[])GenericKNIMEDBTypeConverter.getDefaultConverter());
     }
 
     /**

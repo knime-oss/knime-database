@@ -194,10 +194,10 @@ public class DBDataPortObject extends DBSessionPortObject {
      */
     @Override
     public JComponent[] getViews() {
-        return new JComponent[]{firstPanel(), getDBSessionInfoView(), new DBDataObjectView(m_data)};
+        return new JComponent[]{tablePreviewView(), getDBSessionInfoView(), new DBDataObjectView(m_data)};
     }
 
-    private JPanel firstPanel() {
+    private JPanel tablePreviewView() {
 
         final JPanel panel = new JPanel(new BorderLayout());
         @SuppressWarnings("serial")

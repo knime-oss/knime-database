@@ -86,7 +86,8 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     @Override
     public List<DBAggregationFunction> getCompatibleFunctions(final DataType type, final boolean sorted) {
-        final Collection<DBAggregationFunction> aggregationFunctions = m_aggregationFunctionRegistry.getAggregationFunctions();
+        final Collection<DBAggregationFunction> aggregationFunctions =
+            m_aggregationFunctionRegistry.getAggregationFunctions();
         final List<DBAggregationFunction> compatible = new ArrayList<>(aggregationFunctions.size());
         for (DBAggregationFunction function : aggregationFunctions) {
             if (type == null || function.isCompatible(type)) {
@@ -112,7 +113,8 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     @Override
     public DBAggregationFunction getDefaultFunction(final DataType type) {
-        final Collection<DBAggregationFunction> aggregationFunctions = m_aggregationFunctionRegistry.getAggregationFunctions();
+        final Collection<DBAggregationFunction> aggregationFunctions =
+            m_aggregationFunctionRegistry.getAggregationFunctions();
         for (DBAggregationFunction function : aggregationFunctions) {
             if (function.isCompatible(type)) {
                 return function;

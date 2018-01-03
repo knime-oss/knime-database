@@ -72,7 +72,6 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentColumnFilter;
 import org.knime.core.node.defaultnodesettings.DialogComponentStringSelection;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
-import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.DataValueColumnFilter;
 import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
@@ -95,11 +94,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
     private final JTabbedPane m_tabs;
 
-    private final SettingsModelFilterString m_groupByCols = DBPivotNodeModel.createGroupByModel();
-
-    private final SettingsModelFilterString m_pivotCols = DBPivotNodeModel.createPivotModel();
-
-    private final SettingsModelString m_columnNamePolicy = DBPivotNodeModel.createPolicyModel();
+    private final DBPivotConfig m_config = new DBPivotConfig();
 
     private final DialogComponentColumnFilter m_groupCol;
 
@@ -115,6 +110,11 @@ final class DBPivotNodeDialog extends NodeDialogPane {
      */
     @SuppressWarnings({"unchecked"})
     DBPivotNodeDialog() {
+
+        final SettingsModelFilterString groupByCols = m_config.getGroupByCols();
+
+        final SettingsModelFilterString pivotCols = m_config.getPivotCols();
+
         //create the root tab
         m_tabs = new JTabbedPane();
         m_tabs.setBorder(BorderFactory.createTitledBorder(""));
@@ -122,12 +122,12 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
         //The group column box
         m_groupCol =
-            new DialogComponentColumnFilter(m_groupByCols, 0, false, new DataValueColumnFilter(DataValue.class), false);
+            new DialogComponentColumnFilter(groupByCols, 0, false, new DataValueColumnFilter(DataValue.class), false);
         m_groupCol.setIncludeTitle(" Group column(s) ");
         m_groupCol.setExcludeTitle(" Available column(s) ");
         //we are only interested in showing the invalid include columns
         m_groupCol.setShowInvalidIncludeColumns(true);
-        m_groupByCols.addChangeListener(new ChangeListener() {
+        groupByCols.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(final ChangeEvent e) {
                 //remove all group columns from the aggregation column list
@@ -142,12 +142,12 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
         // The pivot tab
         m_pivotCol =
-            new DialogComponentColumnFilter(m_pivotCols, 0, false, new DataValueColumnFilter(DataValue.class), false);
+            new DialogComponentColumnFilter(pivotCols, 0, false, new DataValueColumnFilter(DataValue.class), false);
         m_pivotCol.setIncludeTitle(" Pivot column(s) ");
         m_pivotCol.setExcludeTitle(" Available column(s) ");
         //we are only interested in showing the invalid include columns
         m_pivotCol.setShowInvalidIncludeColumns(true);
-        m_pivotCols.addChangeListener(new ChangeListener() {
+        pivotCols.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(final ChangeEvent e) {
                 //remove all pivot columns from the aggregation column list
@@ -204,8 +204,8 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         c.gridy = 0;
         c.anchor = GridBagConstraints.FIRST_LINE_START;
         c.fill = GridBagConstraints.NONE;
-        final DialogComponentStringSelection colNamePolicy = new DialogComponentStringSelection(m_columnNamePolicy,
-            "Column naming:", ColumnNamePolicy.getPolicyLabels());
+        final DialogComponentStringSelection colNamePolicy = new DialogComponentStringSelection(
+            m_config.getColumnNamePolicy(), "Column naming:", ColumnNamePolicy.getPolicyLabels());
         panel.add(colNamePolicy.getComponentPanel(), c);
         return panel;
     }
@@ -217,8 +217,8 @@ final class DBPivotNodeDialog extends NodeDialogPane {
      */
     private final void columnsChanged() {
         List<String> colToExludeAggregation = new LinkedList<>();
-        colToExludeAggregation.addAll(m_groupByCols.getIncludeList());
-        colToExludeAggregation.addAll(m_pivotCols.getIncludeList());
+        colToExludeAggregation.addAll(m_config.getGroupByCols().getIncludeList());
+        colToExludeAggregation.addAll(m_config.getPivotCols().getIncludeList());
         m_aggregationPanel.excludeColsChange(colToExludeAggregation);
     }
 
@@ -239,12 +239,10 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
         try {
             final DBAggregationFunctionProvider functionProvider =
-                    new DBAggregationFunctionProvider(aggregationFunctionRegistry);
+                new DBAggregationFunctionProvider(aggregationFunctionRegistry);
 
-            m_columnNamePolicy.loadSettingsFrom(settings);
-            final String dbType = dbSession.getDBType().getName();
+            m_config.loadSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
-
 
             m_descriptionTab.removeAll();
             final GridBagConstraints c = new GridBagConstraints();
@@ -269,7 +267,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         validateSettings(settings);
         m_groupCol.saveSettingsTo(settings);
         m_pivotCol.saveSettingsTo(settings);
-        m_columnNamePolicy.saveSettingsTo(settings);
+        m_config.saveSettingsForDialog(settings);
         m_aggregationPanel.saveSettingsTo(settings);
     }
 
@@ -284,7 +282,8 @@ final class DBPivotNodeDialog extends NodeDialogPane {
             throw new InvalidSettingsException(invalidInclPivotCols.size() + " invalid pivot columns found.");
         }
 
-        final ColumnNamePolicy columnNamePolicy = ColumnNamePolicy.getPolicy4Label(m_columnNamePolicy.getStringValue());
+        final ColumnNamePolicy columnNamePolicy =
+            ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
         if (columnNamePolicy == null) {
             throw new InvalidSettingsException("Invalid column name policy");
         }

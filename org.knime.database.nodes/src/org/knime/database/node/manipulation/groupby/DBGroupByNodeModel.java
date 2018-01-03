@@ -69,7 +69,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
-import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
@@ -93,53 +92,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
  */
 final class DBGroupByNodeModel extends DBNodeModel {
 
-    /**
-     * Config key for the add count star option.
-     */
-    static final String CFG_ADD_COUNT_STAR = "addCountStar";
-
-    /**
-     * Config key for the columns that will be grouped.
-     */
-    static final String CFG_GROUP_BY_COLUMNS = "groupByColumns";
-
-    /**
-     * Config key for the name policy of aggregated columns.
-     */
-    static final String CFG_COLUMN_NAME_POLICY = "columnNamePolicy";
-
-    /**
-     * Config key for the manual aggregation methods applied to the columns.
-     */
-    static final String CFG_AGGREGATION_FUNCTIONS = "manualAggregationFunctions";
-
-    /**
-     * Config key for the pattern based aggregation methods applied to the columns.
-     */
-    static final String CFG_PATTERN_AGGREGATION_FUNCTIONS = "patternAggregationFunctions";
-
-    /**
-     * Config key for the type based aggregation methods applied to the columns.
-     */
-    static final String CFG_TYPE_AGGREGATION_FUNCTIONS = "typeAggregationFunctions";
-
-    private final SettingsModelBoolean m_addCountStar = new SettingsModelBoolean(CFG_ADD_COUNT_STAR, false);
-
-    private final SettingsModelString m_countStarColName = createCountStarColNameModel();
-
-    /**
-     * @return the count star result column name
-     */
-    static SettingsModelString createCountStarColNameModel() {
-        final SettingsModelString model = new SettingsModelString("countStarColName", "COUNT(*)");
-        model.setEnabled(false);
-        return model;
-    }
-
-    private final SettingsModelFilterString m_groupByCols = new SettingsModelFilterString(CFG_GROUP_BY_COLUMNS);
-
-    private final SettingsModelString m_columnNamePolicy =
-        new SettingsModelString(CFG_COLUMN_NAME_POLICY, ColumnNamePolicy.getDefault().getLabel());
+    final DBGroupByConfig m_config = new DBGroupByConfig();
 
     private final List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use = new LinkedList<>();
 
@@ -157,15 +110,11 @@ final class DBGroupByNodeModel extends DBNodeModel {
      */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        super.saveSettingsTo(settings);
         if (m_settings != null) {
             m_settings.copyTo(settings);
         } else {
             //initialize the node settings
-            m_addCountStar.saveSettingsTo(settings);
-            m_countStarColName.saveSettingsTo(settings);
-            m_groupByCols.saveSettingsTo(settings);
-            m_columnNamePolicy.saveSettingsTo(settings);
+            m_config.saveSettings(settings);
         }
     }
 
@@ -174,20 +123,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
      */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.validateSettings(settings);
-        m_groupByCols.validateSettings(settings);
-        final boolean addCountStar =
-            ((SettingsModelBoolean)m_addCountStar.createCloneWithValidatedValue(settings)).getBooleanValue();
-        final String colName =
-            ((SettingsModelString)m_countStarColName.createCloneWithValidatedValue(settings)).getStringValue();
-        if (addCountStar && (colName == null || colName.isEmpty())) {
-            throw new IllegalArgumentException("Please specify the count(*) column name");
-        }
-        if (ColumnNamePolicy
-            .getPolicy4Label(((SettingsModelString)m_columnNamePolicy.createCloneWithValidatedValue(settings))
-                .getStringValue()) == null) {
-            throw new InvalidSettingsException("Invalid column name policy");
-        }
+        m_config.validateSettings(settings);
     }
 
     /**
@@ -195,11 +131,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
      */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.loadValidatedSettingsFrom(settings);
-        m_addCountStar.loadSettingsFrom(settings);
-        m_countStarColName.loadSettingsFrom(settings);
-        m_groupByCols.loadSettingsFrom(settings);
-        m_columnNamePolicy.loadSettingsFrom(settings);
+        m_config.loadSettings(settings);
         m_settings = new NodeSettings("copy");
         settings.copyTo(m_settings);
     }
@@ -212,7 +144,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         throws CanceledExecutionException, Exception {
         exec.setMessage("Retrieving metadata from database");
         final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
-        final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec);
+        final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec, false);
         final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
         return new PortObject[]{outObject};
     }
@@ -232,11 +164,13 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBAggregationFunctionProvider functionProvider =
             new DBAggregationFunctionProvider(aggregationFunctionRegistry);
 
+        final SettingsModelFilterString groupByCols = m_config.getGroupByCols();
+
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
-            .loadFunctions(m_settings, DBGroupByNodeModel.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
+            .loadFunctions(m_settings, DBGroupByConfig.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
         final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs = new ArrayList<>(1);
         final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
-        usedColNames.addAll(m_groupByCols.getIncludeList());
+        usedColNames.addAll(groupByCols.getIncludeList());
         m_aggregationFunction2Use.clear();
         for (DBColumnAggregationFunctionRow row : columnFunctions) {
             final DataColumnSpec columnSpec = row.getColumnSpec();
@@ -260,8 +194,10 @@ final class DBGroupByNodeModel extends DBNodeModel {
             usedColNames.add(row.getColumnSpec().getName());
             m_aggregationFunction2Use.add(row);
         }
+
+
         final List<DBPatternAggregationFunctionRow> patternFunctions = DBPatternAggregationFunctionRow
-            .loadFunctions(m_settings, CFG_PATTERN_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
+            .loadFunctions(m_settings, DBGroupByConfig.CFG_PATTERN_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
         if (tableSpec.getNumColumns() > usedColNames.size() && !patternFunctions.isEmpty()) {
             for (final DataColumnSpec spec : tableSpec) {
                 if (!usedColNames.contains(spec.getName())) {
@@ -279,8 +215,9 @@ final class DBGroupByNodeModel extends DBNodeModel {
                 }
             }
         }
+
         final List<DBDataTypeAggregationFunctionRow> typeFunctions = DBDataTypeAggregationFunctionRow
-            .loadFunctions(m_settings, CFG_TYPE_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
+            .loadFunctions(m_settings, DBGroupByConfig.CFG_TYPE_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
         //check if some columns are left
         if (tableSpec.getNumColumns() > usedColNames.size() && !typeFunctions.isEmpty()) {
             for (final DataColumnSpec spec : tableSpec) {
@@ -297,18 +234,19 @@ final class DBGroupByNodeModel extends DBNodeModel {
                 }
             }
         }
-        if (m_groupByCols.getIncludeList().isEmpty() && m_aggregationFunction2Use.isEmpty()
-            && !m_addCountStar.getBooleanValue()) {
+
+        if (groupByCols.getIncludeList().isEmpty() && m_aggregationFunction2Use.isEmpty()
+            && !m_config.getAddCountStar().getBooleanValue()) {
             throw new InvalidSettingsException(
                 "Please select at least one group or aggregation function or the " + "COUNT(*) option.");
         }
         if (!invalidColAggrs.isEmpty()) {
             setWarningMessage(invalidColAggrs.size() + " aggregation functions ignored due to incompatible columns.");
         }
-        //TODO boolean retrive
+
         DBDataPortObjectSpec resultSpec;
         try {
-            resultSpec = createDbOutSpec(dbSpec, new ExecutionMonitor());
+            resultSpec = createDbOutSpec(dbSpec, new ExecutionMonitor(), true);
         } catch (CanceledExecutionException e) {
             resultSpec = null;
         }
@@ -322,10 +260,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
      * @throws InvalidSettingsException if the current settings are invalid
      * @throws CanceledExecutionException if execution is canceled
      */
-    private DBDataPortObjectSpec createDbOutSpec(final DBDataPortObjectSpec inSpec, final ExecutionMonitor exec)
-        throws InvalidSettingsException, CanceledExecutionException {
-
-        // final boolean checkRetrieveMetadata
+    private DBDataPortObjectSpec createDbOutSpec(final DBDataPortObjectSpec inSpec, final ExecutionMonitor exec,
+        final boolean checkRetrieveMetadata) throws InvalidSettingsException, CanceledExecutionException {
 
         final DBSession session = inSpec.getDBSession();
         final DBDataObject data = inSpec.getData();
@@ -334,7 +270,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
         exec.setMessage("Retrieving result specification.");
 
-        final DBDataObject newData = createOutSpec(inSpec, newQuery, true, exec);
+        final DBDataObject newData = createOutSpec(inSpec, newQuery, checkRetrieveMetadata, exec);
         return new DBDataPortObjectSpec(session.getID(), newData);
         //return new DatabasePortObject(new DatabasePortObjectSpec(newData.getKNIMETableSpec(), (ModelContentRO) null));
     }
@@ -354,22 +290,25 @@ final class DBGroupByNodeModel extends DBNodeModel {
             buf.append(";");
         }
 
+        final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
+
         final String selectQuery = queries[queries.length - 1];
         // Build identifier for input table
         String tableName = "table_" + System.identityHashCode(this);
         final StringBuilder columnBuf = new StringBuilder();
-        final List<String> groupByCols = m_groupByCols.getIncludeList();
+        final List<String> groupByCols = m_config.getGroupByCols().getIncludeList();
         // Add group by columns
         for (int i = 0; i < groupByCols.size(); i++) {
             columnBuf.append(manipulator.quoteIdentifier(groupByCols.get(i)));
-            if (i + 1 < groupByCols.size() || m_aggregationFunction2Use.size() > 0
-                || m_addCountStar.getBooleanValue()) {
+            if (i + 1 < groupByCols.size() || m_aggregationFunction2Use.size() > 0 || addCountStar.getBooleanValue()) {
                 columnBuf.append(", ");
             }
         }
-        final ColumnNamePolicy columnNamePolicy = ColumnNamePolicy.getPolicy4Label(m_columnNamePolicy.getStringValue());
-        if (m_addCountStar.getBooleanValue()) {
-            columnBuf.append("COUNT(*) AS " + manipulator.quoteIdentifier(m_countStarColName.getStringValue()));
+        final ColumnNamePolicy columnNamePolicy =
+            ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
+        if (addCountStar.getBooleanValue()) {
+            columnBuf
+                .append("COUNT(*) AS " + manipulator.quoteIdentifier(m_config.getCountStarColName().getStringValue()));
             if (!m_aggregationFunction2Use.isEmpty()) {
                 columnBuf.append(", ");
             }
@@ -444,19 +383,21 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
         final List<DataColumnSpec> colSpecs = new ArrayList<>();
         // Add all group by columns
-        for (String col : m_groupByCols.getIncludeList()) {
+        for (String col : m_config.getGroupByCols().getIncludeList()) {
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(col);
             if (columnSpec == null) {
                 throw new InvalidSettingsException("Group column '" + col + "' not found in input table");
             }
             colSpecs.add(columnSpec);
         }
-        if (m_addCountStar.getBooleanValue()) {
+        if (m_config.getAddCountStar().getBooleanValue()) {
             //TODO
             //manipulator.getValidColumnName
-            colSpecs.add(new DataColumnSpecCreator(m_countStarColName.getStringValue(), LongCell.TYPE).createSpec());
+            colSpecs.add(
+                new DataColumnSpecCreator(m_config.getCountStarColName().getStringValue(), LongCell.TYPE).createSpec());
         }
-        final ColumnNamePolicy columnNamePolicy = ColumnNamePolicy.getPolicy4Label(m_columnNamePolicy.getStringValue());
+        final ColumnNamePolicy columnNamePolicy =
+            ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
         // Add aggregated columns
         for (int i = 0; i < m_aggregationFunction2Use.size(); i++) {
             final DBColumnAggregationFunctionRow row = m_aggregationFunction2Use.get(i);

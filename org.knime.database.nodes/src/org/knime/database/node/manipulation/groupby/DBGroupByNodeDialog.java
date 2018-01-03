@@ -93,33 +93,24 @@ import org.knime.database.statement.pivot.ColumnNamePolicy;
  */
 final class DBGroupByNodeDialog extends NodeDialogPane {
 
+    final DBGroupByConfig m_config = new DBGroupByConfig();
+
     private static final int DEFAULT_WIDTH = 680;
 
     private static final int DEFAULT_HEIGHT = 350;
 
     private final JTabbedPane m_tabs;
 
-    private final SettingsModelFilterString m_groupByCols =
-        new SettingsModelFilterString(DBGroupByNodeModel.CFG_GROUP_BY_COLUMNS);
-
-    private final SettingsModelString m_columnNamePolicy =
-        new SettingsModelString(DBGroupByNodeModel.CFG_COLUMN_NAME_POLICY, ColumnNamePolicy.getDefault().getLabel());
-
     private final DialogComponentColumnFilter m_groupCol;
 
     private final DBColumnAggregationFunctionPanel m_aggregationPanel =
-        new DBColumnAggregationFunctionPanel(DBGroupByNodeModel.CFG_AGGREGATION_FUNCTIONS);
+        new DBColumnAggregationFunctionPanel(DBGroupByConfig.CFG_AGGREGATION_FUNCTIONS);
 
     private final DBPatternAggregationFunctionPanel m_patternPanel =
-        new DBPatternAggregationFunctionPanel(DBGroupByNodeModel.CFG_PATTERN_AGGREGATION_FUNCTIONS);
+        new DBPatternAggregationFunctionPanel(DBGroupByConfig.CFG_PATTERN_AGGREGATION_FUNCTIONS);
 
     private final DBDataTypeAggregationFunctionPanel m_typePanel =
-        new DBDataTypeAggregationFunctionPanel(DBGroupByNodeModel.CFG_TYPE_AGGREGATION_FUNCTIONS);
-
-    private final SettingsModelBoolean m_addCountStar =
-        new SettingsModelBoolean(DBGroupByNodeModel.CFG_ADD_COUNT_STAR, false);
-
-    private final SettingsModelString m_countStarColName = DBGroupByNodeModel.createCountStarColNameModel();
+        new DBDataTypeAggregationFunctionPanel(DBGroupByConfig.CFG_TYPE_AGGREGATION_FUNCTIONS);
 
     private final JPanel m_descriptionTab = new JPanel(new GridBagLayout());
 
@@ -128,25 +119,30 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
      */
     @SuppressWarnings("unchecked")
     DBGroupByNodeDialog() {
-        m_addCountStar.addChangeListener(new ChangeListener() {
+
+        final SettingsModelFilterString groupByCols = m_config.getGroupByCols();
+        final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
+        final SettingsModelString countStarColName = m_config.getCountStarColName();
+
+        addCountStar.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(final ChangeEvent e) {
-                m_countStarColName.setEnabled(m_addCountStar.getBooleanValue());
+                countStarColName.setEnabled(addCountStar.getBooleanValue());
             }
         });
-        m_countStarColName.setEnabled(m_addCountStar.getBooleanValue());
+        countStarColName.setEnabled(addCountStar.getBooleanValue());
         //create the root tab
         m_tabs = new JTabbedPane();
         m_tabs.setBorder(BorderFactory.createTitledBorder(""));
         m_tabs.setOpaque(true);
         //The group column box
-        m_groupCol = new DialogComponentColumnFilter(m_groupByCols, 0, false,
+        m_groupCol = new DialogComponentColumnFilter(groupByCols, 0, false,
             new ColumnFilterPanel.ValueClassFilter(DataValue.class), false);
         m_groupCol.setIncludeTitle(" Group column(s) ");
         m_groupCol.setExcludeTitle(" Available column(s) ");
         //we are only interested in showing the invalid include columns
         m_groupCol.setShowInvalidIncludeColumns(true);
-        m_groupByCols.addChangeListener(new ChangeListener() {
+        groupByCols.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(final ChangeEvent e) {
                 //remove all group columns from the aggregation column list
@@ -205,13 +201,15 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         c.gridy = 0;
         c.anchor = GridBagConstraints.FIRST_LINE_START;
         c.fill = GridBagConstraints.NONE;
-        final DialogComponentStringSelection colNamePolicy = new DialogComponentStringSelection(m_columnNamePolicy,
-            "Column naming:", ColumnNamePolicy.getPolicyLabels());
+        final DialogComponentStringSelection colNamePolicy = new DialogComponentStringSelection(
+            m_config.getColumnNamePolicy(), "Column naming:", ColumnNamePolicy.getPolicyLabels());
         panel.add(colNamePolicy.getComponentPanel(), c);
         c.gridx++;
-        panel.add(new DialogComponentBoolean(m_addCountStar, "Add COUNT(*)").getComponentPanel(), c);
+        panel.add(new DialogComponentBoolean(m_config.getAddCountStar(), "Add COUNT(*)").getComponentPanel(), c);
         c.gridx++;
-        panel.add(new DialogComponentString(m_countStarColName, "column name: ", true, 15).getComponentPanel(), c);
+        panel.add(
+            new DialogComponentString(m_config.getCountStarColName(), "column name: ", true, 15).getComponentPanel(),
+            c);
         return panel;
     }
 
@@ -219,7 +217,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
      * Synchronizes the available aggregation column list and the selected group columns.
      */
     private final void columnsChanged() {
-        excludeColumns(m_groupByCols.getIncludeList());
+        excludeColumns(m_config.getGroupByCols().getIncludeList());
     }
 
     /**
@@ -244,17 +242,16 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         final DataTableSpec spec = dbspec.getData().getKNIMETableSpec();
         try {
 
-            final DBAggregationFunctionRegistry aggregationFunctionRegistry = null;
+            final DBAggregationFunctionRegistry aggregationFunctionRegistry =
+                dbspec.getDBSession().getAggregationFunctionRegistry();
 
             final DBAggregationFunctionProvider functionProvider =
                 new DBAggregationFunctionProvider(aggregationFunctionRegistry);
 
-            m_columnNamePolicy.loadSettingsFrom(settings);
+            m_config.loadSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
             m_patternPanel.loadSettingsFrom(settings, functionProvider, spec);
             m_typePanel.loadSettingsFrom(settings, functionProvider, spec);
-            m_addCountStar.loadSettingsFrom(settings);
-            m_countStarColName.loadSettingsFrom(settings);
             m_descriptionTab.removeAll();
             final GridBagConstraints c = new GridBagConstraints();
             c.anchor = GridBagConstraints.CENTER;
@@ -276,23 +273,18 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         validateSettings(settings);
         m_groupCol.saveSettingsTo(settings);
-        m_columnNamePolicy.saveSettingsTo(settings);
         m_aggregationPanel.saveSettingsTo(settings);
         m_patternPanel.saveSettingsTo(settings);
         m_typePanel.saveSettingsTo(settings);
-        m_addCountStar.saveSettingsTo(settings);
-        m_countStarColName.saveSettingsTo(settings);
+        m_config.saveSettingsForDialog(settings);
     }
 
     private void validateSettings(final NodeSettingsWO settings) throws InvalidSettingsException {
         //check if the dialog contains invalid group columns
+        m_config.validateSettingsForDialog(settings);
         final Set<String> invalidInclCols = m_groupCol.getInvalidIncludeColumns();
         if (invalidInclCols != null && !invalidInclCols.isEmpty()) {
             throw new InvalidSettingsException(invalidInclCols.size() + " invalid group columns found.");
-        }
-        final ColumnNamePolicy columnNamePolicy = ColumnNamePolicy.getPolicy4Label(m_columnNamePolicy.getStringValue());
-        if (columnNamePolicy == null) {
-            throw new InvalidSettingsException("Invalid column name policy");
         }
         m_aggregationPanel.validate();
         m_patternPanel.validate();

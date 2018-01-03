@@ -74,7 +74,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
     private final TypeConverterHelper<SQLType, DataType> m_typeConverterHelper = new SQLToDataTypeConverterHelper();
 
-    private final TypeConverterDialogComponent<SQLType, DataType> m_typeConverter =
+    private final TypeConverterDialogComponent<SQLType, DataType> m_typeConverterDialog =
         new TypeConverterDialogComponent<>(m_config.getTypeConverterModel(), m_typeConverterHelper);
 
     /**
@@ -82,7 +82,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
      *
      */
     public DBReaderNodeDialog() {
-        addDialogComponent(m_typeConverter);
+        addDialogComponent(m_typeConverterDialog);
     }
 
     /**
@@ -97,7 +97,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         }
 
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)specs[0];
-        m_typeConverter.setDBTypeConverterRegistry(sessionSpec.getDBSession().getTypeConverterRegistry());
+        m_typeConverterDialog.setDBTypeConverterRegistry(sessionSpec.getDBSession().getTypeConverterRegistry());
 
         m_config.loadSettingsForDialog(settings, specs);
     }

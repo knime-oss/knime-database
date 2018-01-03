@@ -65,8 +65,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
-import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
@@ -109,11 +107,7 @@ final class DBPivotNodeModel extends DBNodeModel {
      */
     static final String CFG_AGGREGATION_FUNCTIONS = "manualAggregationFunctions";
 
-    private final SettingsModelFilterString m_groupByCols = createGroupByModel();
-
-    private final SettingsModelFilterString m_pivotCols = createPivotModel();
-
-    private final SettingsModelString m_columnNamePolicy = createPolicyModel();
+    private final DBPivotConfig m_config = new DBPivotConfig();
 
     private final List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use = new LinkedList<>();
 
@@ -124,18 +118,6 @@ final class DBPivotNodeModel extends DBNodeModel {
      */
     protected DBPivotNodeModel() {
         super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
-    }
-
-    static SettingsModelFilterString createGroupByModel() {
-        return new SettingsModelFilterString("groupByColumns");
-    }
-
-    static SettingsModelFilterString createPivotModel() {
-        return new SettingsModelFilterString("pivotColumns");
-    }
-
-    static SettingsModelString createPolicyModel() {
-        return new SettingsModelString("columnNamePolicy", ColumnNamePolicy.getDefault().getLabel());
     }
 
     /**
@@ -169,8 +151,8 @@ final class DBPivotNodeModel extends DBNodeModel {
         final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs = new ArrayList<>(1);
         final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
 
-        usedColNames.addAll(m_groupByCols.getIncludeList());
-        usedColNames.addAll(m_pivotCols.getIncludeList());
+        usedColNames.addAll(m_config.getGroupByCols().getIncludeList());
+        usedColNames.addAll(m_config.getPivotCols().getIncludeList());
         m_aggregationFunction2Use.clear();
 
         for (DBColumnAggregationFunctionRow row : columnFunctions) {
@@ -216,11 +198,11 @@ final class DBPivotNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("No aggregation columns selected.");
         }
 
-        if (m_groupByCols.getIncludeList().isEmpty()) {
+        if (m_config.getGroupByCols().getIncludeList().isEmpty()) {
             setWarningMessage("No grouping column included. Aggregate complete table");
         }
 
-        if (m_pivotCols.getIncludeList().isEmpty()) {
+        if (m_config.getPivotCols().getIncludeList().isEmpty()) {
             throw new InvalidSettingsException("No pivot columns selected.");
         }
 
@@ -268,10 +250,11 @@ final class DBPivotNodeModel extends DBNodeModel {
         final Map<DataColumnSpec, Set<Object>> pivotElements = getPivotElements(dbSession, data, exec);
 
         exec.setProgress(0.8, "Getting aggregation methods and columns.");
-        final List<String> groupByColumns = m_groupByCols.getIncludeList();
+        final List<String> groupByColumns = m_config.getGroupByCols().getIncludeList();
         final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
 
-        final ColumnNamePolicy pivotColPolicy = ColumnNamePolicy.getPolicy4Label(m_columnNamePolicy.getStringValue());
+        final ColumnNamePolicy pivotColPolicy =
+            ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
         final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(pivotColPolicy);
 
         PivotParameters pivotParameters =
@@ -294,7 +277,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
         final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
         final ExecutionMonitor subExec = exec.createSubProgress(0.7);
-        final List<String> pivotColumns = m_pivotCols.getIncludeList();
+        final List<String> pivotColumns = m_config.getPivotCols().getIncludeList();
         int counter = 1;
         for (String pivotColumn : pivotColumns) {
             subExec.setProgress(counter / (double)pivotColumns.size(), "Fetching unique values for column "
@@ -356,9 +339,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         if (m_settings != null) {
             m_settings.copyTo(settings);
         } else {
-            m_groupByCols.saveSettingsTo(settings);
-            m_pivotCols.saveSettingsTo(settings);
-            m_columnNamePolicy.saveSettingsTo(settings);
+            m_config.saveSettings(settings);
         }
     }
 
@@ -367,16 +348,7 @@ final class DBPivotNodeModel extends DBNodeModel {
      */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_groupByCols.validateSettings(settings);
-        m_pivotCols.validateSettings(settings);
-
-        SettingsModelString cloneSettings =
-            (SettingsModelString)m_columnNamePolicy.createCloneWithValidatedValue(settings);
-
-        String label = (cloneSettings).getStringValue();
-        if (ColumnNamePolicy.getPolicy4Label(label) == null) {
-            throw new InvalidSettingsException("Invalid column name policy");
-        }
+        m_config.validateSettings(settings);
     }
 
     /**
@@ -384,9 +356,7 @@ final class DBPivotNodeModel extends DBNodeModel {
      */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_groupByCols.loadSettingsFrom(settings);
-        m_pivotCols.loadSettingsFrom(settings);
-        m_columnNamePolicy.loadSettingsFrom(settings);
+        m_config.loadSettings(settings);
         m_settings = new NodeSettings("copy");
         settings.copyTo(m_settings);
     }

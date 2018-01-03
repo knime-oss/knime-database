@@ -159,9 +159,10 @@ public class DBReaderNodeModel extends DBNodeModel {
         final DBDataObject data = sessionSpec.getData();
 
         DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
-
+        //TODO add default converters if converter array is empty
         final List<String> knimeTypeConverterIds = m_config.getTypeConverterModel().getRows().stream()
             .map(row -> row.getTypeConverterId()).collect(Collectors.toList());
+
         int knimeTypeConverterIdsSize = knimeTypeConverterIds.size();
         DB2KNIMETypeConverterFactory[] converters = new DB2KNIMETypeConverterFactory[knimeTypeConverterIdsSize];
 

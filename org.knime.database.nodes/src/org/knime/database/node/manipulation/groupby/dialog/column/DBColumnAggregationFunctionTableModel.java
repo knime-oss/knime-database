@@ -44,58 +44,51 @@
  *
  */
 
-package org.knime.database.node.manipulation.groupby.pattern;
+package org.knime.database.node.manipulation.groupby.dialog.column;
 
-import java.awt.Component;
 import java.util.Collection;
 import java.util.LinkedList;
-import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-import org.knime.core.data.DataType;
 import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationTableModel;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
-
+import org.knime.core.data.DataType;
 
 /**
- * This {@link DefaultTableModel} holds all aggregation columns and their
- * aggregation method.
+ * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.
  *
  * @author Tobias Koetter, University of Konstanz
  */
-public class DBPatternAggregationFunctionTableModel
-    extends AbstractAggregationTableModel<DBAggregationFunction, DBPatternAggregationFunctionRow> {
+public class DBColumnAggregationFunctionTableModel
+    extends AbstractAggregationTableModel<DBAggregationFunction, DBColumnAggregationFunctionRow> {
 
     private static final long serialVersionUID = 1L;
-    private JPanel m_panel;
 
     /**
      * Constructor.
      */
-    public DBPatternAggregationFunctionTableModel() {
+    public DBColumnAggregationFunctionTableModel() {
         this(null);
     }
-    /**Constructor for class AggregationColumnTableModel.
+
+    /**
+     * Constructor for class AggregationColumnTableModel.
+     * 
      * @param provider {@link AggregationFunctionProvider}
      */
-    public DBPatternAggregationFunctionTableModel(final AggregationFunctionProvider<DBAggregationFunction> provider) {
-        super(new String[] {"Search pattern (double click to change)", "RegEx", "Aggregation (click to change)"},
-            new Class<?>[] {DBPatternAggregationFunctionRow.class, Boolean.class,
-            DBPatternAggregationFunctionRow.class}, false, provider);
+    public DBColumnAggregationFunctionTableModel(final AggregationFunctionProvider<DBAggregationFunction> provider) {
+        super(new String[]{"Column", "Aggregation (click to change)"},
+            new Class<?>[]{DBColumnAggregationFunctionRow.class, DBColumnAggregationFunctionRow.class}, false,
+            provider);
     }
 
     /**
      * @param type the type to check for compatibility
-     * @return indices of all rows that are compatible with the given type
-     * or an empty collection if none is compatible
+     * @return indices of all rows that are compatible with the given type or an empty collection if none is compatible
      */
     public Collection<Integer> getCompatibleRowIdxs(final DataType type) {
         return getRowIdxs(true, type);
@@ -103,8 +96,8 @@ public class DBPatternAggregationFunctionTableModel
 
     /**
      * @param type the type to check for compatibility
-     * @return indices of all rows that are not compatible with the given type
-     * or an empty collection if all are compatible
+     * @return indices of all rows that are not compatible with the given type or an empty collection if all are
+     *         compatible
      */
     public Collection<Integer> getNotCompatibleRowIdxs(final DataType type) {
         return getRowIdxs(false, type);
@@ -125,9 +118,9 @@ public class DBPatternAggregationFunctionTableModel
      * @param type the type to check for compatibility
      * @return <code>true</code> if the row contains a numerical column
      */
-    public boolean isCompatible(final int row, final DataType type) {
-        final AggregationFunctionRow<?> colAggr = getRow(row);
-        return colAggr.getFunction().isCompatible(type);
+    private boolean isCompatible(final int row, final DataType type) {
+        final DBColumnAggregationFunctionRow colAggr = getRow(row);
+        return type.isASuperTypeOf(colAggr.getColumnSpec().getType());
     }
 
     /**
@@ -138,13 +131,7 @@ public class DBPatternAggregationFunctionTableModel
         if (aValue == null) {
             return;
         }
-        if (columnIdx == 0) {
-            updatePattern(rowIdx, aValue.toString());
-        }
         if (columnIdx == 1) {
-            updateIsRegex(rowIdx, ((Boolean)aValue).booleanValue());
-        }
-        if (columnIdx == 2) {
             if (aValue instanceof AggregationFunction) {
                 updateFunction(rowIdx, (AggregationFunction)aValue);
             }
@@ -155,20 +142,8 @@ public class DBPatternAggregationFunctionTableModel
      * {@inheritDoc}
      */
     @Override
-    protected Object getValueAtRow(final int rowIdx, final int columnIndex) {
-        final DBPatternAggregationFunctionRow row = getRow(rowIdx);
-        switch (columnIndex) {
-            case 0:
-                return row;
-            case 1:
-                return Boolean.valueOf(row.isRegex());
-            case 2:
-                return row;
-
-            default:
-                break;
-        }
-        return null;
+    protected Object getValueAtRow(final int row, final int columnIndex) {
+        return getRow(row);
     }
 
     /**
@@ -181,65 +156,23 @@ public class DBPatternAggregationFunctionTableModel
         }
     }
 
-    private void updatePattern(final int rowIdx, final String inputPattern) {
-        final DBPatternAggregationFunctionRow old = getRow(rowIdx);
-        if (old.getInputPattern().equals(inputPattern)) {
-            //check if the method has changed
-            return;
-        }
-        updateRow(rowIdx, inputPattern, old.isRegex(), old.getFunction().getId(), old.isValid());
-    }
-
-    private void updateIsRegex(final int rowIdx, final boolean isRegex) {
-        final DBPatternAggregationFunctionRow old = getRow(rowIdx);
-        if (old.isRegex() == isRegex) {
-            //check if the method has changed
-            return;
-        }
-        updateRow(rowIdx, old.getInputPattern(), isRegex, old.getFunction().getId(), old.isValid());
-    }
-
+    /**
+     * @param row the row to update
+     * @param function the {@link DBColumnAggregationFunctionRow} to use
+     */
     private void updateFunction(final int row, final AggregationFunction function) {
-        final DBPatternAggregationFunctionRow old = getRow(row);
+        final DBColumnAggregationFunctionRow old = getRow(row);
         if (old.getFunction().getId().equals(function.getId())) {
             //check if the method has changed
             return;
         }
-        updateRow(row, old.getInputPattern(), old.isRegex(), function.getId(), old.isValid());
-    }
-
-    private void updateRow(final int row, final String pattern, final boolean isRegex,
-        final String functionId, final boolean isValid) {
-      //create a new operator each time it is updated to guarantee that
+        //create a new operator each time it is updated to guarantee that
         //each column has its own operator instance
-        final DBAggregationFunction methodClone = getAggregationFunctionProvider().getFunction(functionId);
-        final DBPatternAggregationFunctionRow regexAggregator =
-                new DBPatternAggregationFunctionRow(pattern, isRegex, methodClone);
-        if (!regexAggregator.isValid()) {
-            try {
-                Pattern.compile(pattern);
-            } catch (PatternSyntaxException e) {
-                final Component root = SwingUtilities.getRoot(m_panel);
-                JOptionPane.showMessageDialog(root, "<html><body><p>Invalid regular expression:</p><p>"
-                        + pattern + "</p><p>" + e.getDescription() + " at position " + e.getIndex() + "</p>",
-                    "Invalid regular expression", JOptionPane.ERROR_MESSAGE);
-            }
-        }
-        regexAggregator.setValid(isValid);
-        updateRow(row, regexAggregator);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean isCellEditable(final int row, final int columnIdx) {
-        final DBPatternAggregationFunctionRow operator = getRow(row);
-        if (!operator.isValid()) {
-            //only the pattern and the is regex option are editable if the row is invalid
-            return columnIdx == 0 || columnIdx == 1;
-        }
-        return super.isCellEditable(row, columnIdx);
+        final DBAggregationFunction cloneFunction = getAggregationFunctionProvider().getFunction(function.getId());
+        final DBColumnAggregationFunctionRow newRow =
+            new DBColumnAggregationFunctionRow(old.getColumnSpec(), cloneFunction);
+        newRow.setValid(old.isValid());
+        updateRow(row, newRow);
     }
 
     /**
@@ -248,11 +181,7 @@ public class DBPatternAggregationFunctionTableModel
     @Override
     protected boolean isEditable(final int row, final int columnIdx) {
         switch (columnIdx) {
-            case 0:
-                return true;
             case 1:
-                return true;
-            case 2:
                 return true;
             default:
                 return false;
@@ -275,12 +204,5 @@ public class DBPatternAggregationFunctionTableModel
     protected void updateInclMissing(final int row, final boolean inclMissingVals) {
         final AggregationFunctionRow<DBAggregationFunction> funcRow = getRow(row);
         funcRow.setInclMissingCells(inclMissingVals);
-    }
-
-    /**
-     * @param panel the {@link JPanel} this model is used in
-     */
-    public void setRootPanel(final JPanel panel) {
-        m_panel = panel;
     }
 }

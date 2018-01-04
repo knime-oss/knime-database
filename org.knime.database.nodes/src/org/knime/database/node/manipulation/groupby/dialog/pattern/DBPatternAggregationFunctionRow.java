@@ -46,7 +46,7 @@
  * History
  *   20.08.2014 (koetter): created
  */
-package org.knime.database.node.manipulation.groupby.pattern;
+package org.knime.database.node.manipulation.groupby.dialog.pattern;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -61,8 +61,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.api.aggregation.DBAggregationFunction;
-import org.knime.database.node.manipulation.groupby.AbstractDBAggregationFunctionRow;
-import org.knime.database.node.manipulation.groupby.DBAggregationFunctionProvider;
+import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationFunctionRow;
+import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
  *

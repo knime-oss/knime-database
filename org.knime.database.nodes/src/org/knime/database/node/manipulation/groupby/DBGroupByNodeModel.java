@@ -81,9 +81,10 @@ import org.knime.database.api.aggregation.InvalidAggregationFunction;
 import org.knime.database.api.session.DBSession;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.manipulation.groupby.column.DBColumnAggregationFunctionRow;
-import org.knime.database.node.manipulation.groupby.pattern.DBPatternAggregationFunctionRow;
-import org.knime.database.node.manipulation.groupby.type.DBDataTypeAggregationFunctionRow;
+import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
+import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
+import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggregationFunctionRow;
+import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionRow;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 

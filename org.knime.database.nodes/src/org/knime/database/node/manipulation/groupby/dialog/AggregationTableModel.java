@@ -43,7 +43,7 @@
  * -------------------------------------------------------------------
  */
 
-package org.knime.database.node.manipulation.groupby;
+package org.knime.database.node.manipulation.groupby.dialog;
 
 import java.util.List;
 

@@ -44,45 +44,45 @@
  *
  */
 
-package org.knime.database.node.manipulation.groupby.column;
+package org.knime.database.node.manipulation.groupby.dialog.type;
 
 import java.util.Collection;
 import java.util.LinkedList;
 
 import javax.swing.table.DefaultTableModel;
 
+import org.knime.core.data.DataType;
 import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationTableModel;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
-import org.knime.core.data.DataType;
 
 /**
  * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.
  *
  * @author Tobias Koetter, University of Konstanz
  */
-public class DBColumnAggregationFunctionTableModel
-    extends AbstractAggregationTableModel<DBAggregationFunction, DBColumnAggregationFunctionRow> {
+public class DBDataTypeAggregationFunctionTableModel
+    extends AbstractAggregationTableModel<DBAggregationFunction, DBDataTypeAggregationFunctionRow> {
 
     private static final long serialVersionUID = 1L;
 
     /**
      * Constructor.
      */
-    public DBColumnAggregationFunctionTableModel() {
+    public DBDataTypeAggregationFunctionTableModel() {
         this(null);
     }
 
     /**
      * Constructor for class AggregationColumnTableModel.
-     * 
+     *
      * @param provider {@link AggregationFunctionProvider}
      */
-    public DBColumnAggregationFunctionTableModel(final AggregationFunctionProvider<DBAggregationFunction> provider) {
-        super(new String[]{"Column", "Aggregation (click to change)"},
-            new Class<?>[]{DBColumnAggregationFunctionRow.class, DBColumnAggregationFunctionRow.class}, false,
+    public DBDataTypeAggregationFunctionTableModel(final AggregationFunctionProvider<DBAggregationFunction> provider) {
+        super(new String[]{"Data type", "Aggregation (click to change)"},
+            new Class<?>[]{DBDataTypeAggregationFunctionRow.class, DBDataTypeAggregationFunctionRow.class}, false,
             provider);
     }
 
@@ -118,9 +118,9 @@ public class DBColumnAggregationFunctionTableModel
      * @param type the type to check for compatibility
      * @return <code>true</code> if the row contains a numerical column
      */
-    private boolean isCompatible(final int row, final DataType type) {
-        final DBColumnAggregationFunctionRow colAggr = getRow(row);
-        return type.isASuperTypeOf(colAggr.getColumnSpec().getType());
+    public boolean isCompatible(final int row, final DataType type) {
+        final DBDataTypeAggregationFunctionRow colAggr = getRow(row);
+        return type.isASuperTypeOf(colAggr.getDataType());
     }
 
     /**
@@ -158,10 +158,10 @@ public class DBColumnAggregationFunctionTableModel
 
     /**
      * @param row the row to update
-     * @param function the {@link DBColumnAggregationFunctionRow} to use
+     * @param function the {@link DBDataTypeAggregationFunctionRow} to use
      */
     private void updateFunction(final int row, final AggregationFunction function) {
-        final DBColumnAggregationFunctionRow old = getRow(row);
+        final DBDataTypeAggregationFunctionRow old = getRow(row);
         if (old.getFunction().getId().equals(function.getId())) {
             //check if the method has changed
             return;
@@ -169,8 +169,8 @@ public class DBColumnAggregationFunctionTableModel
         //create a new operator each time it is updated to guarantee that
         //each column has its own operator instance
         final DBAggregationFunction cloneFunction = getAggregationFunctionProvider().getFunction(function.getId());
-        final DBColumnAggregationFunctionRow newRow =
-            new DBColumnAggregationFunctionRow(old.getColumnSpec(), cloneFunction);
+        final DBDataTypeAggregationFunctionRow newRow =
+            new DBDataTypeAggregationFunctionRow(old.getDataType(), cloneFunction);
         newRow.setValid(old.isValid());
         updateRow(row, newRow);
     }

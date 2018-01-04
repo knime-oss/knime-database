@@ -46,65 +46,62 @@
  * History
  *   20.08.2014 (koetter): created
  */
-package org.knime.database.node.manipulation.groupby.type;
+package org.knime.database.node.manipulation.groupby.dialog.column;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
+import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.database.api.aggregation.DBAggregationFunction;
-import org.knime.database.node.manipulation.groupby.AbstractDBAggregationFunctionRow;
-import org.knime.database.node.manipulation.groupby.DBAggregationFunctionProvider;
+import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationFunctionRow;
+import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  */
-public class DBDataTypeAggregationFunctionRow extends AbstractDBAggregationFunctionRow<DBAggregationFunction> {
+public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctionRow<DBAggregationFunction> {
 
-    private static final String CNFG_DATA_TYPE = "dataType";
+    private static final String CNFG_COL_NAMES = "columnName";
 
-    private final DataType m_type;
+    private static final String CNFG_COL_TYPES = "columnType";
+
+    private final DataColumnSpec m_col;
 
     /**
-     * @param type the {@link DataType} of the column to aggregate
+     * @param col the {@link DataColumnSpec} of the column to aggregate
      * @param function the {@link DBAggregationFunction} to use
      *
      */
-    public DBDataTypeAggregationFunctionRow(final DataType type, final DBAggregationFunction function) {
+    public DBColumnAggregationFunctionRow(final DataColumnSpec col, final DBAggregationFunction function) {
         super(function);
-        m_type = type;
+        m_col = col;
     }
 
     /**
-     * @return the {@link DataType} of the column to aggregate
+     * @return the {@link DataColumnSpec} of the column to aggregate
      */
-    public DataType getDataType() {
-        return m_type;
-    }
-
-    /**
-     * @param dataType {@link DataType} to check
-     * @return <code>true</code> if the given {@link DataType} is compatible to the user selected {@link DataType} of
-     *         this aggregator
-     */
-    public boolean isCompatibleType(final DataType dataType) {
-        return m_type.equals(dataType) || m_type.isASuperTypeOf(dataType);
+    public DataColumnSpec getColumnSpec() {
+        return m_col;
     }
 
     /**
      * @param settings {@link NodeSettingsWO}
      * @param key the config key
-     * @param rows the {@link DBDataTypeAggregationFunctionRow}s to save
+     * @param rows the {@link DBColumnAggregationFunctionRow}s to save
      */
     public static void saveFunctions(final NodeSettingsWO settings, final String key,
-        final List<DBDataTypeAggregationFunctionRow> rows) {
+        final List<DBColumnAggregationFunctionRow> rows) {
         if (key == null || key.isEmpty()) {
             throw new IllegalArgumentException("key must not be empty");
         }
@@ -117,8 +114,10 @@ public class DBDataTypeAggregationFunctionRow extends AbstractDBAggregationFunct
         final NodeSettingsWO root = settings.addNodeSettings(key);
         for (int i = 0, length = rows.size(); i < length; i++) {
             final NodeSettingsWO cfg = root.addNodeSettings("f_" + i);
-            final DBDataTypeAggregationFunctionRow row = rows.get(i);
-            cfg.addDataType(CNFG_DATA_TYPE, row.getDataType());
+            final DBColumnAggregationFunctionRow row = rows.get(i);
+            DataColumnSpec spec = row.getColumnSpec();
+            cfg.addString(CNFG_COL_NAMES, spec.getName());
+            cfg.addDataType(CNFG_COL_TYPES, spec.getType());
             AbstractDBAggregationFunctionRow.saveFunction(cfg, row.getFunction());
         }
     }
@@ -128,33 +127,45 @@ public class DBDataTypeAggregationFunctionRow extends AbstractDBAggregationFunct
      *
      * @param settings {@link NodeSettingsRO}
      * @param key the config key
-     * @param functionProvider the {@link DBAggregationFunctionProvider}
+     * @param functionProvider
      * @param tableSpec the input {@link DataTableSpec}
-     * @return {@link List} of {@link DBDataTypeAggregationFunctionRow}s
+     * @return {@link List} of {@link DBColumnAggregationFunctionRow}s
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public static List<DBDataTypeAggregationFunctionRow> loadFunctions(final NodeSettingsRO settings, final String key,
+    public static List<DBColumnAggregationFunctionRow> loadFunctions(final NodeSettingsRO settings, final String key,
         final DBAggregationFunctionProvider functionProvider, final DataTableSpec tableSpec)
         throws InvalidSettingsException {
         if (key == null || key.isEmpty()) {
             throw new IllegalArgumentException("key must not be null");
         }
+
         if (settings == null || !settings.containsKey(key)) {
             return Collections.emptyList();
         }
 
         final NodeSettingsRO root = settings.getNodeSettings(key);
         final Set<String> settingsKeys = root.keySet();
-        final List<DBDataTypeAggregationFunctionRow> colAggrList = new ArrayList<>(settingsKeys.size());
+        final List<DBColumnAggregationFunctionRow> colAggrList = new ArrayList<>(settingsKeys.size());
         for (String settingsKey : settingsKeys) {
             final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
-            final DataType dataType = cfg.getDataType(CNFG_DATA_TYPE);
+            final String colName = cfg.getString(CNFG_COL_NAMES);
+            final DataType colType = cfg.getDataType(CNFG_COL_TYPES);
+            final DataColumnSpec colSpec = new DataColumnSpecCreator(colName, colType).createSpec();
             DBAggregationFunction function =
                 AbstractDBAggregationFunctionRow.loadFunction(tableSpec, functionProvider, cfg);
-            final DBDataTypeAggregationFunctionRow aggrFunctionRow =
-                new DBDataTypeAggregationFunctionRow(dataType, function);
+            final DBColumnAggregationFunctionRow aggrFunctionRow =
+                new DBColumnAggregationFunctionRow(colSpec, function);
             colAggrList.add(aggrFunctionRow);
         }
         return colAggrList;
+    }
+
+    /**
+     * @param manipulator the {@link StatementManipulator}
+     * @param tableName the name of the table the column belongs to
+     * @return the sql fragment e.g. SUM(tableName.colname)
+     */
+    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName) {
+        return getFunction().getSQLFragment(manipulator, tableName, getColumnSpec().getName());
     }
 }

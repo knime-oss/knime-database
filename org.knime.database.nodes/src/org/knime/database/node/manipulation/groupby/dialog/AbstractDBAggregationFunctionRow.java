@@ -46,7 +46,7 @@
  * History
  *   20.08.2014 (koetter): created
  */
-package org.knime.database.node.manipulation.groupby;
+package org.knime.database.node.manipulation.groupby.dialog;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;

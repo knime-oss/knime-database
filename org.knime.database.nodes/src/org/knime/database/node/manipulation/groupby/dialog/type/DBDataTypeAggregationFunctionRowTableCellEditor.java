@@ -1,6 +1,5 @@
 /*
  * ------------------------------------------------------------------------
- *
  *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
@@ -41,53 +40,55 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * ---------------------------------------------------------------------
+ * -------------------------------------------------------------------
  *
- * History
- *   17.07.2014 (koetter): created
  */
-package org.knime.database.node.manipulation.groupby.pattern;
 
-import java.awt.Component;
+package org.knime.database.node.manipulation.groupby.dialog.type;
 
 import javax.swing.DefaultCellEditor;
 import javax.swing.JTable;
-import javax.swing.JTextField;
 
 import org.knime.core.data.DataType;
-import org.knime.database.node.manipulation.aggregation.AggregationMethod;
-import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator;
+import org.knime.database.api.aggregation.AggregationFunction;
+import org.knime.database.api.aggregation.AggregationFunctionProvider;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationFunctionTableCellEditor;
 
 /**
- * {@link DataTypeAggregator} table cell editor class that allows the user to choose from the supported
- * {@link AggregationMethod}s for {@link DataType} of the current {@link DataTypeAggregator}.
+ * Extends the {@link DefaultCellEditor} class to provide the cell editor.
  *
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
+ * @author Tobias Koetter, University of Konstanz
  * @since 2.11
  */
-public class DBPatternTableCellEditor extends DefaultCellEditor {
+public class DBDataTypeAggregationFunctionRowTableCellEditor
+    extends AbstractAggregationFunctionTableCellEditor<DBAggregationFunction, DBDataTypeAggregationFunctionRow> {
 
-    private static final long serialVersionUID = 1;
+    private static final long serialVersionUID = 1L;
 
-    /**Constructor for class AggregationMethodTableCellEditor.
+    /**
+     * @param provider might be <code>null</code>
      */
-    public DBPatternTableCellEditor() {
-        super(new JTextField());
+    public DBDataTypeAggregationFunctionRowTableCellEditor(
+        final AggregationFunctionProvider<DBAggregationFunction> provider) {
+        super(provider);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean isSelected,
-        final int row, final int column) {
-        final String val;
-        if (value instanceof DBPatternAggregationFunctionRow) {
-            final DBPatternAggregationFunctionRow method = (DBPatternAggregationFunctionRow)value;
-            val = method.getInputPattern();
-        } else {
-            val = value.toString();
-        }
-        return super.getTableCellEditorComponent(table, val, isSelected, row, column);
+    protected AggregationFunction getSelectedAggregationMethod(final JTable table,
+        final DBDataTypeAggregationFunctionRow row, final boolean isSelected, final int rowIdx, final int column) {
+        return row.getFunction();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected DataType getDataType(final JTable table, final DBDataTypeAggregationFunctionRow row,
+        final boolean isSelected, final int rowIdx, final int column) {
+        return row.getDataType();
     }
 }

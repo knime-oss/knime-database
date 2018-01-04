@@ -43,24 +43,19 @@
  * -------------------------------------------------------------------
  *
  */
-package org.knime.database.node.manipulation.groupby.pattern;
+package org.knime.database.node.manipulation.groupby.dialog.column;
 
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 
-import javax.swing.JButton;
-import javax.swing.JLabel;
+import javax.swing.JMenu;
 import javax.swing.JMenuItem;
-import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
@@ -68,20 +63,23 @@ import javax.swing.table.TableColumnModel;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.data.collection.CollectionCellFactory;
+import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.util.DataColumnSpecListCellRenderer;
+import org.knime.database.aggregation.function.CountDBAggregationFunction;
 import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.node.manipulation.aggregation.ColumnAggregator;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationPanel;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionAndRowTableCellRenderer;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
-import org.knime.database.node.manipulation.aggregation.dialogutil.BooleanCellRenderer;
-import org.knime.database.node.manipulation.groupby.DBAggregationFunctionProvider;
+import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
  * This class creates the aggregation column panel that allows the user to define the aggregation columns and their
@@ -89,19 +87,17 @@ import org.knime.database.node.manipulation.groupby.DBAggregationFunctionProvide
  *
  * @author Tobias Koetter, University of Konstanz
  */
-public class DBPatternAggregationFunctionPanel
-    extends AbstractAggregationPanel<DBPatternAggregationFunctionTableModel, DBPatternAggregationFunctionRow, String> {
+public class DBColumnAggregationFunctionPanel extends
+    AbstractAggregationPanel<DBColumnAggregationFunctionTableModel, DBColumnAggregationFunctionRow, DataColumnSpec> {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBPatternAggregationFunctionPanel.class);
-
-    private static final int REGEX_SIZE = 45;
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBColumnAggregationFunctionPanel.class);
 
     /** This field holds all columns of the input table. */
     private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
 
     private final String m_key;
 
-    private DBPatternAggregationFunctionRowTableCellEditor m_aggregationFunctionCellEditor;
+    private DBColumnAggregationFunctionRowTableCellEditor m_aggregationFunctionCellEditor;
 
     /**
      * {@inheritDoc}
@@ -127,6 +123,78 @@ public class DBPatternAggregationFunctionPanel
      * @param menu the menu to append the column selection section
      */
     private void createColumnSelectionMenu(final JPopupMenu menu) {
+        final Collection<DataType> existingTypes = getAllPresentTypes();
+        if (existingTypes.size() < 3) {
+            //create no sub menu if their are to few different types
+            for (final DataType type : existingTypes) {
+                if (type == DoubleCell.TYPE || type == StringCell.TYPE) {
+                    //skip the general and numerical types
+                    continue;
+                }
+                final JMenuItem selectCompatible = new JMenuItem("Select " + type.toString() + " columns");
+                selectCompatible.addActionListener(new ActionListener() {
+                    /**
+                     * {@inheritDoc}
+                     */
+                    @Override
+                    public void actionPerformed(final ActionEvent e) {
+                        selectCompatibleRows(type);
+                    }
+                });
+                menu.add(selectCompatible);
+            }
+        } else {
+            //create a column selection sub menu
+            final JMenu menuItem = new JMenu("Select all...");
+            final JMenuItem supportedMenu = menu.add(menuItem);
+            for (final DataType type : existingTypes) {
+                if (type == DoubleCell.TYPE) {
+                    //skip the general and numerical types
+                    continue;
+                }
+                final JMenuItem selectCompatible = new JMenuItem(type.toString() + " columns");
+                selectCompatible.addActionListener(new ActionListener() {
+                    /**
+                     * {@inheritDoc}
+                     */
+                    @Override
+                    public void actionPerformed(final ActionEvent e) {
+                        selectCompatibleRows(type);
+                    }
+                });
+                supportedMenu.add(selectCompatible);
+            }
+        }
+        //add the select numerical columns entry if they are available
+        final Collection<Integer> numericIdxs = getTableModel().getCompatibleRowIdxs(DoubleCell.TYPE);
+        if (numericIdxs != null && !numericIdxs.isEmpty()) {
+            final JMenuItem selectNoneNumerical = new JMenuItem("Select all numerical columns");
+            selectNoneNumerical.addActionListener(new ActionListener() {
+                /**
+                 * {@inheritDoc}
+                 */
+                @Override
+                public void actionPerformed(final ActionEvent e) {
+                    updateSelection(numericIdxs);
+                }
+            });
+            menu.add(selectNoneNumerical);
+        }
+        //add the select none numerical columns entry if they are available
+        final Collection<Integer> nonNumericIdxs = getTableModel().getNotCompatibleRowIdxs(DoubleCell.TYPE);
+        if (nonNumericIdxs != null && !nonNumericIdxs.isEmpty()) {
+            final JMenuItem selectNoneNumerical = new JMenuItem("Select all non-numerical columns");
+            selectNoneNumerical.addActionListener(new ActionListener() {
+                /**
+                 * {@inheritDoc}
+                 */
+                @Override
+                public void actionPerformed(final ActionEvent e) {
+                    updateSelection(nonNumericIdxs);
+                }
+            });
+            menu.add(selectNoneNumerical);
+        }
         //add the select all columns entry
         final JMenuItem selectAll = new JMenuItem("Select all columns");
         selectAll.addActionListener(new ActionListener() {
@@ -142,6 +210,18 @@ public class DBPatternAggregationFunctionPanel
     }
 
     /**
+     * @return all {@link DataType}s with at least one row in the table
+     */
+    private Collection<DataType> getAllPresentTypes() {
+        final List<DBColumnAggregationFunctionRow> rows = getTableModel().getRows();
+        final Set<DataType> types = new HashSet<>();
+        for (DBColumnAggregationFunctionRow row : rows) {
+            types.add(row.getColumnSpec().getType());
+        }
+        return types;
+    }
+
+    /**
      * Adds the aggregation method section to the given menu. This section allows the user to set an aggregation method
      * for all selected columns.
      *
@@ -154,8 +234,7 @@ public class DBPatternAggregationFunctionPanel
             menu.add(noneSelected);
             return;
         }
-        final List<DBAggregationFunction> methodList =
-            getTableModel().getAggregationFunctionProvider().getFunctions(true);
+        final List<DBAggregationFunction> methodList = getMethods4SelectedItems();
         //we need no sub menu for a single group
         for (final DBAggregationFunction method : methodList) {
             final JMenuItem methodItem = new JMenuItem(method.getLabel());
@@ -174,84 +253,12 @@ public class DBPatternAggregationFunctionPanel
     }
 
     /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected Component createListComponent(final String title) {
-        return null;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected Component createButtonComponent() {
-        final JButton addRegexButton = new JButton("Add");
-        addRegexButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                final List<DBPatternAggregationFunctionRow> rows = new LinkedList<>();
-                rows.add(new DBPatternAggregationFunctionRow(".*", true,
-                    getTableModel().getAggregationFunctionProvider().getDefaultFunction(StringCell.TYPE)));
-                addRows(rows);
-            }
-        });
-        final JButton removeSelectedButton = new JButton("Remove");
-        removeSelectedButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                onRemIt();
-            }
-        });
-        final JButton removeAllButton = new JButton("Remove all");
-        removeAllButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                onRemAll();
-            }
-        });
-        final int width =
-            Math.max(Math.max(addRegexButton.getPreferredSize().width, removeSelectedButton.getPreferredSize().width),
-                removeAllButton.getPreferredSize().width);
-        final Dimension dimension = new Dimension(width, 150);
-        final JPanel panel = new JPanel(new GridBagLayout());
-        panel.setPreferredSize(dimension);
-        panel.setMaximumSize(dimension);
-        panel.setMinimumSize(dimension);
-        final GridBagConstraints c = new GridBagConstraints();
-        c.fill = GridBagConstraints.VERTICAL;
-        c.weightx = 0;
-        c.weighty = 0;
-        c.anchor = GridBagConstraints.PAGE_START;
-        c.gridx = 0;
-        c.gridy = 0;
-        panel.add(addRegexButton, c);
-        c.gridy++;
-        c.weighty = 1;
-        c.anchor = GridBagConstraints.CENTER;
-        panel.add(new JLabel(), c);
-        c.weighty = 0;
-        c.anchor = GridBagConstraints.CENTER;
-        c.gridy++;
-        panel.add(removeSelectedButton, c);
-        c.gridy++;
-        c.weighty = 1;
-        c.anchor = GridBagConstraints.CENTER;
-        panel.add(new JLabel(), c);
-        c.weighty = 0;
-        c.anchor = GridBagConstraints.PAGE_END;
-        c.gridy++;
-        panel.add(removeAllButton, c);
-        return panel;
-    }
-
-    /**
      * Constructor for class AggregationColumnPanel.
      *
      * @param key the unique settings key
      *
      */
-    public DBPatternAggregationFunctionPanel(final String key) {
+    public DBColumnAggregationFunctionPanel(final String key) {
         this(" Aggregation settings ", key);
     }
 
@@ -259,15 +266,14 @@ public class DBPatternAggregationFunctionPanel
      * @param title the title of the border or <code>null</code> for no border
      * @param key the unique settings key
      */
-    public DBPatternAggregationFunctionPanel(final String title, final String key) {
+    public DBColumnAggregationFunctionPanel(final String title, final String key) {
         super(title, " Available columns ", new DataColumnSpecListCellRenderer(),
             " To change multiple columns use right mouse click for context menu. ",
-            new DBPatternAggregationFunctionTableModel());
+            new DBColumnAggregationFunctionTableModel());
         if (key == null) {
             throw new IllegalArgumentException("key must not be null");
         }
         m_key = key;
-        getTableModel().setRootPanel(getComponentPanel());
     }
 
     /**
@@ -284,22 +290,19 @@ public class DBPatternAggregationFunctionPanel
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
         columnModel.getColumn(0).setCellRenderer(
-            new AggregationFunctionRowTableCellRenderer<>(new ValueRenderer<DBPatternAggregationFunctionRow>() {
+            new AggregationFunctionRowTableCellRenderer<>(new ValueRenderer<DBColumnAggregationFunctionRow>() {
                 @Override
                 public void renderComponent(final DefaultTableCellRenderer c,
-                    final DBPatternAggregationFunctionRow row) {
-                    c.setText(row.getInputPattern());
+                    final DBColumnAggregationFunctionRow row) {
+                    final DataColumnSpec spec = row.getColumnSpec();
+                    c.setText(spec.getName());
+                    c.setIcon(spec.getType().getIcon());
                 }
             }, true, "Double click to remove column. Right mouse click for context menu."));
-        columnModel.getColumn(0).setCellEditor(new DBPatternTableCellEditor());
-        columnModel.getColumn(1)
-            .setCellRenderer(new BooleanCellRenderer("Tick if the pattern is a regular expression"));
-        columnModel.getColumn(1).setMinWidth(REGEX_SIZE);
-        columnModel.getColumn(1).setMaxWidth(REGEX_SIZE);
-        m_aggregationFunctionCellEditor = new DBPatternAggregationFunctionRowTableCellEditor(null);
-        columnModel.getColumn(2).setCellEditor(m_aggregationFunctionCellEditor);
-        columnModel.getColumn(2).setCellRenderer(new AggregationFunctionAndRowTableCellRenderer());
-        columnModel.getColumn(0).setPreferredWidth(250);
+        m_aggregationFunctionCellEditor = new DBColumnAggregationFunctionRowTableCellEditor(null);
+        columnModel.getColumn(1).setCellEditor(m_aggregationFunctionCellEditor);
+        columnModel.getColumn(1).setCellRenderer(new AggregationFunctionAndRowTableCellRenderer());
+        columnModel.getColumn(0).setPreferredWidth(170);
         columnModel.getColumn(1).setPreferredWidth(150);
     }
 
@@ -344,10 +347,32 @@ public class DBPatternAggregationFunctionPanel
     }
 
     /**
+     * @param excludeColNames the name of all columns that should be excluded from the aggregation panel
+     */
+    public void excludeColsChange(final Collection<String> excludeColNames) {
+        final Set<String> excludeColNameSet = new HashSet<>(excludeColNames);
+        final List<DataColumnSpec> newList = new LinkedList<>();
+        //include all columns that are not in the exclude list
+        for (final DataColumnSpec colSpec : m_avAggrColSpecs) {
+            if (!excludeColNameSet.contains(colSpec.getName())) {
+                newList.add(colSpec);
+            }
+        }
+        final List<DBColumnAggregationFunctionRow> oldAggregators = getTableModel().getRows();
+        final List<DBColumnAggregationFunctionRow> newAggregators = new LinkedList<>();
+        for (final DBColumnAggregationFunctionRow aggregator : oldAggregators) {
+            if (!excludeColNameSet.contains(aggregator.getColumnSpec().getName())) {
+                newAggregators.add(aggregator);
+            }
+        }
+        initialize(newList, newAggregators, getInputTableSpec());
+    }
+
+    /**
      * @param settings the settings object to write to
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
-        DBPatternAggregationFunctionRow.saveFunctions(settings, m_key, getTableModel().getRows());
+        DBColumnAggregationFunctionRow.saveFunctions(settings, m_key, getTableModel().getRows());
     }
 
     /**
@@ -359,7 +384,7 @@ public class DBPatternAggregationFunctionPanel
     public void loadSettingsFrom(final NodeSettingsRO settings, final DBAggregationFunctionProvider functionProvider,
         final DataTableSpec spec) throws InvalidSettingsException {
         setAggregationFunctionProvider(functionProvider);
-        initialize(spec, DBPatternAggregationFunctionRow.loadFunctions(settings, m_key, functionProvider, spec));
+        initialize(spec, DBColumnAggregationFunctionRow.loadFunctions(settings, m_key, functionProvider, spec));
     }
 
     /**
@@ -367,17 +392,18 @@ public class DBPatternAggregationFunctionPanel
      */
     @Override
     public void validate() throws InvalidSettingsException {
-        final List<DBPatternAggregationFunctionRow> rows = getTableModel().getRows();
-        for (final DBPatternAggregationFunctionRow row : rows) {
+        final List<DBColumnAggregationFunctionRow> rows = getTableModel().getRows();
+        for (final DBColumnAggregationFunctionRow row : rows) {
             DBAggregationFunction function = row.getFunction();
             try {
                 function.validate();
             } catch (InvalidSettingsException e) {
-                throw new InvalidSettingsException(
-                    "Exception for pattern '" + row.getInputPattern() + "': " + e.getMessage());
+                throw new InvalidSettingsException("Exception for column '" + row.getColumnSpec().getName()
+                    + "' and function '" + function.getLabel() + "': " + e.getMessage());
             }
             if (!row.isValid()) {
-                throw new InvalidSettingsException("Row for pattern '" + row.getInputPattern() + "' is invalid.");
+                throw new InvalidSettingsException("Row for column '" + row.getColumnSpec().getName()
+                    + "' and function '" + function.getLabel() + "' is invalid.");
             }
         }
 
@@ -389,26 +415,57 @@ public class DBPatternAggregationFunctionPanel
      * @param spec the {@link DataTableSpec} of the input table
      * @param colAggrs the {@link List} of {@link ColumnAggregator}s that are initially used
      */
-    public void initialize(final DataTableSpec spec, final List<DBPatternAggregationFunctionRow> colAggrs) {
+    public void initialize(final DataTableSpec spec, final List<DBColumnAggregationFunctionRow> colAggrs) {
         m_avAggrColSpecs.clear();
-        //remove all invalid column aggregator
-        final List<DBPatternAggregationFunctionRow> colAggrs2Use = new ArrayList<>(colAggrs.size());
-        for (final DBPatternAggregationFunctionRow colAggr : colAggrs) {
-            if (colAggr.isValid()) {
-                colAggrs2Use.add(colAggr);
-            }
+        final List<DataColumnSpec> listElements = new LinkedList<>();
+        for (final DataColumnSpec colSpec : spec) {
+            m_avAggrColSpecs.add(colSpec);
+            listElements.add(colSpec);
         }
-        initialize(Collections.emptyList(), colAggrs2Use, spec);
+        //remove all invalid column aggregator
+        final List<DBColumnAggregationFunctionRow> colAggrs2Use = new ArrayList<>(colAggrs.size());
+        for (final DBColumnAggregationFunctionRow colAggr : colAggrs) {
+            final DataColumnSpec colSpec = spec.getColumnSpec(colAggr.getColumnSpec().getName());
+            final boolean valid;
+            if (colSpec != null && colSpec.getType().equals(colAggr.getColumnSpec().getType())) {
+                valid = true;
+            } else {
+                valid = false;
+            }
+            colAggr.setValid(valid);
+            colAggrs2Use.add(colAggr);
+        }
+        initialize(listElements, colAggrs2Use, spec);
+    }
+
+    /**
+     * @return a label list of all supported methods for the currently selected rows
+     */
+    protected List<DBAggregationFunction> getMethods4SelectedItems() {
+        final int[] selectedColumns = getSelectedRows();
+        final Set<DataType> types = new HashSet<>(selectedColumns.length);
+        for (final int row : selectedColumns) {
+            final DBColumnAggregationFunctionRow aggregator = getTableModel().getRow(row);
+            types.add(aggregator.getColumnSpec().getType());
+        }
+        final DataType superType = CollectionCellFactory.getElementType(types.toArray(new DataType[0]));
+        final List<DBAggregationFunction> list =
+            getTableModel().getAggregationFunctionProvider().getCompatibleFunctions(superType, true);
+        return list;
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected DBPatternAggregationFunctionRow createRow(final String pattern) {
-        final AggregationFunctionProvider<DBAggregationFunction> provider =
-            getTableModel().getAggregationFunctionProvider();
-        final DBAggregationFunction defaultFunction = provider.getDefaultFunction(StringCell.TYPE);
-        return new DBPatternAggregationFunctionRow(".*", true, defaultFunction);
+    protected DBColumnAggregationFunctionRow createRow(final DataColumnSpec colSpec) {
+        AggregationFunctionProvider<DBAggregationFunction> provider = getTableModel().getAggregationFunctionProvider();
+        final DBAggregationFunction defaultFunction;
+        if (provider != null) {
+            defaultFunction = provider.getDefaultFunction(colSpec.getType());
+        } else {
+            defaultFunction = new CountDBAggregationFunction.Factory().createInstance();
+        }
+        return new DBColumnAggregationFunctionRow(colSpec, defaultFunction);
     }
 }

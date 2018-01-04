@@ -46,7 +46,7 @@
  * History
  *   22.08.2014 (koetter): created
  */
-package org.knime.database.node.manipulation.groupby;
+package org.knime.database.node.manipulation.groupby.dialog;
 
 import java.util.ArrayList;
 import java.util.Collection;

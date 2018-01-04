@@ -80,9 +80,10 @@ import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.node.manipulation.aggregation.dialogutil.column.AggregationColumnPanel;
 import org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregationPanel;
 import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregationPanel;
-import org.knime.database.node.manipulation.groupby.column.DBColumnAggregationFunctionPanel;
-import org.knime.database.node.manipulation.groupby.pattern.DBPatternAggregationFunctionPanel;
-import org.knime.database.node.manipulation.groupby.type.DBDataTypeAggregationFunctionPanel;
+import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
+import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
+import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggregationFunctionPanel;
+import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionPanel;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.statement.pivot.ColumnNamePolicy;
 

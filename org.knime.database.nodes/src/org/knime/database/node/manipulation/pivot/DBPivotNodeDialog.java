@@ -77,8 +77,8 @@ import org.knime.core.node.util.DataValueColumnFilter;
 import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.api.session.DBSession;
 import org.knime.database.node.manipulation.aggregation.dialogutil.column.AggregationColumnPanel;
-import org.knime.database.node.manipulation.groupby.DBAggregationFunctionProvider;
-import org.knime.database.node.manipulation.groupby.column.DBColumnAggregationFunctionPanel;
+import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
+import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**

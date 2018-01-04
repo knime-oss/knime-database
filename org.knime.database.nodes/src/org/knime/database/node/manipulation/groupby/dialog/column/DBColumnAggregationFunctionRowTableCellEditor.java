@@ -44,21 +44,16 @@
  *
  */
 
-package org.knime.database.node.manipulation.groupby.pattern;
-
-import java.util.List;
+package org.knime.database.node.manipulation.groupby.dialog.column;
 
 import javax.swing.DefaultCellEditor;
 import javax.swing.JTable;
 
-import org.knime.core.data.DataType;
-import org.knime.core.data.def.StringCell;
 import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationFunctionTableCellEditor;
-
-
+import org.knime.core.data.DataType;
 
 /**
  * Extends the {@link DefaultCellEditor} class to provide the cell editor.
@@ -66,15 +61,15 @@ import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggre
  * @author Tobias Koetter, University of Konstanz
  * @since 2.11
  */
-public class DBPatternAggregationFunctionRowTableCellEditor
-    extends AbstractAggregationFunctionTableCellEditor<DBAggregationFunction, DBPatternAggregationFunctionRow> {
+public class DBColumnAggregationFunctionRowTableCellEditor
+    extends AbstractAggregationFunctionTableCellEditor<DBAggregationFunction, DBColumnAggregationFunctionRow> {
 
     private static final long serialVersionUID = 1L;
 
     /**
      * @param provider might be <code>null</code>
      */
-    public DBPatternAggregationFunctionRowTableCellEditor(
+    public DBColumnAggregationFunctionRowTableCellEditor(
         final AggregationFunctionProvider<DBAggregationFunction> provider) {
         super(provider);
     }
@@ -84,7 +79,7 @@ public class DBPatternAggregationFunctionRowTableCellEditor
      */
     @Override
     protected AggregationFunction getSelectedAggregationMethod(final JTable table,
-        final DBPatternAggregationFunctionRow row, final boolean isSelected, final int rowIdx, final int column) {
+        final DBColumnAggregationFunctionRow row, final boolean isSelected, final int rowIdx, final int column) {
         return row.getFunction();
     }
 
@@ -92,16 +87,8 @@ public class DBPatternAggregationFunctionRowTableCellEditor
      * {@inheritDoc}
      */
     @Override
-    public List<DBAggregationFunction> getCompatibleMethods(final DataType type) {
-        return getAggregationFunctionProvider().getFunctions(true);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected DataType getDataType(final JTable table, final DBPatternAggregationFunctionRow value,
-        final boolean isSelected, final int row, final int column) {
-        return StringCell.TYPE;
+    protected DataType getDataType(final JTable table, final DBColumnAggregationFunctionRow row,
+        final boolean isSelected, final int rowIdx, final int column) {
+        return row.getColumnSpec().getType();
     }
 }

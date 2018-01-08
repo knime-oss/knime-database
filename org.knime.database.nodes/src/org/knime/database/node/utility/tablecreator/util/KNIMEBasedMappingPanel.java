@@ -287,7 +287,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
             KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(i);
             SQLTypeUI type = elem.getSqlType();
-            List<Integer> indices = typeRowIdxMapping.get(type);
+            List<Integer> indices = typeRowIdxMapping.get(type.toString());
             if (indices == null) {
                 indices = new ArrayList<>();
                 indices.add(i);

@@ -67,7 +67,7 @@ public class BitVectorUnionOperator extends AggregationOperator {
     private DenseBitVectorCell m_v = null;
 
     /**
-     * Constructor for class TrueCountOperator.
+     * Constructor for class BitVectorUnionOperator.
      *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
@@ -78,7 +78,7 @@ public class BitVectorUnionOperator extends AggregationOperator {
     }
 
     /**
-     * Constructor for class TrueCountOperator.
+     * Constructor for class BitVectorUnionOperator.
      *
      * @param operatorData the operator data
      * @param globalSettings the global settings

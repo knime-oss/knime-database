@@ -67,7 +67,7 @@ public class BitVectorIntersectionOperator extends AggregationOperator {
     private DenseBitVectorCell m_v = null;
 
     /**
-     * Constructor for class TrueCountOperator.
+     * Constructor for class BitVectorIntersectionOperator.
      *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
@@ -79,7 +79,7 @@ public class BitVectorIntersectionOperator extends AggregationOperator {
     }
 
     /**
-     * Constructor for class TrueCountOperator.
+     * Constructor for class BitVectorIntersectionOperator.
      *
      * @param operatorData the operator data
      * @param globalSettings the global settings

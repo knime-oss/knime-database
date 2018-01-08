@@ -66,7 +66,7 @@ public class FalseCountOperator extends AggregationOperator {
     private int m_counter = 0;
 
     /**
-     * Constructor for class TrueCountOperator.
+     * Constructor for class FalseCountOperator.
      *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
@@ -77,7 +77,7 @@ public class FalseCountOperator extends AggregationOperator {
     }
 
     /**
-     * Constructor for class TrueCountOperator.
+     * Constructor for class FalseCountOperator.
      *
      * @param operatorData the operator data
      * @param globalSettings the global settings

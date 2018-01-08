@@ -355,7 +355,6 @@ public final class AggregationMethods implements AggregationFunctionProvider<Agg
      *
      * @throws DuplicateOperatorException if one of the methods already exists
      */
-    @SuppressWarnings("deprecation")
     private void registerDeprecatedOperators() throws DuplicateOperatorException {
         addDeprecatedOperator(new OrElementCountOperator(
             new OperatorData("Unique element count", true, false, CollectionDataValue.class, false),

@@ -123,7 +123,7 @@ public abstract class AbstractAggregationMethodTableCellEditor extends DefaultCe
     protected abstract DataType getDataType(JTable table, Object value, boolean isSelected, int row, int column);
 
     /**
-     * @return the {@link AggregationMethodComboBox}
+     * @return the {@link AggregationFunctionComboBox}
      */
     protected AggregationFunctionComboBox getBox() {
         return (AggregationFunctionComboBox)getComponent();

@@ -69,7 +69,7 @@ public class BitVectorXOrOperator extends AggregationOperator {
     private DenseBitVectorCellFactory m_allSetBits = null;
 
     /**
-     * Constructor for class TrueCountOperator.
+     * Constructor for class BitVectorXOrOperator.
      *
      * @param globalSettings the global settings
      * @param opColSettings the operator column specific settings
@@ -80,7 +80,7 @@ public class BitVectorXOrOperator extends AggregationOperator {
     }
 
     /**
-     * Constructor for class TrueCountOperator.
+     * Constructor for class BitVectorXOrOperator.
      *
      * @param operatorData the operator data
      * @param globalSettings the global settings

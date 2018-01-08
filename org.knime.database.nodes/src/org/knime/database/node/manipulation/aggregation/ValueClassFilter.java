@@ -1,7 +1,8 @@
 /*
  * ------------------------------------------------------------------------
- *  Copyright by KNIME AG, Zurich, Switzerland
- *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  Copyright by KNIME GmbH, Konstanz, Germany
+ *  Website: http://www.knime.org; Email: contact@knime.org
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -40,75 +41,71 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * -------------------------------------------------------------------
+ * ---------------------------------------------------------------------
  *
  * History
- *    27.08.2008 (Tobias Koetter): created
+ *   2018. jan. 8. (Mor_Kalla): created
  */
+package org.knime.database.node.manipulation.aggregation;
 
-package org.knime.database.node.manipulation.aggregation.dialogutil;
-
-import javax.swing.*;
-import javax.swing.table.TableModel;
+import java.util.Arrays;
+import java.util.List;
 
 import org.knime.core.data.DataColumnSpec;
-import org.knime.core.data.DataType;
-import org.knime.database.node.manipulation.aggregation.AggregationMethod;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationMethodTableCellEditor;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationMethodComboBox;
-
+import org.knime.core.data.DataValue;
+import org.knime.core.node.util.ColumnFilter;
 
 /**
- * Extends the {@link AbstractAggregationMethodTableCellEditor} class to provide the
- * {@link AggregationMethodComboBox} as cell editor. It passes the
- * {@link DataColumnSpec} of the selected method to the combo box to
- * display only compatible aggregation methods.
+ * Class that filters all columns based on a given set of compatible <code>DataValue</code> classes.
  *
- * @author Tobias Koetter, University of Konstanz
- * @deprecated
- * @see AbstractAggregationMethodTableCellEditor
+ * @author Mor_Kalla
  */
-@Deprecated
-public class AggregationMethodTableCellEditor extends AbstractAggregationMethodTableCellEditor {
+public class ValueClassFilter implements ColumnFilter {
 
-    private static final long serialVersionUID = 1415862346615703238L;
-
-    private final TableModel m_model;
-
-
-    /**Constructor for class AggregationMethodTableCellEditor.
-     * @param model the {@link TableModel} to get the type of the column
-     * that should be changed
+    /**
+     * Show only columns of types that are compatible to one of theses classes.
      */
-    public AggregationMethodTableCellEditor(final TableModel model) {
-        super();
-        m_model = model;
+    private final Class<? extends DataValue>[] m_filterClasses;
+
+    /**
+     * Creates a new value class filter.
+     *
+     * @param filterValueClasses all classes that are compatible with the type allowed in
+     *            {@link #includeColumn(DataColumnSpec)}
+     */
+    @SafeVarargs
+    public ValueClassFilter(final Class<? extends DataValue>... filterValueClasses) {
+        if (filterValueClasses == null || filterValueClasses.length == 0) {
+            throw new NullPointerException("Classes must not be null");
+        }
+        final List<Class<? extends DataValue>> list = Arrays.asList(filterValueClasses);
+        if (list.contains(null)) {
+            throw new NullPointerException("List of value classes must not " + "contain null elements.");
+        }
+        m_filterClasses = filterValueClasses;
     }
 
     /**
-     * {@inheritDoc}
+     * Checks if the given column type is included in the list of allowed types. If the list is empty, all types are
+     * valid.
+     *
+     * @param cspec
+     * @return true, if given column should be visible in column filter
      */
     @Override
-    protected AggregationMethod getSelectedAggregationMethod(final JTable table, final Object value,
-        final boolean isSelected, final int row, final int column) {
-        final Object methodVal = m_model.getValueAt(row, 1);
-        if (methodVal instanceof AggregationMethod) {
-            return (AggregationMethod)methodVal;
+    public final boolean includeColumn(final DataColumnSpec cspec) {
+        for (final Class<? extends DataValue> cl : m_filterClasses) {
+            if (cspec.getType().isCompatible(cl)) {
+                return true;
+            }
         }
-        return null;
+        return false;
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    /** {@inheritDoc} */
     @Override
-    protected DataType getDataType(final JTable table, final Object value, final boolean isSelected,
-        final int row, final int column) {
-        final Object valueAt = m_model.getValueAt(row, 0);
-        if (valueAt instanceof DataColumnSpec) {
-            final DataColumnSpec spec = (DataColumnSpec)valueAt;
-            return spec.getType();
-        }
-        return null;
+    public String allFilteredMsg() {
+        return "No columns compatible with the specific column types.";
     }
+
 }

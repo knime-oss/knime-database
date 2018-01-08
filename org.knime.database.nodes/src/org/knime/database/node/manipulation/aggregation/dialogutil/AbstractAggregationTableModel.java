@@ -57,7 +57,6 @@ import javax.swing.table.DefaultTableModel;
 import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.node.manipulation.aggregation.AggregationMethodDecorator;
-import org.knime.database.node.manipulation.aggregation.AggregationMethods;
 import org.knime.database.node.manipulation.aggregation.ColumnAggregator;
 
 /**
@@ -86,19 +85,6 @@ public abstract class AbstractAggregationTableModel<F extends AggregationFunctio
     private final String[] m_colNames;
 
     private AggregationFunctionProvider<F> m_provider = null;
-
-    /**
-     * Constructor for class AbstractAggregationTableModel. include/exclude missing cell option should be added
-     *
-     * @param colNames the column classes without the missing cell option column
-     * @param colClasses the column classes without the missing cell option column
-     * @param appendMissingCol <code>true</code> if a column to change the
-     */
-    @Deprecated
-    public AbstractAggregationTableModel(final String[] colNames, final Class<?>[] colClasses,
-        final boolean appendMissingCol) {
-        this(colNames, colClasses, appendMissingCol, (AggregationFunctionProvider<F>)AggregationMethods.getInstance());
-    }
 
     /**
      * Constructor for class AbstractAggregationTableModel. include/exclude missing cell option should be added

@@ -390,7 +390,7 @@ public class DBDataTypeAggregationFunctionPanel extends
      * Initializes the panel.
      *
      * @param spec the {@link DataTableSpec} of the input table
-     * @param colAggrs the {@link List} of {@link ColumnAggregator}s that are initially used
+     * @param colAggrs the {@link List} of {@link DBDataTypeAggregationFunctionRow}s that are initially used
      */
     public void initialize(final DataTableSpec spec, final List<DBDataTypeAggregationFunctionRow> colAggrs) {
         m_avAggrColSpecs.clear();

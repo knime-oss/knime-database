@@ -240,7 +240,7 @@ public class PatternAggregationPanel
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws InvalidSettingsException {
         final List<PatternAggregator> aggregators = PatternAggregator.loadAggregators(settings, m_key, spec);
-        initialize(Collections.EMPTY_LIST, aggregators, spec);
+        initialize(Collections.emptyList(), aggregators, spec);
     }
 
     /**

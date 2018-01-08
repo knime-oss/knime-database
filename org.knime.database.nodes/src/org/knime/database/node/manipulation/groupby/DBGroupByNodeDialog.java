@@ -75,8 +75,8 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.util.ColumnFilterPanel;
 import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.node.manipulation.aggregation.ValueClassFilter;
 import org.knime.database.node.manipulation.aggregation.dialogutil.column.AggregationColumnPanel;
 import org.knime.database.node.manipulation.aggregation.dialogutil.pattern.PatternAggregationPanel;
 import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregationPanel;
@@ -118,7 +118,6 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
     /**
      * Constructor for class GroupByNodeDialog.
      */
-    @SuppressWarnings("unchecked")
     DBGroupByNodeDialog() {
 
         final SettingsModelFilterString groupByCols = m_config.getGroupByCols();
@@ -138,7 +137,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         m_tabs.setOpaque(true);
         //The group column box
         m_groupCol = new DialogComponentColumnFilter(groupByCols, 0, false,
-            new ColumnFilterPanel.ValueClassFilter(DataValue.class), false);
+            new ValueClassFilter(DataValue.class), false);
         m_groupCol.setIncludeTitle(" Group column(s) ");
         m_groupCol.setExcludeTitle(" Available column(s) ");
         //we are only interested in showing the invalid include columns

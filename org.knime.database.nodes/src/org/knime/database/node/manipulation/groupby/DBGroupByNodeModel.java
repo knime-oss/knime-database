@@ -361,7 +361,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
         // Try get spec from database
 
         final DBSession session = inSpec.getDBSession();
-        final DBStatementManipulator manipulator = session.getDBStatmentManipulator();
+        //TODO
+        //final DBStatementManipulator manipulator = session.getDBStatmentManipulator();
         final DBAggregationFunctionRegistry functionRegistry = session.getAggregationFunctionRegistry();
 
         DataTableSpec dataTableSpec = inSpec.getData().getKNIMETableSpec();

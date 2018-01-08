@@ -80,8 +80,8 @@ import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggre
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionAndRowTableCellRenderer;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
 import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
-import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.aggregation.dialogutil.BooleanCellRenderer;
+import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
  * This class creates the aggregation column panel that allows the user to define the aggregation columns and their
@@ -387,7 +387,7 @@ public class DBPatternAggregationFunctionPanel
      * Initializes the panel.
      *
      * @param spec the {@link DataTableSpec} of the input table
-     * @param colAggrs the {@link List} of {@link ColumnAggregator}s that are initially used
+     * @param colAggrs the {@link List} of {@link DBPatternAggregationFunctionRow}s that are initially used
      */
     public void initialize(final DataTableSpec spec, final List<DBPatternAggregationFunctionRow> colAggrs) {
         m_avAggrColSpecs.clear();

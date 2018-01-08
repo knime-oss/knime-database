@@ -680,6 +680,7 @@ public abstract class AbstractAggregationPanel<T extends AggregationTableModel<R
     /**
      * @return {@link Collection} of all elements the user can choose from
      */
+    @SuppressWarnings("unchecked")
     protected Collection<L> getListElements() {
         final LinkedList<L> elements = new LinkedList<>();
         final Enumeration<?> listElements = getListModel().elements();

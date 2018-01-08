@@ -126,33 +126,8 @@ public class GlobalSettings {
      * settings.
      */
     private GlobalSettings() {
-        this(0);
-    }
-
-    /**
-     * Constructor for class GlobalSettings that uses the standard value delimiter.
-     *
-     * @param maxUniqueValues the maximum number of unique values to consider
-     * @see #GlobalSettings(FileStoreFactory, List, int, String, DataTableSpec, int)
-     */
-    @Deprecated
-    public GlobalSettings(final int maxUniqueValues) {
-        this(maxUniqueValues, STANDARD_DELIMITER, new DataTableSpec(), 0);
-    }
-
-    /**
-     * Constructor for class GlobalSettings.
-     *
-     * @param maxUniqueValues the maximum number of unique values to consider
-     * @param valueDelimiter the delimiter to use for value separation
-     * @param spec the {@link DataTableSpec} of the input table
-     * @param noOfRows the number of rows of the input table
-     * @see #GlobalSettings(FileStoreFactory, List, int, String, DataTableSpec, int)
-     */
-    @Deprecated
-    public GlobalSettings(final int maxUniqueValues, final String valueDelimiter, final DataTableSpec spec,
-        final int noOfRows) {
-        this((FileStoreFactory)null, Collections.emptyList(), maxUniqueValues, valueDelimiter, spec, noOfRows);
+        this(builder().setMaxUniqueValues(0).setValueDelimiter(STANDARD_DELIMITER).setDataTableSpec(new DataTableSpec())
+            .setNoOfRows(0).setFileStoreFactory((FileStoreFactory)null).setGroupColNames(Collections.emptyList()));
     }
 
     /**
@@ -166,25 +141,6 @@ public class GlobalSettings {
         this(oldSettings.m_fileStoreFactory, oldSettings.m_groupColNames, oldSettings.m_maxUniqueValues,
             oldSettings.m_valueDelimiter, newSpec, oldSettings.m_noOfRows, oldSettings.m_keyValueMap,
             oldSettings.m_aggregationContext);
-    }
-
-    /**
-     * Constructor for class GlobalSettings.
-     *
-     * @param fileStoreFactory the {@link FileStoreFactory}
-     * @param groupColNames the names of the columns to group by
-     * @param maxUniqueValues the maximum number of unique values to consider
-     * @param valueDelimiter the delimiter to use for value separation
-     * @param spec the {@link DataTableSpec} of the table to process
-     * @param noOfRows the number of rows of the input table
-     * @deprecated use the {@link GlobalSettingsBuilder} instead (via {@link #builder()})
-     * @since 3.0
-     */
-    @Deprecated
-    public GlobalSettings(final FileStoreFactory fileStoreFactory, final List<String> groupColNames,
-        final int maxUniqueValues, final String valueDelimiter, final DataTableSpec spec, final long noOfRows) {
-        this(fileStoreFactory, groupColNames, maxUniqueValues, valueDelimiter, spec, noOfRows,
-            new HashMap<String, Object>(), AggregationContext.UNKNOWN);
     }
 
     /**

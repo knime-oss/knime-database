@@ -63,8 +63,8 @@ import org.knime.database.node.manipulation.aggregation.AggregationMethod;
 import org.knime.database.node.manipulation.aggregation.AggregationMethods;
 import org.knime.database.node.manipulation.aggregation.AggregationOperator;
 import org.knime.database.node.manipulation.aggregation.GlobalSettings;
+import org.knime.database.node.manipulation.aggregation.GlobalSettings.GlobalSettingsBuilder;
 import org.knime.database.node.manipulation.aggregation.OperatorColumnSettings;
-import org.knime.database.node.manipulation.aggregation.dialogutil.DialogComponentAggregationMethod;
 
 /**
  * {@link SettingsModel} the stores the user settings of an {@link AggregationMethod}.
@@ -75,8 +75,7 @@ import org.knime.database.node.manipulation.aggregation.dialogutil.DialogCompone
  */
 public class SettingsModelAggregationMethod extends SettingsModel {
 
-    @SuppressWarnings("deprecation")
-    private static final GlobalSettings DEFAULT_SETTINGS = new GlobalSettings(1000);
+    private static final GlobalSettings DEFAULT_SETTINGS = GlobalSettings.builder().setMaxUniqueValues(1000).build();
 
     private static final String CFG_MAX_UNIQUE_VALUES = "maxUniqueValues";
 
@@ -246,8 +245,17 @@ public class SettingsModelAggregationMethod extends SettingsModel {
     public AggregationOperator getAggregationOperator(final FileStoreFactory fileStoreFactory,
         final List<String> groupColNames, final DataTableSpec spec, final DataColumnSpec origColSpec,
         final int noOfRows) {
-        return m_method.createOperator(
-            new GlobalSettings(fileStoreFactory, groupColNames, m_maxUniqueValues, m_valueDelimiter, spec, noOfRows),
+
+        GlobalSettingsBuilder builder = GlobalSettings.builder();
+        builder.setFileStoreFactory(fileStoreFactory);
+        builder.setGroupColNames(groupColNames);
+        builder.setDataTableSpec(spec);
+        builder.setMaxUniqueValues(m_maxUniqueValues);
+        builder.setValueDelimiter(m_valueDelimiter);
+        builder.setNoOfRows(noOfRows);
+        GlobalSettings globalSettings = builder.build();
+
+        return m_method.createOperator(globalSettings,
             new OperatorColumnSettings(m_method.inclMissingCells(), origColSpec));
     }
 

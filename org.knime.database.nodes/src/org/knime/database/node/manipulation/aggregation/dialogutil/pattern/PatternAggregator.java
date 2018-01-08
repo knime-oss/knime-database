@@ -176,7 +176,7 @@ public class PatternAggregator extends AggregationMethodDecorator {
             throw new IllegalArgumentException("key must not be empty");
         }
         if (!settings.containsKey(key)) {
-            return Collections.EMPTY_LIST;
+            return Collections.emptyList();
         }
         final NodeSettingsRO root = settings.getNodeSettings(key);
         final Set<String> settingsKeys = root.keySet();

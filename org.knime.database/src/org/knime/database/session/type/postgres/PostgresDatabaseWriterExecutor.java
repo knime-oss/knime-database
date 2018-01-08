@@ -16,7 +16,9 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.writer;
+package org.knime.database.session.type.postgres;
+
+import org.knime.database.writer.DefaultDatabaseWriterExecutor;
 
 /**
  *

@@ -62,7 +62,6 @@ import org.knime.database.statement.pivot.CasePivotStatementGenerator;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 import org.knime.database.writer.DefaultDBWriter;
-import org.knime.database.writer.PostgresDatabaseWriterExecutor;
 
 /**
  *

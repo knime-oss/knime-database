@@ -51,12 +51,13 @@ import java.util.List;
 import javax.swing.DefaultCellEditor;
 import javax.swing.JTable;
 
+import org.knime.base.data.aggregation.dialogutil.AbstractAggregationFunctionTableCellEditor;
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.StringCell;
-import org.knime.database.api.aggregation.AggregationFunction;
-import org.knime.database.api.aggregation.AggregationFunctionProvider;
+import org.knime.core.node.port.database.aggregation.AggregationFunction;
+import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.database.api.aggregation.DBAggregationFunction;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationFunctionTableCellEditor;
+
 
 
 

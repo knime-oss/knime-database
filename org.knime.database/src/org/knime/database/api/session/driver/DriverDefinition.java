@@ -123,6 +123,9 @@ public class DriverDefinition implements DBTypeProvider {
         return m_dbType;
     }
 
+    /**
+     * @return the description
+     */
     public String getDescription() {
         return m_description;
     }

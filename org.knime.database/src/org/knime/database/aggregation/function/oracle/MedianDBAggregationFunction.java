@@ -51,7 +51,11 @@ package org.knime.database.aggregation.function.oracle;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.DoubleValue;
-import org.knime.core.data.date.DateAndTimeValue;
+import org.knime.core.data.time.duration.DurationValue;
+import org.knime.core.data.time.localdate.LocalDateValue;
+import org.knime.core.data.time.localdatetime.LocalDateTimeValue;
+import org.knime.core.data.time.localtime.LocalTimeValue;
+import org.knime.core.data.time.period.PeriodValue;
 import org.knime.database.aggregation.SimpleDBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
@@ -95,6 +99,8 @@ public class MedianDBAggregationFunction extends SimpleDBAggregationFunction {
      */
     @Override
     public boolean isCompatible(final DataType type) {
-        return type.isCompatible(DateAndTimeValue.class) || type.isCompatible(DoubleValue.class);
+        return type.isCompatible(DurationValue.class) || type.isCompatible(LocalDateValue.class)
+            || type.isCompatible(LocalDateTimeValue.class) || type.isCompatible(LocalTimeValue.class)
+            || type.isCompatible(PeriodValue.class) || type.isCompatible(DoubleValue.class);
     }
 }

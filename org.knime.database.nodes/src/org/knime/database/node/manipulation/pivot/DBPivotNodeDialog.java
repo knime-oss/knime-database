@@ -61,6 +61,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import org.knime.base.data.aggregation.dialogutil.column.AggregationColumnPanel;
 import org.knime.base.node.preproc.groupby.ColumnNamePolicy;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataValue;
@@ -76,7 +77,6 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.DataValueColumnFilter;
 import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.api.session.DBSession;
-import org.knime.database.node.manipulation.aggregation.dialogutil.column.AggregationColumnPanel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
 import org.knime.database.port.DBDataPortObjectSpec;

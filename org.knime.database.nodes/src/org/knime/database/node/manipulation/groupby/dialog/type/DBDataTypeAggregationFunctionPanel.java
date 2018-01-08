@@ -61,6 +61,11 @@ import javax.swing.JPopupMenu;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
+import org.knime.base.data.aggregation.dialogutil.AbstractAggregationPanel;
+import org.knime.base.data.aggregation.dialogutil.AggregationFunctionAndRowTableCellRenderer;
+import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
+import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
+import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
@@ -78,15 +83,10 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.core.node.util.DataTypeListCellRenderer;
 import org.knime.database.aggregation.function.CountDBAggregationFunction;
-import org.knime.database.api.aggregation.AggregationFunctionProvider;
 import org.knime.database.api.aggregation.DBAggregationFunction;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationPanel;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionAndRowTableCellRenderer;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
-import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeNameSorter;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**

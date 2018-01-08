@@ -54,9 +54,9 @@ import javax.swing.DefaultCellEditor;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 
+import org.knime.base.data.aggregation.AggregationMethod;
+import org.knime.base.data.aggregation.dialogutil.type.DataTypeAggregator;
 import org.knime.core.data.DataType;
-import org.knime.database.node.manipulation.aggregation.AggregationMethod;
-import org.knime.database.node.manipulation.aggregation.dialogutil.type.DataTypeAggregator;
 
 /**
  * {@link DataTypeAggregator} table cell editor class that allows the user to choose from the supported

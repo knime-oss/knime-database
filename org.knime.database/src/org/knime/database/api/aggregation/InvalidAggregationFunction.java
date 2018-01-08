@@ -48,7 +48,7 @@
  */
 package org.knime.database.api.aggregation;
 
-import org.knime.database.api.aggregation.AggregationFunction;
+import org.knime.core.node.port.database.aggregation.AggregationFunction;
 
 /**
  * Interface that indicates an invalid aggregation function.

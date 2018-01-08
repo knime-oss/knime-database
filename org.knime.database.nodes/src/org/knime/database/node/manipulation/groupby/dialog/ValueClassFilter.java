@@ -46,7 +46,7 @@
  * History
  *   2018. jan. 8. (Mor_Kalla): created
  */
-package org.knime.database.node.manipulation.aggregation;
+package org.knime.database.node.manipulation.groupby.dialog;
 
 import java.util.Arrays;
 import java.util.List;
@@ -56,39 +56,37 @@ import org.knime.core.data.DataValue;
 import org.knime.core.node.util.ColumnFilter;
 
 /**
- * Class that filters all columns based on a given set of compatible <code>DataValue</code> classes.
  *
  * @author Mor_Kalla
  */
 public class ValueClassFilter implements ColumnFilter {
-
     /**
-     * Show only columns of types that are compatible to one of theses classes.
+     * Show only columns of types that are compatible to one of theses
+     * classes.
      */
     private final Class<? extends DataValue>[] m_filterClasses;
-
     /**
      * Creates a new value class filter.
-     *
-     * @param filterValueClasses all classes that are compatible with the type allowed in
-     *            {@link #includeColumn(DataColumnSpec)}
+     * @param filterValueClasses all classes that are compatible with
+     *        the type allowed in {@link #includeColumn(DataColumnSpec)}
      */
     @SafeVarargs
-    public ValueClassFilter(final Class<? extends DataValue>... filterValueClasses) {
+    public ValueClassFilter(
+            final Class<? extends DataValue>... filterValueClasses) {
         if (filterValueClasses == null || filterValueClasses.length == 0) {
             throw new NullPointerException("Classes must not be null");
         }
-        final List<Class<? extends DataValue>> list = Arrays.asList(filterValueClasses);
+        final List<Class<? extends DataValue>> list = Arrays
+                .asList(filterValueClasses);
         if (list.contains(null)) {
-            throw new NullPointerException("List of value classes must not " + "contain null elements.");
+            throw new NullPointerException("List of value classes must not "
+                    + "contain null elements.");
         }
         m_filterClasses = filterValueClasses;
     }
-
     /**
-     * Checks if the given column type is included in the list of allowed types. If the list is empty, all types are
-     * valid.
-     *
+     * Checks if the given column type is included in the list of allowed
+     * types. If the list is empty, all types are valid.
      * @param cspec
      * @return true, if given column should be visible in column filter
      */
@@ -101,11 +99,9 @@ public class ValueClassFilter implements ColumnFilter {
         }
         return false;
     }
-
     /** {@inheritDoc} */
     @Override
     public String allFilteredMsg() {
         return "No columns compatible with the specific column types.";
     }
-
 }

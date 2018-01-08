@@ -52,7 +52,6 @@ import java.util.Objects;
 
 import org.knime.database.api.session.connection.ConnectionProvider;
 import org.knime.database.api.session.transaction.TransactionHandler;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *
@@ -82,14 +81,23 @@ public class DBSessionParameters {
         m_transactionHandler = transactionHandler;
     }
 
+    /**
+     * @return the connection provider
+     */
     public ConnectionProvider getConnectionProvider() {
         return m_connectionProvider;
     }
 
+    /**
+     * @return the  Knime database properties
+     */
     public KNIMEDBProperties getKnimedbProperties() {
         return m_knimedbProperties;
     }
 
+    /**
+     * @return the transaction handler
+     */
     public TransactionHandler getTransactionHandler() {
         return m_transactionHandler;
     }

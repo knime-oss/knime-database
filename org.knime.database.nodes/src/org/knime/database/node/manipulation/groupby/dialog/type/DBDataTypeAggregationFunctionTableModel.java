@@ -51,12 +51,13 @@ import java.util.LinkedList;
 
 import javax.swing.table.DefaultTableModel;
 
+import org.knime.base.data.aggregation.dialogutil.AbstractAggregationTableModel;
+import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.core.data.DataType;
-import org.knime.database.api.aggregation.AggregationFunction;
-import org.knime.database.api.aggregation.AggregationFunctionProvider;
+import org.knime.core.node.port.database.aggregation.AggregationFunction;
+import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.database.api.aggregation.DBAggregationFunction;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AbstractAggregationTableModel;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
+
 
 /**
  * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.

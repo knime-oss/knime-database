@@ -48,16 +48,16 @@
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
+import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.database.aggregation.InvalidDBAggregationFunction;
-import org.knime.database.api.aggregation.AggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.aggregation.InvalidAggregationFunction;
-import org.knime.database.node.manipulation.aggregation.dialogutil.AggregationFunctionRow;
 
 /**
  *

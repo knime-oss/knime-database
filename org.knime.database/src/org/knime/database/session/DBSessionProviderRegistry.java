@@ -72,7 +72,7 @@ public class DBSessionProviderRegistry extends DBTypeProviderRegistry<DBSessionP
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSessionProviderRegistry.class);
 
-    private static final String EXT_POINT_ID = "org.knime.database.DBSessionProvider";
+    private static final String EXT_POINT_ID = "org.knime.database.DBSystemProvider";
 
     private static final DefaultDBSessionProviderFactory DEFAULT_PROVIDER = new DefaultDBSessionProviderFactory();
 

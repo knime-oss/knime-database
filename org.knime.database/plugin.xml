@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?eclipse version="3.4"?>
 <plugin>
-   <extension-point id="DBDriverLocatorExtensionPoint" name="DBDriverLocatorExtensionPoint" schema="schema/DBDriverLocatorExtensionPoint.exsd"/>
-   <extension-point id="DBSessionProvider" name="DBSessionProvider" schema="schema/DBSessionProvider.exsd"/>
+   <extension-point id="DBDriverLocator" name="DBDriverLocator" schema="schema/DBDriverLocator.exsd"/>
+   <extension-point id="DBSystemProvider" name="DBSystemProvider" schema="schema/DBSystemProvider.exsd"/>
    <extension
          point="org.knime.core.PortType">
       <portType
@@ -32,64 +32,6 @@
             specClass="org.knime.database.port.DBDataPortObjectSpec"
             specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
       </portType>
-   </extension>
-   
-	<!--************************** Session Providers **************************-->
-
-	<!-- H2 -->	
-   <extension
-         point="org.knime.database.DBSessionProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.session.type.h2.H2SessionProviderFactory">            
-      </DBSessionProvider>
-   </extension>
-   
-   <!-- SQLite -->
-   <extension
-         point="org.knime.database.DBSessionProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.session.type.sqlite.SQLiteSessionProviderFactory">            
-      </DBSessionProvider>
-   </extension>   
-   
-   <!-- MySQL -->
-   <extension
-         point="org.knime.database.DBSessionProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.session.type.mysql.MySQLSessionProviderFactory">            
-      </DBSessionProvider>
-   </extension>
-   
-   <!-- Postgres -->
-   <extension
-         point="org.knime.database.DBSessionProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.session.type.postgres.PostgresSessionProviderFactory">            
-      </DBSessionProvider>
-   </extension>   
-   
-   <!-- Oracle -->   
-   <extension
-         point="org.knime.database.DBSessionProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.session.type.oracle.OracleDBSessionProviderFactory">
-      </DBSessionProvider>
-   </extension>   
-        
-	<!-- MSSQL Server -->
-   <extension
-         point="org.knime.database.DBSessionProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.session.type.mssql.MSSQLServerSessionProviderFactory">            
-      </DBSessionProvider>
-   </extension>   
-   
-	<!-- IBM DB2 -->
-   <extension
-         point="org.knime.database.DBSessionProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.session.type.db2.DB2SessionProviderFactory">            
-      </DBSessionProvider>
    </extension>
 
 </plugin>

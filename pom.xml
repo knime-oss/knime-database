@@ -16,8 +16,9 @@
 	<modules>
 		<module>org.knime.database</module>
 		<module>org.knime.database.testing</module>
-		<module>org.knime.database.drivers</module>
-		<module>org.knime.database.drivers.oracle</module>
+		<module>org.knime.database.systems</module>
+		<module>org.knime.database.systems.oracle</module>
+		<module>org.knime.database.systems.db2</module>
 		<module>org.knime.database.nodes</module>
 		<module>org.knime.database.ui</module>
 		<module>org.knime.database.nodes.testing</module>
@@ -34,12 +35,12 @@
 			</dependency>
 			<dependency>
 				<groupId>org.knime</groupId>
-				<artifactId>org.knime.database.drivers</artifactId>
+				<artifactId>org.knime.database.systems</artifactId>
 				<version>0.9.0-SNAPSHOT</version>
 			</dependency>
 			<dependency>
 				<groupId>org.knime</groupId>
-				<artifactId>org.knime.database.drivers.oracle</artifactId>
+				<artifactId>org.knime.database.systems.oracle</artifactId>
 				<version>0.9.0-SNAPSHOT</version>
 			</dependency>
 			<dependency>

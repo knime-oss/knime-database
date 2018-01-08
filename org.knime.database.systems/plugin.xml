@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+
+	<!--************************** DB Systems **************************-->
+
+	<!-- H2 -->	
+   <extension
+         point="org.knime.database.DBSystemProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.systems.h2.H2SessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>
+   
+   <!-- SQLite -->
+   <extension
+         point="org.knime.database.DBSystemProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.systems.sqlite.SQLiteSessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>   
+   
+   <!-- MySQL -->
+   <extension
+         point="org.knime.database.DBSystemProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.systems.mysql.MySQLSessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>
+   
+   <!-- Postgres -->
+   <extension
+         point="org.knime.database.DBSystemProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.systems.postgres.PostgresSessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>   
+   
+	<!-- MSSQL Server -->
+   <extension
+         point="org.knime.database.DBSystemProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.systems.mssql.MSSQLServerSessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>
+   
+   <!--************************** Driver Locators **************************-->
+   
+   <!-- H2 -->
+	<extension
+         point="org.knime.database.DBDriverLocator">
+      <DBDriverLocator
+            driverLocator="org.knime.database.systems.h2.H2DriverLocator">
+      </DBDriverLocator>
+   </extension>
+   
+   <!-- SQLite -->
+   <extension
+         point="org.knime.database.DBDriverLocator">
+      <DBDriverLocator
+            driverLocator="org.knime.database.systems.sqlite.SQLiteDriverLocator">
+      </DBDriverLocator>
+   </extension>   
+   
+   <!-- MySQL -->
+   <extension
+         point="org.knime.database.DBDriverLocator">
+      <DBDriverLocator
+            driverLocator="org.knime.database.systems.mysql.MySQLDriverLocator">
+      </DBDriverLocator>
+   </extension>
+
+	<!-- Postgres -->
+   <extension
+         point="org.knime.database.DBDriverLocator">
+      <DBDriverLocator
+            driverLocator="org.knime.database.systems.postgres.PostgresDriverLocator">
+      </DBDriverLocator>
+   </extension>
+   
+   	<!-- MSSQL Server -->
+   <extension
+         point="org.knime.database.DBDriverLocator">
+      <DBDriverLocator
+            driverLocator="org.knime.database.systems.mssql.MSSQLServerDriverLocator">
+      </DBDriverLocator>
+   </extension>
+   
+</plugin>

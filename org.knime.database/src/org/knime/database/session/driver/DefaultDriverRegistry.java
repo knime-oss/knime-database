@@ -89,7 +89,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
     /**
      * The name of the extension point that is used to read available database drivers.
      */
-    public static final String EXTENSION_POINT_NAME = "org.knime.database.DBDriverLocatorExtensionPoint";
+    public static final String EXTENSION_POINT_NAME = "org.knime.database.DBDriverLocator";
 
     /**
      * The name of the executable extension (the interface implementation that delivers driver information).

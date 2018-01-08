@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+
+   <extension
+         point="org.knime.database.DBSystemProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.systems.db2.DB2SessionProviderFactory">            
+      </DBSessionProvider>
+   </extension>
+
+</plugin>

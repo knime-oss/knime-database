@@ -31,8 +31,7 @@ services:
         image: "knime/oracle-xe-11g"
         container_name: oracle-xe-11g
         ports:
-            - "1521:1521"
-            - "1580:8080"
+            - "127.0.0.1:1521:1521"
     mssql-server:
         build:
             context: mssql-server

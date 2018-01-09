@@ -1,15 +1,15 @@
 package org.knime.database.agent.sqlite;
 
-import static org.knime.database.api.session.driver.URLTemplate.NAME_DEFAULT;
+import static org.knime.database.api.agent.driver.URLTemplate.NAME_DEFAULT;
 
 import java.util.Properties;
 
 import org.knime.database.agent.AbstractDriverLocator;
 import org.knime.database.api.DBType;
-import org.knime.database.api.session.KNIMEDBProperties;
-import org.knime.database.api.session.connection.JdbcProperties;
-import org.knime.database.api.session.driver.URLTemplate;
-import org.knime.database.api.session.driver.URLTemplates;
+import org.knime.database.api.agent.KNIMEDBProperties;
+import org.knime.database.api.agent.connection.JdbcProperties;
+import org.knime.database.api.agent.driver.URLTemplate;
+import org.knime.database.api.agent.driver.URLTemplates;
 
 /**
  * Class providing information about the SQL Lite driver for fetching the driver over extension point

@@ -90,10 +90,10 @@ import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBTableSpec;
+import org.knime.database.api.agent.session.DBSessionID;
+import org.knime.database.api.agent.session.DBSessionInformation;
 import org.knime.database.api.metadata.model.DBColumn;
 import org.knime.database.api.reader.DBReader;
-import org.knime.database.api.session.DBSessionID;
-import org.knime.database.api.session.DBSessionInformation;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 

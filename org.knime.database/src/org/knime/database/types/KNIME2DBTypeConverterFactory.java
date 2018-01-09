@@ -51,7 +51,7 @@ package org.knime.database.types;
 import java.sql.SQLType;
 
 import org.knime.core.data.DataType;
-import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 
 /**
  *

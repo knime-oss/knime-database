@@ -4,8 +4,8 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 import org.knime.database.api.DBType;
-import org.knime.database.api.session.connection.ConnectionProvider;
-import org.knime.database.api.session.driver.DBDriverWrapper;
+import org.knime.database.api.agent.connection.ConnectionProvider;
+import org.knime.database.api.agent.driver.DBDriverWrapper;
 
 /**
  *

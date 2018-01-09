@@ -19,15 +19,15 @@
 package org.knime.database.agent.db2;
 
 import org.knime.core.util.Version;
+import org.knime.database.agent.session.DefaultDBSessionProvider;
 import org.knime.database.api.DBType;
-import org.knime.database.api.session.DBSessionParameters;
-import org.knime.database.api.session.DBSessionProvider;
-import org.knime.database.api.session.DBSessionProviderFactory;
+import org.knime.database.api.agent.session.DBSessionParameters;
+import org.knime.database.api.agent.session.DBSessionProvider;
+import org.knime.database.api.agent.session.DBSessionProviderFactory;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.pivot.PivotStatementGenerator;
 import org.knime.database.api.structure.DBStructureManipulator;
-import org.knime.database.session.DefaultDBSessionProvider;
 import org.knime.database.statement.pivot.CasePivotStatementGenerator;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 

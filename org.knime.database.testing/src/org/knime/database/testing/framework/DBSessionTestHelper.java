@@ -18,27 +18,27 @@
 
 package org.knime.database.testing.framework;
 
-import static org.knime.database.api.session.KNIMEDBProperties.DEFAULT_PROPERTIES;
-import static org.knime.database.api.session.KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
-import static org.knime.database.api.session.KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES;
-import static org.knime.database.api.session.KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES;
+import static org.knime.database.api.agent.KNIMEDBProperties.DEFAULT_PROPERTIES;
+import static org.knime.database.api.agent.KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
+import static org.knime.database.api.agent.KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES;
+import static org.knime.database.api.agent.KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
 import org.knime.core.util.Version;
+import org.knime.database.agent.session.DBSessionCache;
+import org.knime.database.agent.session.DefaultDBSessionInformation;
 import org.knime.database.api.DBType;
-import org.knime.database.api.session.CloseableDBSession;
-import org.knime.database.api.session.DBSessionID;
-import org.knime.database.api.session.DBSessionInformation;
-import org.knime.database.api.session.KNIMEDBProperties;
-import org.knime.database.api.session.connection.DBConnectionProperties;
-import org.knime.database.api.session.connection.JdbcProperties;
-import org.knime.database.api.session.driver.DBDriverWrapper;
-import org.knime.database.api.session.driver.DriverDefinition;
-import org.knime.database.session.DBSessionCache;
-import org.knime.database.session.DefaultDBSessionInformation;
+import org.knime.database.api.agent.KNIMEDBProperties;
+import org.knime.database.api.agent.connection.DBConnectionProperties;
+import org.knime.database.api.agent.connection.JdbcProperties;
+import org.knime.database.api.agent.driver.DBDriverWrapper;
+import org.knime.database.api.agent.driver.DriverDefinition;
+import org.knime.database.api.agent.session.CloseableDBSession;
+import org.knime.database.api.agent.session.DBSessionID;
+import org.knime.database.api.agent.session.DBSessionInformation;
 import org.mockito.Mockito;
 
 /**

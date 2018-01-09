@@ -52,11 +52,11 @@ import java.util.List;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.database.agent.driver.DefaultDriverRegistry;
 import org.knime.database.api.DBType;
-import org.knime.database.api.session.driver.DBDriverWrapper;
+import org.knime.database.api.agent.driver.DBDriverWrapper;
 import org.knime.database.node.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connector.generic.domain.DBTypeUI;
-import org.knime.database.session.driver.DefaultDriverRegistry;
 
 /**
  * Helper class for the DBConnector dialog to access the KNIME Database Framework methods

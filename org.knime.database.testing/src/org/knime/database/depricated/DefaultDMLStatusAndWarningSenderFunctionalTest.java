@@ -41,7 +41,7 @@ import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.database.api.DBType;
-import org.knime.database.api.session.CloseableDBSession;
+import org.knime.database.api.agent.session.CloseableDBSession;
 import org.knime.database.api.writer.dml.DMLStatus;
 import org.knime.database.api.writer.dml.DMLStatusListener;
 import org.knime.database.api.writer.dml.DMLWarningListener;

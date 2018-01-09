@@ -83,8 +83,8 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.DatabaseDriverLoader;
 import org.knime.database.api.DBType;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.session.KNIMEDBProperties;
-import org.knime.database.api.session.connection.JdbcProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
+import org.knime.database.api.agent.connection.JdbcProperties;
 import org.knime.database.ui.DriverEditorDialog;
 import org.knime.database.ui.data.SettableDriverLocator;
 

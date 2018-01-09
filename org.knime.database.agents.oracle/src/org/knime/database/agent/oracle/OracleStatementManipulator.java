@@ -17,7 +17,7 @@
  */
 package org.knime.database.agent.oracle;
 
-import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.statement.DefaultDBStatementManipulator;
 
 /**

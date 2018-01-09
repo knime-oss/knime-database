@@ -34,7 +34,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBType;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.session.CloseableDBSession;
+import org.knime.database.api.agent.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;

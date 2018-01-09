@@ -21,9 +21,9 @@ package org.knime.database.testing.framework.db;
 import java.util.Objects;
 import java.util.Properties;
 
+import org.knime.database.agent.driver.DefaultDriverRegistry;
 import org.knime.database.api.DBType;
-import org.knime.database.api.session.driver.DriverRegistry;
-import org.knime.database.session.driver.DefaultDriverRegistry;
+import org.knime.database.api.agent.driver.DriverRegistry;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.Database.DatabaseBuilder;
 

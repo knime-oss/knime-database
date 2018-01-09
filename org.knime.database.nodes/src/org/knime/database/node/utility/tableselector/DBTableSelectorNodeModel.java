@@ -58,7 +58,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.session.DBSession;
+import org.knime.database.api.agent.session.DBSession;
 import org.knime.database.node.AbstractDBDataCreatorNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 

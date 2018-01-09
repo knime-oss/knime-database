@@ -61,7 +61,7 @@ public class DBType {
 
     public static final DBType H2 = new DBType("h2", "H2");
 
-    public static final DBType POSTGRES = new DBType("postgres", "PostgresSQL");
+    public static final DBType POSTGRES = new DBType("postgres", "PostgreSQL");
 
     public static final DBType ORACLE = new DBType("oracle", "Oracle");
 

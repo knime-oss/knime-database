@@ -2,7 +2,7 @@
 <?eclipse version="3.4"?>
 <plugin>
    <extension-point id="DBDriverLocator" name="DBDriverLocator" schema="schema/DBDriverLocator.exsd"/>
-   <extension-point id="DBSystemProvider" name="DBSystemProvider" schema="schema/DBSystemProvider.exsd"/>
+   <extension-point id="DBAgentProvider" name="DBAgentProvider" schema="schema/DBAgentProvider.exsd"/>
    <extension
          point="org.knime.core.PortType">
       <portType

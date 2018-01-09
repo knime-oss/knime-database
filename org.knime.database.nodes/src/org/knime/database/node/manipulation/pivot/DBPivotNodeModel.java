@@ -83,7 +83,6 @@ import org.knime.database.api.metadata.DBMetaDataReader;
 import org.knime.database.api.metadata.model.DBColumn;
 import org.knime.database.api.reader.DBReader;
 import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
 import org.knime.database.api.statement.pivot.PivotParameters;
 import org.knime.database.node.DBNodeModel;
@@ -271,7 +270,6 @@ final class DBPivotNodeModel extends DBNodeModel {
         final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
         final DBTableSpec dbTableSpec = data.getDBTableSpec();
         final SQLQuery sqlQuery = data.getQuery();
-        final DBStatementManipulator statementManipulator = dbSession.getDBStatmentManipulator();
         final DBReader dbReader = dbSession.getDBReader();
 
         final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
@@ -282,10 +280,8 @@ final class DBPivotNodeModel extends DBNodeModel {
             subExec.setProgress(counter / (double)pivotColumns.size(), "Fetching unique values for column "
                 + pivotColumn + ". There are " + (pivotColumns.size() - counter) + " columns left.");
 
-            final String valueQueryString = "SELECT DISTINCT " + statementManipulator.quoteIdentifier(pivotColumn)
-                + " FROM (" + sqlQuery.getQuery() + ") T";
-
-            SQLQuery valueQuery = new SQLQuery(valueQueryString);
+            final SQLQuery valueQuery =
+                dbSession.getDBStatmentGenerator().createDistinctSelectFromQuery(sqlQuery, pivotColumn);
 
             final DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
 

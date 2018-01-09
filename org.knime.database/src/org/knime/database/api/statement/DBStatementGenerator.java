@@ -133,4 +133,13 @@ public interface DBStatementGenerator {
      */
     SQLQuery forMetadataOnly(SQLQuery sql);
 
+
+    /**
+     * @param query
+     * @param columns
+     * @param strings
+     * @return select with distinct
+     */
+    SQLQuery createDistinctSelectFromQuery(SQLQuery query, String... columns);
+
 }

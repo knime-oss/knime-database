@@ -208,4 +208,15 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         return new SQLQuery(pivotStmt);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery createDistinctSelectFromQuery(final SQLQuery query, final String... columns) {
+        String columnNames =
+            Arrays.stream(columns).map(m_statementManipulator::quoteIdentifier).collect(Collectors.joining(", "));
+        final String distinctQuery = String.format("SELECT DISTINCT %s FROM ( %s ) T", columnNames, query.getQuery());
+        return new SQLQuery(distinctQuery);
+    }
+
 }

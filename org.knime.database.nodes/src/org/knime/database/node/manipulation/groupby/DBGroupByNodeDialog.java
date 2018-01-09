@@ -131,44 +131,27 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
             }
         });
         countStarColName.setEnabled(addCountStar.getBooleanValue());
+
         //create the root tab
         m_tabs = new JTabbedPane();
         m_tabs.setBorder(BorderFactory.createTitledBorder(""));
         m_tabs.setOpaque(true);
-        //The group column box
-        m_groupCol = new DialogComponentColumnFilter(groupByCols, 0, false,
-            new ValueClassFilter(DataValue.class), false);
-        m_groupCol.setIncludeTitle(" Group column(s) ");
-        m_groupCol.setExcludeTitle(" Available column(s) ");
-        //we are only interested in showing the invalid include columns
-        m_groupCol.setShowInvalidIncludeColumns(true);
-        groupByCols.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(final ChangeEvent e) {
-                //remove all group columns from the aggregation column list
-                columnsChanged();
-            }
-        });
-        final JPanel groupColPanel = m_groupCol.getComponentPanel();
-        groupColPanel.setLayout(new GridLayout(1, 1));
-        groupColPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Group settings "));
+
+        m_groupCol =
+            new DialogComponentColumnFilter(groupByCols, 0, false, new ValueClassFilter(DataValue.class), false);
+        final JPanel groupColPanel = createGroupByColumnsPanel(groupByCols);
         m_tabs.addTab("Groups", groupColPanel);
-        //The last tab: aggregations and advance settings
+
         final JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
         //The aggregation column box
         m_tabs.addTab(AggregationColumnPanel.DEFAULT_TITLE, m_aggregationPanel.getComponentPanel());
         m_tabs.addTab(PatternAggregationPanel.DEFAULT_TITLE, m_patternPanel.getComponentPanel());
         m_tabs.addTab(DataTypeAggregationPanel.DEFAULT_TITLE, m_typePanel.getComponentPanel());
-        //calculate the component size
-        int width = (int)Math.max(m_groupCol.getComponentPanel().getMinimumSize().getWidth(),
-            m_aggregationPanel.getComponentPanel().getMinimumSize().getWidth());
-        width = (int)Math.max(width, m_patternPanel.getComponentPanel().getMinimumSize().getWidth());
-        width = Math.max(width, DEFAULT_WIDTH);
-        final Dimension dimension = new Dimension(width, DEFAULT_HEIGHT);
-        m_tabs.setMinimumSize(dimension);
-        m_tabs.setPreferredSize(dimension);
+
+        calculateAndSetSizeForTabs();
+
         final JPanel topBottomPanel = new JPanel(new GridBagLayout());
         final GridBagConstraints c = new GridBagConstraints();
         c.anchor = GridBagConstraints.CENTER;
@@ -183,17 +166,47 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 0;
         c.weighty = 0;
-        topBottomPanel.add(createAdvancedOptionsPanel(), c);
+        topBottomPanel.add(createAdvancedSettingsPanel(), c);
         super.addTab("Settings", topBottomPanel);
 
-        //add description tab
-        m_descriptionTab.setMinimumSize(dimension);
-        m_descriptionTab.setMaximumSize(dimension);
-        m_descriptionTab.setPreferredSize(dimension);
         super.addTab("Description", m_descriptionTab);
     }
 
-    private JComponent createAdvancedOptionsPanel() {
+
+    private void calculateAndSetSizeForTabs() {
+        int width = (int)Math.max(m_groupCol.getComponentPanel().getMinimumSize().getWidth(),
+            m_aggregationPanel.getComponentPanel().getMinimumSize().getWidth());
+        width = (int)Math.max(width, m_patternPanel.getComponentPanel().getMinimumSize().getWidth());
+        width = Math.max(width, DEFAULT_WIDTH);
+        final Dimension dimension = new Dimension(width, DEFAULT_HEIGHT);
+        m_tabs.setMinimumSize(dimension);
+        m_tabs.setPreferredSize(dimension);
+
+        m_descriptionTab.setMinimumSize(dimension);
+        m_descriptionTab.setMaximumSize(dimension);
+        m_descriptionTab.setPreferredSize(dimension);
+    }
+
+
+    private JPanel createGroupByColumnsPanel(final SettingsModelFilterString groupByCols) {
+        m_groupCol.setIncludeTitle(" Group column(s) ");
+        m_groupCol.setExcludeTitle(" Available column(s) ");
+        //we are only interested in showing the invalid include columns
+        m_groupCol.setShowInvalidIncludeColumns(true);
+        groupByCols.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(final ChangeEvent e) {
+                changeColumnsInAggregation();
+            }
+        });
+        final JPanel groupColPanel = m_groupCol.getComponentPanel();
+        groupColPanel.setLayout(new GridLayout(1, 1));
+        groupColPanel
+            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Group settings "));
+        return groupColPanel;
+    }
+
+    private JComponent createAdvancedSettingsPanel() {
         final JPanel panel = new JPanel(new GridBagLayout());
         panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Advanced settings "));
         final GridBagConstraints c = new GridBagConstraints();
@@ -204,19 +217,23 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         final DialogComponentStringSelection colNamePolicy = new DialogComponentStringSelection(
             m_config.getColumnNamePolicy(), "Column naming:", ColumnNamePolicy.getPolicyLabels());
         panel.add(colNamePolicy.getComponentPanel(), c);
+        addCountStarToPanel(panel, c);
+        return panel;
+    }
+
+    private void addCountStarToPanel(final JPanel panel, final GridBagConstraints c) {
         c.gridx++;
         panel.add(new DialogComponentBoolean(m_config.getAddCountStar(), "Add COUNT(*)").getComponentPanel(), c);
         c.gridx++;
         panel.add(
             new DialogComponentString(m_config.getCountStarColName(), "column name: ", true, 15).getComponentPanel(),
             c);
-        return panel;
     }
 
     /**
      * Synchronizes the available aggregation column list and the selected group columns.
      */
-    private final void columnsChanged() {
+    private final void changeColumnsInAggregation() {
         excludeColumns(m_config.getGroupByCols().getIncludeList());
     }
 
@@ -252,19 +269,26 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
             m_patternPanel.loadSettingsFrom(settings, functionProvider, spec);
             m_typePanel.loadSettingsFrom(settings, functionProvider, spec);
-            m_descriptionTab.removeAll();
-            final GridBagConstraints c = new GridBagConstraints();
-            c.anchor = GridBagConstraints.CENTER;
-            c.fill = GridBagConstraints.BOTH;
-            c.weightx = 1;
-            c.weighty = 1;
-            m_descriptionTab.add(functionProvider.getDescriptionPane(), c);
+            refreshDescriptionTabContent(functionProvider);
+            m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
+            changeColumnsInAggregation();
+
         } catch (final InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
         }
-        m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
-        columnsChanged();
     }
+
+
+    private void refreshDescriptionTabContent(final DBAggregationFunctionProvider functionProvider) {
+        m_descriptionTab.removeAll();
+        final GridBagConstraints c = new GridBagConstraints();
+        c.anchor = GridBagConstraints.CENTER;
+        c.fill = GridBagConstraints.BOTH;
+        c.weightx = 1;
+        c.weighty = 1;
+        m_descriptionTab.add(functionProvider.getDescriptionPane(), c);
+    }
+
 
     /**
      * {@inheritDoc}

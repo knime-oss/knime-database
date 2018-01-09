@@ -39,7 +39,7 @@ import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**
  * This is the default implementation of the {@link DBReader} interface.
- * 
+ *
  * @author Mor Kalla, KNIME.com
  */
 public class DefaultDBReader implements DBReader {
@@ -63,7 +63,7 @@ public class DefaultDBReader implements DBReader {
     @SuppressWarnings("resource") // the connection is closed in DefaultDBRowOutput
     @Override
     public DBRowOutput readTable(final ExecutionMonitor exec, final SQLQuery query,
-        final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory[] converterFactories)
+        final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory... converterFactories)
         throws CanceledExecutionException, SQLException, IOException {
 
         exec.checkCanceled();

@@ -78,7 +78,7 @@ public interface DBReader {
      * @throws IOException
      */
     DBRowOutput readTable(ExecutionMonitor exec, SQLQuery query, final BinaryObjectCellFactory blobFactory,
-        DB2KNIMETypeConverterFactory[] converterFactories) throws CanceledExecutionException, SQLException, IOException;
+        DB2KNIMETypeConverterFactory... converterFactories) throws CanceledExecutionException, SQLException, IOException;
 
     //maybe only protected
     /**

@@ -112,7 +112,6 @@ final class DBPivotNodeDialog extends NodeDialogPane {
     DBPivotNodeDialog() {
 
         final SettingsModelFilterString groupByCols = m_config.getGroupByCols();
-
         final SettingsModelFilterString pivotCols = m_config.getPivotCols();
 
         //create the root tab
@@ -120,58 +119,22 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         m_tabs.setBorder(BorderFactory.createTitledBorder(""));
         m_tabs.setOpaque(true);
 
-        //The group column box
         m_groupCol =
             new DialogComponentColumnFilter(groupByCols, 0, false, new DataValueColumnFilter(DataValue.class), false);
-        m_groupCol.setIncludeTitle(" Group column(s) ");
-        m_groupCol.setExcludeTitle(" Available column(s) ");
-        //we are only interested in showing the invalid include columns
-        m_groupCol.setShowInvalidIncludeColumns(true);
-        groupByCols.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(final ChangeEvent e) {
-                //remove all group columns from the aggregation column list
-                columnsChanged();
-            }
-        });
-        final JPanel groupColPanel = m_groupCol.getComponentPanel();
-        groupColPanel.setLayout(new GridLayout(1, 1));
-        groupColPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Group settings "));
+        final JPanel groupColPanel = createGroupByColumnsPanel(groupByCols);
         m_tabs.addTab("Groups", groupColPanel);
 
-        // The pivot tab
         m_pivotCol =
             new DialogComponentColumnFilter(pivotCols, 0, false, new DataValueColumnFilter(DataValue.class), false);
-        m_pivotCol.setIncludeTitle(" Pivot column(s) ");
-        m_pivotCol.setExcludeTitle(" Available column(s) ");
-        //we are only interested in showing the invalid include columns
-        m_pivotCol.setShowInvalidIncludeColumns(true);
-        pivotCols.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(final ChangeEvent e) {
-                //remove all pivot columns from the aggregation column list
-                columnsChanged();
-            }
-        });
-        final JPanel pivotColPanel = m_pivotCol.getComponentPanel();
-        pivotColPanel.setLayout(new GridLayout(1, 1));
-        pivotColPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Pivot settings "));
+        final JPanel pivotColPanel = createPivotColumnsPanel(pivotCols);
         m_tabs.addTab("Pivots", pivotColPanel);
 
         final JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        //The aggregation column box
         m_tabs.addTab(AggregationColumnPanel.DEFAULT_TITLE, m_aggregationPanel.getComponentPanel());
-        //calculate the component size
-        int width = (int)Math.max(m_groupCol.getComponentPanel().getMinimumSize().getWidth(),
-            m_aggregationPanel.getComponentPanel().getMinimumSize().getWidth());
-        width = (int)Math.max(width, m_aggregationPanel.getComponentPanel().getMinimumSize().getWidth());
-        width = Math.max(width, DEFAULT_WIDTH);
-        final Dimension dimension = new Dimension(width, DEFAULT_HEIGHT);
-        m_tabs.setMinimumSize(dimension);
-        m_tabs.setPreferredSize(dimension);
+
+        calculateAndSetSizeForTabs();
+
         final JPanel topBottomPanel = new JPanel(new GridBagLayout());
         final GridBagConstraints c = new GridBagConstraints();
         c.anchor = GridBagConstraints.CENTER;
@@ -186,17 +149,66 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 0;
         c.weighty = 0;
-        topBottomPanel.add(createAdvancedOptionsPanel(), c);
+        topBottomPanel.add(createAdvancedSettingsPanel(), c);
         super.addTab("Settings", topBottomPanel);
 
         //add description tab
-        m_descriptionTab.setMinimumSize(dimension);
-        m_descriptionTab.setMaximumSize(dimension);
-        m_descriptionTab.setPreferredSize(dimension);
         super.addTab("Description", m_descriptionTab);
     }
 
-    private JComponent createAdvancedOptionsPanel() {
+    private JPanel createGroupByColumnsPanel(final SettingsModelFilterString groupByCols) {
+        m_groupCol.setIncludeTitle(" Group column(s) ");
+        m_groupCol.setExcludeTitle(" Available column(s) ");
+        //we are only interested in showing the invalid include columns
+        m_groupCol.setShowInvalidIncludeColumns(true);
+        groupByCols.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(final ChangeEvent e) {
+                //remove all group columns from the aggregation column list
+                changeColumnsInAggregation();
+            }
+        });
+        final JPanel groupColPanel = m_groupCol.getComponentPanel();
+        groupColPanel.setLayout(new GridLayout(1, 1));
+        groupColPanel
+            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Group settings "));
+        return groupColPanel;
+    }
+
+    private JPanel createPivotColumnsPanel(final SettingsModelFilterString pivotCols) {
+        m_pivotCol.setIncludeTitle(" Pivot column(s) ");
+        m_pivotCol.setExcludeTitle(" Available column(s) ");
+        //we are only interested in showing the invalid include columns
+        m_pivotCol.setShowInvalidIncludeColumns(true);
+        pivotCols.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(final ChangeEvent e) {
+                //remove all pivot columns from the aggregation column list
+                changeColumnsInAggregation();
+            }
+        });
+        final JPanel pivotColPanel = m_pivotCol.getComponentPanel();
+        pivotColPanel.setLayout(new GridLayout(1, 1));
+        pivotColPanel
+            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Pivot settings "));
+        return pivotColPanel;
+    }
+
+    private void calculateAndSetSizeForTabs() {
+        int width = (int)Math.max(m_groupCol.getComponentPanel().getMinimumSize().getWidth(),
+            m_aggregationPanel.getComponentPanel().getMinimumSize().getWidth());
+        width = Math.max(width, DEFAULT_WIDTH);
+
+        final Dimension dimension = new Dimension(width, DEFAULT_HEIGHT);
+        m_tabs.setMinimumSize(dimension);
+        m_tabs.setPreferredSize(dimension);
+
+        m_descriptionTab.setMinimumSize(dimension);
+        m_descriptionTab.setMaximumSize(dimension);
+        m_descriptionTab.setPreferredSize(dimension);
+   }
+
+    private JComponent createAdvancedSettingsPanel() {
         final JPanel panel = new JPanel(new GridBagLayout());
         panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Advanced settings "));
         final GridBagConstraints c = new GridBagConstraints();
@@ -215,7 +227,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
      *
      * @param cols
      */
-    private final void columnsChanged() {
+    private final void changeColumnsInAggregation() {
         List<String> colToExludeAggregation = new LinkedList<>();
         colToExludeAggregation.addAll(m_config.getGroupByCols().getIncludeList());
         colToExludeAggregation.addAll(m_config.getPivotCols().getIncludeList());
@@ -244,19 +256,24 @@ final class DBPivotNodeDialog extends NodeDialogPane {
             m_config.loadSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
 
-            m_descriptionTab.removeAll();
-            final GridBagConstraints c = new GridBagConstraints();
-            c.anchor = GridBagConstraints.CENTER;
-            c.fill = GridBagConstraints.BOTH;
-            c.weightx = 1;
-            c.weighty = 1;
-            m_descriptionTab.add(functionProvider.getDescriptionPane(), c);
+            m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
+            m_pivotCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
+            changeColumnsInAggregation();
+
+            refreshDescriptionTabContent(functionProvider);
         } catch (final InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
         }
-        m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
-        m_pivotCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
-        columnsChanged();
+    }
+
+    private void refreshDescriptionTabContent(final DBAggregationFunctionProvider functionProvider) {
+        m_descriptionTab.removeAll();
+        final GridBagConstraints c = new GridBagConstraints();
+        c.anchor = GridBagConstraints.CENTER;
+        c.fill = GridBagConstraints.BOTH;
+        c.weightx = 1;
+        c.weighty = 1;
+        m_descriptionTab.add(functionProvider.getDescriptionPane(), c);
     }
 
     /**
@@ -267,8 +284,8 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         validateSettings(settings);
         m_groupCol.saveSettingsTo(settings);
         m_pivotCol.saveSettingsTo(settings);
-        m_config.saveSettingsForDialog(settings);
         m_aggregationPanel.saveSettingsTo(settings);
+        m_config.saveSettingsForDialog(settings);
     }
 
     private void validateSettings(final NodeSettingsWO settings) throws InvalidSettingsException {

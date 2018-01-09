@@ -47,7 +47,7 @@ package org.knime.database.node.manipulation.pivot;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -58,6 +58,7 @@ import java.util.Set;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -148,7 +149,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
             .loadFunctions(m_settings, DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
-        final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs = new ArrayList<>(1);
+        DBColumnAggregationFunctionRow invalidColAggr = null;
         final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
 
         usedColNames.addAll(m_config.getGroupByCols().getIncludeList());
@@ -160,7 +161,7 @@ final class DBPivotNodeModel extends DBNodeModel {
             final DataColumnSpec inputSpec = tableSpec.getColumnSpec(columnSpec.getName());
             final AggregationFunction function = row.getFunction();
             if (inputSpec == null || !inputSpec.getType().equals(columnSpec.getType())) {
-                invalidColAggrs.add(row);
+                invalidColAggr = row;
                 continue;
             }
             if (function instanceof InvalidAggregationFunction) {
@@ -180,7 +181,7 @@ final class DBPivotNodeModel extends DBNodeModel {
             m_aggregationFunction2Use.add(row);
         }
 
-        errorHandling(invalidColAggrs);
+        errorHandling(invalidColAggr);
 
         DBDataPortObjectSpec resultSpec;
         try {
@@ -191,8 +192,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         return new PortObjectSpec[]{resultSpec};
     }
 
-    private void errorHandling(final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs)
-        throws InvalidSettingsException {
+    private void errorHandling(final DBColumnAggregationFunctionRow invalidColAggr) throws InvalidSettingsException {
 
         if (m_aggregationFunction2Use.isEmpty()) {
             throw new InvalidSettingsException("No aggregation columns selected.");
@@ -206,8 +206,8 @@ final class DBPivotNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("No pivot columns selected.");
         }
 
-        if (!invalidColAggrs.isEmpty()) {
-            setWarningMessage(invalidColAggrs.size() + " aggregation functions ignored due to incompatible columns.");
+        if (invalidColAggr != null) {
+            setWarningMessage(" aggregation functions ignored due to incompatible columns.");
         }
 
     }
@@ -233,7 +233,6 @@ final class DBPivotNodeModel extends DBNodeModel {
             final DBMetaDataReader dbmetaDataReader = dbSession.getDBMetaDataReader();
             final DBDataObject newData = dbmetaDataReader.getDBDataObject(exec, new SQLQuery(newQuery));
             return new DBDataPortObjectSpec(dbSession.getID(), newData);
-            //return new DatabasePortObject(new DatabasePortObjectSpec(newData.getKNIMETableSpec(), (ModelContentRO) null));
         } catch (SQLException | IOException e) {
             throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
         }
@@ -282,40 +281,43 @@ final class DBPivotNodeModel extends DBNodeModel {
         for (String pivotColumn : pivotColumns) {
             subExec.setProgress(counter / (double)pivotColumns.size(), "Fetching unique values for column "
                 + pivotColumn + ". There are " + (pivotColumns.size() - counter) + " columns left.");
-            DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
+
             final String valueQueryString = "SELECT DISTINCT " + statementManipulator.quoteIdentifier(pivotColumn)
                 + " FROM (" + sqlQuery.getQuery() + ") T";
 
-            DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
-            DB2KNIMETypeConverterFactory[] converters = new DB2KNIMETypeConverterFactory[1];
-
-            DBColumn[] columns = dbTableSpec.getColumns();
-
-            for (int i = 0; i < columns.length; i++) {
-
-                if (pivotColumn.equals(columns[i].getName())) {
-                    DB2KNIMETypeConverterFactory db2KnimeConverter =
-                        typeConverterRegistry.getDB2KnimeDefaultConverter(columns[i].getColumnType());
-
-                    converters[0] = db2KnimeConverter;
-                    break;
-                }
-            }
-
             SQLQuery valueQuery = new SQLQuery(valueQueryString);
-            //TODO check this
-            try (DBRowOutput rowOutput = dbReader.readTable(exec, valueQuery, null, converters)) {
-                exec.checkCanceled();
-                final Set<Object> vals = new HashSet<>();
-                while (rowOutput.hasNext()) {
-                    DataRow dataRow = rowOutput.next();
-                    vals.add(dataRow.getCell(0).toString());
-                }
-                pivotElements.put(columnSpec, vals);
-                counter++;
-            }
+
+            final DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
+
+            final DB2KNIMETypeConverterFactory db2KnimeConverter = Arrays.stream(dbTableSpec.getColumns())
+                .filter(c -> pivotColumn.equals(c.getName())).map(DBColumn::getColumnType)
+                .map(c -> typeConverterRegistry.getDB2KnimeDefaultConverter(c)).findFirst().get();
+
+            DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
+
+            final Set<Object> values = readingValuesFromDatabase(exec, dbReader, valueQuery, db2KnimeConverter);
+            pivotElements.put(columnSpec, values);
+
+            counter++;
         }
         return pivotElements;
+    }
+
+    private Set<Object> readingValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
+        final SQLQuery valueQuery, final DB2KNIMETypeConverterFactory db2KnimeConverter)
+        throws CanceledExecutionException, IOException, SQLException {
+
+        try (DBRowOutput rowOutput =
+            dbReader.readTable(exec, valueQuery, new BinaryObjectCellFactory(), db2KnimeConverter)) {
+            exec.checkCanceled();
+            final Set<Object> values = new HashSet<>();
+            while (rowOutput.hasNext()) {
+                DataRow dataRow = rowOutput.next();
+                values.add(dataRow.getCell(0).toString());
+            }
+
+            return values;
+        }
     }
 
     private List<Pair<String, DBAggregationFunction>> getAggregationValues(final ExecutionMonitor exec)

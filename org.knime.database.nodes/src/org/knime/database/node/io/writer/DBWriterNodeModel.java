@@ -66,7 +66,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.core.node.streamable.DataTableRowInput;
-import org.knime.database.api.session.DBSession;
+import org.knime.database.api.agent.session.DBSession;
 import org.knime.database.api.writer.InsertParameters;
 import org.knime.database.api.writer.dml.DMLResult;
 import org.knime.database.metadata.model.DBTableName;

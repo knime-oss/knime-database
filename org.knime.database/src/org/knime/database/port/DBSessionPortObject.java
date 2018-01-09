@@ -60,8 +60,8 @@ import org.knime.core.node.port.PortObjectZipInputStream;
 import org.knime.core.node.port.PortObjectZipOutputStream;
 import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.PortTypeRegistry;
-import org.knime.database.api.session.DBSessionID;
-import org.knime.database.api.session.DBSessionInformation;
+import org.knime.database.api.agent.session.DBSessionID;
+import org.knime.database.api.agent.session.DBSessionInformation;
 
 /**
  * {@link PortObject} implementation that contains {@link DBSessionInformation} to connect to a database.

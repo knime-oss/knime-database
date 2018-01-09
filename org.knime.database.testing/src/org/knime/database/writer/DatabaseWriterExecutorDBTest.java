@@ -36,7 +36,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;

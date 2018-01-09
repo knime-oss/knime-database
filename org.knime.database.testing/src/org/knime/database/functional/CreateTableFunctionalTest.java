@@ -33,7 +33,7 @@ import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.api.DBType;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.session.CloseableDBSession;
+import org.knime.database.api.agent.session.CloseableDBSession;
 import org.knime.database.api.structure.DBStructureManipulator;
 import org.knime.database.metadata.model.DBTableName;
 import org.knime.database.structure.CreateTableParameters;

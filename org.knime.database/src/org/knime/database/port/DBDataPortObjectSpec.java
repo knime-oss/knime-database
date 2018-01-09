@@ -67,8 +67,8 @@ import org.knime.core.node.port.PortObjectSpecZipOutputStream;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBTableSpec;
 import org.knime.database.api.SQLQuery;
-import org.knime.database.api.session.DBSessionID;
-import org.knime.database.api.session.DBSessionInformation;
+import org.knime.database.api.agent.session.DBSessionID;
+import org.knime.database.api.agent.session.DBSessionInformation;
 import org.knime.database.metadata.DefaultDBTableSpec;
 
 /**

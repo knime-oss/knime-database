@@ -30,18 +30,18 @@ import java.util.Optional;
 import java.util.Properties;
 
 import org.knime.core.util.Version;
+import org.knime.database.agent.driver.DefaultDriverRegistry;
+import org.knime.database.agent.session.DBSessionCache;
+import org.knime.database.agent.session.DefaultDBSessionInformation;
 import org.knime.database.api.DBType;
-import org.knime.database.api.session.DBSession;
-import org.knime.database.api.session.DBSessionID;
-import org.knime.database.api.session.DBSessionInformation;
-import org.knime.database.api.session.KNIMEDBProperties;
-import org.knime.database.api.session.connection.DBConnectionProperties;
-import org.knime.database.api.session.connection.JdbcProperties;
-import org.knime.database.api.session.driver.DBDriverWrapper;
-import org.knime.database.api.session.driver.DriverDefinition;
-import org.knime.database.session.DBSessionCache;
-import org.knime.database.session.DefaultDBSessionInformation;
-import org.knime.database.session.driver.DefaultDriverRegistry;
+import org.knime.database.api.agent.KNIMEDBProperties;
+import org.knime.database.api.agent.connection.DBConnectionProperties;
+import org.knime.database.api.agent.connection.JdbcProperties;
+import org.knime.database.api.agent.driver.DBDriverWrapper;
+import org.knime.database.api.agent.driver.DriverDefinition;
+import org.knime.database.api.agent.session.DBSession;
+import org.knime.database.api.agent.session.DBSessionID;
+import org.knime.database.api.agent.session.DBSessionInformation;
 
 /**
  * H2 Database helper class to support Node Model testing

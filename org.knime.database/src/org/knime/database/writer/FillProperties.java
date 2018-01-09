@@ -24,7 +24,7 @@ import java.util.stream.IntStream;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.api.session.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;

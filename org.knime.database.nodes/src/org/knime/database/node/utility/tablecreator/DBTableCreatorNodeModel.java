@@ -12,7 +12,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.database.api.session.DBSession;
+import org.knime.database.api.agent.session.DBSession;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBTableStatementCreator;
 import org.knime.database.api.structure.DBStructureManipulator;

@@ -50,10 +50,10 @@ package org.knime.database.port;
 
 import java.util.Objects;
 
-import org.knime.database.api.session.DBSession;
-import org.knime.database.api.session.DBSessionID;
-import org.knime.database.api.session.DBSessionInformation;
-import org.knime.database.session.DBSessionCache;
+import org.knime.database.agent.session.DBSessionCache;
+import org.knime.database.api.agent.session.DBSession;
+import org.knime.database.api.agent.session.DBSessionID;
+import org.knime.database.api.agent.session.DBSessionInformation;
 
 /**
  *

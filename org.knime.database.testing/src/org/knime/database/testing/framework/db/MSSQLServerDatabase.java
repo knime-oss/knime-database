@@ -13,7 +13,7 @@ import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.database.api.DBType;
-import org.knime.database.api.session.driver.DBDriverWrapper;
+import org.knime.database.api.agent.driver.DBDriverWrapper;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 

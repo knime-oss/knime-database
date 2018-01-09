@@ -51,7 +51,7 @@ package org.knime.database.node.component.typeconverter;
 import javax.swing.JMenu;
 import javax.swing.JTable;
 
-import org.knime.database.api.session.DBSession;
+import org.knime.database.api.agent.session.DBSession;
 import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 

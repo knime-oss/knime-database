@@ -81,7 +81,7 @@ public class MSSQLServerSessionProviderFactory implements DBSessionProviderFacto
 		final DBStatementGenerator statementGenerator = new MSSQLServerStatementGenerator(statementManipulator,
 				pivotStatementGenerator);
 
-		final DBAggregationFunctionRegistry funtionRegistry = new DefaultDBAggregationFunctionRegistry(
+		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
 				statementManipulator, new AvgDBAggregationFunction.Factory(),
 				new AvgDistinctDBAggregationFunction.Factory(), new ChecksumDBAggregationFunction.Factory(),
 				new CountDBAggregationFunction.Factory(), new CountBigDistinctDBAggregationFunction.Factory(),
@@ -92,7 +92,7 @@ public class MSSQLServerSessionProviderFactory implements DBSessionProviderFacto
 				new VarPDBAggregationFunction.Factory());
 
 		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
-				.withDbAggregationFunctionRegistry(funtionRegistry).build();
+				.withDbAggregationFunctionRegistry(functionRegistry).build();
 	}
 
 }

@@ -94,7 +94,7 @@ public class MySQLSessionProviderFactory implements DBSessionProviderFactory {
 		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator,
 				pivotStatementGenerator);
 
-		final DBAggregationFunctionRegistry funtionRegistry = new DefaultDBAggregationFunctionRegistry(
+		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
 				statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
 				new BitAndDBAggregationFunction.Factory(), new BitOrDBAggregationFunction.Factory(),
 				new BitXOrDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
@@ -104,7 +104,7 @@ public class MySQLSessionProviderFactory implements DBSessionProviderFactory {
 				new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
 
 		return builder.withDbStatementManipulator(statementManipulator).withTypeConverterRegistry(typeConverterRegistry)
-				.withDbAggregationFunctionRegistry(funtionRegistry).withDbMetadataProvider(dbMetadataProvider)
+				.withDbAggregationFunctionRegistry(functionRegistry).withDbMetadataProvider(dbMetadataProvider)
 				.withDbStatementGenerator(statementGenerator).build();
 	}
 

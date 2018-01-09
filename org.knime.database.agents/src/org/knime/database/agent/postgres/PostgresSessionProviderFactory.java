@@ -103,7 +103,7 @@ public class PostgresSessionProviderFactory implements DBSessionProviderFactory 
 				sessionParameters.getKnimedbProperties(), typeConverterRegistry, statementGenerator,
 				postgresWriterExecutor);
 
-		final DBAggregationFunctionRegistry funtionRegistry = new DefaultDBAggregationFunctionRegistry(
+		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
 				statementManipulator, new ArrayAggDBAggregationFunction.Factory(),
 				new AvgDistinctDBAggregationFunction.Factory(), new BitAndDBAggregationFunction.Factory(),
 				new BitOrDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
@@ -121,7 +121,7 @@ public class PostgresSessionProviderFactory implements DBSessionProviderFactory 
 
 		return builder.withTypeConverterRegistry(typeConverterRegistry).withDbStatementManipulator(statementManipulator)
 				.withDbStatementGenerator(statementGenerator).withDbWriter(dbWriter)
-				.withDbAggregationFunctionRegistry(funtionRegistry).build();
+				.withDbAggregationFunctionRegistry(functionRegistry).build();
 	}
 
 }

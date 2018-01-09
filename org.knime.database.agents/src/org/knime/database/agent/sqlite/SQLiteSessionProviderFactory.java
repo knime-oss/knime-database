@@ -87,7 +87,7 @@ public class SQLiteSessionProviderFactory implements DBSessionProviderFactory {
 		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
 				executionMonitor -> new SQLiteDBMetadata(dbMetaDataReader, executionMonitor));
 
-		final DBAggregationFunctionRegistry funtionRegistry = new DefaultDBAggregationFunctionRegistry(
+		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
 				statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
 				new CountDistinctDBAggregationFunction.Factory(), new GroupConcatDBAggregationFunction.Factory(),
 				new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
@@ -95,7 +95,7 @@ public class SQLiteSessionProviderFactory implements DBSessionProviderFactory {
 
 		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
 				.withTypeConverterRegistry(typeConverterRegistry).withDbMetaDataReader(dbMetaDataReader)
-				.withDbMetadataProvider(dbMetadataProvider).withDbAggregationFunctionRegistry(funtionRegistry).build();
+				.withDbMetadataProvider(dbMetadataProvider).withDbAggregationFunctionRegistry(functionRegistry).build();
 	}
 
 }

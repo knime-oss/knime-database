@@ -81,7 +81,7 @@ public class H2SessionProviderFactory implements DBSessionProviderFactory {
 		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator,
 				pivotStatementGenerator);
 
-		final DBAggregationFunctionRegistry funtionRegistry = new DefaultDBAggregationFunctionRegistry(
+		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
 				statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
 				new BitAndDBAggregationFunction.Factory(), new BitOrDBAggregationFunction.Factory(),
 				new BitAndDBAggregationFunction.Factory(), new BoolOrDBAggregationFunction.Factory(),
@@ -92,7 +92,7 @@ public class H2SessionProviderFactory implements DBSessionProviderFactory {
 				new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
 
 		return DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters)
-				.withDbStatementGenerator(statementGenerator).withDbAggregationFunctionRegistry(funtionRegistry)
+				.withDbStatementGenerator(statementGenerator).withDbAggregationFunctionRegistry(functionRegistry)
 				.build();
 	}
 

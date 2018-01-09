@@ -117,7 +117,7 @@ public class OracleDBSessionProviderFactory implements DBSessionProviderFactory 
 		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
 				executionMonitor -> new OracleDBMetadata(dbMetaDataReader, executionMonitor));
 
-		final DBAggregationFunctionRegistry funtionRegistry = new DefaultDBAggregationFunctionRegistry(
+		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
 				statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
 				new CorrDBAggregationFunction.Factory(), new CorrSDBAggregationFunction.Factory(),
 				new CorrKDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
@@ -142,7 +142,7 @@ public class OracleDBSessionProviderFactory implements DBSessionProviderFactory 
 
 		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
 				.withTypeConverterRegistry(typeConverterRegistry).withDbMetaDataReader(dbMetaDataReader)
-				.withDbMetadataProvider(dbMetadataProvider).withDbAggregationFunctionRegistry(funtionRegistry).build();
+				.withDbMetadataProvider(dbMetadataProvider).withDbAggregationFunctionRegistry(functionRegistry).build();
 	}
 
 }

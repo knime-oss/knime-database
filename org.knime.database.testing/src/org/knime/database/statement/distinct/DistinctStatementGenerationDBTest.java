@@ -119,7 +119,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 		final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 		session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 		
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/distinct/insert.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/statementgeneration/distinct/insert.csv");
 		final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 		final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
 		

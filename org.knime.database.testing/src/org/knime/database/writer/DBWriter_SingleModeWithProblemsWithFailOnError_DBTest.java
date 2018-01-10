@@ -93,7 +93,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insertWithPrimaryKeyDuplication.csv");
+			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/single/insertWithPrimaryKeyDuplication.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -121,7 +121,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insertInvalidColumn.csv");
+			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/single/insertInvalidColumn.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -142,7 +142,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/single/insert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -150,7 +150,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/delete.csv");
+			dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/single/delete.csv");
 
 			final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
 			final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
@@ -180,7 +180,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/single/insert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -188,7 +188,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/update.csv");
+			dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/single/update.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 
 			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
@@ -221,7 +221,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/insert.csv");
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/single/insert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -229,7 +229,7 @@ public class DBWriter_SingleModeWithProblemsWithFailOnError_DBTest extends Abstr
 
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/single/merge.csv");
+			dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/single/merge.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 
 			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();

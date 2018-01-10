@@ -77,7 +77,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-			final ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/insertDuplicateErrors.csv");
+			final ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/insertDuplicateErrors.csv");
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
@@ -128,13 +128,13 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/insertDuplicateErrors.csv");
+			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/insertDuplicateErrors.csv");
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			executeParameters = makeDataFromCSVFile("src/csv/functional/update.csv");
+			executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/update.csv");
 			final UpdateParameters updateParameters = new UpdateParameters(3, false, executeParameters.getRowInput(), new String[] { "username" },
 					new String[] { "userid" });
 
@@ -185,13 +185,13 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/insertDuplicateErrors.csv");
+			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/insertDuplicateErrors.csv");
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			executeParameters = makeDataFromCSVFile("src/csv/functional/delete.csv");
+			executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/delete.csv");
 			final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowInput(), new String[] { "username", "userid" });
 
 			// when
@@ -228,13 +228,13 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/insertDuplicateErrors.csv");
+			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/insertDuplicateErrors.csv");
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			executeParameters = makeDataFromCSVFile("src/csv/functional/merge.csv");
+			executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/merge.csv");
 			final MergeParameters mergeParameters = new MergeParameters(2, false, executeParameters.getRowInput(), new String[] { "username" },
 					new String[] { "userid" });
 

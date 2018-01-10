@@ -92,7 +92,7 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest extends Abstra
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/insertWithPrimaryKeyDuplication.csv");
+			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/insertWithPrimaryKeyDuplication.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -133,7 +133,7 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest extends Abstra
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/insertInvalidColumn.csv");
+			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/insertInvalidColumn.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -154,7 +154,7 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest extends Abstra
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/insert.csv");
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/insert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -162,7 +162,7 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest extends Abstra
 
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/deleteRowCountLessThanBatchSize.csv");
+			dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/deleteRowCountLessThanBatchSize.csv");
 
 			final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
 			final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
@@ -192,7 +192,7 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest extends Abstra
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/insert.csv");
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/insert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -200,7 +200,7 @@ public class DBWriter_BatchModeWithProblemsWithFailOnError_DBTest extends Abstra
 
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			dataTableFromCSV = createDataTableMockFromCSV("src/csv/databasewriterfunctional/batch/deleteRowCountGreaterThanBatchSize.csv");
+			dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/deleteRowCountGreaterThanBatchSize.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 
 			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();

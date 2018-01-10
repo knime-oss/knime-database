@@ -14,8 +14,17 @@
 
 	<!-- Support for non Eclipse IDEs -->
 
+	<properties>
+		<parent.project.basedir>${project.basedir}/..</parent.project.basedir>
+	</properties>
+
 	<build>
 		<sourceDirectory>src/</sourceDirectory>
+		<plugins>
+			<plugin>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+			</plugin>
+		</plugins>
 	</build>
 
 </project>

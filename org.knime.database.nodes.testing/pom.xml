@@ -14,9 +14,9 @@
 
 	<!-- Support configuration for non Eclipse IDEs -->
 
-	<build>
-		<testSourceDirectory>src/</testSourceDirectory>
-	</build>
+	<properties>
+		<parent.project.basedir>${project.basedir}/..</parent.project.basedir>
+	</properties>
 
 	<dependencies>
 		<dependency>
@@ -28,5 +28,14 @@
 			<artifactId>org.knime.database.nodes</artifactId>
 		</dependency>
 	</dependencies>
+
+	<build>
+		<sourceDirectory>src/</sourceDirectory>
+		<plugins>
+			<plugin>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
 
 </project>

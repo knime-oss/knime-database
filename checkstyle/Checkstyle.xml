@@ -8,7 +8,6 @@
 -->
 <!DOCTYPE module PUBLIC "-//Puppy Crawl//DTD Check Configuration 1.2//EN" "http://www.puppycrawl.com/dtds/configuration_1_2.dtd">
 <module name="Checker">
-    <property name="severity" value="warning"/>
     <property name="localeCountry" value="US"/>
     <property name="localeLanguage" value="en"/>
     <module name="FileLength"/>

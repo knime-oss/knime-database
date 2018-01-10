@@ -31,6 +31,7 @@
 		<checkstyle.console>true</checkstyle.console>
 		<checkstyle.consoleOutput>true</checkstyle.consoleOutput>
 		<checkstyle.includes>*.xml,src/**/*.java,src/**/*.properties,src/**/*.txt,src/**/*.xml</checkstyle.includes>
+		<checkstyle.skip>true</checkstyle.skip>
 		<parent.project.basedir>${project.basedir}</parent.project.basedir>
 	</properties>
 

@@ -91,7 +91,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 			ExecutionMonitor executionMonitor = new ExecutionMonitor();
 			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-			DBStatementManipulator statementManipulator = session.getDBStatmentManipulator();
+			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
 			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
 
 			final List<String> groupByColumns = Arrays.asList("vendorid");
@@ -114,7 +114,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 			PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
 
 			// when
-			SQLQuery pivotQuery = session.getDBStatmentGenerator().createPivotStatement(pivotParameters);
+			SQLQuery pivotQuery = session.getDBStatementGenerator().createPivotStatement(pivotParameters);
 
 			// then
 			try (Statement stmt = session.getConnection().createStatement(); ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
@@ -151,7 +151,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 			int actualRowNumbers = m_database.getValidator().queryRowNumbers("dailyincome", "");
 			Assert.assertThat(actualRowNumbers, Matchers.is(28));
 
-			DBStatementManipulator statementManipulator = session.getDBStatmentManipulator();
+			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
 			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
 
 			final List<String> groupByColumns = Arrays.asList("vendorid");
@@ -174,7 +174,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 			PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
 
 			// when
-			SQLQuery pivotQuery = session.getDBStatmentGenerator().createPivotStatement(pivotParameters);
+			SQLQuery pivotQuery = session.getDBStatementGenerator().createPivotStatement(pivotParameters);
 
 			// then
 			try (Statement stmt = session.getConnection().createStatement(); ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {

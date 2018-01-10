@@ -41,6 +41,7 @@ public class DBSesionCreationDBTest extends AbstractParametrizedDBTest {
 		super(testName, database);
 	}
 
+	@SuppressWarnings("boxing")
 	@Test
 	public void canCreateDBSession() throws Exception {
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
@@ -96,10 +97,10 @@ public class DBSesionCreationDBTest extends AbstractParametrizedDBTest {
 			final DBWriter writer = session.getDBWriter();
 			assertThat(writer, Matchers.notNullValue());
 
-			final DBStatementManipulator statementManipulator = session.getDBStatmentManipulator();
+			final DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
 			assertThat(statementManipulator, Matchers.notNullValue());
 
-			final DBStatementGenerator statementGenerator = session.getDBStatmentGenerator();
+			final DBStatementGenerator statementGenerator = session.getDBStatementGenerator();
 			assertThat(statementGenerator, Matchers.notNullValue());
 
 			final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();

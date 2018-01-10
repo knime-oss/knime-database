@@ -70,7 +70,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 			SQLQuery query = new SQLQuery("SELECT * FROM users");
 
 			final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
-			DefaultDBStatementGenerator generator = new DefaultDBStatementGenerator(session.getDBStatmentManipulator(), pivotStatementGenerator);
+			DefaultDBStatementGenerator generator = new DefaultDBStatementGenerator(session.getDBStatementManipulator(), pivotStatementGenerator);
 
 			// when
 			generator.createDistinctSelectFromQuery(query);				
@@ -89,11 +89,11 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 			ExecutionMonitor executionMonitor = new ExecutionMonitor();
 			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-			DBStatementManipulator statementManipulator = session.getDBStatmentManipulator();
+			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
 			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("users"));
 
 			final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
-			DefaultDBStatementGenerator generator = new DefaultDBStatementGenerator(session.getDBStatmentManipulator(), pivotStatementGenerator);
+			DefaultDBStatementGenerator generator = new DefaultDBStatementGenerator(session.getDBStatementManipulator(), pivotStatementGenerator);
 
 			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/distinct/insert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
@@ -130,11 +130,11 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 			ExecutionMonitor executionMonitor = new ExecutionMonitor();
 			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-			DBStatementManipulator statementManipulator = session.getDBStatmentManipulator();
+			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
 			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("users"));
 
 			final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
-			DefaultDBStatementGenerator generator = new DefaultDBStatementGenerator(session.getDBStatmentManipulator(), pivotStatementGenerator);
+			DefaultDBStatementGenerator generator = new DefaultDBStatementGenerator(session.getDBStatementManipulator(), pivotStatementGenerator);
 
 			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/distinct/insert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());

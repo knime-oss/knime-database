@@ -235,7 +235,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBSession session = inSpec.getDBSession();
         final DBDataObject data = inSpec.getData();
 
-        String newQuery = createQuery(data.getQuery().getQuery(), session.getDBStatmentManipulator());
+        String newQuery = createQuery(data.getQuery().getQuery(), session.getDBStatementManipulator());
 
         exec.setMessage("Retrieving result specification.");
 

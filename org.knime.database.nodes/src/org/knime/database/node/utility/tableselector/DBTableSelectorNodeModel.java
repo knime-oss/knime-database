@@ -92,7 +92,7 @@ public class DBTableSelectorNodeModel extends AbstractDBDataCreatorNodeModel {
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session)
             throws CanceledExecutionException, SQLException {
         final SQLQuery selectTableStatement =
-                session.getDBStatmentGenerator().createSelectTableStatement(m_model.getSchema(), m_model.getTable());
+                session.getDBStatementGenerator().createSelectTableStatement(m_model.getSchema(), m_model.getTable());
         final DBDataObject data = session.getDBMetaDataReader().getDBDataObject(exec, selectTableStatement);
         return data;
     }

@@ -172,16 +172,16 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
-    public DBStatementManipulator getDBStatmentManipulator() {
-        return m_dbSessionProvider.getDBStatmentManipulator();
+    public DBStatementManipulator getDBStatementManipulator() {
+        return m_dbSessionProvider.getDBStatementManipulator();
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public DBStatementGenerator getDBStatmentGenerator() {
-        return m_dbSessionProvider.getDBStatmentGenerator();
+    public DBStatementGenerator getDBStatementGenerator() {
+        return m_dbSessionProvider.getDBStatementGenerator();
     }
 
     /**

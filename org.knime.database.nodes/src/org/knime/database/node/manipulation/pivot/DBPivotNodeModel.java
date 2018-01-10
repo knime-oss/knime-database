@@ -242,7 +242,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
         exec.setMessage("Getting pivot values.");
 
-        final DBStatementGenerator statementGenerator = dbSession.getDBStatmentGenerator();
+        final DBStatementGenerator statementGenerator = dbSession.getDBStatementGenerator();
         final SQLQuery sqlQuery = data.getQuery();
 
         final Map<DataColumnSpec, Set<Object>> pivotElements = getPivotElements(dbSession, data, exec);
@@ -282,7 +282,7 @@ final class DBPivotNodeModel extends DBNodeModel {
                 + ". There are " + (listSize - counter) + " columns left.");
 
             final SQLQuery valueQuery =
-                dbSession.getDBStatmentGenerator().createDistinctSelectFromQuery(sqlQuery, pivotColumn);
+                dbSession.getDBStatementGenerator().createDistinctSelectFromQuery(sqlQuery, pivotColumn);
 
             final DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
 

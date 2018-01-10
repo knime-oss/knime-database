@@ -147,12 +147,12 @@ public class DefaultDBSessionProvider implements DBSessionProvider {
     }
 
     @Override
-    public DBStatementManipulator getDBStatmentManipulator() {
+    public DBStatementManipulator getDBStatementManipulator() {
         return m_dbStatementManipulator;
     }
 
     @Override
-    public DBStatementGenerator getDBStatmentGenerator() {
+    public DBStatementGenerator getDBStatementGenerator() {
         return m_dbStatementGenerator;
     }
 

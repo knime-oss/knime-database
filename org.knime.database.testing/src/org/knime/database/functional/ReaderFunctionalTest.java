@@ -125,7 +125,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
 			final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-			SQLQuery sqlQuery = session.getDBStatmentGenerator().createSelectTableStatement(null, "users");
+			SQLQuery sqlQuery = session.getDBStatementGenerator().createSelectTableStatement(null, "users");
 
 			converterFactories[0] = DBTypeConverterInteger.INSTANCE;
 			readDataMap.put(0, new ArrayList<>());
@@ -167,7 +167,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
 			final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-			SQLQuery sqlQuery = session.getDBStatmentGenerator().createSelectTableStatement(null, "USers");
+			SQLQuery sqlQuery = session.getDBStatementGenerator().createSelectTableStatement(null, "USers");
 
 			converterFactories[0] = DBTypeConverterInteger.INSTANCE;
 			readDataMap.put(0, new ArrayList<>());

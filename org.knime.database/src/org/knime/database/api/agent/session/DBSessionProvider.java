@@ -95,13 +95,13 @@ public interface DBSessionProvider extends DBSessionProviderID {
      * @return the {@link DBStatementManipulator} that provides basic methods to create an SQL statement e.g. identifier
      *         quoting
      */
-    DBStatementManipulator getDBStatmentManipulator();
+    DBStatementManipulator getDBStatementManipulator();
 
     /**
      * @return the {@link DBStatementGenerator} that provides methods for predefined complex SQL statements e.g. to
      *         create a new table
      */
-    DBStatementGenerator getDBStatmentGenerator();
+    DBStatementGenerator getDBStatementGenerator();
 
     /**
      * @return the {@link DBTypeConverterRegistry} which provides converters to convert between DB and KNIME data types

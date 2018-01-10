@@ -86,7 +86,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             .withIfNotExists(m_config.ifNotExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())
             .withTemporary(m_config.isTempTable()).build();
 
-        DBStatementGenerator dbStatementGenerator = dbSession.getDBStatmentGenerator();
+        DBStatementGenerator dbStatementGenerator = dbSession.getDBStatementGenerator();
         DBTableStatementCreator dbTableStatementCreator = dbStatementGenerator.getDBTableStatementCreator();
         dbTableStatementCreator.getCreateTableStatment(tableParameters);
 

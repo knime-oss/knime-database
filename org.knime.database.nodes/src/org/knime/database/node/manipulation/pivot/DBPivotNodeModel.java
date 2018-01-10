@@ -276,9 +276,10 @@ final class DBPivotNodeModel extends DBNodeModel {
         final ExecutionMonitor subExec = exec.createSubProgress(0.7);
         final List<String> pivotColumns = m_config.getPivotCols().getIncludeList();
         int counter = 1;
+        int listSize = pivotColumns.size();
         for (String pivotColumn : pivotColumns) {
-            subExec.setProgress(counter / (double)pivotColumns.size(), "Fetching unique values for column "
-                + pivotColumn + ". There are " + (pivotColumns.size() - counter) + " columns left.");
+            subExec.setProgress(counter / (double)listSize, "Fetching unique values for column " + pivotColumn
+                + ". There are " + (listSize - counter) + " columns left.");
 
             final SQLQuery valueQuery =
                 dbSession.getDBStatmentGenerator().createDistinctSelectFromQuery(sqlQuery, pivotColumn);
@@ -291,7 +292,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
             DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
 
-            final Set<Object> values = readingValuesFromDatabase(exec, dbReader, valueQuery, db2KnimeConverter);
+            final Set<Object> values = readingDistinctValuesFromDatabase(exec, dbReader, valueQuery, db2KnimeConverter);
             pivotElements.put(columnSpec, values);
 
             counter++;
@@ -299,7 +300,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         return pivotElements;
     }
 
-    private Set<Object> readingValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
+    private Set<Object> readingDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
         final SQLQuery valueQuery, final DB2KNIMETypeConverterFactory db2KnimeConverter)
         throws CanceledExecutionException, IOException, SQLException {
 

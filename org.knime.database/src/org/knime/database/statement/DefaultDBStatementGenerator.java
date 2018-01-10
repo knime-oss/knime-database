@@ -49,6 +49,7 @@
 package org.knime.database.statement;
 
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.knime.database.api.SQLQuery;
@@ -213,8 +214,16 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
      */
     @Override
     public SQLQuery createDistinctSelectFromQuery(final SQLQuery query, final String... columns) {
-        String columnNames =
+        Objects.requireNonNull(columns, "columns");
+
+        final String columnNames =
             Arrays.stream(columns).map(m_statementManipulator::quoteIdentifier).collect(Collectors.joining(", "));
+
+        if (columnNames.isEmpty()) {
+            throw new IllegalArgumentException(
+                String.format("Column names (%s) are not valid. ", Arrays.asList(columns)));
+        }
+
         final String distinctQuery = String.format("SELECT DISTINCT %s FROM ( %s ) T", columnNames, query.getQuery());
         return new SQLQuery(distinctQuery);
     }

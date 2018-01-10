@@ -110,37 +110,6 @@ final class DBGroupByNodeModel extends DBNodeModel {
      * {@inheritDoc}
      */
     @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        if (m_settings != null) {
-            m_settings.copyTo(settings);
-        } else {
-            //initialize the node settings
-            m_config.saveSettings(settings);
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.validateSettings(settings);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadSettings(settings);
-        m_settings = new NodeSettings("copy");
-        settings.copyTo(m_settings);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     protected final PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
         exec.setMessage("Retrieving metadata from database");
@@ -195,7 +164,6 @@ final class DBGroupByNodeModel extends DBNodeModel {
             usedColNames.add(row.getColumnSpec().getName());
             m_aggregationFunction2Use.add(row);
         }
-
 
         final List<DBPatternAggregationFunctionRow> patternFunctions = DBPatternAggregationFunctionRow
             .loadFunctions(m_settings, DBGroupByConfig.CFG_PATTERN_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
@@ -273,7 +241,6 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
         final DBDataObject newData = createOutSpec(inSpec, newQuery, checkRetrieveMetadata, exec);
         return new DBDataPortObjectSpec(session.getID(), newData);
-        //return new DatabasePortObject(new DatabasePortObjectSpec(newData.getKNIMETableSpec(), (ModelContentRO) null));
     }
 
     /**
@@ -446,6 +413,36 @@ final class DBGroupByNodeModel extends DBNodeModel {
             default:
                 return columnName;
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
+        if (m_settings != null) {
+            m_settings.copyTo(settings);
+        } else {
+            m_config.saveSettings(settings);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        m_config.validateSettings(settings);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        m_config.loadSettings(settings);
+        m_settings = new NodeSettings("copy");
+        settings.copyTo(m_settings);
     }
 
 }

@@ -63,12 +63,9 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
      */
     public DefaultDBMetaDataReader(final ConnectionProvider connectionProvider,
         final DBStatementManipulator dbStatementManipulator, final DBTypeConverterRegistry typeConverter) {
-        Objects.nonNull(connectionProvider);
-        Objects.nonNull(dbStatementManipulator);
-        Objects.nonNull(typeConverter);
-        m_connectionProvider = connectionProvider;
-        m_dbStatementManipulator = dbStatementManipulator;
-        m_typeConverter = typeConverter;
+        m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
+        m_dbStatementManipulator = Objects.requireNonNull(dbStatementManipulator, "dbStatementManipulator");
+        m_typeConverter = Objects.requireNonNull(typeConverter, "typeConverter");
     }
 
     @Override

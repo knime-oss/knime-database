@@ -73,12 +73,9 @@ public class DBDataObject {
      *
      */
     public DBDataObject(final SQLQuery query, final DataTableSpec knimeSpec, final DBTableSpec dbSpec) {
-        Objects.nonNull(query);
-        Objects.nonNull(knimeSpec);
-        Objects.nonNull(dbSpec);
-        m_query = query;
-        m_knimeSpec = knimeSpec;
-        m_dbSpec = dbSpec;
+        m_query = Objects.requireNonNull(query, "query");
+        m_knimeSpec = Objects.requireNonNull(knimeSpec, "knimeSpec");
+        m_dbSpec = Objects.requireNonNull(dbSpec, "dbSpec");
     }
 
     /**

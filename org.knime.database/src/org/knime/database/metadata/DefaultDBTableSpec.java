@@ -80,8 +80,7 @@ public class DefaultDBTableSpec implements DBTableSpec {
      *
      */
     public DefaultDBTableSpec(final DBColumn[] columns) {
-        Objects.nonNull(columns);
-        m_columns = columns;
+        m_columns = Objects.requireNonNull(columns, "columns");
     }
 
     /**

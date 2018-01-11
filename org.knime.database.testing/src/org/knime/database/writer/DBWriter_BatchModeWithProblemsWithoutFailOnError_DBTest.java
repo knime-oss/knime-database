@@ -42,6 +42,7 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.TestResources;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBType;
@@ -107,7 +108,8 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/insertWithPrimaryKeyDuplication.csv");
+			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(
+					TestResources.DB_WRITER_BATCH_CSV_PATH + "insertWithPrimaryKeyDuplication.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -151,14 +153,14 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 		final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
 		final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-
 		final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
 		// TODO
-		
-		//final DBColumn[] columns = dbDataOBject.getDBTableSpec().getColumns();
-		//final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
-		
+
+		// final DBColumn[] columns = dbDataOBject.getDBTableSpec().getColumns();
+		// final DBTypeConverterRegistry typeConverterRegistry =
+		// session.getTypeConverterRegistry();
+
 		// now these tests are running with fixed converters, it was an oracle problem
 		// with default numeric,
 		// need to change back when the database specific converters are ready
@@ -198,7 +200,7 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/insertInvalidColumn.csv");
+			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_WRITER_BATCH_CSV_PATH + "insertInvalidColumn.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -223,7 +225,7 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/insert.csv");
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_WRITER_BATCH_CSV_PATH + "insert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -231,7 +233,7 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/deleteRowCountLessThanBatchSize.csv");
+			dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_WRITER_BATCH_CSV_PATH + "deleteRowCountLessThanBatchSize.csv");
 
 			final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
 			final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
@@ -261,7 +263,7 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 			final DBTableName table = new DBTableName("users", "");
 			createTable(session, executionMonitor, table);
 
-			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/insert.csv");
+			DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_WRITER_BATCH_CSV_PATH + "insert.csv");
 			DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -269,7 +271,7 @@ public class DBWriter_BatchModeWithProblemsWithoutFailOnError_DBTest extends Abs
 
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			dataTableFromCSV = createDataTableMockFromCSV("src/csv/functional/databasewriter/batch/update.csv");
+			dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_WRITER_BATCH_CSV_PATH + "update.csv");
 			rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 
 			Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();

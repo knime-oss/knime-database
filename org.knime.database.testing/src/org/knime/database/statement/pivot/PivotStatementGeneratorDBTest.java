@@ -41,6 +41,7 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.Pair;
+import org.knime.database.TestResources;
 import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.SQLQuery;
@@ -142,7 +143,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 			ExecutionMonitor executionMonitor = new ExecutionMonitor();
 			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/statementgeneration/pivot/insert.csv");
+			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_STATEMENT_PIVOT_CSV_PATH + "insert.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
 

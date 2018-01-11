@@ -31,6 +31,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.TestResources;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.agent.session.CloseableDBSession;
 import org.knime.database.api.agent.session.DBSession;
@@ -111,18 +112,18 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 			assertSelectCount(session, distinctQuery, 4);
 		}
 	}
-	
+
 	private void createTableAndInsertValues(final DBSession session) throws CanceledExecutionException, SQLException, ExecutionException, IOException {
 		final DBTableName table = new DBTableName("users");
 		final DBColumn[] columns = { new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true) };
 		final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
 		final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 		session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
-		
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV("src/csv/statementgeneration/distinct/insert.csv");
+
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_STATEMENT_DISTINCT_CSV_PATH + "insert.csv");
 		final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 		final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
-		
+
 		final DBWriter dbWriter = session.getDBWriter();
 		dbWriter.insert(executionMonitor, table, insertParameters);
 		int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
@@ -137,6 +138,5 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 			Assert.assertThat(count, Matchers.is(expectedCount));
 		}
 	}
-	
 
 }

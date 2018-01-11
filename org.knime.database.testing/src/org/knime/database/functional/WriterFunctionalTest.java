@@ -22,6 +22,7 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.TestResources;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBType;
@@ -77,7 +78,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-			final ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/insertDuplicateErrors.csv");
+			final ExecuteParameters executeParameters = makeDataFromCSVFile(TestResources.DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
@@ -128,13 +129,13 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/insertDuplicateErrors.csv");
+			ExecuteParameters executeParameters = makeDataFromCSVFile(TestResources.DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/update.csv");
+			executeParameters = makeDataFromCSVFile(TestResources.DB_WRITER_NO_CAT_CSV_PATH + "update.csv");
 			final UpdateParameters updateParameters = new UpdateParameters(3, false, executeParameters.getRowInput(), new String[] { "username" },
 					new String[] { "userid" });
 
@@ -185,13 +186,13 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/insertDuplicateErrors.csv");
+			ExecuteParameters executeParameters = makeDataFromCSVFile(TestResources.DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/delete.csv");
+			executeParameters = makeDataFromCSVFile(TestResources.DB_WRITER_NO_CAT_CSV_PATH + "delete.csv");
 			final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowInput(), new String[] { "username", "userid" });
 
 			// when
@@ -228,13 +229,13 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 			structureManipulator.createTable(executionMonitor, tableParameters);
 
-			ExecuteParameters executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/insertDuplicateErrors.csv");
+			ExecuteParameters executeParameters = makeDataFromCSVFile(TestResources.DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
 			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
 			final DBWriter dbWriter = session.getDBWriter();
 			dbWriter.insert(executionMonitor, table, insertParameters);
 
-			executeParameters = makeDataFromCSVFile("src/csv/functional/databasewriter/notcategorized/merge.csv");
+			executeParameters = makeDataFromCSVFile(TestResources.DB_WRITER_NO_CAT_CSV_PATH + "merge.csv");
 			final MergeParameters mergeParameters = new MergeParameters(2, false, executeParameters.getRowInput(), new String[] { "username" },
 					new String[] { "userid" });
 

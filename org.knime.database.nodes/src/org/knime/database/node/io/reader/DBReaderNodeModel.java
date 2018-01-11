@@ -108,9 +108,11 @@ public class DBReaderNodeModel extends DBNodeModel {
         DBDataObject dbDataObject = sessionSpec.getData();
         DBTypeConverterRegistry dbTypeConverterRegistry = sessionSpec.getDBSession().getTypeConverterRegistry();
 
-        SettingsModelSQLToDataTypeConverter model = m_config.getTypeConverterModel().cloneObject();
+        SettingsModelSQLToDataTypeConverter model = m_config.getTypeConverterModel();
 
-        Optional<String> warningMessage = model.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
+        SettingsModelSQLToDataTypeConverter clonedModel = model.cloneObject();
+
+        Optional<String> warningMessage = clonedModel.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
 
         if (warningMessage.isPresent()) {
             throw new InvalidSettingsException(warningMessage.get());
@@ -159,7 +161,7 @@ public class DBReaderNodeModel extends DBNodeModel {
         final DBDataObject data = sessionSpec.getData();
 
         DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
-        //TODO add default converters if converter array is empty
+
         final List<String> knimeTypeConverterIds = m_config.getTypeConverterModel().getRows().stream()
             .map(row -> row.getTypeConverterId()).collect(Collectors.toList());
 

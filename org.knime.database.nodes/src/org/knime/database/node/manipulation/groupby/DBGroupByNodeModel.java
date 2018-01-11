@@ -53,7 +53,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import org.knime.base.node.preproc.groupby.ColumnNamePolicy;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
@@ -73,13 +72,17 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
+import org.knime.core.util.Pair;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.agent.session.DBSession;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.api.aggregation.InvalidAggregationFunction;
+import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.api.statement.groupby.GroupByParameters;
+import org.knime.database.metadata.model.DBTableName;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
@@ -87,6 +90,7 @@ import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggr
 import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionRow;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.statement.ColumnNamePolicy;
 
 /**
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
@@ -138,6 +142,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
             .loadFunctions(m_settings, DBGroupByConfig.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
+
         final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs = new ArrayList<>(1);
         final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
         usedColNames.addAll(groupByCols.getIncludeList());
@@ -222,96 +227,44 @@ final class DBGroupByNodeModel extends DBNodeModel {
         return new PortObjectSpec[]{resultSpec};
     }
 
-    /**
-     * @param inSpec Spec of the input database object
-     * @param exec The {@link ExecutionMonitor}
-     * @return Spec of the output database object
-     * @throws InvalidSettingsException if the current settings are invalid
-     * @throws CanceledExecutionException if execution is canceled
-     */
     private DBDataPortObjectSpec createDbOutSpec(final DBDataPortObjectSpec inSpec, final ExecutionMonitor exec,
         final boolean checkRetrieveMetadata) throws InvalidSettingsException, CanceledExecutionException {
 
         final DBSession session = inSpec.getDBSession();
         final DBDataObject data = inSpec.getData();
 
-        String newQuery = createQuery(data.getQuery().getQuery(), session.getDBStatementManipulator());
-
+        String newQuery =
+            createQuery(data.getQuery(), session.getDBStatementManipulator(), session.getDBStatementGenerator(), exec);
         exec.setMessage("Retrieving result specification.");
 
         final DBDataObject newData = createOutSpec(inSpec, newQuery, checkRetrieveMetadata, exec);
         return new DBDataPortObjectSpec(session.getID(), newData);
     }
 
-    /**
-     * @param connection
-     * @param query Query for the input table
-     * @param manipulator Statement manipulator for the current database
-     * @return SQL query that applies a group by to the input query
-     */
-    private String createQuery(final String query, final DBStatementManipulator manipulator) {
-        final StringBuilder buf = new StringBuilder();
-        //TODO DBReader.SQL_QUERY_SEPARATOR
-        final String[] queries = query.split(";");
-        for (int i = 0; i < queries.length - 1; i++) {
-            buf.append(queries[i]);
-            buf.append(";");
-        }
+    private String createQuery(final SQLQuery query, final DBStatementManipulator manipulator,
+        final DBStatementGenerator generator, final ExecutionMonitor exec) throws CanceledExecutionException {
 
         final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
-
-        final String selectQuery = queries[queries.length - 1];
-        // Build identifier for input table
-        String tableName = "table_" + System.identityHashCode(this);
-        final StringBuilder columnBuf = new StringBuilder();
+        DBTableName tableName = new DBTableName("table_" + System.identityHashCode(this));
         final List<String> groupByCols = m_config.getGroupByCols().getIncludeList();
-        // Add group by columns
-        for (int i = 0; i < groupByCols.size(); i++) {
-            columnBuf.append(manipulator.quoteIdentifier(groupByCols.get(i)));
-            if (i + 1 < groupByCols.size() || m_aggregationFunction2Use.size() > 0 || addCountStar.getBooleanValue()) {
-                columnBuf.append(", ");
-            }
-        }
+
         final ColumnNamePolicy columnNamePolicy =
             ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
-        if (addCountStar.getBooleanValue()) {
-            columnBuf
-                .append("COUNT(*) AS " + manipulator.quoteIdentifier(m_config.getCountStarColName().getStringValue()));
-            if (!m_aggregationFunction2Use.isEmpty()) {
-                columnBuf.append(", ");
-            }
-        }
-        // Add aggregated columns
-        for (int i = 0; i < m_aggregationFunction2Use.size(); i++) {
-            final DBColumnAggregationFunctionRow row = m_aggregationFunction2Use.get(i);
-            columnBuf.append(row.getSQLFragment(manipulator, tableName));
-            columnBuf.append(" AS ");
-            columnBuf.append(manipulator.quoteIdentifier(generateColumnName(columnNamePolicy, row)));
-            if (i + 1 < m_aggregationFunction2Use.size()) {
-                columnBuf.append(", ");
-            }
-        }
-        //we add this hack since google big query requires the AS here but Oracle for example does not supports it
-        //final boolean appendAs = connection.getDriver().toLowerCase().contains("googlebigquery");
-        //TODO
-        final boolean appendAs = true;
 
-        buf.append("SELECT " + columnBuf.toString() + " FROM (" + selectQuery + ") ");
-        if (appendAs) {
-            buf.append("AS ");
+        final List<Pair<String, DBAggregationFunction>> aggValues = new LinkedList<>();
+        for (int i = 0; i < m_aggregationFunction2Use.size(); i++) {
+            exec.checkCanceled();
+            final DBColumnAggregationFunctionRow aggregationFunction = m_aggregationFunction2Use.get(i);
+            String colName = aggregationFunction.getColumnSpec().getName();
+            DBAggregationFunction function = aggregationFunction.getFunction();
+            aggValues.add(new Pair<>(colName, function));
         }
-        buf.append(manipulator.quoteIdentifier(tableName));
-        // build GROUP BY clause
-        if (!groupByCols.isEmpty()) {
-            buf.append(" GROUP BY ");
-        }
-        for (int i = 0; i < groupByCols.size(); i++) {
-            buf.append(manipulator.quoteIdentifier(groupByCols.get(i)));
-            if (i + 1 < groupByCols.size()) {
-                buf.append(", ");
-            }
-        }
-        return buf.toString();
+
+        final String countStarColumnName = m_config.getCountStarColName().getStringValue();
+        final GroupByParameters parameters = new GroupByParameters(query, tableName, groupByCols,
+            addCountStar.getBooleanValue(), countStarColumnName, aggValues, columnNamePolicy);
+
+        return generator.createGroupByStatement(parameters).getQuery();
     }
 
     /**
@@ -325,18 +278,13 @@ final class DBGroupByNodeModel extends DBNodeModel {
     private DBDataObject createOutSpec(final DBDataPortObjectSpec inSpec, final String query,
         final boolean ignoreExceptions, final ExecutionMonitor exec)
         throws InvalidSettingsException, CanceledExecutionException {
-        // Try get spec from database
 
         final DBSession session = inSpec.getDBSession();
-        //TODO
-        // manipulator.getValidColumnName
-        // final DBStatementManipulator manipulator = session.getDBStatmentManipulator();
         final DBAggregationFunctionRegistry functionRegistry = session.getAggregationFunctionRegistry();
 
         DataTableSpec dataTableSpec = inSpec.getData().getKNIMETableSpec();
 
         try {
-
             final DBDataObject resultSpecFromDB =
                 session.getDBMetaDataReader().getDBDataObject(exec, new SQLQuery(query));
 
@@ -348,7 +296,6 @@ final class DBGroupByNodeModel extends DBNodeModel {
             if (!ignoreExceptions) {
                 throw new InvalidSettingsException("Error in automatically build sql statement: " + e.getMessage());
             }
-            // Otherwise guess spec
         }
 
         final List<DataColumnSpec> colSpecs = new ArrayList<>();
@@ -361,8 +308,6 @@ final class DBGroupByNodeModel extends DBNodeModel {
             colSpecs.add(columnSpec);
         }
         if (m_config.getAddCountStar().getBooleanValue()) {
-            //TODO
-            //manipulator.getValidColumnName
             colSpecs.add(
                 new DataColumnSpecCreator(m_config.getCountStarColName().getStringValue(), LongCell.TYPE).createSpec());
         }
@@ -383,8 +328,6 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
             // Get type of column after aggregation
             final DataType type = function.getType(dataTableSpec.getColumnSpec(col).getType());
-            //TODO
-            //manipulator.getValidColumnName
             colSpecs.add(new DataColumnSpecCreator(generateColumnName(columnNamePolicy, row), type).createSpec());
         }
 

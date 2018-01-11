@@ -85,7 +85,7 @@ import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggreg
 import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggregationFunctionPanel;
 import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionPanel;
 import org.knime.database.port.DBDataPortObjectSpec;
-import org.knime.database.statement.pivot.ColumnNamePolicy;
+import org.knime.database.statement.ColumnNamePolicy;
 
 /**
  * The node dialog of the group by node.

@@ -53,6 +53,7 @@ import org.knime.database.api.statement.pivot.PivotParameters;
 import org.knime.database.api.writer.DBWriter;
 import org.knime.database.api.writer.InsertParameters;
 import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.statement.ColumnNamePolicy;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;

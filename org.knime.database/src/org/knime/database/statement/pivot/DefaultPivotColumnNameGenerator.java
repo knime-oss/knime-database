@@ -23,6 +23,7 @@ import java.util.List;
 
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
+import org.knime.database.statement.ColumnNamePolicy;
 
 /**
  *

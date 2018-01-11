@@ -49,6 +49,7 @@
 package org.knime.database.api.statement;
 
 import org.knime.database.api.SQLQuery;
+import org.knime.database.api.statement.groupby.GroupByParameters;
 import org.knime.database.api.statement.pivot.PivotParameters;
 import org.knime.database.metadata.model.DBTableName;
 
@@ -123,6 +124,13 @@ public interface DBStatementGenerator {
      * @return the pivot statement
      */
     SQLQuery createPivotStatement(PivotParameters pivotParameters);
+
+
+    /**
+     * @param groupByParameters - all parameters that need to create the group by statement
+     * @return the group by statement
+     */
+    SQLQuery createGroupByStatement(GroupByParameters groupByParameters);
 
     /**
      * Modifies the query so that it does not return any rows. This is usually used for just getting the result's

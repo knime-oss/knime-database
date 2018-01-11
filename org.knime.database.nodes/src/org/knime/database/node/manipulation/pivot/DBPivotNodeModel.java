@@ -90,7 +90,7 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
-import org.knime.database.statement.pivot.ColumnNamePolicy;
+import org.knime.database.statement.ColumnNamePolicy;
 import org.knime.database.statement.pivot.DefaultPivotColumnNameGenerator;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;

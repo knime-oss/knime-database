@@ -49,16 +49,22 @@
 package org.knime.database.statement;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import org.knime.core.util.Pair;
 import org.knime.database.api.SQLQuery;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.DBTableStatementCreator;
+import org.knime.database.api.statement.groupby.GroupByColumnNameGenerator;
+import org.knime.database.api.statement.groupby.GroupByParameters;
 import org.knime.database.api.statement.pivot.PivotParameters;
 import org.knime.database.api.statement.pivot.PivotStatementGenerator;
 import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.statement.groupby.DefaultGroupByColumnNameGenerator;
 import org.knime.database.structure.DefaultDBTableStatementCreator;
 
 /**
@@ -209,6 +215,60 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         return new SQLQuery(pivotStmt);
     }
 
+    @Override
+    public SQLQuery createGroupByStatement(final GroupByParameters groupByParameters) {
+
+        final String tableName = groupByParameters.getTableName().getName();
+        final String query = groupByParameters.getQuery().getQuery();
+        final List<String> groupByColumns = groupByParameters.getGroupByColumns();
+        final List<Pair<String, DBAggregationFunction>> aggValues = groupByParameters.getAggregationValues();
+
+        final GroupByColumnNameGenerator columnNameGenerator =
+            new DefaultGroupByColumnNameGenerator(groupByParameters.getColumnNamePolicy());
+
+        final String groupByColumnString =
+            groupByColumns.stream().map(m_statementManipulator::quoteIdentifier).collect(Collectors.joining(", "));
+
+        String countStarColumnString = "";
+        if (groupByParameters.isAddCountStar()) {
+            countStarColumnString =
+                "COUNT(*) AS " + m_statementManipulator.quoteIdentifier(groupByParameters.getCountStarColumnName());
+        }
+
+        final String aggregationColumns =
+            aggValues.stream().map(p -> columnNameGenerator.createGroupByAggregationColumnName(m_statementManipulator,
+                tableName, p.getFirst(), p.getSecond())).collect(Collectors.joining(", "));
+
+        StringBuilder columnBuilder = new StringBuilder(groupByColumnString);
+
+        if (!countStarColumnString.isEmpty()) {
+            columnBuilder.append(", ").append(countStarColumnString);
+        }
+
+        if (!aggregationColumns.isEmpty()) {
+            columnBuilder.append(", ").append(aggregationColumns);
+        }
+
+        StringBuilder builder = new StringBuilder("SELECT " + columnBuilder.toString() + " FROM (" + query + ") ");
+
+        //we add this hack since google big query requires the AS here but Oracle for example does not supports it
+        //final boolean appendAs = connection.getDriver().toLowerCase().contains("googlebigquery");
+        //TODO use DBCapability class here
+        //(appendAs)
+        if (true) {
+            builder.append("AS ");
+        }
+        builder.append(m_statementManipulator.quoteIdentifier(tableName));
+
+        if (!groupByColumns.isEmpty()) {
+            builder.append(" GROUP BY ");
+            builder.append(groupByColumnString);
+        }
+
+        SQLQuery groupByQuery = new SQLQuery(builder.toString());
+        return groupByQuery;
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -227,5 +287,9 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         final String distinctQuery = String.format("SELECT DISTINCT %s FROM ( %s ) T", columnNames, query.getQuery());
         return new SQLQuery(distinctQuery);
     }
+
+    /**
+     * {@inheritDoc}
+     */
 
 }

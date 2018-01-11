@@ -54,7 +54,7 @@ import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -66,16 +66,10 @@ import javax.swing.JTextField;
 
 import org.knime.core.data.DataTable;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
-import org.knime.core.data.container.ContainerTable;
-import org.knime.core.node.BufferedDataContainer;
+import org.knime.core.data.container.DataContainer;
 import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.DefaultNodeProgressMonitor;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.Node;
-import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.NodeModel;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortObjectZipInputStream;
@@ -84,15 +78,12 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.PortTypeRegistry;
 import org.knime.core.node.workflow.BufferedDataTableView;
 import org.knime.core.node.workflow.NodeContext;
-import org.knime.core.node.workflow.SingleNodeContainer;
-import org.knime.core.node.workflow.virtual.parchunk.VirtualParallelizedChunkPortObjectInNodeFactory;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.api.DBDataObject;
 import org.knime.database.api.DBRowOutput;
 import org.knime.database.api.DBTableSpec;
 import org.knime.database.api.agent.session.DBSessionID;
 import org.knime.database.api.agent.session.DBSessionInformation;
-import org.knime.database.api.metadata.model.DBColumn;
 import org.knime.database.api.reader.DBReader;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
@@ -146,7 +137,6 @@ public class DBDataPortObject extends DBSessionPortObject {
             final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)spec;
             return new DBDataPortObject(dbSpec.getSessionID(), dbSpec.getData());
         }
-
     }
 
     /**
@@ -263,7 +253,7 @@ public class DBDataPortObject extends DBSessionPortObject {
                 DataTable dt = null;
                 try {
                     dt = super.get();
-                } catch (ExecutionException | InterruptedException e  ) {
+                } catch (ExecutionException | InterruptedException e) {
                     LOGGER.warn("Error during fetching data from database, reason: " + e.getMessage(), e);
                 }
 
@@ -287,44 +277,30 @@ public class DBDataPortObject extends DBSessionPortObject {
     }
 
     /**
-     * @return underlying data
+     * @return data from database based on query in @{link DBDataObject}
      */
     private DataTable getDataTable(final int cacheNoRows) {
         try {
             final DBReader reader = getDBSession().getDBReader();
             final DBTypeConverterRegistry typeConverterRegistry = getDBSession().getTypeConverterRegistry();
+            final DBTableSpec dbTableSpec = getData().getDBTableSpec();
 
-            DBTableSpec dbTableSpec = getData().getDBTableSpec();
-            DBColumn[] columns = dbTableSpec.getColumns();
-            DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columns.length];
+            final DB2KNIMETypeConverterFactory[] converterFactories = Arrays.stream(dbTableSpec.getColumns())
+                .map(c -> typeConverterRegistry.getDB2KnimeDefaultConverter(c.getColumnType()))
+                .toArray(DB2KNIMETypeConverterFactory[]::new);
 
-            for (int i = 0; i < columns.length; i++) {
+            try (final DBRowOutput rowOutput = reader.readTable(new ExecutionMonitor(), getData().getQuery(),
+                new BinaryObjectCellFactory(), converterFactories);) {
 
-                DB2KNIMETypeConverterFactory db2KnimeConverter =
-                    typeConverterRegistry.getDB2KnimeDefaultConverter(columns[i].getColumnType());
+                final DataContainer container = new DataContainer(rowOutput.getKNIMETableSpec());
 
-                converterFactories[i] = db2KnimeConverter;
-            }
-
-            @SuppressWarnings({"unchecked", "rawtypes"})
-            NodeFactory<NodeModel> dummyFactory =
-                (NodeFactory)new VirtualParallelizedChunkPortObjectInNodeFactory(new PortType[0]);
-            ExecutionContext exec = new ExecutionContext(new DefaultNodeProgressMonitor(), new Node(dummyFactory),
-                SingleNodeContainer.MemoryPolicy.CacheOnDisc, new HashMap<Integer, ContainerTable>());
-
-            reader.readTable(new ExecutionMonitor(), getData().getQuery(), null, converterFactories);
-
-            exec.setMessage("Execute query...");
-            try (final DBRowOutput rowOutput =
-                reader.readTable(exec, getData().getQuery(), new BinaryObjectCellFactory(exec), converterFactories);) {
-                exec.setMessage("Reading rows from db...");
-                final BufferedDataContainer container = exec.createDataContainer(rowOutput.getKNIMETableSpec());
                 long counter = 0;
                 while (rowOutput.hasNext() && counter < cacheNoRows) {
                     container.addRowToTable(rowOutput.next());
-                    exec.setMessage(++counter + " rows read from db");
+                    counter++;
                 }
                 container.close();
+
                 return container.getTable();
             }
 

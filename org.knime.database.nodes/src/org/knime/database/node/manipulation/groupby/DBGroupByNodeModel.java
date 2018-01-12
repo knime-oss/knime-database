@@ -81,6 +81,7 @@ import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.api.aggregation.InvalidAggregationFunction;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.api.statement.groupby.GroupByColumnNameGenerator;
 import org.knime.database.api.statement.groupby.GroupByParameters;
 import org.knime.database.metadata.model.DBTableName;
 import org.knime.database.node.DBNodeModel;
@@ -91,6 +92,7 @@ import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggreg
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.statement.ColumnNamePolicy;
+import org.knime.database.statement.groupby.DefaultGroupByColumnNameGenerator;
 
 /**
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
@@ -251,6 +253,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final ColumnNamePolicy columnNamePolicy =
             ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
 
+        final GroupByColumnNameGenerator columnNameGenerator = new DefaultGroupByColumnNameGenerator(columnNamePolicy);
+
         final List<Pair<String, DBAggregationFunction>> aggValues = new LinkedList<>();
         for (int i = 0; i < m_aggregationFunction2Use.size(); i++) {
             exec.checkCanceled();
@@ -262,7 +266,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
         final String countStarColumnName = m_config.getCountStarColName().getStringValue();
         final GroupByParameters parameters = new GroupByParameters(query, tableName, groupByCols,
-            addCountStar.getBooleanValue(), countStarColumnName, aggValues, columnNamePolicy);
+            addCountStar.getBooleanValue(), countStarColumnName, aggValues, columnNameGenerator);
 
         return generator.createGroupByStatement(parameters).getQuery();
     }

@@ -64,7 +64,6 @@ import org.knime.database.api.statement.groupby.GroupByParameters;
 import org.knime.database.api.statement.pivot.PivotParameters;
 import org.knime.database.api.statement.pivot.PivotStatementGenerator;
 import org.knime.database.metadata.model.DBTableName;
-import org.knime.database.statement.groupby.DefaultGroupByColumnNameGenerator;
 import org.knime.database.structure.DefaultDBTableStatementCreator;
 
 /**
@@ -222,9 +221,7 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         final String query = groupByParameters.getQuery().getQuery();
         final List<String> groupByColumns = groupByParameters.getGroupByColumns();
         final List<Pair<String, DBAggregationFunction>> aggValues = groupByParameters.getAggregationValues();
-
-        final GroupByColumnNameGenerator columnNameGenerator =
-            new DefaultGroupByColumnNameGenerator(groupByParameters.getColumnNamePolicy());
+        final GroupByColumnNameGenerator columnNameGenerator = groupByParameters.getColNameGenerator();
 
         final String groupByColumnString =
             groupByColumns.stream().map(m_statementManipulator::quoteIdentifier).collect(Collectors.joining(", "));
@@ -255,9 +252,9 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         //final boolean appendAs = connection.getDriver().toLowerCase().contains("googlebigquery");
         //TODO use DBCapability class here
         //(appendAs)
-        if (true) {
-            builder.append("AS ");
-        }
+        //        if (true) {
+        //            builder.append("AS ");
+        //        }
         builder.append(m_statementManipulator.quoteIdentifier(tableName));
 
         if (!groupByColumns.isEmpty()) {

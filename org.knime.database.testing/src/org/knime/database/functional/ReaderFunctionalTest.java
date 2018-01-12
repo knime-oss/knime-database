@@ -18,6 +18,7 @@
 
 package org.knime.database.functional;
 
+import java.sql.Connection;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -69,9 +70,10 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 		// given
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			Statement stmt = session.getConnection().createStatement();
-			stmt.execute("CREATE TABLE users (userid INTEGER )");
-			stmt.execute("INSERT INTO users VALUES(1)");
+			try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
+				stmt.execute("CREATE TABLE users (userid INTEGER )");
+				stmt.execute("INSERT INTO users VALUES(1)");
+			}
 
 			final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
@@ -107,13 +109,14 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 		// given
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			Statement stmt = session.getConnection().createStatement();
-			if (DBType.MY_SQL.equals(m_type)) {
-				stmt.execute("CREATE TABLE `users` (userid INTEGER )");
-				stmt.execute("INSERT INTO `users` VALUES(1)");
-			} else {
-				stmt.execute("CREATE TABLE \"users\" (userid INTEGER )");
-				stmt.execute("INSERT INTO \"users\" VALUES(1)");
+			try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
+				if (DBType.MY_SQL.equals(m_type)) {
+					stmt.execute("CREATE TABLE `users` (userid INTEGER )");
+					stmt.execute("INSERT INTO `users` VALUES(1)");
+				} else {
+					stmt.execute("CREATE TABLE \"users\" (userid INTEGER )");
+					stmt.execute("INSERT INTO \"users\" VALUES(1)");
+				}
 			}
 
 			final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
@@ -149,13 +152,14 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 		// given
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			Statement stmt = session.getConnection().createStatement();
-			if (DBType.MY_SQL.equals(m_type)) {
-				stmt.execute("CREATE TABLE `USers` (userid INTEGER )");
-				stmt.execute("INSERT INTO `USers` VALUES(1)");
-			} else {
-				stmt.execute("CREATE TABLE \"USers\" (userid INTEGER )");
-				stmt.execute("INSERT INTO \"USers\" VALUES(1)");
+			try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
+				if (DBType.MY_SQL.equals(m_type)) {
+					stmt.execute("CREATE TABLE `USers` (userid INTEGER )");
+					stmt.execute("INSERT INTO `USers` VALUES(1)");
+				} else {
+					stmt.execute("CREATE TABLE \"USers\" (userid INTEGER )");
+					stmt.execute("INSERT INTO \"USers\" VALUES(1)");
+				}
 			}
 
 			final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();

@@ -16,11 +16,12 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.statement.pivot;
+package org.knime.database.statement;
 
 import static org.junit.Assert.assertThat;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
+import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -39,6 +40,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.Pair;
 import org.knime.database.TestResources;
@@ -53,7 +55,7 @@ import org.knime.database.api.statement.pivot.PivotParameters;
 import org.knime.database.api.writer.DBWriter;
 import org.knime.database.api.writer.InsertParameters;
 import org.knime.database.metadata.model.DBTableName;
-import org.knime.database.statement.ColumnNamePolicy;
+import org.knime.database.statement.pivot.DefaultPivotColumnNameGenerator;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
@@ -86,12 +88,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			DBTableName table = new DBTableName("dailyincome");
-
-			DBColumn[] columns = { new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true),
-					new DBColumn("incomeamount", "INTEGER", true) };
-			CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
 			ExecutionMonitor executionMonitor = new ExecutionMonitor();
-			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+			createTable(session, executionMonitor, table);
 
 			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
 			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
@@ -119,7 +117,9 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 			SQLQuery pivotQuery = session.getDBStatementGenerator().createPivotStatement(pivotParameters);
 
 			// then
-			try (Statement stmt = session.getConnection().createStatement(); ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
+			try (Connection connection = session.getConnection();
+					Statement stmt = connection.createStatement();
+					ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
 
 				ResultSetMetaData metadata = rs.getMetaData();
 
@@ -137,14 +137,10 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
 			DBTableName table = new DBTableName("dailyincome");
-
-			DBColumn[] columns = { new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true),
-					new DBColumn("incomeamount", "INTEGER", true) };
-			CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
 			ExecutionMonitor executionMonitor = new ExecutionMonitor();
-			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+			createTable(session, executionMonitor, table);
 
-			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_STATEMENT_PIVOT_CSV_PATH + "insert.csv");
+			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
 			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 			final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
 
@@ -179,7 +175,9 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 			SQLQuery pivotQuery = session.getDBStatementGenerator().createPivotStatement(pivotParameters);
 
 			// then
-			try (Statement stmt = session.getConnection().createStatement(); ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
+			try (Connection connection = session.getConnection();
+					Statement stmt = connection.createStatement();
+					ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
 
 				ResultSetMetaData metadata = rs.getMetaData();
 
@@ -199,7 +197,15 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 		}
 	}
 
-	public Object[][] readDataWithReordering(ResultSet rs, int columnCount) throws SQLException {
+	private void createTable(final CloseableDBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
+			throws CanceledExecutionException, SQLException {
+		DBColumn[] columns = { new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true),
+				new DBColumn("incomeamount", "INTEGER", true) };
+		CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
+		session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+	}
+
+	private Object[][] readDataWithReordering(ResultSet rs, int columnCount) throws SQLException {
 
 		Object[][] values = new Object[3][8];
 

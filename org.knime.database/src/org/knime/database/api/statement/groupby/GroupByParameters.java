@@ -24,7 +24,6 @@ import org.knime.core.util.Pair;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.metadata.model.DBTableName;
-import org.knime.database.statement.ColumnNamePolicy;
 
 /**
  *
@@ -44,7 +43,7 @@ public class GroupByParameters {
 
     private final List<Pair<String, DBAggregationFunction>> m_aggregationValues;
 
-    private final ColumnNamePolicy m_columnNamePolicy;
+    private final GroupByColumnNameGenerator m_colNameGenerator;
 
     /**
      * Constructor for class GroupByParameters.
@@ -55,11 +54,11 @@ public class GroupByParameters {
      * @param addCountStar
      * @param countStarColumnName
      * @param aggregationValues
-     * @param columnNamePolicy
+     * @param colNameGenerator
      */
-    public GroupByParameters(final SQLQuery query, final DBTableName tableName, final List<String> groupByColumns, final boolean addCountStar,
-        final String countStarColumnName, final List<Pair<String, DBAggregationFunction>> aggregationValues,
-        final ColumnNamePolicy columnNamePolicy) {
+    public GroupByParameters(final SQLQuery query, final DBTableName tableName, final List<String> groupByColumns,
+        final boolean addCountStar, final String countStarColumnName,
+        final List<Pair<String, DBAggregationFunction>> aggregationValues, final GroupByColumnNameGenerator colNameGenerator) {
 
         m_query = query;
         m_tableName = tableName;
@@ -67,7 +66,7 @@ public class GroupByParameters {
         m_addCountStar = addCountStar;
         m_countStarColumnName = countStarColumnName;
         m_aggregationValues = aggregationValues;
-        m_columnNamePolicy = columnNamePolicy;
+        m_colNameGenerator = colNameGenerator;
     }
 
     /**
@@ -113,10 +112,10 @@ public class GroupByParameters {
     }
 
     /**
-     * @return the columnNamePolicy
+     * @return the colNameGenerator
      */
-    public ColumnNamePolicy getColumnNamePolicy() {
-        return m_columnNamePolicy;
+    public GroupByColumnNameGenerator getColNameGenerator() {
+        return m_colNameGenerator;
     }
 
 }

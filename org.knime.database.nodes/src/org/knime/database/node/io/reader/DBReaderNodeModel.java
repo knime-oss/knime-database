@@ -156,9 +156,9 @@ public class DBReaderNodeModel extends DBNodeModel {
      */
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        final DBDataPortObject sessionSpec = (DBDataPortObject)inObjects[0];
-        final DBSession dbSession = sessionSpec.getDBSession();
-        final DBDataObject data = sessionSpec.getData();
+        final DBDataPortObject dbObject = (DBDataPortObject)inObjects[0];
+        final DBSession dbSession = dbObject.getDBSession();
+        final DBDataObject data = dbObject.getData();
 
         DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
 

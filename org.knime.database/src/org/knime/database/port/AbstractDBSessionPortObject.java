@@ -96,9 +96,8 @@ public class AbstractDBSessionPortObject {
      * @return the {@link DBSession}
      */
     public DBSession getDBSession() {
-        return DBSessionCache.getInstance().get(m_sessionID).orElseGet(() -> {
-            throw new IllegalStateException("DBSession with ID: " + m_sessionID + " not found in DBSessionCache");
-        });
+        return DBSessionCache.getInstance().get(m_sessionID).orElseThrow(
+            () -> new IllegalStateException("DBSession with ID: " + m_sessionID + " not found in DBSessionCache"));
     }
 
     /**

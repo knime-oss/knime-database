@@ -16,11 +16,12 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.statement.distinct;
+package org.knime.database.statement;
 
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
+import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -120,7 +121,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 		final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 		session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_STATEMENT_DISTINCT_CSV_PATH + "insert.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_STATEMENT_GENERATION_CSV_PATH + "distinct.csv");
 		final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 		final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
 
@@ -132,7 +133,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
 	private void assertSelectCount(CloseableDBSession session, SQLQuery distinctQuery, final int expectedCount) throws SQLException {
 		String countQuery = String.format("SELECT COUNT(*) FROM ( %s ) T", distinctQuery.getQuery());
-		try (Statement stmt = session.getConnection().createStatement(); ResultSet rs = stmt.executeQuery(countQuery);) {
+		try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement(); ResultSet rs = stmt.executeQuery(countQuery);) {
 			rs.next();
 			int count = rs.getInt(1);
 			Assert.assertThat(count, Matchers.is(expectedCount));

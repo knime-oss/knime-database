@@ -39,10 +39,6 @@ public class TestResources {
 
 	public static final String DB_WRITER_EXECUTOR_CSV_PATH = CSV_DIR + "database_writer_executor/";
 
-	public static final String STATEMENT_GENERATION = "statement_generation/";
-
-	public static final String DB_STATEMENT_PIVOT_CSV_PATH = CSV_DIR + STATEMENT_GENERATION + "pivot/";
-
-	public static final String DB_STATEMENT_DISTINCT_CSV_PATH = CSV_DIR + STATEMENT_GENERATION + "distinct/";
+	public static final String DB_STATEMENT_GENERATION_CSV_PATH = CSV_DIR + "statement_generation/";
 
 }

@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   11 нояб. 2017 г. (viktor): created
+ *   11 пїЅпїЅпїЅпїЅ. 2017 пїЅ. (viktor): created
  */
 package org.knime.database.node.connector.generic;
 
@@ -53,8 +53,10 @@ import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.agent.driver.DefaultDriverRegistry;
+import org.knime.database.api.DBDialect;
 import org.knime.database.api.DBType;
 import org.knime.database.api.agent.driver.DBDriverWrapper;
+import org.knime.database.node.connector.generic.domain.DBDialectUI;
 import org.knime.database.node.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connector.generic.domain.DBTypeUI;
 
@@ -72,9 +74,23 @@ public class DBConnectorUIHelper {
      * @return database type
      */
     public static Optional<DBTypeUI> getDBTypeBy(final String name) {
-        final DBType dbType =
-            StringUtils.isBlank(name) ? null : DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(name);
-        return dbType == null ? Optional.empty() : Optional.of(new DBTypeUI(dbType));
+        final DBTypeUI dbTypeUI = StringUtils.isBlank(name) ? null
+            : new DBTypeUI(DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(name));
+        return Optional.ofNullable(dbTypeUI);
+    }
+
+    /**
+     * Find database type by name
+     *
+     * @param name of database type to search
+     * @return database type
+     */
+    public static Optional<DBDialectUI> getDBDialectBy(final String name) {
+        //TODO: AP-8655: Implement it in a right way
+        final DBDialectUI dbDialect = DBDialect.DEFAULT.getName().equals(name) ? new DBDialectUI(DBDialect.DEFAULT)
+            : DBDialect.SQL_92.getName().equals(name) ? new DBDialectUI(DBDialect.SQL_92) : null;
+
+        return Optional.ofNullable(dbDialect);
     }
 
     /**
@@ -96,7 +112,17 @@ public class DBConnectorUIHelper {
      */
     public static DBTypeUI[] getDBTypes() {
         final List<DBType> dbTypes = DefaultDriverRegistry.getInstance().getRegisteredDBTypes();
-        return dbTypes.stream().map(DBTypeUI::new).sorted().toArray(size -> new DBTypeUI[size]);
+        return dbTypes.stream().map(DBTypeUI::new).sorted().toArray(DBTypeUI[]::new);
+    }
+
+    /**
+     * Find all available database dialects
+     *
+     * @return database types
+     */
+    public static DBDialectUI[] getDBDialects(final DBTypeUI dbTypeUI) {
+        //TODO: AP-8655: Implement it in a right way
+        return new DBDialectUI[]{new DBDialectUI(DBDialect.DEFAULT), new DBDialectUI(DBDialect.SQL_92)};
     }
 
     /**
@@ -108,7 +134,7 @@ public class DBConnectorUIHelper {
     public static DBDriverUI[] getDBDriversBy(final DBTypeUI dbTypeUI) {
         final DBType dbType = DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(dbTypeUI.getName());
         final List<DBDriverWrapper> drivers = DefaultDriverRegistry.getInstance().getDrivers(dbType);
-        return drivers.stream().map(DBDriverUI::new).sorted().toArray(size -> new DBDriverUI[size]);
+        return drivers.stream().map(DBDriverUI::new).sorted().toArray(DBDriverUI[]::new);
     }
 
 }

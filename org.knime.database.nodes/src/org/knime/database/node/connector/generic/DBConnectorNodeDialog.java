@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   31 окт. 2017 г. (viktor): created
+ *   31 пїЅпїЅпїЅ. 2017 пїЅ. (viktor): created
  */
 package org.knime.database.node.connector.generic;
 
@@ -83,6 +83,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.StringHistory;
+import org.knime.database.node.connector.generic.domain.DBDialectUI;
 import org.knime.database.node.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connector.generic.domain.DBTypeUI;
 import org.knime.database.node.connector.generic.model.AdvancedParametersTableModel;
@@ -112,6 +113,8 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     private static final StringHistory DATABASE_URLS = StringHistory.getInstance("db_connector_urls");
 
     private final JComboBox<DBTypeUI> m_dbType = new JComboBox<>();
+
+    private final JComboBox<DBDialectUI> m_dbDialect = new JComboBox<>();
 
     private final JComboBox<DBDriverUI> m_driverName = new JComboBox<>();
 
@@ -174,27 +177,42 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         final JPanel panel = new JPanel(new GridBagLayout());
         final GridBagConstraints gbc = new GridBagConstraints();
         gbc.anchor = GridBagConstraints.LINE_START;
-        // line #1
+        // line: DB Type
         final JLabel dbTypeLabel = new JLabel("Database Type:", SwingConstants.LEFT);
-        gbc.gridwidth = 1;
-        gbc.gridx = 0;
         gbc.gridy = 0;
+        gbc.gridx = 0;
+        gbc.gridwidth = 1;
         gbc.weightx = 0;
         gbc.insets = LABEL_INSET;
         panel.add(dbTypeLabel, gbc);
+        gbc.gridx++;
+        gbc.gridwidth = 1;
+        gbc.insets = FIELD_INSET;
+        gbc.ipadx = 10;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.NONE;
+        panel.add(m_dbType, gbc);
+        // line: DB Dialect
+        final JLabel dbDialectLabel = new JLabel("Database Dialect:", SwingConstants.LEFT);
+        gbc.gridy++;
+        gbc.gridx = 0;
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
+        gbc.insets = LABEL_INSET;
+        panel.add(dbDialectLabel, gbc);
         gbc.gridwidth = 1;
         gbc.gridx++;
         gbc.insets = FIELD_INSET;
         gbc.ipadx = 10;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.NONE;
-        panel.add(m_dbType, gbc);
-        // line #2
+        panel.add(m_dbDialect, gbc);
+        // line: Driver Name
         final JLabel driverNameLabel = new JLabel("Driver Name:", SwingConstants.LEFT);
+        gbc.gridy++;
+        gbc.gridx = 0;
         gbc.gridwidth = 1;
         gbc.ipadx = 0;
-        gbc.gridx = 0;
-        gbc.gridy++;
         gbc.weightx = 0;
         gbc.insets = LABEL_INSET;
         panel.add(driverNameLabel, gbc);
@@ -204,12 +222,12 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         gbc.insets = FIELD_INSET;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         panel.add(m_driverName, gbc);
-        // line #3
+        // line: Database URL
         final JLabel dbUrlLabel = new JLabel("Database URL:", SwingConstants.LEFT);
+        gbc.gridy++;
+        gbc.gridx = 0;
         gbc.gridwidth = 1;
         gbc.ipadx = 0;
-        gbc.gridx = 0;
-        gbc.gridy++;
         gbc.weightx = 0;
         gbc.insets = LABEL_INSET;
         panel.add(dbUrlLabel, gbc);
@@ -269,6 +287,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     private void registerConnectionTabListeners() {
         m_dbType.addActionListener(event -> {
             final DBTypeUI dbTypeUI = (DBTypeUI)m_dbType.getSelectedItem();
+            refreshDBDialects(dbTypeUI);
             refreshDriverNames(dbTypeUI);
         });
 
@@ -313,6 +332,11 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         m_dbType.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBTypes()));
     }
 
+    private void refreshDBDialects(final DBTypeUI dbTypeUI) {
+        m_dbDialect.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBDialects(dbTypeUI)));
+        m_dbDialect.setSelectedIndex(0);
+    }
+
     private void refreshDriverNames(final DBTypeUI dbTypeUI) {
         m_driverName.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBDriversBy(dbTypeUI)));
         m_driverName.setSelectedIndex(0);
@@ -345,6 +369,9 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         final DBTypeUI dbTypeUI = (DBTypeUI)m_dbType.getSelectedItem();
         m_sessionSettings.setDBTypeName(dbTypeUI != null ? dbTypeUI.getName() : null);
+
+        final DBDialectUI dbDialectUI = (DBDialectUI)m_dbDialect.getSelectedItem();
+        m_sessionSettings.setDBDialectName(dbDialectUI != null ? dbDialectUI.getName() : null);
 
         final DBDriverUI driverUI = (DBDriverUI)m_driverName.getSelectedItem();
         m_sessionSettings.setDriverName(driverUI != null ? driverUI.getName() : null);
@@ -401,6 +428,14 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
                 m_dbType.setSelectedIndex(0);
             }
 
+            final String dbDialectName = m_sessionSettings.getDBDialectName();
+            final Optional<DBDialectUI> dbDialect = DBConnectorUIHelper.getDBDialectBy(dbDialectName);
+            if (dbDialect.isPresent()) {
+                m_dbDialect.setSelectedItem(dbDialect.get());
+            } else {
+                m_dbDialect.setSelectedIndex(0);
+            }
+
             final String driverName = m_sessionSettings.getDriverName();
             final Optional<DBDriverUI> driver = DBConnectorUIHelper.getDBDriverBy(driverName);
             if (driver.isPresent()) {
@@ -427,6 +462,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
             }
 
         } catch (InvalidSettingsException e) {
+            throw new NotConfigurableException("Can't load settings", e);
         }
         m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
     }

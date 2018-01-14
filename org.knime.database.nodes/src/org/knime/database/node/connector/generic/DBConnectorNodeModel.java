@@ -57,6 +57,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.Authe
 import org.knime.core.util.Version;
 import org.knime.database.agent.driver.DefaultDriverRegistry;
 import org.knime.database.agent.session.DefaultDBSessionInformation;
+import org.knime.database.api.DBDialect;
 import org.knime.database.api.DBType;
 import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.api.agent.connection.DBConnectionProperties;
@@ -96,6 +97,12 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         final Version sessionVersion = new Version(1, 0, 0);
         final DBType dbType =
             DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(m_sessionSettings.getDBTypeName());
+
+        //TODO: AP-8655: Retrieve DBDialect from the DBDialectRegistry
+        final String dialectName = m_sessionSettings.getDBDialectName();
+        final DBDialect dbDialect = DBDialect.DEFAULT.getName().equals(dialectName) ? DBDialect.DEFAULT
+            : DBDialect.SQL_92.getName().equals(dialectName) ? DBDialect.SQL_92 : null;
+
         DBDriverWrapper driver = DefaultDriverRegistry.getInstance().getDriver(m_sessionSettings.getDriverName());
         if (driver == null) {
             driver = DefaultDriverRegistry.getInstance().getLatestDriver(dbType);
@@ -105,8 +112,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
             m_modelAuthentication.getPassword(getCredentialsProvider()));
         final JdbcProperties jdbcProperties = new JdbcProperties(m_sessionSettings.getJdbcProperties());
         final KNIMEDBProperties knimeProperties = new KNIMEDBProperties(m_sessionSettings.getAdvancedProperties());
-        return new DefaultDBSessionInformation(dbType, sessionVersion, sessionID, driver.getDriverDefinition(),
-            connectionProperties, knimeProperties, jdbcProperties);
+        return new DefaultDBSessionInformation(dbType, dbDialect, sessionVersion, sessionID,
+            driver.getDriverDefinition(), connectionProperties, knimeProperties, jdbcProperties);
     }
 
     /**

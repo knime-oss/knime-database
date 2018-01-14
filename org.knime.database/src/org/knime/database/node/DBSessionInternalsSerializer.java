@@ -63,6 +63,7 @@ import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.core.util.Version;
 import org.knime.database.agent.session.DefaultDBSessionInformation;
+import org.knime.database.api.DBDialect;
 import org.knime.database.api.DBType;
 import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.api.agent.connection.DBConnectionProperties;
@@ -97,6 +98,10 @@ public class DBSessionInternalsSerializer {
 
     private static final String KEY_DB_TYPE_DESCRIPTION = "dbTypeDescription";
 
+    private static final String KEY_DB_DIALECT_NAME = "dbDialectName";
+
+    private static final String KEY_DB_DIALECT_DESCRIPTION = "dbDialectDescription";
+
     private static final String KEY_DRIVER_NAME = "driverName";
 
     private static final String KEY_DRIVER_VERSION = "driverVersion";
@@ -126,9 +131,14 @@ public class DBSessionInternalsSerializer {
         final ConfigWO sessionConfig = settings.addConfig(CONFIG_SESSION_INFO);
         sessionConfig.addString(KEY_SESSION_ID, dbSessionInfo.getID().toString());
         sessionConfig.addString(KEY_SESSION_VERSION, dbSessionInfo.getDBVersion().toString());
+
         final DBType dbType = dbSessionInfo.getDBType();
         sessionConfig.addString(KEY_DB_TYPE_NAME, dbType.getName());
         sessionConfig.addString(KEY_DB_TYPE_DESCRIPTION, dbType.getDescription());
+
+        final DBDialect dbDialect = dbSessionInfo.getDBDialect();
+        sessionConfig.addString(KEY_DB_DIALECT_NAME, dbDialect.getName());
+        sessionConfig.addString(KEY_DB_DIALECT_DESCRIPTION, dbDialect.getDescription());
 
         final DBConnectionProperties connParameter = dbSessionInfo.getConnectionParameter();
         sessionConfig.addString(KEY_DB_URL, connParameter.getJdbcUrl());
@@ -180,6 +190,11 @@ public class DBSessionInternalsSerializer {
             final Version sessionVersion = new Version(sessionConfig.getString(KEY_SESSION_VERSION));
             final DBType dbType =
                 new DBType(sessionConfig.getString(KEY_DB_TYPE_NAME), sessionConfig.getString(KEY_DB_TYPE_DESCRIPTION));
+
+            //TODO: AP-8655: Remove default values
+            final DBDialect dbDialect = new DBDialect(sessionConfig.getString(KEY_DB_DIALECT_NAME, "Default"),
+                sessionConfig.getString(KEY_DB_DIALECT_DESCRIPTION, "default"));
+
             final String dbUrl = sessionConfig.getString(KEY_DB_URL);
             final String user = sessionConfig.getString(KEY_DB_USER);
             final String password = sessionConfig.getPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY);
@@ -199,8 +214,8 @@ public class DBSessionInternalsSerializer {
             final ConfigRO jdbcConfig = settings.getConfig(CONFIG_JDBC_PROPERTIES);
             final JdbcProperties jdbcProperties = new JdbcProperties(loadFromConfig(jdbcConfig));
 
-            return new DefaultDBSessionInformation(dbType, sessionVersion, sessionId, driverDefinition, connProperties,
-                knimeProperties, jdbcProperties);
+            return new DefaultDBSessionInformation(dbType, dbDialect, sessionVersion, sessionId, driverDefinition,
+                connProperties, knimeProperties, jdbcProperties);
         } catch (InvalidSettingsException e) {
             throw new IOException(e);
         }

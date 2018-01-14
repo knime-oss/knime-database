@@ -33,6 +33,7 @@ import org.knime.core.util.Version;
 import org.knime.database.agent.driver.DefaultDriverRegistry;
 import org.knime.database.agent.session.DBSessionCache;
 import org.knime.database.agent.session.DefaultDBSessionInformation;
+import org.knime.database.api.DBDialect;
 import org.knime.database.api.DBType;
 import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.api.agent.connection.DBConnectionProperties;
@@ -93,8 +94,8 @@ public class DBHelper {
 		final DBConnectionProperties connProperties = new DBConnectionProperties(DBHelper.JDBC_URL, "", "");
 		final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
 		final JdbcProperties jdbcProperties = new JdbcProperties(Collections.emptyMap());
-		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, new Version(1, 0, 0), SESSION_ID, driverDefinition, connProperties,
-				knimeProperties, jdbcProperties);
+		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, DBDialect.DEFAULT, new Version(1, 0, 0), SESSION_ID,
+				driverDefinition, connProperties, knimeProperties, jdbcProperties);
 
 		DBSessionCache.getInstance().getOrCreate(sessionInfo);
 	}

@@ -58,6 +58,7 @@ import org.knime.core.util.Version;
 import org.knime.database.agent.connection.DefaultDBConnectionManager;
 import org.knime.database.agent.driver.DefaultDriverRegistry;
 import org.knime.database.agent.transaction.DefaultTransactionHandler;
+import org.knime.database.api.DBDialect;
 import org.knime.database.api.DBType;
 import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.api.agent.connection.DBConnectionManager;
@@ -213,7 +214,15 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public DBType getDBType() {
-        return m_dbSessionProvider.getDBType();
+        return m_sessionInfo.getDBType();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBDialect getDBDialect() {
+        return m_sessionInfo.getDBDialect();
     }
 
     /**
@@ -288,6 +297,5 @@ public class DefaultDBSession implements CloseableDBSession {
             throw new IllegalStateException(String.format("DB Session %s is invalid. %s", getID(), e.getMessage()), e);
         }
     }
-
 
 }

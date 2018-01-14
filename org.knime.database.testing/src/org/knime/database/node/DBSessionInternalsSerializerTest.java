@@ -36,6 +36,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.agent.session.DefaultDBSessionInformation;
+import org.knime.database.api.DBDialect;
 import org.knime.database.api.DBType;
 import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.api.agent.connection.DBConnectionProperties;
@@ -49,7 +50,7 @@ public class DBSessionInternalsSerializerTest {
 
 	private final DBSessionInternalsSerializer m_sessionSerializer = new DBSessionInternalsSerializer();
 
-	File m_nodeInternDir;
+	private File m_nodeInternDir;
 
 	@Before
 	public void setUp() throws IOException {
@@ -82,16 +83,17 @@ public class DBSessionInternalsSerializerTest {
 		canSaveToInternals();
 
 		// when
-		final DBSessionInformation session = m_sessionSerializer.loadFromInternals(m_nodeInternDir);
+		final DBSessionInformation sessionInfo = m_sessionSerializer.loadFromInternals(m_nodeInternDir);
 
 		// then
 		final DBSessionInformation expectedSession = creatDBSessionInfo();
-		assertThat(session.getID(), equalTo(expectedSession.getID()));
-		assertThat(session.getDBVersion(), equalTo(expectedSession.getDBVersion()));
-		assertThat(session.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
-		assertThat(session.getConnectionParameter(), samePropertyValuesAs(expectedSession.getConnectionParameter()));
-		assertThat(session.getKNIMEDBProperties().asMap(), samePropertyValuesAs(expectedSession.getKNIMEDBProperties().asMap()));
-		assertThat(session.getJDBCProperties().getProperties(), samePropertyValuesAs(expectedSession.getJDBCProperties().getProperties()));
+		assertThat(sessionInfo.getID(), equalTo(expectedSession.getID()));
+		assertThat(sessionInfo.getDBVersion(), equalTo(expectedSession.getDBVersion()));
+		assertThat(sessionInfo.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
+		assertThat(sessionInfo.getDBDialect(), samePropertyValuesAs(expectedSession.getDBDialect()));
+		assertThat(sessionInfo.getConnectionParameter(), samePropertyValuesAs(expectedSession.getConnectionParameter()));
+		assertThat(sessionInfo.getKNIMEDBProperties().asMap(), samePropertyValuesAs(expectedSession.getKNIMEDBProperties().asMap()));
+		assertThat(sessionInfo.getJDBCProperties().getProperties(), samePropertyValuesAs(expectedSession.getJDBCProperties().getProperties()));
 	}
 
 	private DBSessionInformation creatDBSessionInfo() {
@@ -99,8 +101,8 @@ public class DBSessionInternalsSerializerTest {
 		final DBConnectionProperties connProperties = new DBConnectionProperties("url", "user", "password");
 		final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
 		final JdbcProperties jdbcProperties = new JdbcProperties(Collections.singletonMap("key", "value"));
-		return new DefaultDBSessionInformation(DBType.H2, new Version(1, 0, 0), new DBSessionID("session_id"), driverDefinition, connProperties,
-				knimeProperties, jdbcProperties);
+		return new DefaultDBSessionInformation(DBType.H2, DBDialect.DEFAULT, new Version(1, 0, 0), new DBSessionID("session_id"), driverDefinition,
+				connProperties, knimeProperties, jdbcProperties);
 	}
 
 }

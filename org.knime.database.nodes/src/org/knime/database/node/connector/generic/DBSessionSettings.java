@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   11 нояб. 2017 г. (viktor): created
+ *   11 пїЅпїЅпїЅпїЅ. 2017 пїЅ. (viktor): created
  */
 package org.knime.database.node.connector.generic;
 
@@ -81,11 +81,15 @@ public class DBSessionSettings {
 
     private static final String KEY_DB_TYPE = "db_type";
 
+    private static final String KEY_DB_DIALECT = "db_dialect";
+
     private static final String KEY_DRIVER_NAME = "driver_name";
 
     private static final String KEY_DB_URL = "db_url";
 
     private String m_dbTypeName;
+
+    private String m_dbDialectName;
 
     private String m_dbDriverName;
 
@@ -104,7 +108,7 @@ public class DBSessionSettings {
     /**
      * Get database type
      *
-     * @return {@link DBType} name
+     * @return the {@link DBType}'s name
      */
     public String getDBTypeName() {
         return m_dbTypeName;
@@ -117,6 +121,24 @@ public class DBSessionSettings {
      */
     public void setDBTypeName(final String dbTypeName) {
         this.m_dbTypeName = dbTypeName;
+    }
+
+    /**
+     * Get database dialect
+     *
+     * @return the database dialect name
+     */
+    public String getDBDialectName() {
+        return m_dbDialectName;
+    }
+
+    /**
+     * Set database dialect
+     *
+     * @param dbDialectName the name of database dialect
+     */
+    public void setDBDialectName(final String dbDialectName) {
+        m_dbDialectName = dbDialectName;
     }
 
     /**
@@ -203,6 +225,7 @@ public class DBSessionSettings {
     public void saveSettingsTo(final ConfigWO settings) {
         final ConfigWO sessionInfoConfig = settings.addConfig(CONFIG_SESSION_INFO);
         sessionInfoConfig.addString(KEY_DB_TYPE, m_dbTypeName);
+        sessionInfoConfig.addString(KEY_DB_DIALECT, m_dbDialectName);
         sessionInfoConfig.addString(KEY_DRIVER_NAME, m_dbDriverName);
         sessionInfoConfig.addString(KEY_DB_URL, m_dbUrl);
 
@@ -229,6 +252,10 @@ public class DBSessionSettings {
         final Config sessionInfoConfig = nodeSettings.getConfig(CONFIG_SESSION_INFO);
         final DBSessionSettings sessionSettings = new DBSessionSettings();
         sessionSettings.setDBTypeName(sessionInfoConfig.getString(KEY_DB_TYPE));
+
+        //TODO: [AP-8655]: Remove the "default" during the task integration phase
+        sessionSettings.setDBDialectName(sessionInfoConfig.getString(KEY_DB_DIALECT, "default"));
+
         sessionSettings.setDriverName(sessionInfoConfig.getString(KEY_DRIVER_NAME));
         sessionSettings.setDBUrl(sessionInfoConfig.getString(KEY_DB_URL));
 
@@ -259,6 +286,12 @@ public class DBSessionSettings {
             throw new InvalidSettingsException("Please enter a valid DB type");
         }
 
+        final String dbDialectName = sessionSettings.getDBDialectName();
+        if (StringUtils.isBlank(dbDialectName)) {
+            //TODO: AP-8655: Add proper validation
+            throw new InvalidSettingsException("Please enter a valid DB dialect");
+        }
+
         final String driverName = sessionSettings.getDriverName();
         if (StringUtils.isBlank(driverName) || Objects.isNull(DRIVER_REGISTRY.getDriver(driverName))) {
             throw new InvalidSettingsException("Please enter a valid driver name");
@@ -287,6 +320,10 @@ public class DBSessionSettings {
     public void loadSettingsFrom(final ConfigRO settings) throws InvalidSettingsException {
         final Config sessionInfoConfig = settings.getConfig(CONFIG_SESSION_INFO);
         m_dbTypeName = sessionInfoConfig.getString(KEY_DB_TYPE);
+
+        //TODO: AP-8655: Remove the "default" value
+        m_dbDialectName = sessionInfoConfig.getString(KEY_DB_DIALECT, "default");
+
         m_dbDriverName = sessionInfoConfig.getString(KEY_DRIVER_NAME);
         m_dbUrl = sessionInfoConfig.getString(KEY_DB_URL);
 

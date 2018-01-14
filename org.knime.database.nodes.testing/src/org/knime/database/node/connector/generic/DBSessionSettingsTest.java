@@ -26,9 +26,9 @@ import java.util.Collections;
 import org.junit.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
+import org.knime.database.api.DBDialect;
 import org.knime.database.api.DBType;
 import org.knime.database.api.agent.KNIMEDBProperties;
-import org.knime.database.node.connector.generic.DBSessionSettings;
 
 @SuppressWarnings("javadoc")
 public class DBSessionSettingsTest {
@@ -47,6 +47,7 @@ public class DBSessionSettingsTest {
 
 		// then
 		assertThat(actualSessionSettings.getDBTypeName(), is(sessionSettings.getDBTypeName()));
+		assertThat(actualSessionSettings.getDBDialectName(), is(sessionSettings.getDBDialectName()));
 		assertThat(actualSessionSettings.getDriverName(), is(sessionSettings.getDriverName()));
 		assertThat(actualSessionSettings.getDBUrl(), is(sessionSettings.getDBUrl()));
 		assertThat(actualSessionSettings.getJdbcProperties(), is(sessionSettings.getJdbcProperties()));
@@ -119,6 +120,7 @@ public class DBSessionSettingsTest {
 	private DBSessionSettings createValidSessionSettings() {
 		final DBSessionSettings sessionSettings = new DBSessionSettings();
 		sessionSettings.setDBTypeName(DBType.H2.getName());
+		sessionSettings.setDBDialectName(DBDialect.SQL_92.getName());
 		sessionSettings.setDriverName("H2 driver");
 		sessionSettings.setDBUrl("jdbc:h2:mem:test");
 		sessionSettings.setJdbcProperties(Collections.singletonMap("jdbc_key", "jdbc_value"));

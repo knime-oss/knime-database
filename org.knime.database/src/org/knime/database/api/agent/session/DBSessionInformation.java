@@ -49,6 +49,7 @@
 package org.knime.database.api.agent.session;
 
 import org.knime.core.util.Version;
+import org.knime.database.api.DBDialect;
 import org.knime.database.api.agent.DBTypeProvider;
 import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.api.agent.connection.DBConnectionProperties;
@@ -71,6 +72,11 @@ public interface DBSessionInformation extends DBTypeProvider {
      * @return the {@link Version} of the {@link DBSessionProvider} to use
      */
     Version getDBVersion();
+
+    /**
+     * @return the {@link DBDialect} identifier
+     */
+    DBDialect getDBDialect();
 
     /**
      * @return the {@link DriverDefinition}

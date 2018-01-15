@@ -18,6 +18,7 @@
 
 package org.knime.database.writer;
 
+import static org.knime.database.TestResources.DB_WRITER_EXECUTOR_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
@@ -35,7 +36,6 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.TestResources;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.testing.framework.AbstractDBTest;
@@ -92,7 +92,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 		final String script = "CREATE TABLE \"users\" (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false,
 				new SQLQuery("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"));
@@ -120,7 +120,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
@@ -152,7 +152,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
 		m_database = H2Database.builder().withInitialScript(script).build();
 		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
 		initCommonParameters(dataTableFromCSV);
 		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 

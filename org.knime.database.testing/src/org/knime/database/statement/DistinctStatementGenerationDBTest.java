@@ -18,6 +18,7 @@
 
 package org.knime.database.statement;
 
+import static org.knime.database.TestResources.DB_STATEMENT_GENERATION_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
@@ -32,7 +33,6 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.TestResources;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.agent.session.CloseableDBSession;
 import org.knime.database.api.agent.session.DBSession;
@@ -121,7 +121,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 		final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 		session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_STATEMENT_GENERATION_CSV_PATH + "distinct.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "distinct.csv");
 		final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 		final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
 

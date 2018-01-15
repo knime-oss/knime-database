@@ -20,6 +20,8 @@ package org.knime.database.statement;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
+import static org.knime.database.TestResources.DB_STATEMENT_GENERATION_CSV_PATH;
+import static org.knime.database.statement.ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
@@ -40,7 +42,6 @@ import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.Pair;
-import org.knime.database.TestResources;
 import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
 import org.knime.database.aggregation.function.MaxDBAggregationFunction;
 import org.knime.database.api.SQLQuery;
@@ -101,7 +102,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 			final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
 			aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
+			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
 
 			GroupByParameters groupByParameters = new GroupByParameters(query, table, groupByColumns, true, "countStarColumnName", aggregationValues,
 					groupByColName);
@@ -145,7 +146,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 			final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
 			aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
+			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
 
 			GroupByParameters groupByParameters = new GroupByParameters(query, table, groupByColumns, false, "notImportantValue", aggregationValues,
 					groupByColName);
@@ -194,7 +195,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 			aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
 			aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
+			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
 
 			GroupByParameters groupByParameters = new GroupByParameters(query, table, groupByColumns, true, "countStarColumnName", aggregationValues,
 					groupByColName);
@@ -252,7 +253,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 			aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
 			aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
+			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
 
 			GroupByParameters groupByParameters = new GroupByParameters(query, table, groupByColumns, false, "countStarColumnName", aggregationValues,
 					groupByColName);
@@ -285,7 +286,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
 	private void insertData(final CloseableDBSession session, DBTableName table, ExecutionMonitor executionMonitor)
 			throws IOException, SQLException, CanceledExecutionException, ExecutionException {
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TestResources.DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
+		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
 		final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 		final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
 

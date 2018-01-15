@@ -25,11 +25,11 @@ package org.knime.database;
 @SuppressWarnings("javadoc")
 public class TestResources {
 
-	public static final String CSV_DIR = "src/csv/";
+	private static final String CSV_DIR = "src/csv/";
 
-	public static final String FUNCTIONAL = "functional/";
+	private static final String FUNCTIONAL = "functional/";
 
-	public static final String DATABASE_WRITER = "database_writer/";
+	private static final String DATABASE_WRITER = "database_writer/";
 
 	public static final String DB_WRITER_SINGLE_CSV_PATH = CSV_DIR + FUNCTIONAL + DATABASE_WRITER + "single/";
 

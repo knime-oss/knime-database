@@ -123,55 +123,52 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBSession session = dbSpec.getDBSession();
 
         final DBAggregationFunctionRegistry aggregationFunctionRegistry = session.getAggregationFunctionRegistry();
-
         final DBAggregationFunctionProvider functionProvider =
             new DBAggregationFunctionProvider(aggregationFunctionRegistry);
+
 
         final List<String> includedGroupByCols = m_config.getGroupByCols().getIncludeList();
 
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
             .loadFunctions(m_settings, DBGroupByConfig.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
         DBColumnAggregationFunctionRow invalidColAggr = null;
+
         final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
         usedColNames.addAll(includedGroupByCols);
         m_aggregationFunction2Use.clear();
+
         for (DBColumnAggregationFunctionRow row : columnFunctions) {
             final DataColumnSpec columnSpec = row.getColumnSpec();
             final DataColumnSpec inputSpec = tableSpec.getColumnSpec(columnSpec.getName());
             final AggregationFunction function = row.getFunction();
-            if (inputSpec == null || !inputSpec.getType().equals(columnSpec.getType())) {
+
+            if (!isCompitable(columnSpec, inputSpec)) {
                 invalidColAggr = row;
                 continue;
             }
-            if (function instanceof InvalidAggregationFunction) {
-                throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
-            }
-            if (function.hasOptionalSettings()) {
-                try {
-                    function.configure(tableSpec);
-                } catch (InvalidSettingsException e) {
-                    throw new InvalidSettingsException("Exception in aggregation function " + function.getLabel()
-                        + " of column " + row.getColumnSpec().getName() + ": " + e.getMessage());
-                }
-            }
+
+            throwExceptionIfInvalid(function);
+            configureAdditionalOptionsIfAny(tableSpec, row, function);
+
             usedColNames.add(row.getColumnSpec().getName());
             m_aggregationFunction2Use.add(row);
         }
 
-        if (invalidColAggr == null) {
+        if (invalidColAggr != null) {
             setWarningMessage("Aggregation functions ignored due to incompatible columns.");
         }
 
         final List<DBPatternAggregationFunctionRow> patternFunctions = DBPatternAggregationFunctionRow
             .loadFunctions(m_settings, DBGroupByConfig.CFG_PATTERN_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
+
         if (tableSpec.getNumColumns() > usedColNames.size() && !patternFunctions.isEmpty()) {
             for (final DataColumnSpec spec : tableSpec) {
                 if (!usedColNames.contains(spec.getName())) {
                     for (final DBPatternAggregationFunctionRow patternFunction : patternFunctions) {
                         final Pattern pattern = patternFunction.getRegexPattern();
                         final DBAggregationFunction function = patternFunction.getFunction();
-                        if (pattern != null && pattern.matcher(spec.getName()).matches()
-                            && function.isCompatible(spec.getType())) {
+                        if (isPatternCompatible(spec, pattern, function)) {
+
                             final DBColumnAggregationFunctionRow row =
                                 new DBColumnAggregationFunctionRow(spec, patternFunction.getFunction());
                             m_aggregationFunction2Use.add(row);
@@ -184,6 +181,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
         final List<DBDataTypeAggregationFunctionRow> typeFunctions = DBDataTypeAggregationFunctionRow
             .loadFunctions(m_settings, DBGroupByConfig.CFG_TYPE_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
+
         //check if some columns are left
         if (tableSpec.getNumColumns() > usedColNames.size() && !typeFunctions.isEmpty()) {
             for (final DataColumnSpec spec : tableSpec) {
@@ -201,10 +199,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
             }
         }
 
-        if (includedGroupByCols.isEmpty() && m_aggregationFunction2Use.isEmpty()
-            && !m_config.getAddCountStar().getBooleanValue()) {
-            throw new InvalidSettingsException(
-                "Please select at least one group or aggregation function or the COUNT(*) option.");
+        if (!isColumnSelected(includedGroupByCols)) {
+            throwInvalidException("Please select at least one group or aggregation function or the COUNT(*) option.");
         }
 
         DBDataPortObjectSpec resultSpec;
@@ -214,6 +210,46 @@ final class DBGroupByNodeModel extends DBNodeModel {
             resultSpec = null;
         }
         return new PortObjectSpec[]{resultSpec};
+    }
+
+    private boolean isPatternCompatible(final DataColumnSpec spec, final Pattern pattern,
+        final DBAggregationFunction function) {
+        return pattern != null && pattern.matcher(spec.getName()).matches() && function.isCompatible(spec.getType());
+    }
+
+    private void configureAdditionalOptionsIfAny(final DataTableSpec tableSpec,
+        final DBColumnAggregationFunctionRow row, final AggregationFunction function) throws InvalidSettingsException {
+        if (function.hasOptionalSettings()) {
+            try {
+                function.configure(tableSpec);
+            } catch (InvalidSettingsException e) {
+                final String message = String.format("Exception in aggregation function %s of column %s: %s ",
+                    function.getLabel(), row.getColumnSpec().getName(), e.getMessage());
+
+                throwInvalidException(message);
+            }
+        }
+    }
+
+    private void throwExceptionIfInvalid(final AggregationFunction function) throws InvalidSettingsException {
+        if (function instanceof InvalidAggregationFunction) {
+            throwInvalidException(((InvalidAggregationFunction)function).getErrorMessage());
+        }
+    }
+
+    private void throwInvalidException(final String message) throws InvalidSettingsException {
+        throw new InvalidSettingsException(message);
+    }
+
+    private boolean isCompitable(final DataColumnSpec columnSpec, final DataColumnSpec inputSpec) {
+        return inputSpec == null || !inputSpec.getType().equals(columnSpec.getType());
+    }
+
+    private boolean isColumnSelected(final List<String> includedGroupByCols) {
+
+        return !includedGroupByCols.isEmpty() || !m_aggregationFunction2Use.isEmpty()
+            || m_config.getAddCountStar().getBooleanValue();
+
     }
 
     /**

@@ -2,9 +2,9 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: KNIME MongoDB Nodes (Preview)
 Bundle-SymbolicName: org.knime.mongodb;singleton:=true
-Bundle-Version: 3.5.0.qualifier
+Bundle-Version: 3.6.0.qualifier
 Bundle-ClassPath: .
-Bundle-Vendor: KNIME GmbH, Konstanz, Germany
+Bundle-Vendor: KNIME AG, Zurich, Switzerland
 Require-Bundle: org.knime.base;bundle-version="[3.0.0,4.0.0)",
  org.knime.json;bundle-version="[3.0.0,4.0.0)",
  com.fasterxml.jackson.core.jackson-databind;bundle-version="[2.5.2,3.0.0)",

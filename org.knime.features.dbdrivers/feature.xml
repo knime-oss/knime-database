@@ -2,16 +2,19 @@
 <feature
       id="org.knime.features.dbdrivers"
       label="KNIME Connectors for Common Databases"
-      version="3.5.0.qualifier"
-      provider-name="KNIME GmbH, Konstanz, Germany">
+      version="3.6.0.qualifier"
+      provider-name="KNIME AG, Zurich, Switzerland">
 
    <description>
-      This features contains connector nodes (including the needed JDBC drivers) for common databases
+      This features contains connector nodes (including the needed
+JDBC drivers) for common databases
 (currentl SQLite, PostgreSQL, and MySQL, ...).
+If you want to use the official Microsoft SQL server driver 
+please install the KNIME Microsoft JDBC Driver For SQL Server feature.
    </description>
 
    <copyright>
-      Copyright by KNIME GmbH, Konstanz, Germany
+      Copyright by KNIME AG, Zurich, Switzerland
    </copyright>
 
    <license url="">
@@ -706,7 +709,7 @@ KNIME interoperates with ECLIPSE solely via ECLIPSE&apos;s plug-in APIs.
 Hence, KNIME and ECLIPSE are both independent programs and are not
 derived from each other. Should, however, the interpretation of the
 GNU GPL Version 3 (&quot;License&quot;) under any applicable laws result in
-KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
 you the additional permission to use and propagate KNIME together with
 ECLIPSE with only the license terms in place for ECLIPSE applying to
 ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the

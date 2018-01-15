@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -53,14 +53,15 @@ import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 /**
  * The driver factory for the open source JTDS SQL Server driver.
  *
- * @author Ole Ostergaard, KNIME.com
+ * @author Ole Ostergaard, KNIME GmbH, Konstanz, Germany
+ * @author David Kolb, KNIME GmbH, Konstanz, Germany
  */
 class SQLServerJTDSDriverFactory extends DefaultDBDriverFactory {
     /**Driver class name.*/
-    static final String DRIVER = "net.sourceforge.jtds.jdbc.Driver";
+    static final String DRIVER_NAME = "net.sourceforge.jtds.jdbc.Driver";
 
     /**Constructor.*/
     SQLServerJTDSDriverFactory() {
-        super(DRIVER, "lib/jtds-1.3.1.jar");
+        super(DRIVER_NAME, "lib/jtds-1.3.1.jar");
     }
 }

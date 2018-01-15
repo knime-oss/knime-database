@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -48,6 +48,9 @@
  */
 package org.knime.database.connectors.sqlserver.utility;
 
+import java.io.IOException;
+
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.DatabaseUtility;
 import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.core.node.port.database.aggregation.function.AvgDBAggregationFunction;
@@ -64,13 +67,18 @@ import org.knime.core.node.port.database.aggregation.function.sqlserver.StdDevDB
 import org.knime.core.node.port.database.aggregation.function.sqlserver.StdDevPDBAggregationFunction;
 import org.knime.core.node.port.database.aggregation.function.sqlserver.VarDBAggregationFunction;
 import org.knime.core.node.port.database.aggregation.function.sqlserver.VarPDBAggregationFunction;
+import org.knime.core.node.port.database.connection.DBDriverFactory;
+import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 import org.knime.core.node.port.database.tablecreator.DBTableCreator;
+import org.osgi.framework.Bundle;
+import org.osgi.framework.FrameworkUtil;
 
 
 /**
  * Database utility for MS SQL Server.
  *
- * @author Thorsten Meinl, KNIME.com, Zurich, Switzerland
+ * @author Thorsten Meinl, KNIME AG, Zurich, Switzerland
+ * @author David Kolb, KNIME GmbH, Konstanz, Germany
  */
 public class SQLServerUtility extends DatabaseUtility {
     private static class SQLServerStatementManipulator extends StatementManipulator {
@@ -117,25 +125,24 @@ public class SQLServerUtility extends DatabaseUtility {
     private static final StatementManipulator MANIPULATOR = new SQLServerStatementManipulator();
 
     /** The unique database identifier */
-    public static final String DATABASE_IDENTIFIER = "sqlserver";
+    private static final String DATABASE_IDENTIFIER = "sqlserver";
 
-    /** The driver's class name. */
-    public static final String DRIVER = SQLServerJTDSDriverFactory.DRIVER;
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(SQLServerUtility.class);
 
     /**
      * Constructor.
      */
     public SQLServerUtility() {
-        this(DATABASE_IDENTIFIER);
-
+        this(DATABASE_IDENTIFIER, getFactory());
     }
 
     /**
      * Constructor, allowing extension of {@link SQLServerUtility}.
      * @param databaseIdentifier The database identifier for the ServerUtility.
+     * @param driverFactory The driver factory creating the driver corresponding to this ServerUtility.
      */
-    protected SQLServerUtility(final String databaseIdentifier) {
-        super(databaseIdentifier, MANIPULATOR, new SQLServerJTDSDriverFactory(),
+    protected SQLServerUtility(final String databaseIdentifier, final DBDriverFactory driverFactory) {
+        super(databaseIdentifier, MANIPULATOR, driverFactory,
             new AvgDBAggregationFunction.Factory(), new AvgDistinctDBAggregationFunction.Factory(),
             new ChecksumDBAggregationFunction.Factory(), new CountDBAggregationFunction.Factory(),
             new CountBigDistinctDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
@@ -143,6 +150,24 @@ public class SQLServerUtility extends DatabaseUtility {
             new SumDBAggregationFunction.Factory(), new SumDistinctDBAggregationFunction.Factory(),
             new StdDevDBAggregationFunction.Factory(), new StdDevPDBAggregationFunction.Factory(),
             new VarDBAggregationFunction.Factory(), new VarPDBAggregationFunction.Factory());
+    }
+
+    /**
+     * Try to load the Microsoft JDBC driver ({@link SQLServerDriverFactory#DRIVER_NAME}) and create the
+     * driver factory. If the fragment containing the Microsoft driver is not installed,
+     * {@link SQLServerJTDSDriverFactory#DRIVER_NAME} will be used.
+     */
+    private static DefaultDBDriverFactory getFactory() {
+        DefaultDBDriverFactory driverFactory = null;
+        Bundle bundle = FrameworkUtil.getBundle(SQLServerUtility.class);
+        try {
+            bundle.loadClass(SQLServerDriverFactory.DRIVER_NAME);
+            driverFactory = new SQLServerDriverFactory(bundle);
+        } catch (ClassNotFoundException | IOException ex) {
+            // driver fragment not installed
+            LOGGER.debug("Microsoft JDBC Driver For SQL Server seems not to be installed", ex);
+        }
+        return driverFactory;
     }
 
     @Override

@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -54,12 +54,11 @@ import org.knime.core.node.port.database.DatabaseUtility;
 /**
  * Detects registered SQL Server Drivers.
  *
- * @author Ole Ostergaard, KNIME.com
+ * @author Ole Ostergaard, KNIME GmbH, Konstanz, Germany
+ * @author David Kolb, KNIME GmbH, Konstanz, Germany
  */
 public class SQLServerDriverDetector {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(SQLServerDriverDetector.class);
-
-    private static final String MS_DRIVER_NAME = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
 
     /**
      * Searches for drivers and returns preferred driver to use (external drivers are preferred).
@@ -70,11 +69,11 @@ public class SQLServerDriverDetector {
         String driverName;
 
         if (msDriverAvailable()) {
-            driverName = MS_DRIVER_NAME;
+            driverName = SQLServerDriverFactory.DRIVER_NAME;
             LOGGER.debug("Using Microsoft SQL Server Driver: " + driverName);
 
         } else {
-            driverName = SQLServerUtility.DRIVER;
+            driverName = SQLServerJTDSDriverFactory.DRIVER_NAME;
             LOGGER.debug("Using open source SQL Server Driver: " + driverName);
         }
 
@@ -89,9 +88,9 @@ public class SQLServerDriverDetector {
      * @return a pretty driver name for display purposes
      */
     public static String mapToPrettyDriverName(final String driverName) {
-        if (driverName.equals(MS_DRIVER_NAME)) {
+        if (driverName.equals(SQLServerDriverFactory.DRIVER_NAME)) {
             return String.format("Microsoft SQL Server Driver (%s)", driverName);
-        } else if (driverName.equals(SQLServerUtility.DRIVER)) {
+        } else if (driverName.equals(SQLServerJTDSDriverFactory.DRIVER_NAME)) {
             return String.format("Open-Source SQL Server Driver (%s)", driverName);
         } else {
             return driverName;
@@ -104,6 +103,6 @@ public class SQLServerDriverDetector {
      * @return <code>true</code> if the Microsoft driver has been registered, <code>false</code> otherwise
      */
     public static boolean msDriverAvailable() {
-        return DatabaseUtility.getJDBCDriverClasses().contains(MS_DRIVER_NAME);
+        return DatabaseUtility.getJDBCDriverClasses().contains(SQLServerDriverFactory.DRIVER_NAME);
     }
 }

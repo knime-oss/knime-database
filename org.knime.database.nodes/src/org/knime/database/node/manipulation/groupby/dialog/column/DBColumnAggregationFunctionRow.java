@@ -60,9 +60,7 @@ import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.port.database.StatementManipulator;
 import org.knime.database.api.aggregation.DBAggregationFunction;
-import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationFunctionRow;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
@@ -161,12 +159,4 @@ public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctio
         return colAggrList;
     }
 
-    /**
-     * @param manipulator the {@link StatementManipulator}
-     * @param tableName the name of the table the column belongs to
-     * @return the sql fragment e.g. SUM(tableName.colname)
-     */
-    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName) {
-        return getFunction().getSQLFragment(manipulator, tableName, getColumnSpec().getName());
-    }
 }

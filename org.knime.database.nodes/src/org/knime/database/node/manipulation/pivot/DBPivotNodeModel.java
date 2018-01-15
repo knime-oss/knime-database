@@ -206,7 +206,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         }
 
         if (invalidColAggr != null) {
-            setWarningMessage(" aggregation functions ignored due to incompatible columns.");
+            setWarningMessage("Aggregation functions ignored due to incompatible columns.");
         }
 
     }

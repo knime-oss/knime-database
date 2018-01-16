@@ -63,16 +63,16 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.blob.BinaryObjectDataValue;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterBinary extends AbstractBidirectionalDBTypeConverter<BinaryObjectDataValue, DataCell, InputStream> {
+public class DBTypeConverterBinary
+    extends AbstractBidirectionalDBTypeConverter<BinaryObjectDataValue, DataCell, InputStream> {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBTypeConverterBinary.class);
 
@@ -84,7 +84,7 @@ public class DBTypeConverterBinary extends AbstractBidirectionalDBTypeConverter<
      * @param cellFactory the {@link BinaryObjectCellFactory} to use to create binary cells
      */
     public DBTypeConverterBinary(final BinaryObjectCellFactory cellFactory) {
-        super("Binary converter", DBTypeConverterFactory.V_3_3_0, BinaryObjectDataCell.TYPE, JDBCType.BINARY);
+        super("binaryConverter", "Binary converter", BinaryObjectDataCell.TYPE, JDBCType.BINARY);
         m_cellFactory = cellFactory;
     }
 
@@ -92,8 +92,8 @@ public class DBTypeConverterBinary extends AbstractBidirectionalDBTypeConverter<
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties, final BinaryObjectCellFactory cellFactory,
-        final ResultSetMetaData meta, final int colIdx) throws SQLException {
+    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties,
+        final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
         return new DBTypeConverterBinary(cellFactory);
     }
 
@@ -102,8 +102,7 @@ public class DBTypeConverterBinary extends AbstractBidirectionalDBTypeConverter<
      */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
-        final BinaryObjectDataValue value)
-        throws SQLException {
+        final BinaryObjectDataValue value) throws SQLException {
 
     }
 
@@ -126,7 +125,7 @@ public class DBTypeConverterBinary extends AbstractBidirectionalDBTypeConverter<
                 }
 
                 LOGGER.error("Can't read from BINARY stream, trying to read string... " + cause.getMessage()
-                + " - all further errors are suppressed and reported on debug level only", ex);
+                    + " - all further errors are suppressed and reported on debug level only", ex);
             }
         }
         //this is only executed if reading from binary stream fails

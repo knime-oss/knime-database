@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode icon="./db_jdbc_connector.png" type="Source" xmlns="http://knime.org/node/v2.8" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd">
+	<name>DB Connector</name>
+	<shortDescription>
+		Create a database connection to any JDBC database.
+	</shortDescription>
+	
+	<fullDescription>
+        <intro>
+            This node creates a connection to an arbitrary JDBC database. You need to select an appropriate driver
+            (if not available, add your vendor-specific driver under File > Preferences > KNIME > Database Driver) and 
+            the JDBC URL of the database (which is database specific). Login credentials can either be provided directly
+            in the configuration or via credentials set on the workflow.
+        </intro>
+        <tab name="Connection settings">
+            <option name="Database Type">
+                This option allows you to explicitly define the type of database the node connects to. 
+                Depending on the database type the sql dialect, the supported data types and functions such as 
+                insert, update and delete as well as the aggregation functions might differ.
+            </option>        
+            <option name="Driver Name">
+                Choose the registered database driver here;
+                Additional driver can be registered via KNIME's preference page (Database Driver).
+            </option>
+            <option name="Database URL">
+                Enter the database name here, for example jdbc:mysql://host:port/database_name
+            </option>
+            <option name="None">
+                If checked, the authentication is not required.
+            </option>            
+            <option name="Credentials">
+                If checked, the credentials (user and password) are used as defined on the workflow. The credential name 
+                links to the specified user and password. Those can be replaced or edit using the 'Workflow Credentials'
+                menu available in the workflow context menu.
+            </option>
+            <option name="Username">
+                Your log-in user name for the database.
+            </option>
+            <option name="Username &amp; password">
+                Your log-in user name and password for the database. Note, the password is de- and encrypted before handling it internally.
+            </option>
+        </tab>
+        <tab name="JDBC Parameters">
+        	<p>
+            This tab allows you to explicitly define the JDBC driver properties.
+            </p>
+        </tab>        
+        <tab name="Advanced">
+        	<p>
+            This tab allows you to explicitly define the KNIME's Database Framework properties.
+            </p>
+        </tab>
+	</fullDescription>
+	
+	<ports>
+	   <outPort index ="0" name="Database Connection">Database Connection</outPort>
+	</ports>
+</knimeNode>

@@ -55,7 +55,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.knime.core.data.def.DoubleCell;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
 
 /**
@@ -64,11 +63,15 @@ import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
  */
 public class DBTypeConverterNumeric extends AbstractDB2KNIMETypeConverter<DoubleCell, BigDecimal> {
 
-    /**The only instance.*/
+    /** The only instance. */
     public static final DBTypeConverterNumeric INSTANCE = new DBTypeConverterNumeric();
 
+    /**
+     * Constructor for class DBTypeConverterNumeric.
+     *
+     */
     private DBTypeConverterNumeric() {
-        super("Float converter", DBTypeConverterFactory.V_3_3_0, DoubleCell.TYPE, JDBCType.NUMERIC);
+        super("numericConverter", "Numeric converter", DoubleCell.TYPE, JDBCType.NUMERIC);
     }
 
     /**

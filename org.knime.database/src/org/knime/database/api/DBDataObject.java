@@ -48,30 +48,56 @@
  */
 package org.knime.database.api;
 
+import java.util.Objects;
+
 import org.knime.core.data.DataTableSpec;
-import org.knime.database.metadata.model.DBColumnContainer;
+import org.knime.database.api.metadata.model.DBColumnContainer;
 
 /**
  * Container that describes a data object in the DB such as a table or a SQl queryDBDataObject.
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DBDataObject {
+public class DBDataObject {
+
+    private final SQLQuery m_query;
+
+    private final DataTableSpec m_knimeSpec;
+
+    private final DBTableSpec m_dbSpec;
+
+    /**
+     * @param query {@link SQLQuery}
+     * @param knimeSpec {@link DataTableSpec}
+     * @param dbSpec {@link DBColumnContainer}
+     *
+     */
+    public DBDataObject(final SQLQuery query, final DataTableSpec knimeSpec, final DBTableSpec dbSpec) {
+        m_query = Objects.requireNonNull(query, "query");
+        m_knimeSpec = Objects.requireNonNull(knimeSpec, "knimeSpec");
+        m_dbSpec = Objects.requireNonNull(dbSpec, "dbSpec");
+    }
 
     /**
      * @return the {@link SQLQuery} of this {@link DBDataObject}
      */
-    SQLQuery getQuery();
+    public SQLQuery getQuery() {
+        return m_query;
+    }
 
     /**
      * @return the KNIME {@link DataTableSpec} that represents the result of the query
      * @see #getQuery()
      */
-    DataTableSpec getKNIMETableSpec();
+    public DataTableSpec getKNIMETableSpec() {
+        return m_knimeSpec;
+    }
 
     /**
-     * @return the {@link DBColumnContainer} that represents the result of the query
+     * @return the {@link DBTableSpec} that represents the result of the query
      */
-    DBColumnContainer getDBTableSpec();
+    public DBTableSpec getDBTableSpec() {
+        return m_dbSpec;
+    }
 
 }

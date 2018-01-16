@@ -6,7 +6,37 @@
       <node
             category-path="/labs/db"
             deprecated="false"
-            factory-class="org.knime.database.node.DBTableSelectorNodeFactory">
+            factory-class="org.knime.database.node.utility.tableselector.DBTableSelectorNodeFactory">
+      </node>
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.connector.generic.DBConnectorNodeFactory">
+      </node>
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.io.reader.DBReaderNodeFactory">
+      </node>
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.io.writer.DBWriterNodeFactory">
+      </node>      
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.utility.tablecreator.DBTableCreatorNodeFactory">
+      </node>
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.manipulation.pivot.DBPivotNodeFactory">
+      </node>
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.manipulation.groupby.DBGroupByNodeFactory">
       </node>
    </extension>
    <extension

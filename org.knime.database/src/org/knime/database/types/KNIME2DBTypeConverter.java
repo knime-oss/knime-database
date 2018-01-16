@@ -72,8 +72,8 @@ public interface KNIME2DBTypeConverter {
 
     /**
      * @param stmt the {@link PreparedStatement} to write the value of type {@link #getSQLType()}
-     * @param parameterIndex the database index the value should be written to starting at <b>1</b> e.g. the first column is 1,
-     * the second is 2, ...
+     * @param parameterIndex the database index the value should be written to starting at <b>1</b> e.g. the first
+     *            column is 1, the second is 2, ...
      * @param cell the {@link DataCell} that contains the value. Might be a {@link MissingCell}.
      * @throws SQLException if an exception occurs while writing the value to the db
      */

@@ -56,7 +56,6 @@ import java.sql.SQLException;
 
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.def.DoubleCell;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -65,11 +64,11 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterDouble extends AbstractBidirectionalDBTypeConverter<DoubleValue, DoubleCell, Double> {
 
-    /**The only instance.*/
+    /** The only instance. */
     public static final DBTypeConverterDouble INSTANCE = new DBTypeConverterDouble();
 
     private DBTypeConverterDouble() {
-        super("Double converter", DBTypeConverterFactory.V_3_3_0, DoubleCell.TYPE, JDBCType.DOUBLE);
+        super("doubleConverter", "Double converter", DoubleCell.TYPE, JDBCType.DOUBLE);
     }
 
     /**

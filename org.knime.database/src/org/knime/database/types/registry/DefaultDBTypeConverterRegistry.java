@@ -48,29 +48,57 @@
  */
 package org.knime.database.types.registry;
 
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
-import java.util.Collection;
+import java.sql.SQLType;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
+import org.knime.core.data.collection.ListCell;
+import org.knime.core.data.collection.SetCell;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.util.Version;
-import org.knime.database.api.KNIMEDBProperties;
-import org.knime.database.types.DB2KNIMETypeConverter;
+import org.knime.database.api.DBTableSpec;
+import org.knime.database.api.metadata.model.DBColumn;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 import org.knime.database.types.DBTypeConverterFactory;
-import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 import org.knime.database.types.converter.DefaultDB2KNIMETypeConverter;
 import org.knime.database.types.converter.DefaultKNIME2DBTypeConverter;
+import org.knime.database.types.converter.GenericKNIMEDBTypeConverter;
+import org.knime.database.types.converter.bit.DBTypeConverterBit;
+import org.knime.database.types.converter.bit.DBTypeConverterBoolean;
+import org.knime.database.types.converter.character.DBTypeConverterString;
+import org.knime.database.types.converter.date.legacy.DBTypeConverterDate;
+import org.knime.database.types.converter.date.legacy.DBTypeConverterTime;
+import org.knime.database.types.converter.date.legacy.DBTypeConverterTimestamp;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterDuration;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDate;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalDateTime;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterLocalTime;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterPeriod;
+import org.knime.database.types.converter.date.newtypes.DBTypeConverterZonedDateTime;
+import org.knime.database.types.converter.numeric.DBTypeConverterDecimal;
+import org.knime.database.types.converter.numeric.DBTypeConverterDouble;
+import org.knime.database.types.converter.numeric.DBTypeConverterFloat;
+import org.knime.database.types.converter.numeric.DBTypeConverterInteger;
+import org.knime.database.types.converter.numeric.DBTypeConverterLong;
+import org.knime.database.types.converter.numeric.DBTypeConverterNumeric;
+import org.knime.database.types.converter.numeric.DBTypeConverterReal;
+import org.knime.database.types.converter.numeric.DBTypeConverterSmallInt;
+import org.knime.database.types.converter.numeric.DBTypeConverterTinyInt;
 
 /**
  *
@@ -84,31 +112,84 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
 
     private final Map<DataType, SortedSet<KNIME2DBTypeConverterFactory>> m_knime = new HashMap<>();
 
-    private final Map<Integer, SortedSet<DB2KNIMETypeConverterFactory>> m_db = new HashMap<>();
+    private final Map<SQLType, SortedSet<DB2KNIMETypeConverterFactory>> m_db = new HashMap<>();
 
-    private final DB2KNIMETypeConverterFactory[] DEFAULT_DB2KNIME =
-            new DB2KNIMETypeConverterFactory[] {DefaultDB2KNIMETypeConverter.INSTANCE};
+    private final Map<String, KNIME2DBTypeConverterFactory> m_knimeByID = new HashMap<>();
 
-    private final KNIME2DBTypeConverterFactory[] DEFAULT_KNIME2DB =
-            new KNIME2DBTypeConverterFactory[] {DefaultKNIME2DBTypeConverter.INSTANCE};
+    private final Map<String, DB2KNIMETypeConverterFactory> m_dbByID = new HashMap<>();
+
+    private final DB2KNIMETypeConverterFactory DEFAULT_DB2KNIME = DefaultDB2KNIMETypeConverter.INSTANCE;
+
+    private final KNIME2DBTypeConverterFactory DEFAULT_KNIME2DB = DefaultKNIME2DBTypeConverter.INSTANCE;
 
     /**
-     * @param factories the {@link KNIME2DBTypeConverterFactory} to add to the registry
+     *
      */
+    public DefaultDBTypeConverterRegistry() {
+        super();
+        add(DEFAULT_KNIME2DB,
+            //binary
+            //TODO: How to handle all different KNIME types in one converterDataType knimeType
+
+            //bit
+            DBTypeConverterBoolean.INSTANCE,
+
+            //character
+            DBTypeConverterString.INSTANCE,
+
+            //date&time (legacy)
+            DBTypeConverterDate.INSTANCE, DBTypeConverterTime.INSTANCE, DBTypeConverterTimestamp.INSTANCE,
+
+            //date&time
+            DBTypeConverterDuration.INSTANCE, DBTypeConverterLocalDate.INSTANCE, DBTypeConverterLocalDateTime.INSTANCE,
+            DBTypeConverterLocalTime.INSTANCE, DBTypeConverterPeriod.INSTANCE, DBTypeConverterZonedDateTime.INSTANCE,
+
+            //numeric
+            DBTypeConverterDouble.INSTANCE, DBTypeConverterInteger.INSTANCE, DBTypeConverterLong.INSTANCE);
+        add((KNIME2DBTypeConverterFactory[])GenericKNIMEDBTypeConverter.getDefaultConverter());
+        add(DEFAULT_DB2KNIME,
+            //binary
+            //TODO: How to handle all different KNIME types in one converter
+
+            //bit
+            DBTypeConverterBoolean.INSTANCE, DBTypeConverterBit.INSTANCE,
+
+            //character
+            DBTypeConverterString.INSTANCE,
+
+            //date&time (legacy)
+            DBTypeConverterDate.INSTANCE, DBTypeConverterTime.INSTANCE, DBTypeConverterTimestamp.INSTANCE,
+
+            //date&time
+            DBTypeConverterDuration.INSTANCE, DBTypeConverterLocalDate.INSTANCE, DBTypeConverterLocalDateTime.INSTANCE,
+            DBTypeConverterLocalTime.INSTANCE, DBTypeConverterPeriod.INSTANCE, DBTypeConverterZonedDateTime.INSTANCE,
+
+            //numeric
+            DBTypeConverterDecimal.INSTANCE, DBTypeConverterDouble.INSTANCE, DBTypeConverterFloat.INSTANCE,
+            DBTypeConverterInteger.INSTANCE, DBTypeConverterLong.INSTANCE, DBTypeConverterNumeric.INSTANCE,
+            DBTypeConverterReal.INSTANCE, DBTypeConverterSmallInt.INSTANCE, DBTypeConverterTinyInt.INSTANCE);
+        add((DB2KNIMETypeConverterFactory[])GenericKNIMEDBTypeConverter.getDefaultConverter());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public void add(final KNIME2DBTypeConverterFactory... factories) {
         for (KNIME2DBTypeConverterFactory factory : factories) {
-            DefaultDBTypeConverterRegistry.<DataType, KNIME2DBTypeConverterFactory>add(m_knime, factory,
-                factory.getSupportedKNIMEType());
+            addByID(m_knimeByID, factory);
+            add(m_knime, factory, factory.getSupportedKNIMEType());
         }
     }
 
     /**
-     * @param factories the {@link DB2KNIMETypeConverterFactory} to add to the registry
+     * {@inheritDoc}
      */
+    @Override
     public void add(final DB2KNIMETypeConverterFactory... factories) {
         for (DB2KNIMETypeConverterFactory factory : factories) {
-            DefaultDBTypeConverterRegistry.<Integer, DB2KNIMETypeConverterFactory>add(m_db, factory,
-                    factory.getSupportedSQLType().getVendorTypeNumber());
+            addByID(m_dbByID, factory);
+            add(m_db, factory, factory.getSupportedSQLType());
         }
     }
 
@@ -116,85 +197,110 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverter getConverter(final KNIMEDBProperties con, final DataType knimeType) {
-        final KNIME2DBTypeConverterFactory factory = getFactory(con, m_knime, knimeType, DEFAULT_KNIME2DB);
-        return factory.getConverter(con, knimeType);
+    public Optional<KNIME2DBTypeConverterFactory> getKNIME2DBConverter(final String id) {
+        return Optional.ofNullable(m_knimeByID.get(id));
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverter[] getConverter(final KNIMEDBProperties con, final DataTableSpec dataTableSpec,
-        final String dbSchema, final String dbTable) {
+    public Optional<DB2KNIMETypeConverterFactory> getDB2KNIMEConverter(final String id) {
+        return Optional.ofNullable(m_dbByID.get(id));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public KNIME2DBTypeConverterFactory[] getConverters(final DataTableSpec dataTableSpec) {
         if (dataTableSpec == null) {
             return null;
         }
-//TK_TODO: Check out this bug to see what we need to do
-        /* FROM DBWWriterImpl!!!
-        // this is a (temporary) workaround for bug #5802: if there is a DataValue column in the input table
-        // we need to use the SQL type for creating the insert statements.
-
-        // this is a (temporary) workaround for bug #5802: if there is a DataValue column in the input table
-        // we need to use the SQL type for creating the insert statements.
-        Map<Integer, Integer> columnTypes = null;
-        for (DataColumnSpec cs : spec) {
-            if (cs.getType().getPreferredValueClass() == DataValue.class) {
-                columnTypes = getColumnTypes(conn, table);
-                break;
-            }
-        }*/
-
-        final KNIME2DBTypeConverter[] converter = new KNIME2DBTypeConverter[dataTableSpec.getNumColumns()];
+        final KNIME2DBTypeConverterFactory[] converter =
+            new KNIME2DBTypeConverterFactory[dataTableSpec.getNumColumns()];
         int idx = 0;
         for (final DataColumnSpec colSpec : dataTableSpec) {
-            converter[idx++] = getConverter(con, colSpec.getType());
+            converter[idx++] = getConverters(colSpec.getType())[0];
         }
         return converter;
     }
 
     /**
      * {@inheritDoc}
-     * @throws SQLException
      */
     @Override
-    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties con,
-        final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx)
-                throws SQLException {
-        int type = meta.getColumnType(colIdx);
-        final DB2KNIMETypeConverterFactory factory = getFactory(con, m_db, type, DEFAULT_DB2KNIME);
-        return factory.getConverter(con, cellFactory, meta, colIdx);
+    public KNIME2DBTypeConverterFactory[] getConverters(final DataType knimeType) {
+        final List<KNIME2DBTypeConverterFactory> factories = getConverters(m_knime, knimeType, DEFAULT_KNIME2DB);
+        return factories.toArray(new KNIME2DBTypeConverterFactory[0]);
     }
 
-    private static <K, F extends DBTypeConverterFactory> F getFactory(
-        final KNIMEDBProperties con, final Map<K, SortedSet<F>> map, final K key,
-        final F[] defaultFactories) {
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DB2KNIMETypeConverterFactory[] getConverters(final SQLType type) {
+        final List<DB2KNIMETypeConverterFactory> factories = getConverters(m_db, type, DEFAULT_DB2KNIME);
+        return factories.toArray(new DB2KNIMETypeConverterFactory[0]);
+    }
+
+    private static <K, F extends DBTypeConverterFactory> List<F> getConverters(final Map<K, SortedSet<F>> map,
+        final K key, final F defaultFactory) {
         final SortedSet<F> factories = map.get(key);
-        //TK_TODO: get the version from the KNIMEDBProperties
-        final Version conVersion = DBTypeConverterFactory.V_3_3_0;
-        F factory = null;
-        for (final F f : factories) {
-            if (f.getVersion().compareTo(conVersion) <= 0) {
-                //the converter was introduced prior the connection creation => return it
-                factory = f;
-                break;
+        if (factories == null) {
+            return Arrays.asList(defaultFactory);
+        }
+        final List<F> result = new ArrayList<>(factories.size() + 1);
+        for (F factory : factories) {
+            if (!factory.isDeprecated()) {
+                result.add(factory);
             }
         }
-        if (factory == null) {
-            for (final F f : defaultFactories) {
-                if (f.getVersion().compareTo(conVersion) <= 0) {
-                    //the converter was introduced prior the connection creation => return it
-                    factory = f;
-                    break;
-                }
-            }
+        result.add(defaultFactory);
+        return result;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DB2KNIMETypeConverterFactory getDB2KnimeDefaultConverter(final SQLType sqlType) {
+        return getConverters(sqlType)[0];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DB2KNIMETypeConverterFactory[] getConverters(final DBTableSpec dbTableSpec) {
+        final List<DB2KNIMETypeConverterFactory> factories = new ArrayList<>();
+        for (DBColumn dbColumn : dbTableSpec) {
+            factories.add(getConverters(dbColumn.getColumnType())[0]);
         }
-        return factory;
+        return factories.toArray(new DB2KNIMETypeConverterFactory[0]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public KNIME2DBTypeConverterFactory getKnime2DBDefaultConverter(final DataType knimeType) {
+        return getConverters(knimeType)[0];
+    }
+
+    private static <F extends DBTypeConverterFactory> void addByID(final Map<String, F> map, final F factory) {
+        final String id = factory.getID();
+        F existingFactory = map.get(id);
+        if (existingFactory != null) {
+            throw new IllegalStateException("Failure to register converter factory " + factory.getClass().getName()
+                + " ID " + id + " already taken by converter factory " + existingFactory.getClass().getName());
+        }
+        map.put(id, factory);
     }
 
     private static <K, F extends DBTypeConverterFactory> void add(final Map<K, SortedSet<F>> map, final F converter,
         final K key) {
-        Collection<F> converterCollection = map.get(key);
+        SortedSet<F> converterCollection = map.get(key);
         if (converterCollection == null) {
             converterCollection = new TreeSet<>(new Comparator<DBTypeConverterFactory>() {
                 @Override
@@ -208,17 +314,143 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
                     if (o2 == null) {
                         return 1;
                     }
-                    final int comp = o1.getVersion().compareTo(o2.getVersion());
-                    if (comp != 0) {
-                        return comp;
+                    final int compare = Integer.compare(o2.getPriority(), o1.getPriority());
+                    if (compare != 0) {
+                        return compare;
                     }
-                    return Integer.compare(o1.getPriority(), o2.getPriority());
+                    //use id for factories with the same priority
+                    return o2.getID().compareTo(o1.getID());
                 }
             });
+            map.put(key, converterCollection);
         }
         if (!converterCollection.add(converter)) {
-            LOGGER.warn("Duplicate converter factory found. Duplicate entry class: "
-                    + converter.getClass().getCanonicalName());
+            LOGGER.warn(
+                "Duplicate converter factory found. Duplicate entry class: " + converter.getClass().getCanonicalName());
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<SQLType> getSqlTypes() {
+        List<SQLType> sqlTypes = new LinkedList<>();
+        sqlTypes.add(DEFAULT_KNIME2DB.getSQLType());
+        sqlTypes.addAll(m_db.keySet());
+        return sqlTypes;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<DataType, List<SQLType>> getSqlTypesMap() {
+
+        Map<DataType, List<SQLType>> sqlTypesMap = new HashMap<>();
+        for (DataType type : m_knime.keySet()) {
+            List<SQLType> sqlTypes = new ArrayList<>();
+            for (KNIME2DBTypeConverterFactory converterFactory : m_knime.get(type)) {
+                sqlTypes.add(converterFactory.getSQLType());
+            }
+            sqlTypes.add(DEFAULT_KNIME2DB.getSQLType());
+            sqlTypesMap.put(type, sqlTypes);
+        }
+
+        sqlTypesMap = addDefaultSqlTypeToMap(sqlTypesMap);
+
+        return sqlTypesMap;
+    }
+
+    private Map<DataType, List<SQLType>> addDefaultSqlTypeToMap(final Map<DataType, List<SQLType>> sqlTypesMap) {
+        DataType type = DEFAULT_KNIME2DB.getSupportedKNIMEType();
+        SQLType sqlType = DEFAULT_KNIME2DB.getSQLType();
+        if (sqlTypesMap.containsKey(type)) {
+            List<SQLType> sqlTypes = sqlTypesMap.get(type);
+            if (!sqlTypes.contains(sqlType)) {
+                sqlTypes.add(sqlType);
+            }
+        } else {
+            List<SQLType> sqlTypes = new ArrayList<>();
+            sqlTypes.add(sqlType);
+            sqlTypesMap.put(type, sqlTypes);
+        }
+        return sqlTypesMap;
+    }
+
+    /**
+     */
+    @Override
+    public List<DataType> getKnimeTypes() {
+        List<DataType> dataTypes = new LinkedList<>();
+        dataTypes.add(DEFAULT_DB2KNIME.getKNIMEType());
+        dataTypes.addAll(m_knime.keySet());
+        return dataTypes;
+    }
+
+    @Override
+    public List<DataType> getKNIMETypeList(final DataTableSpec spec) {
+
+        final List<DataType> basicTypes = getKnimeTypes();
+
+        final Set<DataType> types = new HashSet<>();
+        types.addAll(basicTypes);
+        for (DataType type : basicTypes) {
+            types.add(ListCell.getCollectionType(type));
+            types.add(SetCell.getCollectionType(type));
+        }
+        //also add the types from the input spec if available
+        if (spec != null) {
+            for (DataColumnSpec colSpec : spec) {
+                final DataType type = colSpec.getType();
+                types.add(type);
+                if (!type.isCollectionType()) {
+                    types.add(ListCell.getCollectionType(type));
+                    types.add(SetCell.getCollectionType(type));
+                }
+            }
+        }
+        final List<DataType> typeList = new ArrayList<>(types);
+        Collections.sort(typeList, DataTypeNameSorter.getInstance());
+        return typeList;
+    }
+
+    @Override
+    public Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes() {
+        Map<SQLType, DataType> sqlTypesToDefaultDataTypes = new HashMap<>();
+        for (SQLType sqlType : getSqlTypes()) {
+            sqlTypesToDefaultDataTypes.put(sqlType, getDB2KnimeDefaultConverter(sqlType).getKNIMEType());
+        }
+        return sqlTypesToDefaultDataTypes;
+    }
+
+    @Override
+    public List<DB2KNIMETypeConverterFactory> getAvailableConverterFactories(final SQLType[] sqlTypes) {
+        List<DB2KNIMETypeConverterFactory> converters = getConverters(m_db, sqlTypes[0], DEFAULT_DB2KNIME);
+
+        Arrays.stream(sqlTypes).map(sqlType -> getConverters(m_db, sqlType, DEFAULT_DB2KNIME)).reduce(converters,
+            (l1, l2) -> {
+                l1.retainAll(l2);
+                return l1;
+            });
+
+        return converters;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public List<KNIME2DBTypeConverterFactory> getAvailableConverterFactories(final DataType[] dataTypes) {
+        List<KNIME2DBTypeConverterFactory> converters = getConverters(m_knime, dataTypes[0], DEFAULT_KNIME2DB);
+
+        Arrays.stream(dataTypes).map(dataType -> getConverters(m_knime, dataType, DEFAULT_KNIME2DB)).reduce(converters,
+            (l1, l2) -> {
+                l1.retainAll(l2);
+                return l1;
+            });
+
+        return converters;
+    }
+
 }

@@ -51,6 +51,7 @@ package org.knime.database.types.converter.date.legacy;
 import java.io.IOException;
 import java.sql.Date;
 import java.sql.JDBCType;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -58,18 +59,17 @@ import java.util.TimeZone;
 
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.date.DateAndTimeCell;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
-import org.knime.database.types.DBTypeConverterFactory;
-import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
+import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterDate extends AbstractDB2KNIMETypeConverter<DateAndTimeCell, Date> {
+public class DBTypeConverterDate extends AbstractBidirectionalDBTypeConverter<DateAndTimeCell, DateAndTimeCell, Date> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DBTypeConverterDate INSTANCE = new DBTypeConverterDate(TimeZone.getDefault());
 
     private TimeZone m_tz;
@@ -77,8 +77,8 @@ public class DBTypeConverterDate extends AbstractDB2KNIMETypeConverter<DateAndTi
     /**
      * @param tz the {@link TimeZone} to compute offsets
      */
-    public DBTypeConverterDate(final TimeZone tz) {
-        super("Date converter (legacy)", DBTypeConverterFactory.V_3_3_0, DateAndTimeCell.TYPE, JDBCType.DATE);
+    private DBTypeConverterDate(final TimeZone tz) {
+        super("dateConverter(legacy)", "Date converter (legacy)", DateAndTimeCell.TYPE, JDBCType.DATE, -1, true);
         m_tz = tz;
     }
 
@@ -88,7 +88,9 @@ public class DBTypeConverterDate extends AbstractDB2KNIMETypeConverter<DateAndTi
     @Override
     public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
-        return new DBTypeConverterDate(properties.getTimeZone());
+        //FIXME
+        //return new DBTypeConverterDate(properties.getTimeZone());
+        return this;
     }
 
     /**
@@ -106,6 +108,17 @@ public class DBTypeConverterDate extends AbstractDB2KNIMETypeConverter<DateAndTi
     protected DateAndTimeCell convertValue(final Date o) {
         final long corrDate = o.getTime() + m_tz.getOffset(o.getTime());
         return new DateAndTimeCell(corrDate, true, false, false);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
+        final DateAndTimeCell value) throws SQLException {
+        final long corrDate = value.getUTCTimeInMillis() - m_tz.getOffset(value.getUTCTimeInMillis());
+        java.sql.Date date = new java.sql.Date(corrDate);
+        stmt.setDate(parameterIndex, date);
     }
 
 }

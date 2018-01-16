@@ -56,7 +56,6 @@ import java.sql.SQLException;
 
 import org.knime.core.data.BooleanValue;
 import org.knime.core.data.def.BooleanCell;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -65,11 +64,14 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterBoolean extends AbstractBidirectionalDBTypeConverter<BooleanValue, BooleanCell, Boolean> {
 
+    /** The only instance. */
+    public static final DBTypeConverterBoolean INSTANCE = new DBTypeConverterBoolean();
+
     /**
      * Constructor.
      */
-    public DBTypeConverterBoolean() {
-        super("Boolean converter", DBTypeConverterFactory.V_3_3_0, BooleanCell.TYPE, JDBCType.BOOLEAN);
+    private DBTypeConverterBoolean() {
+        super("booleanConverter", "Boolean converter", BooleanCell.TYPE, JDBCType.BOOLEAN);
     }
 
     /**
@@ -93,7 +95,7 @@ public class DBTypeConverterBoolean extends AbstractBidirectionalDBTypeConverter
      */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final BooleanValue value)
-            throws SQLException {
+        throws SQLException {
         stmt.setBoolean(parameterIndex, value.getBooleanValue());
     }
 

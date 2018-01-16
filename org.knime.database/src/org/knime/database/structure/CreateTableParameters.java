@@ -1,0 +1,202 @@
+/*
+ * ------------------------------------------------------------------------
+ *
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * ---------------------------------------------------------------------
+ *
+ * History
+ *   Oct 6, 2017 (Viktor_Buria): created
+ */
+package org.knime.database.structure;
+
+import org.knime.database.metadata.model.DBTableName;
+
+/**
+ * Container object for collecting data to create a new table in a database. A Builder design pattern has been used to
+ * create immutable container and provide a better code extensibility.
+ *
+ * @author Viktor Buria, KNIME.com
+ */
+public class CreateTableParameters {
+
+    private final DBTableName m_table;
+
+    private final DBColumn[] m_columns;
+
+    private final DBKey[] m_keys;
+
+    private final boolean m_temporary;
+
+    private final boolean m_ifNotExists;
+
+    private final String m_additionalSQLStatement;
+
+    /**
+     * Provide a new Builder object
+     *
+     * @param table table name to create
+     * @param columns columns of the table
+     * @param keys keys of the table
+     * @return new instance of Builder
+     */
+    public static Builder builder(final DBTableName table, final DBColumn[] columns, final DBKey[] keys) {
+        return new Builder(table, columns, keys);
+    }
+
+    private CreateTableParameters(final DBTableName table, final DBColumn[] columns, final DBKey[] keys,
+        final boolean temporary, final boolean ifNotExists, final String additionalSQLStatement) {
+        if (columns == null || columns.length == 0) {
+            throw new IllegalArgumentException("At least one column must be defined");
+        }
+        m_table = table;
+        m_columns = columns;
+        m_keys = keys;
+        m_temporary = temporary;
+        m_ifNotExists = ifNotExists;
+        m_additionalSQLStatement = additionalSQLStatement;
+    }
+
+    /**
+     * @return table name to create
+     */
+    public DBTableName getTableName() {
+        return m_table;
+    }
+
+    /**
+     * @return columns of the table
+     */
+    public DBColumn[] getColumns() {
+        return m_columns;
+    }
+
+    /**
+     * @return keys of the table
+     */
+    public DBKey[] getKeys() {
+        return m_keys;
+    }
+
+    /**
+     * @return option to create temporary table
+     */
+    public boolean isTemporary() {
+        return m_temporary;
+    }
+
+    /**
+     * @return option to create the table only if it does not exist
+     */
+    public boolean isIfNotExists() {
+        return m_ifNotExists;
+    }
+
+    /**
+     * @return additional SQL statement appended to the create table statement
+     */
+    public String getAdditionalSQLStatement() {
+        return m_additionalSQLStatement;
+    }
+
+    /**
+     * Builder class for the {@link CreateTableParameters}
+     *
+     * @author Viktor Buria, KNIME.com
+     */
+    public static final class Builder {
+
+        private final DBTableName m_table;
+
+        private final DBColumn[] m_columns;
+
+        private final DBKey[] m_keys;
+
+        private boolean m_temporary;
+
+        private boolean m_ifNotExists;
+
+        private String m_additionalSQLStatement;
+
+        private Builder(final DBTableName table, final DBColumn[] columns, final DBKey[] keys) {
+            m_table = table;
+            m_columns = columns;
+            m_keys = keys;
+        }
+
+        /**
+         * @param temporary
+         * @return this
+         */
+        public Builder withTemporary(final boolean temporary) {
+            m_temporary = temporary;
+            return this;
+        }
+
+        /**
+         * @param ifNotExists option to create the table only if it does not exist
+         * @return this
+         */
+        public Builder withIfNotExists(final boolean ifNotExists) {
+            m_ifNotExists = ifNotExists;
+            return this;
+        }
+
+        /**
+         * @param sqlStatement additional SQL statement appended to the create table statement
+         * @return this
+         */
+        public Builder withAdditionalSQLStatement(final String sqlStatement) {
+            m_additionalSQLStatement = sqlStatement;
+            return this;
+        }
+
+        /**
+         * @return immutable instance of {link@ CreateTableParameters}
+         */
+        public CreateTableParameters build() {
+            return new CreateTableParameters(m_table, m_columns, m_keys, m_temporary, m_ifNotExists,
+                m_additionalSQLStatement);
+        }
+
+    }
+
+}

@@ -61,14 +61,13 @@ public final class DBTypeConverterUtils {
     private DBTypeConverterUtils() {
     }
 
-
     /**
      * @param knimeType the KNIME {@link DataType}
      * @param sqlType the {@link SQLType}
      * @return the description for a converter that converts between the two type
      */
     public static String createDescription(final DataType knimeType, final SQLType sqlType) {
-        return "Supports conversion between the KNIME type: " + knimeType.getName()
-            + " and the DB type: " + sqlType.getName();
+        return "Supports conversion between the KNIME type: " + knimeType.getName() + " and the DB type: "
+            + sqlType.getName();
     }
 }

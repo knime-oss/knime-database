@@ -1,0 +1,363 @@
+/*
+ * ------------------------------------------------------------------------
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * -------------------------------------------------------------------
+ *
+ */
+package org.knime.database.node.manipulation.pivot;
+
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataRow;
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.blob.BinaryObjectCellFactory;
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettings;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.port.PortObject;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.port.PortType;
+import org.knime.core.node.port.database.aggregation.AggregationFunction;
+import org.knime.core.util.Pair;
+import org.knime.database.api.DBDataObject;
+import org.knime.database.api.DBRowOutput;
+import org.knime.database.api.DBTableSpec;
+import org.knime.database.api.SQLQuery;
+import org.knime.database.api.agent.session.DBSession;
+import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.api.aggregation.InvalidAggregationFunction;
+import org.knime.database.api.metadata.DBMetaDataReader;
+import org.knime.database.api.metadata.model.DBColumn;
+import org.knime.database.api.reader.DBReader;
+import org.knime.database.api.statement.DBStatementGenerator;
+import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
+import org.knime.database.api.statement.pivot.PivotParameters;
+import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
+import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
+import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.statement.ColumnNamePolicy;
+import org.knime.database.statement.pivot.DefaultPivotColumnNameGenerator;
+import org.knime.database.types.DB2KNIMETypeConverterFactory;
+import org.knime.database.types.registry.DBTypeConverterRegistry;
+
+/**
+ * The node model of the database pivot node
+ *
+ * @author Lara Gorini
+ */
+final class DBPivotNodeModel extends DBNodeModel {
+
+    /**
+     * Config key for the manual aggregation methods applied to the columns.
+     */
+    static final String CFG_AGGREGATION_FUNCTIONS = "manualAggregationFunctions";
+
+    private final DBPivotConfig m_config = new DBPivotConfig();
+
+    private final List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use = new LinkedList<>();
+
+    private NodeSettings m_settings = null;
+
+    /**
+     * Creates a new database pivot node.
+     */
+    protected DBPivotNodeModel() {
+        super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected final PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
+        throws CanceledExecutionException, Exception {
+        exec.setMessage("Retrieving metadata from database");
+        final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
+        final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec);
+        final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
+        return new PortObject[]{outObject};
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+
+        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)inSpecs[0];
+        final DataTableSpec tableSpec = dbSpec.getData().getKNIMETableSpec();
+        final DBSession dbSession = dbSpec.getDBSession();
+
+        final DBAggregationFunctionRegistry functionRegistry = dbSession.getAggregationFunctionRegistry();
+        final DBAggregationFunctionProvider functionProvider = new DBAggregationFunctionProvider(functionRegistry);
+
+        final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
+            .loadFunctions(m_settings, DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
+        DBColumnAggregationFunctionRow invalidColAggr = null;
+        final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
+
+        usedColNames.addAll(m_config.getGroupByCols().getIncludeList());
+        usedColNames.addAll(m_config.getPivotCols().getIncludeList());
+        m_aggregationFunction2Use.clear();
+
+        for (DBColumnAggregationFunctionRow row : columnFunctions) {
+            final DataColumnSpec columnSpec = row.getColumnSpec();
+            final DataColumnSpec inputSpec = tableSpec.getColumnSpec(columnSpec.getName());
+            final AggregationFunction function = row.getFunction();
+            if (inputSpec == null || !inputSpec.getType().equals(columnSpec.getType())) {
+                invalidColAggr = row;
+                continue;
+            }
+            if (function instanceof InvalidAggregationFunction) {
+                throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
+            }
+            if (function.hasOptionalSettings()) {
+                try {
+                    function.configure(tableSpec);
+                } catch (InvalidSettingsException e) {
+                    throw new InvalidSettingsException(
+                        "Wrong aggregation function configuration '" + function.getLabel() + "' of column '"
+                            + row.getColumnSpec().getName() + "': " + e.getMessage(),
+                        e);
+                }
+            }
+            usedColNames.add(row.getColumnSpec().getName());
+            m_aggregationFunction2Use.add(row);
+        }
+
+        errorHandling(invalidColAggr);
+
+        DBDataPortObjectSpec resultSpec;
+        try {
+            resultSpec = createDbOutSpec(dbSpec, new ExecutionMonitor());
+        } catch (CanceledExecutionException e) {
+            resultSpec = null;
+        }
+        return new PortObjectSpec[]{resultSpec};
+    }
+
+    private void errorHandling(final DBColumnAggregationFunctionRow invalidColAggr) throws InvalidSettingsException {
+
+        if (m_aggregationFunction2Use.isEmpty()) {
+            throw new InvalidSettingsException("No aggregation columns selected.");
+        }
+
+        if (m_config.getGroupByCols().getIncludeList().isEmpty()) {
+            setWarningMessage("No grouping column included. Aggregate complete table");
+        }
+
+        if (m_config.getPivotCols().getIncludeList().isEmpty()) {
+            throw new InvalidSettingsException("No pivot columns selected.");
+        }
+
+        if (invalidColAggr != null) {
+            setWarningMessage("Aggregation functions ignored due to incompatible columns.");
+        }
+
+    }
+
+    /**
+     * @param inSpec Spec of the input database object
+     * @param exec The {@link ExecutionMonitor}
+     * @return Spec of the output database object
+     * @throws InvalidSettingsException if the current settings are invalid
+     * @throws CanceledExecutionException if execution is canceled
+     */
+    private DBDataPortObjectSpec createDbOutSpec(final DBDataPortObjectSpec inSpec, final ExecutionMonitor exec)
+        throws InvalidSettingsException, CanceledExecutionException {
+
+        final DBSession dbSession = inSpec.getDBSession();
+        final DBDataObject data = inSpec.getData();
+
+        try {
+            String newQuery = createQuery(dbSession, data, exec);
+
+            exec.setMessage("Retrieving result specification.");
+
+            final DBMetaDataReader dbmetaDataReader = dbSession.getDBMetaDataReader();
+            final DBDataObject newData = dbmetaDataReader.getDBDataObject(exec, new SQLQuery(newQuery));
+            return new DBDataPortObjectSpec(dbSession.getID(), newData);
+        } catch (SQLException | IOException e) {
+            throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
+        }
+    }
+
+    private String createQuery(final DBSession dbSession, final DBDataObject data, final ExecutionMonitor exec)
+        throws SQLException, CanceledExecutionException, IOException {
+
+        exec.setMessage("Getting pivot values.");
+
+        final DBStatementGenerator statementGenerator = dbSession.getDBStatementGenerator();
+        final SQLQuery sqlQuery = data.getQuery();
+
+        final Map<DataColumnSpec, Set<Object>> pivotElements = getPivotElements(dbSession, data, exec);
+
+        exec.setProgress(0.8, "Getting aggregation methods and columns.");
+        final List<String> groupByColumns = m_config.getGroupByCols().getIncludeList();
+        final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
+
+        final ColumnNamePolicy pivotColPolicy =
+            ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
+        final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(pivotColPolicy);
+
+        PivotParameters pivotParameters =
+            new PivotParameters(sqlQuery, groupByColumns, pivotElements, aggregationValues, pivotColName);
+
+        exec.setProgress(0.9, "Creating query.");
+        exec.checkCanceled();
+
+        return statementGenerator.createPivotStatement(pivotParameters).getQuery();
+    }
+
+    private Map<DataColumnSpec, Set<Object>> getPivotElements(final DBSession dbSession, final DBDataObject data,
+        final ExecutionMonitor exec) throws CanceledExecutionException, SQLException, IOException {
+
+        final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
+        final DBTableSpec dbTableSpec = data.getDBTableSpec();
+        final SQLQuery sqlQuery = data.getQuery();
+        final DBReader dbReader = dbSession.getDBReader();
+
+        final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
+        final ExecutionMonitor subExec = exec.createSubProgress(0.7);
+        final List<String> pivotColumns = m_config.getPivotCols().getIncludeList();
+        int counter = 1;
+        int listSize = pivotColumns.size();
+        for (String pivotColumn : pivotColumns) {
+            subExec.setProgress(counter / (double)listSize, "Fetching unique values for column " + pivotColumn
+                + ". There are " + (listSize - counter) + " columns left.");
+
+            final SQLQuery valueQuery =
+                dbSession.getDBStatementGenerator().createDistinctSelectFromQuery(sqlQuery, pivotColumn);
+
+            final DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
+
+            final DB2KNIMETypeConverterFactory db2KnimeConverter = Arrays.stream(dbTableSpec.getColumns())
+                .filter(c -> pivotColumn.equals(c.getName())).map(DBColumn::getColumnType)
+                .map(c -> typeConverterRegistry.getDB2KnimeDefaultConverter(c)).findFirst().get();
+
+            DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
+
+            final Set<Object> values = readingDistinctValuesFromDatabase(exec, dbReader, valueQuery, db2KnimeConverter);
+            pivotElements.put(columnSpec, values);
+
+            counter++;
+        }
+        return pivotElements;
+    }
+
+    private Set<Object> readingDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
+        final SQLQuery valueQuery, final DB2KNIMETypeConverterFactory db2KnimeConverter)
+        throws CanceledExecutionException, IOException, SQLException {
+
+        try (DBRowOutput rowOutput =
+            dbReader.readTable(exec, valueQuery, new BinaryObjectCellFactory(), db2KnimeConverter)) {
+            exec.checkCanceled();
+            final Set<Object> values = new HashSet<>();
+            while (rowOutput.hasNext()) {
+                DataRow dataRow = rowOutput.next();
+                values.add(dataRow.getCell(0).toString());
+            }
+
+            return values;
+        }
+    }
+
+    private List<Pair<String, DBAggregationFunction>> getAggregationValues(final ExecutionMonitor exec)
+        throws CanceledExecutionException {
+        final List<Pair<String, DBAggregationFunction>> aggValues = new LinkedList<>();
+        for (int i = 0; i < m_aggregationFunction2Use.size(); i++) {
+            exec.checkCanceled();
+            final DBColumnAggregationFunctionRow aggregationFunction = m_aggregationFunction2Use.get(i);
+            String colName = aggregationFunction.getColumnSpec().getName();
+            DBAggregationFunction function = aggregationFunction.getFunction();
+            aggValues.add(new Pair<>(colName, function));
+        }
+        return aggValues;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
+        if (m_settings != null) {
+            m_settings.copyTo(settings);
+        } else {
+            m_config.saveSettings(settings);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        m_config.validateSettings(settings);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        m_config.loadSettings(settings);
+        m_settings = new NodeSettings("copy");
+        settings.copyTo(m_settings);
+    }
+
+}

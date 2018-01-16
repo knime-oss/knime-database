@@ -1,4 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?eclipse version="3.4"?>
 <plugin>
+   <extension-point id="DBDriverLocator" name="DBDriverLocator" schema="schema/DBDriverLocator.exsd"/>
+   <extension-point id="DBAgentProvider" name="DBAgentProvider" schema="schema/DBAgentProvider.exsd"/>
+   <extension
+         point="org.knime.core.PortType">
+      <portType
+            color="#ff4b4b"
+            hidden="false"
+            name="DB Session"
+            objectClass="org.knime.database.port.DBSessionPortObject"
+            objectSerializer="org.knime.database.port.DBSessionPortObject$Serializer"
+            specClass="org.knime.database.port.DBSessionPortObjectSpec"
+            specSerializer="org.knime.database.port.DBSessionPortObjectSpec$Serializer">
+      </portType>
+      <portType
+            color="#800000"
+            hidden="false"
+            name="DBData"
+            objectClass="org.knime.database.port.DBDataPortObject"
+            objectSerializer="org.knime.database.port.DBDataPortObject$Serializer"
+            specClass="org.knime.database.port.DBDataPortObjectSpec"
+            specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
+      </portType>
+      <portType
+            color="#800000"
+            hidden="false"
+            name="DBData with reading"
+            objectClass="org.knime.database.port.DBDataPortObject"
+            objectSerializer="org.knime.database.port.DBDataPortObject$Serializer"
+            specClass="org.knime.database.port.DBDataPortObjectSpec"
+            specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
+      </portType>
+   </extension>
+
 </plugin>

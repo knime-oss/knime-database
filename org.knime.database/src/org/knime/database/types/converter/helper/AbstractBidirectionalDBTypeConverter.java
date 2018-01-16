@@ -57,15 +57,14 @@ import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
-import org.knime.core.util.Version;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 
 /**
- * Abstract implementation of the {@link DB2KNIMETypeConverter} interface for converter that convert between a KNIME
- * and database type and vice versa.
+ * Abstract implementation of the {@link DB2KNIMETypeConverter} interface for converter that convert between a KNIME and
+ * database type and vice versa.
  *
  * @author Tobias Koetter, KNIME.com
  * @param <V> the {@link DataValue} type this converter supports
@@ -73,34 +72,96 @@ import org.knime.database.types.KNIME2DBTypeConverterFactory;
  * @param <O> the Object type this converter supports
  */
 public abstract class AbstractBidirectionalDBTypeConverter<V extends DataValue, C extends DataCell, O extends Object>
-extends AbstractDB2KNIMETypeConverter<C, O>
-implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
+    extends AbstractDB2KNIMETypeConverter<C, O> implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
-     * @param version the KNIME {@link Version} the factory was introduced
-     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell}
-     * returned by the {@link #readValue(java.sql.ResultSet, int)} method
-     * database table that contains a column that should store the type this converter supports
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell} returned by the
+     *            {@link #readValue(java.sql.ResultSet, int)} method database table that contains a column that should
+     *            store the type this converter supports
      * @param sqlType the {@link SQLType} value of the preferred DB type
      */
-    public AbstractBidirectionalDBTypeConverter(final String name, final Version version, final DataType knimeType,
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final DataType knimeType,
         final SQLType sqlType) {
-        this(name, DBTypeConverterUtils.createDescription(knimeType, sqlType), version, knimeType, sqlType);
+        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType, 0);
     }
 
     /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell} returned by the
+     *            {@link #readValue(java.sql.ResultSet, int)} method database table that contains a column that should
+     *            store the type this converter supports
+     * @param sqlType the {@link SQLType} value of the preferred DB type
+     * @param priority factory priority. Default is 0.
+     */
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final DataType knimeType,
+        final SQLType sqlType, final int priority) {
+        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType, priority);
+    }
+
+    /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell} returned by the
+     *            {@link #readValue(java.sql.ResultSet, int)} method database table that contains a column that should
+     *            store the type this converter supports
+     * @param sqlType the {@link SQLType} value of the preferred DB type
+     * @param priority factory priority. Default is 0.
+     * @param deprecated <code>true</code> if the converter should not be available for selection any more. Default is
+     *            <code>false</code>
+     */
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final DataType knimeType,
+        final SQLType sqlType, final int priority, final boolean deprecated) {
+        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType, priority,
+            deprecated);
+    }
+
+    /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
      * @param description the description that could be shown in a pop up
-     * @param version the KNIME {@link Version} the factory was introduced
-     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell}
-     * returned by the {@link #readValue(java.sql.ResultSet, int)} method
-     * database table that contains a column that should store the type this converter supports
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell} returned by the
+     *            {@link #readValue(java.sql.ResultSet, int)} method database table that contains a column that should
+     *            store the type this converter supports
      * @param sqlType the {@link SQLType} value of the preferred DB type
      */
-    public AbstractBidirectionalDBTypeConverter(final String name, final String description, final Version version,
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final String description,
         final DataType knimeType, final SQLType sqlType) {
-        super(name, description, version, knimeType, sqlType);
+        this(id, name, description, knimeType, sqlType, 0, false);
+    }
+
+    /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param description the description that could be shown in a pop up
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell} returned by the
+     *            {@link #readValue(java.sql.ResultSet, int)} method database table that contains a column that should
+     *            store the type this converter supports
+     * @param sqlType the {@link SQLType} value of the preferred DB type
+     * @param priority factory priority. Default is 0.
+     */
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final String description,
+        final DataType knimeType, final SQLType sqlType, final int priority) {
+        super(id, name, description, knimeType, sqlType, priority);
+    }
+
+    /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param description the description that could be shown in a pop up
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell} returned by the
+     *            {@link #readValue(java.sql.ResultSet, int)} method database table that contains a column that should
+     *            store the type this converter supports
+     * @param sqlType the {@link SQLType} value of the preferred DB type
+     * @param priority factory priority. Default is 0.
+     * @param deprecated <code>true</code> if the converter should not be available for selection any more. Default is
+     *            <code>false</code>
+     */
+    public AbstractBidirectionalDBTypeConverter(final String id, final String name, final String description,
+        final DataType knimeType, final SQLType sqlType, final int priority, final boolean deprecated) {
+        super(id, name, description, knimeType, sqlType, priority, deprecated);
     }
 
     /**
@@ -140,12 +201,14 @@ implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
      * {@inheritDoc}
      */
     @Override
-    public void writeValue(final PreparedStatement stmt, final int parameterIndex, final DataCell cell) throws SQLException {
+    public void writeValue(final PreparedStatement stmt, final int parameterIndex, final DataCell cell)
+        throws SQLException {
         if (cell == null || cell.isMissing()) {
             stmt.setNull(parameterIndex, getSQLType().getVendorTypeNumber());
+            return;
         }
         @SuppressWarnings("unchecked")
-        V value = (V) cell;
+        V value = (V)cell;
         writeNonNullValue(stmt, parameterIndex, value);
     }
 
@@ -156,6 +219,6 @@ implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
      * @throws SQLException if an exception occurs
      */
     protected abstract void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final V value)
-            throws SQLException;
+        throws SQLException;
 
 }

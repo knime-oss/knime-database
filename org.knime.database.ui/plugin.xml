@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension
+         point="org.eclipse.core.runtime.preferences">
+      <initializer
+            class="org.knime.database.ui.eclipse.preferences.DBPreferenceInitializer">
+      </initializer>
+   </extension>
+   <extension
+         point="org.eclipse.ui.preferencePages">
+      <page
+            category="org.knime.workbench.ui.preferences"
+            class="org.knime.database.ui.eclipse.preferences.DBPreferencePage"
+            id="org.knime.database.ui.eclipse.DBPreferencePage"
+            name="Databases (Labs)">
+      </page>
+   </extension>
+</plugin>

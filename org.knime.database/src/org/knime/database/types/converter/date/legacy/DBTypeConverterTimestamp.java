@@ -60,9 +60,8 @@ import java.util.TimeZone;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.date.DateAndTimeCell;
 import org.knime.core.data.date.DateAndTimeValue;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -70,9 +69,9 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  * @author Tobias Koetter, KNIME.com
  */
 public class DBTypeConverterTimestamp
-extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, Timestamp> {
+    extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, Timestamp> {
 
-    /**Default instance.*/
+    /** Default instance. */
     public static final DBTypeConverterTimestamp INSTANCE = new DBTypeConverterTimestamp(TimeZone.getDefault());
 
     private TimeZone m_tz;
@@ -80,8 +79,9 @@ extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, 
     /**
      * @param tz the {@link TimeZone} to compute offsets
      */
-    public DBTypeConverterTimestamp(final TimeZone tz) {
-        super("Timestamp converter (legacy)", DBTypeConverterFactory.V_3_3_0, DateAndTimeCell.TYPE, JDBCType.TIMESTAMP);
+    private DBTypeConverterTimestamp(final TimeZone tz) {
+        super("timestampConverterLegacy", "Timestamp converter (legacy)", DateAndTimeCell.TYPE, JDBCType.TIMESTAMP, -1,
+            true);
         m_tz = tz;
     }
 
@@ -91,7 +91,9 @@ extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, 
     @Override
     public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
-        return new DBTypeConverterTimestamp(properties.getTimeZone());
+        //FIXME
+        // return new DBTypeConverterTimestamp(properties.getTimeZone());
+        return this;
     }
 
     /**
@@ -118,15 +120,15 @@ extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, 
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final DateAndTimeValue value) throws SQLException {
         final long corrDate = value.getUTCTimeInMillis() - m_tz.getOffset(value.getUTCTimeInMillis());
-        if (!value.hasTime() && !value.hasMillis()) {
-            java.sql.Date date = new java.sql.Date(corrDate);
-            stmt.setDate(parameterIndex, date);
-        } else if (!value.hasDate()) {
-            java.sql.Time time = new java.sql.Time(corrDate);
-            stmt.setTime(parameterIndex, time);
-        } else {
-            java.sql.Timestamp timestamp = new java.sql.Timestamp(corrDate);
-            stmt.setTimestamp(parameterIndex, timestamp);
-        }
+        java.sql.Timestamp timestamp = new java.sql.Timestamp(corrDate);
+        stmt.setTimestamp(parameterIndex, timestamp);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isDeprecated() {
+        return true;
     }
 }

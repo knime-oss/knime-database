@@ -57,49 +57,82 @@ import java.sql.SQLType;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
-import org.knime.core.util.Version;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.DB2KNIMETypeConverterFactory;
 
 /**
- * Abstract implementation of the {@link DB2KNIMETypeConverter} interface for one to one converter e.g. converters
- * that convert between a single KNIME and database type.
+ * Abstract implementation of the {@link DB2KNIMETypeConverter} interface for one to one converter e.g. converters that
+ * convert between a single KNIME and database type.
  *
  * @author Tobias Koetter, KNIME.com
  * @param <C> the {@link DataCell} type this converter supports
  * @param <O> the Object type this converter supports
  */
 public abstract class AbstractDB2KNIMETypeConverter<C extends DataCell, O extends Object>
-extends AbstractDBTypeConverterFactory implements DB2KNIMETypeConverter, DB2KNIMETypeConverterFactory {
+    extends AbstractDBTypeConverterFactory implements DB2KNIMETypeConverter, DB2KNIMETypeConverterFactory {
 
     private final DataType m_knimeType;
+
     private final SQLType m_sqlType;
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
-     * @param version the KNIME {@link Version} the factory was introduced
-     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell}
-     * returned by the {@link #readValue(java.sql.ResultSet, int)} method
-     * database table that contains a column that should store the type this converter supports
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell} returned by the
+     *            {@link #readValue(java.sql.ResultSet, int)} method database table that contains a column that should
+     *            store the type this converter supports
      * @param sqlType the {@link SQLType} value of the preferred DB type
      */
-    public AbstractDB2KNIMETypeConverter(final String name, final Version version, final DataType knimeType, final SQLType sqlType) {
-        this(name, DBTypeConverterUtils.createDescription(knimeType, sqlType), version, knimeType, sqlType);
+    public AbstractDB2KNIMETypeConverter(final String id, final String name, final DataType knimeType,
+        final SQLType sqlType) {
+        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType);
     }
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
      * @param description the description that could be shown in a pop up
-     * @param version the KNIME {@link Version} the factory was introduced
-     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell}
-     * returned by the {@link #readValue(java.sql.ResultSet, int)} method
-     * database table that contains a column that should store the type this converter supports
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell} returned by the
+     *            {@link #readValue(java.sql.ResultSet, int)} method database table that contains a column that should
+     *            store the type this converter supports
      * @param sqlType the {@link SQLType} value of the preferred DB type
      */
-    public AbstractDB2KNIMETypeConverter(final String name, final String description, final Version version,
+    public AbstractDB2KNIMETypeConverter(final String id, final String name, final String description,
         final DataType knimeType, final SQLType sqlType) {
-        super(name, description, version);
+        this(id, name, description, knimeType, sqlType, 0);
+    }
+
+    /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param description the description that could be shown in a pop up
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell} returned by the
+     *            {@link #readValue(java.sql.ResultSet, int)} method database table that contains a column that should
+     *            store the type this converter supports
+     * @param sqlType the {@link SQLType} value of the preferred DB type
+     * @param priority factory priority. Default is 0.
+     */
+    public AbstractDB2KNIMETypeConverter(final String id, final String name, final String description,
+        final DataType knimeType, final SQLType sqlType, final int priority) {
+        this(id, name, description, knimeType, sqlType, priority, false);
+    }
+
+    /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param description the description that could be shown in a pop up
+     * @param knimeType the preferred KNIME type of the converter. This the type of the {@link DataCell} returned by the
+     *            {@link #readValue(java.sql.ResultSet, int)} method database table that contains a column that should
+     *            store the type this converter supports
+     * @param sqlType the {@link SQLType} value of the preferred DB type
+     * @param priority factory priority. Default is 0.
+     * @param deprecated <code>true</code> if the converter should not be available for selection any more. Default is
+     *            <code>false</code>
+     */
+    public AbstractDB2KNIMETypeConverter(final String id, final String name, final String description,
+        final DataType knimeType, final SQLType sqlType, final int priority, final boolean deprecated) {
+        super(id, name, description, priority, deprecated);
         m_knimeType = knimeType;
         m_sqlType = sqlType;
     }

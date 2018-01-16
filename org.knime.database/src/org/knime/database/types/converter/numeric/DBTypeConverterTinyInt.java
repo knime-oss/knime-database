@@ -54,7 +54,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.knime.core.data.def.IntCell;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
 
 /**
@@ -63,10 +62,15 @@ import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
  */
 public class DBTypeConverterTinyInt extends AbstractDB2KNIMETypeConverter<IntCell, Byte> {
 
+    /** The only instance. */
+    public static final DBTypeConverterTinyInt INSTANCE = new DBTypeConverterTinyInt();
 
-
+    /**
+     * Constructor for class DBTypeConverterTinyInt.
+     *
+     */
     private DBTypeConverterTinyInt() {
-        super("Tinyint converter", DBTypeConverterFactory.V_3_3_0, IntCell.TYPE, JDBCType.TINYINT);
+        super("tinyintConverter", "Tinyint converter", IntCell.TYPE, JDBCType.TINYINT);
     }
 
     /**

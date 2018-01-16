@@ -48,15 +48,34 @@
  */
 package org.knime.database.api;
 
+import org.apache.commons.lang3.Validate;
+
 /**
  * Type of database e.g. Oracle, MySQL, etc.
+ * 
  * @author Tobias Koetter, KNIME
  */
 public class DBType {
 
+    public static final DBType DEFAULT = new DBType("default", "Any Database");
 
-    private final String m_type;
+    public static final DBType H2 = new DBType("h2", "H2");
+
+    public static final DBType POSTGRES = new DBType("postgres", "PostgreSQL");
+
+    public static final DBType ORACLE = new DBType("oracle", "Oracle");
+
+    public static final DBType MS_SQL_SERVER = new DBType("mssqlserver", "SQL Server");
+
+    public static final DBType MY_SQL = new DBType("mysql", "MySQL");
+
+    public static final DBType SQL_LITE = new DBType("sqllite", "SQLite");
+
+    public static final DBType IBM_DB2 = new DBType("db2", "IBM Db2");
+
     private final String m_name;
+
+    private final String m_description;
 
     /**
      * @param name unique name that is used for registration and lookup
@@ -66,27 +85,63 @@ public class DBType {
     }
 
     /**
-     * @param type unique type name that is used for registration and lookup
-     * @param name label shown to the user
+     * @param name unique type name that is used for registration and lookup
+     * @param description label shown to the user
      *
      */
-    public DBType(final String type, final String name) {
-        m_type = type;
+    public DBType(final String name, final String description) {
+        Validate.notBlank(name);
         m_name = name;
+        m_description = description;
     }
 
     /**
-     * @return the unique type
+     * @return the unique type name
      */
-    public String getType() {
-        return m_type;
+    public String getName() {
+        return m_name;
     }
 
     /**
      * @return the name that should be used when the type is displayed to the user
      */
-    public String getName() {
-        return m_name;
+    public String getDescription() {
+        return m_description;
+    }
+
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        DBType other = (DBType)obj;
+        if (m_name == null) {
+            if (other.m_name != null) {
+                return false;
+            }
+        } else if (!m_name.equals(other.m_name)) {
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    public String toString() {
+        return "DBType [m_name=" + m_name + ", m_description=" + m_description + "]";
     }
 
 }

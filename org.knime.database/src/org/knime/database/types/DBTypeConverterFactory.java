@@ -48,7 +48,6 @@
  */
 package org.knime.database.types;
 
-import org.knime.core.util.Version;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
@@ -59,8 +58,11 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
  */
 public interface DBTypeConverterFactory {
 
-    /** KNIME version 3.3.0. */
-    public static final Version V_3_3_0 = new Version(3, 3, 0);
+    /**
+     *
+     * @return the unique identifier of the factory
+     */
+    public String getID();
 
     /**
      * @return the name of the converter which is displayed to a user
@@ -74,13 +76,13 @@ public interface DBTypeConverterFactory {
 
     /**
      * @return the priority of this converter which specifies the priority the converter should be used e.g. the
-     * {@link DBTypeConverterRegistry} is returning the converter with the highest priority first. The priority
-     * can be positive and negative. The default priority is 0.
+     *         {@link DBTypeConverterRegistry} is returning the converter with the highest priority first. The priority
+     *         can be positive and negative. The default priority is 0.
      */
     public int getPriority();
 
     /**
-     * @return the KNIME {@link Version} this converter has been introduced
+     * @return <code>true</code> if the converter should not be available for selection any more
      */
-    public Version getVersion();
+    public boolean isDeprecated();
 }

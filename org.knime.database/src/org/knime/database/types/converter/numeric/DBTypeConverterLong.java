@@ -55,8 +55,6 @@ import java.sql.SQLException;
 
 import org.knime.core.data.LongValue;
 import org.knime.core.data.def.LongCell;
-import org.knime.database.types.DB2KNIMETypeConverter;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -65,11 +63,11 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterLong extends AbstractBidirectionalDBTypeConverter<LongValue, LongCell, Long> {
 
-    /**Single instance.*/
-    public static final DB2KNIMETypeConverter INSTANCE = new DBTypeConverterLong();
+    /** Single instance. */
+    public static final DBTypeConverterLong INSTANCE = new DBTypeConverterLong();
 
     private DBTypeConverterLong() {
-        super("Long converter", DBTypeConverterFactory.V_3_3_0, LongCell.TYPE, JDBCType.BIGINT);
+        super("longConverter", "Long converter", LongCell.TYPE, JDBCType.BIGINT);
     }
 
     /**
@@ -77,7 +75,7 @@ public class DBTypeConverterLong extends AbstractBidirectionalDBTypeConverter<Lo
      */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int idx, final LongValue value)
-            throws SQLException {
+        throws SQLException {
         stmt.setLong(idx, value.getLongValue());
     }
 

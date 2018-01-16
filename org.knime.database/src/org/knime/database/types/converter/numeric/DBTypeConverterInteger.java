@@ -56,7 +56,6 @@ import java.sql.SQLException;
 
 import org.knime.core.data.IntValue;
 import org.knime.core.data.def.IntCell;
-import org.knime.database.types.DBTypeConverterFactory;
 import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -65,11 +64,14 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  */
 public class DBTypeConverterInteger extends AbstractBidirectionalDBTypeConverter<IntValue, IntCell, Integer> {
 
+    /** Default instance. */
+    public static final DBTypeConverterInteger INSTANCE = new DBTypeConverterInteger();
+
     /**
      * Constructor.
      */
-    public DBTypeConverterInteger() {
-        super("Integer converter", DBTypeConverterFactory.V_3_3_0, IntCell.TYPE, JDBCType.INTEGER);
+    private DBTypeConverterInteger() {
+        super("intConverter", "Integer converter", IntCell.TYPE, JDBCType.INTEGER);
     }
 
     /**
@@ -93,7 +95,7 @@ public class DBTypeConverterInteger extends AbstractBidirectionalDBTypeConverter
      */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final IntValue value)
-            throws SQLException {
+        throws SQLException {
         stmt.setInt(parameterIndex, value.getIntValue());
     }
 

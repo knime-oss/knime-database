@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+
+	<!--************************** DB Systems **************************-->
+   
+   <extension
+         point="org.knime.database.DBAgentProvider">
+      <DBSessionProvider
+            ProviderClass="org.knime.database.agent.oracle.OracleDBSessionProviderFactory">
+      </DBSessionProvider>
+   </extension>   
+
+   <!--************************** Driver Locators **************************-->
+
+   <extension
+         point="org.knime.database.DBDriverLocator">
+      <DBDriverLocator
+            driverLocator="org.knime.database.agent.oracle.driver.OracleOjdbc6DriverLocator">
+      </DBDriverLocator>
+   </extension>
+   
+   <extension
+         point="org.knime.database.DBDriverLocator">
+      <DBDriverLocator
+            driverLocator="org.knime.database.agent.oracle.driver.OracleOjdbc7DriverLocator">
+      </DBDriverLocator>
+   </extension>
+</plugin>

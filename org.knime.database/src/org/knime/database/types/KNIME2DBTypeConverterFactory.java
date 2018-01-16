@@ -51,7 +51,7 @@ package org.knime.database.types;
 import java.sql.SQLType;
 
 import org.knime.core.data.DataType;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 
 /**
  *
@@ -72,8 +72,8 @@ public interface KNIME2DBTypeConverterFactory extends DBTypeConverterFactory {
     public SQLType getSQLType();
 
     /**
-     * @param properties {@link KNIMEDBProperties} that contains additional information  about the db session the
-     * converter will be used in
+     * @param properties {@link KNIMEDBProperties} that contains additional information about the db session the
+     *            converter will be used in
      * @param knimeType the {@link DataType} to get the converter for
      * @return the {@link KNIME2DBTypeConverter}
      */

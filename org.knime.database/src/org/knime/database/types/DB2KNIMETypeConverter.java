@@ -59,6 +59,7 @@ import org.knime.core.data.MissingCell;
 /**
  * Interface that reads a value from a database and converts it into a KNIME {@link DataCell} of specific
  * {@link DataType}.
+ * 
  * @noextend Pending API.
  * @noimplement Pending API.
  * @author Tobias Koetter, KNIME.com
@@ -72,10 +73,10 @@ public interface DB2KNIMETypeConverter {
 
     /**
      * @param rs the {@link ResultSet} to read from
-     * @param idx the index of the value in the {@link ResultSet} starting at <b>1</b> e.g. the first column is 1,
-     * the second is 2, ...
-     * @return the value as {@link DataCell}. Might be a {@link MissingCell}. The {@link DataType} of the
-     * returned cell is specified by the {@link #getKNIMEType()} method.
+     * @param idx the index of the value in the {@link ResultSet} starting at <b>1</b> e.g. the first column is 1, the
+     *            second is 2, ...
+     * @return the value as {@link DataCell}. Might be a {@link MissingCell}. The {@link DataType} of the returned cell
+     *         is specified by the {@link #getKNIMEType()} method.
      *
      * @throws SQLException if an exception occurs while reading the value from the db
      * @throws IOException if an exception occurs while reading the value from the db

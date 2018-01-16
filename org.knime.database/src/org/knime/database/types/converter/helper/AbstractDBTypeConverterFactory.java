@@ -48,7 +48,7 @@
  */
 package org.knime.database.types.converter.helper;
 
-import org.knime.core.util.Version;
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.types.DBTypeConverterFactory;
 
 /**
@@ -57,32 +57,60 @@ import org.knime.database.types.DBTypeConverterFactory;
  */
 public abstract class AbstractDBTypeConverterFactory implements DBTypeConverterFactory {
 
-    private final String m_description;
+    private final String m_id;
+
     private final String m_name;
+
+    private final String m_description;
+
     private final int m_priority;
-    private final Version m_version;
+
+    private final boolean m_deprecated;
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
      * @param description the description that could be shown in a pop up
-     * @param version the KNIME {@link Version} the factory was introduced
      */
-    public AbstractDBTypeConverterFactory(final String name, final String description, final Version version) {
-        this(name, description, 0, version);
+    public AbstractDBTypeConverterFactory(final String id, final String name, final String description) {
+        this(id, name, description, 0);
     }
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
      * @param description the description that could be shown in a pop up
      * @param priority factory priority. Default is 0.
-     * @param version the KNIME {@link Version} the factory was introduced
      */
-    public AbstractDBTypeConverterFactory(final String name, final String description, final int priority,
-        final Version version) {
+    public AbstractDBTypeConverterFactory(final String id, final String name, final String description,
+        final int priority) {
+        this(id, name, description, priority, false);
+    }
+
+    /**
+     * @param id the unique ID of the factory
+     * @param name the name of the converter
+     * @param description the description that could be shown in a pop up
+     * @param priority factory priority. Default is 0.
+     * @param deprecated <code>true</code> if the converter should not be available for selection any more
+     */
+    public AbstractDBTypeConverterFactory(final String id, final String name, final String description,
+        final int priority, final boolean deprecated) {
+        StringUtils.isNotEmpty(id);
+        StringUtils.isNotEmpty(name);
+        m_id = id;
         m_name = name;
         m_description = description;
         m_priority = priority;
-        m_version = version;
+        m_deprecated = deprecated;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getID() {
+        return m_id;
     }
 
     /**
@@ -110,10 +138,11 @@ public abstract class AbstractDBTypeConverterFactory implements DBTypeConverterF
     }
 
     /**
-     * @return the version
+     * {@inheritDoc}
      */
     @Override
-    public Version getVersion() {
-        return m_version;
+    public boolean isDeprecated() {
+        return m_deprecated;
     }
+
 }

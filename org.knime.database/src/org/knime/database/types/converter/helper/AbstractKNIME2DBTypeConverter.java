@@ -55,45 +55,46 @@ import java.sql.SQLType;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
-import org.knime.core.util.Version;
-import org.knime.database.api.KNIMEDBProperties;
+import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.types.DB2KNIMETypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverter;
 import org.knime.database.types.KNIME2DBTypeConverterFactory;
 
 /**
- * Abstract implementation of the {@link DB2KNIMETypeConverter} interface for one to one converter e.g. converters
- * that convert between a single KNIME and database type.
+ * Abstract implementation of the {@link DB2KNIMETypeConverter} interface for one to one converter e.g. converters that
+ * convert between a single KNIME and database type.
  *
  * @author Tobias Koetter, KNIME.com
  * @param <V> the {@link DataValue} type this converter supports
  */
-public abstract class AbstractKNIME2DBTypeConverter<V extends DataValue>
-extends AbstractDBTypeConverterFactory implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
+public abstract class AbstractKNIME2DBTypeConverter<V extends DataValue> extends AbstractDBTypeConverterFactory
+    implements KNIME2DBTypeConverter, KNIME2DBTypeConverterFactory {
 
     private final DataType m_knimeType;
+
     private final SQLType m_sqlType;
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
-     * @param version the KNIME {@link Version} the factory was introduced
      * @param knimeType the KNIME type this converter supports
      * @param sqlType the {@link SQLType} value of the returned DB type
      */
-    public AbstractKNIME2DBTypeConverter(final String name, final Version version, final DataType knimeType, final SQLType sqlType) {
-        this(name, DBTypeConverterUtils.createDescription(knimeType, sqlType), version, knimeType, sqlType);
+    public AbstractKNIME2DBTypeConverter(final String id, final String name, final DataType knimeType,
+        final SQLType sqlType) {
+        this(id, name, DBTypeConverterUtils.createDescription(knimeType, sqlType), knimeType, sqlType);
     }
 
     /**
+     * @param id the unique ID of the factory
      * @param name the name of the converter
      * @param description the description that could be shown in a pop up
-     * @param version the KNIME {@link Version} the factory was introduced
      * @param knimeType the KNIME type this converter supports
      * @param sqlType the {@link SQLType} value of the returned DB type
      */
-    public AbstractKNIME2DBTypeConverter(final String name, final String description, final Version version,
+    public AbstractKNIME2DBTypeConverter(final String id, final String name, final String description,
         final DataType knimeType, final SQLType sqlType) {
-        super(name, description, version);
+        super(id, name, description);
         m_knimeType = knimeType;
         m_sqlType = sqlType;
     }
@@ -114,7 +115,6 @@ extends AbstractDBTypeConverterFactory implements KNIME2DBTypeConverter, KNIME2D
         return m_knimeType;
     }
 
-
     /**
      * {@inheritDoc}
      */
@@ -127,12 +127,13 @@ extends AbstractDBTypeConverterFactory implements KNIME2DBTypeConverter, KNIME2D
      * {@inheritDoc}
      */
     @Override
-    public void writeValue(final PreparedStatement stmt, final int parameterIndex, final DataCell cell) throws SQLException {
+    public void writeValue(final PreparedStatement stmt, final int parameterIndex, final DataCell cell)
+        throws SQLException {
         if (cell == null || cell.isMissing()) {
             stmt.setNull(parameterIndex, m_sqlType.getVendorTypeNumber());
         }
         @SuppressWarnings("unchecked")
-        V value = (V) cell;
+        V value = (V)cell;
         writeNonNullValue(stmt, parameterIndex, value);
     }
 
@@ -143,6 +144,6 @@ extends AbstractDBTypeConverterFactory implements KNIME2DBTypeConverter, KNIME2D
      * @throws SQLException if an exception occurs
      */
     protected abstract void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final V value)
-            throws SQLException;
+        throws SQLException;
 
 }

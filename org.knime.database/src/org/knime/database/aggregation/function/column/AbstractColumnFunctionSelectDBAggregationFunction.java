@@ -56,15 +56,13 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.function.column.AbstractColumnDBAggregationFunction;
-import org.knime.database.aggregation.function.column.ColumnFuntionSettingsPanel;
 import org.knime.database.aggregation.function.parameter.SelectFunctionSettings;
 import org.knime.database.aggregation.function.parameter.SelectFunctionSettingsPanel;
 
 /**
  * Abstract class on top of the {@link AbstractColumnDBAggregationFunction} class. Allowing to set a parameter after
  * selecting another column. (Often used for statistics in databases such as Oracle.)
- * 
+ *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */

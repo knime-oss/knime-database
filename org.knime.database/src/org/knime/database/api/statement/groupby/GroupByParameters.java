@@ -58,7 +58,8 @@ public class GroupByParameters {
      */
     public GroupByParameters(final SQLQuery query, final DBTableName tableName, final List<String> groupByColumns,
         final boolean addCountStar, final String countStarColumnName,
-        final List<Pair<String, DBAggregationFunction>> aggregationValues, final GroupByColumnNameGenerator colNameGenerator) {
+        final List<Pair<String, DBAggregationFunction>> aggregationValues,
+        final GroupByColumnNameGenerator colNameGenerator) {
 
         m_query = query;
         m_tableName = tableName;

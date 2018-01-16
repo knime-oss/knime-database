@@ -50,17 +50,13 @@ package org.knime.database.aggregation.function.parameter;
 
 import java.util.List;
 
-import javax.swing.*;
+import javax.swing.JPanel;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.function.parameter.NumberParameterSettings;
-import org.knime.database.aggregation.function.parameter.NumberParameterSettingsPanel;
-import org.knime.database.aggregation.function.parameter.SelectFunctionSettings;
-import org.knime.database.aggregation.function.parameter.SelectFunctionSettingsPanel;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
 
@@ -205,7 +201,7 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
 
     /**
      * Returns the number parameter from the numberParameterSettings
-     * 
+     *
      * @return the number parameter from the numberParameterSettings
      */
     public Double getNumberParameter() {
@@ -214,7 +210,7 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
 
     /**
      * Returns the selected function from the selectFunctionSettings
-     * 
+     *
      * @return the selected function from the selectFunctionSettings
      */
     public String getSelectedFunction() {

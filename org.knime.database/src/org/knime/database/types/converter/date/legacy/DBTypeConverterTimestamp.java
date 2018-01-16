@@ -68,7 +68,7 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterTimestamp
+public final class DBTypeConverterTimestamp
     extends AbstractBidirectionalDBTypeConverter<DateAndTimeValue, DateAndTimeCell, Timestamp> {
 
     /** Default instance. */

@@ -20,22 +20,20 @@
  */
 package org.knime.database.aggregation.function.concatenate;
 
-import java.awt.*;
+import java.awt.Component;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings;
-import org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettingsPanel;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
  * Abstract class that can be used by concatenation functions. It provides a simple dialog that allows to set the
  * concatenation separator.
- * 
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
@@ -61,7 +59,7 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
 
     /**
      * {@inheritDoc}
-     * 
+     *
      * @since 3.1
      */
     @Override
@@ -73,7 +71,7 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
 
     /**
      * {@inheritDoc}
-     * 
+     *
      * @since 3.1
      */
     @Override

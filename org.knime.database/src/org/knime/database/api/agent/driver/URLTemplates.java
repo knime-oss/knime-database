@@ -61,7 +61,7 @@ import java.util.Map;
 public class URLTemplates {
 
     // Insertion order is important
-    private final Map<String, URLTemplate> templateMap = new LinkedHashMap<>();
+    private final Map<String, URLTemplate> m_templateMap = new LinkedHashMap<>();
 
     /**
      * @param templates
@@ -69,7 +69,7 @@ public class URLTemplates {
     public URLTemplates(final URLTemplate... templates) {
         if (templates != null) {
             for (URLTemplate template : templates) {
-                templateMap.put(template.getName(), template);
+                m_templateMap.put(template.getName(), template);
             }
         }
     }
@@ -80,7 +80,7 @@ public class URLTemplates {
      * @return {@link URLTemplate}
      */
     public Collection<URLTemplate> getAll() {
-        return Collections.unmodifiableCollection(templateMap.values());
+        return Collections.unmodifiableCollection(m_templateMap.values());
     }
 
 }

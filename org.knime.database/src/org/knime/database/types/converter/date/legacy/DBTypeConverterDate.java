@@ -67,7 +67,8 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterDate extends AbstractBidirectionalDBTypeConverter<DateAndTimeCell, DateAndTimeCell, Date> {
+public final class DBTypeConverterDate
+    extends AbstractBidirectionalDBTypeConverter<DateAndTimeCell, DateAndTimeCell, Date> {
 
     /** Default instance. */
     public static final DBTypeConverterDate INSTANCE = new DBTypeConverterDate(TimeZone.getDefault());

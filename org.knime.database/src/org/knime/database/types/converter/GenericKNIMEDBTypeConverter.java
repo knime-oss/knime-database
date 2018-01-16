@@ -85,14 +85,14 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
      */
     public GenericKNIMEDBTypeConverter(final DataType knimeType) {
         super("genericSerializer" + knimeType.getCellClass().getName(), "Generic converter for " + knimeType.getName(),
-            "This converter supports all KNIME data types and converts them into a BLOB value",
-            knimeType, JDBCType.VARBINARY, -10);
+            "This converter supports all KNIME data types and converts them into a BLOB value", knimeType,
+            JDBCType.VARBINARY, -10);
     }
 
     /**
      * @return default type converter
      */
-    public static GenericKNIMEDBTypeConverter[]  getDefaultConverter() {
+    public static GenericKNIMEDBTypeConverter[] getDefaultConverter() {
         final Collection<DataType> types = DataTypeRegistry.getInstance().availableDataTypes();
         final GenericKNIMEDBTypeConverter[] converter = new GenericKNIMEDBTypeConverter[types.size()];
         int i = 0;
@@ -106,24 +106,23 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
      * {@inheritDoc}
      */
     @Override
-    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
-        final DataCell value)
+    protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final DataCell value)
         throws SQLException {
         Optional<DataCellSerializer<DataCell>> optional =
-                DataTypeRegistry.getInstance().getSerializer(value.getClass());
-            try (final DBByteArrayOutStream bos = new DBByteArrayOutStream();
-                    final DBDataCellDataOutput cos = new DBDataCellDataOutput(bos)) {
-                if (optional.isPresent()) {
-                    final DataCellSerializer<DataCell> serializer = optional.get();
-                        serializer.serialize(value, cos);
-                } else {
-                    cos.writeObject(value);
-                }
-                cos.flush();
-                stmt.setBinaryStream(parameterIndex, bos.getInputStream());
-            } catch (IOException e) {
-                throw new SQLException(e);
+            DataTypeRegistry.getInstance().getSerializer(value.getClass());
+        try (final DBByteArrayOutStream bos = new DBByteArrayOutStream();
+                final DBDataCellDataOutput cos = new DBDataCellDataOutput(bos)) {
+            if (optional.isPresent()) {
+                final DataCellSerializer<DataCell> serializer = optional.get();
+                serializer.serialize(value, cos);
+            } else {
+                cos.writeObject(value);
             }
+            cos.flush();
+            stmt.setBinaryStream(parameterIndex, bos.getInputStream());
+        } catch (IOException e) {
+            throw new SQLException(e);
+        }
     }
 
     /**
@@ -140,7 +139,8 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
     @Override
     protected DataCell convertValue(final InputStream bis) throws SQLException, IOException {
         final Class<? extends DataCell> cellClass = getKNIMEType().getCellClass();
-        final Optional<DataCellSerializer<DataCell>> serializer = DataTypeRegistry.getInstance().getSerializer(cellClass);
+        final Optional<DataCellSerializer<DataCell>> serializer =
+            DataTypeRegistry.getInstance().getSerializer(cellClass);
         try (final DBDataCellObjectInputStream in = new DBDataCellObjectInputStream(bis, cellClass.getClassLoader())) {
             final DataCell result;
             if (serializer.isPresent()) {
@@ -171,7 +171,7 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
         }
     }
 
-     /*Copy of DataCellCloneObjectOutputStream of PortObjectRepository class.*/
+    /*Copy of DataCellCloneObjectOutputStream of PortObjectRepository class.*/
     class DBDataCellDataOutput extends ObjectOutputStream implements DataCellDataOutput {
         /**
          * @param output
@@ -188,7 +188,7 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
         public void writeDataCell(final DataCell cell) throws IOException {
             writeUTF(cell.getClass().getName());
             Optional<DataCellSerializer<DataCell>> cellSerializer =
-                    DataTypeRegistry.getInstance().getSerializer(cell.getClass());
+                DataTypeRegistry.getInstance().getSerializer(cell.getClass());
             if (cellSerializer.isPresent()) {
                 cellSerializer.get().serialize(cell, this);
             } else {
@@ -198,18 +198,18 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
     }
 
     /* Copy of DataCellCloneObjectInputStream of PortObjectRepository class. */
-    class DBDataCellObjectInputStream
-        extends GlobalObjectInputStream implements DataCellDataInput {
+    class DBDataCellObjectInputStream extends GlobalObjectInputStream implements DataCellDataInput {
 
         private final ClassLoader m_loader;
 
-        /** Create new stream.
+        /**
+         * Create new stream.
+         *
          * @param in to read from
          * @param loader class loader for restoring cell.
          * @throws IOException if super constructor throws it.
          */
-        DBDataCellObjectInputStream(final InputStream in,
-                final ClassLoader loader) throws IOException {
+        DBDataCellObjectInputStream(final InputStream in, final ClassLoader loader) throws IOException {
             super(in);
             m_loader = loader;
         }
@@ -222,15 +222,14 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
             } catch (IOException e) {
                 throw e;
             } catch (Exception e) {
-                throw new IOException("Can't read nested cell: "
-                        + e.getMessage(), e);
+                throw new IOException("Can't read nested cell: " + e.getMessage(), e);
             }
         }
 
         private DataCell readDataCellImpl() throws Exception {
             String clName = readUTF();
             Class<? extends DataCell> cellClass = DataTypeRegistry.getInstance().getCellClass(clName)
-                    .orElseThrow(() -> new IOException("No implementation for cell class '" + clName + "' found."));
+                .orElseThrow(() -> new IOException("No implementation for cell class '" + clName + "' found."));
             Optional<DataCellSerializer<DataCell>> cellSerializer =
                 DataTypeRegistry.getInstance().getSerializer(cellClass);
             if (cellSerializer.isPresent()) {
@@ -242,8 +241,7 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
 
         /** {@inheritDoc} */
         @Override
-        protected Class<?> resolveClass(final ObjectStreamClass desc)
-                throws IOException, ClassNotFoundException {
+        protected Class<?> resolveClass(final ObjectStreamClass desc) throws IOException, ClassNotFoundException {
             if (m_loader != null) {
                 try {
                     return Class.forName(desc.getName(), true, m_loader);

@@ -61,7 +61,7 @@ import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterDecimal extends AbstractDB2KNIMETypeConverter<DoubleCell, BigDecimal> {
+public final class DBTypeConverterDecimal extends AbstractDB2KNIMETypeConverter<DoubleCell, BigDecimal> {
 
     /** The only instance. */
     public static final DBTypeConverterDecimal INSTANCE = new DBTypeConverterDecimal();

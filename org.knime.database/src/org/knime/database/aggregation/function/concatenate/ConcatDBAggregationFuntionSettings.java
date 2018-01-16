@@ -49,7 +49,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettingsPanel;
 
 /**
  * Class that save the settings of the {@link ConcatDBAggregationFuntionSettingsPanel}.

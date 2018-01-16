@@ -60,7 +60,7 @@ import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterTinyInt extends AbstractDB2KNIMETypeConverter<IntCell, Byte> {
+public final class DBTypeConverterTinyInt extends AbstractDB2KNIMETypeConverter<IntCell, Byte> {
 
     /** The only instance. */
     public static final DBTypeConverterTinyInt INSTANCE = new DBTypeConverterTinyInt();

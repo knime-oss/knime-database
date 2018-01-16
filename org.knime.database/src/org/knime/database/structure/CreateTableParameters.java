@@ -56,7 +56,7 @@ import org.knime.database.metadata.model.DBTableName;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class CreateTableParameters {
+public final class CreateTableParameters {
 
     private final DBTableName m_table;
 

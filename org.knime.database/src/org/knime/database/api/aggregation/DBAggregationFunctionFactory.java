@@ -48,8 +48,6 @@
  */
 package org.knime.database.api.aggregation;
 
-import org.knime.database.api.aggregation.DBAggregationFunction;
-
 /**
  * Factory for creating {@link DBAggregationFunction}.
  *

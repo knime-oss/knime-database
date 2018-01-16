@@ -41,7 +41,7 @@ public abstract class DBTypeProviderRegistry<P extends DBTypeProvider> {
 
     /**
      * Registers all extension point implementations.
-     * 
+     *
      * @param extPointId
      */
     protected void registerExtensions(final String extPointId) {
@@ -50,7 +50,7 @@ public abstract class DBTypeProviderRegistry<P extends DBTypeProvider> {
 
     /**
      * Registers all extension point implementations.
-     * 
+     *
      * @param extPointId
      * @param extPointAttrDf
      */

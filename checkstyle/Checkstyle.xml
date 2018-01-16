@@ -11,28 +11,31 @@
     <property name="localeCountry" value="US"/>
     <property name="localeLanguage" value="en"/>
     <module name="FileLength"/>
-    <module name="FileTabCharacter"/>
+    <!--module name="FileTabCharacter"/-->
+    <module name="SuppressionFilter">
+        <property name="file" value="${checkstyle.config.directory}/Suppressions.xml"/>
+    </module>
     <module name="TreeWalker">
-        <module name="JavadocMethod">
+        <!--module name="JavadocMethod">
             <property name="scope" value="package"/>
             <property name="allowUndeclaredRTE" value="true"/>
             <property name="logLoadErrors" value="true"/>
             <property name="suppressLoadErrors" value="true"/>
-        </module>
-        <module name="JavadocType">
+        </module-->
+        <!--module name="JavadocType">
             <property name="scope" value="package"/>
-        </module>
-        <module name="JavadocVariable">
+        </module-->
+        <!--module name="JavadocVariable">
             <property name="scope" value="package"/>
-        </module>
-        <module name="JavadocStyle"/>
+        </module-->
+        <!--module name="JavadocStyle"/-->
         <module name="ConstantName"/>
         <module name="LocalFinalVariableName"/>
         <module name="LocalVariableName"/>
         <module name="MemberName">
             <property name="format" value="^m_[a-z][a-zA-Z0-9]*$"/>
         </module>
-        <module name="MethodName"/>
+        <!--module name="MethodName"/-->
         <module name="PackageName"/>
         <module name="ParameterName"/>
         <module name="StaticVariableName"/>
@@ -47,14 +50,14 @@
             <property name="ignorePattern" value="^import .*$"/>
         </module>
         <module name="MethodLength"/>
-        <module name="ParameterNumber">
+        <!--module name="ParameterNumber">
             <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Constructor parameter list"/>
             <property name="max" value="10"/>
             <property name="tokens" value="CTOR_DEF"/>
-        </module>
+        </module-->
         <module name="EmptyForIteratorPad"/>
         <module name="MethodParamPad"/>
-        <module name="NoWhitespaceAfter"/>
+        <!--module name="NoWhitespaceAfter"/-->
         <module name="NoWhitespaceBefore"/>
         <module name="OperatorWrap"/>
         <module name="ParenPad"/>
@@ -68,7 +71,7 @@
             <property name="tokens" value="ASSIGN,BAND,BAND_ASSIGN,BOR,BOR_ASSIGN,BSR,BSR_ASSIGN,BXOR,BXOR_ASSIGN,COLON,DIV,DIV_ASSIGN,EQUAL,GE,GT,LAND,LCURLY,LE,LITERAL_ASSERT,LITERAL_CATCH,LITERAL_DO,LITERAL_ELSE,LITERAL_FINALLY,LITERAL_FOR,LITERAL_IF,LITERAL_RETURN,LITERAL_SYNCHRONIZED,LITERAL_TRY,LITERAL_WHILE,LOR,LT,MINUS,MINUS_ASSIGN,MOD,MOD_ASSIGN,NOT_EQUAL,PLUS,PLUS_ASSIGN,QUESTION,RCURLY,SL,SLIST,SL_ASSIGN,SR,SR_ASSIGN,STAR,STAR_ASSIGN,LITERAL_ASSERT,TYPE_EXTENSION_AND"/>
         </module>
         <module name="ModifierOrder"/>
-        <module name="RedundantModifier"/>
+        <!--module name="RedundantModifier"/-->
         <module name="AvoidNestedBlocks"/>
         <module name="EmptyBlock">
             <property name="option" value="text"/>
@@ -76,22 +79,22 @@
         <module name="LeftCurly"/>
         <module name="NeedBraces"/>
         <module name="RightCurly"/>
-        <module name="AvoidInlineConditionals"/>
+        <!--module name="AvoidInlineConditionals"/-->
         <module name="EmptyStatement"/>
         <module name="EqualsHashCode"/>
         <module name="HiddenField"/>
         <module name="IllegalInstantiation"/>
         <module name="InnerAssignment"/>
-        <module name="MagicNumber"/>
+        <!--module name="MagicNumber"/-->
         <module name="SimplifyBooleanExpression"/>
         <module name="SimplifyBooleanReturn"/>
         <!--module name="DesignForExtension"/-->
         <module name="FinalClass"/>
-        <module name="HideUtilityClassConstructor"/>
+        <!--module name="HideUtilityClassConstructor"/-->
         <module name="InterfaceIsType"/>
-        <module name="VisibilityModifier"/>
+        <!--module name="VisibilityModifier"/-->
         <module name="ArrayTypeStyle"/>
-        <module name="FinalParameters"/>
+        <!--module name="FinalParameters"/-->
         <module name="RegexpSinglelineJava">
             <metadata name="com.atlassw.tools.eclipse.checkstyle.comment" value="Warn if user uses System.out.println instead of logging the output."/>
             <property name="format" value="System\.out\."/>
@@ -105,9 +108,9 @@
             <property name="tokens" value="METHOD_DEF"/>
         </module>
     </module>
-    <module name="JavadocPackage">
+    <!--module name="JavadocPackage">
         <property name="allowLegacy" value="true"/>
-    </module>
+    </module-->
     <module name="NewlineAtEndOfFile"/>
     <module name="Translation"/>
 </module>

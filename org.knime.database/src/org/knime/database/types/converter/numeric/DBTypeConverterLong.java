@@ -61,7 +61,7 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterLong extends AbstractBidirectionalDBTypeConverter<LongValue, LongCell, Long> {
+public final class DBTypeConverterLong extends AbstractBidirectionalDBTypeConverter<LongValue, LongCell, Long> {
 
     /** Single instance. */
     public static final DBTypeConverterLong INSTANCE = new DBTypeConverterLong();

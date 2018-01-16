@@ -90,7 +90,7 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
      * @return {@link DBSessionInformation}
      * @throws InvalidSettingsException when data are invalid to create {@link DBSessionInformation}
      */
-    abstract protected DBSessionInformation createSessionInfo() throws InvalidSettingsException;
+    protected abstract DBSessionInformation createSessionInfo() throws InvalidSettingsException;
 
     /**
      * {@inheritDoc}

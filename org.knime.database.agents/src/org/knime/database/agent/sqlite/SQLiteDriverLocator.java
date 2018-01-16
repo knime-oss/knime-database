@@ -18,36 +18,36 @@ import org.knime.database.api.agent.driver.URLTemplates;
  */
 public class SQLiteDriverLocator extends AbstractDriverLocator {
 
-	/**
-	 * Default Constructor
-	 */
-	public SQLiteDriverLocator() {
-		super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
-	}
+    /**
+     * Default Constructor
+     */
+    public SQLiteDriverLocator() {
+        super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
+    }
 
-	@Override
-	public String getDriverName() {
-		return "SQLite driver";
-	}
+    @Override
+    public String getDriverName() {
+        return "SQLite driver";
+    }
 
-	@Override
-	public String[] getDriverFiles() {
-		return new String[] { "lib/sqlite-jdbc-3.8.11.2.jar" };
-	}
+    @Override
+    public String[] getDriverFiles() {
+        return new String[]{"lib/sqlite-jdbc-3.8.11.2.jar"};
+    }
 
-	@Override
-	public String getDriverClassName() {
-		return "org.sqlite.JDBC";
-	}
+    @Override
+    public String getDriverClassName() {
+        return "org.sqlite.JDBC";
+    }
 
-	@Override
-	public DBType getDBType() {
-		return DBType.SQL_LITE;
-	}
+    @Override
+    public DBType getDBType() {
+        return DBType.SQL_LITE;
+    }
 
-	@Override
-	public URLTemplates getURLTemplates() {
-		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:sqlite:<file>?"));
-	}
+    @Override
+    public URLTemplates getURLTemplates() {
+        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:sqlite:<file>?"));
+    }
 
 }

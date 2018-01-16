@@ -82,67 +82,66 @@ import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
  */
 public class OracleDBSessionProviderFactory implements DBSessionProviderFactory {
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBType getDBType() {
-		return DBType.ORACLE;
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBType getDBType() {
+        return DBType.ORACLE;
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public Version getSupportedDBVersion() {
-		return new Version(12, 1, 0);
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Version getSupportedDBVersion() {
+        return new Version(12, 1, 0);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
-		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
-				getSupportedDBVersion(), sessionParameters);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+        final DefaultDBSessionProvider.Builder builder =
+            DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new OracleStatementManipulator(
-				sessionParameters.getKnimedbProperties());
-		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-		final DBStatementGenerator statementGenerator = new OracleStatementGenerator(statementManipulator,
-				pivotStatementGenerator);
-		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
-				statementManipulator, typeConverterRegistry);
-		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
-				executionMonitor -> new OracleDBMetadata(dbMetaDataReader, executionMonitor));
+        final DBStatementManipulator statementManipulator =
+            new OracleStatementManipulator(sessionParameters.getKnimedbProperties());
+        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
+        final DBStatementGenerator statementGenerator =
+            new OracleStatementGenerator(statementManipulator, pivotStatementGenerator);
+        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
+            statementManipulator, typeConverterRegistry);
+        final DBMetadataProvider dbMetadataProvider =
+            new DefaultDBMetadataProvider(executionMonitor -> new OracleDBMetadata(dbMetaDataReader, executionMonitor));
 
-		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
-				statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
-				new CorrDBAggregationFunction.Factory(), new CorrSDBAggregationFunction.Factory(),
-				new CorrKDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
-				new CovarPopDBAggregationFunction.Factory(), new CovarSampDBAggregationFunction.Factory(),
-				new MinDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
-				new MedianDBAggregationFunction.Factory(), new RegrSlopeDBAggregationFunction.Factory(),
-				new RegrInterceptDBAggregationFunction.Factory(), new RegrCountDBAggregationFunction.Factory(),
-				new RegrR2DBAggregationFunction.Factory(), new RegrAvgXDBAggregationFunction.Factory(),
-				new RegrAvgYDBAggregationFunction.Factory(), new RegrSXXDBAggregationFunction.Factory(),
-				new RegrSYYDBAggregationFunction.Factory(), new RegrSXYDBAggregationFunction.Factory(),
-				new StdDevDBAggregationFunction.Factory(), new StdDevPopDBAggregationFunction.Factory(),
-				new StdDevSampDBAggregationFunction.Factory(), new SumDistinctDBAggregationFunction.Factory(),
-				new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory(),
-				new StatsModeDBAggregationFunction.Factory(), new StatsCrosstabDBAggregationFunction.Factory(),
-				new StatsKsTestDBAggregationFunction.Factory(), new StatsWsrTestDBAggregationFunction.Factory(),
-				new StatsOneWayAnovaDBAggregationFunction.Factory(),
-				new StatsBinomialTestDBAggregationFunction.Factory(), new StatsFTestDBAggregationFunction.Factory(),
-				new StatsMwTestDBAggregationFunction.Factory(), new StatsTTestPairedDBAggregationFunction.Factory(),
-				new StatsTTestIndepDBAggregationFunction.Factory(), new StatsTTestIndepUDBAggregationFunction.Factory(),
-				new StatsTTestOneDBAggregationFunction.Factory(),
-				new ApproxCountDistinctDBAggregationFunction.Factory(), new VarianceDBAggregationFunction.Factory());
+        final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
+            statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
+            new CorrDBAggregationFunction.Factory(), new CorrSDBAggregationFunction.Factory(),
+            new CorrKDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
+            new CovarPopDBAggregationFunction.Factory(), new CovarSampDBAggregationFunction.Factory(),
+            new MinDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
+            new MedianDBAggregationFunction.Factory(), new RegrSlopeDBAggregationFunction.Factory(),
+            new RegrInterceptDBAggregationFunction.Factory(), new RegrCountDBAggregationFunction.Factory(),
+            new RegrR2DBAggregationFunction.Factory(), new RegrAvgXDBAggregationFunction.Factory(),
+            new RegrAvgYDBAggregationFunction.Factory(), new RegrSXXDBAggregationFunction.Factory(),
+            new RegrSYYDBAggregationFunction.Factory(), new RegrSXYDBAggregationFunction.Factory(),
+            new StdDevDBAggregationFunction.Factory(), new StdDevPopDBAggregationFunction.Factory(),
+            new StdDevSampDBAggregationFunction.Factory(), new SumDistinctDBAggregationFunction.Factory(),
+            new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory(),
+            new StatsModeDBAggregationFunction.Factory(), new StatsCrosstabDBAggregationFunction.Factory(),
+            new StatsKsTestDBAggregationFunction.Factory(), new StatsWsrTestDBAggregationFunction.Factory(),
+            new StatsOneWayAnovaDBAggregationFunction.Factory(), new StatsBinomialTestDBAggregationFunction.Factory(),
+            new StatsFTestDBAggregationFunction.Factory(), new StatsMwTestDBAggregationFunction.Factory(),
+            new StatsTTestPairedDBAggregationFunction.Factory(), new StatsTTestIndepDBAggregationFunction.Factory(),
+            new StatsTTestIndepUDBAggregationFunction.Factory(), new StatsTTestOneDBAggregationFunction.Factory(),
+            new ApproxCountDistinctDBAggregationFunction.Factory(), new VarianceDBAggregationFunction.Factory());
 
-		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
-				.withTypeConverterRegistry(typeConverterRegistry).withDbMetaDataReader(dbMetaDataReader)
-				.withDbMetadataProvider(dbMetadataProvider).withDbAggregationFunctionRegistry(functionRegistry).build();
-	}
+        return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
+            .withTypeConverterRegistry(typeConverterRegistry).withDbMetaDataReader(dbMetaDataReader)
+            .withDbMetadataProvider(dbMetadataProvider).withDbAggregationFunctionRegistry(functionRegistry).build();
+    }
 
 }

@@ -35,18 +35,20 @@ import org.knime.database.metadata.model.DefaultDBSchema;
  *
  * @author Mor Kalla, KNIME.com
  */
-public class SQLiteDBMetadata extends DefaultDBMetadata{
+public class SQLiteDBMetadata extends DefaultDBMetadata {
 
-	/**Constructor for class SQLLiteDBMetadata.
-	 * @param metadataReader
-	 * @param executionMonitor
-	 * @throws SQLException
-	 * @throws CanceledExecutionException
-	 */
-	public SQLiteDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
-			throws SQLException, CanceledExecutionException {
-		super(metadataReader, executionMonitor);
-	}
+    /**
+     * Constructor for class SQLLiteDBMetadata.
+     * 
+     * @param metadataReader
+     * @param executionMonitor
+     * @throws SQLException
+     * @throws CanceledExecutionException
+     */
+    public SQLiteDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
+        throws SQLException, CanceledExecutionException {
+        super(metadataReader, executionMonitor);
+    }
 
     /**
      * Get the schemas data with table and views includes and set the database name
@@ -55,11 +57,11 @@ public class SQLiteDBMetadata extends DefaultDBMetadata{
      * @throws CanceledExecutionException
      */
     @Override
-	protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException,CanceledExecutionException {
+    protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException, CanceledExecutionException {
         try {
             final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
             m_databaseName = dbMetaData.getDatabaseProductName();
-            final List<DBColumnContainer> columnContainers  = getTablesAndViewsFromCatalog(null, dbMetaData);
+            final List<DBColumnContainer> columnContainers = getTablesAndViewsFromCatalog(null, dbMetaData);
             return Arrays.asList(new DefaultDBSchema("default", columnContainers));
 
         } catch (final SQLException ex) {
@@ -67,7 +69,4 @@ public class SQLiteDBMetadata extends DefaultDBMetadata{
         }
     }
 
-
 }
-
-

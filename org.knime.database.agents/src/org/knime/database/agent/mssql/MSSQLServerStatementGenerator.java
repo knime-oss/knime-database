@@ -60,26 +60,25 @@ import org.knime.database.statement.DefaultDBStatementGenerator;
  */
 public class MSSQLServerStatementGenerator extends DefaultDBStatementGenerator {
 
-	/**
-	 * @param statementManipulator
-	 * @param pivotStatementGenerator 
-	 */
-	public MSSQLServerStatementGenerator(final DBStatementManipulator statementManipulator,
-			final PivotStatementGenerator pivotStatementGenerator) {
-		super(statementManipulator,pivotStatementGenerator);
-	}
+    /**
+     * @param statementManipulator
+     * @param pivotStatementGenerator
+     */
+    public MSSQLServerStatementGenerator(final DBStatementManipulator statementManipulator,
+        final PivotStatementGenerator pivotStatementGenerator) {
+        super(statementManipulator, pivotStatementGenerator);
+    }
 
-	@Override
-	public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
-		// sql server does not support the cascade option
-		return super.getDropTableStatement(table, false);
-	}
+    @Override
+    public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
+        // sql server does not support the cascade option
+        return super.getDropTableStatement(table, false);
+    }
 
-	@Override
-	public SQLQuery[] getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
-		return new SQLQuery[] { new SQLQuery(
-				String.format("SELECT * INTO %s FROM (%s) as %s", m_statementManipulator.getSQLTableName(table),
-						sql.getQuery(), m_statementManipulator.getTempTableName())) };
-	}
+    @Override
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
+        return new SQLQuery[]{new SQLQuery(String.format("SELECT * INTO %s FROM (%s) as %s",
+            m_statementManipulator.getSQLTableName(table), sql.getQuery(), m_statementManipulator.getTempTableName()))};
+    }
 
 }

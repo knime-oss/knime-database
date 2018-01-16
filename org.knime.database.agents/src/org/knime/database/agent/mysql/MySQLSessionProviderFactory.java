@@ -58,54 +58,54 @@ import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
  */
 public class MySQLSessionProviderFactory implements DBSessionProviderFactory {
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBType getDBType() {
-		return DBType.MY_SQL;
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBType getDBType() {
+        return DBType.MY_SQL;
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public Version getSupportedDBVersion() {
-		return new Version(5, 1, 0);
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Version getSupportedDBVersion() {
+        return new Version(5, 1, 0);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
-		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
-				getSupportedDBVersion(), sessionParameters);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+        final DefaultDBSessionProvider.Builder builder =
+            DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator(
-				sessionParameters.getKnimedbProperties());
-		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
-				statementManipulator, typeConverterRegistry);
-		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
-				executionMonitor -> new MySQLDBMetadata(dbMetaDataReader, executionMonitor));
+        final DBStatementManipulator statementManipulator =
+            new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
+        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
+            statementManipulator, typeConverterRegistry);
+        final DBMetadataProvider dbMetadataProvider =
+            new DefaultDBMetadataProvider(executionMonitor -> new MySQLDBMetadata(dbMetaDataReader, executionMonitor));
 
-		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator,
-				pivotStatementGenerator);
+        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
+        final DBStatementGenerator statementGenerator =
+            new DefaultDBStatementGenerator(statementManipulator, pivotStatementGenerator);
 
-		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
-				statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
-				new BitAndDBAggregationFunction.Factory(), new BitOrDBAggregationFunction.Factory(),
-				new BitXOrDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
-				new GroupConcatDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
-				new MinDBAggregationFunction.Factory(), new StdDevPopDBAggregationFunction.Factory(),
-				new StdDevSampDBAggregationFunction.Factory(), new SumDistinctDBAggregationFunction.Factory(),
-				new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
+        final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
+            statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
+            new BitAndDBAggregationFunction.Factory(), new BitOrDBAggregationFunction.Factory(),
+            new BitXOrDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
+            new GroupConcatDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
+            new MinDBAggregationFunction.Factory(), new StdDevPopDBAggregationFunction.Factory(),
+            new StdDevSampDBAggregationFunction.Factory(), new SumDistinctDBAggregationFunction.Factory(),
+            new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
 
-		return builder.withDbStatementManipulator(statementManipulator).withTypeConverterRegistry(typeConverterRegistry)
-				.withDbAggregationFunctionRegistry(functionRegistry).withDbMetadataProvider(dbMetadataProvider)
-				.withDbStatementGenerator(statementGenerator).build();
-	}
+        return builder.withDbStatementManipulator(statementManipulator).withTypeConverterRegistry(typeConverterRegistry)
+            .withDbAggregationFunctionRegistry(functionRegistry).withDbMetadataProvider(dbMetadataProvider)
+            .withDbStatementGenerator(statementGenerator).build();
+    }
 
 }

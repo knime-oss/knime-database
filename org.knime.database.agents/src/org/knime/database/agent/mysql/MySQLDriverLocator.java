@@ -36,35 +36,35 @@ import org.knime.database.api.agent.driver.URLTemplates;
  */
 public class MySQLDriverLocator extends AbstractDriverLocator {
 
-	/**
-	 * Default Constructor
-	 */
-	public MySQLDriverLocator() {
-		super(KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
-	}
+    /**
+     * Default Constructor
+     */
+    public MySQLDriverLocator() {
+        super(KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
+    }
 
-	@Override
-	public String getDriverName() {
-		return "MySQL driver";
-	}
+    @Override
+    public String getDriverName() {
+        return "MySQL driver";
+    }
 
-	@Override
-	public String[] getDriverFiles() {
-		return new String[] { "lib/mysql-connector-java-5.1.39-bin.jar" };
-	}
+    @Override
+    public String[] getDriverFiles() {
+        return new String[]{"lib/mysql-connector-java-5.1.39-bin.jar"};
+    }
 
-	@Override
-	public String getDriverClassName() {
-		return "com.mysql.jdbc.Driver";
-	}
+    @Override
+    public String getDriverClassName() {
+        return "com.mysql.jdbc.Driver";
+    }
 
-	@Override
-	public DBType getDBType() {
-		return DBType.MY_SQL;
-	}
+    @Override
+    public DBType getDBType() {
+        return DBType.MY_SQL;
+    }
 
-	@Override
-	public URLTemplates getURLTemplates() {
-		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:mysql://<host>:3306/<database_name>"));
-	}
+    @Override
+    public URLTemplates getURLTemplates() {
+        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:mysql://<host>:3306/<database_name>"));
+    }
 }

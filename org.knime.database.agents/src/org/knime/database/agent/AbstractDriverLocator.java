@@ -29,28 +29,29 @@ import org.knime.database.api.agent.driver.DBDriverLocator;
  */
 public abstract class AbstractDriverLocator implements DBDriverLocator {
 
-	private final KNIMEDBProperties m_knimedbProperties;
-	private final JdbcProperties m_jdbcProperties;
+    private final KNIMEDBProperties m_knimedbProperties;
 
-	/**
-	 * Constructor
-	 *
-	 * @param knimedbProperties
-	 * @param jdbcProperties
-	 */
-	public AbstractDriverLocator(final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
-		m_knimedbProperties = knimedbProperties;
-		m_jdbcProperties = jdbcProperties;
-	}
+    private final JdbcProperties m_jdbcProperties;
 
-	@Override
-	public KNIMEDBProperties getKNIMEDBProperties() {
-		return m_knimedbProperties;
-	}
+    /**
+     * Constructor
+     *
+     * @param knimedbProperties
+     * @param jdbcProperties
+     */
+    public AbstractDriverLocator(final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
+        m_knimedbProperties = knimedbProperties;
+        m_jdbcProperties = jdbcProperties;
+    }
 
-	@Override
-	public JdbcProperties getJdbcProperties() {
-		return m_jdbcProperties;
-	}
+    @Override
+    public KNIMEDBProperties getKNIMEDBProperties() {
+        return m_knimedbProperties;
+    }
+
+    @Override
+    public JdbcProperties getJdbcProperties() {
+        return m_jdbcProperties;
+    }
 
 }

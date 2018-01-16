@@ -53,47 +53,46 @@ import org.knime.database.statement.pivot.CasePivotStatementGenerator;
  */
 public class H2SessionProviderFactory implements DBSessionProviderFactory {
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBType getDBType() {
-		return DBType.H2;
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBType getDBType() {
+        return DBType.H2;
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public Version getSupportedDBVersion() {
-		return new Version(1, 4, 0);
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Version getSupportedDBVersion() {
+        return new Version(1, 4, 0);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
 
-		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator(
-				sessionParameters.getKnimedbProperties());
-		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator,
-				pivotStatementGenerator);
+        final DBStatementManipulator statementManipulator =
+            new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
+        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
+        final DBStatementGenerator statementGenerator =
+            new DefaultDBStatementGenerator(statementManipulator, pivotStatementGenerator);
 
-		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
-				statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
-				new BitAndDBAggregationFunction.Factory(), new BitOrDBAggregationFunction.Factory(),
-				new BitAndDBAggregationFunction.Factory(), new BoolOrDBAggregationFunction.Factory(),
-				new CountDistinctDBAggregationFunction.Factory(), new GroupConcatDBAggregationFunction.Factory(),
-				new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
-				new SumDBAggregationFunction.Factory(), new SelectivtyDBAggregationFunction.Factory(),
-				new StdDevPopDBAggregationFunction.Factory(), new StdDevSampDBAggregationFunction.Factory(),
-				new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
+        final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
+            statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
+            new BitAndDBAggregationFunction.Factory(), new BitOrDBAggregationFunction.Factory(),
+            new BitAndDBAggregationFunction.Factory(), new BoolOrDBAggregationFunction.Factory(),
+            new CountDistinctDBAggregationFunction.Factory(), new GroupConcatDBAggregationFunction.Factory(),
+            new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
+            new SumDBAggregationFunction.Factory(), new SelectivtyDBAggregationFunction.Factory(),
+            new StdDevPopDBAggregationFunction.Factory(), new StdDevSampDBAggregationFunction.Factory(),
+            new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
 
-		return DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters)
-				.withDbStatementGenerator(statementGenerator).withDbAggregationFunctionRegistry(functionRegistry)
-				.build();
-	}
+        return DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters)
+            .withDbStatementGenerator(statementGenerator).withDbAggregationFunctionRegistry(functionRegistry).build();
+    }
 
 }

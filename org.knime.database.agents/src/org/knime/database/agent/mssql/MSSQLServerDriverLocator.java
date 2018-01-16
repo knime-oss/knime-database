@@ -36,36 +36,36 @@ import org.knime.database.api.agent.driver.URLTemplates;
  */
 public class MSSQLServerDriverLocator extends AbstractDriverLocator {
 
-	/**
-	 * Default Constructor
-	 */
-	public MSSQLServerDriverLocator() {
-		super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
-	}
+    /**
+     * Default Constructor
+     */
+    public MSSQLServerDriverLocator() {
+        super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
+    }
 
-	@Override
-	public String getDriverName() {
-		return "MSSQL Server driver";
-	}
+    @Override
+    public String getDriverName() {
+        return "MSSQL Server driver";
+    }
 
-	@Override
-	public String[] getDriverFiles() {
-		return new String[] { "lib/jtds-1.3.1.jar" };
-	}
+    @Override
+    public String[] getDriverFiles() {
+        return new String[]{"lib/jtds-1.3.1.jar"};
+    }
 
-	@Override
-	public String getDriverClassName() {
-		return "net.sourceforge.jtds.jdbc.Driver";
-	}
+    @Override
+    public String getDriverClassName() {
+        return "net.sourceforge.jtds.jdbc.Driver";
+    }
 
-	@Override
-	public DBType getDBType() {
-		return DBType.MS_SQL_SERVER;
-	}
+    @Override
+    public DBType getDBType() {
+        return DBType.MS_SQL_SERVER;
+    }
 
-	@Override
-	public URLTemplates getURLTemplates() {
-		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:jtds:sqlserver://<host>:50000/<database_name>"));
-	}
+    @Override
+    public URLTemplates getURLTemplates() {
+        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:jtds:sqlserver://<host>:50000/<database_name>"));
+    }
 
 }

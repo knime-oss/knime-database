@@ -59,6 +59,7 @@ import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
 
     private final SettingsModelDBMetadata m_model = DBTableSelectorNodeModel.createModel();
+
     private final DBTableSelectorDialogComponent m_comp = new DBTableSelectorDialogComponent(m_model, 0, true);
 
     /**

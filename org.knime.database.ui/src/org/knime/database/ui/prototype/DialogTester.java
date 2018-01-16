@@ -56,6 +56,7 @@ import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
+import org.knime.core.node.NodeLogger;
 import org.knime.database.api.DBType;
 import org.knime.database.api.SQLQuery;
 import org.knime.database.api.agent.KNIMEDBProperties;
@@ -64,15 +65,16 @@ import org.knime.database.ui.DriverEditorDialog;
 import org.knime.database.ui.data.SettableDriverLocator;
 
 public class DialogTester {
-    public static void main( final String[] args) {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DialogTester.class);
+
+    public static void main(final String[] args) {
         Display display = new Display();
         Shell shell = new Shell(display);
 
-        shell.addListener(SWT.Close, new Listener()
-        {
+        shell.addListener(SWT.Close, new Listener() {
             @Override
-            public void handleEvent(final Event event)
-            {
+            public void handleEvent(final Event event) {
                 int style = SWT.APPLICATION_MODAL | SWT.YES | SWT.NO;
                 MessageBox messageBox = new MessageBox(shell, style);
                 messageBox.setText("Information");
@@ -81,21 +83,23 @@ public class DialogTester {
             }
         });
 
-
         Properties dbSpecificProperties = new Properties();
-        dbSpecificProperties.put( "propertyKey1", "propertyValue1");
-        dbSpecificProperties.put( "propertyKey2", "propertyValue2");
-        dbSpecificProperties.put( "propertyKey3", "propertyValue3");
-        KNIMEDBProperties knimedbProperties = new KNIMEDBProperties( 1, "identifierQuoteString", new SQLQuery( "Some dummy query"), dbSpecificProperties);
-        JdbcProperties jdbcProperties = new JdbcProperties( dbSpecificProperties);
+        dbSpecificProperties.put("propertyKey1", "propertyValue1");
+        dbSpecificProperties.put("propertyKey2", "propertyValue2");
+        dbSpecificProperties.put("propertyKey3", "propertyValue3");
+        KNIMEDBProperties knimedbProperties =
+            new KNIMEDBProperties(1, "identifierQuoteString", new SQLQuery("Some dummy query"), dbSpecificProperties);
+        JdbcProperties jdbcProperties = new JdbcProperties(dbSpecificProperties);
 
-        final SettableDriverLocator driverLocator = new SettableDriverLocator( "Name 3", new String[]{ "File 1", "File 2"}, "Class name 1",
-            new DBType( "DB Type 1"), "Description", "jdbc:oracle:<drivertype>:@<database>",  "1502", knimedbProperties, jdbcProperties);
+        final SettableDriverLocator driverLocator = new SettableDriverLocator("Name 3",
+            new String[]{"File 1", "File 2"}, "Class name 1", new DBType("DB Type 1"), "Description",
+            "jdbc:oracle:<drivertype>:@<database>", "1502", knimedbProperties, jdbcProperties);
 
-System.out.println( "main() : getJdbcProperties() = " + driverLocator.getJdbcProperties().getProperties());
-System.out.println( "main() : getKNIMEDBProperties().getDBSpecificProperties() = " + driverLocator.getKNIMEDBProperties().getDBSpecificProperties());
+        LOGGER.info("main() : getJdbcProperties() = " + driverLocator.getJdbcProperties().getProperties());
+        LOGGER.info("main() : getKNIMEDBProperties().getDBSpecificProperties() = "
+            + driverLocator.getKNIMEDBProperties().getDBSpecificProperties());
 
-        DriverEditorDialog driverEditorDialog = new DriverEditorDialog( shell, driverLocator, false);
+        DriverEditorDialog driverEditorDialog = new DriverEditorDialog(shell, driverLocator, false);
 
         driverEditorDialog.open();
 

@@ -65,11 +65,11 @@ import org.knime.core.node.port.PortObjectSpec;
  */
 public class SettingsModelDBMetadata extends SettingsModel {
 
-    private final static String SCHEMA = "schema";
+    private static final String SCHEMA = "schema";
 
-    private final static String TABLE = "table";
+    private static final String TABLE = "table";
 
-    private final static String COLUMN = "column";
+    private static final String COLUMN = "column";
 
     private String m_schema;
 

@@ -114,14 +114,14 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
      * @param tableRow the table row to store
      * @param settings the Node settings
      */
-    abstract protected void saveTableRowTo(final TypeConverterTableRow<T> tableRow, final NodeSettingsWO settings);
+    protected abstract void saveTableRowTo(final TypeConverterTableRow<T> tableRow, final NodeSettingsWO settings);
 
     /**
      * @param settings the Node settings
      * @return the restored table row from the Node settings
      * @throws InvalidSettingsException throw this exception if table row can't be restored
      */
-    abstract protected TypeConverterTableRow<T> loadTableRowFrom(final NodeSettingsRO settings)
+    protected abstract TypeConverterTableRow<T> loadTableRowFrom(final NodeSettingsRO settings)
         throws InvalidSettingsException;
 
     /**
@@ -133,7 +133,7 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
      * @param typeConverterId the type converter's key
      * @return the new table row
      */
-    abstract protected TypeConverterTableRow<T> createTableRow(final String name, final T type,
+    protected abstract TypeConverterTableRow<T> createTableRow(final String name, final T type,
         final String typeConverterId);
 
     /**

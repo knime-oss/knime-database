@@ -101,8 +101,8 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
 
     private static NameBasedKeysPanelTableModel createTableModel(final String key,
         final DBTableCreatorConfiguration config) {
-        return new NameBasedKeysPanelTableModel(NameBasedKeysElement.COLUMN_NAMES,
-            NameBasedKeysElement.COLUMN_CLASSES, config.getRowElements(key));
+        return new NameBasedKeysPanelTableModel(NameBasedKeysElement.COLUMN_NAMES, NameBasedKeysElement.COLUMN_CLASSES,
+            config.getRowElements(key));
     }
 
     /**
@@ -164,11 +164,11 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
     private void createToggleRegexMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle regex options");
         item.addActionListener((final ActionEvent e) -> {
-                for (final int row : getTable().getSelectedRows()) {
-                    NameBasedKeysElement elem = (NameBasedKeysElement)getTableModel().getElement(row);
-                    getTableModel().setValueAt(!elem.isRegex(), row, NameBasedKeysElement.REGEX_IDX);
-                }
-            });
+            for (final int row : getTable().getSelectedRows()) {
+                NameBasedKeysElement elem = (NameBasedKeysElement)getTableModel().getElement(row);
+                getTableModel().setValueAt(!elem.isRegex(), row, NameBasedKeysElement.REGEX_IDX);
+            }
+        });
 
         menu.add(item);
     }
@@ -181,8 +181,8 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
     private void createSetAsPrimaryKeyMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle primary key option");
         item.addActionListener((final ActionEvent e) -> {
-                togglePrimaryKey(getTable().getSelectedRow());
-            });
+            togglePrimaryKey(getTable().getSelectedRow());
+        });
         menu.add(item);
     }
 

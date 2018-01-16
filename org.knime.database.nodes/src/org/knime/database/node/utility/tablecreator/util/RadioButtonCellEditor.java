@@ -70,7 +70,7 @@ class RadioButtonCellEditor extends DefaultCellEditor implements ItemListener {
 
     private static final long serialVersionUID = 1L;
 
-    private final Border BLACK_BORDER = new LineBorder(Color.BLACK);
+    private static final Border BLACK_BORDER = new LineBorder(Color.BLACK);
 
     private final JRadioButton m_button;
 

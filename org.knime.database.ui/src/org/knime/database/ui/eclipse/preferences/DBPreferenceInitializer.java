@@ -11,17 +11,15 @@ import org.knime.database.ui.DatabaseUIPlugin;
  */
 public class DBPreferenceInitializer extends AbstractPreferenceInitializer {
 
-
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public void initializeDefaultPreferences() {
-		IPreferenceStore store = DatabaseUIPlugin.getDefault().getPreferenceStore();
-		store.setDefault(DBPreferenceConstants.P_BOOLEAN, true);
-		store.setDefault(DBPreferenceConstants.P_CHOICE, "choice2");
-		store.setDefault(DBPreferenceConstants.P_STRING,
-				"Default value");
-	}
+        IPreferenceStore store = DatabaseUIPlugin.getDefault().getPreferenceStore();
+        store.setDefault(DBPreferenceConstants.P_BOOLEAN, true);
+        store.setDefault(DBPreferenceConstants.P_CHOICE, "choice2");
+        store.setDefault(DBPreferenceConstants.P_STRING, "Default value");
+    }
 
 }

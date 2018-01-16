@@ -75,7 +75,7 @@ public class DBSearchFilterPanel extends JPanel {
 
     private static final long serialVersionUID = -6298721143049346668L;
 
-    private final static String[] FILTER_OPTION = {"All", "Schema", "Table", "View"};
+    private static final String[] FILTER_OPTION = {"All", "Schema", "Table", "View"};
 
     private final JTextField m_keyword = new JTextField(10);
 
@@ -109,9 +109,9 @@ public class DBSearchFilterPanel extends JPanel {
             doSearch(panel);
         });
 
-        JPanel m_searchBoxContainer = new JPanel();
+        JPanel searchBoxContainer = new JPanel();
         JPanel panelForm = new JPanel(new GridBagLayout());
-        m_searchBoxContainer.add(panelForm);
+        searchBoxContainer.add(panelForm);
 
         GridBagConstraints ct = new GridBagConstraints();
         ct.insets = new Insets(0, 2, 0, 2);
@@ -140,7 +140,7 @@ public class DBSearchFilterPanel extends JPanel {
         ct.gridy = 0;
 
         setLayout(new BorderLayout());
-        add(m_searchBoxContainer, BorderLayout.WEST);
+        add(searchBoxContainer, BorderLayout.WEST);
 
     }
 

@@ -81,7 +81,6 @@ import org.knime.database.aggregation.function.CountDBAggregationFunction;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
-
 /**
  * This class creates the aggregation column panel that allows the user to define the aggregation columns and their
  * aggregation method.

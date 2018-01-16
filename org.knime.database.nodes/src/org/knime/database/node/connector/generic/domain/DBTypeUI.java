@@ -61,6 +61,7 @@ import org.knime.database.api.DBType;
 public class DBTypeUI implements Comparable<DBTypeUI> {
 
     private final String m_name;
+
     private final String m_description;
 
     /**
@@ -72,7 +73,7 @@ public class DBTypeUI implements Comparable<DBTypeUI> {
         Objects.requireNonNull(dbType, "dbType must not be null");
         m_name = dbType.getName();
         final String description = dbType.getDescription();
-        m_description= StringUtils.isBlank(description)? m_name : description;
+        m_description = StringUtils.isBlank(description) ? m_name : description;
     }
 
     /**

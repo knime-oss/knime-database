@@ -285,10 +285,10 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
 
         m_config.loadSettingsForDialog(settings, specs);
         m_additionalSQLStatementPanel.onLoad();
-        m_columnsPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry,dbType);
+        m_columnsPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
         m_keysPanel.onLoad();
-        m_nameBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry,dbType);
-        m_knimeTypeBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry,dbType);
+        m_nameBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
+        m_knimeTypeBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
         m_nameBasedKeysPanel.onLoad();
     }
 

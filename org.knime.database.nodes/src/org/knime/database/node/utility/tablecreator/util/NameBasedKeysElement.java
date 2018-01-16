@@ -110,7 +110,7 @@ class NameBasedKeysElement extends RowElement {
 
     private String m_keyName;
 
-    private boolean m_PrimaryKey;
+    private boolean m_primaryKey;
 
     /**
      * Creates a new instance of NameBasedKeysElement with default values
@@ -136,7 +136,7 @@ class NameBasedKeysElement extends RowElement {
         m_namePattern = namePattern;
         m_isRegex = isRegex;
         m_keyName = keyName;
-        m_PrimaryKey = primaryKey;
+        m_primaryKey = primaryKey;
     }
 
     /**
@@ -208,7 +208,7 @@ class NameBasedKeysElement extends RowElement {
      * @return true if this key is a primary key, otherwise false
      */
     boolean isPrimaryKey() {
-        return m_PrimaryKey;
+        return m_primaryKey;
     }
 
     /**
@@ -217,7 +217,7 @@ class NameBasedKeysElement extends RowElement {
      * @param primaryKey true if this key is a primary key, otherwise false
      */
     void setPrimaryKey(final boolean primaryKey) {
-        m_PrimaryKey = primaryKey;
+        m_primaryKey = primaryKey;
     }
 
     /**
@@ -229,7 +229,7 @@ class NameBasedKeysElement extends RowElement {
             m_namePattern = settings.getString(CFG_NAME_PATTERN);
             m_isRegex = settings.getBoolean(CFG_IS_REGEX);
             m_keyName = settings.getString(CFG_KEY_NAME);
-            m_PrimaryKey = settings.getBoolean(CFG_PRIMARY_KEY);
+            m_primaryKey = settings.getBoolean(CFG_PRIMARY_KEY);
         } catch (InvalidSettingsException ex) {
             // Do nothing if no settings are found
         }

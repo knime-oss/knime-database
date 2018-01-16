@@ -18,3 +18,4 @@ xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd"
 	   <outPort index="0" name="KNIME table">KNIME data table</outPort>
 	</ports>
 </knimeNode>
+

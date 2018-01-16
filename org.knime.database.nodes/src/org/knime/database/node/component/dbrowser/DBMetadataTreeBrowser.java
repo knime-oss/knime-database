@@ -105,7 +105,7 @@ public class DBMetadataTreeBrowser extends JPanel {
     /**
      * The property name for double clicking an object in the browser. Needed for the PropertyListener.
      */
-    public final static String DOUBLE_CLICK_PROP_NAME = "doubleClickOk";
+    public static final String DOUBLE_CLICK_PROP_NAME = "doubleClickOk";
 
     private static final long serialVersionUID = 1;
 
@@ -123,8 +123,6 @@ public class DBMetadataTreeBrowser extends JPanel {
     private static final ImageIcon VIEW_CATEGORY_ICON =
         new ImageIcon(DBMetadataTreeBrowser.class.getResource("icons/view_category.png"));
 
-    private static Map<SQLType, DataType> DATA_TYPE_MAPPING;
-
     private static final DBObject SCHEMA_LABEL = createDBObject("SCHEMA");
 
     private static final DBObject TABLE_LABEL = createDBObject("TABLE");
@@ -132,6 +130,8 @@ public class DBMetadataTreeBrowser extends JPanel {
     private static final DBObject VIEW_LABEL = createDBObject("VIEW");
 
     private static final DBObject UNKNOWN_LABEL = createDBObject("UNKNOWN");
+
+    private static Map<SQLType, DataType> dataTypeMapping;
 
     private final JTree m_tree;
 
@@ -239,7 +239,7 @@ public class DBMetadataTreeBrowser extends JPanel {
     public final void updateTreeFilter(final SearchFilter filter) {
         m_tree.collapsePath(new TreePath(m_root));
         m_root.removeAllChildren();
-        DATA_TYPE_MAPPING = createSQLTypeToDefaultDataTypeMap();
+        dataTypeMapping = createSQLTypeToDefaultDataTypeMap();
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
         final Optional<DBMetadata> dbmetadata = m_dbmetaProvider.getMetadata();
@@ -361,8 +361,8 @@ public class DBMetadataTreeBrowser extends JPanel {
                 try {
                     m_refresh.setEnabled(false);
                     m_infoMessage
-                        .setText("Fetching metadata...\n\nPlease note that this might take some time depending "
-                            + "on the size of the database.\n\nDouble-clicking on a table/view would load its columns.");
+                        .setText("Fetching metadata...\n\nPlease note that this might take some time depending on "
+                            + "the size of the database.\n\nDouble-clicking on a table/view would load its columns.");
                     m_scrollPane.setViewportView(m_infoMessage);
                     m_dbmetaProvider.refresh(m_executionMonitor);
                     updateTreeFilter(null);
@@ -594,7 +594,7 @@ public class DBMetadataTreeBrowser extends JPanel {
 
         /**
          * Constructor for class DBMetaDataTreeBrowserCellRenderer.
-         * 
+         *
          * @param selectedElementFilter
          */
         public DBMetaDataTreeBrowserCellRenderer(final SelectedElementFilter selectedElementFilter) {
@@ -649,7 +649,7 @@ public class DBMetadataTreeBrowser extends JPanel {
                     nodeIcon = VIEW_ICON;
                 } else if (nodeObject instanceof DBColumn) {
                     SQLType sqlType = ((DBColumn)nodeObject).getColumnType();
-                    DataType dataType = DATA_TYPE_MAPPING.getOrDefault(sqlType, DataType.getType(DataCell.class));
+                    DataType dataType = dataTypeMapping.getOrDefault(sqlType, DataType.getType(DataCell.class));
                     tooltip = sqlType.getName();
                     if (dataType != null) {
                         nodeIcon = dataType.getIcon();

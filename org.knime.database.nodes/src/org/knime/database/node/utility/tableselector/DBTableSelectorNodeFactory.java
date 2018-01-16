@@ -78,7 +78,8 @@ public class DBTableSelectorNodeFactory extends NodeFactory<DBTableSelectorNodeM
      * {@inheritDoc}
      */
     @Override
-    public NodeView<DBTableSelectorNodeModel> createNodeView(final int viewIndex, final DBTableSelectorNodeModel nodeModel) {
+    public NodeView<DBTableSelectorNodeModel> createNodeView(final int viewIndex,
+        final DBTableSelectorNodeModel nodeModel) {
         return null;
     }
 

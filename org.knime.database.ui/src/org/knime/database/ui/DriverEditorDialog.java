@@ -274,7 +274,7 @@ public class DriverEditorDialog extends TrayDialog {
             m_driverNameText.addModifyListener(m_generalTabModifyListener);
         }
 
-        // ---------------------------------------------------------------------------------------------------------------------------------------
+        // --------------------------------------------------------------------
         Label comboLabel = new Label(parent, SWT.NONE);
         comboLabel.setText("Driver Type : ");
         GridData comboLabelGridData = new GridData();
@@ -288,7 +288,7 @@ public class DriverEditorDialog extends TrayDialog {
 
         m_dBTypeCombo.addModifyListener(m_generalTabModifyListener);
 
-        //--------------------------------------------------------------------------------------------------------------------------------
+        //---------------------------------------------------------------------
         Label driverDescLabel = new Label(parent, SWT.NONE);
         driverDescLabel.setText("Driver description :");
 
@@ -308,7 +308,7 @@ public class DriverEditorDialog extends TrayDialog {
 
         m_driverDescText.addModifyListener(m_generalTabModifyListener);
 
-        //--------------------------------------------------------------------------------------------------------------------------------
+        //-------------------------------------------------------------------------------------------
         Label uRlTemplateLabel = new Label(parent, SWT.NONE);
         uRlTemplateLabel.setText("URL template :");
         GridData uRlTemplateLabelGridData = new GridData();
@@ -326,7 +326,7 @@ public class DriverEditorDialog extends TrayDialog {
 
         m_driverURLText.addModifyListener(m_generalTabModifyListener);
 
-        //--------------------------------------------------------------------------------------------------------------------------------
+        //---------------------------------------------------------------------------------------------------
         Label defaultPortLabel = new Label(parent, SWT.NONE);
         defaultPortLabel.setText("Default port :");
         GridData defaultPortLabelGridData = new GridData();
@@ -569,7 +569,7 @@ public class DriverEditorDialog extends TrayDialog {
     }
 
     private void log(final String logEntry) {
-        System.out.println(logEntry);
+        LOGGER.info(logEntry);
     }
 
     class GeneralTabModifyListener implements ModifyListener {

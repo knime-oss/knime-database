@@ -503,7 +503,9 @@ abstract class AbstractTablePanel extends JPanel {
      */
     private JPopupMenu addSelectAllToMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Select all");
-        item.addActionListener( e -> { getTable().selectAll(); } );
+        item.addActionListener(e -> {
+            getTable().selectAll();
+        });
         menu.add(item);
         return menu;
     }

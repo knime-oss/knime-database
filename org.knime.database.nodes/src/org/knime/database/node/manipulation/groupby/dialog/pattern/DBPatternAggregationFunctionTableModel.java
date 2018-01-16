@@ -64,11 +64,8 @@ import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 
-
-
 /**
- * This {@link DefaultTableModel} holds all aggregation columns and their
- * aggregation method.
+ * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.
  *
  * @author Tobias Koetter, University of Konstanz
  */
@@ -76,6 +73,7 @@ public class DBPatternAggregationFunctionTableModel
     extends AbstractAggregationTableModel<DBAggregationFunction, DBPatternAggregationFunctionRow> {
 
     private static final long serialVersionUID = 1L;
+
     private JPanel m_panel;
 
     /**
@@ -84,19 +82,21 @@ public class DBPatternAggregationFunctionTableModel
     public DBPatternAggregationFunctionTableModel() {
         this(null);
     }
-    /**Constructor for class AggregationColumnTableModel.
+
+    /**
+     * Constructor for class AggregationColumnTableModel.
+     * 
      * @param provider {@link AggregationFunctionProvider}
      */
     public DBPatternAggregationFunctionTableModel(final AggregationFunctionProvider<DBAggregationFunction> provider) {
-        super(new String[] {"Search pattern (double click to change)", "RegEx", "Aggregation (click to change)"},
-            new Class<?>[] {DBPatternAggregationFunctionRow.class, Boolean.class,
-            DBPatternAggregationFunctionRow.class}, false, provider);
+        super(new String[]{"Search pattern (double click to change)", "RegEx", "Aggregation (click to change)"},
+            new Class<?>[]{DBPatternAggregationFunctionRow.class, Boolean.class, DBPatternAggregationFunctionRow.class},
+            false, provider);
     }
 
     /**
      * @param type the type to check for compatibility
-     * @return indices of all rows that are compatible with the given type
-     * or an empty collection if none is compatible
+     * @return indices of all rows that are compatible with the given type or an empty collection if none is compatible
      */
     public Collection<Integer> getCompatibleRowIdxs(final DataType type) {
         return getRowIdxs(true, type);
@@ -104,8 +104,8 @@ public class DBPatternAggregationFunctionTableModel
 
     /**
      * @param type the type to check for compatibility
-     * @return indices of all rows that are not compatible with the given type
-     * or an empty collection if all are compatible
+     * @return indices of all rows that are not compatible with the given type or an empty collection if all are
+     *         compatible
      */
     public Collection<Integer> getNotCompatibleRowIdxs(final DataType type) {
         return getRowIdxs(false, type);
@@ -209,20 +209,21 @@ public class DBPatternAggregationFunctionTableModel
         updateRow(row, old.getInputPattern(), old.isRegex(), function.getId(), old.isValid());
     }
 
-    private void updateRow(final int row, final String pattern, final boolean isRegex,
-        final String functionId, final boolean isValid) {
-      //create a new operator each time it is updated to guarantee that
+    private void updateRow(final int row, final String pattern, final boolean isRegex, final String functionId,
+        final boolean isValid) {
+        //create a new operator each time it is updated to guarantee that
         //each column has its own operator instance
         final DBAggregationFunction methodClone = getAggregationFunctionProvider().getFunction(functionId);
         final DBPatternAggregationFunctionRow regexAggregator =
-                new DBPatternAggregationFunctionRow(pattern, isRegex, methodClone);
+            new DBPatternAggregationFunctionRow(pattern, isRegex, methodClone);
         if (!regexAggregator.isValid()) {
             try {
                 Pattern.compile(pattern);
             } catch (PatternSyntaxException e) {
                 final Component root = SwingUtilities.getRoot(m_panel);
-                JOptionPane.showMessageDialog(root, "<html><body><p>Invalid regular expression:</p><p>"
-                        + pattern + "</p><p>" + e.getDescription() + " at position " + e.getIndex() + "</p>",
+                JOptionPane.showMessageDialog(root,
+                    "<html><body><p>Invalid regular expression:</p><p>" + pattern + "</p><p>" + e.getDescription()
+                        + " at position " + e.getIndex() + "</p>",
                     "Invalid regular expression", JOptionPane.ERROR_MESSAGE);
             }
         }

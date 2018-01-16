@@ -103,7 +103,7 @@ class ConvertToTypeCellEditor<CT> extends DefaultCellEditor {
         return super.getTableCellEditorComponent(table, value, isSelected, row, column);
     }
 
-    private class ConverterTableListCellRenderer extends JLabel implements ListCellRenderer<String> {
+    private final class ConverterTableListCellRenderer extends JLabel implements ListCellRenderer<String> {
 
         private static final long serialVersionUID = 6923724770058125048L;
 
@@ -129,7 +129,7 @@ class ConvertToTypeCellEditor<CT> extends DefaultCellEditor {
 
             final TypeUI<CT> toType = m_typeSelectorHelper.converterToCellValue(value);
             setText(toType.getName());
-            if(toType.getIcon().isPresent()) {
+            if (toType.getIcon().isPresent()) {
                 setIcon(toType.getIcon().get());
             }
 

@@ -92,7 +92,6 @@ abstract class RowElement {
         return m_prefix;
     }
 
-
     /**
      * Load the attributes of RowElement from the given NodeSettingsRO instance
      *

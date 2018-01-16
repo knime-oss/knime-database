@@ -95,7 +95,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
     private final Map<String, SQLTypeComboBoxModel> m_comboBoxModels = new HashMap<>();
 
-    private static String DEFAULT_MODEL_KEY = "modelKey";
+    private static final String DEFAULT_MODEL_KEY = "modelKey";
 
     private JTable m_table;
 
@@ -390,7 +390,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      *
      * @author Budi Yanto, KNIME.com
      */
-    private class SQLTypeComboBoxModel extends DefaultComboBoxModel<SQLTypeUI> {
+    private static final class SQLTypeComboBoxModel extends DefaultComboBoxModel<SQLTypeUI> {
 
         private static final long serialVersionUID = 1L;
 

@@ -64,7 +64,7 @@ public class PortSpecHelper {
      * @return <code>true</code> when classes are not the same
      */
     public static boolean isClassNotEqual(final PortObjectSpec spec, final Class<? extends PortObjectSpec> clazz) {
-        return spec==null || !clazz.toString().equals(spec.getClass().toString());
+        return spec == null || !clazz.toString().equals(spec.getClass().toString());
     }
 
 }

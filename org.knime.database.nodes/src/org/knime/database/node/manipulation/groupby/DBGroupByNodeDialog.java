@@ -172,7 +172,6 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         super.addTab("Description", m_descriptionTab);
     }
 
-
     private void calculateAndSetSizeForTabs() {
         int width = (int)Math.max(m_groupCol.getComponentPanel().getMinimumSize().getWidth(),
             m_aggregationPanel.getComponentPanel().getMinimumSize().getWidth());
@@ -186,7 +185,6 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         m_descriptionTab.setMaximumSize(dimension);
         m_descriptionTab.setPreferredSize(dimension);
     }
-
 
     private JPanel createGroupByColumnsPanel(final SettingsModelFilterString groupByCols) {
         m_groupCol.setIncludeTitle(" Group column(s) ");
@@ -278,7 +276,6 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         }
     }
 
-
     private void refreshDescriptionTabContent(final DBAggregationFunctionProvider functionProvider) {
         m_descriptionTab.removeAll();
         final GridBagConstraints c = new GridBagConstraints();
@@ -288,7 +285,6 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         c.weighty = 1;
         m_descriptionTab.add(functionProvider.getDescriptionPane(), c);
     }
-
 
     /**
      * {@inheritDoc}

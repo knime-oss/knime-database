@@ -82,19 +82,19 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 public class DBTableCreatorConfiguration {
 
     /** Default schema **/
-    public static String DEF_SCHEMA = "";
+    public static final String DEF_SCHEMA = "";
 
     /** Default table name **/
-    public static String DEF_TABLE_NAME = "newtable";
+    public static final String DEF_TABLE_NAME = "newtable";
 
     /** Default temporary table value **/
-    public static boolean DEF_IS_TEMP_TABLE = false;
+    public static final boolean DEF_IS_TEMP_TABLE = false;
 
     /** Default if not exists value **/
-    public static boolean DEF_IF_NOT_EXISTS = false;
+    public static final boolean DEF_IF_NOT_EXISTS = false;
 
     /** Default use dynamic settings value **/
-    public static boolean DEF_USE_DYNAMIC_SETTINGS = false;
+    public static final boolean DEF_USE_DYNAMIC_SETTINGS = false;
 
     /** Configuration key for the schema **/
     public static final String CFG_SCHEMA = "Schema";

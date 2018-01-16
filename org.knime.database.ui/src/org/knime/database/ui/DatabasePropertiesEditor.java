@@ -226,7 +226,7 @@ public class DatabasePropertiesEditor {
      * Notifies that the Add button has been pressed.
      */
     protected void addPressed() {
-        LOGGER.debug( "addPressed()");
+        LOGGER.debug("addPressed()");
 
         int selectedRow = m_table.getItemCount();
 
@@ -305,7 +305,7 @@ public class DatabasePropertiesEditor {
      * @return the button box
      */
     private Composite createButtonComposite(final Composite parent) {
-        LOGGER.debug( "createButtonComposite() : ");
+        LOGGER.debug("createButtonComposite() : ");
 
         m_buttonComposite = new Composite(parent, SWT.NULL);
         GridLayout layout = new GridLayout();
@@ -336,10 +336,10 @@ public class DatabasePropertiesEditor {
      * @return the m_table control
      */
     public Table createTableControl(final Composite parent) {
-        LOGGER.debug( "createTableControl() : ");
+        LOGGER.debug("createTableControl() : ");
 
         if (m_table == null) {
-            LOGGER.debug( "createTableControl() : m_table == null -> new Table() ");
+            LOGGER.debug("createTableControl() : m_table == null -> new Table() ");
             m_table = new Table(parent, SWT.BORDER | SWT.SINGLE | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
             m_table.setHeaderVisible(true);
             m_table.setLinesVisible(true);
@@ -398,7 +398,7 @@ public class DatabasePropertiesEditor {
      * Notifies that the Remove button has been pressed.
      */
     protected void removePressed() {
-        LOGGER.debug( "removePressed()");
+        LOGGER.debug("removePressed()");
 
         int index = m_table.getSelectionIndex();
         if (index >= 0) {
@@ -429,7 +429,7 @@ public class DatabasePropertiesEditor {
     protected void selectionChanged() {
         int index = m_table.getSelectionIndex();
 
-        LOGGER.debug( "selectionChanged() : index=" + index + " size=" + m_table.getItemCount());
+        LOGGER.debug("selectionChanged() : index=" + index + " size=" + m_table.getItemCount());
         m_removeButton.setEnabled(index >= 0);
     }
 
@@ -443,7 +443,7 @@ public class DatabasePropertiesEditor {
     }
 
     private void log(final String logEntry) {
-//        System.out.println(logEntry);
-        LOGGER.debug( logEntry);
+        //        System.out.println(logEntry);
+        LOGGER.debug(logEntry);
     }
 }

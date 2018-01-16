@@ -123,10 +123,9 @@ public class KeysPanel extends AbstractTablePanel {
             removeAllButtonText);
     }
 
-    private static KeysPanelTableModel createTableModel(final String key,
-        final DBTableCreatorConfiguration config) {
-        return new KeysPanelTableModel(KeyElement.COLUMN_NAMES, KeyElement.COLUMN_CLASSES,
-            config.getRowElements(key), config);
+    private static KeysPanelTableModel createTableModel(final String key, final DBTableCreatorConfiguration config) {
+        return new KeysPanelTableModel(KeyElement.COLUMN_NAMES, KeyElement.COLUMN_CLASSES, config.getRowElements(key),
+            config);
     }
 
     /**
@@ -248,8 +247,8 @@ public class KeysPanel extends AbstractTablePanel {
     private void createSetAsPrimaryKeyMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle primary key option");
         item.addActionListener((final ActionEvent e) -> {
-                togglePrimaryKey(getTable().getSelectedRow());
-            });
+            togglePrimaryKey(getTable().getSelectedRow());
+        });
         menu.add(item);
     }
 
@@ -261,8 +260,8 @@ public class KeysPanel extends AbstractTablePanel {
     private void createChangeKeyColumnsMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Change key columns");
         item.addActionListener((final ActionEvent e) -> {
-                openDialog(getTable().getSelectedRow());
-            });
+            openDialog(getTable().getSelectedRow());
+        });
         menu.add(item);
     }
 
@@ -302,11 +301,11 @@ public class KeysPanel extends AbstractTablePanel {
         for (Entry<String, List<Integer>> entry : columnKeyIdxMapping.entrySet()) {
             final JMenuItem item = new JMenuItem(entry.getKey());
             item.addActionListener((final ActionEvent e) -> {
-                    getTable().clearSelection();
-                    for (int idx : entry.getValue()) {
-                        getTable().addRowSelectionInterval(idx, idx);
-                    }
-                });
+                getTable().clearSelection();
+                for (int idx : entry.getValue()) {
+                    getTable().addRowSelectionInterval(idx, idx);
+                }
+            });
             subMenu.add(item);
         }
     }
@@ -316,7 +315,7 @@ public class KeysPanel extends AbstractTablePanel {
      *
      * @author Budi Yanto, KNIME.com
      */
-    private class ColumnsDialog extends JDialog {
+    private final class ColumnsDialog extends JDialog {
         private static final long serialVersionUID = 1L;
 
         private static final String BORDER_TITLE = "Available Columns";
@@ -388,13 +387,13 @@ public class KeysPanel extends AbstractTablePanel {
             final JPanel buttonsPanel = new JPanel(new FlowLayout());
             final JButton okButton = new JButton("OK");
             okButton.addActionListener((final ActionEvent e) -> {
-                    onOK();
-                });
+                onOK();
+            });
             final JButton cancelButton = new JButton("Cancel");
             cancelButton.addActionListener((final ActionEvent e) -> {
-                    setVisible(false);
-                    dispose();
-                });
+                setVisible(false);
+                dispose();
+            });
 
             buttonsPanel.add(okButton);
             buttonsPanel.add(cancelButton);

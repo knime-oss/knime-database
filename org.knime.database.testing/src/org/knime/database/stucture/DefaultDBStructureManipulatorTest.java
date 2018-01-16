@@ -25,6 +25,8 @@ import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.DBTableStatementCreator;
 import org.knime.database.metadata.model.DBTableName;
 import org.knime.database.structure.CreateTableParameters;
+import org.knime.database.structure.DBColumn;
+import org.knime.database.structure.DBKey;
 import org.knime.database.structure.DefaultDBStructureManipulator;
 import org.knime.database.structure.DropTableParameters;
 import org.knime.database.testing.framework.AbstractTest;
@@ -64,7 +66,6 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 	private DBStatementGenerator m_statementGenerator;
 	@Mock
 	private DBTableStatementCreator m_statmentCreator;
-	@Mock
 	private CreateTableParameters m_createTableParameters;
 
 	@Mock
@@ -74,6 +75,8 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 
 	@Before
 	public void setUp() throws SQLException {
+		m_createTableParameters = CreateTableParameters
+				.builder(new DBTableName("dummy"), new DBColumn[] { new DBColumn("dummy", "number", false) }, new DBKey[0]).build();
 		when(m_connectionProvider.getConnection()).thenReturn(m_connection);
 		when(m_statementGenerator.getDBTableStatementCreator()).thenReturn(m_statmentCreator);
 		m_parameters = new DropTableParameters(new DBTableName("myTable"), false);

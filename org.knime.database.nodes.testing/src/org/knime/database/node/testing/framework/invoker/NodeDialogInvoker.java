@@ -31,18 +31,17 @@ import org.knime.core.node.port.PortObjectSpec;
 @SuppressWarnings("javadoc")
 public class NodeDialogInvoker extends ObjectInvoker<NodeDialogPane> {
 
-	/**
-	 * Constructor
-	 *
-	 * @param nodeDialog
-	 *            wrapped {@link NodeModel} instance
-	 */
-	public NodeDialogInvoker(final NodeDialogPane nodeDialog) {
-		super(nodeDialog);
-	}
+    /**
+     * Constructor
+     *
+     * @param nodeDialog wrapped {@link NodeModel} instance
+     */
+    public NodeDialogInvoker(final NodeDialogPane nodeDialog) {
+        super(nodeDialog);
+    }
 
-	public void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] inSpecs) throws Throwable {
-		invokeMethod("loadSettingsFrom", new Class[] { NodeSettingsRO.class, PortObjectSpec[].class }, new Object[] { settings, inSpecs });
-	}
+    public void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] inSpecs) throws Throwable {
+        invokeMethod("loadSettingsFrom", new Class[]{NodeSettingsRO.class, PortObjectSpec[].class}, new Object[]{settings, inSpecs});
+    }
 
 }

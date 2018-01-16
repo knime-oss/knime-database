@@ -44,116 +44,119 @@ import au.com.bytecode.opencsv.CSVReader;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({ "javadoc", "boxing", "unused" })
-public class DataTableFromCSV {
+@SuppressWarnings({"javadoc", "boxing", "unused"})
+public final class DataTableFromCSV {
 
-	private final List<String> m_columnNameList;
-	private final List<DataType> m_columnTypeList;
-	private final List<FromSimpleString> m_cellFactoryList;
-	private List<DataRow> m_dataRowsList;
+    private final List<String> m_columnNameList;
 
-	/**
-	 * Constructor for class ColumnSpecification.
-	 *
-	 */
-	private DataTableFromCSV() {
-		super();
-		m_columnNameList = new ArrayList<>();
-		m_columnTypeList = new ArrayList<>();
-		m_cellFactoryList = new ArrayList<>();
-		m_dataRowsList = new ArrayList<>();
-	}
+    private final List<DataType> m_columnTypeList;
 
-	public static DataTableFromCSV createDataTableMockFromCSV(final String fileName) throws IOException {
+    private final List<FromSimpleString> m_cellFactoryList;
 
-		try (final CSVReader reader = new CSVReader(new FileReader(fileName), ',')) {
-			final DataTableFromCSV dataTableFromCSV = new DataTableFromCSV();
+    private List<DataRow> m_dataRowsList;
 
-			final String[] columnSpecifications = reader.readNext();
+    /**
+     * Constructor for class ColumnSpecification.
+     *
+     */
+    private DataTableFromCSV() {
+        super();
+        m_columnNameList = new ArrayList<>();
+        m_columnTypeList = new ArrayList<>();
+        m_cellFactoryList = new ArrayList<>();
+        m_dataRowsList = new ArrayList<>();
+    }
 
-			for (final String columnNameAndType : columnSpecifications) {
-				final String[] columnSpecArray = columnNameAndType.split(":");
-				dataTableFromCSV.addColumn(columnSpecArray[0], columnSpecArray[1]);
-			}
+    public static DataTableFromCSV createDataTableMockFromCSV(final String fileName) throws IOException {
 
-			final DataTableSpec databTableSpec = new DataTableSpec(dataTableFromCSV.getColumnNames(), dataTableFromCSV.getColumnTypes());
+        try (final CSVReader reader = new CSVReader(new FileReader(fileName), ',')) {
+            final DataTableFromCSV dataTableFromCSV = new DataTableFromCSV();
 
-			final FromSimpleString[] cellFactories = dataTableFromCSV.getCellFactories();
+            final String[] columnSpecifications = reader.readNext();
 
-			final List<DataRow> dataRowList = new ArrayList<>();
+            for (final String columnNameAndType : columnSpecifications) {
+                final String[] columnSpecArray = columnNameAndType.split(":");
+                dataTableFromCSV.addColumn(columnSpecArray[0], columnSpecArray[1]);
+            }
 
-			String[] data;
-			Integer cnt = 0;
-			while ((data = reader.readNext()) != null) {
-				final DataCell[] dataCells = new DataCell[data.length];
-				for (int i = 0; i < data.length; i++) {
-					dataCells[i] = cellFactories[i].createCell(data[i]);
-				}
-				dataRowList.add(new DefaultRow(cnt.toString(), dataCells));
-				cnt++;
-			}
+            final DataTableSpec databTableSpec = new DataTableSpec(dataTableFromCSV.getColumnNames(), dataTableFromCSV.getColumnTypes());
 
-			dataRowList.add(null);
-			dataTableFromCSV.setDataRows(dataRowList);
+            final FromSimpleString[] cellFactories = dataTableFromCSV.getCellFactories();
 
-			return dataTableFromCSV;
-		}
+            final List<DataRow> dataRowList = new ArrayList<>();
 
-	}
+            String[] data;
+            Integer cnt = 0;
+            while ((data = reader.readNext()) != null) {
+                final DataCell[] dataCells = new DataCell[data.length];
+                for (int i = 0; i < data.length; i++) {
+                    dataCells[i] = cellFactories[i].createCell(data[i]);
+                }
+                dataRowList.add(new DefaultRow(cnt.toString(), dataCells));
+                cnt++;
+            }
 
-	public void addColumn(final String columName, final String columnTypeString) {
-		m_columnNameList.add(columName);
+            dataRowList.add(null);
+            dataTableFromCSV.setDataRows(dataRowList);
 
-		FromSimpleString factoryType = null;
-		DataType columnType = null;
+            return dataTableFromCSV;
+        }
 
-		switch (columnTypeString) {
-		case "int":
-			columnType = IntCell.TYPE;
-			factoryType = new IntCellFactory();
-			break;
-		case "string":
-			columnType = StringCell.TYPE;
-			factoryType = new StringCellFactory();
-			break;
-		case "double":
-			columnType = DoubleCell.TYPE;
-			factoryType = new DoubleCellFactory();
-			break;
-		case "boolean":
-			columnType = BooleanCell.TYPE;
-			factoryType = new BooleanCellFactory();
-			break;
-		default:
-			break;
-		}
+    }
 
-		m_cellFactoryList.add(factoryType);
-		m_columnTypeList.add(columnType);
-	}
+    public void addColumn(final String columName, final String columnTypeString) {
+        m_columnNameList.add(columName);
 
-	public DataTableSpec getDataTableSpec() {
-		return new DataTableSpec(getColumnNames(), getColumnTypes());
-	}
+        FromSimpleString factoryType = null;
+        DataType columnType = null;
 
-	public void setDataRows(final List<DataRow> dataRowList) {
-		m_dataRowsList = dataRowList;
-	}
+        switch (columnTypeString) {
+            case "int":
+                columnType = IntCell.TYPE;
+                factoryType = new IntCellFactory();
+                break;
+            case "string":
+                columnType = StringCell.TYPE;
+                factoryType = new StringCellFactory();
+                break;
+            case "double":
+                columnType = DoubleCell.TYPE;
+                factoryType = new DoubleCellFactory();
+                break;
+            case "boolean":
+                columnType = BooleanCell.TYPE;
+                factoryType = new BooleanCellFactory();
+                break;
+            default:
+                break;
+        }
 
-	public List<DataRow> getDataRows() {
-		return m_dataRowsList;
-	}
+        m_cellFactoryList.add(factoryType);
+        m_columnTypeList.add(columnType);
+    }
 
-	public String[] getColumnNames() {
-		return m_columnNameList.stream().toArray(String[]::new);
-	}
+    public DataTableSpec getDataTableSpec() {
+        return new DataTableSpec(getColumnNames(), getColumnTypes());
+    }
 
-	public DataType[] getColumnTypes() {
-		return m_columnTypeList.stream().toArray(DataType[]::new);
-	}
+    public void setDataRows(final List<DataRow> dataRowList) {
+        m_dataRowsList = dataRowList;
+    }
 
-	public FromSimpleString[] getCellFactories() {
-		return m_cellFactoryList.stream().toArray(FromSimpleString[]::new);
-	}
+    public List<DataRow> getDataRows() {
+        return m_dataRowsList;
+    }
+
+    public String[] getColumnNames() {
+        return m_columnNameList.stream().toArray(String[]::new);
+    }
+
+    public DataType[] getColumnTypes() {
+        return m_columnTypeList.stream().toArray(DataType[]::new);
+    }
+
+    public FromSimpleString[] getCellFactories() {
+        return m_cellFactoryList.stream().toArray(FromSimpleString[]::new);
+    }
 
 }

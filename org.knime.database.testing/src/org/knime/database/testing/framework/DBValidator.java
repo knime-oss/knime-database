@@ -29,42 +29,47 @@ import java.sql.SQLException;
 @SuppressWarnings("javadoc")
 public interface DBValidator {
 
-	// Metadata constants
-	String TABLE_NAME = "TABLE_NAME";
-	String TABLE_TYPE = "TABLE_TYPE";
-	String COLUMN_NAME = "COLUMN_NAME";
-	String TYPE_NAME = "TYPE_NAME";
-	String COLUMN_SIZE = "COLUMN_SIZE";
-	String NULLABLE = "NULLABLE";
-	String PK_NAME = "PK_NAME";
+    // Metadata constants
+    String TABLE_NAME = "TABLE_NAME";
 
-	@FunctionalInterface
-	public interface DBValidatorSupplier<V extends DBValidator> {
+    String TABLE_TYPE = "TABLE_TYPE";
 
-		V createValidator(Connection connection) throws SQLException;
-	}
+    String COLUMN_NAME = "COLUMN_NAME";
 
-	@FunctionalInterface
-	public interface MetadataConsumer {
-		void verify(DatabaseMetaData metaData) throws SQLException;
-	}
+    String TYPE_NAME = "TYPE_NAME";
 
-	void verifyMetadata(final MetadataConsumer consumer) throws Exception;
+    String COLUMN_SIZE = "COLUMN_SIZE";
 
-	String getValidationQuery();
+    String NULLABLE = "NULLABLE";
 
-	/**
-	 * Returns whether the given table name exists in the database denoted by the
-	 * connection.
-	 *
-	 * @param tableName
-	 * @return
-	 * @throws SQLException
-	 */
-	Boolean hasTable(String tableName) throws SQLException;
+    String PK_NAME = "PK_NAME";
 
-	int queryRowNumbers(String tableName, String whereClause) throws SQLException;
+    @FunctionalInterface
+    public interface DBValidatorSupplier<V extends DBValidator> {
 
-	String getDatabaseProductName() throws SQLException;
+        V createValidator(Connection connection) throws SQLException;
+    }
+
+    @FunctionalInterface
+    public interface MetadataConsumer {
+        void verify(DatabaseMetaData metaData) throws SQLException;
+    }
+
+    void verifyMetadata(final MetadataConsumer consumer) throws Exception;
+
+    String getValidationQuery();
+
+    /**
+     * Returns whether the given table name exists in the database denoted by the connection.
+     *
+     * @param tableName
+     * @return
+     * @throws SQLException
+     */
+    Boolean hasTable(String tableName) throws SQLException;
+
+    int queryRowNumbers(String tableName, String whereClause) throws SQLException;
+
+    String getDatabaseProductName() throws SQLException;
 
 }

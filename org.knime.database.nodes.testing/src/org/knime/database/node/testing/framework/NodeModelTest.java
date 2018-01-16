@@ -41,106 +41,107 @@ import org.mockito.Mockito;
  */
 public abstract class NodeModelTest<M extends NodeModel> extends NodeTest<M> {
 
-	protected M m_nodeModel;
-	private NodeModelInvoker m_nodeModelInvoker;
+    protected M m_nodeModel;
 
-	protected ExecutionContext m_context;
+    private NodeModelInvoker m_nodeModelInvoker;
 
-	@After
-	public void tearDownNode() throws Throwable {
-		if (m_nodeModelInvoker != null) {
-			m_nodeModelInvoker.onDispose();
-		}
-	}
+    protected ExecutionContext m_context;
 
-	/*************************** DSL ***************************/
+    @After
+    public void tearDownNode() throws Throwable {
+        if (m_nodeModelInvoker != null) {
+            m_nodeModelInvoker.onDispose();
+        }
+    }
 
-	/**
-	 * Drop previous NodeModel and create new one
-	 *
-	 * @throws Throwable
-	 */
-	protected void restartKNIME() throws Throwable {
-		tearDownNode();
-		registerNodeModel();
-	}
+    /*************************** DSL ***************************/
 
-	protected PortObjectSpec[] createNodeNoInputPorts() throws Throwable {
-		registerNodeModel();
-		return m_nodeModelInvoker.configureModel(new PortObjectSpec[0]);
-	}
+    /**
+     * Drop previous NodeModel and create new one
+     *
+     * @throws Throwable
+     */
+    protected void restartKNIME() throws Throwable {
+        tearDownNode();
+        registerNodeModel();
+    }
 
-	protected void createNodeWithInputPorts() throws Throwable {
-		registerNodeModel();
-	}
+    protected PortObjectSpec[] createNodeNoInputPorts() throws Throwable {
+        registerNodeModel();
+        return m_nodeModelInvoker.configureModel(new PortObjectSpec[0]);
+    }
 
-	protected PortObjectSpec[] connectToInPorts(final PortObjectSpec[] portSpecs) throws Throwable {
-		return m_nodeModelInvoker.configureModel(portSpecs);
-	}
+    protected void createNodeWithInputPorts() throws Throwable {
+        registerNodeModel();
+    }
 
-	protected void removeInPorts() throws Throwable {
-		m_nodeModelInvoker.resetModel();
-	}
+    protected PortObjectSpec[] connectToInPorts(final PortObjectSpec[] portSpecs) throws Throwable {
+        return m_nodeModelInvoker.configureModel(portSpecs);
+    }
 
-	protected void openConfigureDialog(final NodeSettingsWO settings) throws Throwable {
-		m_nodeModelInvoker.saveSettingsTo(settings);
-	}
+    protected void removeInPorts() throws Throwable {
+        m_nodeModelInvoker.resetModel();
+    }
 
-	protected void validateConfigureDialog(final NodeSettingsRO settings) throws Throwable {
-		m_nodeModelInvoker.validateSettings(settings);
-	}
+    protected void openConfigureDialog(final NodeSettingsWO settings) throws Throwable {
+        m_nodeModelInvoker.saveSettingsTo(settings);
+    }
 
-	protected PortObjectSpec[] closeConfiureDialog(final NodeSettingsRO settings, final PortObjectSpec[] portObjectSpecs) throws Throwable {
-		validateConfigureDialog(settings);
-		m_nodeModelInvoker.resetModel();
-		m_nodeModelInvoker.loadSettingsFrom(settings);
-		return m_nodeModelInvoker.configureModel(portObjectSpecs);
-	}
+    protected void validateConfigureDialog(final NodeSettingsRO settings) throws Throwable {
+        m_nodeModelInvoker.validateSettings(settings);
+    }
 
-	protected PortObject[] executeNode(final PortObject[] portObjects) throws Throwable {
-		// add NULL as a first element(required)
-		final PortObject[] fixedPOs = new PortObject[portObjects.length + 1];
-		fixedPOs[0] = null;
-		System.arraycopy(portObjects, 0, fixedPOs, 1, portObjects.length);
+    protected PortObjectSpec[] closeConfiureDialog(final NodeSettingsRO settings, final PortObjectSpec[] portObjectSpecs) throws Throwable {
+        validateConfigureDialog(settings);
+        m_nodeModelInvoker.resetModel();
+        m_nodeModelInvoker.loadSettingsFrom(settings);
+        return m_nodeModelInvoker.configureModel(portObjectSpecs);
+    }
 
-		// execute Node
-		final PortObject[] result = m_nodeModelInvoker.executeModel(fixedPOs, m_context);
+    protected PortObject[] executeNode(final PortObject[] portObjects) throws Throwable {
+        // add NULL as a first element(required)
+        final PortObject[] fixedPOs = new PortObject[portObjects.length + 1];
+        fixedPOs[0] = null;
+        System.arraycopy(portObjects, 0, fixedPOs, 1, portObjects.length);
 
-		// remove first element from the result (VariableConstants port)
-		return Arrays.copyOfRange(result, 1, result.length);
-	}
+        // execute Node
+        final PortObject[] result = m_nodeModelInvoker.executeModel(fixedPOs, m_context);
 
-	protected void saveNodeInternals(final File nodeInternDir) throws Throwable {
-		m_nodeModelInvoker.saveInternals(nodeInternDir, m_context);
-	}
+        // remove first element from the result (VariableConstants port)
+        return Arrays.copyOfRange(result, 1, result.length);
+    }
 
-	protected void loadNodeInternals(final File nodeInternDir) throws Throwable {
-		m_nodeModelInvoker.loadInternals(nodeInternDir, m_context);
-	}
+    protected void saveNodeInternals(final File nodeInternDir) throws Throwable {
+        m_nodeModelInvoker.saveInternals(nodeInternDir, m_context);
+    }
 
-	protected PortObjectSpec[] resetNode(final PortObjectSpec[] portObjectSpecs) throws Throwable {
-		m_nodeModelInvoker.resetModel();
-		return m_nodeModelInvoker.configureModel(portObjectSpecs);
-	}
+    protected void loadNodeInternals(final File nodeInternDir) throws Throwable {
+        m_nodeModelInvoker.loadInternals(nodeInternDir, m_context);
+    }
 
-	protected void deleteNode() throws Throwable {
-		m_nodeModelInvoker.onDispose();
-	}
+    protected PortObjectSpec[] resetNode(final PortObjectSpec[] portObjectSpecs) throws Throwable {
+        m_nodeModelInvoker.resetModel();
+        return m_nodeModelInvoker.configureModel(portObjectSpecs);
+    }
 
-	/*************************** private methods ***************************/
+    protected void deleteNode() throws Throwable {
+        m_nodeModelInvoker.onDispose();
+    }
 
-	private void registerNodeModel() {
-		m_nodeModel = m_nodeFactory.createNodeModel();
-		m_nodeModelInvoker = new NodeModelInvoker(m_nodeModel);
-		m_context = spyExecutionContext(m_nodeFactory);
-	}
+    /*************************** private methods ***************************/
 
-	@SuppressWarnings({ "unchecked", "rawtypes", "deprecation" })
-	private ExecutionContext spyExecutionContext(final NodeFactory<M> nodeFactory) {
-		final NodeProgressMonitor progMon = Mockito.mock(NodeProgressMonitor.class);
-		final Node node = new Node((NodeFactory) nodeFactory);
-		final ExecutionContext executionContext = new ExecutionContext(progMon, node);
-		return Mockito.spy(executionContext);
-	}
+    private void registerNodeModel() {
+        m_nodeModel = m_nodeFactory.createNodeModel();
+        m_nodeModelInvoker = new NodeModelInvoker(m_nodeModel);
+        m_context = spyExecutionContext(m_nodeFactory);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes", "deprecation"})
+    private ExecutionContext spyExecutionContext(final NodeFactory<M> nodeFactory) {
+        final NodeProgressMonitor progMon = Mockito.mock(NodeProgressMonitor.class);
+        final Node node = new Node((NodeFactory)nodeFactory);
+        final ExecutionContext executionContext = new ExecutionContext(progMon, node);
+        return Mockito.spy(executionContext);
+    }
 
 }

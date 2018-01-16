@@ -30,23 +30,22 @@ import org.knime.core.node.NodeModel;
 @SuppressWarnings("javadoc")
 public class NodeFactoryInvoker extends ObjectInvoker<NodeFactory<?>> {
 
-	/**
-	 * Constructor
-	 *
-	 * @param nodeFactory
-	 *            wrapped {@link NodeModel} instance
-	 */
-	public NodeFactoryInvoker(final NodeFactory<?> nodeFactory) {
-		super(nodeFactory);
-	}
+    /**
+     * Constructor
+     *
+     * @param nodeFactory wrapped {@link NodeModel} instance
+     */
+    public NodeFactoryInvoker(final NodeFactory<?> nodeFactory) {
+        super(nodeFactory);
+    }
 
-	@SuppressWarnings("boxing")
-	public boolean hasDialog() throws Throwable {
-		return (boolean) invokeMethod("hasDialog", NO_PARAMETER_TYPES, NO_PARAMETERS);
-	}
+    @SuppressWarnings("boxing")
+    public boolean hasDialog() throws Throwable {
+        return (boolean)invokeMethod("hasDialog", NO_PARAMETER_TYPES, NO_PARAMETERS);
+    }
 
-	public NodeDialogPane createNodeDialogPane() throws Throwable {
-		return (NodeDialogPane) invokeMethod("createNodeDialogPane", NO_PARAMETER_TYPES, NO_PARAMETERS);
-	}
+    public NodeDialogPane createNodeDialogPane() throws Throwable {
+        return (NodeDialogPane)invokeMethod("createNodeDialogPane", NO_PARAMETER_TYPES, NO_PARAMETERS);
+    }
 
 }

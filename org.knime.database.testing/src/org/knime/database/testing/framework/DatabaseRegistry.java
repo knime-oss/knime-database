@@ -35,52 +35,52 @@ import org.knime.database.testing.framework.db.SQLiteDatabase;
 
 public final class DatabaseRegistry {
 
-	private static Database<?>[] m_supportedDatabases;
+    private static Database<?>[] supportedDatabases;
 
-	private DatabaseRegistry() {
-	}
+    private DatabaseRegistry() {
+    }
 
-	@SuppressWarnings("boxing")
-	public static synchronized Database<?>[] getSupportedDatabases() throws SQLException {
-		if (m_supportedDatabases != null) {
-			return m_supportedDatabases;
-		}
+    @SuppressWarnings("boxing")
+    public static synchronized Database<?>[] getSupportedDatabases() throws SQLException {
+        if (supportedDatabases != null) {
+            return supportedDatabases;
+        }
 
-		final List<Database<?>> databases = new ArrayList<>();
-		if (isEnabled(DBType.H2)) {
-			databases.add(H2Database.builder().build());
-		}
-		if (isEnabled(DBType.SQL_LITE)) {
-			databases.add(SQLiteDatabase.builder().build());
-		}
-		if (!isInMemoryOnly()) {
-			if (isEnabled(DBType.MY_SQL)) {
-				databases.add(MySQLDatabase.builder().build());
-			}
-			if (isEnabled(DBType.POSTGRES)) {
-				databases.add(PostgresDatabase.builder().build());
-			}
-			if (isEnabled(DBType.ORACLE)) {
-				databases.add(OracleDatabase.builder().build());
-			}
-			if (isEnabled(DBType.MS_SQL_SERVER)) {
-				databases.add(MSSQLServerDatabase.builder().build());
-			}
-			if (isEnabled(DBType.IBM_DB2)) {
-				databases.add(DB2Database.builder().build());
-			}
-		}
-		m_supportedDatabases = databases.toArray(new Database<?>[databases.size()]);
+        final List<Database<?>> databases = new ArrayList<>();
+        if (isEnabled(DBType.H2)) {
+            databases.add(H2Database.builder().build());
+        }
+        if (isEnabled(DBType.SQL_LITE)) {
+            databases.add(SQLiteDatabase.builder().build());
+        }
+        if (!isInMemoryOnly()) {
+            if (isEnabled(DBType.MY_SQL)) {
+                databases.add(MySQLDatabase.builder().build());
+            }
+            if (isEnabled(DBType.POSTGRES)) {
+                databases.add(PostgresDatabase.builder().build());
+            }
+            if (isEnabled(DBType.ORACLE)) {
+                databases.add(OracleDatabase.builder().build());
+            }
+            if (isEnabled(DBType.MS_SQL_SERVER)) {
+                databases.add(MSSQLServerDatabase.builder().build());
+            }
+            if (isEnabled(DBType.IBM_DB2)) {
+                databases.add(DB2Database.builder().build());
+            }
+        }
+        supportedDatabases = databases.toArray(new Database<?>[databases.size()]);
 
-		return m_supportedDatabases;
-	}
+        return supportedDatabases;
+    }
 
-	private static Boolean isEnabled(final DBType dbType) {
-		return Boolean.valueOf(DBProperties.get(DBProperties.ENABLE, dbType));
-	}
+    private static Boolean isEnabled(final DBType dbType) {
+        return Boolean.valueOf(DBProperties.get(DBProperties.ENABLE, dbType));
+    }
 
-	private static Boolean isInMemoryOnly() {
-		return Boolean.valueOf(DBProperties.get(IN_MEMORY_ONLY, null));
-	}
+    private static Boolean isInMemoryOnly() {
+        return Boolean.valueOf(DBProperties.get(IN_MEMORY_ONLY, null));
+    }
 
 }

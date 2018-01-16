@@ -37,75 +37,75 @@ import org.knime.database.types.registry.DBTypeConverterRegistry;
 @SuppressWarnings("javadoc")
 public class DBSesionCreationDBTest extends AbstractParametrizedDBTest {
 
-	public DBSesionCreationDBTest(final String testName, final Database<?> database) {
-		super(testName, database);
-	}
+    public DBSesionCreationDBTest(final String testName, final Database<?> database) {
+        super(testName, database);
+    }
 
-	@SuppressWarnings("boxing")
-	@Test
-	public void canCreateDBSession() throws Exception {
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+    @SuppressWarnings("boxing")
+    @Test
+    public void canCreateDBSession() throws Exception {
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			// DBSessionInformation
+            // DBSessionInformation
 
-			final DBSessionID id = session.getID();
-			assertThat(id.getID(), not(isEmptyOrNullString()));
+            final DBSessionID id = session.getID();
+            assertThat(id.getID(), not(isEmptyOrNullString()));
 
-			final DBType type = session.getDBType();
-			assertThat(type, is(m_database.getDbType()));
+            final DBType type = session.getDBType();
+            assertThat(type, is(m_database.getDbType()));
 
-			final Version version = session.getDBVersion();
-			assertThat(version, is(m_database.getDriver().getDriverDefinition().getVersion()));
+            final Version version = session.getDBVersion();
+            assertThat(version, is(m_database.getDriver().getDriverDefinition().getVersion()));
 
-			final DriverDefinition driverDefinition = session.getDriverDefinition();
-			assertThat(driverDefinition, is(m_database.getDriver().getDriverDefinition()));
+            final DriverDefinition driverDefinition = session.getDriverDefinition();
+            assertThat(driverDefinition, is(m_database.getDriver().getDriverDefinition()));
 
-			final DBConnectionProperties connectionProperties = session.getConnectionParameter();
-			assertThat(connectionProperties, notNullValue());
-			assertThat(connectionProperties.getJdbcUrl(), is(m_database.getUrl()));
-			assertThat(connectionProperties.getUserName(), is(m_database.getUser()));
-			assertThat(connectionProperties.getPassword(), is(m_database.getPassword()));
+            final DBConnectionProperties connectionProperties = session.getConnectionParameter();
+            assertThat(connectionProperties, notNullValue());
+            assertThat(connectionProperties.getJdbcUrl(), is(m_database.getUrl()));
+            assertThat(connectionProperties.getUserName(), is(m_database.getUser()));
+            assertThat(connectionProperties.getPassword(), is(m_database.getPassword()));
 
-			final KNIMEDBProperties knimedbProperties = session.getKNIMEDBProperties();
-			assertThat(knimedbProperties, notNullValue());
+            final KNIMEDBProperties knimedbProperties = session.getKNIMEDBProperties();
+            assertThat(knimedbProperties, notNullValue());
 
-			final JdbcProperties jdbcProperties = session.getJDBCProperties();
-			assertThat(jdbcProperties, notNullValue());
-			assertThat(jdbcProperties.getProperties(), notNullValue());
+            final JdbcProperties jdbcProperties = session.getJDBCProperties();
+            assertThat(jdbcProperties, notNullValue());
+            assertThat(jdbcProperties.getProperties(), notNullValue());
 
-			// DBConnectionManager
+            // DBConnectionManager
 
-			try (final Connection connection = session.getConnection()) {
-				assertThat(connection, notNullValue());
-				assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
-				try (final Statement statement = connection.createStatement()) {
-					assertThat(statement.execute(knimedbProperties.getValidateConnectionQuery().getQuery()), is(Boolean.TRUE));
-				}
-			}
+            try (final Connection connection = session.getConnection()) {
+                assertThat(connection, notNullValue());
+                assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
+                try (final Statement statement = connection.createStatement()) {
+                    assertThat(statement.execute(knimedbProperties.getValidateConnectionQuery().getQuery()), is(Boolean.TRUE));
+                }
+            }
 
-			// DBSessionProvider
+            // DBSessionProvider
 
-			final DBReader reader = session.getDBReader();
-			assertThat(reader, notNullValue());
+            final DBReader reader = session.getDBReader();
+            assertThat(reader, notNullValue());
 
-			final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
-			assertThat(metaDataReader, Matchers.notNullValue());
+            final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
+            assertThat(metaDataReader, Matchers.notNullValue());
 
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			assertThat(structureManipulator, Matchers.notNullValue());
+            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            assertThat(structureManipulator, Matchers.notNullValue());
 
-			final DBWriter writer = session.getDBWriter();
-			assertThat(writer, Matchers.notNullValue());
+            final DBWriter writer = session.getDBWriter();
+            assertThat(writer, Matchers.notNullValue());
 
-			final DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-			assertThat(statementManipulator, Matchers.notNullValue());
+            final DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
+            assertThat(statementManipulator, Matchers.notNullValue());
 
-			final DBStatementGenerator statementGenerator = session.getDBStatementGenerator();
-			assertThat(statementGenerator, Matchers.notNullValue());
+            final DBStatementGenerator statementGenerator = session.getDBStatementGenerator();
+            assertThat(statementGenerator, Matchers.notNullValue());
 
-			final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
-			assertThat(typeConverterRegistry, Matchers.notNullValue());
-		}
-	}
+            final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
+            assertThat(typeConverterRegistry, Matchers.notNullValue());
+        }
+    }
 
 }

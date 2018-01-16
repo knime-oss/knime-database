@@ -51,155 +51,155 @@ import org.knime.database.port.DBSessionPortObjectSpec;
 @SuppressWarnings("javadoc")
 public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
 
-	@Rule
-	public final ExpectedException thrown = ExpectedException.none();
+    @Rule
+    public final ExpectedException m_thrown = ExpectedException.none();
 
-	@Override
-	protected NodeFactory<DBWriterNodeModel> createNodeFactory() {
-		return new DBWriterNodeFactory();
-	}
+    @Override
+    protected NodeFactory<DBWriterNodeModel> createNodeFactory() {
+        return new DBWriterNodeFactory();
+    }
 
-	@Test
-	public void throwException_whenConnectToInPort_andWrongInputPortType() throws Throwable {
-		// given
-		createNodeWithInputPorts();
+    @Test
+    public void throwException_whenConnectToInPort_andWrongInputPortType() throws Throwable {
+        // given
+        createNodeWithInputPorts();
 
-		// expect
-		thrown.expect(IllegalArgumentException.class);
-		thrown.expectMessage("Wrong input port specifications");
+        // expect
+        m_thrown.expect(IllegalArgumentException.class);
+        m_thrown.expectMessage("Wrong input port specifications");
 
-		// when
-		connectToInPorts(new PortObjectSpec[] { getDataTableSpec(), new DBDataPortObjectSpec(new DBSessionID("Any ID"), mock(DBDataObject.class)) });
-	}
+        // when
+        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBDataPortObjectSpec(new DBSessionID("Any ID"), mock(DBDataObject.class))});
+    }
 
-	@Test
-	public void throwException_whenConnectToInPort_andNoDBSession() throws Throwable {
-		// given
-		createNodeWithInputPorts();
+    @Test
+    public void throwException_whenConnectToInPort_andNoDBSession() throws Throwable {
+        // given
+        createNodeWithInputPorts();
 
-		// expect
-		thrown.expect(InvalidSettingsException.class);
-		thrown.expectMessage("No valid database session provided");
+        // expect
+        m_thrown.expect(InvalidSettingsException.class);
+        m_thrown.expectMessage("No valid database session provided");
 
-		// when
-		connectToInPorts(new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
-	}
+        // when
+        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
+    }
 
-	@Test
-	public void throwException_whenConnectToInPort_andTableNameNotProvided() throws Throwable {
-		// given
-		registerDBSession();
-		createNodeWithInputPorts();
+    @Test
+    public void throwException_whenConnectToInPort_andTableNameNotProvided() throws Throwable {
+        // given
+        registerDBSession();
+        createNodeWithInputPorts();
 
-		// expect
-		thrown.expect(InvalidSettingsException.class);
-		thrown.expectMessage("enter a valid table name");
+        // expect
+        m_thrown.expect(InvalidSettingsException.class);
+        m_thrown.expectMessage("enter a valid table name");
 
-		// when
-		connectToInPorts(new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
-	}
+        // when
+        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
+    }
 
-	@Test
-	public void throwException_whenValidateConfigureDialog_andTableNameNotProvided() throws Throwable {
-		// given
-		registerDBSession();
-		createNodeWithInputPorts();
-		try {
-			connectToInPorts(new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
-		} catch (final InvalidSettingsException e) {
-			// ignore invalid table name
-		}
+    @Test
+    public void throwException_whenValidateConfigureDialog_andTableNameNotProvided() throws Throwable {
+        // given
+        registerDBSession();
+        createNodeWithInputPorts();
+        try {
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
+        } catch (final InvalidSettingsException e) {
+            // ignore invalid table name
+        }
 
-		final NodeSettings settings = new NodeSettings("node_settings");
-		openConfigureDialog(settings);
+        final NodeSettings settings = new NodeSettings("node_settings");
+        openConfigureDialog(settings);
 
-		// expect
-		thrown.expect(InvalidSettingsException.class);
-		thrown.expectMessage("enter a valid table name");
+        // expect
+        m_thrown.expect(InvalidSettingsException.class);
+        m_thrown.expectMessage("enter a valid table name");
 
-		// when
-		validateConfigureDialog(settings);
-	}
+        // when
+        validateConfigureDialog(settings);
+    }
 
-	@Test
-	public void canConfigureNode() throws Throwable {
-		// given
-		registerDBSession();
-		createNodeWithInputPorts();
-		try {
-			connectToInPorts(new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
-		} catch (final InvalidSettingsException e) {
-			// ignore invalid table name
-		}
+    @Test
+    public void canConfigureNode() throws Throwable {
+        // given
+        registerDBSession();
+        createNodeWithInputPorts();
+        try {
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
+        } catch (final InvalidSettingsException e) {
+            // ignore invalid table name
+        }
 
-		final NodeSettings settings = new NodeSettings("node_settings");
-		openConfigureDialog(settings);
+        final NodeSettings settings = new NodeSettings("node_settings");
+        openConfigureDialog(settings);
 
-		// when
-		updateDialogSettings(settings);
-		final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[] { getDataTableSpec(), getDBSessionPortObjectSpec() });
+        // when
+        updateDialogSettings(settings);
+        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
 
-		// then
-		assertThat(portObjectSpec, arrayWithSize(0));
-	}
+        // then
+        assertThat(portObjectSpec, arrayWithSize(0));
+    }
 
-	private void updateDialogSettings(final NodeSettings settings) {
-		final Config dbTable = settings.addConfig("dbTable");
-		dbTable.addString("schema", "PUBLIC");
-		dbTable.addString("table", "USER_TABLE");
+    private void updateDialogSettings(final NodeSettings settings) {
+        final Config dbTable = settings.addConfig("dbTable");
+        dbTable.addString("schema", "PUBLIC");
+        dbTable.addString("table", "USER_TABLE");
 
-		settings.addInt("batchSize", 3);
+        settings.addInt("batchSize", 3);
 
-		settings.addBoolean("failOnError", true);
+        settings.addBoolean("failOnError", true);
 
-		// Type Converter table...
-		final Config elements = settings.addConfig("DBWriterRowElements");
+        // Type Converter table...
+        final Config elements = settings.addConfig("DBWriterRowElements");
 
-		// USERID
-		final Config row_0 = elements.addConfig("row_0");
-		row_0.addString(KEY_NAME, "USERID");
-		IntCell.TYPE.save(row_0.addConfig(KEY_TYPE));
-		row_0.addString(KEY_TYPE_CONVERT_ID, "intConverter");
+        // USERID
+        final Config row0 = elements.addConfig("row_0");
+        row0.addString(KEY_NAME, "USERID");
+        IntCell.TYPE.save(row0.addConfig(KEY_TYPE));
+        row0.addString(KEY_TYPE_CONVERT_ID, "intConverter");
 
-		// USERNAME
-		final Config row_1 = elements.addConfig("row_1");
-		row_1.addString(KEY_NAME, "USERNAME");
-		StringCell.TYPE.save(row_1.addConfig(KEY_TYPE));
-		row_1.addString(KEY_TYPE_CONVERT_ID, "stringConverter");
-	}
+        // USERNAME
+        final Config row1 = elements.addConfig("row_1");
+        row1.addString(KEY_NAME, "USERNAME");
+        StringCell.TYPE.save(row1.addConfig(KEY_TYPE));
+        row1.addString(KEY_TYPE_CONVERT_ID, "stringConverter");
+    }
 
-	@Test
-	@SuppressWarnings("boxing")
-	public void canExecuteNode() throws Throwable {
-		// given
-		canConfigureNode();
+    @Test
+    @SuppressWarnings("boxing")
+    public void canExecuteNode() throws Throwable {
+        // given
+        canConfigureNode();
 
-		DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20))");
+        DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20))");
 
-		// when
-		final PortObject[] portObjects = executeNode(new PortObject[] { getBufferedDataTable(), new DBSessionPortObject(SESSION_ID) });
+        // when
+        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(SESSION_ID)});
 
-		// then
-		assertThat(portObjects, arrayWithSize(0));
-		final Object[][] dbResult = DBHelper.executeQuery("SELECT USERID, USERNAME FROM PUBLIC.USER_TABLE order by USERID");
-		assertThat(dbResult, arrayWithSize(2));
-		assertThat(dbResult[0][0], equalTo(1));
-		assertThat(dbResult[0][1], equalTo("John"));
-		assertThat(dbResult[1][0], equalTo(2));
-		assertThat(dbResult[1][1], equalTo("Anna"));
-	}
+        // then
+        assertThat(portObjects, arrayWithSize(0));
+        final Object[][] dbResult = DBHelper.executeQuery("SELECT USERID, USERNAME FROM PUBLIC.USER_TABLE order by USERID");
+        assertThat(dbResult, arrayWithSize(2));
+        assertThat(dbResult[0][0], equalTo(1));
+        assertThat(dbResult[0][1], equalTo("John"));
+        assertThat(dbResult[1][0], equalTo(2));
+        assertThat(dbResult[1][1], equalTo("Anna"));
+    }
 
-	private DataTableSpec getDataTableSpec() {
-		return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
-	}
+    private DataTableSpec getDataTableSpec() {
+        return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
+    }
 
-	private DBSessionPortObjectSpec getDBSessionPortObjectSpec() {
-		return new DBSessionPortObjectSpec(SESSION_ID);
-	}
+    private DBSessionPortObjectSpec getDBSessionPortObjectSpec() {
+        return new DBSessionPortObjectSpec(SESSION_ID);
+    }
 
-	private BufferedDataTable getBufferedDataTable() {
-		return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), m_context).withRow(new IntCell(1), new StringCell("John"))
-				.withRow(new IntCell(2), new StringCell("Anna")).build();
-	}
+    private BufferedDataTable getBufferedDataTable() {
+        return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), m_context).withRow(new IntCell(1), new StringCell("John"))
+            .withRow(new IntCell(2), new StringCell("Anna")).build();
+    }
 
 }

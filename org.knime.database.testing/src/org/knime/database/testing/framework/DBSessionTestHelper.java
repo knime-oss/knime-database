@@ -49,49 +49,49 @@ import org.mockito.Mockito;
  */
 public class DBSessionTestHelper {
 
-	private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();
+    private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();
 
-	private static final Map<DBType, KNIMEDBProperties> DB_TYPE_TO_PROPERTIES_MAP = new HashMap<>();
-	static {
-		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.DEFAULT, DEFAULT_PROPERTIES);
-		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.MY_SQL, MYSQL_DEFAULT_PROPERTIES);
-		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.ORACLE, ORACLE_DEFAULT_PROPERTIES);
-		DB_TYPE_TO_PROPERTIES_MAP.put(DBType.IBM_DB2, IBM_DB2_DEFAULT_PROPERTIES);
-	}
+    private static final Map<DBType, KNIMEDBProperties> DB_TYPE_TO_PROPERTIES_MAP = new HashMap<>();
+    static {
+        DB_TYPE_TO_PROPERTIES_MAP.put(DBType.DEFAULT, DEFAULT_PROPERTIES);
+        DB_TYPE_TO_PROPERTIES_MAP.put(DBType.MY_SQL, MYSQL_DEFAULT_PROPERTIES);
+        DB_TYPE_TO_PROPERTIES_MAP.put(DBType.ORACLE, ORACLE_DEFAULT_PROPERTIES);
+        DB_TYPE_TO_PROPERTIES_MAP.put(DBType.IBM_DB2, IBM_DB2_DEFAULT_PROPERTIES);
+    }
 
-	public static KNIMEDBProperties getKNIMEPropertiesBy(final DBType dbType) {
-		return DB_TYPE_TO_PROPERTIES_MAP.getOrDefault(dbType, DEFAULT_PROPERTIES);
-	}
+    public static KNIMEDBProperties getKNIMEPropertiesBy(final DBType dbType) {
+        return DB_TYPE_TO_PROPERTIES_MAP.getOrDefault(dbType, DEFAULT_PROPERTIES);
+    }
 
-	public static CloseableDBSession createDBSession(final Database<?> database) throws Exception {
+    public static CloseableDBSession createDBSession(final Database<?> database) throws Exception {
 
-		final DBType dbType = database.getDbType();
+        final DBType dbType = database.getDbType();
 
-		final DBDialect dbDialect = DBDialect.DEFAULT;
+        final DBDialect dbDialect = DBDialect.DEFAULT;
 
-		final KNIMEDBProperties knimedbProperties = getKNIMEPropertiesBy(dbType);
+        final KNIMEDBProperties knimedbProperties = getKNIMEPropertiesBy(dbType);
 
-		final DBDriverWrapper driver = database.getDriver();
+        final DBDriverWrapper driver = database.getDriver();
 
-		final Version dbVersion = driver.getDriverDefinition().getVersion();
+        final Version dbVersion = driver.getDriverDefinition().getVersion();
 
-		final DriverDefinition driverDefinition = driver.getDriverDefinition();
+        final DriverDefinition driverDefinition = driver.getDriverDefinition();
 
-		final DBConnectionProperties connProperties = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
+        final DBConnectionProperties connProperties = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
 
-		final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
+        final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
 
-		final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, dbDialect, dbVersion, new DBSessionID(createSessionID(database)),
-				driverDefinition, connProperties, knimedbProperties, jdbcProperties);
+        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, dbDialect, dbVersion, new DBSessionID(createSessionID(database)),
+            driverDefinition, connProperties, knimedbProperties, jdbcProperties);
 
-		final CloseableDBSession dbSession = (CloseableDBSession) Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
-		Mockito.doNothing().when(dbSession).close();
+        final CloseableDBSession dbSession = (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
+        Mockito.doNothing().when(dbSession).close();
 
-		return dbSession;
-	}
+        return dbSession;
+    }
 
-	private static String createSessionID(final Database<?> database) {
-		return database.getUrl() + database.getUser();
-	}
+    private static String createSessionID(final Database<?> database) {
+        return database.getUrl() + database.getUser();
+    }
 
 }

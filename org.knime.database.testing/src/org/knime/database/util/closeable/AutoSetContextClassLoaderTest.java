@@ -26,25 +26,24 @@ import java.net.URLClassLoader;
 
 import org.junit.Test;
 import org.knime.database.testing.framework.AbstractTest;
-import org.knime.database.util.closeable.AutoSetContextClassLoader;
 
 @SuppressWarnings("javadoc")
 public class AutoSetContextClassLoaderTest extends AbstractTest {
 
-	@Test
-	public void canRestoreContextClassLoader() throws Exception {
-		// given
-		final ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
-		final ClassLoader newClassLoader = new URLClassLoader(new URL[0], originalClassLoader);
+    @Test
+    public void canRestoreContextClassLoader() throws Exception {
+        // given
+        final ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
+        final ClassLoader newClassLoader = new URLClassLoader(new URL[0], originalClassLoader);
 
-		// when
-		try (final AutoSetContextClassLoader auroSetclassLoader = new AutoSetContextClassLoader(newClassLoader)) {
+        // when
+        try (final AutoSetContextClassLoader auroSetclassLoader = new AutoSetContextClassLoader(newClassLoader)) {
 
-			// then
-			assertThat(Thread.currentThread().getContextClassLoader(), is(newClassLoader));
-		}
-		assertThat(Thread.currentThread().getContextClassLoader(), is(originalClassLoader));
+            // then
+            assertThat(Thread.currentThread().getContextClassLoader(), is(newClassLoader));
+        }
+        assertThat(Thread.currentThread().getContextClassLoader(), is(originalClassLoader));
 
-	}
+    }
 
 }

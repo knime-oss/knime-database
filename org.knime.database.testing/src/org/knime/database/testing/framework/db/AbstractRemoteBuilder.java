@@ -24,39 +24,39 @@ import org.knime.database.api.DBType;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.Database.RemoteDatabaseBuilder;
 
-@SuppressWarnings({ "unchecked", "rawtypes" })
+@SuppressWarnings({"unchecked", "rawtypes"})
 abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends Database> extends AbstractBuilder<B, D> implements RemoteDatabaseBuilder<B, D> {
 
-	protected String m_host;
+    protected String m_host;
 
-	protected int m_port;
+    protected int m_port;
 
-	/**
-	 * Constructor for class AbstractBuilder.
-	 *
-	 * @param dbType
-	 * @param user
-	 * @param password
-	 * @param host
-	 * @param port
-	 */
-	public AbstractRemoteBuilder(final DBType dbType, final String user, final String password, final String host, final int port) {
-		super(dbType, user, password);
-		m_host = host;
-		m_port = port;
-	}
+    /**
+     * Constructor for class AbstractBuilder.
+     *
+     * @param dbType
+     * @param user
+     * @param password
+     * @param host
+     * @param port
+     */
+    public AbstractRemoteBuilder(final DBType dbType, final String user, final String password, final String host, final int port) {
+        super(dbType, user, password);
+        m_host = host;
+        m_port = port;
+    }
 
-	@Override
-	public B withHost(final String host) {
-		Objects.requireNonNull(host);
-		m_host = host;
-		return (B) this;
-	}
+    @Override
+    public B withHost(final String host) {
+        Objects.requireNonNull(host);
+        m_host = host;
+        return (B)this;
+    }
 
-	@Override
-	public B withPort(final int port) {
-		m_port = port;
-		return (B) this;
-	}
+    @Override
+    public B withPort(final int port) {
+        m_port = port;
+        return (B)this;
+    }
 
 }

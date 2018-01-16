@@ -35,7 +35,6 @@ import org.knime.database.api.writer.dml.DMLStatus;
 import org.knime.database.api.writer.dml.DMLStatusListener;
 import org.knime.database.api.writer.dml.DMLWarning;
 import org.knime.database.api.writer.dml.DMLWarningListener;
-import org.knime.database.writer.DefaultDMLStatusAndWarningSender;
 import org.knime.database.writer.dml.DefaultDMLStatus;
 import org.knime.database.writer.dml.DefaultDMLWarning;
 import org.mockito.ArgumentCaptor;
@@ -50,184 +49,184 @@ import org.mockito.junit.MockitoRule;
 @SuppressWarnings("javadoc")
 public class DefaultDMLStatusAndWarningSenderTest {
 
-	@Rule
-	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
+    @Rule
+    public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
-	@Mock
-	private DataRow m_dataRow;
+    @Mock
+    private DataRow m_dataRow;
 
-	@Mock
-	private DMLStatusListener m_firstDMLStatusListener;
+    @Mock
+    private DMLStatusListener m_firstDMLStatusListener;
 
-	@Mock
-	private DMLStatusListener m_secondDMLStatusListener;
+    @Mock
+    private DMLStatusListener m_secondDMLStatusListener;
 
-	@Mock
-	private DMLWarningListener m_firstDMLWarningListener;
+    @Mock
+    private DMLWarningListener m_firstDMLWarningListener;
 
-	@Mock
-	private DMLWarningListener m_secondDMLWarningListener;
+    @Mock
+    private DMLWarningListener m_secondDMLWarningListener;
 
-	@Test
-	public void givenZeroListener_canSendDMLStatus() {
-		// given
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+    @Test
+    public void givenZeroListener_canSendDMLStatus() {
+        // given
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 
-		// when
-		dmlStatusAndWarningSender.sendStatusToListeners(m_dataRow, 3);
-	}
+        // when
+        dmlStatusAndWarningSender.sendStatusToListeners(m_dataRow, 3);
+    }
 
-	@Test
-	public void givenTwoListeners_canSendDMLStatus() {
-		// given
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
-		dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
-		dmlStatusAndWarningSender.addStatusListener(m_secondDMLStatusListener);
+    @Test
+    public void givenTwoListeners_canSendDMLStatus() {
+        // given
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
+        dmlStatusAndWarningSender.addStatusListener(m_secondDMLStatusListener);
 
-		// when
-		dmlStatusAndWarningSender.sendStatusToListeners(m_dataRow, 3);
-		dmlStatusAndWarningSender.sendStatusToListeners(m_dataRow, 3, new SQLException("a"));
+        // when
+        dmlStatusAndWarningSender.sendStatusToListeners(m_dataRow, 3);
+        dmlStatusAndWarningSender.sendStatusToListeners(m_dataRow, 3, new SQLException("a"));
 
-		// then
-		verify(m_firstDMLStatusListener, times(2)).accept(any(DMLStatus[].class));
-		verify(m_secondDMLStatusListener, times(2)).accept(any(DMLStatus[].class));
-	}
+        // then
+        verify(m_firstDMLStatusListener, times(2)).accept(any(DMLStatus[].class));
+        verify(m_secondDMLStatusListener, times(2)).accept(any(DMLStatus[].class));
+    }
 
-	@Test
-	public void givenTwoListeners_canSendDMLStatuses() {
-		// given
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
-		dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
-		dmlStatusAndWarningSender.addStatusListener(m_secondDMLStatusListener);
-		final DMLStatus[] dmlStatuses = new DMLStatus[] { new DefaultDMLStatus(m_dataRow, 3), new DefaultDMLStatus(m_dataRow, 3) };
+    @Test
+    public void givenTwoListeners_canSendDMLStatuses() {
+        // given
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
+        dmlStatusAndWarningSender.addStatusListener(m_secondDMLStatusListener);
+        final DMLStatus[] dmlStatuses = new DMLStatus[]{new DefaultDMLStatus(m_dataRow, 3), new DefaultDMLStatus(m_dataRow, 3)};
 
-		// when
-		dmlStatusAndWarningSender.sendStatusesToListeners(dmlStatuses);
+        // when
+        dmlStatusAndWarningSender.sendStatusesToListeners(dmlStatuses);
 
-		// then
-		verify(m_firstDMLStatusListener, times(1)).accept(any(DMLStatus[].class));
-		verify(m_secondDMLStatusListener, times(1)).accept(any(DMLStatus[].class));
-	}
+        // then
+        verify(m_firstDMLStatusListener, times(1)).accept(any(DMLStatus[].class));
+        verify(m_secondDMLStatusListener, times(1)).accept(any(DMLStatus[].class));
+    }
 
-	@Test
-	public void givenTwoWarningListeners_canSendDMLWarnings() {
-		// given
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
-		dmlStatusAndWarningSender.addWarningListener(m_firstDMLWarningListener);
-		dmlStatusAndWarningSender.addWarningListener(m_secondDMLWarningListener);
+    @Test
+    public void givenTwoWarningListeners_canSendDMLWarnings() {
+        // given
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        dmlStatusAndWarningSender.addWarningListener(m_firstDMLWarningListener);
+        dmlStatusAndWarningSender.addWarningListener(m_secondDMLWarningListener);
 
-		final SQLException cause = new SQLException();
-		final String warning = "warning";
-		final DMLWarning dmlWarning = new DefaultDMLWarning(warning, cause);
+        final SQLException cause = new SQLException();
+        final String warning = "warning";
+        final DMLWarning dmlWarning = new DefaultDMLWarning(warning, cause);
 
-		// when
-		dmlStatusAndWarningSender.sendWarningToListeners(warning, cause);
-		dmlStatusAndWarningSender.sendWarningToListeners(dmlWarning);
+        // when
+        dmlStatusAndWarningSender.sendWarningToListeners(warning, cause);
+        dmlStatusAndWarningSender.sendWarningToListeners(dmlWarning);
 
-		// then
-		verify(m_firstDMLWarningListener, times(2)).accept(any(DMLWarning.class));
-		verify(m_secondDMLWarningListener, times(2)).accept(any(DMLWarning.class));
-	}
+        // then
+        verify(m_firstDMLWarningListener, times(2)).accept(any(DMLWarning.class));
+        verify(m_secondDMLWarningListener, times(2)).accept(any(DMLWarning.class));
+    }
 
-	@Test
-	public void givenTwoWarningListeners_canSendDMLStatusesWithSameWarning_whenResultsIsNull() {
-		// given
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
-		dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
-		dmlStatusAndWarningSender.addStatusListener(m_secondDMLStatusListener);
-		final List<DataRow> dataRows = Arrays.asList(new DataRow[] { m_dataRow, m_dataRow });
+    @Test
+    public void givenTwoWarningListeners_canSendDMLStatusesWithSameWarning_whenResultsIsNull() {
+        // given
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
+        dmlStatusAndWarningSender.addStatusListener(m_secondDMLStatusListener);
+        final List<DataRow> dataRows = Arrays.asList(new DataRow[]{m_dataRow, m_dataRow});
 
-		final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
-		final ArgumentCaptor<DMLStatus[]> dmlStatusSecondCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
+        final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
+        final ArgumentCaptor<DMLStatus[]> dmlStatusSecondCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
 
-		// when
-		dmlStatusAndWarningSender.sendStatusesToListeners(dataRows, null, null);
+        // when
+        dmlStatusAndWarningSender.sendStatusesToListeners(dataRows, null, null);
 
-		// then
-		verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
-		verify(m_secondDMLStatusListener, times(1)).accept(dmlStatusSecondCaptor.capture());
+        // then
+        verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
+        verify(m_secondDMLStatusListener, times(1)).accept(dmlStatusSecondCaptor.capture());
 
-		final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
-		final List<DMLStatus[]> secondCapturedStatuses = dmlStatusSecondCaptor.getAllValues();
+        final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
+        final List<DMLStatus[]> secondCapturedStatuses = dmlStatusSecondCaptor.getAllValues();
 
-		assertEquals(firstCapturedStatuses.get(0).length, secondCapturedStatuses.get(0).length);
+        assertEquals(firstCapturedStatuses.get(0).length, secondCapturedStatuses.get(0).length);
 
-		for (final DMLStatus status : firstCapturedStatuses.get(0)) {
-			assertEquals(Statement.EXECUTE_FAILED, status.getNoOfRowsAffected());
-		}
-	}
+        for (final DMLStatus status : firstCapturedStatuses.get(0)) {
+            assertEquals(Statement.EXECUTE_FAILED, status.getNoOfRowsAffected());
+        }
+    }
 
-	@Test
-	public void givenOneWarningListeners_canSendDMLStatusesWithSameWarning_whenResultsLenghtNotEqualsToDataRowsLenght() {
-		// given
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
-		dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
-		final List<DataRow> dataRows = Arrays.asList(new DataRow[] { m_dataRow, m_dataRow });
+    @Test
+    public void givenOneWarningListeners_canSendDMLStatusesWithSameWarning_whenResultsLenghtNotEqualsToDataRowsLenght() {
+        // given
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
+        final List<DataRow> dataRows = Arrays.asList(new DataRow[]{m_dataRow, m_dataRow});
 
-		final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
+        final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
 
-		final int[] results = new int[] { 1 };
+        final int[] results = new int[]{1};
 
-		// when
-		dmlStatusAndWarningSender.sendStatusesToListeners(dataRows, results, null);
+        // when
+        dmlStatusAndWarningSender.sendStatusesToListeners(dataRows, results, null);
 
-		// then
-		verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
+        // then
+        verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
 
-		final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
+        final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
 
-		for (final DMLStatus status : firstCapturedStatuses.get(0)) {
-			assertEquals(Statement.EXECUTE_FAILED, status.getNoOfRowsAffected());
-		}
-	}
+        for (final DMLStatus status : firstCapturedStatuses.get(0)) {
+            assertEquals(Statement.EXECUTE_FAILED, status.getNoOfRowsAffected());
+        }
+    }
 
-	@Test
-	public void givenOneWarningListeners_canSendDMLStatusesWithSameWarningForFailedRows_whenExceptionsArrayIsNull() {
-		// given
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
-		dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
-		final List<DataRow> dataRows = Arrays.asList(new DataRow[] { m_dataRow, m_dataRow });
-		final int[] results = new int[] { 1, -3 };
+    @Test
+    public void givenOneWarningListeners_canSendDMLStatusesWithSameWarningForFailedRows_whenExceptionsArrayIsNull() {
+        // given
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
+        final List<DataRow> dataRows = Arrays.asList(new DataRow[]{m_dataRow, m_dataRow});
+        final int[] results = new int[]{1, -3};
 
-		final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
+        final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
 
-		// when
-		dmlStatusAndWarningSender.sendStatusesToListeners(dataRows, results, null);
+        // when
+        dmlStatusAndWarningSender.sendStatusesToListeners(dataRows, results, null);
 
-		// then
-		verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
-		final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
+        // then
+        verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
+        final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
 
-		assertEquals(1L, firstCapturedStatuses.get(0)[0].getNoOfRowsAffected());
-		assertEquals(Statement.EXECUTE_FAILED, firstCapturedStatuses.get(0)[1].getNoOfRowsAffected());
-	}
+        assertEquals(1L, firstCapturedStatuses.get(0)[0].getNoOfRowsAffected());
+        assertEquals(Statement.EXECUTE_FAILED, firstCapturedStatuses.get(0)[1].getNoOfRowsAffected());
+    }
 
-	@Test
-	public void givenOneWarningListeners_canSendDMLStatusesWithValidWarnings() {
-		// given
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
-		dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
-		final List<DataRow> dataRows = Arrays.asList(new DataRow[] { m_dataRow, m_dataRow, m_dataRow });
-		final int[] results = new int[] { 1, -3, -3 };
+    @Test
+    public void givenOneWarningListeners_canSendDMLStatusesWithValidWarnings() {
+        // given
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
+        final List<DataRow> dataRows = Arrays.asList(new DataRow[]{m_dataRow, m_dataRow, m_dataRow});
+        final int[] results = new int[]{1, -3, -3};
 
-		final SQLException firstException = new SQLException("b");
-		final SQLException secondException = new SQLException("b");
-		final SQLException thirdException = new SQLException("a");
-		firstException.setNextException(secondException);
-		secondException.setNextException(thirdException);
+        final SQLException firstException = new SQLException("b");
+        final SQLException secondException = new SQLException("b");
+        final SQLException thirdException = new SQLException("a");
+        firstException.setNextException(secondException);
+        secondException.setNextException(thirdException);
 
-		final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
+        final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
 
-		// when
-		dmlStatusAndWarningSender.sendStatusesToListeners(dataRows, results, firstException);
+        // when
+        dmlStatusAndWarningSender.sendStatusesToListeners(dataRows, results, firstException);
 
-		// then
-		verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
-		final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
+        // then
+        verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
+        final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
 
-		assertEquals(1L, firstCapturedStatuses.get(0)[0].getNoOfRowsAffected());
-		assertEquals("a", firstCapturedStatuses.get(0)[1].getWarning().getMessage());
-		assertEquals("b", firstCapturedStatuses.get(0)[2].getWarning().getMessage());
-	}
+        assertEquals(1L, firstCapturedStatuses.get(0)[0].getNoOfRowsAffected());
+        assertEquals("a", firstCapturedStatuses.get(0)[1].getWarning().getMessage());
+        assertEquals("b", firstCapturedStatuses.get(0)[2].getWarning().getMessage());
+    }
 
 }

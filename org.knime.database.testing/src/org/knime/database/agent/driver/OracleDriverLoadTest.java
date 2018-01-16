@@ -39,28 +39,28 @@ import org.knime.database.api.agent.driver.DriverDefinition;
 @SuppressWarnings("javadoc")
 public class OracleDriverLoadTest extends AbstractDriverLoadTest {
 
-	@Test
-	public void canLoadLatestOracleDriver() {
-		// when
-		final DBDriverWrapper latestDriver = DRIVER_REGISTRY.getLatestDriver(DBType.ORACLE);
+    @Test
+    public void canLoadLatestOracleDriver() {
+        // when
+        final DBDriverWrapper latestDriver = DRIVER_REGISTRY.getLatestDriver(DBType.ORACLE);
 
-		// then
-		assertThat(latestDriver, CoreMatchers.notNullValue());
-		final DriverDefinition driverDefinition = latestDriver.getDriverDefinition();
-		assertThat(driverDefinition.getName(), containsString("ojdbc7"));
-		assertThat(driverDefinition.getVersion(), is(new Version(12, 1, 0)));
-		assertThat(driverDefinition.getDriverClass(), is("oracle.jdbc.driver.OracleDriver"));
-		assertThat(driverDefinition.getDBType(), is(DBType.ORACLE));
-		assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
-	}
+        // then
+        assertThat(latestDriver, CoreMatchers.notNullValue());
+        final DriverDefinition driverDefinition = latestDriver.getDriverDefinition();
+        assertThat(driverDefinition.getName(), containsString("ojdbc7"));
+        assertThat(driverDefinition.getVersion(), is(new Version(12, 1, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("oracle.jdbc.driver.OracleDriver"));
+        assertThat(driverDefinition.getDBType(), is(DBType.ORACLE));
+        assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
+    }
 
-	@Test
-	public void canLoadOracleDrivers() {
-		// when
-		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.ORACLE);
+    @Test
+    public void canLoadOracleDrivers() {
+        // when
+        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.ORACLE);
 
-		// then
-		assertThat(driverWrappers, Matchers.hasSize(2));
-	}
+        // then
+        assertThat(driverWrappers, Matchers.hasSize(2));
+    }
 
 }

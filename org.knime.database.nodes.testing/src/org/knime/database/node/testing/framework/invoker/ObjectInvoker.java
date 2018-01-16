@@ -30,55 +30,55 @@ import org.knime.core.node.NodeModel;
  * @author Viktor Buria, KNIME
  */
 @SuppressWarnings("javadoc")
-public abstract class ObjectInvoker <T> {
+public abstract class ObjectInvoker<T> {
 
-	protected static final Object[] NO_PARAMETERS = new Object[0];
-	protected static final Class<?>[] NO_PARAMETER_TYPES = new Class[0];
+    protected static final Object[] NO_PARAMETERS = new Object[0];
 
-	private final T m_object;
+    protected static final Class<?>[] NO_PARAMETER_TYPES = new Class[0];
 
-	/**
-	 * Constructor
-	 *
-	 * @param object
-	 *            wrapped {@link NodeModel} instance
-	 */
-	public ObjectInvoker(final T object) {
-		Objects.requireNonNull(object, "input parameter must not be null");
-		m_object = object;
-	}
+    private final T m_object;
 
-	protected Object invokeMethod(final String methodName, final Class<?>[] parameterTypes, final Object[] parameters) throws Throwable {
-		final Method method = findMethod(m_object.getClass(), c -> c.getDeclaredMethod(methodName, parameterTypes));
-		try {
-			return method.invoke(m_object, parameters);
-		} catch (final InvocationTargetException ite) {
-			throw ite.getTargetException();
-		}
-	}
+    /**
+     * Constructor
+     *
+     * @param object wrapped {@link NodeModel} instance
+     */
+    public ObjectInvoker(final T object) {
+        Objects.requireNonNull(object, "input parameter must not be null");
+        m_object = object;
+    }
 
-	/*********************** private members ***********************/
+    protected Object invokeMethod(final String methodName, final Class<?>[] parameterTypes, final Object[] parameters) throws Throwable {
+        final Method method = findMethod(m_object.getClass(), c -> c.getDeclaredMethod(methodName, parameterTypes));
+        try {
+            return method.invoke(m_object, parameters);
+        } catch (final InvocationTargetException ite) {
+            throw ite.getTargetException();
+        }
+    }
 
-	@FunctionalInterface
-	private interface MethodSupplier {
-		Method getMethod(Class<?> clazz) throws NoSuchMethodException, SecurityException;
-	}
+    /*********************** private members ***********************/
 
-	private Method findMethod(final Class<?> lastClazz, final MethodSupplier methodSupplier) throws NoSuchMethodException, SecurityException {
-		Class<?> clazz = lastClazz;
-		NoSuchMethodException noMethodException = null;
-		while (clazz != null) {
-			final Method method;
-			try {
-				method = methodSupplier.getMethod(clazz);
-				method.setAccessible(true);
-				return method;
-			} catch (final NoSuchMethodException e) {
-				noMethodException = e;
-			}
-			clazz = clazz.getSuperclass();
-		}
-		throw noMethodException != null ? noMethodException : new NoSuchMethodException("Can't find method to call");
-	}
+    @FunctionalInterface
+    private interface MethodSupplier {
+        Method getMethod(Class<?> clazz) throws NoSuchMethodException, SecurityException;
+    }
+
+    private Method findMethod(final Class<?> lastClazz, final MethodSupplier methodSupplier) throws NoSuchMethodException, SecurityException {
+        Class<?> clazz = lastClazz;
+        NoSuchMethodException noMethodException = null;
+        while (clazz != null) {
+            final Method method;
+            try {
+                method = methodSupplier.getMethod(clazz);
+                method.setAccessible(true);
+                return method;
+            } catch (final NoSuchMethodException e) {
+                noMethodException = e;
+            }
+            clazz = clazz.getSuperclass();
+        }
+        throw noMethodException != null ? noMethodException : new NoSuchMethodException("Can't find method to call");
+    }
 
 }

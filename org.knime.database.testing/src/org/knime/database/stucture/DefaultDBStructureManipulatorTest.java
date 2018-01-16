@@ -41,100 +41,107 @@ import org.mockito.junit.MockitoRule;
 @SuppressWarnings("javadoc")
 public class DefaultDBStructureManipulatorTest extends AbstractTest {
 
-	@Rule
-	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
+    @Rule
+    public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
-	private DefaultDBStructureManipulator structureManipulator;
+    private DefaultDBStructureManipulator m_structureManipulator;
 
-	private DropTableParameters m_parameters;
+    private DropTableParameters m_parameters;
 
-	@Mock
-	private ConnectionProvider m_connectionProvider;
-	@Mock
-	private Connection m_connection;
-	@Mock
-	private TransactionHandler m_transactionHandler;
-	@Mock
-	private KNIMEDBProperties m_knimedbProperties;
+    @Mock
+    private ConnectionProvider m_connectionProvider;
 
-	@Mock
-	private ExecutionMonitor m_executionMonitor;
+    @Mock
+    private Connection m_connection;
 
-	@Mock
-	private DBStatementManipulator m_statementManipulator;
-	@Mock
-	private DBStatementGenerator m_statementGenerator;
-	@Mock
-	private DBTableStatementCreator m_statmentCreator;
-	private CreateTableParameters m_createTableParameters;
+    @Mock
+    private TransactionHandler m_transactionHandler;
 
-	@Mock
-	private Statement m_statement;
-	@Mock
-	private SQLQuery m_query;
+    @Mock
+    private KNIMEDBProperties m_knimedbProperties;
 
-	@Before
-	public void setUp() throws SQLException {
-		m_createTableParameters = CreateTableParameters
-				.builder(new DBTableName("dummy"), new DBColumn[] { new DBColumn("dummy", "number", false) }, new DBKey[0]).build();
-		when(m_connectionProvider.getConnection()).thenReturn(m_connection);
-		when(m_statementGenerator.getDBTableStatementCreator()).thenReturn(m_statmentCreator);
-		m_parameters = new DropTableParameters(new DBTableName("myTable"), false);
-		final DBSessionParameters sessionParameters = new DBSessionParameters(m_connectionProvider, m_knimedbProperties, m_transactionHandler);
-		structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);
-	}
+    @Mock
+    private ExecutionMonitor m_executionMonitor;
 
-	@Test(expected = CanceledExecutionException.class)
-	public void shouldThrowException_whenDropTableAndExecutionCanceled() throws CanceledExecutionException, SQLException {
-		// given
-		doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
+    @Mock
+    private DBStatementManipulator m_statementManipulator;
 
-		// when
-		structureManipulator.dropTable(m_executionMonitor, m_parameters);
+    @Mock
+    private DBStatementGenerator m_statementGenerator;
 
-		// then
-		verify(m_executionMonitor).checkCanceled();
-	}
+    @Mock
+    private DBTableStatementCreator m_statmentCreator;
 
-	@Test(expected = SQLException.class)
-	public void shouldRollback_whenDropTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
-		// given
-		when(m_statementGenerator.getTableExistsStatement(any(DBTableName.class))).thenReturn(m_query);
-		when(m_statementGenerator.getDropTableStatement(any(DBTableName.class), anyBoolean())).thenReturn(m_query);
-		when(m_connection.createStatement()).thenReturn(m_statement);
-		doThrow(SQLException.class).when(m_connection).commit();
+    private CreateTableParameters m_createTableParameters;
 
-		// when
-		structureManipulator.dropTable(m_executionMonitor, m_parameters);
+    @Mock
+    private Statement m_statement;
 
-		// then
-		verify(m_connection).rollback();
-	}
+    @Mock
+    private SQLQuery m_query;
 
-	@Test(expected = CanceledExecutionException.class)
-	public void shouldThrowException_whenCreateTableAndExecutionCanceled() throws CanceledExecutionException, SQLException {
-		// given
-		doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
+    @Before
+    public void setUp() throws SQLException {
+        m_createTableParameters =
+            CreateTableParameters.builder(new DBTableName("dummy"), new DBColumn[]{new DBColumn("dummy", "number", false)}, new DBKey[0]).build();
+        when(m_connectionProvider.getConnection()).thenReturn(m_connection);
+        when(m_statementGenerator.getDBTableStatementCreator()).thenReturn(m_statmentCreator);
+        m_parameters = new DropTableParameters(new DBTableName("myTable"), false);
+        final DBSessionParameters sessionParameters = new DBSessionParameters(m_connectionProvider, m_knimedbProperties, m_transactionHandler);
+        m_structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);
+    }
 
-		// when
-		structureManipulator.createTable(m_executionMonitor, m_createTableParameters);
+    @Test(expected = CanceledExecutionException.class)
+    public void shouldThrowException_whenDropTableAndExecutionCanceled() throws CanceledExecutionException, SQLException {
+        // given
+        doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
 
-		// then
-		verify(m_executionMonitor).checkCanceled();
-	}
+        // when
+        m_structureManipulator.dropTable(m_executionMonitor, m_parameters);
 
-	@Test(expected = SQLException.class)
-	public void shouldRollback_whenCreateTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
-		// given
-		when(m_connection.createStatement()).thenReturn(m_statement);
-		when(m_statmentCreator.getCreateTableStatment(m_createTableParameters)).thenReturn(m_query);
-		doThrow(SQLException.class).when(m_connection).commit();
+        // then
+        verify(m_executionMonitor).checkCanceled();
+    }
 
-		// when
-		structureManipulator.createTable(m_executionMonitor, m_createTableParameters);
+    @Test(expected = SQLException.class)
+    public void shouldRollback_whenDropTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
+        // given
+        when(m_statementGenerator.getTableExistsStatement(any(DBTableName.class))).thenReturn(m_query);
+        when(m_statementGenerator.getDropTableStatement(any(DBTableName.class), anyBoolean())).thenReturn(m_query);
+        when(m_connection.createStatement()).thenReturn(m_statement);
+        doThrow(SQLException.class).when(m_connection).commit();
 
-		// then
-		verify(m_connection).rollback();
-	}
+        // when
+        m_structureManipulator.dropTable(m_executionMonitor, m_parameters);
+
+        // then
+        verify(m_connection).rollback();
+    }
+
+    @Test(expected = CanceledExecutionException.class)
+    public void shouldThrowException_whenCreateTableAndExecutionCanceled() throws CanceledExecutionException, SQLException {
+        // given
+        doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
+
+        // when
+        m_structureManipulator.createTable(m_executionMonitor, m_createTableParameters);
+
+        // then
+        verify(m_executionMonitor).checkCanceled();
+    }
+
+    @Test(expected = SQLException.class)
+    public void shouldRollback_whenCreateTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
+        // given
+        when(m_connection.createStatement()).thenReturn(m_statement);
+        when(m_statmentCreator.getCreateTableStatment(m_createTableParameters)).thenReturn(m_query);
+        doThrow(SQLException.class).when(m_connection).commit();
+
+        // when
+        m_structureManipulator.createTable(m_executionMonitor, m_createTableParameters);
+
+        // then
+        verify(m_connection).rollback();
+    }
 
 }

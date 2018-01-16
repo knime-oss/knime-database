@@ -11,22 +11,22 @@ import org.knime.database.api.agent.KNIMEDBProperties;
  */
 public class OracleDBValidator extends DefaultDBValidator {
 
-	/**
-	 * Constructor for class OracleDBValidator.
-	 *
-	 * @param connection
-	 * @throws SQLException
-	 */
-	public OracleDBValidator(final Connection connection) throws SQLException {
-		super(connection);
-	}
+    /**
+     * Constructor for class OracleDBValidator.
+     *
+     * @param connection
+     * @throws SQLException
+     */
+    public OracleDBValidator(final Connection connection) throws SQLException {
+        super(connection);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public String getValidationQuery() {
-		return KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES.getValidateConnectionQuery().getQuery();
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getValidationQuery() {
+        return KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES.getValidateConnectionQuery().getQuery();
+    }
 
 }

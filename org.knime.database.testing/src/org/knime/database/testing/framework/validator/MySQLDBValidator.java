@@ -29,37 +29,37 @@ import java.sql.Statement;
  */
 public class MySQLDBValidator extends DefaultDBValidator {
 
-	/**
-	 * Constructor for class MySQLDBValidator.
-	 * 
-	 * @param connection
-	 * @throws SQLException
-	 */
-	public MySQLDBValidator(Connection connection) throws SQLException {
-		super(connection);
-	}
+    /**
+     * Constructor for class MySQLDBValidator.
+     * 
+     * @param connection
+     * @throws SQLException
+     */
+    public MySQLDBValidator(Connection connection) throws SQLException {
+        super(connection);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
 
-		String mySQLWhereClause = whereClause.replace("\"", "`");
-		String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), mySQLWhereClause);
+        String mySQLWhereClause = whereClause.replace("\"", "`");
+        String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), mySQLWhereClause);
 
-		try (Statement stmt = m_connection.createStatement(); ResultSet rs = stmt.executeQuery(query)) {
-			int count = 0;
-			while (rs.next()) {
-				count++;
-			}
-			return count;
-		}
-	}
+        try (Statement stmt = m_connection.createStatement(); ResultSet rs = stmt.executeQuery(query)) {
+            int count = 0;
+            while (rs.next()) {
+                count++;
+            }
+            return count;
+        }
+    }
 
-	@Override
-	protected String quoteIdentifier(String identifier) {
-		return "`" + identifier + "`";
-	}
+    @Override
+    protected String quoteIdentifier(String identifier) {
+        return "`" + identifier + "`";
+    }
 
 }

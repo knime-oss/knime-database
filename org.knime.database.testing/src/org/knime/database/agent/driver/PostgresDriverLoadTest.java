@@ -39,22 +39,22 @@ import org.knime.database.api.agent.driver.DriverDefinition;
 @SuppressWarnings("javadoc")
 public class PostgresDriverLoadTest extends AbstractDriverLoadTest {
 
-	@Test
-	public void canLoadPostgresDriver() {
-		// when
-		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.POSTGRES);
+    @Test
+    public void canLoadPostgresDriver() {
+        // when
+        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.POSTGRES);
 
-		// then
-		assertThat(driverWrappers, Matchers.hasSize(1));
-		final DBDriverWrapper driverWrapper = driverWrappers.get(0);
-		assertThat(driverWrapper, notNullValue());
-		assertThat(driverWrapper.getDriver(), notNullValue());
-		final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-		assertThat(driverDefinition.getName(), containsString("PostgreSQL"));
-		assertThat(driverDefinition.getVersion(), is(new Version(9, 4, 0)));
-		assertThat(driverDefinition.getDriverClass(), is("org.postgresql.Driver"));
-		assertThat(driverDefinition.getDBType(), is(DBType.POSTGRES));
-		assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
-	}
+        // then
+        assertThat(driverWrappers, Matchers.hasSize(1));
+        final DBDriverWrapper driverWrapper = driverWrappers.get(0);
+        assertThat(driverWrapper, notNullValue());
+        assertThat(driverWrapper.getDriver(), notNullValue());
+        final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        assertThat(driverDefinition.getName(), containsString("PostgreSQL"));
+        assertThat(driverDefinition.getVersion(), is(new Version(9, 4, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("org.postgresql.Driver"));
+        assertThat(driverDefinition.getDBType(), is(DBType.POSTGRES));
+        assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
+    }
 
 }

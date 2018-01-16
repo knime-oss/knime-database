@@ -27,57 +27,57 @@ import org.knime.database.api.agent.driver.DriverRegistry;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.Database.DatabaseBuilder;
 
-@SuppressWarnings({ "unchecked", "rawtypes" })
+@SuppressWarnings({"unchecked", "rawtypes"})
 abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> implements DatabaseBuilder<B, D> {
 
-	protected static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
+    protected static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
 
-	protected final DBType m_dbType;
+    protected final DBType m_dbType;
 
-	protected final Properties m_jdbcProperties = new Properties();
+    protected final Properties m_jdbcProperties = new Properties();
 
-	protected String m_initialScript;
+    protected String m_initialScript;
 
-	/**
-	 * Constructor for the {@link AbstractBuilder} class.
-	 *
-	 * @param dbType
-	 * @param user
-	 * @param password
-	 */
-	public AbstractBuilder(final DBType dbType, final String user, final String password) {
-		m_dbType = dbType;
-		withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_USER, user);
-		withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_PASSWORD, password);
-	}
+    /**
+     * Constructor for the {@link AbstractBuilder} class.
+     *
+     * @param dbType
+     * @param user
+     * @param password
+     */
+    public AbstractBuilder(final DBType dbType, final String user, final String password) {
+        m_dbType = dbType;
+        withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_USER, user);
+        withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_PASSWORD, password);
+    }
 
-	@Override
-	public B withUser(final String user) {
-		Objects.requireNonNull(user);
-		withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_USER, user);
-		return (B) this;
-	}
+    @Override
+    public B withUser(final String user) {
+        Objects.requireNonNull(user);
+        withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_USER, user);
+        return (B)this;
+    }
 
-	@Override
-	public B withPassword(final String password) {
-		Objects.requireNonNull(password);
-		withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_PASSWORD, password);
-		return (B) this;
-	}
+    @Override
+    public B withPassword(final String password) {
+        Objects.requireNonNull(password);
+        withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_PASSWORD, password);
+        return (B)this;
+    }
 
-	@Override
-	public B withJdbcProperty(final String key, final String value) {
-		Objects.requireNonNull(key);
-		Objects.requireNonNull(value);
-		m_jdbcProperties.put(key, value);
-		return (B) this;
-	}
+    @Override
+    public B withJdbcProperty(final String key, final String value) {
+        Objects.requireNonNull(key);
+        Objects.requireNonNull(value);
+        m_jdbcProperties.put(key, value);
+        return (B)this;
+    }
 
-	@Override
-	public B withInitialScript(final String script) {
-		Objects.requireNonNull(script);
-		m_initialScript = script;
-		return (B) this;
-	}
+    @Override
+    public B withInitialScript(final String script) {
+        Objects.requireNonNull(script);
+        m_initialScript = script;
+        return (B)this;
+    }
 
 }

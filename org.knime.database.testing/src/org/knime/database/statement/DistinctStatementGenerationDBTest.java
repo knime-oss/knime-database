@@ -53,91 +53,91 @@ import org.knime.database.writer.DefaultRowInput;
  * 
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
-@SuppressWarnings({ "javadoc", "boxing" })
+@SuppressWarnings({"javadoc", "boxing"})
 public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTest {
 
-	/**
-	 * Constructor for class PivotStatementGeneratorTest.
-	 * 
-	 * @param testsetName
-	 * @param database
-	 */
-	public DistinctStatementGenerationDBTest(String testsetName, Database<?> database) {
-		super(testsetName, database);
-	}
+    /**
+     * Constructor for class PivotStatementGeneratorTest.
+     * 
+     * @param testsetName
+     * @param database
+     */
+    public DistinctStatementGenerationDBTest(String testsetName, Database<?> database) {
+        super(testsetName, database);
+    }
 
-	@Test(expected = IllegalArgumentException.class)
-	public void failToGenerateDistinctStatement_WithoutColumn() throws Exception {
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+    @Test(expected = IllegalArgumentException.class)
+    public void failToGenerateDistinctStatement_WithoutColumn() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			SQLQuery query = new SQLQuery("SELECT * FROM users");
+            SQLQuery query = new SQLQuery("SELECT * FROM users");
 
-			// when
-			session.getDBStatementGenerator().createDistinctSelectFromQuery(query);
-		}
-	}
+            // when
+            session.getDBStatementGenerator().createDistinctSelectFromQuery(query);
+        }
+    }
 
-	@Test
-	public void canGenerateDistinctStatement_WithOneColumn() throws Exception {
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+    @Test
+    public void canGenerateDistinctStatement_WithOneColumn() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			createTableAndInsertValues(session);
+            createTableAndInsertValues(session);
 
-			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("users"));
+            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("users"));
 
-			// when
-			SQLQuery distinctQuery = session.getDBStatementGenerator().createDistinctSelectFromQuery(query, "name");
+            // when
+            SQLQuery distinctQuery = session.getDBStatementGenerator().createDistinctSelectFromQuery(query, "name");
 
-			// then
-			assertSelectCount(session, distinctQuery, 2);
-		}
-	}
+            // then
+            assertSelectCount(session, distinctQuery, 2);
+        }
+    }
 
-	@Test
-	public void canGenerateDistinctStatement_WithMoreThanOneColumns() throws Exception {
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+    @Test
+    public void canGenerateDistinctStatement_WithMoreThanOneColumns() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			createTableAndInsertValues(session);
+            createTableAndInsertValues(session);
 
-			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("users"));
+            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("users"));
 
-			// when
-			SQLQuery distinctQuery = session.getDBStatementGenerator().createDistinctSelectFromQuery(query, "name", "age");
+            // when
+            SQLQuery distinctQuery = session.getDBStatementGenerator().createDistinctSelectFromQuery(query, "name", "age");
 
-			// then
-			assertSelectCount(session, distinctQuery, 4);
-		}
-	}
+            // then
+            assertSelectCount(session, distinctQuery, 4);
+        }
+    }
 
-	private void createTableAndInsertValues(final DBSession session) throws CanceledExecutionException, SQLException, ExecutionException, IOException {
-		final DBTableName table = new DBTableName("users");
-		final DBColumn[] columns = { new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true) };
-		final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
-		final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-		session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+    private void createTableAndInsertValues(final DBSession session) throws CanceledExecutionException, SQLException, ExecutionException, IOException {
+        final DBTableName table = new DBTableName("users");
+        final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};
+        final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "distinct.csv");
-		final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-		final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
+        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "distinct.csv");
+        final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+        final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
 
-		final DBWriter dbWriter = session.getDBWriter();
-		dbWriter.insert(executionMonitor, table, insertParameters);
-		int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
-		Assert.assertThat(actualRowNumbers, Matchers.is(5));
-	}
+        final DBWriter dbWriter = session.getDBWriter();
+        dbWriter.insert(executionMonitor, table, insertParameters);
+        int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+        Assert.assertThat(actualRowNumbers, Matchers.is(5));
+    }
 
-	private void assertSelectCount(CloseableDBSession session, SQLQuery distinctQuery, final int expectedCount) throws SQLException {
-		String countQuery = String.format("SELECT COUNT(*) FROM ( %s ) T", distinctQuery.getQuery());
-		try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement(); ResultSet rs = stmt.executeQuery(countQuery);) {
-			rs.next();
-			int count = rs.getInt(1);
-			Assert.assertThat(count, Matchers.is(expectedCount));
-		}
-	}
+    private void assertSelectCount(CloseableDBSession session, SQLQuery distinctQuery, final int expectedCount) throws SQLException {
+        String countQuery = String.format("SELECT COUNT(*) FROM ( %s ) T", distinctQuery.getQuery());
+        try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement(); ResultSet rs = stmt.executeQuery(countQuery);) {
+            rs.next();
+            int count = rs.getInt(1);
+            Assert.assertThat(count, Matchers.is(expectedCount));
+        }
+    }
 
 }

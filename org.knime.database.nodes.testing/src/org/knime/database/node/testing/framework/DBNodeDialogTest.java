@@ -33,25 +33,25 @@ import org.knime.database.node.testing.framework.helper.DBHelper;
  */
 public abstract class DBNodeDialogTest<D extends NodeDialogPane, M extends NodeModel> extends NodeDialogTest<D, M> {
 
-	/**
-	 * Default Session ID for tests
-	 */
-	protected static final DBSessionID SESSION_ID = DBHelper.SESSION_ID;
+    /**
+     * Default Session ID for tests
+     */
+    protected static final DBSessionID SESSION_ID = DBHelper.SESSION_ID;
 
-	/**
-	 * Remove session from the Session Cache and drop all tables in Database
-	 *
-	 * @throws SQLException
-	 */
-	@After
-	public void tearDownDatabase() throws SQLException {
-		DBHelper.disposeDatabase();
-	}
+    /**
+     * Remove session from the Session Cache and drop all tables in Database
+     *
+     * @throws SQLException
+     */
+    @After
+    public void tearDownDatabase() throws SQLException {
+        DBHelper.disposeDatabase();
+    }
 
-	/**
-	 * Register default DB Session for testing purpose
-	 */
-	protected void registerDBSession() {
-		DBHelper.registerDBSession();
-	}
+    /**
+     * Register default DB Session for testing purpose
+     */
+    protected void registerDBSession() {
+        DBHelper.registerDBSession();
+    }
 }

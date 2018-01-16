@@ -68,253 +68,253 @@ import org.knime.database.writer.DefaultRowInput;
  * 
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
-@SuppressWarnings({ "javadoc", "boxing" })
+@SuppressWarnings({"javadoc", "boxing"})
 public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest {
 
-	/**
-	 * Constructor for class PivotStatementGeneratorTest.
-	 * 
-	 * @param testsetName
-	 * @param database
-	 */
-	public GroupByStatementGenerationDBTest(String testsetName, Database<?> database) {
-		super(testsetName, database);
-	}
+    /**
+     * Constructor for class PivotStatementGeneratorTest.
+     * 
+     * @param testsetName
+     * @param database
+     */
+    public GroupByStatementGenerationDBTest(String testsetName, Database<?> database) {
+        super(testsetName, database);
+    }
 
-	@Test
-	public void canGenerateGroupByStatement_WithoutValuesInDB_WithCountStar() throws Exception {
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+    @Test
+    public void canGenerateGroupByStatement_WithoutValuesInDB_WithCountStar() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			DBTableName table = new DBTableName("dailyincome");
+            DBTableName table = new DBTableName("dailyincome");
 
-			DBColumn[] columns = { new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true),
-					new DBColumn("incomeamount", "INTEGER", true) };
-			CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
-			ExecutionMonitor executionMonitor = new ExecutionMonitor();
-			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+            DBColumn[] columns =
+                {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
+            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+            ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
 
-			final List<String> groupByColumns = Arrays.asList("vendorid");
+            final List<String> groupByColumns = Arrays.asList("vendorid");
 
-			final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
-			aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
+            final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
 
-			GroupByParameters groupByParameters = new GroupByParameters(query, table, groupByColumns, true, "countStarColumnName", aggregationValues,
-					groupByColName);
+            GroupByParameters groupByParameters =
+                new GroupByParameters(query, table, groupByColumns, true, "countStarColumnName", aggregationValues, groupByColName);
 
-			// when
-			SQLQuery groupByQuery = session.getDBStatementGenerator().createGroupByStatement(groupByParameters);
+            // when
+            SQLQuery groupByQuery = session.getDBStatementGenerator().createGroupByStatement(groupByParameters);
 
-			// then
-			try (Connection connection = session.getConnection();
-					Statement stmt = connection.createStatement();
-					ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
+            // then
+            try (Connection connection = session.getConnection();
+                    Statement stmt = connection.createStatement();
+                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
 
-				ResultSetMetaData metadata = rs.getMetaData();
+                ResultSetMetaData metadata = rs.getMetaData();
 
-				int columnCount = metadata.getColumnCount();
+                int columnCount = metadata.getColumnCount();
 
-				assertThat(columnCount, CoreMatchers.is(3));
-				assertThat(metadata.getColumnName(2), CoreMatchers.containsString("countStarColumnName"));
-			}
-		}
-	}
+                assertThat(columnCount, CoreMatchers.is(3));
+                assertThat(metadata.getColumnName(2), CoreMatchers.containsString("countStarColumnName"));
+            }
+        }
+    }
 
-	@Test
-	public void canGenerateGroupByStatement_WithoutValuesInDB_WithoutCountStar() throws Exception {
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+    @Test
+    public void canGenerateGroupByStatement_WithoutValuesInDB_WithoutCountStar() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			DBTableName table = new DBTableName("dailyincome");
+            DBTableName table = new DBTableName("dailyincome");
 
-			DBColumn[] columns = { new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true),
-					new DBColumn("incomeamount", "INTEGER", true) };
-			CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
-			ExecutionMonitor executionMonitor = new ExecutionMonitor();
-			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+            DBColumn[] columns =
+                {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
+            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+            ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
 
-			final List<String> groupByColumns = Arrays.asList("vendorid");
+            final List<String> groupByColumns = Arrays.asList("vendorid");
 
-			final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
-			aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
+            final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
 
-			GroupByParameters groupByParameters = new GroupByParameters(query, table, groupByColumns, false, "notImportantValue", aggregationValues,
-					groupByColName);
+            GroupByParameters groupByParameters =
+                new GroupByParameters(query, table, groupByColumns, false, "notImportantValue", aggregationValues, groupByColName);
 
-			// when
-			SQLQuery groupByQuery = session.getDBStatementGenerator().createGroupByStatement(groupByParameters);
+            // when
+            SQLQuery groupByQuery = session.getDBStatementGenerator().createGroupByStatement(groupByParameters);
 
-			// then
-			try (Connection connection = session.getConnection();
-					Statement stmt = connection.createStatement();
-					ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
+            // then
+            try (Connection connection = session.getConnection();
+                    Statement stmt = connection.createStatement();
+                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
 
-				ResultSetMetaData metadata = rs.getMetaData();
+                ResultSetMetaData metadata = rs.getMetaData();
 
-				int columnCount = metadata.getColumnCount();
+                int columnCount = metadata.getColumnCount();
 
-				assertThat(columnCount, CoreMatchers.is(2));
-				assertFalse(metadata.getColumnName(2).contains("countStarColumnName"));
-			}
-		}
-	}
+                assertThat(columnCount, CoreMatchers.is(2));
+                assertFalse(metadata.getColumnName(2).contains("countStarColumnName"));
+            }
+        }
+    }
 
-	@Test
-	public void canGenerateGroupByStatement_WithValuesInDB_WithCountStar() throws Exception {
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+    @Test
+    public void canGenerateGroupByStatement_WithValuesInDB_WithCountStar() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			DBTableName table = new DBTableName("dailyincome");
+            DBTableName table = new DBTableName("dailyincome");
 
-			DBColumn[] columns = { new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true),
-					new DBColumn("incomeamount", "INTEGER", true) };
-			CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
-			ExecutionMonitor executionMonitor = new ExecutionMonitor();
-			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+            DBColumn[] columns =
+                {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
+            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+            ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-			insertData(session, table, executionMonitor);
+            insertData(session, table, executionMonitor);
 
-			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
 
-			final List<String> groupByColumns = Arrays.asList("vendorid");
+            final List<String> groupByColumns = Arrays.asList("vendorid");
 
-			final DBAggregationFunctionFactory maxFunction = new MaxDBAggregationFunction.Factory();
+            final DBAggregationFunctionFactory maxFunction = new MaxDBAggregationFunction.Factory();
 
-			final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
-			aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
-			aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
+            aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
+            final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
 
-			GroupByParameters groupByParameters = new GroupByParameters(query, table, groupByColumns, true, "countStarColumnName", aggregationValues,
-					groupByColName);
+            GroupByParameters groupByParameters =
+                new GroupByParameters(query, table, groupByColumns, true, "countStarColumnName", aggregationValues, groupByColName);
 
-			// when
-			SQLQuery groupByQuery = session.getDBStatementGenerator().createGroupByStatement(groupByParameters);
+            // when
+            SQLQuery groupByQuery = session.getDBStatementGenerator().createGroupByStatement(groupByParameters);
 
-			// then
-			try (Connection connection = session.getConnection();
-					Statement stmt = connection.createStatement();
-					ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
+            // then
+            try (Connection connection = session.getConnection();
+                    Statement stmt = connection.createStatement();
+                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
 
-				ResultSetMetaData metadata = rs.getMetaData();
+                ResultSetMetaData metadata = rs.getMetaData();
 
-				int columnCount = metadata.getColumnCount();
+                int columnCount = metadata.getColumnCount();
 
-				assertThat(columnCount, CoreMatchers.is(4));
-				assertThat(metadata.getColumnName(2), CoreMatchers.containsString("countStarColumnName"));
-				assertThat(metadata.getColumnName(4), CoreMatchers.containsString("incomeamount"));
+                assertThat(columnCount, CoreMatchers.is(4));
+                assertThat(metadata.getColumnName(2), CoreMatchers.containsString("countStarColumnName"));
+                assertThat(metadata.getColumnName(4), CoreMatchers.containsString("incomeamount"));
 
-				Object[][] values = readDataWithNameReordering(rs, columnCount);
+                Object[][] values = readDataWithNameReordering(rs, columnCount);
 
-				assertThat(values[1][0], CoreMatchers.is("SPIKE"));
-				assertThat(values[0][1], CoreMatchers.is(7));
-				assertThat(values[2][2], CoreMatchers.is(900));
-				assertThat(values[1][3], CoreMatchers.is(315));
+                assertThat(values[1][0], CoreMatchers.is("SPIKE"));
+                assertThat(values[0][1], CoreMatchers.is(7));
+                assertThat(values[2][2], CoreMatchers.is(900));
+                assertThat(values[1][3], CoreMatchers.is(315));
 
-			}
-		}
-	}
+            }
+        }
+    }
 
-	@Test
-	public void canGenerateGroupByStatement_WithValuesInDB_WithoutCountStar() throws Exception {
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+    @Test
+    public void canGenerateGroupByStatement_WithValuesInDB_WithoutCountStar() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			DBTableName table = new DBTableName("dailyincome");
+            DBTableName table = new DBTableName("dailyincome");
 
-			DBColumn[] columns = { new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true),
-					new DBColumn("incomeamount", "INTEGER", true) };
-			CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
-			ExecutionMonitor executionMonitor = new ExecutionMonitor();
-			session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+            DBColumn[] columns =
+                {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
+            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+            ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-			insertData(session, table, executionMonitor);
+            insertData(session, table, executionMonitor);
 
-			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
 
-			final List<String> groupByColumns = Arrays.asList("vendorid");
+            final List<String> groupByColumns = Arrays.asList("vendorid");
 
-			final DBAggregationFunctionFactory maxFunction = new MaxDBAggregationFunction.Factory();
+            final DBAggregationFunctionFactory maxFunction = new MaxDBAggregationFunction.Factory();
 
-			final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
-			aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
-			aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
+            aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-			final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
+            final GroupByColumnNameGenerator groupByColName = new DefaultGroupByColumnNameGenerator(AGGREGATION_METHOD_COLUMN_NAME);
 
-			GroupByParameters groupByParameters = new GroupByParameters(query, table, groupByColumns, false, "countStarColumnName", aggregationValues,
-					groupByColName);
+            GroupByParameters groupByParameters =
+                new GroupByParameters(query, table, groupByColumns, false, "countStarColumnName", aggregationValues, groupByColName);
 
-			// when
-			SQLQuery groupByQuery = session.getDBStatementGenerator().createGroupByStatement(groupByParameters);
+            // when
+            SQLQuery groupByQuery = session.getDBStatementGenerator().createGroupByStatement(groupByParameters);
 
-			// then
-			try (Connection connection = session.getConnection();
-					Statement stmt = connection.createStatement();
-					ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
+            // then
+            try (Connection connection = session.getConnection();
+                    Statement stmt = connection.createStatement();
+                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
 
-				ResultSetMetaData metadata = rs.getMetaData();
+                ResultSetMetaData metadata = rs.getMetaData();
 
-				int columnCount = metadata.getColumnCount();
+                int columnCount = metadata.getColumnCount();
 
-				assertThat(columnCount, CoreMatchers.is(3));
-				assertFalse(metadata.getColumnName(2).contains("countStarColumnName"));
-				assertThat(metadata.getColumnName(3), CoreMatchers.containsString("incomeamount"));
+                assertThat(columnCount, CoreMatchers.is(3));
+                assertFalse(metadata.getColumnName(2).contains("countStarColumnName"));
+                assertThat(metadata.getColumnName(3), CoreMatchers.containsString("incomeamount"));
 
-				Object[][] values = readDataWithNameReordering(rs, columnCount);
+                Object[][] values = readDataWithNameReordering(rs, columnCount);
 
-				assertThat(values[1][0], CoreMatchers.is("SPIKE"));
-				assertThat(values[2][1], CoreMatchers.is(900));
-				assertThat(values[1][2], CoreMatchers.is(315));
+                assertThat(values[1][0], CoreMatchers.is("SPIKE"));
+                assertThat(values[2][1], CoreMatchers.is(900));
+                assertThat(values[1][2], CoreMatchers.is(315));
 
-			}
-		}
-	}
+            }
+        }
+    }
 
-	private void insertData(final CloseableDBSession session, DBTableName table, ExecutionMonitor executionMonitor)
-			throws IOException, SQLException, CanceledExecutionException, ExecutionException {
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
-		final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-		final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
+    private void insertData(final CloseableDBSession session, DBTableName table, ExecutionMonitor executionMonitor)
+        throws IOException, SQLException, CanceledExecutionException, ExecutionException {
+        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
+        final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+        final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
 
-		final DBWriter dbWriter = session.getDBWriter();
-		dbWriter.insert(executionMonitor, table, insertParameters);
-		int actualRowNumbers = m_database.getValidator().queryRowNumbers("dailyincome", "");
-		Assert.assertThat(actualRowNumbers, Matchers.is(28));
-	}
+        final DBWriter dbWriter = session.getDBWriter();
+        dbWriter.insert(executionMonitor, table, insertParameters);
+        int actualRowNumbers = m_database.getValidator().queryRowNumbers("dailyincome", "");
+        Assert.assertThat(actualRowNumbers, Matchers.is(28));
+    }
 
-	private Object[][] readDataWithNameReordering(ResultSet rs, int columnCount) throws SQLException {
+    private Object[][] readDataWithNameReordering(ResultSet rs, int columnCount) throws SQLException {
 
-		Object[][] values = new Object[3][columnCount];
+        Object[][] values = new Object[3][columnCount];
 
-		List<String> nameOrders = Arrays.asList("JOHNS", "SPIKE", "FREDS");
+        List<String> nameOrders = Arrays.asList("JOHNS", "SPIKE", "FREDS");
 
-		while (rs.next()) {
+        while (rs.next()) {
 
-			String name = rs.getString(1);
-			int index = nameOrders.indexOf(name);
-			values[index][0] = rs.getString(1);
+            String name = rs.getString(1);
+            int index = nameOrders.indexOf(name);
+            values[index][0] = rs.getString(1);
 
-			for (int j = 1; j < columnCount; j++) {
-				values[index][j] = rs.getInt(j + 1);
-			}
+            for (int j = 1; j < columnCount; j++) {
+                values[index][j] = rs.getInt(j + 1);
+            }
 
-		}
+        }
 
-		return values;
-	}
+        return values;
+    }
 
 }

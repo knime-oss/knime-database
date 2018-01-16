@@ -25,20 +25,20 @@ package org.knime.database;
 @SuppressWarnings("javadoc")
 public class TestResources {
 
-	private static final String CSV_DIR = "src/csv/";
+    private static final String CSV_DIR = "src/csv/";
 
-	private static final String FUNCTIONAL = "functional/";
+    private static final String FUNCTIONAL = "functional/";
 
-	private static final String DATABASE_WRITER = "database_writer/";
+    private static final String DATABASE_WRITER = "database_writer/";
 
-	public static final String DB_WRITER_SINGLE_CSV_PATH = CSV_DIR + FUNCTIONAL + DATABASE_WRITER + "single/";
+    public static final String DB_WRITER_SINGLE_CSV_PATH = CSV_DIR + FUNCTIONAL + DATABASE_WRITER + "single/";
 
-	public static final String DB_WRITER_BATCH_CSV_PATH = CSV_DIR + FUNCTIONAL + DATABASE_WRITER + "batch/";
+    public static final String DB_WRITER_BATCH_CSV_PATH = CSV_DIR + FUNCTIONAL + DATABASE_WRITER + "batch/";
 
-	public static final String DB_WRITER_NO_CAT_CSV_PATH = CSV_DIR + FUNCTIONAL + DATABASE_WRITER + "not_categorized/";
+    public static final String DB_WRITER_NO_CAT_CSV_PATH = CSV_DIR + FUNCTIONAL + DATABASE_WRITER + "not_categorized/";
 
-	public static final String DB_WRITER_EXECUTOR_CSV_PATH = CSV_DIR + "database_writer_executor/";
+    public static final String DB_WRITER_EXECUTOR_CSV_PATH = CSV_DIR + "database_writer_executor/";
 
-	public static final String DB_STATEMENT_GENERATION_CSV_PATH = CSV_DIR + "statement_generation/";
+    public static final String DB_STATEMENT_GENERATION_CSV_PATH = CSV_DIR + "statement_generation/";
 
 }

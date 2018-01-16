@@ -32,46 +32,46 @@ import org.knime.database.api.DBType;
 @RunWith(Parameterized.class)
 public abstract class AbstractParametrizedDBTest extends AbstractTest {
 
-	@Parameters(name = "{index}: {0}")
-	public static Iterable<Object[]> data() throws SQLException {
-		return generateData(database -> database.getDbType().getDescription());
-	}
+    @Parameters(name = "{index}: {0}")
+    public static Iterable<Object[]> data() throws SQLException {
+        return generateData(database -> database.getDbType().getDescription());
+    }
 
-	private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction) throws SQLException {
-		final Database<?>[] databases = DatabaseRegistry.getSupportedDatabases();
-		final Object[][] data = new Object[databases.length][2];
-		for (int i = 0; i < databases.length; i++) {
-			final Database<?> database = databases[i];
-			data[i][0] = testsetNameFunction.apply(database);
-			data[i][1] = database;
-		}
+    private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction) throws SQLException {
+        final Database<?>[] databases = DatabaseRegistry.getSupportedDatabases();
+        final Object[][] data = new Object[databases.length][2];
+        for (int i = 0; i < databases.length; i++) {
+            final Database<?> database = databases[i];
+            data[i][0] = testsetNameFunction.apply(database);
+            data[i][1] = database;
+        }
 
-		return Arrays.asList(data);
-	}
+        return Arrays.asList(data);
+    }
 
-	protected final Database<?> m_database;
+    protected final Database<?> m_database;
 
-	protected final DBType m_type;
+    protected final DBType m_type;
 
-	protected final DBValidator m_validator;
+    protected final DBValidator m_validator;
 
-	/**
-	 * Constructor for class AbstractParametrizedDBTest.
-	 *
-	 * @param testsetName
-	 * @param database
-	 */
-	public AbstractParametrizedDBTest(final String testsetName, final Database<?> database) {
-		m_database = database;
-		m_type = database.getDbType();
-		m_validator = m_database.getValidator();
-	}
+    /**
+     * Constructor for class AbstractParametrizedDBTest.
+     *
+     * @param testsetName
+     * @param database
+     */
+    public AbstractParametrizedDBTest(final String testsetName, final Database<?> database) {
+        m_database = database;
+        m_type = database.getDbType();
+        m_validator = m_database.getValidator();
+    }
 
-	@After
-	public void resetDatabses() throws SQLException {
-		if (m_database != null) {
-			m_database.reset();
-		}
-	}
+    @After
+    public void resetDatabses() throws SQLException {
+        if (m_database != null) {
+            m_database.reset();
+        }
+    }
 
 }

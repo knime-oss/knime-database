@@ -69,163 +69,163 @@ import org.knime.database.writer.DefaultRowInput;
  * 
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
-@SuppressWarnings({ "javadoc", "boxing" })
+@SuppressWarnings({"javadoc", "boxing"})
 public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 
-	/**
-	 * Constructor for class PivotStatementGeneratorTest.
-	 * 
-	 * @param testsetName
-	 * @param database
-	 */
-	public PivotStatementGeneratorDBTest(String testsetName, Database<?> database) {
-		super(testsetName, database);
-	}
+    /**
+     * Constructor for class PivotStatementGeneratorTest.
+     * 
+     * @param testsetName
+     * @param database
+     */
+    public PivotStatementGeneratorDBTest(String testsetName, Database<?> database) {
+        super(testsetName, database);
+    }
 
-	@Test
-	public void canGenerateTheRightPivotStatement_WithoutValues() throws Exception {
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+    @Test
+    public void canGenerateTheRightPivotStatement_WithoutValues() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			DBTableName table = new DBTableName("dailyincome");
-			ExecutionMonitor executionMonitor = new ExecutionMonitor();
-			createTable(session, executionMonitor, table);
+            DBTableName table = new DBTableName("dailyincome");
+            ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            createTable(session, executionMonitor, table);
 
-			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
 
-			final List<String> groupByColumns = Arrays.asList("vendorid");
+            final List<String> groupByColumns = Arrays.asList("vendorid");
 
-			SQLQuery metadataQuery = new SQLQuery(
-					"SELECT " + statementManipulator.quoteIdentifier("incomeday") + " FROM " + statementManipulator.quoteIdentifier("dailyincome"));
-			DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(executionMonitor, metadataQuery);
+            SQLQuery metadataQuery =
+                new SQLQuery("SELECT " + statementManipulator.quoteIdentifier("incomeday") + " FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(executionMonitor, metadataQuery);
 
-			DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
-			DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
+            DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
+            DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
 
-			final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
-			pivotElements.put(columnSpec, new HashSet<>());
+            final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
+            pivotElements.put(columnSpec, new HashSet<>());
 
-			final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
-			aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-			final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
+            final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
 
-			PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
+            PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
 
-			// when
-			SQLQuery pivotQuery = session.getDBStatementGenerator().createPivotStatement(pivotParameters);
+            // when
+            SQLQuery pivotQuery = session.getDBStatementGenerator().createPivotStatement(pivotParameters);
 
-			// then
-			try (Connection connection = session.getConnection();
-					Statement stmt = connection.createStatement();
-					ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
+            // then
+            try (Connection connection = session.getConnection();
+                    Statement stmt = connection.createStatement();
+                    ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
 
-				ResultSetMetaData metadata = rs.getMetaData();
+                ResultSetMetaData metadata = rs.getMetaData();
 
-				int columnCount = metadata.getColumnCount();
+                int columnCount = metadata.getColumnCount();
 
-				assertThat(columnCount, CoreMatchers.is(1));
-				assertThat(metadata.getColumnName(1), CoreMatchers.containsString("vendorid"));
-			}
-		}
-	}
+                assertThat(columnCount, CoreMatchers.is(1));
+                assertThat(metadata.getColumnName(1), CoreMatchers.containsString("vendorid"));
+            }
+        }
+    }
 
-	@Test
-	public void canGenerateTheRightPivotStatement() throws Exception {
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+    @Test
+    public void canGenerateTheRightPivotStatement() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			DBTableName table = new DBTableName("dailyincome");
-			ExecutionMonitor executionMonitor = new ExecutionMonitor();
-			createTable(session, executionMonitor, table);
+            DBTableName table = new DBTableName("dailyincome");
+            ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            createTable(session, executionMonitor, table);
 
-			final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
-			final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-			final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
+            final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
+            final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
 
-			final DBWriter dbWriter = session.getDBWriter();
-			dbWriter.insert(executionMonitor, table, insertParameters);
-			int actualRowNumbers = m_database.getValidator().queryRowNumbers("dailyincome", "");
-			Assert.assertThat(actualRowNumbers, Matchers.is(28));
+            final DBWriter dbWriter = session.getDBWriter();
+            dbWriter.insert(executionMonitor, table, insertParameters);
+            int actualRowNumbers = m_database.getValidator().queryRowNumbers("dailyincome", "");
+            Assert.assertThat(actualRowNumbers, Matchers.is(28));
 
-			DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-			SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
 
-			final List<String> groupByColumns = Arrays.asList("vendorid");
+            final List<String> groupByColumns = Arrays.asList("vendorid");
 
-			SQLQuery metadataQuery = new SQLQuery(
-					"SELECT " + statementManipulator.quoteIdentifier("incomeday") + " FROM " + statementManipulator.quoteIdentifier("dailyincome"));
-			DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(executionMonitor, metadataQuery);
+            SQLQuery metadataQuery =
+                new SQLQuery("SELECT " + statementManipulator.quoteIdentifier("incomeday") + " FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(executionMonitor, metadataQuery);
 
-			DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
-			DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
+            DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
+            DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
 
-			final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
-			pivotElements.put(columnSpec, new HashSet<>(Arrays.asList("THU", "TUE", "WED", "SAT", "FRI", "SUN", "MON")));
+            final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
+            pivotElements.put(columnSpec, new HashSet<>(Arrays.asList("THU", "TUE", "WED", "SAT", "FRI", "SUN", "MON")));
 
-			final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
-			aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-			final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
+            final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
 
-			PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
+            PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
 
-			// when
-			SQLQuery pivotQuery = session.getDBStatementGenerator().createPivotStatement(pivotParameters);
+            // when
+            SQLQuery pivotQuery = session.getDBStatementGenerator().createPivotStatement(pivotParameters);
 
-			// then
-			try (Connection connection = session.getConnection();
-					Statement stmt = connection.createStatement();
-					ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
+            // then
+            try (Connection connection = session.getConnection();
+                    Statement stmt = connection.createStatement();
+                    ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
 
-				ResultSetMetaData metadata = rs.getMetaData();
+                ResultSetMetaData metadata = rs.getMetaData();
 
-				int columnCount = metadata.getColumnCount();
+                int columnCount = metadata.getColumnCount();
 
-				assertThat(columnCount, CoreMatchers.is(8));
-				assertThat(metadata.getColumnName(4), CoreMatchers.is("WED+AVG(incomeamount)"));
+                assertThat(columnCount, CoreMatchers.is(8));
+                assertThat(metadata.getColumnName(4), CoreMatchers.is("WED+AVG(incomeamount)"));
 
-				Object[][] values = readDataWithReordering(rs, columnCount);
+                Object[][] values = readDataWithReordering(rs, columnCount);
 
-				assertThat(values[1][0], CoreMatchers.is("SPIKE"));
-				assertThat(values[1][3], CoreMatchers.is(500));
-				assertThat(values[2][5], CoreMatchers.is(900));
-				assertThat(values[0][7], CoreMatchers.is(300));
+                assertThat(values[1][0], CoreMatchers.is("SPIKE"));
+                assertThat(values[1][3], CoreMatchers.is(500));
+                assertThat(values[2][5], CoreMatchers.is(900));
+                assertThat(values[0][7], CoreMatchers.is(300));
 
-			}
-		}
-	}
+            }
+        }
+    }
 
-	private void createTable(final CloseableDBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
-			throws CanceledExecutionException, SQLException {
-		DBColumn[] columns = { new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true),
-				new DBColumn("incomeamount", "INTEGER", true) };
-		CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[] {}).build();
-		session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
-	}
+    private void createTable(final CloseableDBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
+        throws CanceledExecutionException, SQLException {
+        DBColumn[] columns =
+            {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
+        CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+        session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+    }
 
-	private Object[][] readDataWithReordering(ResultSet rs, int columnCount) throws SQLException {
+    private Object[][] readDataWithReordering(ResultSet rs, int columnCount) throws SQLException {
 
-		Object[][] values = new Object[3][8];
+        Object[][] values = new Object[3][8];
 
-		String[] columnsNames = new String[] { "THU+AVG(incomeamount)", "TUE+AVG(incomeamount)", "WED+AVG(incomeamount)", "SAT+AVG(incomeamount)",
-				"FRI+AVG(incomeamount)", "SUN+AVG(incomeamount)", "MON+AVG(incomeamount)" };
+        String[] columnsNames = new String[]{"THU+AVG(incomeamount)", "TUE+AVG(incomeamount)", "WED+AVG(incomeamount)", "SAT+AVG(incomeamount)",
+            "FRI+AVG(incomeamount)", "SUN+AVG(incomeamount)", "MON+AVG(incomeamount)"};
 
-		List<String> nameOrders = Arrays.asList("JOHNS", "SPIKE", "FREDS");
+        List<String> nameOrders = Arrays.asList("JOHNS", "SPIKE", "FREDS");
 
-		while (rs.next()) {
+        while (rs.next()) {
 
-			String name = rs.getString(1);
-			int index = nameOrders.indexOf(name);
-			values[index][0] = name;
+            String name = rs.getString(1);
+            int index = nameOrders.indexOf(name);
+            values[index][0] = name;
 
-			for (int j = 1; j < columnCount; j++) {
-				values[index][j] = rs.getInt(columnsNames[j - 1]);
-			}
-		}
+            for (int j = 1; j < columnCount; j++) {
+                values[index][j] = rs.getInt(columnsNames[j - 1]);
+            }
+        }
 
-		return values;
-	}
+        return values;
+    }
 
 }

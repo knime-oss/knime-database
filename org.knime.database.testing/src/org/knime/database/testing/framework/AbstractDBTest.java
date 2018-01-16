@@ -24,13 +24,13 @@ import org.junit.After;
 
 public class AbstractDBTest extends AbstractTest {
 
-	protected Database<?> m_database;
+    protected Database<?> m_database;
 
-	@After
-	public void disposeDatabase() throws SQLException {
-		if (m_database != null) {
-			m_database.dispose();
-		}
-	}
+    @After
+    public void disposeDatabase() throws SQLException {
+        if (m_database != null) {
+            m_database.dispose();
+        }
+    }
 
 }

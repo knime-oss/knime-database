@@ -27,21 +27,21 @@ import org.knime.core.node.NodeLogger.LEVEL;
 
 public abstract class AbstractTest {
 
-	static {
-		NodeLogger.setAppenderLevelRange(NodeLogger.STDOUT_APPENDER, LEVEL.DEBUG, LEVEL.INFO);
-		NodeLogger.setAppenderLevelRange(NodeLogger.STDERR_APPENDER, LEVEL.WARN, LEVEL.FATAL);
-	}
+    static {
+        NodeLogger.setAppenderLevelRange(NodeLogger.STDOUT_APPENDER, LEVEL.DEBUG, LEVEL.INFO);
+        NodeLogger.setAppenderLevelRange(NodeLogger.STDERR_APPENDER, LEVEL.WARN, LEVEL.FATAL);
+    }
 
-	protected final NodeLogger m_logger = NodeLogger.getLogger(this.getClass());
+    protected final NodeLogger m_logger = NodeLogger.getLogger(this.getClass());
 
-	@Rule
-	public final TestRule testWatcher = new TestWatcher() {
-		@Override
-		protected void starting(final Description description) {
-			m_logger.infoWithFormat("");
-			m_logger.infoWithFormat("Testing ... %s", description.getMethodName());
-			m_logger.infoWithFormat("");
-		}
-	};
+    @Rule
+    public final TestRule m_testWatcher = new TestWatcher() {
+        @Override
+        protected void starting(final Description description) {
+            m_logger.infoWithFormat("");
+            m_logger.infoWithFormat("Testing ... %s", description.getMethodName());
+            m_logger.infoWithFormat("");
+        }
+    };
 
 }

@@ -46,12 +46,9 @@
 package org.knime.database.node.manipulation.groupby;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.knime.core.data.DataColumnSpec;
@@ -71,20 +68,22 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.agent.metadata.impl.model.DBTableName;
+import org.knime.database.agent.metadata.impl.model.DefaultDBColumn;
 import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.groupby.GroupByColumnNameGenerator;
 import org.knime.database.api.statement.groupby.GroupByParameters;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
-import org.knime.database.function.aggregation.InvalidAggregationFunction;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
+import org.knime.database.node.manipulation.groupby.dialog.GroupByUISettings;
+import org.knime.database.node.manipulation.groupby.dialog.GroupedAggregationFunctions;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
 import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggregationFunctionRow;
 import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionRow;
@@ -93,6 +92,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.database.statement.ColumnNamePolicy;
 import org.knime.database.statement.groupby.DefaultGroupByColumnNameGenerator;
+import org.knime.database.structure.DBColumn;
 
 /**
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
@@ -101,7 +101,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
     final DBGroupByConfig m_config = new DBGroupByConfig();
 
-    private final List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use = new LinkedList<>();
+    private List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use;
 
     private NodeSettings m_settings = null;
 
@@ -127,79 +127,21 @@ final class DBGroupByNodeModel extends DBNodeModel {
             new DBAggregationFunctionProvider(aggregationFunctionRegistry);
 
         final List<String> includedGroupByCols = m_config.getGroupByCols().getIncludeList();
-
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
             .loadFunctions(m_settings, DBGroupByConfig.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
-        DBColumnAggregationFunctionRow invalidColAggr = null;
-
-        final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
-        usedColNames.addAll(includedGroupByCols);
-        m_aggregationFunction2Use.clear();
-
-        for (DBColumnAggregationFunctionRow row : columnFunctions) {
-            final DataColumnSpec columnSpec = row.getColumnSpec();
-            final DataColumnSpec inputSpec = tableSpec.getColumnSpec(columnSpec.getName());
-            final AggregationFunction function = row.getFunction();
-
-            if (!isCompitable(columnSpec, inputSpec)) {
-                invalidColAggr = row;
-                continue;
-            }
-
-            throwExceptionIfInvalid(function);
-            configureAdditionalOptionsIfAny(tableSpec, row, function);
-
-            usedColNames.add(row.getColumnSpec().getName());
-            m_aggregationFunction2Use.add(row);
-        }
-
-        if (invalidColAggr != null) {
-            setWarningMessage("Aggregation functions ignored due to incompatible columns.");
-        }
-
         final List<DBPatternAggregationFunctionRow> patternFunctions = DBPatternAggregationFunctionRow
             .loadFunctions(m_settings, DBGroupByConfig.CFG_PATTERN_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
-
-        if (tableSpec.getNumColumns() > usedColNames.size() && !patternFunctions.isEmpty()) {
-            for (final DataColumnSpec spec : tableSpec) {
-                if (!usedColNames.contains(spec.getName())) {
-                    for (final DBPatternAggregationFunctionRow patternFunction : patternFunctions) {
-                        final Pattern pattern = patternFunction.getRegexPattern();
-                        final DBAggregationFunction function = patternFunction.getFunction();
-                        if (isPatternCompatible(spec, pattern, function)) {
-
-                            final DBColumnAggregationFunctionRow row =
-                                new DBColumnAggregationFunctionRow(spec, patternFunction.getFunction());
-                            m_aggregationFunction2Use.add(row);
-                            usedColNames.add(spec.getName());
-                        }
-                    }
-                }
-            }
-        }
-
         final List<DBDataTypeAggregationFunctionRow> typeFunctions = DBDataTypeAggregationFunctionRow
             .loadFunctions(m_settings, DBGroupByConfig.CFG_TYPE_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
 
-        //check if some columns are left
-        if (tableSpec.getNumColumns() > usedColNames.size() && !typeFunctions.isEmpty()) {
-            for (final DataColumnSpec spec : tableSpec) {
-                if (!usedColNames.contains(spec.getName())) {
-                    final DataType dataType = spec.getType();
-                    for (final DBDataTypeAggregationFunctionRow typeAggregator : typeFunctions) {
-                        if (typeAggregator.isCompatibleType(dataType)) {
-                            final DBColumnAggregationFunctionRow row =
-                                new DBColumnAggregationFunctionRow(spec, typeAggregator.getFunction());
-                            m_aggregationFunction2Use.add(row);
-                            usedColNames.add(spec.getName());
-                        }
-                    }
-                }
-            }
-        }
+        GroupByUISettings groupBySettings = new GroupByUISettings(includedGroupByCols, columnFunctions,
+            patternFunctions, typeFunctions, m_config.getAddCountStar().getBooleanValue());
 
-        if (!isColumnSelected(includedGroupByCols)) {
-            throwInvalidException("Please select at least one group or aggregation function or the COUNT(*) option.");
+        GroupedAggregationFunctions functions = new GroupedAggregationFunctions();
+        m_aggregationFunction2Use = functions.getGroupedAggregationFunctions(tableSpec, groupBySettings);
+
+        if (functions.isAggregationColumnIgnored()) {
+            setWarningMessage("Aggregation functions ignored due to incompatible columns.");
         }
 
         DBDataPortObjectSpec resultSpec;
@@ -209,46 +151,6 @@ final class DBGroupByNodeModel extends DBNodeModel {
             resultSpec = null;
         }
         return new PortObjectSpec[]{resultSpec};
-    }
-
-    private boolean isPatternCompatible(final DataColumnSpec spec, final Pattern pattern,
-        final DBAggregationFunction function) {
-        return pattern != null && pattern.matcher(spec.getName()).matches() && function.isCompatible(spec.getType());
-    }
-
-    private void configureAdditionalOptionsIfAny(final DataTableSpec tableSpec,
-        final DBColumnAggregationFunctionRow row, final AggregationFunction function) throws InvalidSettingsException {
-        if (function.hasOptionalSettings()) {
-            try {
-                function.configure(tableSpec);
-            } catch (InvalidSettingsException e) {
-                final String message = String.format("Exception in aggregation function %s of column %s: %s ",
-                    function.getLabel(), row.getColumnSpec().getName(), e.getMessage());
-
-                throwInvalidException(message);
-            }
-        }
-    }
-
-    private void throwExceptionIfInvalid(final AggregationFunction function) throws InvalidSettingsException {
-        if (function instanceof InvalidAggregationFunction) {
-            throwInvalidException(((InvalidAggregationFunction)function).getErrorMessage());
-        }
-    }
-
-    private void throwInvalidException(final String message) throws InvalidSettingsException {
-        throw new InvalidSettingsException(message);
-    }
-
-    private boolean isCompitable(final DataColumnSpec columnSpec, final DataColumnSpec inputSpec) {
-        return inputSpec == null || !inputSpec.getType().equals(columnSpec.getType());
-    }
-
-    private boolean isColumnSelected(final List<String> includedGroupByCols) {
-
-        return !includedGroupByCols.isEmpty() || !m_aggregationFunction2Use.isEmpty()
-            || m_config.getAddCountStar().getBooleanValue();
-
     }
 
     /**
@@ -270,16 +172,15 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBSession session = inSpec.getDBSession();
         final DBDataObject data = inSpec.getData();
 
-        String newQuery =
-            createQuery(data.getQuery(), session.getDBStatementManipulator(), session.getDBStatementGenerator(), exec);
+        SQLQuery newQuery = createQuery(data.getQuery(), session.getDBStatementGenerator());
         exec.setMessage("Retrieving result specification.");
 
         final DBDataObject newData = createOutSpec(inSpec, newQuery, checkRetrieveMetadata, exec);
         return new DBDataPortObjectSpec(session.getID(), newData);
     }
 
-    private String createQuery(final SQLQuery query, final DBStatementManipulator manipulator,
-        final DBStatementGenerator generator, final ExecutionMonitor exec) throws CanceledExecutionException {
+    private SQLQuery createQuery(final SQLQuery query, final DBStatementGenerator generator)
+        throws CanceledExecutionException {
 
         final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
         DBTableName tableName = new DBTableName("table_" + System.identityHashCode(this));
@@ -297,29 +198,17 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final GroupByParameters parameters = new GroupByParameters(query, tableName, groupByCols,
             addCountStar.getBooleanValue(), countStarColumnName, aggValues, columnNameGenerator);
 
-        return generator.createGroupByStatement(parameters).getQuery();
+        return generator.createGroupByStatement(parameters);
     }
 
-    /**
-     * @param inSpec Spec of the input table
-     * @param manipulator
-     * @param checkRetrieveMetadata
-     * @return Spec of the output table
-     * @throws InvalidSettingsException if settings do not match the input specification
-     * @throws CanceledExecutionException
-     */
-    private DBDataObject createOutSpec(final DBDataPortObjectSpec inSpec, final String query,
+    private DBDataObject createOutSpec(final DBDataPortObjectSpec inSpec, final SQLQuery query,
         final boolean ignoreExceptions, final ExecutionMonitor exec)
         throws InvalidSettingsException, CanceledExecutionException {
 
         final DBSession session = inSpec.getDBSession();
-        final DBAggregationFunctionRegistry functionRegistry = session.getAggregationFunctionRegistry();
-
-        DataTableSpec dataTableSpec = inSpec.getData().getKNIMETableSpec();
 
         try {
-            final DBDataObject resultSpecFromDB =
-                session.getDBMetaDataReader().getDBDataObject(exec, new SQLQuery(query));
+            final DBDataObject resultSpecFromDB = session.getDBMetaDataReader().getDBDataObject(exec, query);
             return resultSpecFromDB;
         } catch (SQLException e) {
             NodeLogger.getLogger(getClass()).info("Could not determine table spec from database, trying to guess now",
@@ -329,8 +218,16 @@ final class DBGroupByNodeModel extends DBNodeModel {
             }
         }
 
+        final DataTableSpec dataTableSpec = inSpec.getData().getKNIMETableSpec();
+        final DBDataObject dbDataObject = creatingDBDataObjectBasedOnGuessing(session, dataTableSpec, query);
+        return dbDataObject;
+    }
+
+    private DBDataObject creatingDBDataObjectBasedOnGuessing(final DBSession session, final DataTableSpec dataTableSpec,
+        final SQLQuery query) throws InvalidSettingsException {
+
         final List<DataColumnSpec> colSpecs = new ArrayList<>();
-        // Add all group by columns
+
         for (String col : m_config.getGroupByCols().getIncludeList()) {
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(col);
             if (columnSpec == null) {
@@ -346,50 +243,56 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
         final ColumnNamePolicy columnNamePolicy =
             ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
+        final GroupByColumnNameGenerator columnNameGenerator = new DefaultGroupByColumnNameGenerator(columnNamePolicy);
 
-        // Add aggregated columns
-        for (int i = 0; i < m_aggregationFunction2Use.size(); i++) {
-            final DBColumnAggregationFunctionRow row = m_aggregationFunction2Use.get(i);
-            final String col = row.getColumnSpec().getName();
+        final DBAggregationFunctionRegistry functionRegistry = session.getAggregationFunctionRegistry();
+
+        for (final DBColumnAggregationFunctionRow row : m_aggregationFunction2Use) {
+
+            final String col = throwExceptionIfRowIsNotFound(dataTableSpec, row);
+
             final String methodId = row.getFunction().getId();
-
-            if (dataTableSpec.getColumnSpec(col) == null) {
-                throw new InvalidSettingsException("Column '" + col + "' for aggregation function "
-                    + row.getFunction().getLabel() + " does not exist");
-            }
-
             final DBAggregationFunction function = functionRegistry.getAggregationFunction(methodId);
-
-            // Get type of column after aggregation
             final DataType type = function.getType(dataTableSpec.getColumnSpec(col).getType());
-            colSpecs.add(new DataColumnSpecCreator(generateColumnName(columnNamePolicy, row), type).createSpec());
+
+            final String columnName =
+                columnNameGenerator.createColumnName(row.getColumnSpec().getName(), row.getFunction());
+
+            colSpecs.add(new DataColumnSpecCreator(columnName, type).createSpec());
         }
 
-        dataTableSpec = new DataTableSpec(colSpecs.toArray(new DataColumnSpec[colSpecs.size()]));
-
-        //TODO
-        return new DBDataObject(new SQLQuery(query), dataTableSpec, null);
+        return createDBDataObject(session, colSpecs, query);
     }
 
-    /**
-     *
-     * @param policy the {@link ColumnNamePolicy}
-     * @param row {@link DBColumnAggregationFunctionRow}
-     * @return New column name based on the naming policy
-     */
-    public static String generateColumnName(final ColumnNamePolicy policy, final DBColumnAggregationFunctionRow row) {
-        final String columnName = row.getColumnSpec().getName();
-        final String method = row.getFunction().getColumnName();
-        switch (policy) {
-            case KEEP_ORIGINAL_NAME:
-                return columnName;
-            case AGGREGATION_METHOD_COLUMN_NAME:
-                return method + "(" + columnName + ")";
-            case COLUMN_NAME_AGGREGATION_METHOD:
-                return columnName + "(" + method + ")";
-            default:
-                return columnName;
+    private String throwExceptionIfRowIsNotFound(final DataTableSpec dataTableSpec,
+        final DBColumnAggregationFunctionRow row) throws InvalidSettingsException {
+
+        final String col = row.getColumnSpec().getName();
+        if (dataTableSpec.getColumnSpec(col) == null) {
+            final String message = String.format("Column '%s' for aggregation function %s does not exist", col,
+                row.getFunction().getLabel());
+            throw new InvalidSettingsException(message);
         }
+        return col;
+    }
+
+    private DBDataObject createDBDataObject(final DBSession session, final List<DataColumnSpec> colSpecs,
+        final SQLQuery query) {
+
+        final DataTableSpec dataTableSpec = new DataTableSpec(colSpecs.toArray(new DataColumnSpec[colSpecs.size()]));
+        final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
+        final DBColumn[] dbCols =
+            dataTableSpec.stream().map(c -> getDBColumn(c, typeConverterRegistry)).toArray(DBColumn[]::new);
+
+        return new DBDataObject(query, dataTableSpec, new DefaultDBTableSpec(dbCols));
+    }
+
+    private DefaultDBColumn getDBColumn(final DataColumnSpec columnSpec,
+        final DBTypeConverterRegistry typeConverterRegistry) {
+
+        final SQLType sqlType = typeConverterRegistry.getKnime2DBDefaultConverter(columnSpec.getType()).getSQLType();
+        final String columnName = columnSpec.getName();
+        return new DefaultDBColumn(columnName, sqlType, sqlType.toString());
     }
 
     /**

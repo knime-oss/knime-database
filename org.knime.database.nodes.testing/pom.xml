@@ -16,7 +16,7 @@
 
 	<properties>
 		<parent.project.basedir>${project.basedir}/..</parent.project.basedir>
-		<checkstyle.skip>true</checkstyle.skip>
+		<checkstyle.config.location>${parent.project.basedir}/checkstyle/Checkstyle-testing.xml</checkstyle.config.location>
 	</properties>
 
 	<dependencies>

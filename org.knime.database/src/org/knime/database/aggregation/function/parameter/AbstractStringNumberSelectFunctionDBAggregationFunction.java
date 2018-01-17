@@ -48,22 +48,17 @@
  */
 package org.knime.database.aggregation.function.parameter;
 
-import java.awt.*;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.util.List;
 
-import javax.swing.*;
+import javax.swing.JPanel;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.function.parameter.NumberParameterSettings;
-import org.knime.database.aggregation.function.parameter.NumberParameterSettingsPanel;
-import org.knime.database.aggregation.function.parameter.SelectFunctionSettings;
-import org.knime.database.aggregation.function.parameter.SelectFunctionSettingsPanel;
-import org.knime.database.aggregation.function.parameter.StringParameterSettings;
-import org.knime.database.aggregation.function.parameter.StringParameterSettingsPanel;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
 
@@ -235,7 +230,7 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
 
     /**
      * Returns the string parameter from the stringParameterSettings
-     * 
+     *
      * @return the string parameter from the stringParameterSettings
      */
     public String getStringParameter() {
@@ -244,7 +239,7 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
 
     /**
      * Returns the number parameter fro the numberParameterSettings
-     * 
+     *
      * @return the number parameter from the numberParameterSettings
      */
     public Double getNumberParameter() {

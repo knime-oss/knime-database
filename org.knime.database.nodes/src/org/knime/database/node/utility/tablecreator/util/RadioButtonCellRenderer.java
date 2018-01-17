@@ -65,7 +65,7 @@ import javax.swing.table.TableCellRenderer;
  * @author Budi Yanto, KNIME.com
  */
 class RadioButtonCellRenderer implements TableCellRenderer, UIResource {
-    private final Border NO_FOCUS_BORDER = new EmptyBorder(1, 1, 1, 1);
+    private static final Border NO_FOCUS_BORDER = new EmptyBorder(1, 1, 1, 1);
 
     private final JRadioButton m_button;
 

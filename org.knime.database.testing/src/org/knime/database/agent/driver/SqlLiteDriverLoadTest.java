@@ -35,22 +35,22 @@ import org.knime.database.api.agent.driver.DriverDefinition;
 @SuppressWarnings("javadoc")
 public class SqlLiteDriverLoadTest extends AbstractDriverLoadTest {
 
-	@Test
-	public void canLoadSqlLiteDriver() {
-		// when
-		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.SQL_LITE);
+    @Test
+    public void canLoadSqlLiteDriver() {
+        // when
+        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.SQL_LITE);
 
-		// then
-		assertThat(driverWrappers, Matchers.hasSize(1));
-		final DBDriverWrapper driverWrapper = driverWrappers.get(0);
-		assertThat(driverWrapper, notNullValue());
-		assertThat(driverWrapper.getDriver(), notNullValue());
-		final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-		assertThat(driverDefinition.getName(), containsString("SQLite"));
-		assertThat(driverDefinition.getVersion(), is(new Version(3, 8, 0)));
-		assertThat(driverDefinition.getDriverClass(), is("org.sqlite.JDBC"));
-		assertThat(driverDefinition.getDBType(), is(DBType.SQL_LITE));
-		assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
-	}
+        // then
+        assertThat(driverWrappers, Matchers.hasSize(1));
+        final DBDriverWrapper driverWrapper = driverWrappers.get(0);
+        assertThat(driverWrapper, notNullValue());
+        assertThat(driverWrapper.getDriver(), notNullValue());
+        final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        assertThat(driverDefinition.getName(), containsString("SQLite"));
+        assertThat(driverDefinition.getVersion(), is(new Version(3, 8, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("org.sqlite.JDBC"));
+        assertThat(driverDefinition.getDBType(), is(DBType.SQL_LITE));
+        assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
+    }
 
 }

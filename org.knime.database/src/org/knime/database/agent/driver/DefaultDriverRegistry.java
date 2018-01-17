@@ -100,7 +100,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
 
     private final DBDriverSearchTree m_dbDriverSearchTree;
 
-    private static DefaultDriverRegistry m_defaultDriverRegistry;
+    private static DefaultDriverRegistry defaultDriverRegistry;
 
     /**
      * For testability reasons IExtensionRegistry registry <- Platform.getExtensionRegistry(); On the other hand after
@@ -119,11 +119,11 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      * @return the single instance available
      */
     public static DefaultDriverRegistry getInstance() {
-        if (m_defaultDriverRegistry == null) {
-            m_defaultDriverRegistry = new DefaultDriverRegistry();
+        if (defaultDriverRegistry == null) {
+            defaultDriverRegistry = new DefaultDriverRegistry();
         }
 
-        return m_defaultDriverRegistry;
+        return defaultDriverRegistry;
     }
 
     /**
@@ -234,13 +234,12 @@ public final class DefaultDriverRegistry implements DriverRegistry {
                                 m_dbDriverSearchTree.addDriver(driverWrapper);
 
                             } catch (ClassNotFoundException | IllegalAccessException | InstantiationException e) {
-                                LOGGER.error(
-                                    "::loadDriversFromExtensionPoint() dBDriverLocatorObject NOT instanceof DBDriverLocator",
-                                    e);
+                                LOGGER.error("::loadDriversFromExtensionPoint() dBDriverLocatorObject"
+                                    + " NOT instanceof DBDriverLocator", e);
                             }
                         } else {
-                            LOGGER.warn(
-                                "::loadDriversFromExtensionPoint() dBDriverLocatorObject NOT instanceof DBDriverLocator");
+                            LOGGER.warn("::loadDriversFromExtensionPoint() dBDriverLocatorObject"
+                                + " NOT instanceof DBDriverLocator");
                         }
                     } else {
                         LOGGER.warn("::loadDriversFromExtensionPoint() dBDriverLocatorObject == null");

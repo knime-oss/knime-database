@@ -365,7 +365,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
     @Override
     protected void addPressed() {
         LOGGER.debug("addPressed()");
-        // ------------------------------------------------------------------------------------------------------------------
+        // --------------------------------------------------------------------------------------------------
         LOGGER.debug("NewListener::widgetSelected() : " + EDIT_LABEL);
 
         // TODO : properties must be set with some reasonable data (from extension point ?).
@@ -390,11 +390,8 @@ public class DatabaseDriverTableEditor extends TableEditor {
                 }
 
                 if (m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
-                    Status status =
-                        new Status(IStatus.ERROR,
-                            "Error", 0, "Driver with name "
-                                + driverEditorDialog.getSettableDriverLocator().getDriverName() + " already exists.",
-                            null);
+                    Status status = new Status(IStatus.ERROR, "Error", 0, "Driver with name "
+                        + driverEditorDialog.getSettableDriverLocator().getDriverName() + " already exists.", null);
                     ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error",
                         "The new driver could not be added.", status);
 
@@ -513,7 +510,8 @@ public class DatabaseDriverTableEditor extends TableEditor {
                     m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(), editedSettableDriverLocator);
 
                     selection[0].setText(Columns.VERSION.getIndex(), "???");
-                    selection[0].setText(Columns.DBTYPE.getIndex(), editedSettableDriverLocator.getDBType().getDescription());
+                    selection[0].setText(Columns.DBTYPE.getIndex(),
+                        editedSettableDriverLocator.getDBType().getDescription());
                 }
             }
         }

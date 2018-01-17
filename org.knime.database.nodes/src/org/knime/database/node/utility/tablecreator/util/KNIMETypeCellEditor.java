@@ -172,7 +172,7 @@ public class KNIMETypeCellEditor extends DefaultCellEditor {
      *
      * @author Budi Yanto, KNIME.com
      */
-    private class KnimeTypeListCellRenderer extends JLabel implements ListCellRenderer<DataType> {
+    private static final class KnimeTypeListCellRenderer extends JLabel implements ListCellRenderer<DataType> {
 
         private static final long serialVersionUID = 1L;
 

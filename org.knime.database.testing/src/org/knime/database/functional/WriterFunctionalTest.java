@@ -53,292 +53,292 @@ import org.knime.database.writer.DefaultRowInput;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({ "javadoc", "boxing" })
+@SuppressWarnings({"javadoc", "boxing"})
 public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
-	public WriterFunctionalTest(final String testName, final Database<?> database) {
-		super(testName, database);
-	}
+    public WriterFunctionalTest(final String testName, final Database<?> database) {
+        super(testName, database);
+    }
 
-	@Test
-	public void canInsertToDatabase() throws Exception {
+    @Test
+    public void canInsertToDatabase() throws Exception {
 
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			final DBTableName table = new DBTableName("user1", "");
-			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+            final DBTableName table = new DBTableName("user1", "");
+            final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+            final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+            final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[]{userIdColumn, userNameColumn};
 
-			final CreateTableParameters tableParameters = CreateTableParameters
-					.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, tableParameters);
+            final CreateTableParameters tableParameters =
+                CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            structureManipulator.createTable(executionMonitor, tableParameters);
 
-			final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
-			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
+            final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
+            final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
-			final DBWriter dbWriter = session.getDBWriter();
+            final DBWriter dbWriter = session.getDBWriter();
 
-			// when
-			dbWriter.insert(executionMonitor, table, insertParameters);
+            // when
+            dbWriter.insert(executionMonitor, table, insertParameters);
 
-			// then
-			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
-			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
-			final List<String> userNameColumnData = readedData.get(1);
+            // then
+            final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+            final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+            final List<String> userNameColumnData = readedData.get(1);
 
-			if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
+            if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
 
-				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
-				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Monica", "Sarah"));
+                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
+                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Monica", "Sarah"));
 
-			} else if (DBType.POSTGRES.equals(m_type)) {
+            } else if (DBType.POSTGRES.equals(m_type)) {
 
-				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
-				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Monica", "Sarah"));
+                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
+                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Monica", "Sarah"));
 
-			} else {
+            } else {
 
-				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
-				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "John", "Monica", "Sarah"));
+                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
+                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "John", "Monica", "Sarah"));
 
-			}
+            }
 
-		}
-	}
+        }
+    }
 
-	@Test
-	public void canUpdateDatabase() throws Exception {
+    @Test
+    public void canUpdateDatabase() throws Exception {
 
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			final DBTableName table = new DBTableName("user1", "");
-			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+            final DBTableName table = new DBTableName("user1", "");
+            final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+            final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+            final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[]{userIdColumn, userNameColumn};
 
-			final CreateTableParameters tableParameters = CreateTableParameters
-					.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, tableParameters);
+            final CreateTableParameters tableParameters =
+                CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            structureManipulator.createTable(executionMonitor, tableParameters);
 
-			ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
-			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
+            ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
+            final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
-			final DBWriter dbWriter = session.getDBWriter();
-			dbWriter.insert(executionMonitor, table, insertParameters);
+            final DBWriter dbWriter = session.getDBWriter();
+            dbWriter.insert(executionMonitor, table, insertParameters);
 
-			executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "update.csv");
-			final UpdateParameters updateParameters = new UpdateParameters(3, false, executeParameters.getRowInput(), new String[] { "username" },
-					new String[] { "userid" });
+            executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "update.csv");
+            final UpdateParameters updateParameters =
+                new UpdateParameters(3, false, executeParameters.getRowInput(), new String[]{"username"}, new String[]{"userid"});
 
-			// when
-			dbWriter.update(executionMonitor, table, updateParameters);
+            // when
+            dbWriter.update(executionMonitor, table, updateParameters);
 
-			// then
-			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
-			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
-			final List<String> userNameColumnData = readedData.get(1);
+            // then
+            final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+            final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+            final List<String> userNameColumnData = readedData.get(1);
 
-			if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
+            if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
 
-				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
-				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Emma", "Mia"));
+                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
+                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Emma", "Mia"));
 
-			} else if (DBType.POSTGRES.equals(m_type)) {
+            } else if (DBType.POSTGRES.equals(m_type)) {
 
-				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
-				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Emma", "Mia"));
+                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
+                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Emma", "Mia"));
 
-			} else {
+            } else {
 
-				Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
-				Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia"));
+                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
+                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia"));
 
-			}
+            }
 
-		}
-	}
+        }
+    }
 
-	@Test
-	public void canDeleteFromDatabase() throws Exception {
+    @Test
+    public void canDeleteFromDatabase() throws Exception {
 
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			final DBTableName table = new DBTableName("user1", "");
-			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+            final DBTableName table = new DBTableName("user1", "");
+            final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+            final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+            final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[]{userIdColumn, userNameColumn};
 
-			final CreateTableParameters tableParameters = CreateTableParameters
-					.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
+            final CreateTableParameters tableParameters =
+                CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
 
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, tableParameters);
+            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            structureManipulator.createTable(executionMonitor, tableParameters);
 
-			ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
-			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
+            ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
+            final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
-			final DBWriter dbWriter = session.getDBWriter();
-			dbWriter.insert(executionMonitor, table, insertParameters);
+            final DBWriter dbWriter = session.getDBWriter();
+            dbWriter.insert(executionMonitor, table, insertParameters);
 
-			executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "delete.csv");
-			final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowInput(), new String[] { "username", "userid" });
+            executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "delete.csv");
+            final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowInput(), new String[]{"username", "userid"});
 
-			// when
-			dbWriter.delete(executionMonitor, table, deleteParameters);
+            // when
+            dbWriter.delete(executionMonitor, table, deleteParameters);
 
-			// then
-			final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
-			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
-			final List<String> userNameColumnData = readedData.get(1);
+            // then
+            final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+            final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+            final List<String> userNameColumnData = readedData.get(1);
 
-			Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 8));
-			Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Sarah"));
+            Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 8));
+            Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Sarah"));
 
-		}
-	}
+        }
+    }
 
-	@Test
-	@Ignore
-	public void canMergeInDatabase() throws Exception {
+    @Test
+    @Ignore
+    public void canMergeInDatabase() throws Exception {
 
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			final DBTableName table = new DBTableName("user1", "");
-			final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-			final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-			final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[] { userIdColumn, userNameColumn };
+            final DBTableName table = new DBTableName("user1", "");
+            final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+            final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+            final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[]{userIdColumn, userNameColumn};
 
-			final CreateTableParameters tableParameters = CreateTableParameters
-					.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
+            final CreateTableParameters tableParameters =
+                CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
 
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, tableParameters);
+            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            structureManipulator.createTable(executionMonitor, tableParameters);
 
-			ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
-			final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
+            ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
+            final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
 
-			final DBWriter dbWriter = session.getDBWriter();
-			dbWriter.insert(executionMonitor, table, insertParameters);
+            final DBWriter dbWriter = session.getDBWriter();
+            dbWriter.insert(executionMonitor, table, insertParameters);
 
-			executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "merge.csv");
-			final MergeParameters mergeParameters = new MergeParameters(2, false, executeParameters.getRowInput(), new String[] { "username" },
-					new String[] { "userid" });
+            executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "merge.csv");
+            final MergeParameters mergeParameters =
+                new MergeParameters(2, false, executeParameters.getRowInput(), new String[]{"username"}, new String[]{"userid"});
 
-			// when
-			dbWriter.merge(executionMonitor, table, mergeParameters);
+            // when
+            dbWriter.merge(executionMonitor, table, mergeParameters);
 
-			// then
-			final Map<Integer, List<String>> readedData;
-			if (DBType.POSTGRES.equals(m_type)) {
-				readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\" ORDER BY \"userid\"");
-			} else {
-				readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
-			}
-			final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
-			final List<String> userNameColumnData = readedData.get(1);
+            // then
+            final Map<Integer, List<String>> readedData;
+            if (DBType.POSTGRES.equals(m_type)) {
+                readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\" ORDER BY \"userid\"");
+            } else {
+                readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+            }
+            final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+            final List<String> userNameColumnData = readedData.get(1);
 
-			Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8, 11));
-			Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Emma", "Tiffany", "Gabriel", "Mia", "Sarah", "Chris"));
+            Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8, 11));
+            Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Emma", "Tiffany", "Gabriel", "Mia", "Sarah", "Chris"));
 
-		}
-	}
+        }
+    }
 
-	@SuppressWarnings("resource")
-	private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt)
-			throws CanceledExecutionException, SQLException, IOException {
+    @SuppressWarnings("resource")
+    private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt)
+        throws CanceledExecutionException, SQLException, IOException {
 
-		final DBReader dbReader = session.getDBReader();
+        final DBReader dbReader = session.getDBReader();
 
-		final String correctedStmt = DBType.MY_SQL.equals(m_type) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
+        final String correctedStmt = DBType.MY_SQL.equals(m_type) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
 
-		final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
-		final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
+        final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
+        final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
-		final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
-		final DBDataObject dbDataOBject = metaDataReader.getDBDataObject(executionMonitor, sqlQuery);
+        final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
+        final DBDataObject dbDataOBject = metaDataReader.getDBDataObject(executionMonitor, sqlQuery);
 
-		final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
-		final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
+        final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
+        final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-		final Map<Integer, List<String>> readDataMap = new HashMap<>();
+        final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-		// TODO
-		// now these tests are running with fixed converters, it was an oracle problem
-		// with default numeric,
-		// need to change back when the database specific converters are ready
+        // TODO
+        // now these tests are running with fixed converters, it was an oracle problem
+        // with default numeric,
+        // need to change back when the database specific converters are ready
 
-		// original:
-		// for (int i=0;i < columnCount; i++) {
-		// //TODO decide if we using only the default
-		// converterFactories[i] =
-		// typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
-		// readDataMap.put(i, new ArrayList<>());
-		// }
+        // original:
+        // for (int i=0;i < columnCount; i++) {
+        // //TODO decide if we using only the default
+        // converterFactories[i] =
+        // typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
+        // readDataMap.put(i, new ArrayList<>());
+        // }
 
-		converterFactories[0] = DBTypeConverterInteger.INSTANCE;
-		converterFactories[1] = DBTypeConverterString.INSTANCE;
+        converterFactories[0] = DBTypeConverterInteger.INSTANCE;
+        converterFactories[1] = DBTypeConverterString.INSTANCE;
 
-		readDataMap.put(0, new ArrayList<>());
-		readDataMap.put(1, new ArrayList<>());
+        readDataMap.put(0, new ArrayList<>());
+        readDataMap.put(1, new ArrayList<>());
 
-		final DBRowOutput dbRowOutput = dbReader.readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
+        final DBRowOutput dbRowOutput = dbReader.readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
 
-		while (dbRowOutput.hasNext()) {
-			final DataRow dataRow = dbRowOutput.next();
-			for (int i = 0; i < columnCount; i++) {
-				readDataMap.get(i).add(dataRow.getCell(i).toString());
-			}
-		}
-		return readDataMap;
-	}
+        while (dbRowOutput.hasNext()) {
+            final DataRow dataRow = dbRowOutput.next();
+            for (int i = 0; i < columnCount; i++) {
+                readDataMap.get(i).add(dataRow.getCell(i).toString());
+            }
+        }
+        return readDataMap;
+    }
 
-	private ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {
+    private ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {
 
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(path);
-		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
-		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(path);
+        final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
+        final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
 
-		final DefaultRowInput rowInput = new DefaultRowInput(dataTableSpec, dataRowList);
+        final DefaultRowInput rowInput = new DefaultRowInput(dataTableSpec, dataRowList);
 
-		return new ExecuteParameters(rowInput);
-	}
+        return new ExecuteParameters(rowInput);
+    }
 
-	private class ExecuteParameters {
+    private class ExecuteParameters {
 
-		private final RowInput m_rowInput;
+        private final RowInput m_rowInput;
 
-		/**
-		 * Constructor for class ExecuteParameters.
-		 *
-		 * @param rowInput
-		 * @param rowCount
-		 */
-		public ExecuteParameters(final RowInput rowInput) {
-			m_rowInput = rowInput;
-		}
+        /**
+         * Constructor for class ExecuteParameters.
+         *
+         * @param rowInput
+         * @param rowCount
+         */
+        public ExecuteParameters(final RowInput rowInput) {
+            m_rowInput = rowInput;
+        }
 
-		/**
-		 * @return the rowInput
-		 */
-		public RowInput getRowInput() {
-			return m_rowInput;
-		}
+        /**
+         * @return the rowInput
+         */
+        public RowInput getRowInput() {
+            return m_rowInput;
+        }
 
-	}
+    }
 
 }

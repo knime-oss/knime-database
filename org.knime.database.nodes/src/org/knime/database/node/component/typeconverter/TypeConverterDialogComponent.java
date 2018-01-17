@@ -118,6 +118,7 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
 
     /**
      * Set DB type converter registry
+     * 
      * @param typeConverterRegistry
      */
     public void setDBTypeConverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {

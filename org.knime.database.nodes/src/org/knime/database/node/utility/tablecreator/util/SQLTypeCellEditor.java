@@ -95,7 +95,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
     private final Map<String, SQLTypeComboBoxModel> m_comboBoxModels = new HashMap<>();
 
-    private static String DEFAULT_MODEL_KEY = "modelKey";
+    private static final String DEFAULT_MODEL_KEY = "modelKey";
 
     private JTable m_table;
 
@@ -390,7 +390,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      *
      * @author Budi Yanto, KNIME.com
      */
-    private class SQLTypeComboBoxModel extends DefaultComboBoxModel<SQLTypeUI> {
+    private static final class SQLTypeComboBoxModel extends DefaultComboBoxModel<SQLTypeUI> {
 
         private static final long serialVersionUID = 1L;
 
@@ -421,14 +421,19 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         }
 
         /**
-         * {@inheritDoc}
+         * Adds an {@code SQLTypeUI} item according to its ordering. Derived implementations of this method should also
+         * notify all registered {@code ListDataListener}s about the item having been added.
+         *
+         * @param sqlTypeUI the {@code SQLTypeUI} item to be add.
+         * @param ignored ignored location parameter from the interface.
          */
         @Override
-        public void insertElementAt(final SQLTypeUI sqlTypeUI, int index) {
+        public void insertElementAt(final SQLTypeUI sqlTypeUI, final int ignored) {
             if (sqlTypeUI != null && !StringUtils.isBlank(sqlTypeUI.toString())) {
                 if (getIndexOf(sqlTypeUI) < 0) { // Object doesn't exist in the list
                     // Determine where to insert element to keep model in sorted order
-                    for (index = 0; index < getSize(); index++) {
+                    int index = 0;
+                    for (; index < getSize(); index++) {
                         SQLTypeUI elem = getElementAt(index);
                         if (elem.compareTo(sqlTypeUI) > 0) {
                             break;

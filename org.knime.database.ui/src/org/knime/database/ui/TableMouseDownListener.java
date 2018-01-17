@@ -57,6 +57,7 @@ import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Text;
+import org.knime.core.node.NodeLogger;
 
 /**
  * A separate listener that enables editing of an existing cell in the Table specified. It can be triggered by the
@@ -65,6 +66,8 @@ import org.eclipse.swt.widgets.Text;
  * @author Tamas_Pacsay
  */
 public class TableMouseDownListener implements Listener {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(TableMouseDownListener.class);
 
     private final Table m_table;
 
@@ -130,7 +133,7 @@ public class TableMouseDownListener implements Listener {
                     text.setFocus();
 
                     text.addModifyListener(evt -> {
-                        log( "TableMouseDownListener::removePressed() : m_contentChanged = true;");
+                        log("TableMouseDownListener::removePressed() : m_contentChanged = true;");
                         m_contentChanged = true;
                     });
 
@@ -153,8 +156,8 @@ public class TableMouseDownListener implements Listener {
     public boolean isContentChanged() {
         return m_contentChanged;
     }
-    
+
     private void log(final String logEntry) {
-        System.out.println( logEntry);
+        LOGGER.info(logEntry);
     }
 }

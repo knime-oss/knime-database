@@ -45,143 +45,143 @@ import org.knime.database.api.agent.session.DBSessionID;
 import org.knime.database.node.testing.framework.NodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
 
-@SuppressWarnings({ "javadoc" })
+@SuppressWarnings({"javadoc"})
 public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel> {
 
-	@Rule
-	public TemporaryFolder m_nodeInternDir = new TemporaryFolder();
+    @Rule
+    public TemporaryFolder m_nodeInternDir = new TemporaryFolder();
 
-	@Override
-	protected NodeFactory<DBConnectorNodeModel> createNodeFactory() {
-		return new DBConnectorNodeFactory();
-	}
+    @Override
+    protected NodeFactory<DBConnectorNodeModel> createNodeFactory() {
+        return new DBConnectorNodeFactory();
+    }
 
-	@Test
-	public void canCreateNode() throws Throwable {
-		// when
-		final PortObjectSpec[] configuredPrtSpecs = createNodeNoInputPorts();
+    @Test
+    public void canCreateNode() throws Throwable {
+        // when
+        final PortObjectSpec[] configuredPrtSpecs = createNodeNoInputPorts();
 
-		// then
-		assertThat(configuredPrtSpecs, arrayWithSize(1));
-		assertThat(configuredPrtSpecs[0], nullValue());
-	}
+        // then
+        assertThat(configuredPrtSpecs, arrayWithSize(1));
+        assertThat(configuredPrtSpecs[0], nullValue());
+    }
 
-	@Test(expected = InvalidSettingsException.class)
-	public void shouldThrowExeption_whenExecuteNodeBeforeConfig() throws Throwable {
-		// given
-		createNodeNoInputPorts();
+    @Test(expected = InvalidSettingsException.class)
+    public void shouldThrowExeption_whenExecuteNodeBeforeConfig() throws Throwable {
+        // given
+        createNodeNoInputPorts();
 
-		// when
-		executeNode(new PortObject[0]);
-	}
+        // when
+        executeNode(new PortObject[0]);
+    }
 
-	@Test
-	public void canConfigureNode() throws Throwable {
-		// given
-		createNodeNoInputPorts();
-		final NodeSettings settings = new NodeSettings("node_settings");
-		openConfigureDialog(settings);
+    @Test
+    public void canConfigureNode() throws Throwable {
+        // given
+        createNodeNoInputPorts();
+        final NodeSettings settings = new NodeSettings("node_settings");
+        openConfigureDialog(settings);
 
-		// when
-		updateDialogSettings(settings);
-		final PortObjectSpec[] actualPortSpec = closeConfiureDialog(settings, new PortObjectSpec[0]);
+        // when
+        updateDialogSettings(settings);
+        final PortObjectSpec[] actualPortSpec = closeConfiureDialog(settings, new PortObjectSpec[0]);
 
-		// then
-		assertThat(actualPortSpec, arrayWithSize(1));
-		assertThat(actualPortSpec[0], nullValue());
-	}
+        // then
+        assertThat(actualPortSpec, arrayWithSize(1));
+        assertThat(actualPortSpec[0], nullValue());
+    }
 
-	private void updateDialogSettings(final NodeSettingsWO settings) {
-		final DBSessionSettings sessionSettings = new DBSessionSettings();
-		sessionSettings.setDBTypeName(DBType.H2.getName());
-		sessionSettings.setDBDialectName(DBDialect.DEFAULT.getName());
-		sessionSettings.setDriverName("H2 driver");
-		sessionSettings.setDBUrl("jdbc:h2:mem:test");
-		sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.asMap());
-		sessionSettings.saveSettingsTo(settings);
+    private void updateDialogSettings(final NodeSettingsWO settings) {
+        final DBSessionSettings sessionSettings = new DBSessionSettings();
+        sessionSettings.setDBTypeName(DBType.H2.getName());
+        sessionSettings.setDBDialectName(DBDialect.DEFAULT.getName());
+        sessionSettings.setDriverName("H2 driver");
+        sessionSettings.setDBUrl("jdbc:h2:mem:test");
+        sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.asMap());
+        sessionSettings.saveSettingsTo(settings);
 
-		applyAuthentication(settings);
-	}
+        applyAuthentication(settings);
+    }
 
-	@Test
-	public void canExecuteNode() throws Throwable {
-		// given
-		canConfigureNode();
+    @Test
+    public void canExecuteNode() throws Throwable {
+        // given
+        canConfigureNode();
 
-		// when
-		final PortObject[] actualPorts = executeNode(new PortObject[0]);
+        // when
+        final PortObject[] actualPorts = executeNode(new PortObject[0]);
 
-		// then
-		assertThat(actualPorts, arrayWithSize(1));
-		final DBSessionPortObject dbPortObject = (DBSessionPortObject) actualPorts[0];
-		final DBSessionID sessionID = dbPortObject.getSessionID();
-		assertDBSessionExists(sessionID);
-	}
+        // then
+        assertThat(actualPorts, arrayWithSize(1));
+        final DBSessionPortObject dbPortObject = (DBSessionPortObject)actualPorts[0];
+        final DBSessionID sessionID = dbPortObject.getSessionID();
+        assertDBSessionExists(sessionID);
+    }
 
-	@Test
-	public void canRestoreNode() throws Throwable {
-		// given
-		canConfigureNode();
-		final PortObject[] ports = executeNode(new PortObject[0]);
-		final DBSessionID sessionID = ((DBSessionPortObject) ports[0]).getSessionID();
-		assertDBSessionExists(sessionID);
+    @Test
+    public void canRestoreNode() throws Throwable {
+        // given
+        canConfigureNode();
+        final PortObject[] ports = executeNode(new PortObject[0]);
+        final DBSessionID sessionID = ((DBSessionPortObject)ports[0]).getSessionID();
+        assertDBSessionExists(sessionID);
 
-		saveNodeInternals(m_nodeInternDir.getRoot());
-		restartKNIME();
-		assertDBSessionIsNotPresent(sessionID);
+        saveNodeInternals(m_nodeInternDir.getRoot());
+        restartKNIME();
+        assertDBSessionIsNotPresent(sessionID);
 
-		// when
-		loadNodeInternals(m_nodeInternDir.getRoot());
+        // when
+        loadNodeInternals(m_nodeInternDir.getRoot());
 
-		// then
-		assertDBSessionExists(sessionID);
-	}
+        // then
+        assertDBSessionExists(sessionID);
+    }
 
-	@Test
-	public void canResetNode() throws Throwable {
-		// given
-		canConfigureNode();
-		final PortObject[] ports = executeNode(new PortObject[0]);
-		final DBSessionID sessionID = ((DBSessionPortObject) ports[0]).getSessionID();
-		assertDBSessionExists(sessionID);
+    @Test
+    public void canResetNode() throws Throwable {
+        // given
+        canConfigureNode();
+        final PortObject[] ports = executeNode(new PortObject[0]);
+        final DBSessionID sessionID = ((DBSessionPortObject)ports[0]).getSessionID();
+        assertDBSessionExists(sessionID);
 
-		// when
-		resetNode(new PortObjectSpec[0]);
+        // when
+        resetNode(new PortObjectSpec[0]);
 
-		// then
-		assertDBSessionIsNotPresent(sessionID);
-	}
+        // then
+        assertDBSessionIsNotPresent(sessionID);
+    }
 
-	@Test
-	public void canDeleteNode() throws Throwable {
-		// given
-		canConfigureNode();
-		final PortObject[] ports = executeNode(new PortObject[0]);
-		final DBSessionID sessionID = ((DBSessionPortObject) ports[0]).getSessionID();
-		assertDBSessionExists(sessionID);
+    @Test
+    public void canDeleteNode() throws Throwable {
+        // given
+        canConfigureNode();
+        final PortObject[] ports = executeNode(new PortObject[0]);
+        final DBSessionID sessionID = ((DBSessionPortObject)ports[0]).getSessionID();
+        assertDBSessionExists(sessionID);
 
-		// when
-		deleteNode();
+        // when
+        deleteNode();
 
-		// then
-		assertDBSessionIsNotPresent(sessionID);
-	}
+        // then
+        assertDBSessionIsNotPresent(sessionID);
+    }
 
-	private void assertDBSessionIsNotPresent(final DBSessionID sessionID) {
-		final Optional<DBSession> session = DBSessionCache.getInstance().get(sessionID);
-		assertThat(session, equalTo(Optional.empty()));
-	}
+    private void assertDBSessionIsNotPresent(final DBSessionID sessionID) {
+        final Optional<DBSession> session = DBSessionCache.getInstance().get(sessionID);
+        assertThat(session, equalTo(Optional.empty()));
+    }
 
-	private void assertDBSessionExists(final DBSessionID sessionID) {
-		final DBSession session = DBSessionCache.getInstance().get(sessionID).get();
-		assertThat(session.getID(), equalTo(sessionID));
-	}
+    private void assertDBSessionExists(final DBSessionID sessionID) {
+        final DBSession session = DBSessionCache.getInstance().get(sessionID).get();
+        assertThat(session.getID(), equalTo(sessionID));
+    }
 
-	private void applyAuthentication(final NodeSettingsWO settings) {
-		final SettingsModelAuthentication authentication = new SettingsModelAuthentication(DBConnectorNodeModel.CONFIG_AUTHENTICATION,
-				AuthenticationType.USER_PWD);
-		authentication.setValues(SettingsModelAuthentication.AuthenticationType.USER_PWD, null, "user", "password");
-		authentication.saveSettingsTo(settings);
-	}
+    private void applyAuthentication(final NodeSettingsWO settings) {
+        final SettingsModelAuthentication authentication =
+            new SettingsModelAuthentication(DBConnectorNodeModel.CONFIG_AUTHENTICATION, AuthenticationType.USER_PWD);
+        authentication.setValues(SettingsModelAuthentication.AuthenticationType.USER_PWD, null, "user", "password");
+        authentication.saveSettingsTo(settings);
+    }
 
 }

@@ -142,7 +142,7 @@ public class KNIMELogDelegator implements SpyLogDelegator {
             } else {
                 sqlOnlyLogger.error(header + " " + sql, e);
             }
-            
+
             // if at debug level, display debug info to error log
             if (sqlTimingLogger.isDebugEnabled()) {
                 sqlTimingLogger
@@ -436,9 +436,8 @@ public class KNIMELogDelegator implements SpyLogDelegator {
                 }
                 int j = lastApplicationCall;
 
-                if (j == 0) // if app not found, then use whoever was the last guy that
-                            // called a log4jdbc class.
-                {
+                if (j == 0) { // if app not found, then use whoever was the last guy that
+                              // called a log4jdbc class.
                     j = 1 + firstLog4jdbcCall;
                 }
 

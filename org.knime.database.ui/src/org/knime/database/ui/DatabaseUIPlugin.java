@@ -23,14 +23,12 @@ package org.knime.database.ui;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.osgi.framework.BundleContext;
 
-
-
 /**
  *
  * @author Tobias Koetter, KNIME.com
  */
 public class DatabaseUIPlugin extends AbstractUIPlugin {
- // The shared instance.
+    // The shared instance.
     private static DatabaseUIPlugin plugin;
 
     private String m_pluginRootPath;
@@ -44,6 +42,7 @@ public class DatabaseUIPlugin extends AbstractUIPlugin {
 
     /**
      * This method is called upon plug-in activation.
+     * 
      * @param context The bundle context.
      * @throws Exception If cause by super class.
      */
@@ -54,6 +53,7 @@ public class DatabaseUIPlugin extends AbstractUIPlugin {
 
     /**
      * This method is called when the plug-in is stopped.
+     * 
      * @param context The bundle context.
      * @throws Exception If cause by super class.
      */

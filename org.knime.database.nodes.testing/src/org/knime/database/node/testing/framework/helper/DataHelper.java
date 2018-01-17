@@ -39,96 +39,103 @@ import org.knime.database.metadata.model.DefaultDBColumn;
 
 public class DataHelper {
 
-	/***************************** DataTableSpec *****************************/
+    /***************************** DataTableSpec *****************************/
 
-	public static DataTableSpecBuilder dataTableSpecBulder() {
-		return new DataTableSpecBuilder();
-	}
+    public static DataTableSpecBuilder dataTableSpecBulder() {
+        return new DataTableSpecBuilder();
+    }
 
-	public static class DataTableSpecBuilder {
-		private final List<String> m_names = new ArrayList<>();
-		private final List<DataType> m_dataTypes = new ArrayList<>();
+    public static final class DataTableSpecBuilder {
+        private final List<String> m_names = new ArrayList<>();
 
-		private DataTableSpecBuilder() {
-			// private constructor
-		}
+        private final List<DataType> m_dataTypes = new ArrayList<>();
 
-		public DataTableSpecBuilder with(final String name, final DataType dataType) {
-			m_names.add(name);
-			m_dataTypes.add(dataType);
-			return this;
-		}
+        private DataTableSpecBuilder() {
+            // private constructor
+        }
 
-		public DataTableSpec build() {
-			return new DataTableSpec(m_names.toArray(new String[m_names.size()]), m_dataTypes.toArray(new DataType[m_dataTypes.size()]));
-		}
-	}
+        public DataTableSpecBuilder with(final String name, final DataType dataType) {
+            m_names.add(name);
+            m_dataTypes.add(dataType);
+            return this;
+        }
 
-	/***************************** DBDataObject *****************************/
+        public DataTableSpec build() {
+            return new DataTableSpec(m_names.toArray(new String[m_names.size()]), m_dataTypes.toArray(new DataType[m_dataTypes.size()]));
+        }
+    }
 
-	public static DBDataObjectBuilder dbDataObjectBuilder(final String query) {
-		return new DBDataObjectBuilder(query);
-	}
+    /***************************** DBDataObject *****************************/
 
-	public static class DBDataObjectBuilder {
-		private final String m_query;
-		private final List<String> m_names = new ArrayList<>();
-		private final List<DataType> m_dataTypes = new ArrayList<>();
-		private final List<JDBCType> m_jdbcTypes = new ArrayList<>();
+    public static DBDataObjectBuilder dbDataObjectBuilder(final String query) {
+        return new DBDataObjectBuilder(query);
+    }
 
-		private DBDataObjectBuilder(final String query) {
-			m_query = query;
-		}
+    public static final class DBDataObjectBuilder {
+        private final String m_query;
 
-		public DBDataObjectBuilder with(final String name, final DataType dataType, final JDBCType jdbcType) {
-			m_names.add(name);
-			m_dataTypes.add(dataType);
-			m_jdbcTypes.add(jdbcType);
-			return this;
-		}
+        private final List<String> m_names = new ArrayList<>();
 
-		public DBDataObject build() {
-			final DataTableSpec knimeSpec = new DataTableSpec(m_names.toArray(new String[m_names.size()]),
-					m_dataTypes.toArray(new DataType[m_dataTypes.size()]));
+        private final List<DataType> m_dataTypes = new ArrayList<>();
 
-			final DBColumn[] columns = new DBColumn[m_names.size()];
-			for (int i = 0; i < columns.length; i++) {
-				columns[i] = new DefaultDBColumn(m_names.get(i), m_jdbcTypes.get(i), m_jdbcTypes.get(i).toString());
-			}
-			final DBTableSpec dbSpec = new DefaultDBTableSpec(columns);
+        private final List<JDBCType> m_jdbcTypes = new ArrayList<>();
 
-			return new DBDataObject(new SQLQuery(m_query), knimeSpec, dbSpec);
-		}
-	}
+        private DBDataObjectBuilder(final String query) {
+            m_query = query;
+        }
 
-	/***************************** BufferedDataTable *****************************/
+        public DBDataObjectBuilder with(final String name, final DataType dataType, final JDBCType jdbcType) {
+            m_names.add(name);
+            m_dataTypes.add(dataType);
+            m_jdbcTypes.add(jdbcType);
+            return this;
+        }
 
-	public static BufferedDataTableBuilder bufferedDataTableBuilder(final DataTableSpec spec, final ExecutionContext context) {
-		return new BufferedDataTableBuilder(spec, context);
-	}
+        public DBDataObject build() {
+            final DataTableSpec knimeSpec =
+                new DataTableSpec(m_names.toArray(new String[m_names.size()]), m_dataTypes.toArray(new DataType[m_dataTypes.size()]));
 
-	public static class BufferedDataTableBuilder {
-		private final DataTableSpec m_spec;
-		private final ExecutionContext m_context;
-		private final List<DataRow> m_dataRows = new ArrayList<>();
-		private int counter = 1;
+            final DBColumn[] columns = new DBColumn[m_names.size()];
+            for (int i = 0; i < columns.length; i++) {
+                columns[i] = new DefaultDBColumn(m_names.get(i), m_jdbcTypes.get(i), m_jdbcTypes.get(i).toString());
+            }
+            final DBTableSpec dbSpec = new DefaultDBTableSpec(columns);
 
-		private BufferedDataTableBuilder(final DataTableSpec spec, final ExecutionContext context) {
-			m_spec = spec;
-			m_context = context;
-		}
+            return new DBDataObject(new SQLQuery(m_query), knimeSpec, dbSpec);
+        }
+    }
 
-		public BufferedDataTableBuilder withRow(final DataCell... row) {
-			m_dataRows.add(new DefaultRow(String.valueOf(counter++), row));
-			return this;
-		}
+    /***************************** BufferedDataTable *****************************/
 
-		public BufferedDataTable build() {
-			final BufferedDataContainer container = m_context.createDataContainer(m_spec);
-			m_dataRows.forEach(row -> container.addRowToTable(row));
-			container.close();
-			return container.getTable();
-		}
-	}
+    public static BufferedDataTableBuilder bufferedDataTableBuilder(final DataTableSpec spec, final ExecutionContext context) {
+        return new BufferedDataTableBuilder(spec, context);
+    }
+
+    public static final class BufferedDataTableBuilder {
+        private final DataTableSpec m_spec;
+
+        private final ExecutionContext m_context;
+
+        private final List<DataRow> m_dataRows = new ArrayList<>();
+
+        private int m_counter = 1;
+
+        private BufferedDataTableBuilder(final DataTableSpec spec, final ExecutionContext context) {
+            m_spec = spec;
+            m_context = context;
+        }
+
+        public BufferedDataTableBuilder withRow(final DataCell... row) {
+            m_dataRows.add(new DefaultRow(String.valueOf(m_counter++), row));
+            return this;
+        }
+
+        public BufferedDataTable build() {
+            final BufferedDataContainer container = m_context.createDataContainer(m_spec);
+            m_dataRows.forEach(row -> container.addRowToTable(row));
+            container.close();
+            return container.getTable();
+        }
+    }
 
 }

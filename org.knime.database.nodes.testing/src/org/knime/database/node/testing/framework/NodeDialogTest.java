@@ -38,34 +38,35 @@ import org.mockito.Mockito;
  */
 public abstract class NodeDialogTest<D extends NodeDialogPane, M extends NodeModel> extends NodeTest<M> {
 
-	protected final D m_nodeDialog;
-	private final NodeDialogInvoker m_nodeDialogInvoker;
+    protected final D m_nodeDialog;
 
-	@BeforeClass
-	public static void setUpContainer() {
-		final NodeContainer nodeContainer = Mockito.mock(NodeContainer.class);
-		NodeContext.pushContext(nodeContainer);
-	}
+    private final NodeDialogInvoker m_nodeDialogInvoker;
 
-	/**
-	 * Constructor
-	 */
-	@SuppressWarnings("unchecked")
-	protected NodeDialogTest() {
-		final NodeFactoryInvoker m_nodeFactoryInvoker = new NodeFactoryInvoker(createNodeFactory());
-		try {
-			assertTrue(m_nodeFactoryInvoker.hasDialog());
-			m_nodeDialog = (D) m_nodeFactoryInvoker.createNodeDialogPane();
-			m_nodeDialogInvoker = new NodeDialogInvoker(m_nodeDialog);
-		} catch (final Throwable e) {
-			throw new IllegalStateException(e);
-		}
-	}
+    @BeforeClass
+    public static void setUpContainer() {
+        final NodeContainer nodeContainer = Mockito.mock(NodeContainer.class);
+        NodeContext.pushContext(nodeContainer);
+    }
 
-	/*************************** DSL ***************************/
+    /**
+     * Constructor
+     */
+    @SuppressWarnings("unchecked")
+    protected NodeDialogTest() {
+        final NodeFactoryInvoker nodeFactoryInvoker = new NodeFactoryInvoker(createNodeFactory());
+        try {
+            assertTrue(nodeFactoryInvoker.hasDialog());
+            m_nodeDialog = (D)nodeFactoryInvoker.createNodeDialogPane();
+            m_nodeDialogInvoker = new NodeDialogInvoker(m_nodeDialog);
+        } catch (final Throwable e) {
+            throw new IllegalStateException(e);
+        }
+    }
 
-	protected void openDialogPane(final NodeSettingsRO settings, final PortObjectSpec[] specs) throws Throwable {
-		m_nodeDialogInvoker.loadSettingsFrom(settings, specs);
-	}
+    /*************************** DSL ***************************/
+
+    protected void openDialogPane(final NodeSettingsRO settings, final PortObjectSpec[] specs) throws Throwable {
+        m_nodeDialogInvoker.loadSettingsFrom(settings, specs);
+    }
 
 }

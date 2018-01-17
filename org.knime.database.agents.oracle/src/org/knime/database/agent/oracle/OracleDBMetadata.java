@@ -41,19 +41,21 @@ import org.knime.database.metadata.model.DefaultDBSchema;
  */
 public class OracleDBMetadata extends DefaultDBMetadata {
 
-	private static final Set<String> IGNORED_ORACLE_SCHEMAS = new HashSet<>(Arrays.asList(new String[]{"APEX_040000",
-			"APEX_PUBLIC_USER", "CTXSYS", "FLOWS_FILES", "MDSYS", "OUTLN", "SYS", "SYSTEM", "XDB", "XS$NULL"}));
+    private static final Set<String> IGNORED_ORACLE_SCHEMAS = new HashSet<>(Arrays.asList(new String[]{"APEX_040000",
+        "APEX_PUBLIC_USER", "CTXSYS", "FLOWS_FILES", "MDSYS", "OUTLN", "SYS", "SYSTEM", "XDB", "XS$NULL"}));
 
-	/**Constructor for class OracleDBMetadata.
-	 * @param metadataReader
-	 * @param executionMonitor
-	 * @throws SQLException
-	 * @throws CanceledExecutionException
-	 */
-	public OracleDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
-			throws SQLException, CanceledExecutionException {
-		super(metadataReader, executionMonitor);
-	}
+    /**
+     * Constructor for class OracleDBMetadata.
+     * 
+     * @param metadataReader
+     * @param executionMonitor
+     * @throws SQLException
+     * @throws CanceledExecutionException
+     */
+    public OracleDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
+        throws SQLException, CanceledExecutionException {
+        super(metadataReader, executionMonitor);
+    }
 
     /**
      * Get the schemas data with table and views includes and set the database name
@@ -61,26 +63,24 @@ public class OracleDBMetadata extends DefaultDBMetadata {
      * @throws SQLException
      * @throws CanceledExecutionException
      */
-	@Override
-	protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException,CanceledExecutionException {
-		 try {
-	            final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
-	            m_databaseName = dbMetaData.getDatabaseProductName();
-	            try (ResultSet rsSchemas = dbMetaData.getSchemas()){
-	                final List<DBSchema> schemas = new ArrayList<>();
-	                while (rsSchemas.next()) {
-	                    final String schemaName = rsSchemas.getString("TABLE_SCHEM");
-	                    if (!IGNORED_ORACLE_SCHEMAS.contains(schemaName)) {
-		                    final List<DBColumnContainer> columnContainers = getTablesAndViews(schemaName, dbMetaData);
-		                    schemas.add(new DefaultDBSchema(schemaName,columnContainers));
-	                    }
-	                }
-	                return schemas;
-	            }
-	        } catch (final SQLException ex) {
-	            throw new SQLException("Cannot get schemas from database. Reason: " + ex.getMessage());
-	        }
-	}
+    @Override
+    protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException, CanceledExecutionException {
+        try {
+            final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
+            m_databaseName = dbMetaData.getDatabaseProductName();
+            try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
+                final List<DBSchema> schemas = new ArrayList<>();
+                while (rsSchemas.next()) {
+                    final String schemaName = rsSchemas.getString("TABLE_SCHEM");
+                    if (!IGNORED_ORACLE_SCHEMAS.contains(schemaName)) {
+                        final List<DBColumnContainer> columnContainers = getTablesAndViews(schemaName, dbMetaData);
+                        schemas.add(new DefaultDBSchema(schemaName, columnContainers));
+                    }
+                }
+                return schemas;
+            }
+        } catch (final SQLException ex) {
+            throw new SQLException("Cannot get schemas from database. Reason: " + ex.getMessage());
+        }
+    }
 }
-
-

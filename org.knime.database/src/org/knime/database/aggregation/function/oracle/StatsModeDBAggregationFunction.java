@@ -58,7 +58,7 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */
-public class StatsModeDBAggregationFunction extends SimpleDBAggregationFunction {
+public final class StatsModeDBAggregationFunction extends SimpleDBAggregationFunction {
 
     private static final String ID = "STATS_MODE";
 

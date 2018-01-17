@@ -1,4 +1,5 @@
 package org.knime.database.ui;
+
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
@@ -21,7 +22,7 @@ public class LayoutExample {
         // Set the layout into the composite.
         shell.setLayout(layout);
 
-//First row : Driver Name / Driver Type
+        //First row : Driver Name / Driver Type
         Label nameLabel = new Label(shell, SWT.NONE);
         nameLabel.setText("Driver Name:");
         Text nameText = new Text(shell, SWT.BORDER);
@@ -33,15 +34,14 @@ public class LayoutExample {
 
         Label typeLabel = new Label(shell, SWT.NONE);
         typeLabel.setText("Driver Type:");
-        Combo typeCombo = new Combo(shell, SWT.BORDER| SWT.READ_ONLY);
-        typeCombo.setItems(new String[] { "Oracle", "MySQL", "Postgre" });
+        Combo typeCombo = new Combo(shell, SWT.BORDER | SWT.READ_ONLY);
+        typeCombo.setItems(new String[]{"Oracle", "MySQL", "Postgre"});
         gridData = new GridData();
         gridData.horizontalAlignment = SWT.FILL;
         gridData.grabExcessHorizontalSpace = true;
         typeCombo.setLayoutData(gridData);
 
-
-//Second row : Default port
+        //Second row : Default port
         Label portLabel = new Label(shell, SWT.NONE);
         portLabel.setText("Default port:");
         Spinner portSpinner = new Spinner(shell, SWT.BORDER);
@@ -57,8 +57,7 @@ public class LayoutExample {
         gridData.horizontalSpan = 2;
         fillLabel.setLayoutData(gridData);
 
-
-//Third row
+        //Third row
         Label filesLabel = new Label(shell, SWT.NONE);
         filesLabel.setText("Files and directories");
         gridData = new GridData();
@@ -66,11 +65,10 @@ public class LayoutExample {
         gridData.horizontalAlignment = SWT.BEGINNING;
         filesLabel.setLayoutData(gridData);
 
-
-//Fourth to sixt row
+        //Fourth to sixt row
         List files = new List(shell, SWT.SINGLE | SWT.BORDER | SWT.V_SCROLL);
-        files.setItems(new String[] { "c:/temp/myjdbc.jar", "c:/temp/hive","c:/temp/myjdbc2.jar", "c:/temp/impala",
-            "c:/temp/myjdbc6.jar", "c:/temp/oracle","c:/temp/myjdbc9.jar", "c:/temp/mysql"});
+        files.setItems(new String[]{"c:/temp/myjdbc.jar", "c:/temp/hive", "c:/temp/myjdbc2.jar", "c:/temp/impala",
+            "c:/temp/myjdbc6.jar", "c:/temp/oracle", "c:/temp/myjdbc9.jar", "c:/temp/mysql"});
         gridData = new GridData(GridData.FILL, GridData.FILL, true, false);
         gridData.horizontalSpan = 3;
         gridData.verticalSpan = 3;
@@ -97,12 +95,11 @@ public class LayoutExample {
         gridData.horizontalIndent = 5;
         delete.setLayoutData(gridData);
 
-
-//Seventh row
+        //Seventh row
         Label classLabel = new Label(shell, SWT.NONE);
         classLabel.setText("Driver Class:");
         Combo classCombo = new Combo(shell, SWT.BORDER);
-        classCombo.setItems(new String[] { "oracle.thin", "oracle.fat" });
+        classCombo.setItems(new String[]{"oracle.thin", "oracle.fat"});
         classCombo.setToolTipText("Press 'Find class' button to search for available driver classes");
         gridData = new GridData();
         gridData.horizontalSpan = 2;
@@ -115,7 +112,6 @@ public class LayoutExample {
         gridData = new GridData(GridData.FILL, GridData.CENTER, false, false);
         gridData.horizontalIndent = 5;
         findClass.setLayoutData(gridData);
-
 
         shell.pack();
         shell.open();

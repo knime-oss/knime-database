@@ -49,86 +49,86 @@ import org.knime.database.port.DBDataPortObjectSpec;
 @SuppressWarnings("javadoc")
 public class DBReaderNodeModelTest extends DBNodeModelTest<DBReaderNodeModel> {
 
-	@Override
-	protected NodeFactory<DBReaderNodeModel> createNodeFactory() {
-		return new DBReaderNodeFactory();
-	}
+    @Override
+    protected NodeFactory<DBReaderNodeModel> createNodeFactory() {
+        return new DBReaderNodeFactory();
+    }
 
-	@Test
-	public void canConnectToInPort() throws Throwable {
-		// given
-		registerDBSession();
-		createNodeWithInputPorts();
+    @Test
+    public void canConnectToInPort() throws Throwable {
+        // given
+        registerDBSession();
+        createNodeWithInputPorts();
 
-		// when
-		final PortObjectSpec[] portObjectSpec = connectToInPorts(new PortObjectSpec[] { getDataPortObjectSpec() });
+        // when
+        final PortObjectSpec[] portObjectSpec = connectToInPorts(new PortObjectSpec[]{getDataPortObjectSpec()});
 
-		// then
-		assertThat(portObjectSpec, Matchers.arrayWithSize(1));
-		assertThat(portObjectSpec[0], Matchers.instanceOf(DataTableSpec.class));
-	}
+        // then
+        assertThat(portObjectSpec, Matchers.arrayWithSize(1));
+        assertThat(portObjectSpec[0], Matchers.instanceOf(DataTableSpec.class));
+    }
 
-	@Test
-	public void canConfigureNode() throws Throwable {
-		// given
-		canConnectToInPort();
+    @Test
+    public void canConfigureNode() throws Throwable {
+        // given
+        canConnectToInPort();
 
-		final NodeSettings settings = new NodeSettings("node_settings");
-		openConfigureDialog(settings);
+        final NodeSettings settings = new NodeSettings("node_settings");
+        openConfigureDialog(settings);
 
-		// when
-		updateDialogSettings(settings);
-		final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[] { getDataPortObjectSpec() });
+        // when
+        updateDialogSettings(settings);
+        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
-		// then
-		assertThat(portObjectSpec, arrayWithSize(1));
-		assertThat(portObjectSpec[0], Matchers.instanceOf(DataTableSpec.class));
-	}
+        // then
+        assertThat(portObjectSpec, arrayWithSize(1));
+        assertThat(portObjectSpec[0], Matchers.instanceOf(DataTableSpec.class));
+    }
 
-	private void updateDialogSettings(final NodeSettings settings) {
-		// Type Converter table...
-		final Config elements = settings.addConfig("DBReaderRowElements");
+    private void updateDialogSettings(final NodeSettings settings) {
+        // Type Converter table...
+        final Config elements = settings.addConfig("DBReaderRowElements");
 
-		// USERID
-		final Config row_0 = elements.addConfig("row_0");
-		row_0.addString(KEY_NAME, "USERID");
-		row_0.addString(KEY_TYPE, JDBCType.INTEGER.getName());
-		row_0.addString(KEY_TYPE_CONVERT_ID, "intConverter");
+        // USERID
+        final Config row0 = elements.addConfig("row_0");
+        row0.addString(KEY_NAME, "USERID");
+        row0.addString(KEY_TYPE, JDBCType.INTEGER.getName());
+        row0.addString(KEY_TYPE_CONVERT_ID, "intConverter");
 
-		// USERNAME
-		final Config row_1 = elements.addConfig("row_1");
-		row_1.addString(KEY_NAME, "USERNAME");
-		row_1.addString(KEY_TYPE, JDBCType.VARCHAR.getName());
-		row_1.addString(KEY_TYPE_CONVERT_ID, "stringConverter");
-	}
+        // USERNAME
+        final Config row1 = elements.addConfig("row_1");
+        row1.addString(KEY_NAME, "USERNAME");
+        row1.addString(KEY_TYPE, JDBCType.VARCHAR.getName());
+        row1.addString(KEY_TYPE_CONVERT_ID, "stringConverter");
+    }
 
-	@Test
-	@SuppressWarnings("boxing")
-	public void canExecuteNode() throws Throwable {
-		// given
-		canConfigureNode();
+    @Test
+    @SuppressWarnings("boxing")
+    public void canExecuteNode() throws Throwable {
+        // given
+        canConfigureNode();
 
-		DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20));" + "insert into user_table values (1, 'John');");
+        DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20));" + "insert into user_table values (1, 'John');");
 
-		// when
-		final PortObject[] portObjects = executeNode(new PortObject[] { new DBDataPortObject(SESSION_ID, getDBDataObject()) });
+        // when
+        final PortObject[] portObjects = executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
 
-		// then
-		assertThat(portObjects, arrayWithSize(1));
-		final BufferedDataTable dataTable = (BufferedDataTable) portObjects[0];
-		assertThat(dataTable.size(), equalTo(1L));
-		final DataRow row1 = dataTable.iterator().next();
-		assertThat(((IntCell) row1.getCell(0)).getIntValue(), equalTo(1));
-		assertThat(((StringCell) row1.getCell(1)).getStringValue(), equalTo("John"));
-	}
+        // then
+        assertThat(portObjects, arrayWithSize(1));
+        final BufferedDataTable dataTable = (BufferedDataTable)portObjects[0];
+        assertThat(dataTable.size(), equalTo(1L));
+        final DataRow row1 = dataTable.iterator().next();
+        assertThat(((IntCell)row1.getCell(0)).getIntValue(), equalTo(1));
+        assertThat(((StringCell)row1.getCell(1)).getStringValue(), equalTo("John"));
+    }
 
-	private DBDataPortObjectSpec getDataPortObjectSpec() {
-		return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
-	}
+    private DBDataPortObjectSpec getDataPortObjectSpec() {
+        return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
+    }
 
-	private DBDataObject getDBDataObject() {
-		return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE").with("USERID", IntCell.TYPE, JDBCType.INTEGER)
-				.with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
-	}
+    private DBDataObject getDBDataObject() {
+        return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE").with("USERID", IntCell.TYPE, JDBCType.INTEGER)
+            .with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
+    }
 
 }

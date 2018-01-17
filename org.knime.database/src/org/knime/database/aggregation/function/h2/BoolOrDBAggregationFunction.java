@@ -59,7 +59,7 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
  * @author Thorsten Meinl, KNIME AG, Zurich, Switzerland
  * @since 3.2
  */
-public class BoolOrDBAggregationFunction extends SimpleDBAggregationFunction {
+public final class BoolOrDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "BOOL_OR";
 
     /** Factory for the parent class. */

@@ -56,8 +56,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.aggregation.function.column.AbstractColumnFunctionSelectDBAggregationFunction;
-import org.knime.database.aggregation.function.column.ColumnFuntionSettingsPanel;
 import org.knime.database.aggregation.function.parameter.StringParameterSettings;
 import org.knime.database.aggregation.function.parameter.StringParameterSettingsPanel;
 
@@ -66,7 +64,7 @@ import org.knime.database.aggregation.function.parameter.StringParameterSettings
  * Abstract class on top of the {@link AbstractColumnFunctionSelectDBAggregationFunction} class. Allowing to set a
  * parameter after selecting another column. (Often used for statistics in databases such as Oracle.) And also allows
  * entering a string parameter.
- * 
+ *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */

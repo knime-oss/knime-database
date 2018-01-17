@@ -37,40 +37,40 @@ import org.knime.database.structure.DefaultDBStructureManipulator;
  */
 public class DB2SessionProviderFactory implements DBSessionProviderFactory {
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBType getDBType() {
-		return DBType.IBM_DB2;
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBType getDBType() {
+        return DBType.IBM_DB2;
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public Version getSupportedDBVersion() {
-		return new Version(4, 19, 0);
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Version getSupportedDBVersion() {
+        return new Version(4, 19, 0);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
-		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
-				getSupportedDBVersion(), sessionParameters);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+        final DefaultDBSessionProvider.Builder builder =
+            DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new DB2StatementManipulator(
-				sessionParameters.getKnimedbProperties());
-		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-		final DBStatementGenerator statementGenerator = new DB2StatementGenerator(statementManipulator,
-				pivotStatementGenerator);
-		final DBStructureManipulator structureManipulator = new DefaultDBStructureManipulator(sessionParameters,
-				statementManipulator, statementGenerator);
+        final DBStatementManipulator statementManipulator =
+            new DB2StatementManipulator(sessionParameters.getKnimedbProperties());
+        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
+        final DBStatementGenerator statementGenerator =
+            new DB2StatementGenerator(statementManipulator, pivotStatementGenerator);
+        final DBStructureManipulator structureManipulator =
+            new DefaultDBStructureManipulator(sessionParameters, statementManipulator, statementGenerator);
 
-		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
-				.withDbStructureManipulator(structureManipulator).build();
-	}
+        return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
+            .withDbStructureManipulator(structureManipulator).build();
+    }
 
 }

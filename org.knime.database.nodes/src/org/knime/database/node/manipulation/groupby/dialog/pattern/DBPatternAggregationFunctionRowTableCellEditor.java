@@ -58,9 +58,6 @@ import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.database.api.aggregation.DBAggregationFunction;
 
-
-
-
 /**
  * Extends the {@link DefaultCellEditor} class to provide the cell editor.
  *

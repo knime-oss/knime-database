@@ -53,119 +53,119 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({ "javadoc", "boxing" })
+@SuppressWarnings({"javadoc", "boxing"})
 public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
-	@Rule
-	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
+    @Rule
+    public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
-	@Mock
-	private ExecutionData m_executionData;
+    @Mock
+    private ExecutionData m_executionData;
 
-	@Mock
-	private RowInput m_rowInput;
+    @Mock
+    private RowInput m_rowInput;
 
-	private FillProperties m_fillProperties;
+    private FillProperties m_fillProperties;
 
-	private KNIMEDBProperties m_knimeDbProps;
+    private KNIMEDBProperties m_knimeDbProps;
 
-	private ExecutionMonitor m_executionMonitor;
+    private ExecutionMonitor m_executionMonitor;
 
-	private Connection m_connection;
+    private Connection m_connection;
 
-	private void initCommonParameters(final DataTableFromCSV dataTableFromCSV) throws InterruptedException {
-		final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
-		final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+    private void initCommonParameters(final DataTableFromCSV dataTableFromCSV) throws InterruptedException {
+        final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
+        final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
 
-		Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-		Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
+        Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
+        Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
 
-		m_knimeDbProps = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
-		m_executionMonitor = new ExecutionMonitor();
-	}
+        m_knimeDbProps = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
+        m_executionMonitor = new ExecutionMonitor();
+    }
 
-	@Test
-	public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsFalse()
-			throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
+    @Test
+    public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsFalse()
+        throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
-		// given
-		final String script = "CREATE TABLE \"users\" (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
-		m_database = H2Database.builder().withInitialScript(script).build();
-		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
-		initCommonParameters(dataTableFromCSV);
-		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false,
-				new SQLQuery("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"));
+        // given
+        final String script = "CREATE TABLE \"users\" (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
+        m_database = H2Database.builder().withInitialScript(script).build();
+        m_connection = m_database.connect();
+        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
+        initCommonParameters(dataTableFromCSV);
+        m_executionData =
+            new ExecutionData(m_connection, m_executionMonitor, 1, false, new SQLQuery("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"));
 
-		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
+        final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
-		final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
+        final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 
-		// when
-		databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
+        // when
+        databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
 
-		// then
-		final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
-		Assert.assertThat(actualRowNumbers, Matchers.is(2));
-	}
+        // then
+        final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+        Assert.assertThat(actualRowNumbers, Matchers.is(2));
+    }
 
-	@Test(expected = SQLException.class)
-	public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsTrue()
-			throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
+    @Test(expected = SQLException.class)
+    public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsTrue()
+        throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
-		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
-		m_database = H2Database.builder().withInitialScript(script).build();
-		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
-		initCommonParameters(dataTableFromCSV);
-		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
+        // given
+        final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
+        m_database = H2Database.builder().withInitialScript(script).build();
+        m_connection = m_database.connect();
+        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
+        initCommonParameters(dataTableFromCSV);
+        m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
+        final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
-		final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
+        final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 
-		// when
-		try {
-			databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
-		} catch (final SQLException e) {
-			// then
-			final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
-			Assert.assertThat(actualRowNumbers, Matchers.is(0));
+        // when
+        try {
+            databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
+        } catch (final SQLException e) {
+            // then
+            final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            Assert.assertThat(actualRowNumbers, Matchers.is(0));
 
-			throw e;
-		}
+            throw e;
+        }
 
-	}
+    }
 
-	@Test(expected = SQLException.class)
-	public void isPreparedStatementisClosed_whenFailOnErrorIsTrue()
-			throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
+    @Test(expected = SQLException.class)
+    public void isPreparedStatementisClosed_whenFailOnErrorIsTrue()
+        throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
-		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
-		m_database = H2Database.builder().withInitialScript(script).build();
-		m_connection = m_database.connect();
-		final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
-		initCommonParameters(dataTableFromCSV);
-		m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
+        // given
+        final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
+        m_database = H2Database.builder().withInitialScript(script).build();
+        m_connection = m_database.connect();
+        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
+        initCommonParameters(dataTableFromCSV);
+        m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-		final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
+        final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
-		final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
+        final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
-		final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
 
-		// when
-		databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
+        // when
+        databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
 
-	}
+    }
 
 }

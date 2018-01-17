@@ -39,22 +39,22 @@ import org.knime.database.api.agent.driver.DriverDefinition;
 @SuppressWarnings("javadoc")
 public class H2DriverLoadTest extends AbstractDriverLoadTest {
 
-	@Test
-	public void canLoadH2Driver() {
-		// when
-		final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.H2);
+    @Test
+    public void canLoadH2Driver() {
+        // when
+        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.H2);
 
-		// then
-		assertThat(driverWrappers, Matchers.hasSize(1));
-		final DBDriverWrapper driverWrapper = driverWrappers.get(0);
-		assertThat(driverWrapper, notNullValue());
-		assertThat(driverWrapper.getDriver(), notNullValue());
-		final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-		assertThat(driverDefinition.getName(), containsString("H2"));
-		assertThat(driverDefinition.getVersion(), is(new Version(1, 4, 0)));
-		assertThat(driverDefinition.getDriverClass(), is("org.h2.Driver"));
-		assertThat(driverDefinition.getDBType(), is(DBType.H2));
-		assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
-	}
+        // then
+        assertThat(driverWrappers, Matchers.hasSize(1));
+        final DBDriverWrapper driverWrapper = driverWrappers.get(0);
+        assertThat(driverWrapper, notNullValue());
+        assertThat(driverWrapper.getDriver(), notNullValue());
+        final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        assertThat(driverDefinition.getName(), containsString("H2"));
+        assertThat(driverDefinition.getVersion(), is(new Version(1, 4, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("org.h2.Driver"));
+        assertThat(driverDefinition.getDBType(), is(DBType.H2));
+        assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
+    }
 
 }

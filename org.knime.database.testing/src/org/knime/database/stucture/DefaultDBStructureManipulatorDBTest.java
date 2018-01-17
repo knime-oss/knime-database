@@ -44,207 +44,209 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Viktor Buria, KNIME.com
  */
-@SuppressWarnings({ "javadoc", "boxing" })
+@SuppressWarnings({"javadoc", "boxing"})
 public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
-	private static final String CREATE_TABLE_SCRIPT = "CREATE TABLE PUBLIC.TEST_TABLE (COL1 INTEGER NOT NULL, COL2 CHAR(25), "
-			+ "COL3 VARCHAR(25) NOT NULL, COL4 DATE, PRIMARY KEY (COL1))";
+    private static final String CREATE_TABLE_SCRIPT =
+        "CREATE TABLE PUBLIC.TEST_TABLE (COL1 INTEGER NOT NULL, COL2 CHAR(25), " + "COL3 VARCHAR(25) NOT NULL, COL4 DATE, PRIMARY KEY (COL1))";
 
-	@Rule
-	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
+    @Rule
+    public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
-	@Mock
-	private KNIMEDBProperties m_knimedbProperties;
-	@Mock
-	private TransactionHandler m_transactionHandler;
-	@Mock
-	private ExecutionMonitor m_executionMonitor;
+    @Mock
+    private KNIMEDBProperties m_knimedbProperties;
 
-	private DBStatementManipulator m_statementManipulator;
+    @Mock
+    private TransactionHandler m_transactionHandler;
 
-	private DBStatementGenerator m_statementGenerator;
+    @Mock
+    private ExecutionMonitor m_executionMonitor;
 
-	@Before
-	public void setUp() {
-		m_statementManipulator = new DefaultDBStatementManipulator(KNIMEDBProperties.DEFAULT_PROPERTIES);
-		final PivotStatementGenerator m_pivotStatementGenerator = new DefaultPivotStatementGenerator();
-		m_statementGenerator = new DefaultDBStatementGenerator(m_statementManipulator, m_pivotStatementGenerator);
-	}
+    private DBStatementManipulator m_statementManipulator;
 
-	private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-		final DBSessionParameters sessionParameters = new DBSessionParameters(connectionProvider, m_knimedbProperties, m_transactionHandler);
-		return new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);
-	}
+    private DBStatementGenerator m_statementGenerator;
 
-	@Test
-	public void canDropTable() throws CanceledExecutionException, SQLException {
-		// given
-		m_database = H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build();
-		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
+    @Before
+    public void setUp() {
+        m_statementManipulator = new DefaultDBStatementManipulator(KNIMEDBProperties.DEFAULT_PROPERTIES);
+        final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
+        m_statementGenerator = new DefaultDBStatementGenerator(m_statementManipulator, pivotStatementGenerator);
+    }
 
-		final DBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
-		final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
-		final DropTableParameters m_parameters = new DropTableParameters(table, false);
+    private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
+        final DBSessionParameters sessionParameters = new DBSessionParameters(connectionProvider, m_knimedbProperties, m_transactionHandler);
+        return new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);
+    }
 
-		// when
-		structureManipulator.dropTable(m_executionMonitor, m_parameters);
+    @Test
+    public void canDropTable() throws CanceledExecutionException, SQLException {
+        // given
+        m_database = H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build();
+        assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
-		// then
-		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
-	}
+        final DBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
+        final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
+        final DropTableParameters parameters = new DropTableParameters(table, false);
 
-	@Test
-	public void canCreateTable() throws Exception {
-		// given
-		m_database = H2Database.builder().build();
-		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
+        // when
+        structureManipulator.dropTable(m_executionMonitor, parameters);
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
+        // then
+        assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
+    }
 
-		final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
-		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
-		final DBKey[] keys = new DBKey[] {};
+    @Test
+    public void canCreateTable() throws Exception {
+        // given
+        m_database = H2Database.builder().build();
+        assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).build();
+        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-		// when
-		structureManipulator.createTable(m_executionMonitor, tableParameters);
+        final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
+        final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
+        final DBKey[] keys = new DBKey[]{};
 
-		// then
-		m_database.getValidator().hasTable("TEST_TABLE");
-		m_database.getValidator().verifyMetadata(metadata -> {
-			try (final ResultSet rs = metadata.getColumns(null, null, "TEST_TABLE", null)) {
-				assertThat(rs.next(), is(TRUE));
-				assertThat(rs.getString(DBValidator.COLUMN_NAME), is("user_name"));
-				assertThat(rs.getString(DBValidator.TYPE_NAME), is("VARCHAR"));
-				assertThat(rs.getInt(DBValidator.COLUMN_SIZE), is(250));
-				assertThat(rs.getBoolean(DBValidator.NULLABLE), is(FALSE));
-				assertThat(rs.next(), is(FALSE));
-			}
-		});
-	}
+        final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).build();
 
-	@Test
-	public void canCreateTableWithPK() throws Exception {
-		// given
-		m_database = H2Database.builder().build();
-		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
+        // when
+        structureManipulator.createTable(m_executionMonitor, tableParameters);
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
+        // then
+        m_database.getValidator().hasTable("TEST_TABLE");
+        m_database.getValidator().verifyMetadata(metadata -> {
+            try (final ResultSet rs = metadata.getColumns(null, null, "TEST_TABLE", null)) {
+                assertThat(rs.next(), is(TRUE));
+                assertThat(rs.getString(DBValidator.COLUMN_NAME), is("user_name"));
+                assertThat(rs.getString(DBValidator.TYPE_NAME), is("VARCHAR"));
+                assertThat(rs.getInt(DBValidator.COLUMN_SIZE), is(250));
+                assertThat(rs.getBoolean(DBValidator.NULLABLE), is(FALSE));
+                assertThat(rs.next(), is(FALSE));
+            }
+        });
+    }
 
-		final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
-		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
-		final DBKey[] keys = { new DBKey("pk", new HashSet<>(Arrays.asList(columns)), true) };
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).build();
+    @Test
+    public void canCreateTableWithPK() throws Exception {
+        // given
+        m_database = H2Database.builder().build();
+        assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-		// when
-		structureManipulator.createTable(m_executionMonitor, tableParameters);
+        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-		// then
-		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
-		m_database.getValidator().verifyMetadata(metadata -> {
-			try (final ResultSet rs = metadata.getPrimaryKeys(null, null, "TEST_TABLE")) {
-				assertThat(rs.next(), is(TRUE));
-				assertThat(rs.getString(DBValidator.PK_NAME), is("pk"));
-				assertThat(rs.getString(DBValidator.TABLE_NAME), is("TEST_TABLE"));
-				assertThat(rs.getString(DBValidator.COLUMN_NAME), is("user_name"));
-				assertThat(rs.next(), is(FALSE));
-			}
-		});
-	}
+        final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
+        final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
+        final DBKey[] keys = {new DBKey("pk", new HashSet<>(Arrays.asList(columns)), true)};
+        final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).build();
 
-	@Test
-	public void canCreateTemporaryTable() throws Exception {
-		// given
-		m_database = H2Database.builder().build();
-		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
+        // when
+        structureManipulator.createTable(m_executionMonitor, tableParameters);
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
+        // then
+        assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
+        m_database.getValidator().verifyMetadata(metadata -> {
+            try (final ResultSet rs = metadata.getPrimaryKeys(null, null, "TEST_TABLE")) {
+                assertThat(rs.next(), is(TRUE));
+                assertThat(rs.getString(DBValidator.PK_NAME), is("pk"));
+                assertThat(rs.getString(DBValidator.TABLE_NAME), is("TEST_TABLE"));
+                assertThat(rs.getString(DBValidator.COLUMN_NAME), is("user_name"));
+                assertThat(rs.next(), is(FALSE));
+            }
+        });
+    }
 
-		final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
-		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
-		final DBKey[] keys = new DBKey[0];
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withTemporary(true).build();
+    @Test
+    public void canCreateTemporaryTable() throws Exception {
+        // given
+        m_database = H2Database.builder().build();
+        assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-		// when
-		structureManipulator.createTable(m_executionMonitor, tableParameters);
+        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-		// then
-		assertThat(m_database.getValidator().hasTable("TEMP_TABLE"), is(TRUE));
-	}
+        final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
+        final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
+        final DBKey[] keys = new DBKey[0];
+        final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withTemporary(true).build();
 
-	@Test
-	public void canCreateTableWithIfNotExists() throws Exception {
-		// given
-		m_database = H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build();
-		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
+        // when
+        structureManipulator.createTable(m_executionMonitor, tableParameters);
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
+        // then
+        assertThat(m_database.getValidator().hasTable("TEMP_TABLE"), is(TRUE));
+    }
 
-		final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
-		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
-		final DBKey[] keys = new DBKey[0];
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withIfNotExists(true).build();
+    @Test
+    public void canCreateTableWithIfNotExists() throws Exception {
+        // given
+        m_database = H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build();
+        assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
-		// when
-		structureManipulator.createTable(m_executionMonitor, tableParameters);
+        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-		// then
-		assertThat(m_database.getValidator().hasTable("TEMP_TABLE"), is(TRUE));
-	}
+        final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
+        final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
+        final DBKey[] keys = new DBKey[0];
+        final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withIfNotExists(true).build();
 
-	@Test
-	public void canCreateTableWithAdditionalSQLStatement() throws Exception {
-		// given
-		m_database = H2Database.builder().build();
-		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
+        // when
+        structureManipulator.createTable(m_executionMonitor, tableParameters);
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
+        // then
+        assertThat(m_database.getValidator().hasTable("TEMP_TABLE"), is(TRUE));
+    }
 
-		final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
-		final DBColumn[] columns = new DBColumn[] { new DBColumn("user_name", "VARCHAR(250)", true) };
-		final DBKey[] keys = new DBKey[0];
-		final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withAdditionalSQLStatement("; SELECT 1").build();
+    @Test
+    public void canCreateTableWithAdditionalSQLStatement() throws Exception {
+        // given
+        m_database = H2Database.builder().build();
+        assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-		// when
-		structureManipulator.createTable(m_executionMonitor, tableParameters);
+        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-		// then
-		assertThat(m_database.getValidator().hasTable("TEMP_TABLE"), is(TRUE));
-	}
+        final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
+        final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
+        final DBKey[] keys = new DBKey[0];
+        final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withAdditionalSQLStatement("; SELECT 1").build();
 
-	@Test
-	public void canCreateTableAsSelect() throws Exception {
-		// given
-		m_database = H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build();
-		assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
+        // when
+        structureManipulator.createTable(m_executionMonitor, tableParameters);
 
-		final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
+        // then
+        assertThat(m_database.getValidator().hasTable("TEMP_TABLE"), is(TRUE));
+    }
 
-		final DBTableName table = new DBTableName("CREATE_AS_SELECT_TABLE", "PUBLIC");
-		final SQLQuery query = new SQLQuery("SELECT COL1, COL2 FROM PUBLIC.TEST_TABLE");
+    @Test
+    public void canCreateTableAsSelect() throws Exception {
+        // given
+        m_database = H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build();
+        assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
-		// when
-		structureManipulator.createTableAsSelect(m_executionMonitor, table, query);
+        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-		// then
-		assertThat(m_database.getValidator().hasTable("CREATE_AS_SELECT_TABLE"), is(TRUE));
-		m_database.getValidator().verifyMetadata(metadata -> {
-			try (final ResultSet rs = metadata.getColumns(null, null, "CREATE_AS_SELECT_TABLE", null)) {
-				assertThat(rs.next(), is(TRUE));
-				assertThat(rs.getString(DBValidator.COLUMN_NAME), is("COL1"));
-				assertThat(rs.getString(DBValidator.TYPE_NAME), is("INTEGER"));
-				assertThat(rs.getBoolean(DBValidator.NULLABLE), is(TRUE));
-				assertThat(rs.next(), is(TRUE));
-				assertThat(rs.getString(DBValidator.COLUMN_NAME), is("COL2"));
-				assertThat(rs.getString(DBValidator.TYPE_NAME), is("CHAR"));
-				assertThat(rs.getBoolean(DBValidator.NULLABLE), is(TRUE));
-				assertThat(rs.next(), is(FALSE));
-			}
-			try (final ResultSet rs = metadata.getPrimaryKeys(null, null, "CREATE_AS_SELECT_TABLE")) {
-				assertThat(rs.next(), is(FALSE));
-			}
-		});
-	}
+        final DBTableName table = new DBTableName("CREATE_AS_SELECT_TABLE", "PUBLIC");
+        final SQLQuery query = new SQLQuery("SELECT COL1, COL2 FROM PUBLIC.TEST_TABLE");
+
+        // when
+        structureManipulator.createTableAsSelect(m_executionMonitor, table, query);
+
+        // then
+        assertThat(m_database.getValidator().hasTable("CREATE_AS_SELECT_TABLE"), is(TRUE));
+        m_database.getValidator().verifyMetadata(metadata -> {
+            try (final ResultSet rs = metadata.getColumns(null, null, "CREATE_AS_SELECT_TABLE", null)) {
+                assertThat(rs.next(), is(TRUE));
+                assertThat(rs.getString(DBValidator.COLUMN_NAME), is("COL1"));
+                assertThat(rs.getString(DBValidator.TYPE_NAME), is("INTEGER"));
+                assertThat(rs.getBoolean(DBValidator.NULLABLE), is(TRUE));
+                assertThat(rs.next(), is(TRUE));
+                assertThat(rs.getString(DBValidator.COLUMN_NAME), is("COL2"));
+                assertThat(rs.getString(DBValidator.TYPE_NAME), is("CHAR"));
+                assertThat(rs.getBoolean(DBValidator.NULLABLE), is(TRUE));
+                assertThat(rs.next(), is(FALSE));
+            }
+            try (final ResultSet rs = metadata.getPrimaryKeys(null, null, "CREATE_AS_SELECT_TABLE")) {
+                assertThat(rs.next(), is(FALSE));
+            }
+        });
+    }
 
 }

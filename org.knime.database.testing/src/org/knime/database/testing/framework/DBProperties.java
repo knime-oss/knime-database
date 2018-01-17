@@ -27,58 +27,67 @@ import org.knime.database.api.DBType;
 
 public class DBProperties {
 
-	public static final String ENABLE = "enable";
-	public static final String HOST = "host";
-	public static final String PORT = "port";
-	public static final String DATABASE = "database";
-	public static final String USER = "user";
-	public static final String PASSWORD = "password";
-	public static final String DRIVER_PATH = "driver.path";
-	public static final String SCRIPT_RESET_DB = "script.reset_db";
+    public static final String ENABLE = "enable";
 
-	public static final String IN_MEMORY_ONLY = "databases.in_memory_only";
+    public static final String HOST = "host";
 
-	private static final Map<DBType, String> DB_TYPE_TO_PREFIX = new HashMap<>();
-	static {
-		DB_TYPE_TO_PREFIX.put(DBType.H2, "h2.");
-		DB_TYPE_TO_PREFIX.put(DBType.SQL_LITE, "sqlite.");
-		DB_TYPE_TO_PREFIX.put(DBType.MY_SQL, "mysql.");
-		DB_TYPE_TO_PREFIX.put(DBType.POSTGRES, "postgres.");
-		DB_TYPE_TO_PREFIX.put(DBType.ORACLE, "oracle.");
-		DB_TYPE_TO_PREFIX.put(DBType.MS_SQL_SERVER, "mssql_server.");
-		DB_TYPE_TO_PREFIX.put(DBType.IBM_DB2, "db2.");
-	}
+    public static final String PORT = "port";
 
-	private static final String PROPERTIES_FILE = "/databases.properties";
-	private static final String DEFAULT_PROPERTIES_FILE = "/databases-default.properties";
-	private static final Properties DB_PROPERTIES;
-	static {
-		try (final InputStream defaultInput = DBProperties.class.getResourceAsStream(DEFAULT_PROPERTIES_FILE);
-				final InputStream input = DBProperties.class.getResourceAsStream(PROPERTIES_FILE)) {
-			final Properties defaultProperties = new Properties();
-			defaultProperties.load(defaultInput);
-			DB_PROPERTIES = new Properties(defaultProperties);
-			DB_PROPERTIES.load(input);
-		} catch (final Exception e) {
-			throw new IllegalStateException("Could not find property file: " + DEFAULT_PROPERTIES_FILE);
-		}
-	}
+    public static final String DATABASE = "database";
 
-	private final DBType m_dbType;
+    public static final String USER = "user";
 
-	public DBProperties(final DBType dbType) {
-		m_dbType = dbType;
-	}
+    public static final String PASSWORD = "password";
 
-	public String get(final String key) {
-		return get(key, m_dbType);
-	}
+    public static final String DRIVER_PATH = "driver.path";
 
-	public static String get(final String key, final DBType dbType) {
-		final String prefix = DB_TYPE_TO_PREFIX.get(dbType);
-		final String propertyKey = prefix == null ? key : prefix + key;
-		final String systemProperty = System.getProperty(propertyKey, System.getenv().get(propertyKey));
-		return systemProperty != null ? systemProperty : DB_PROPERTIES.getProperty(propertyKey);
-	}
+    public static final String SCRIPT_RESET_DB = "script.reset_db";
+
+    public static final String IN_MEMORY_ONLY = "databases.in_memory_only";
+
+    private static final Map<DBType, String> DB_TYPE_TO_PREFIX = new HashMap<>();
+    static {
+        DB_TYPE_TO_PREFIX.put(DBType.H2, "h2.");
+        DB_TYPE_TO_PREFIX.put(DBType.SQL_LITE, "sqlite.");
+        DB_TYPE_TO_PREFIX.put(DBType.MY_SQL, "mysql.");
+        DB_TYPE_TO_PREFIX.put(DBType.POSTGRES, "postgres.");
+        DB_TYPE_TO_PREFIX.put(DBType.ORACLE, "oracle.");
+        DB_TYPE_TO_PREFIX.put(DBType.MS_SQL_SERVER, "mssql_server.");
+        DB_TYPE_TO_PREFIX.put(DBType.IBM_DB2, "db2.");
+    }
+
+    private static final String PROPERTIES_FILE = "/databases.properties";
+
+    private static final String DEFAULT_PROPERTIES_FILE = "/databases-default.properties";
+
+    private static final Properties DB_PROPERTIES;
+    static {
+        try (final InputStream defaultInput = DBProperties.class.getResourceAsStream(DEFAULT_PROPERTIES_FILE);
+                final InputStream input = DBProperties.class.getResourceAsStream(PROPERTIES_FILE)) {
+            final Properties defaultProperties = new Properties();
+            defaultProperties.load(defaultInput);
+            DB_PROPERTIES = new Properties(defaultProperties);
+            DB_PROPERTIES.load(input);
+        } catch (final Exception e) {
+            throw new IllegalStateException("Could not find property file: " + DEFAULT_PROPERTIES_FILE);
+        }
+    }
+
+    private final DBType m_dbType;
+
+    public DBProperties(final DBType dbType) {
+        m_dbType = dbType;
+    }
+
+    public String get(final String key) {
+        return get(key, m_dbType);
+    }
+
+    public static String get(final String key, final DBType dbType) {
+        final String prefix = DB_TYPE_TO_PREFIX.get(dbType);
+        final String propertyKey = prefix == null ? key : prefix + key;
+        final String systemProperty = System.getProperty(propertyKey, System.getenv().get(propertyKey));
+        return systemProperty != null ? systemProperty : DB_PROPERTIES.getProperty(propertyKey);
+    }
 
 }

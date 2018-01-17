@@ -59,7 +59,7 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
  * @author Thorsten Meinl, KNIME AG, Zurich, Switzerland
  * @since 3.2
  */
-public class SelectivtyDBAggregationFunction extends SimpleDBAggregationFunction {
+public final class SelectivtyDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "SELECTIVITY";
 
     /** Factory for the parent class. */

@@ -62,7 +62,7 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterDouble extends AbstractBidirectionalDBTypeConverter<DoubleValue, DoubleCell, Double> {
+public final class DBTypeConverterDouble extends AbstractBidirectionalDBTypeConverter<DoubleValue, DoubleCell, Double> {
 
     /** The only instance. */
     public static final DBTypeConverterDouble INSTANCE = new DBTypeConverterDouble();

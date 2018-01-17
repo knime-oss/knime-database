@@ -23,33 +23,32 @@ import static org.junit.Assert.assertThat;
 
 import org.junit.Test;
 import org.knime.database.api.DBType;
-import org.knime.database.node.connector.generic.domain.DBTypeUI;
 
 @SuppressWarnings("javadoc")
 public class DBTypeUITest {
 
-	@Test
-	public void showDescription_whenAvailable() {
-		// given
-		final DBType type = new DBType("name", "description");
+    @Test
+    public void showDescription_whenAvailable() {
+        // given
+        final DBType type = new DBType("name", "description");
 
-		// when
-		final DBTypeUI typeUI = new DBTypeUI(type);
+        // when
+        final DBTypeUI typeUI = new DBTypeUI(type);
 
-		// then
-		assertThat(typeUI.toString(), equalTo("description"));
-	}
+        // then
+        assertThat(typeUI.toString(), equalTo("description"));
+    }
 
-	@Test
-	public void showName_whenDescriptionIsNotPresent() {
-		// given
-		final DBType type = new DBType("name", "");
+    @Test
+    public void showName_whenDescriptionIsNotPresent() {
+        // given
+        final DBType type = new DBType("name", "");
 
-		// when
-		final DBTypeUI typeUI = new DBTypeUI(type);
+        // when
+        final DBTypeUI typeUI = new DBTypeUI(type);
 
-		// then
-		assertThat(typeUI.toString(), equalTo("name"));
-	}
+        // then
+        assertThat(typeUI.toString(), equalTo("name"));
+    }
 
 }

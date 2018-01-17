@@ -81,26 +81,26 @@ public class DriverClassFindJob implements IRunnableWithProgress {
 
     private static final String CLASS_FILE_EXTENSION = ".class";
 
-    private List<String> driverClassNames = new ArrayList<>();
+    private List<String> m_driverClassNames = new ArrayList<>();
 
-    private final String[] driverFileNames;
+    private final String[] m_driverFileNames;
 
-    private final String interfaceName;
+    private final String m_interfaceName;
 
-    private final boolean isInterface;
+    private final boolean m_interface;
 
     // TODO : pt++ : new DriverClassFindJob(driver, "java/sql/Driver", true);
     public DriverClassFindJob(final String[] newDriverFileNames, final String newInterfaceName,
         final boolean newIsInterface) {
         if (newDriverFileNames == null) {
-            driverFileNames = new String[0];
+            m_driverFileNames = new String[0];
         } else {
-            driverFileNames = new String[newDriverFileNames.length];
-            System.arraycopy(newDriverFileNames, 0, driverFileNames, 0, newDriverFileNames.length);
+            m_driverFileNames = new String[newDriverFileNames.length];
+            System.arraycopy(newDriverFileNames, 0, m_driverFileNames, 0, newDriverFileNames.length);
         }
 
-        interfaceName = newInterfaceName;
-        isInterface = newIsInterface;
+        m_interfaceName = newInterfaceName;
+        m_interface = newIsInterface;
     }
 
     /**
@@ -109,7 +109,7 @@ public class DriverClassFindJob implements IRunnableWithProgress {
      * @return
      */
     public List<String> getDriverClassNames() {
-        return driverClassNames;
+        return m_driverClassNames;
     }
 
     @Override
@@ -117,12 +117,12 @@ public class DriverClassFindJob implements IRunnableWithProgress {
         findDriverClasses(monitor);
     }
 
-    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     private void findDriverClasses(final IProgressMonitor monitor) {
         java.util.List<File> libFiles = new ArrayList<>();
         java.util.List<URL> libURLs = new ArrayList<>();
 
-        for (String driverFileName : driverFileNames) {
+        for (String driverFileName : m_driverFileNames) {
             File libFile = new File(driverFileName);
             if (libFile != null && libFile.exists()) {
 
@@ -167,24 +167,22 @@ public class DriverClassFindJob implements IRunnableWithProgress {
             monitor.beginTask(libFile.getName(), currentFile.size());
 
             for (Enumeration<?> e = currentFile.entries(); e.hasMoreElements();) {
-                {
-                    if (monitor.isCanceled()) {
-                        break;
-                    }
-                    JarEntry current = (JarEntry)e.nextElement();
-                    String fileName = current.getName();
-                    if (fileName.endsWith(CLASS_FILE_EXTENSION) && !fileName.contains("$")) {
-                        String className = fileName.replaceAll("/", ".").replace(CLASS_FILE_EXTENSION, "");
-                        monitor.subTask(className);
-                        try {
-                            if (implementsInterface(currentFile, current, 0)) {
-                                driverClassNames.add(className);
-                            }
-                        } catch (Throwable e1) {
-                            // do nothing
+                if (monitor.isCanceled()) {
+                    break;
+                }
+                JarEntry current = (JarEntry)e.nextElement();
+                String fileName = current.getName();
+                if (fileName.endsWith(CLASS_FILE_EXTENSION) && !fileName.contains("$")) {
+                    String className = fileName.replaceAll("/", ".").replace(CLASS_FILE_EXTENSION, "");
+                    monitor.subTask(className);
+                    try {
+                        if (implementsInterface(currentFile, current, 0)) {
+                            m_driverClassNames.add(className);
                         }
-                        monitor.worked(1);
+                    } catch (Throwable e1) {
+                        // do nothing
                     }
+                    monitor.worked(1);
                 }
             }
             monitor.done();
@@ -204,12 +202,12 @@ public class DriverClassFindJob implements IRunnableWithProgress {
 
             final String superName = cr.getSuperName();
 
-            if (isInterface) {
+            if (m_interface) {
                 String[] interfaces = cr.getInterfaces();
                 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
                 // TODO : pt++ : new DriverClassFindJob(driver, "java/sql/Driver", true);
                 Optional<String> firstIntfNameFound =
-                    Stream.of(interfaces).filter(intf -> intf.equals(interfaceName)).findFirst();
+                    Stream.of(interfaces).filter(intf -> intf.equals(m_interfaceName)).findFirst();
                 //                if (ArrayUtils.contains(interfaces, interfaceName)) {
                 if (firstIntfNameFound.isPresent()) {
                     return true;
@@ -231,7 +229,7 @@ public class DriverClassFindJob implements IRunnableWithProgress {
                 }
             } else if (superName != null) {
                 // Superclass
-                if (interfaceName.equals(superName)) {
+                if (m_interfaceName.equals(superName)) {
                     return true;
                 }
                 JarEntry jarEntry = currentFile.getJarEntry(superName + CLASS_FILE_EXTENSION);

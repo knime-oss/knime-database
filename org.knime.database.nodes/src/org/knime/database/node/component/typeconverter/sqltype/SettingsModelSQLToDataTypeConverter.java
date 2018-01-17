@@ -86,7 +86,6 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
 
     private static final int NUMBER_OF_COLUMNS_IN_UI_WARNING = 3;
 
-
     /**
      * @return the clone object of DBReaderConfig
      * @throws InvalidSettingsException
@@ -210,7 +209,7 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
 
             for (DBColumn column : dbColumns) {
                 SQLType sqlType = column.getColumnType();
-                TypeConverterTableRow<SQLType> tableRow = createTableRow( column.getName(), sqlType, null);
+                TypeConverterTableRow<SQLType> tableRow = createTableRow(column.getName(), sqlType, null);
 
                 if (m_rows.contains(tableRow)) {
                     tableRow = m_rows.get(m_rows.indexOf(tableRow));
@@ -240,7 +239,6 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
 
         return Optional.ofNullable(warningMessage);
     }
-
 
     private void resetConverterIdForTableRow(final TypeConverterTableRow<SQLType> tableRow) {
         tableRow.setTypeConverterId(null);

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
 <knimeNode icon="db_group.png" type="Manipulator">
-	<name>DB GroupBy</name>
-	<shortDescription>
-		The Database GroupBy allows to group by the selected
-		columns and output aggregated data to the generated groups.
-	</shortDescription>
-	<fullDescription>
-		<intro>
+    <name>DB GroupBy</name>
+    <shortDescription>
+        The Database GroupBy allows to group by the selected
+        columns and output aggregated data to the generated groups.
+    </shortDescription>
+    <fullDescription>
+        <intro>
            <p>
-			This node allows rows to be grouped by the selected columns from the input database table. 
+            This node allows rows to be grouped by the selected columns from the input database table. 
             Within the dialog, an SQL GROUP BY clause is interactively created by selecting the columns to group by
-			and the columns to aggregate.
+            and the columns to aggregate.
            </p>
            <p>
            The columns to aggregate can be either defined by selecting the columns directly, 
@@ -46,11 +46,11 @@
             A detailed description of the available aggregation methods can be
             found on the 'Description' tab in the node dialog.
            </p>
-		</intro>
+        </intro>
         <tab name="Groups">
-    		<option name="Group settings">
-    			Select one or more column(s) according to which the group(s) is/are created.
-    		</option>
+            <option name="Group settings">
+                Select one or more column(s) according to which the group(s) is/are created.
+            </option>
         </tab>
         <tab name="Advanced settings">
             <option name="Column naming">
@@ -129,13 +129,13 @@
                 which allows changing the operator specific settings.
             </option>
         </tab>
-	</fullDescription>
-	<ports>
-		<inPort index="0" name="Database Connection">
-			Table in database to apply group by
-		</inPort>
-		<outPort index="0" name="Database Connection">
-			Table in the database with grouped rows
-		</outPort>
-	</ports>
+    </fullDescription>
+    <ports>
+        <inPort index="0" name="Database Connection">
+            Table in database to apply group by
+        </inPort>
+        <outPort index="0" name="Database Connection">
+            Table in the database with grouped rows
+        </outPort>
+    </ports>
 </knimeNode>

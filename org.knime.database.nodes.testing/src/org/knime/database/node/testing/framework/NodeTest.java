@@ -23,12 +23,12 @@ import org.knime.core.node.NodeModel;
 
 public abstract class NodeTest<M extends NodeModel> {
 
-	protected final NodeFactory<M> m_nodeFactory;
+    protected final NodeFactory<M> m_nodeFactory;
 
-	protected NodeTest() {
-		m_nodeFactory = createNodeFactory();
-	}
+    protected NodeTest() {
+        m_nodeFactory = createNodeFactory();
+    }
 
-	abstract protected NodeFactory<M> createNodeFactory();
+    protected abstract NodeFactory<M> createNodeFactory();
 
 }

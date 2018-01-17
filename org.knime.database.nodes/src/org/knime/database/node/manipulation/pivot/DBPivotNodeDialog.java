@@ -206,7 +206,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         m_descriptionTab.setMinimumSize(dimension);
         m_descriptionTab.setMaximumSize(dimension);
         m_descriptionTab.setPreferredSize(dimension);
-   }
+    }
 
     private JComponent createAdvancedSettingsPanel() {
         final JPanel panel = new JPanel(new GridBagLayout());

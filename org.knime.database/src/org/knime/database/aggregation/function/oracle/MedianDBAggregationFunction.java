@@ -65,7 +65,7 @@ import org.knime.database.api.aggregation.DBAggregationFunctionFactory;
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */
-public class MedianDBAggregationFunction extends SimpleDBAggregationFunction {
+public final class MedianDBAggregationFunction extends SimpleDBAggregationFunction {
 
     private static final String ID = "MEDIAN";
 

@@ -70,7 +70,7 @@ public final class DBSessionCache {
 
     private final Map<DBSessionID, DBSession> m_cache = new ConcurrentHashMap<>();
 
-    private static final DBSessionCache instance = new DBSessionCache();
+    private static final DBSessionCache INSTANCE = new DBSessionCache();
 
     private DBSessionCache() {
         //avoid object creation
@@ -80,7 +80,7 @@ public final class DBSessionCache {
      * @return the instance
      */
     public static DBSessionCache getInstance() {
-        return instance;
+        return INSTANCE;
     }
 
     /**

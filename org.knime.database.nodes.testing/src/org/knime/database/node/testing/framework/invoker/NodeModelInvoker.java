@@ -37,55 +37,54 @@ import org.knime.core.node.workflow.ExecutionEnvironment;
 @SuppressWarnings("javadoc")
 public class NodeModelInvoker extends ObjectInvoker<NodeModel> {
 
-	/**
-	 * Constructor
-	 *
-	 * @param nodeModel
-	 *            wrapped {@link NodeModel} instance
-	 */
-	public NodeModelInvoker(final NodeModel nodeModel) {
-		super(nodeModel);
-	}
+    /**
+     * Constructor
+     *
+     * @param nodeModel wrapped {@link NodeModel} instance
+     */
+    public NodeModelInvoker(final NodeModel nodeModel) {
+        super(nodeModel);
+    }
 
-	public void saveSettingsTo(final NodeSettingsWO settings) throws Throwable {
-		invokeMethod("saveSettingsTo", new Class[] { NodeSettingsWO.class }, new Object[] { settings });
-	}
+    public void saveSettingsTo(final NodeSettingsWO settings) throws Throwable {
+        invokeMethod("saveSettingsTo", new Class[]{NodeSettingsWO.class}, new Object[]{settings});
+    }
 
-	public void validateSettings(final NodeSettingsRO settings) throws Throwable {
-		invokeMethod("validateSettings", new Class[] { NodeSettingsRO.class }, new Object[] { settings });
-	}
+    public void validateSettings(final NodeSettingsRO settings) throws Throwable {
+        invokeMethod("validateSettings", new Class[]{NodeSettingsRO.class}, new Object[]{settings});
+    }
 
-	public void loadSettingsFrom(final NodeSettingsRO settings) throws Throwable {
-		invokeMethod("loadSettingsFrom", new Class[] { NodeSettingsRO.class }, new Object[] { settings });
-	}
+    public void loadSettingsFrom(final NodeSettingsRO settings) throws Throwable {
+        invokeMethod("loadSettingsFrom", new Class[]{NodeSettingsRO.class}, new Object[]{settings});
+    }
 
-	public void saveInternals(final File nodeInternDir, final ExecutionMonitor exec) throws Throwable {
-		invokeMethod("saveInternals", new Class[] { File.class, ExecutionMonitor.class }, new Object[] { nodeInternDir, exec });
-	}
+    public void saveInternals(final File nodeInternDir, final ExecutionMonitor exec) throws Throwable {
+        invokeMethod("saveInternals", new Class[]{File.class, ExecutionMonitor.class}, new Object[]{nodeInternDir, exec});
+    }
 
-	public void loadInternals(final File nodeInternDir, final ExecutionMonitor exec) throws Throwable {
-		invokeMethod("loadInternals", new Class[] { File.class, ExecutionMonitor.class }, new Object[] { nodeInternDir, exec });
-	}
+    public void loadInternals(final File nodeInternDir, final ExecutionMonitor exec) throws Throwable {
+        invokeMethod("loadInternals", new Class[]{File.class, ExecutionMonitor.class}, new Object[]{nodeInternDir, exec});
+    }
 
-	public PortObjectSpec[] configureModel(final PortObjectSpec[] inSpecs) throws Throwable {
-		return (PortObjectSpec[]) invokeMethod("configureModel", new Class[] { PortObjectSpec[].class }, new Object[] { inSpecs });
-	}
+    public PortObjectSpec[] configureModel(final PortObjectSpec[] inSpecs) throws Throwable {
+        return (PortObjectSpec[])invokeMethod("configureModel", new Class[]{PortObjectSpec[].class}, new Object[]{inSpecs});
+    }
 
-	public PortObject[] executeModel(final PortObject[] rawData, final ExecutionContext exec) throws Throwable {
-		return (PortObject[]) invokeMethod("executeModel", new Class[] { PortObject[].class, ExecutionEnvironment.class, ExecutionContext.class },
-				new Object[] { rawData, ExecutionEnvironment.DEFAULT, exec });
-	}
+    public PortObject[] executeModel(final PortObject[] rawData, final ExecutionContext exec) throws Throwable {
+        return (PortObject[])invokeMethod("executeModel", new Class[]{PortObject[].class, ExecutionEnvironment.class, ExecutionContext.class},
+            new Object[]{rawData, ExecutionEnvironment.DEFAULT, exec});
+    }
 
-	public void resetModel() throws Throwable {
-		invokeMethod("resetModel", NO_PARAMETER_TYPES, NO_PARAMETERS);
-	}
+    public void resetModel() throws Throwable {
+        invokeMethod("resetModel", NO_PARAMETER_TYPES, NO_PARAMETERS);
+    }
 
-	public void onDispose() throws Throwable {
-		invokeMethod("onDispose", NO_PARAMETER_TYPES, NO_PARAMETERS);
-	}
+    public void onDispose() throws Throwable {
+        invokeMethod("onDispose", NO_PARAMETER_TYPES, NO_PARAMETERS);
+    }
 
-	public String getWarningMessage() throws Throwable {
-		return (String) invokeMethod("getWarningMessage", NO_PARAMETER_TYPES, NO_PARAMETERS);
-	}
+    public String getWarningMessage() throws Throwable {
+        return (String)invokeMethod("getWarningMessage", NO_PARAMETER_TYPES, NO_PARAMETERS);
+    }
 
 }

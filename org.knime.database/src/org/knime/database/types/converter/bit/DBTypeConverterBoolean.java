@@ -62,7 +62,8 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterBoolean extends AbstractBidirectionalDBTypeConverter<BooleanValue, BooleanCell, Boolean> {
+public final class DBTypeConverterBoolean
+    extends AbstractBidirectionalDBTypeConverter<BooleanValue, BooleanCell, Boolean> {
 
     /** The only instance. */
     public static final DBTypeConverterBoolean INSTANCE = new DBTypeConverterBoolean();

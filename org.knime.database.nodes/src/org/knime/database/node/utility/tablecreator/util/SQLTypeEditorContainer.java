@@ -89,6 +89,7 @@ public class SQLTypeEditorContainer {
 
     /**
      * A helper method to load settings of SQLTypeCellEditor from StringHistory
+     * 
      * @param dbTypeConverterRegistry
      * @param dbType
      */

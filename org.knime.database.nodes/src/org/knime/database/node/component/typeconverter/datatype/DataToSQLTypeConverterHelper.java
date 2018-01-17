@@ -92,7 +92,8 @@ public class DataToSQLTypeConverterHelper implements TypeConverterHelper<DataTyp
      * {@inheritDoc}
      */
     @Override
-    public JMenu fillConvertToTypeMenu(final JMenu menu, final JTable table, final TypeConverterTableModel<DataType> tableModel) {
+    public JMenu fillConvertToTypeMenu(final JMenu menu, final JTable table,
+        final TypeConverterTableModel<DataType> tableModel) {
         DataType[] dataTypes = getSelectedDataTypes(table, tableModel);
         List<KNIME2DBTypeConverterFactory> converterFactories =
             m_typeConverterRegistry.getAvailableConverterFactories(dataTypes);
@@ -115,8 +116,9 @@ public class DataToSQLTypeConverterHelper implements TypeConverterHelper<DataTyp
     private DataType[] getSelectedDataTypes(final JTable table, final TypeConverterTableModel<DataType> tableModel) {
         int[] selectedRowsIndexes = table.getSelectedRows();
 
-        return IntStream.of(selectedRowsIndexes).mapToObj(rowIndex -> tableModel.getElement(rowIndex).getType().getRawValue())
-            .distinct().toArray(DataType[]::new);
+        return IntStream.of(selectedRowsIndexes)
+            .mapToObj(rowIndex -> tableModel.getElement(rowIndex).getType().getRawValue()).distinct()
+            .toArray(DataType[]::new);
     }
 
     /********************* TypeConverterCellEditor *********************/

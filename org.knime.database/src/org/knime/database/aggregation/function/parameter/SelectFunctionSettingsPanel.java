@@ -45,17 +45,17 @@
 
 package org.knime.database.aggregation.function.parameter;
 
-import java.awt.*;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.util.List;
 
-import javax.swing.*;
+import javax.swing.JPanel;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentStringSelection;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.database.aggregation.function.parameter.SelectFunctionSettings;
 
 /**
  * {@link JPanel} that allows the user to specify layout mapping settings.

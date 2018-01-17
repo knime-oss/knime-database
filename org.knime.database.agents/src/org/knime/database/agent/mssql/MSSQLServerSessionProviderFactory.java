@@ -51,48 +51,48 @@ import org.knime.database.statement.pivot.CasePivotStatementGenerator;
  */
 public class MSSQLServerSessionProviderFactory implements DBSessionProviderFactory {
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBType getDBType() {
-		return DBType.MS_SQL_SERVER;
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBType getDBType() {
+        return DBType.MS_SQL_SERVER;
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public Version getSupportedDBVersion() {
-		return new Version(1, 3, 0);
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Version getSupportedDBVersion() {
+        return new Version(1, 3, 0);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
-		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
-				getSupportedDBVersion(), sessionParameters);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+        final DefaultDBSessionProvider.Builder builder =
+            DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new MSSQLServerStatementManipulator(
-				sessionParameters.getKnimedbProperties());
-		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-		final DBStatementGenerator statementGenerator = new MSSQLServerStatementGenerator(statementManipulator,
-				pivotStatementGenerator);
+        final DBStatementManipulator statementManipulator =
+            new MSSQLServerStatementManipulator(sessionParameters.getKnimedbProperties());
+        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
+        final DBStatementGenerator statementGenerator =
+            new MSSQLServerStatementGenerator(statementManipulator, pivotStatementGenerator);
 
-		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
-				statementManipulator, new AvgDBAggregationFunction.Factory(),
-				new AvgDistinctDBAggregationFunction.Factory(), new ChecksumDBAggregationFunction.Factory(),
-				new CountDBAggregationFunction.Factory(), new CountBigDistinctDBAggregationFunction.Factory(),
-				new CountDistinctDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
-				new MinDBAggregationFunction.Factory(), new SumDBAggregationFunction.Factory(),
-				new SumDistinctDBAggregationFunction.Factory(), new StdDevDBAggregationFunction.Factory(),
-				new StdDevPDBAggregationFunction.Factory(), new VarDBAggregationFunction.Factory(),
-				new VarPDBAggregationFunction.Factory());
+        final DBAggregationFunctionRegistry functionRegistry =
+            new DefaultDBAggregationFunctionRegistry(statementManipulator, new AvgDBAggregationFunction.Factory(),
+                new AvgDistinctDBAggregationFunction.Factory(), new ChecksumDBAggregationFunction.Factory(),
+                new CountDBAggregationFunction.Factory(), new CountBigDistinctDBAggregationFunction.Factory(),
+                new CountDistinctDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
+                new MinDBAggregationFunction.Factory(), new SumDBAggregationFunction.Factory(),
+                new SumDistinctDBAggregationFunction.Factory(), new StdDevDBAggregationFunction.Factory(),
+                new StdDevPDBAggregationFunction.Factory(), new VarDBAggregationFunction.Factory(),
+                new VarPDBAggregationFunction.Factory());
 
-		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
-				.withDbAggregationFunctionRegistry(functionRegistry).build();
-	}
+        return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
+            .withDbAggregationFunctionRegistry(functionRegistry).build();
+    }
 
 }

@@ -63,7 +63,7 @@ public class TypeConverterTableRow<T> implements Comparable<TypeConverterTableRo
     private String m_typeConverterId;
 
     /**
-     *  Constructor
+     * Constructor
      *
      * @param name - database name column's value
      * @param type - KNIME type column's value

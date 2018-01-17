@@ -64,7 +64,6 @@ import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationFunctionRow;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
-
 /**
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland

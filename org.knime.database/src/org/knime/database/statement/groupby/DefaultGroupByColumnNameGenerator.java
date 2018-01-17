@@ -61,12 +61,12 @@ public class DefaultGroupByColumnNameGenerator implements GroupByColumnNameGener
      * {@inheritDoc}
      */
     @Override
-    public String createGroupByAggregationColumnName(final DBStatementManipulator manipulator, final String tableName, final String origName,
-        final DBAggregationFunction function) {
+    public String createGroupByAggregationColumnName(final DBStatementManipulator manipulator, final String tableName,
+        final String origName, final DBAggregationFunction function) {
 
         StringBuilder builder = new StringBuilder(function.getSQLFragment(manipulator, tableName, origName));
         builder.append(" AS ");
-        builder.append(manipulator.quoteIdentifier(createColumnName(origName,function)));
+        builder.append(manipulator.quoteIdentifier(createColumnName(origName, function)));
 
         return builder.toString();
     }

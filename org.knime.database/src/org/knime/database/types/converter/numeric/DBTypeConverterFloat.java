@@ -60,7 +60,7 @@ import org.knime.database.types.converter.helper.AbstractDB2KNIMETypeConverter;
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DBTypeConverterFloat extends AbstractDB2KNIMETypeConverter<DoubleCell, Double> {
+public final class DBTypeConverterFloat extends AbstractDB2KNIMETypeConverter<DoubleCell, Double> {
 
     /** The only instance. */
     public static final DBTypeConverterFloat INSTANCE = new DBTypeConverterFloat();

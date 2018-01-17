@@ -62,21 +62,20 @@ import org.knime.testing.core.AbstractTestcaseCollector;
  */
 @RunWith(AllTests.class)
 public class DatabaseTestcaseCollector extends AbstractTestcaseCollector {
-	/**
-	 * This is called via the JUnit framework in order to collect all testcases.
-	 *
-	 * @return a test suite with all testcases
-	 *
-	 * @throws Exception
-	 *             if something goes wrong
-	 */
-	public static TestSuite suite() throws Exception {
-		TestSuite suite = new TestSuite();
+    /**
+     * This is called via the JUnit framework in order to collect all testcases.
+     *
+     * @return a test suite with all testcases
+     *
+     * @throws Exception if something goes wrong
+     */
+    public static TestSuite suite() throws Exception {
+        TestSuite suite = new TestSuite();
 
-		for (Class<?> testClass : new DatabaseTestcaseCollector().getUnittestsClasses()) {
-			suite.addTest(new JUnit4TestAdapter(testClass));
-		}
+        for (Class<?> testClass : new DatabaseTestcaseCollector().getUnittestsClasses()) {
+            suite.addTest(new JUnit4TestAdapter(testClass));
+        }
 
-		return suite;
-	}
+        return suite;
+    }
 }

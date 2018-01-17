@@ -70,17 +70,17 @@ public class TypeConverterTableModel<T> extends AbstractTableModel {
     /**
      * Index of name column
      */
-    private final static int COLUMN_NAME_IDX = 0;
+    private static final int COLUMN_NAME_IDX = 0;
 
     /**
      * Index of type column
      */
-    public final static int COLUMN_TYPE_IDX = 1;
+    public static final int COLUMN_TYPE_IDX = 1;
 
     /**
      * Index of converter to type column
      */
-    public final static int COLUMN_CONVERT_TO_TYPE_IDX = 2;
+    public static final int COLUMN_CONVERT_TO_TYPE_IDX = 2;
 
     private final String[] m_colNames;
 

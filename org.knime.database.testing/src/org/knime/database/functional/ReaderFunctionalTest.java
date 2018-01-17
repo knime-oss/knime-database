@@ -48,145 +48,145 @@ import org.mockito.junit.MockitoRule;
  * 
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
-@SuppressWarnings({ "javadoc", "resource", "boxing" })
+@SuppressWarnings({"javadoc", "resource", "boxing"})
 public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
-	/**
-	 * Constructor for class DefaultQuatingTest.
-	 * 
-	 * @param testsetName
-	 * @param database
-	 */
-	public ReaderFunctionalTest(String testsetName, Database<?> database) {
-		super(testsetName, database);
-	}
+    /**
+     * Constructor for class DefaultQuatingTest.
+     * 
+     * @param testsetName
+     * @param database
+     */
+    public ReaderFunctionalTest(final String testsetName, final Database<?> database) {
+        super(testsetName, database);
+    }
 
-	@Rule
-	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
+    @Rule
+    public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
-	@Test
-	public void canReadFromManuallyInsertedTableWithManuallyGivenSelect() throws Exception {
+    @Test
+    public void canReadFromManuallyInsertedTableWithManuallyGivenSelect() throws Exception {
 
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
-				stmt.execute("CREATE TABLE users (userid INTEGER )");
-				stmt.execute("INSERT INTO users VALUES(1)");
-			}
+            try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
+                stmt.execute("CREATE TABLE users (userid INTEGER )");
+                stmt.execute("INSERT INTO users VALUES(1)");
+            }
 
-			final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
-			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			int columnCount = 1;
+            int columnCount = 1;
 
-			final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
+            final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-			final Map<Integer, List<String>> readDataMap = new HashMap<>();
+            final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-			SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
+            SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
 
-			converterFactories[0] = DBTypeConverterInteger.INSTANCE;
-			readDataMap.put(0, new ArrayList<>());
+            converterFactories[0] = DBTypeConverterInteger.INSTANCE;
+            readDataMap.put(0, new ArrayList<>());
 
-			// when
-			final DBRowOutput dbRowOutput = session.getDBReader().readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
+            // when
+            final DBRowOutput dbRowOutput = session.getDBReader().readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
 
-			// then
-			String value = null;
-			while (dbRowOutput.hasNext()) {
-				final DataRow dataRow = dbRowOutput.next();
-				value = dataRow.getCell(0).toString();
-			}
-			Assert.assertThat(value, CoreMatchers.is("1"));
-		}
+            // then
+            String value = null;
+            while (dbRowOutput.hasNext()) {
+                final DataRow dataRow = dbRowOutput.next();
+                value = dataRow.getCell(0).toString();
+            }
+            Assert.assertThat(value, CoreMatchers.is("1"));
+        }
 
-	}
+    }
 
-	@Test
-	public void canReadFromManuallyInsertedTableWithSELECTFromAPI() throws Exception {
+    @Test
+    public void canReadFromManuallyInsertedTableWithSELECTFromAPI() throws Exception {
 
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
-				if (DBType.MY_SQL.equals(m_type)) {
-					stmt.execute("CREATE TABLE `users` (userid INTEGER )");
-					stmt.execute("INSERT INTO `users` VALUES(1)");
-				} else {
-					stmt.execute("CREATE TABLE \"users\" (userid INTEGER )");
-					stmt.execute("INSERT INTO \"users\" VALUES(1)");
-				}
-			}
+            try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
+                if (DBType.MY_SQL.equals(m_type)) {
+                    stmt.execute("CREATE TABLE `users` (userid INTEGER )");
+                    stmt.execute("INSERT INTO `users` VALUES(1)");
+                } else {
+                    stmt.execute("CREATE TABLE \"users\" (userid INTEGER )");
+                    stmt.execute("INSERT INTO \"users\" VALUES(1)");
+                }
+            }
 
-			final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
-			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			int columnCount = 1;
+            int columnCount = 1;
 
-			final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
+            final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-			final Map<Integer, List<String>> readDataMap = new HashMap<>();
+            final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-			SQLQuery sqlQuery = session.getDBStatementGenerator().createSelectTableStatement(null, "users");
+            SQLQuery sqlQuery = session.getDBStatementGenerator().createSelectTableStatement(null, "users");
 
-			converterFactories[0] = DBTypeConverterInteger.INSTANCE;
-			readDataMap.put(0, new ArrayList<>());
+            converterFactories[0] = DBTypeConverterInteger.INSTANCE;
+            readDataMap.put(0, new ArrayList<>());
 
-			// when
-			final DBRowOutput dbRowOutput = session.getDBReader().readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
+            // when
+            final DBRowOutput dbRowOutput = session.getDBReader().readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
 
-			// then
-			String value = null;
-			while (dbRowOutput.hasNext()) {
-				final DataRow dataRow = dbRowOutput.next();
-				value = dataRow.getCell(0).toString();
-			}
-			Assert.assertThat(value, CoreMatchers.is("1"));
-		}
-	}
+            // then
+            String value = null;
+            while (dbRowOutput.hasNext()) {
+                final DataRow dataRow = dbRowOutput.next();
+                value = dataRow.getCell(0).toString();
+            }
+            Assert.assertThat(value, CoreMatchers.is("1"));
+        }
+    }
 
-	@Test
-	public void canReadFromManuallyInsertedTableWithUpperAndLowerCase() throws Exception {
+    @Test
+    public void canReadFromManuallyInsertedTableWithUpperAndLowerCase() throws Exception {
 
-		// given
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-			try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
-				if (DBType.MY_SQL.equals(m_type)) {
-					stmt.execute("CREATE TABLE `USers` (userid INTEGER )");
-					stmt.execute("INSERT INTO `USers` VALUES(1)");
-				} else {
-					stmt.execute("CREATE TABLE \"USers\" (userid INTEGER )");
-					stmt.execute("INSERT INTO \"USers\" VALUES(1)");
-				}
-			}
+            try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
+                if (DBType.MY_SQL.equals(m_type)) {
+                    stmt.execute("CREATE TABLE `USers` (userid INTEGER )");
+                    stmt.execute("INSERT INTO `USers` VALUES(1)");
+                } else {
+                    stmt.execute("CREATE TABLE \"USers\" (userid INTEGER )");
+                    stmt.execute("INSERT INTO \"USers\" VALUES(1)");
+                }
+            }
 
-			final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
-			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			int columnCount = 1;
+            int columnCount = 1;
 
-			final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
+            final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-			final Map<Integer, List<String>> readDataMap = new HashMap<>();
+            final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-			SQLQuery sqlQuery = session.getDBStatementGenerator().createSelectTableStatement(null, "USers");
+            SQLQuery sqlQuery = session.getDBStatementGenerator().createSelectTableStatement(null, "USers");
 
-			converterFactories[0] = DBTypeConverterInteger.INSTANCE;
-			readDataMap.put(0, new ArrayList<>());
+            converterFactories[0] = DBTypeConverterInteger.INSTANCE;
+            readDataMap.put(0, new ArrayList<>());
 
-			// when
-			final DBRowOutput dbRowOutput = session.getDBReader().readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
+            // when
+            final DBRowOutput dbRowOutput = session.getDBReader().readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
 
-			// then
-			String value = null;
-			while (dbRowOutput.hasNext()) {
-				final DataRow dataRow = dbRowOutput.next();
-				value = dataRow.getCell(0).toString();
-			}
-			Assert.assertThat(value, CoreMatchers.is("1"));
-		}
-	}
+            // then
+            String value = null;
+            while (dbRowOutput.hasNext()) {
+                final DataRow dataRow = dbRowOutput.next();
+                value = dataRow.getCell(0).toString();
+            }
+            Assert.assertThat(value, CoreMatchers.is("1"));
+        }
+    }
 
 }

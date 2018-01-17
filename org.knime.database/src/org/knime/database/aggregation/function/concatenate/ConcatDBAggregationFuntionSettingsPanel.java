@@ -45,13 +45,13 @@
 
 package org.knime.database.aggregation.function.concatenate;
 
-import java.awt.*;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 
-import javax.swing.*;
+import javax.swing.JPanel;
 
 import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.database.aggregation.function.concatenate.ConcatDBAggregationFuntionSettings;
 
 /**
  * {@link JPanel} that allows the user to specify layout mapping settings.

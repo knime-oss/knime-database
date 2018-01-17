@@ -44,44 +44,44 @@ import org.knime.database.testing.framework.Database;
 @SuppressWarnings("javadoc")
 public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 
-	/**
-	 * Constructor for class DefaultMetadataProviderTest.
-	 * 
-	 * @param testsetName
-	 * @param database
-	 */
-	public DefaultMetadataProviderTest(final String testsetName, final Database<?> database) {
-		super(testsetName, database);
-	}
+    /**
+     * Constructor for class DefaultMetadataProviderTest.
+     * 
+     * @param testsetName
+     * @param database
+     */
+    public DefaultMetadataProviderTest(final String testsetName, final Database<?> database) {
+        super(testsetName, database);
+    }
 
-	@Test
-	@SuppressWarnings("boxing")
-	public void canFetchMetadata() throws Exception {
+    @Test
+    @SuppressWarnings("boxing")
+    public void canFetchMetadata() throws Exception {
 
-		try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
-			final DBMetadataProvider metadataProvider = session.getDBMetadataProvider();
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+            final DBMetadataProvider metadataProvider = session.getDBMetadataProvider();
 
-			final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-			final DBTableName table = new DBTableName("users", "");
-			final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
-			final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
-			final DBColumn[] dbColumns = new DBColumn[] { userIdColumn, userNameColumn };
+            final DBTableName table = new DBTableName("users", "");
+            final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
+            final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
+            final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
 
-			final CreateTableParameters tableParameters = CreateTableParameters
-					.builder(table, dbColumns, new DBKey[] { new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true) }).build();
+            final CreateTableParameters tableParameters =
+                CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
 
-			final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-			structureManipulator.createTable(executionMonitor, tableParameters);
+            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            structureManipulator.createTable(executionMonitor, tableParameters);
 
-			metadataProvider.refresh(executionMonitor);
-			final DBMetadata metadata = metadataProvider.getMetadata().get();
+            metadataProvider.refresh(executionMonitor);
+            final DBMetadata metadata = metadataProvider.getMetadata().get();
 
-			Assert.assertNotNull(metadata);
-			Assert.assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));
+            Assert.assertNotNull(metadata);
+            Assert.assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));
 
-		}
+        }
 
-	}
+    }
 
 }

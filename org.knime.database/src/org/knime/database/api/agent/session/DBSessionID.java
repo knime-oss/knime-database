@@ -55,12 +55,12 @@ import org.knime.core.node.config.ConfigWO;
 
 /**
  * ID that identifies a {@link DBSession}.
- * 
+ *
  * @author Tobias Koetter, KNIME
  */
 public class DBSessionID {
 
-    private final static String CFG_CONTEXT_ID = "dbSessionID";
+    private static final String CFG_CONTEXT_ID = "dbSessionID";
 
     private String m_sessionID;
 

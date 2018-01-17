@@ -37,26 +37,26 @@ import org.knime.database.api.agent.driver.URLTemplates;
  */
 public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator {
 
-	/**
-	 * Default Constructor
-	 */
-	public AbstractOracleDriverLocator() {
-		super(KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
-	}
+    /**
+     * Default Constructor
+     */
+    public AbstractOracleDriverLocator() {
+        super(KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
+    }
 
-	@Override
-	public String getDriverClassName() {
-		return "oracle.jdbc.driver.OracleDriver";
-	}
+    @Override
+    public String getDriverClassName() {
+        return "oracle.jdbc.driver.OracleDriver";
+    }
 
-	@Override
-	public DBType getDBType() {
-		return DBType.ORACLE;
-	}
+    @Override
+    public DBType getDBType() {
+        return DBType.ORACLE;
+    }
 
-	@Override
-	public URLTemplates getURLTemplates() {
-		return new URLTemplates(new URLTemplate(NAME_SID, "jdbc:oracle:thin:@<host>:1521:<SID>"),
-				new URLTemplate(NAME_SERVICE, "jdbc:oracle:thin:@//<host>:1521/<service_name>"));
-	}
+    @Override
+    public URLTemplates getURLTemplates() {
+        return new URLTemplates(new URLTemplate(NAME_SID, "jdbc:oracle:thin:@<host>:1521:<SID>"),
+            new URLTemplate(NAME_SERVICE, "jdbc:oracle:thin:@//<host>:1521/<service_name>"));
+    }
 }

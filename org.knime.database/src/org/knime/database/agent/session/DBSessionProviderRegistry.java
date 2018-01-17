@@ -97,7 +97,7 @@ public class DBSessionProviderRegistry extends DBTypeProviderRegistry<DBSessionP
      *
      * @return the only instance
      */
-    public synchronized static DBSessionProviderRegistry getInstance() {
+    public static synchronized DBSessionProviderRegistry getInstance() {
         return LazyHolder.INSTANCE;
     }
 

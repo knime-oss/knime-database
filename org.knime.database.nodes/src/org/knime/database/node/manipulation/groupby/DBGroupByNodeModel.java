@@ -126,7 +126,6 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBAggregationFunctionProvider functionProvider =
             new DBAggregationFunctionProvider(aggregationFunctionRegistry);
 
-
         final List<String> includedGroupByCols = m_config.getGroupByCols().getIncludeList();
 
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow

@@ -38,16 +38,18 @@ import org.knime.database.metadata.model.DefaultDBSchema;
  */
 public class MySQLDBMetadata extends DefaultDBMetadata {
 
-	/**Constructor for class MySQLDBMetadata.
-	 * @param metadataReader
-	 * @param executionMonitor
-	 * @throws SQLException
-	 * @throws CanceledExecutionException
-	 */
-	public MySQLDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
-			throws SQLException, CanceledExecutionException {
-		super(metadataReader, executionMonitor);
-	}
+    /**
+     * Constructor for class MySQLDBMetadata.
+     * 
+     * @param metadataReader
+     * @param executionMonitor
+     * @throws SQLException
+     * @throws CanceledExecutionException
+     */
+    public MySQLDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
+        throws SQLException, CanceledExecutionException {
+        super(metadataReader, executionMonitor);
+    }
 
     /**
      * Get the schemas data with table and views includes and set the database name
@@ -55,17 +57,18 @@ public class MySQLDBMetadata extends DefaultDBMetadata {
      * @throws SQLException
      * @throws CanceledExecutionException
      */
-	@Override
-	protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException,CanceledExecutionException {
+    @Override
+    protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException, CanceledExecutionException {
         try {
-        	final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
-        	m_databaseName = dbMetaData.getDatabaseProductName();
+            final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
+            m_databaseName = dbMetaData.getDatabaseProductName();
             final List<DBSchema> catalogs = new ArrayList<>();
-            try (ResultSet rsCatalogs = dbMetaData.getCatalogs()){
+            try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
                 while (rsCatalogs.next()) {
                     final String catalogName = rsCatalogs.getString("TABLE_CAT");
-                    final List<DBColumnContainer> columnContainers  = getTablesAndViewsFromCatalog(catalogName, dbMetaData);
-                    catalogs.add(new DefaultDBSchema(catalogName,columnContainers));
+                    final List<DBColumnContainer> columnContainers =
+                        getTablesAndViewsFromCatalog(catalogName, dbMetaData);
+                    catalogs.add(new DefaultDBSchema(catalogName, columnContainers));
                 }
             }
             return catalogs;
@@ -74,7 +77,4 @@ public class MySQLDBMetadata extends DefaultDBMetadata {
         }
     }
 
-
 }
-
-

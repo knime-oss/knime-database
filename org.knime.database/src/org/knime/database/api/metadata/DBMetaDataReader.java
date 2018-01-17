@@ -79,7 +79,8 @@ public interface DBMetaDataReader {
     //     * @throws CanceledExecutionException if the user has canceled the operation
     //     * @throws SQLException
     //     */
-    //    ResultSetMetaData readQueryMetaData(ExecutionMonitor exec, SQLQuery query) throws CanceledExecutionException, SQLException;
+    //    ResultSetMetaData readQueryMetaData(ExecutionMonitor exec, SQLQuery query)
+    //    throws CanceledExecutionException, SQLException;
 
     /**
      * @param exec {@link ExecutionContext} to provide progress

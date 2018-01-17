@@ -50,7 +50,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.database.aggregation.function.custom.CustomDBAggregationFuntionSettingsPanel;
 import org.knime.database.api.statement.DBStatementManipulator;
 
 /**
@@ -122,7 +121,7 @@ public class CustomDBAggregationFuntionSettings {
 
     /**
      * Validates the internal settings.
-     * 
+     *
      * @throws InvalidSettingsException if the internal settings are invalid
      */
     public void validate() throws InvalidSettingsException {

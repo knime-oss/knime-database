@@ -66,6 +66,7 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.TableColumnModel;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.types.registry.DBTypeConverterRegistry;
@@ -122,26 +123,14 @@ abstract class AbstractTablePanel extends JPanel {
      * @param removeButtonText
      */
     AbstractTablePanel(final String key, final String title, final DBTableCreatorConfiguration config,
-        final TableCreatorTableModel tableModel, String addButtonText, String removeButtonText,
-        String removeAllButtonText) {
+        final TableCreatorTableModel tableModel, final String addButtonText, final String removeButtonText,
+        final String removeAllButtonText) {
         if (key == null || key.isEmpty()) {
             throw new IllegalArgumentException("Key must not be empty");
         }
 
         if (title == null || title.isEmpty()) {
             throw new IllegalArgumentException("Title must not be empty");
-        }
-
-        if (addButtonText == null || addButtonText.isEmpty()) {
-            addButtonText = ADD_BUTTON_TEXT;
-        }
-
-        if (removeButtonText == null || removeButtonText.isEmpty()) {
-            removeButtonText = REMOVE_BUTTON_TEXT;
-        }
-
-        if (removeAllButtonText == null || removeAllButtonText.isEmpty()) {
-            removeAllButtonText = REMOVE_ALL_BUTTON_TEXT;
         }
 
         setLayout(new BorderLayout());
@@ -157,17 +146,17 @@ abstract class AbstractTablePanel extends JPanel {
         final JScrollPane scrollPane = new JScrollPane(m_table);
 
         final JPanel buttonsPanel = new JPanel(new FlowLayout());
-        m_addButton = new JButton(addButtonText);
+        m_addButton = new JButton(StringUtils.defaultIfBlank(addButtonText, ADD_BUTTON_TEXT));
         m_addButton.addActionListener((final ActionEvent e) -> {
             onAdd();
         });
 
-        m_removeButton = new JButton(removeButtonText);
+        m_removeButton = new JButton(StringUtils.defaultIfBlank(removeButtonText, REMOVE_BUTTON_TEXT));
         m_removeButton.addActionListener((final ActionEvent e) -> {
             onRemove();
         });
 
-        m_removeAllButton = new JButton(removeAllButtonText);
+        m_removeAllButton = new JButton(StringUtils.defaultIfBlank(removeAllButtonText, REMOVE_ALL_BUTTON_TEXT));
         m_removeAllButton.addActionListener((final ActionEvent e) -> {
             onRemoveAll();
         });
@@ -503,7 +492,9 @@ abstract class AbstractTablePanel extends JPanel {
      */
     private JPopupMenu addSelectAllToMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Select all");
-        item.addActionListener( e -> { getTable().selectAll(); } );
+        item.addActionListener(e -> {
+            getTable().selectAll();
+        });
         menu.add(item);
         return menu;
     }

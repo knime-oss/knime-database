@@ -48,7 +48,7 @@
  */
 package org.knime.database.aggregation;
 
-import java.awt.*;
+import java.awt.Component;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
@@ -61,7 +61,7 @@ import org.knime.database.api.statement.DBStatementManipulator;
 /**
  * This class should be extended by {@link DBAggregationFunction}s that do not need additional settings. Abstract class
  * that implements the {@link DBAggregationFunction} interface and handles the additional settings method.
- * 
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */
@@ -79,7 +79,7 @@ public abstract class NoSettingsDBAggregationFunction implements DBAggregationFu
 
     /**
      * {@inheritDoc}
-     * 
+     *
      * @since 3.1
      */
     @Override

@@ -49,7 +49,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
-import org.knime.database.aggregation.function.parameter.SelectFunctionSettingsPanel;
 
 /**
  * Class that saves the settings of the {@link SelectFunctionSettingsPanel}.

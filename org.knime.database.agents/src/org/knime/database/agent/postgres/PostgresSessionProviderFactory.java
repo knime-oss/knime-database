@@ -69,59 +69,60 @@ import org.knime.database.writer.DefaultDBWriter;
  */
 public class PostgresSessionProviderFactory implements DBSessionProviderFactory {
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBType getDBType() {
-		return DBType.POSTGRES;
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBType getDBType() {
+        return DBType.POSTGRES;
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public Version getSupportedDBVersion() {
-		return new Version(9, 4, 0);
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Version getSupportedDBVersion() {
+        return new Version(9, 4, 0);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
-		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
-				getSupportedDBVersion(), sessionParameters);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+        final DefaultDBSessionProvider.Builder builder =
+            DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
 
-		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
-		final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-		final DBStatementGenerator statementGenerator = new DefaultDBStatementGenerator(statementManipulator,
-				pivotStatementGenerator);
-		final PostgresDatabaseWriterExecutor postgresWriterExecutor = new PostgresDatabaseWriterExecutor();
-		final DBWriter dbWriter = new DefaultDBWriter(sessionParameters.getConnectionProvider(),
-				sessionParameters.getKnimedbProperties(), typeConverterRegistry, statementGenerator,
-				postgresWriterExecutor);
+        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBStatementManipulator statementManipulator =
+            new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
+        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
+        final DBStatementGenerator statementGenerator =
+            new DefaultDBStatementGenerator(statementManipulator, pivotStatementGenerator);
+        final PostgresDatabaseWriterExecutor postgresWriterExecutor = new PostgresDatabaseWriterExecutor();
+        final DBWriter dbWriter =
+            new DefaultDBWriter(sessionParameters.getConnectionProvider(), sessionParameters.getKnimedbProperties(),
+                typeConverterRegistry, statementGenerator, postgresWriterExecutor);
 
-		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
-				statementManipulator, new ArrayAggDBAggregationFunction.Factory(),
-				new AvgDistinctDBAggregationFunction.Factory(), new BitAndDBAggregationFunction.Factory(),
-				new BitOrDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
-				new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
-				new SumDistinctDBAggregationFunction.Factory(),
-				new GroupConcatDBAggregationFunction.Factory("STRING_AGG", StringValue.class),
-				new CorrDBAggregationFunction.Factory(), new CovarPopDBAggregationFunction.Factory(),
-				new CovarSampDBAggregationFunction.Factory(), new RegrAvgXDBAggregationFunction.Factory(),
-				new RegrAvgYDBAggregationFunction.Factory(), new RegrCountDBAggregationFunction.Factory(),
-				new RegrInterceptDBAggregationFunction.Factory(), new RegrR2DBAggregationFunction.Factory(),
-				new RegrSlopeDBAggregationFunction.Factory(), new RegrSXXDBAggregationFunction.Factory(),
-				new RegrSXYDBAggregationFunction.Factory(), new RegrSYYDBAggregationFunction.Factory(),
-				new StdDevPopDBAggregationFunction.Factory(), new StdDevSampDBAggregationFunction.Factory(),
-				new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
+        final DBAggregationFunctionRegistry functionRegistry =
+            new DefaultDBAggregationFunctionRegistry(statementManipulator, new ArrayAggDBAggregationFunction.Factory(),
+                new AvgDistinctDBAggregationFunction.Factory(), new BitAndDBAggregationFunction.Factory(),
+                new BitOrDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
+                new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
+                new SumDistinctDBAggregationFunction.Factory(),
+                new GroupConcatDBAggregationFunction.Factory("STRING_AGG", StringValue.class),
+                new CorrDBAggregationFunction.Factory(), new CovarPopDBAggregationFunction.Factory(),
+                new CovarSampDBAggregationFunction.Factory(), new RegrAvgXDBAggregationFunction.Factory(),
+                new RegrAvgYDBAggregationFunction.Factory(), new RegrCountDBAggregationFunction.Factory(),
+                new RegrInterceptDBAggregationFunction.Factory(), new RegrR2DBAggregationFunction.Factory(),
+                new RegrSlopeDBAggregationFunction.Factory(), new RegrSXXDBAggregationFunction.Factory(),
+                new RegrSXYDBAggregationFunction.Factory(), new RegrSYYDBAggregationFunction.Factory(),
+                new StdDevPopDBAggregationFunction.Factory(), new StdDevSampDBAggregationFunction.Factory(),
+                new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
 
-		return builder.withTypeConverterRegistry(typeConverterRegistry).withDbStatementManipulator(statementManipulator)
-				.withDbStatementGenerator(statementGenerator).withDbWriter(dbWriter)
-				.withDbAggregationFunctionRegistry(functionRegistry).build();
-	}
+        return builder.withTypeConverterRegistry(typeConverterRegistry).withDbStatementManipulator(statementManipulator)
+            .withDbStatementGenerator(statementGenerator).withDbWriter(dbWriter)
+            .withDbAggregationFunctionRegistry(functionRegistry).build();
+    }
 
 }

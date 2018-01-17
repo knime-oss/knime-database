@@ -25,14 +25,14 @@ package org.knime.database.agent.oracle.driver;
  */
 public class OracleOjdbc6DriverLocator extends AbstractOracleDriverLocator {
 
-	@Override
-	public String getDriverName() {
-		return "ojdbc6 Oracle driver";
-	}
+    @Override
+    public String getDriverName() {
+        return "ojdbc6 Oracle driver";
+    }
 
-	@Override
-	public String[] getDriverFiles() {
-		return new String[] { "lib/ojdbc6.jar" };
-	}
+    @Override
+    public String[] getDriverFiles() {
+        return new String[]{"lib/ojdbc6.jar"};
+    }
 
 }

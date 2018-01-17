@@ -18,35 +18,35 @@ import org.knime.database.api.agent.driver.URLTemplates;
  */
 public class PostgresDriverLocator extends AbstractDriverLocator {
 
-	/**
-	 * Default Constructor
-	 */
-	public PostgresDriverLocator() {
-		super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
-	}
+    /**
+     * Default Constructor
+     */
+    public PostgresDriverLocator() {
+        super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
+    }
 
-	@Override
-	public String getDriverName() {
-		return "PostgreSQL driver";
-	}
+    @Override
+    public String getDriverName() {
+        return "PostgreSQL driver";
+    }
 
-	@Override
-	public String[] getDriverFiles() {
-		return new String[] { "lib/postgresql-9.4-1201.jdbc41.jar" };
-	}
+    @Override
+    public String[] getDriverFiles() {
+        return new String[]{"lib/postgresql-9.4-1201.jdbc41.jar"};
+    }
 
-	@Override
-	public String getDriverClassName() {
-		return "org.postgresql.Driver";
-	}
+    @Override
+    public String getDriverClassName() {
+        return "org.postgresql.Driver";
+    }
 
-	@Override
-	public DBType getDBType() {
-		return DBType.POSTGRES;
-	}
+    @Override
+    public DBType getDBType() {
+        return DBType.POSTGRES;
+    }
 
-	@Override
-	public URLTemplates getURLTemplates() {
-		return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:postgresql://<host>:5432/<database_name>"));
-	}
+    @Override
+    public URLTemplates getURLTemplates() {
+        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:postgresql://<host>:5432/<database_name>"));
+    }
 }

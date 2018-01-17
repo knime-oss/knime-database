@@ -29,7 +29,6 @@ import org.knime.database.api.SQLQuery;
 import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.api.metadata.DBMetaDataReader;
 import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.metadata.DefaultDBMetaDataReader;
 import org.knime.database.statement.DefaultDBStatementManipulator;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
@@ -43,39 +42,39 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
-@SuppressWarnings({ "javadoc", "boxing" })
+@SuppressWarnings({"javadoc", "boxing"})
 public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 
-	@Rule
-	public MockitoRule m_mockitoRule = MockitoJUnit.rule();
+    @Rule
+    public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
-	@Mock
-	private ExecutionMonitor executionMonitor;
+    @Mock
+    private ExecutionMonitor m_executionMonitor;
 
-	private DBStatementManipulator m_dbStatementManipulator;
+    private DBStatementManipulator m_dbStatementManipulator;
 
-	private DBTypeConverterRegistry m_typeRegistry;
+    private DBTypeConverterRegistry m_typeRegistry;
 
-	@Test
-	public void canGetDBDataObject() throws Exception {
+    @Test
+    public void canGetDBDataObject() throws Exception {
 
-		// given
-		final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
-		m_database = H2Database.builder().withInitialScript(script).build();
-		m_dbStatementManipulator = new DefaultDBStatementManipulator(KNIMEDBProperties.DEFAULT_PROPERTIES);
-		m_typeRegistry = new DefaultDBTypeConverterRegistry();
+        // given
+        final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
+        m_database = H2Database.builder().withInitialScript(script).build();
+        m_dbStatementManipulator = new DefaultDBStatementManipulator(KNIMEDBProperties.DEFAULT_PROPERTIES);
+        m_typeRegistry = new DefaultDBTypeConverterRegistry();
 
-		// when
-		final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(), m_dbStatementManipulator, m_typeRegistry);
+        // when
+        final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(), m_dbStatementManipulator, m_typeRegistry);
 
-		final SQLQuery query = new SQLQuery("SELECT * FROM users");
-		final DBDataObject actual = metaDataReader.getDBDataObject(executionMonitor, query);
+        final SQLQuery query = new SQLQuery("SELECT * FROM users");
+        final DBDataObject actual = metaDataReader.getDBDataObject(m_executionMonitor, query);
 
-		// then
-		final DBTableSpec dbTableSpec = actual.getDBTableSpec();
-		Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
-		Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.is("USERNAME"));
+        // then
+        final DBTableSpec dbTableSpec = actual.getDBTableSpec();
+        Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
+        Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.is("USERNAME"));
 
-	}
+    }
 
 }

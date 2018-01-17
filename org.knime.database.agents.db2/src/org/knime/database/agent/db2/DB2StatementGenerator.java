@@ -60,28 +60,28 @@ import org.knime.database.statement.DefaultDBStatementGenerator;
  */
 public class DB2StatementGenerator extends DefaultDBStatementGenerator {
 
-	/**
-	 * @param statementManipulator
-	 * @param pivotStatementGenerator 
-	 */
-	public DB2StatementGenerator(final DBStatementManipulator statementManipulator,
-			final PivotStatementGenerator pivotStatementGenerator) {
-		super(statementManipulator,pivotStatementGenerator);
-	}
+    /**
+     * @param statementManipulator
+     * @param pivotStatementGenerator
+     */
+    public DB2StatementGenerator(final DBStatementManipulator statementManipulator,
+        final PivotStatementGenerator pivotStatementGenerator) {
+        super(statementManipulator, pivotStatementGenerator);
+    }
 
-	@Override
-	public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
-		// DB2 does not support the cascade option
-		return super.getDropTableStatement(table, false);
-	}
+    @Override
+    public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
+        // DB2 does not support the cascade option
+        return super.getDropTableStatement(table, false);
+    }
 
-	@Override
-	public SQLQuery[] getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
-		return new SQLQuery[] {
-				new SQLQuery(String.format("CREATE TABLE %s AS (%s) WITH NO DATA",
-						m_statementManipulator.getSQLTableName(table), sql.getQuery())),
-				new SQLQuery(String.format("INSERT INTO %s (%s)", m_statementManipulator.getSQLTableName(table),
-						sql.getQuery())) };
-	}
+    @Override
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
+        return new SQLQuery[]{
+            new SQLQuery(String.format("CREATE TABLE %s AS (%s) WITH NO DATA",
+                m_statementManipulator.getSQLTableName(table), sql.getQuery())),
+            new SQLQuery(
+                String.format("INSERT INTO %s (%s)", m_statementManipulator.getSQLTableName(table), sql.getQuery()))};
+    }
 
 }

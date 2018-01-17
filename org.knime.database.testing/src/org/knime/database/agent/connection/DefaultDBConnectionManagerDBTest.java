@@ -14,7 +14,6 @@ import java.util.Properties;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.knime.database.agent.connection.DefaultDBConnectionManager;
 import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.api.agent.connection.DBConnectionManager;
 import org.knime.database.api.agent.connection.DBConnectionProperties;
@@ -31,44 +30,44 @@ import org.knime.database.testing.framework.Database;
 @RunWith(Parameterized.class)
 public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest {
 
-	public DefaultDBConnectionManagerDBTest(final String testsetName, final Database<?> database) {
-		super(testsetName, database);
-	}
+    public DefaultDBConnectionManagerDBTest(final String testsetName, final Database<?> database) {
+        super(testsetName, database);
+    }
 
-	@Test
-	public void canCreateDatabaseConnection() throws Exception {
-		// given
-		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
-		final KNIMEDBProperties knimedbProps = DBSessionTestHelper.getKNIMEPropertiesBy(m_database.getDbType());
-		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
+    @Test
+    public void canCreateDatabaseConnection() throws Exception {
+        // given
+        final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
+        final KNIMEDBProperties knimedbProps = DBSessionTestHelper.getKNIMEPropertiesBy(m_database.getDbType());
+        final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
 
-		// when
-		try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver());
-				// then
-				final Connection connection = connectionManager.getConnection()) {
-			assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
-		}
-	}
+        // when
+        try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver());
+                // then
+                final Connection connection = connectionManager.getConnection()) {
+            assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
+        }
+    }
 
-	@Test
-	@SuppressWarnings("boxing")
-	public void connectionShouldByProxied_WhenGetConnectionFromResultSet() throws Exception {
-		// given
-		final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
-		final KNIMEDBProperties knimedbProps = DBSessionTestHelper.getKNIMEPropertiesBy(m_database.getDbType());
-		final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
+    @Test
+    @SuppressWarnings("boxing")
+    public void connectionShouldByProxied_WhenGetConnectionFromResultSet() throws Exception {
+        // given
+        final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
+        final KNIMEDBProperties knimedbProps = DBSessionTestHelper.getKNIMEPropertiesBy(m_database.getDbType());
+        final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
 
-		try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver());
-				final Connection connection = connectionManager.getConnection();
-				final Statement statement = connection.createStatement();
-				final ResultSet resultSet = statement.executeQuery(m_validator.getValidationQuery());
+        try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver());
+                final Connection connection = connectionManager.getConnection();
+                final Statement statement = connection.createStatement();
+                final ResultSet resultSet = statement.executeQuery(m_validator.getValidationQuery());
 
-				// when
-				final Connection connectionUnderTest = resultSet.getStatement().getConnection()) {
+                // when
+                final Connection connectionUnderTest = resultSet.getStatement().getConnection()) {
 
-			// then
-			assertThat(Proxy.isProxyClass(connectionUnderTest.getClass()), equalTo(TRUE));
-		}
-	}
+            // then
+            assertThat(Proxy.isProxyClass(connectionUnderTest.getClass()), equalTo(TRUE));
+        }
+    }
 
 }

@@ -61,21 +61,20 @@ import junit.framework.TestSuite;
  */
 @RunWith(AllTests.class)
 public class DatabaseNodesTestcaseCollector extends AbstractTestcaseCollector {
-	/**
-	 * This is called via the JUnit framework in order to collect all testcases.
-	 *
-	 * @return a test suite with all testcases
-	 *
-	 * @throws Exception
-	 *             if something goes wrong
-	 */
-	public static TestSuite suite() throws Exception {
-		final TestSuite suite = new TestSuite();
+    /**
+     * This is called via the JUnit framework in order to collect all testcases.
+     *
+     * @return a test suite with all testcases
+     *
+     * @throws Exception if something goes wrong
+     */
+    public static TestSuite suite() throws Exception {
+        final TestSuite suite = new TestSuite();
 
-		for (final Class<?> testClass : new DatabaseNodesTestcaseCollector().getUnittestsClasses()) {
-			suite.addTest(new JUnit4TestAdapter(testClass));
-		}
+        for (final Class<?> testClass : new DatabaseNodesTestcaseCollector().getUnittestsClasses()) {
+            suite.addTest(new JUnit4TestAdapter(testClass));
+        }
 
-		return suite;
-	}
+        return suite;
+    }
 }

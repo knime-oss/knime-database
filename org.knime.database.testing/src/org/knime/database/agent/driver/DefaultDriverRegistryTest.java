@@ -28,26 +28,25 @@ import java.util.stream.Collectors;
 
 import org.junit.Assert;
 import org.junit.Test;
-import org.knime.database.agent.driver.DefaultDriverRegistry;
 import org.knime.database.api.DBType;
 
 @SuppressWarnings("javadoc")
 public class DefaultDriverRegistryTest {
 
-	@Test
-	@SuppressWarnings("boxing")
-	public void canRetrieveRegisteredDBTypes() {
-		// given
-		final DefaultDriverRegistry driverRegistry = DefaultDriverRegistry.getInstance();
+    @Test
+    @SuppressWarnings("boxing")
+    public void canRetrieveRegisteredDBTypes() {
+        // given
+        final DefaultDriverRegistry driverRegistry = DefaultDriverRegistry.getInstance();
 
-		// when
-		final List<DBType> dbTypes = driverRegistry.getRegisteredDBTypes();
+        // when
+        final List<DBType> dbTypes = driverRegistry.getRegisteredDBTypes();
 
-		// then
-		Assert.assertThat(dbTypes, notNullValue());
-		Assert.assertThat(dbTypes.size(), greaterThan(1));
-		final Set<String> types = dbTypes.stream().map(DBType::getName).collect(Collectors.toSet());
-		Assert.assertThat(types, hasItems("h2", "sqllite"));
-	}
+        // then
+        Assert.assertThat(dbTypes, notNullValue());
+        Assert.assertThat(dbTypes.size(), greaterThan(1));
+        final Set<String> types = dbTypes.stream().map(DBType::getName).collect(Collectors.toSet());
+        Assert.assertThat(types, hasItems("h2", "sqllite"));
+    }
 
 }

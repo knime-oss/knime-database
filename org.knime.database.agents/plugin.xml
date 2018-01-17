@@ -2,66 +2,66 @@
 <?eclipse version="3.4"?>
 <plugin>
 
-	<!--************************** DB Systems **************************-->
+   <!--************************** DB Systems **************************-->
 
-	<!-- H2 -->	
+   <!-- H2 -->
    <extension
          point="org.knime.database.DBAgentProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.agent.h2.H2SessionProviderFactory">            
+            ProviderClass="org.knime.database.agent.h2.H2SessionProviderFactory">
       </DBSessionProvider>
    </extension>
-   
+
    <!-- SQLite -->
    <extension
          point="org.knime.database.DBAgentProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.agent.sqlite.SQLiteSessionProviderFactory">            
+            ProviderClass="org.knime.database.agent.sqlite.SQLiteSessionProviderFactory">
       </DBSessionProvider>
-   </extension>   
-   
+   </extension>
+
    <!-- MySQL -->
    <extension
          point="org.knime.database.DBAgentProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.agent.mysql.MySQLSessionProviderFactory">            
+            ProviderClass="org.knime.database.agent.mysql.MySQLSessionProviderFactory">
       </DBSessionProvider>
    </extension>
-   
+
    <!-- Postgres -->
    <extension
          point="org.knime.database.DBAgentProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.agent.postgres.PostgresSessionProviderFactory">            
+            ProviderClass="org.knime.database.agent.postgres.PostgresSessionProviderFactory">
       </DBSessionProvider>
-   </extension>   
-   
-	<!-- MSSQL Server -->
+   </extension>
+
+   <!-- MSSQL Server -->
    <extension
          point="org.knime.database.DBAgentProvider">
       <DBSessionProvider
-            ProviderClass="org.knime.database.agent.mssql.MSSQLServerSessionProviderFactory">            
+            ProviderClass="org.knime.database.agent.mssql.MSSQLServerSessionProviderFactory">
       </DBSessionProvider>
    </extension>
-   
+
    <!--************************** Driver Locators **************************-->
-   
+
    <!-- H2 -->
-	<extension
+   <extension
          point="org.knime.database.DBDriverLocator">
       <DBDriverLocator
             driverLocator="org.knime.database.agent.h2.H2DriverLocator">
       </DBDriverLocator>
    </extension>
-   
+
    <!-- SQLite -->
    <extension
          point="org.knime.database.DBDriverLocator">
       <DBDriverLocator
             driverLocator="org.knime.database.agent.sqlite.SQLiteDriverLocator">
       </DBDriverLocator>
-   </extension>   
-   
+   </extension>
+
    <!-- MySQL -->
    <extension
          point="org.knime.database.DBDriverLocator">
@@ -70,20 +70,20 @@
       </DBDriverLocator>
    </extension>
 
-	<!-- Postgres -->
+   <!-- Postgres -->
    <extension
          point="org.knime.database.DBDriverLocator">
       <DBDriverLocator
             driverLocator="org.knime.database.agent.postgres.PostgresDriverLocator">
       </DBDriverLocator>
    </extension>
-   
-   	<!-- MSSQL Server -->
+
+   <!-- MSSQL Server -->
    <extension
          point="org.knime.database.DBDriverLocator">
       <DBDriverLocator
             driverLocator="org.knime.database.agent.mssql.MSSQLServerDriverLocator">
       </DBDriverLocator>
    </extension>
-   
+
 </plugin>

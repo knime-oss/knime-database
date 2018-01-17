@@ -96,7 +96,8 @@ public final class ApproxCountDistinctDBAggregationFunction extends SimpleDBAggr
 
     private ApproxCountDistinctDBAggregationFunction() {
         super(ID,
-            "Returns the approximate number of rows that contain distinct vallues. Available starting with OracleDB 12c [12.1.0.2]",
+            "Returns the approximate number of rows that contain distinct vallues."
+            + " Available starting with OracleDB 12c [12.1.0.2]",
             DoubleCell.TYPE, DataValue.class);
     }
 }

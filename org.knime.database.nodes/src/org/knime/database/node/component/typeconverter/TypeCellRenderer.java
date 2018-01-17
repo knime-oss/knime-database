@@ -70,7 +70,7 @@ class TypeCellRenderer<T> extends DefaultTableCellRenderer {
             setText("");
         } else {
             setText(type.getName());
-            if(type.getIcon().isPresent()) {
+            if (type.getIcon().isPresent()) {
                 setIcon(type.getIcon().get());
             }
         }

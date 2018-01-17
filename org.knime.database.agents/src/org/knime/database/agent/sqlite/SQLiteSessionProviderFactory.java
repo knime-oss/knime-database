@@ -52,50 +52,51 @@ import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
  */
 public class SQLiteSessionProviderFactory implements DBSessionProviderFactory {
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBType getDBType() {
-		return DBType.SQL_LITE;
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBType getDBType() {
+        return DBType.SQL_LITE;
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public Version getSupportedDBVersion() {
-		return new Version(3, 8, 0);
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Version getSupportedDBVersion() {
+        return new Version(3, 8, 0);
+    }
 
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
-		final DefaultDBSessionProvider.Builder builder = DefaultDBSessionProvider.builder(getDBType(),
-				getSupportedDBVersion(), sessionParameters);
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
+        final DefaultDBSessionProvider.Builder builder =
+            DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
 
-		final DBStatementManipulator statementManipulator = new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
-		final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
-		final DBStatementGenerator statementGenerator = new SQLiteStatementGenerator(statementManipulator,
-				pivotStatementGenerator);
-		final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-		final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
-		final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(connectionProvider, statementManipulator,
-				typeConverterRegistry);
-		final DBMetadataProvider dbMetadataProvider = new DefaultDBMetadataProvider(
-				executionMonitor -> new SQLiteDBMetadata(dbMetaDataReader, executionMonitor));
+        final DBStatementManipulator statementManipulator =
+            new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
+        final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
+        final DBStatementGenerator statementGenerator =
+            new SQLiteStatementGenerator(statementManipulator, pivotStatementGenerator);
+        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
+        final DBMetaDataReader dbMetaDataReader =
+            new DefaultDBMetaDataReader(connectionProvider, statementManipulator, typeConverterRegistry);
+        final DBMetadataProvider dbMetadataProvider =
+            new DefaultDBMetadataProvider(executionMonitor -> new SQLiteDBMetadata(dbMetaDataReader, executionMonitor));
 
-		final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
-				statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
-				new CountDistinctDBAggregationFunction.Factory(), new GroupConcatDBAggregationFunction.Factory(),
-				new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
-				new SumDistinctDBAggregationFunction.Factory(), new TotalDBAggregationFunction.Factory());
+        final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
+            statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
+            new CountDistinctDBAggregationFunction.Factory(), new GroupConcatDBAggregationFunction.Factory(),
+            new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
+            new SumDistinctDBAggregationFunction.Factory(), new TotalDBAggregationFunction.Factory());
 
-		return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
-				.withTypeConverterRegistry(typeConverterRegistry).withDbMetaDataReader(dbMetaDataReader)
-				.withDbMetadataProvider(dbMetadataProvider).withDbAggregationFunctionRegistry(functionRegistry).build();
-	}
+        return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
+            .withTypeConverterRegistry(typeConverterRegistry).withDbMetaDataReader(dbMetaDataReader)
+            .withDbMetadataProvider(dbMetadataProvider).withDbAggregationFunctionRegistry(functionRegistry).build();
+    }
 
 }

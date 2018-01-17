@@ -14,69 +14,70 @@ import org.knime.database.api.agent.driver.DBDriverWrapper;
 @SuppressWarnings("javadoc")
 public interface Database<V extends DBValidator> {
 
-	String JDBC_PROPERTY_USER = "user";
-	String JDBC_PROPERTY_PASSWORD = "password";
+    String JDBC_PROPERTY_USER = "user";
 
-	String getUrl();
+    String JDBC_PROPERTY_PASSWORD = "password";
 
-	String getUser();
+    String getUrl();
 
-	String getPassword();
+    String getUser();
 
-	DBType getDbType();
+    String getPassword();
 
-	DBDriverWrapper getDriver();
+    DBType getDbType();
 
-	V getValidator();
+    DBDriverWrapper getDriver();
 
-	/**
-	 * Create database connection and wrap it to the ConnectionProvider
-	 *
-	 * @return {@link ConnectionProvider}
-	 * @throws SQLException
-	 */
-	ConnectionProvider connectionProvider() throws SQLException;
+    V getValidator();
 
-	/**
-	 * Create database connection
-	 *
-	 * @return {@link Connection}
-	 * @throws SQLException
-	 */
-	Connection connect() throws SQLException;
+    /**
+     * Create database connection and wrap it to the ConnectionProvider
+     *
+     * @return {@link ConnectionProvider}
+     * @throws SQLException
+     */
+    ConnectionProvider connectionProvider() throws SQLException;
 
-	/**
-	 * Rest state of database
-	 *
-	 * @throws SQLException
-	 */
-	void reset() throws SQLException;
+    /**
+     * Create database connection
+     *
+     * @return {@link Connection}
+     * @throws SQLException
+     */
+    Connection connect() throws SQLException;
 
-	/**
-	 * Dispose database
-	 *
-	 * @throws SQLException
-	 */
-	void dispose() throws SQLException;
+    /**
+     * Rest state of database
+     *
+     * @throws SQLException
+     */
+    void reset() throws SQLException;
 
-	@SuppressWarnings("rawtypes")
-	interface DatabaseBuilder<B extends DatabaseBuilder, D extends Database> {
-		B withUser(String user);
+    /**
+     * Dispose database
+     *
+     * @throws SQLException
+     */
+    void dispose() throws SQLException;
 
-		B withPassword(String password);
+    @SuppressWarnings("rawtypes")
+    interface DatabaseBuilder<B extends DatabaseBuilder, D extends Database> {
+        B withUser(String user);
 
-		B withJdbcProperty(String key, String value);
+        B withPassword(String password);
 
-		B withInitialScript(String sql);
+        B withJdbcProperty(String key, String value);
 
-		D build() throws SQLException;
-	}
+        B withInitialScript(String sql);
 
-	@SuppressWarnings("rawtypes")
-	interface RemoteDatabaseBuilder<B extends RemoteDatabaseBuilder, D extends Database> extends DatabaseBuilder<B, D> {
+        D build() throws SQLException;
+    }
 
-		B withHost(String host);
+    @SuppressWarnings("rawtypes")
+    interface RemoteDatabaseBuilder<B extends RemoteDatabaseBuilder, D extends Database> extends DatabaseBuilder<B, D> {
 
-		B withPort(int port);
-	}
+        B withHost(String host);
+
+        B withPort(int port);
+    }
 }

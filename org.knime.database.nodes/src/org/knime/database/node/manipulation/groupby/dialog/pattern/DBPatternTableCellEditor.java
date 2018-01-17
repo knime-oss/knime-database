@@ -69,7 +69,8 @@ public class DBPatternTableCellEditor extends DefaultCellEditor {
 
     private static final long serialVersionUID = 1;
 
-    /**Constructor for class AggregationMethodTableCellEditor.
+    /**
+     * Constructor for class AggregationMethodTableCellEditor.
      */
     public DBPatternTableCellEditor() {
         super(new JTextField());

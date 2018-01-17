@@ -64,7 +64,7 @@ import org.knime.database.types.converter.helper.AbstractBidirectionalDBTypeConv
  *
  * @author Mor_Kalla
  */
-public class DBTypeConverterPeriod extends AbstractBidirectionalDBTypeConverter<PeriodValue, PeriodCell, String> {
+public final class DBTypeConverterPeriod extends AbstractBidirectionalDBTypeConverter<PeriodValue, PeriodCell, String> {
 
     /** Default instance. */
     public static final DBTypeConverterPeriod INSTANCE = new DBTypeConverterPeriod();

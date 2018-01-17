@@ -22,7 +22,6 @@ import org.knime.database.api.agent.KNIMEDBProperties;
 import org.knime.database.api.agent.connection.DBConnectionManager;
 import org.knime.database.api.agent.session.DBSession;
 import org.knime.database.api.reader.DBReader;
-import org.knime.database.reader.DefaultDBReader;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.types.DB2KNIMETypeConverter;
@@ -35,86 +34,86 @@ import org.mockito.MockitoAnnotations;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({ "javadoc", "static-access" })
+@SuppressWarnings({"javadoc", "static-access"})
 public class DBReaderDBTest extends AbstractDBTest {
 
-	@Mock
-	private DBSession m_dbSession;
+    @Mock
+    private DBSession m_dbSession;
 
-	@Mock
-	private ExecutionMonitor m_executionMonitor;
+    @Mock
+    private ExecutionMonitor m_executionMonitor;
 
-	@Mock
-	DB2KNIMETypeConverterFactory m_db2KNIMETypeConverterFactory;
+    @Mock
+    DB2KNIMETypeConverterFactory m_db2KNIMETypeConverterFactory;
 
-	@Mock
-	DB2KNIMETypeConverter m_db2KNIMETypeConverter;
+    @Mock
+    DB2KNIMETypeConverter m_db2KNIMETypeConverter;
 
-	@Mock
-	Connection m_connection;
+    @Mock
+    Connection m_connection;
 
-	@Mock
-	private DBConnectionManager m_dbConnectionManager;
+    @Mock
+    private DBConnectionManager m_dbConnectionManager;
 
-	@Before
-	public void setUp() throws SQLException {
-		MockitoAnnotations.initMocks(this);
-		m_database = H2Database.builder().build();
-	}
+    @Before
+    public void setUp() throws SQLException {
+        MockitoAnnotations.initMocks(this);
+        m_database = H2Database.builder().build();
+    }
 
-	@Test
-	public void canReadDataFromH2DB() throws Exception {
+    @Test
+    public void canReadDataFromH2DB() throws Exception {
 
-		// given
+        // given
 
-		Mockito.when(m_db2KNIMETypeConverterFactory.getConverter(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyInt()))
-				.thenReturn(m_db2KNIMETypeConverter);
+        Mockito.when(m_db2KNIMETypeConverterFactory.getConverter(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyInt()))
+            .thenReturn(m_db2KNIMETypeConverter);
 
-		final DataType dataType = DataType.getType(StringCell.class);
-		Mockito.when(m_db2KNIMETypeConverterFactory.getKNIMEType()).thenReturn(dataType);
+        final DataType dataType = DataType.getType(StringCell.class);
+        Mockito.when(m_db2KNIMETypeConverterFactory.getKNIMEType()).thenReturn(dataType);
 
-		final StringCell stringCellJohn = new StringCell("John");
-		final StringCell stringCellSarah = new StringCell("Sarah");
+        final StringCell stringCellJohn = new StringCell("John");
+        final StringCell stringCellSarah = new StringCell("Sarah");
 
-		Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn, stringCellSarah);
+        Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn, stringCellSarah);
 
-		final KNIMEDBProperties knimeDBProperties = new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
+        final KNIMEDBProperties knimeDBProperties = new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
 
-		final String initScript = "CREATE TABLE USER(username VARCHAR (256)); " + "INSERT INTO USER(username) VALUES ('John'); "
-				+ "INSERT INTO USER(username) VALUES ('Sarah')";
-		m_database = H2Database.builder().withInitialScript(initScript).build();
+        final String initScript =
+            "CREATE TABLE USER(username VARCHAR (256)); " + "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
+        m_database = H2Database.builder().withInitialScript(initScript).build();
 
-		Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(m_database.connect());
+        Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(m_database.connect());
 
-		Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(m_dbConnectionManager, knimeDBProperties));
+        Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(m_dbConnectionManager, knimeDBProperties));
 
-		final SQLType sqlType = JDBCType.VARCHAR;
-		Mockito.when(m_db2KNIMETypeConverterFactory.getSupportedSQLType()).thenReturn(sqlType);
+        final SQLType sqlType = JDBCType.VARCHAR;
+        Mockito.when(m_db2KNIMETypeConverterFactory.getSupportedSQLType()).thenReturn(sqlType);
 
-		final DB2KNIMETypeConverterFactory[] db2KNIMETypeConverterFactories = { m_db2KNIMETypeConverterFactory };
-		final DBReader dbReader = m_dbSession.getDBReader();
-		final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
-		final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
+        final DB2KNIMETypeConverterFactory[] db2KNIMETypeConverterFactories = {m_db2KNIMETypeConverterFactory};
+        final DBReader dbReader = m_dbSession.getDBReader();
+        final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
+        final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
-		// when
-		try (final DBRowOutput dbRowOutput = dbReader.readTable(m_executionMonitor, sqlQuery, blobFactory, db2KNIMETypeConverterFactories)) {
+        // when
+        try (final DBRowOutput dbRowOutput = dbReader.readTable(m_executionMonitor, sqlQuery, blobFactory, db2KNIMETypeConverterFactories)) {
 
-			// then
-			final List<String> dataRowList = new ArrayList<>();
+            // then
+            final List<String> dataRowList = new ArrayList<>();
 
-			dbRowOutput.hasNext();
-			dbRowOutput.hasNext();
+            dbRowOutput.hasNext();
+            dbRowOutput.hasNext();
 
-			while (dbRowOutput.hasNext()) {
-				final DataRow dataRow = dbRowOutput.next();
-				dataRowList.add(dataRow.getCell(0).toString());
-			}
+            while (dbRowOutput.hasNext()) {
+                final DataRow dataRow = dbRowOutput.next();
+                dataRowList.add(dataRow.getCell(0).toString());
+            }
 
-			dbRowOutput.hasNext();
+            dbRowOutput.hasNext();
 
-			Assert.assertThat(dataRowList, CoreMatchers.hasItems("John", "Sarah"));
-		}
+            Assert.assertThat(dataRowList, CoreMatchers.hasItems("John", "Sarah"));
+        }
 
-	}
+    }
 
 }

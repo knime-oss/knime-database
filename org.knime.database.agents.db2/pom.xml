@@ -1,41 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
-	xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-	<modelVersion>4.0.0</modelVersion>
-	<parent>
-		<groupId>org.knime</groupId>
-		<artifactId>knime-database</artifactId>
-		<version>0.9.0-SNAPSHOT</version>
-	</parent>
-	<artifactId>org.knime.database.agents.db2</artifactId>
-	<version>0.9.0-SNAPSHOT</version>
-	<packaging>eclipse-plugin</packaging>
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+    xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.knime</groupId>
+        <artifactId>knime-database</artifactId>
+        <version>0.9.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>org.knime.database.agents.db2</artifactId>
+    <version>0.9.0-SNAPSHOT</version>
+    <packaging>eclipse-plugin</packaging>
 
-	<!-- Support for non Eclipse IDEs -->
+    <!-- Support for non Eclipse IDEs -->
 
-	<properties>
-		<parent.project.basedir>${project.basedir}/..</parent.project.basedir>
-	</properties>
+    <properties>
+        <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
+    </properties>
 
-	<dependencies>
-		<dependency>
-			<groupId>org.knime</groupId>
-			<artifactId>org.knime.database</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.knime</groupId>
-			<artifactId>org.knime.database.agents</artifactId>
-		</dependency>
-	</dependencies>
+    <dependencies>
+        <dependency>
+            <groupId>org.knime</groupId>
+            <artifactId>org.knime.database</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.knime</groupId>
+            <artifactId>org.knime.database.agents</artifactId>
+        </dependency>
+    </dependencies>
 
-	<build>
-		<sourceDirectory>src/</sourceDirectory>
-		<plugins>
-			<plugin>
-				<artifactId>maven-checkstyle-plugin</artifactId>
-			</plugin>
-		</plugins>
-	</build>
+    <build>
+        <sourceDirectory>src/</sourceDirectory>
+        <plugins>
+            <plugin>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

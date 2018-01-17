@@ -11,7 +11,7 @@
     <property name="localeCountry" value="US"/>
     <property name="localeLanguage" value="en"/>
     <module name="FileLength"/>
-    <!--module name="FileTabCharacter"/-->
+    <module name="FileTabCharacter"/>
     <module name="SuppressionFilter">
         <property name="file" value="${checkstyle.config.directory}/Suppressions.xml"/>
     </module>

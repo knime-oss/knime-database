@@ -91,9 +91,6 @@ public class DBColumnAggregationFunctionPanel extends
 
     private DBColumnAggregationFunctionRowTableCellEditor m_aggregationFunctionCellEditor;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createColumnSelectionMenu(final JPopupMenu menu) {
         createSelectColumnsBasedOnType(menu);

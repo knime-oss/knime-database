@@ -31,7 +31,7 @@ public class MSSQLServerStatementManipulator extends DefaultDBStatementManipulat
      *
      * @param properties KNIME DB advanced properties
      */
-    public MSSQLServerStatementManipulator(KNIMEDBProperties properties) {
+    public MSSQLServerStatementManipulator(final KNIMEDBProperties properties) {
         super(properties);
     }
 

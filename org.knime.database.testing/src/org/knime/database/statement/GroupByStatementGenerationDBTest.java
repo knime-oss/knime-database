@@ -77,7 +77,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
      * @param testsetName
      * @param database
      */
-    public GroupByStatementGenerationDBTest(String testsetName, Database<?> database) {
+    public GroupByStatementGenerationDBTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }
 
@@ -284,7 +284,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         }
     }
 
-    private void insertData(final CloseableDBSession session, DBTableName table, ExecutionMonitor executionMonitor)
+    private void insertData(final CloseableDBSession session, final DBTableName table, final ExecutionMonitor executionMonitor)
         throws IOException, SQLException, CanceledExecutionException, ExecutionException {
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
         final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
@@ -296,7 +296,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         Assert.assertThat(actualRowNumbers, Matchers.is(28));
     }
 
-    private Object[][] readDataWithNameReordering(ResultSet rs, int columnCount) throws SQLException {
+    private Object[][] readDataWithNameReordering(final ResultSet rs, final int columnCount) throws SQLException {
 
         Object[][] values = new Object[3][columnCount];
 

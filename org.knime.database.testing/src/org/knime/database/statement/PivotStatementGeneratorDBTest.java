@@ -78,7 +78,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
      * @param testsetName
      * @param database
      */
-    public PivotStatementGeneratorDBTest(String testsetName, Database<?> database) {
+    public PivotStatementGeneratorDBTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }
 
@@ -205,7 +205,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
         session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
     }
 
-    private Object[][] readDataWithReordering(ResultSet rs, int columnCount) throws SQLException {
+    private Object[][] readDataWithReordering(final ResultSet rs, final int columnCount) throws SQLException {
 
         Object[][] values = new Object[3][8];
 

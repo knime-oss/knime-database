@@ -3,5 +3,6 @@
 <suppressions>
     <suppress checks="MemberName" files="KNIMELogDelegator\.java$"/>
     <suppress checks="FinalClass" files="SpyLogFactory\.java$"/>
+    <suppress checks="FinalParameters" files="KNIMELogDelegator\.java$"/>
     <suppress checks="ConstantName" files="SpyLogFactory\.java$"/>
 </suppressions>

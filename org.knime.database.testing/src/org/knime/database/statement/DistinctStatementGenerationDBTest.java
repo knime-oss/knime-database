@@ -62,7 +62,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
      * @param testsetName
      * @param database
      */
-    public DistinctStatementGenerationDBTest(String testsetName, Database<?> database) {
+    public DistinctStatementGenerationDBTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }
 
@@ -131,7 +131,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
         Assert.assertThat(actualRowNumbers, Matchers.is(5));
     }
 
-    private void assertSelectCount(CloseableDBSession session, SQLQuery distinctQuery, final int expectedCount) throws SQLException {
+    private void assertSelectCount(final CloseableDBSession session, final SQLQuery distinctQuery, final int expectedCount) throws SQLException {
         String countQuery = String.format("SELECT COUNT(*) FROM ( %s ) T", distinctQuery.getQuery());
         try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement(); ResultSet rs = stmt.executeQuery(countQuery);) {
             rs.next();

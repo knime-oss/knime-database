@@ -35,7 +35,7 @@ public class MySQLDBValidator extends DefaultDBValidator {
      * @param connection
      * @throws SQLException
      */
-    public MySQLDBValidator(Connection connection) throws SQLException {
+    public MySQLDBValidator(final Connection connection) throws SQLException {
         super(connection);
     }
 
@@ -58,7 +58,7 @@ public class MySQLDBValidator extends DefaultDBValidator {
     }
 
     @Override
-    protected String quoteIdentifier(String identifier) {
+    protected String quoteIdentifier(final String identifier) {
         return "`" + identifier + "`";
     }
 

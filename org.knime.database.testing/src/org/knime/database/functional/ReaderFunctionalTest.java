@@ -57,7 +57,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
      * @param testsetName
      * @param database
      */
-    public ReaderFunctionalTest(String testsetName, Database<?> database) {
+    public ReaderFunctionalTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }
 

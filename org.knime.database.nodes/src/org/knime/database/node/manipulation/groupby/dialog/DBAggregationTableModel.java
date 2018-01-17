@@ -44,93 +44,51 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. jan. 16. (Mor_Kalla): created
+ *   2018. jan. 18. (Mor_Kalla): created
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
-import java.util.List;
+import java.util.Collection;
 
-import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
-import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggregationFunctionRow;
-import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionRow;
+import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRow;
+import org.knime.base.data.aggregation.dialogutil.AggregationTableModel;
+import org.knime.core.data.DataType;
+import org.knime.core.node.port.database.aggregation.AggregationFunction;
+import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
+import org.knime.database.api.aggregation.DBAggregationFunction;
 
 /**
  *
  * @author Mor_Kalla
+ * @param <F>
+ * @param <R>
  */
-public class GroupByUISettings {
-
-    private final List<String> m_includedGroupByCols;
-
-    private final List<DBColumnAggregationFunctionRow> m_columnFunctions;
-
-    private final List<DBPatternAggregationFunctionRow> m_patternFunctions;
-
-    private final List<DBDataTypeAggregationFunctionRow> m_typeFunctions;
-
-    private final boolean m_addCountStar;
+public interface DBAggregationTableModel<F extends AggregationFunction, R extends AggregationFunctionRow<?>>
+    extends AggregationTableModel<R> {
 
     /**
-     * @param includedGroupByCols
-     * @param columnFunctions
-     * @param patternFunctions
-     * @param typeFunctions
-     * @param addCountStar
+     * @param type the type to check for compatibility
+     * @return indices of all rows that are compatible with the given type or an empty collection if none is compatible
      */
-    public GroupByUISettings(final List<String> includedGroupByCols,
-        final List<DBColumnAggregationFunctionRow> columnFunctions,
-        final List<DBPatternAggregationFunctionRow> patternFunctions,
-        final List<DBDataTypeAggregationFunctionRow> typeFunctions, final boolean addCountStar) {
-        m_includedGroupByCols = includedGroupByCols;
-        m_columnFunctions = columnFunctions;
-        m_patternFunctions = patternFunctions;
-        m_typeFunctions = typeFunctions;
-        m_addCountStar = addCountStar;
-    }
+    public Collection<Integer> getCompatibleRowIdxs(final DataType type);
 
     /**
-     * @return the includedGroupByCols
+     * @param type the type to check for compatibility
+     * @return indices of all rows that are not compatible with the given type or an empty collection if all are
+     *         compatible
      */
-    public List<String> getIncludedGroupByCols() {
-        return m_includedGroupByCols;
-    }
+    public Collection<Integer> getNotCompatibleRowIdxs(final DataType type);
 
     /**
-     * @return the columnFunctions
+     * @return the {@link AggregationFunctionProvider} might be <code>null</code>
+     * @since 2.11
      */
-    public List<DBColumnAggregationFunctionRow> getColumnFunctions() {
-        return m_columnFunctions;
-    }
+    public AggregationFunctionProvider<F> getAggregationFunctionProvider();
 
     /**
-     * @return the patternFunctions
+     * @param selectedRows the rows to update
+     * @param method the {@link DBAggregationFunction} to use
      */
-    public List<DBPatternAggregationFunctionRow> getPatternFunctions() {
-        return m_patternFunctions;
-    }
-
-    /**
-     * @return the typeFunctions
-     */
-    public List<DBDataTypeAggregationFunctionRow> getTypeFunctions() {
-        return m_typeFunctions;
-    }
-
-    /**
-     * @return the addCountStar
-     */
-    public boolean isAddCountStar() {
-        return m_addCountStar;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String toString() {
-        return "GroupByUISettings [m_includedGroupByCols=" + m_includedGroupByCols + ", m_columnFunctions="
-            + m_columnFunctions + ", m_patternFunctions=" + m_patternFunctions + ", m_typeFunctions=" + m_typeFunctions
-            + ", m_addCountStar=" + m_addCountStar + "]";
-    }
+    public void setAggregationFunction(final int[] selectedRows, final F method);
 
 }

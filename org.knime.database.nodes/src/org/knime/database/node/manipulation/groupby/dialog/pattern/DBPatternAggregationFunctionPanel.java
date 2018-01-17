@@ -59,13 +59,12 @@ import java.util.List;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
-import org.knime.base.data.aggregation.dialogutil.AbstractAggregationPanel;
+import org.apache.commons.lang3.NotImplementedException;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionAndRowTableCellRenderer;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
@@ -75,12 +74,12 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.core.node.util.DataColumnSpecListCellRenderer;
 import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.database.node.manipulation.groupby.dialog.DBAbstractAggregationPanel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
@@ -89,10 +88,9 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  *
  * @author Tobias Koetter, University of Konstanz
  */
-public class DBPatternAggregationFunctionPanel
-    extends AbstractAggregationPanel<DBPatternAggregationFunctionTableModel, DBPatternAggregationFunctionRow, String> {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBPatternAggregationFunctionPanel.class);
+public class DBPatternAggregationFunctionPanel extends
+    DBAbstractAggregationPanel<DBAggregationFunction, DBPatternAggregationFunctionTableModel,
+                               DBPatternAggregationFunctionRow, String> {
 
     private static final int REGEX_SIZE = 45;
 
@@ -107,70 +105,24 @@ public class DBPatternAggregationFunctionPanel
      * {@inheritDoc}
      */
     @Override
-    protected JPopupMenu createTablePopupMenu() {
-        final JPopupMenu menu = new JPopupMenu();
-        final JMenuItem invalidRowsMenu = createInvalidRowsSelectionMenu();
-        if (invalidRowsMenu != null) {
-            menu.add(invalidRowsMenu);
-            menu.addSeparator();
-        }
-        createColumnSelectionMenu(menu);
-        menu.addSeparator();
-        createAggregationSection(menu);
-        return menu;
+    protected void createColumnSelectionMenu(final JPopupMenu menu) {
+        addSelectAllMenuItem(menu);
     }
 
     /**
-     * Adds the column selection section to the given menu. This section allows the user to select all rows that are
-     * compatible to the chosen data type at once.
-     *
-     * @param menu the menu to append the column selection section
+     * {@inheritDoc}
      */
-    private void createColumnSelectionMenu(final JPopupMenu menu) {
-        //add the select all columns entry
-        final JMenuItem selectAll = new JMenuItem("Select all columns");
-        selectAll.addActionListener(new ActionListener() {
-            /**
-             * {@inheritDoc}
-             */
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                getTable().selectAll();
-            }
-        });
-        menu.add(selectAll);
+    @Override
+    protected Collection<DataType> getAllPresentTypes() {
+        throw new NotImplementedException("This method is not implemented");
     }
 
     /**
-     * Adds the aggregation method section to the given menu. This section allows the user to set an aggregation method
-     * for all selected columns.
-     *
-     * @param menu the menu to append the aggregation section
+     * {@inheritDoc}
      */
-    private void createAggregationSection(final JPopupMenu menu) {
-        if (getSelectedRows().length <= 0) {
-            final JMenuItem noneSelected = new JMenuItem("Select a column to change method");
-            noneSelected.setEnabled(false);
-            menu.add(noneSelected);
-            return;
-        }
-        final List<DBAggregationFunction> methodList =
-            getTableModel().getAggregationFunctionProvider().getFunctions(true);
-        //we need no sub menu for a single group
-        for (final DBAggregationFunction method : methodList) {
-            final JMenuItem methodItem = new JMenuItem(method.getLabel());
-            methodItem.setToolTipText(method.getDescription());
-            methodItem.addActionListener(new ActionListener() {
-                /**
-                 * {@inheritDoc}
-                 */
-                @Override
-                public void actionPerformed(final ActionEvent e) {
-                    changeAggregationMethod(method.getId());
-                }
-            });
-            menu.add(methodItem);
-        }
+    @Override
+    protected List<DBAggregationFunction> getAggregationFunctionsForPopUpMenu() {
+        return getTableModel().getAggregationFunctionProvider().getFunctions(true);
     }
 
     /**
@@ -304,36 +256,6 @@ public class DBPatternAggregationFunctionPanel
     }
 
     /**
-     * Changes the aggregation method of all selected rows to the method with the given label.
-     *
-     * @param methodId the label of the aggregation method
-     */
-    protected void changeAggregationMethod(final String methodId) {
-        final int[] selectedRows = getSelectedRows();
-        AggregationFunctionProvider<DBAggregationFunction> provider = getTableModel().getAggregationFunctionProvider();
-        if (provider != null) {
-            getTableModel().setAggregationFunction(selectedRows, provider.getFunction(methodId));
-            final Collection<Integer> idxs = new LinkedList<>();
-            for (final int i : selectedRows) {
-                idxs.add(Integer.valueOf(i));
-            }
-            updateSelection(idxs);
-        } else {
-            LOGGER.error("Aggregation function provider shouldn not be null");
-        }
-    }
-
-    /**
-     * Selects all rows that are compatible with the given type.
-     *
-     * @param type the type to check for compatibility
-     */
-    protected void selectCompatibleRows(final DataType type) {
-        final Collection<Integer> idxs = getTableModel().getCompatibleRowIdxs(type);
-        updateSelection(idxs);
-    }
-
-    /**
      * Returns the number of rows that are compatible to the given type.
      *
      * @param type the type to check for
@@ -411,4 +333,5 @@ public class DBPatternAggregationFunctionPanel
         final DBAggregationFunction defaultFunction = provider.getDefaultFunction(StringCell.TYPE);
         return new DBPatternAggregationFunctionRow(".*", true, defaultFunction);
     }
+
 }

@@ -82,7 +82,7 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
-import org.knime.database.node.manipulation.groupby.dialog.GroupByUISettings;
+import org.knime.database.node.manipulation.groupby.dialog.GroupByUIAggregationFunctionParameters;
 import org.knime.database.node.manipulation.groupby.dialog.GroupedAggregationFunctions;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
 import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggregationFunctionRow;
@@ -134,8 +134,9 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final List<DBDataTypeAggregationFunctionRow> typeFunctions = DBDataTypeAggregationFunctionRow
             .loadFunctions(m_settings, DBGroupByConfig.CFG_TYPE_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
 
-        GroupByUISettings groupBySettings = new GroupByUISettings(includedGroupByCols, columnFunctions,
-            patternFunctions, typeFunctions, m_config.getAddCountStar().getBooleanValue());
+        GroupByUIAggregationFunctionParameters groupBySettings =
+            new GroupByUIAggregationFunctionParameters(includedGroupByCols, columnFunctions, patternFunctions,
+                typeFunctions, m_config.getAddCountStar().getBooleanValue());
 
         GroupedAggregationFunctions functions = new GroupedAggregationFunctions();
         m_aggregationFunction2Use = functions.getGroupedAggregationFunctions(tableSpec, groupBySettings);
@@ -172,15 +173,14 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBSession session = inSpec.getDBSession();
         final DBDataObject data = inSpec.getData();
 
-        SQLQuery newQuery = createQuery(data.getQuery(), session.getDBStatementGenerator());
-        exec.setMessage("Retrieving result specification.");
+        SQLQuery newQuery = createQuery(data.getQuery(), session.getDBStatementGenerator(), exec);
 
         final DBDataObject newData = createOutSpec(inSpec, newQuery, checkRetrieveMetadata, exec);
         return new DBDataPortObjectSpec(session.getID(), newData);
     }
 
-    private SQLQuery createQuery(final SQLQuery query, final DBStatementGenerator generator)
-        throws CanceledExecutionException {
+    private SQLQuery createQuery(final SQLQuery query, final DBStatementGenerator generator,
+        final ExecutionMonitor exec) throws CanceledExecutionException {
 
         final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
         DBTableName tableName = new DBTableName("table_" + System.identityHashCode(this));
@@ -198,6 +198,9 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final GroupByParameters parameters = new GroupByParameters(query, tableName, groupByCols,
             addCountStar.getBooleanValue(), countStarColumnName, aggValues, columnNameGenerator);
 
+        exec.setProgress(0.8, "Creating query.");
+        exec.checkCanceled();
+
         return generator.createGroupByStatement(parameters);
     }
 
@@ -208,6 +211,9 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBSession session = inSpec.getDBSession();
 
         try {
+            exec.setProgress(0.9, "Retrieving result specification.");
+            exec.checkCanceled();
+
             final DBDataObject resultSpecFromDB = session.getDBMetaDataReader().getDBDataObject(exec, query);
             return resultSpecFromDB;
         } catch (SQLException e) {
@@ -219,14 +225,16 @@ final class DBGroupByNodeModel extends DBNodeModel {
         }
 
         final DataTableSpec dataTableSpec = inSpec.getData().getKNIMETableSpec();
-        final DBDataObject dbDataObject = creatingDBDataObjectBasedOnGuessing(session, dataTableSpec, query);
+        final DBDataObject dbDataObject = creatingDBDataObjectBasedOnGuessing(session, dataTableSpec, query, exec);
         return dbDataObject;
     }
 
     private DBDataObject creatingDBDataObjectBasedOnGuessing(final DBSession session, final DataTableSpec dataTableSpec,
-        final SQLQuery query) throws InvalidSettingsException {
+        final SQLQuery query, final ExecutionMonitor exec) throws InvalidSettingsException, CanceledExecutionException {
 
         final List<DataColumnSpec> colSpecs = new ArrayList<>();
+
+        exec.checkCanceled();
 
         for (String col : m_config.getGroupByCols().getIncludeList()) {
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(col);
@@ -248,6 +256,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBAggregationFunctionRegistry functionRegistry = session.getAggregationFunctionRegistry();
 
         for (final DBColumnAggregationFunctionRow row : m_aggregationFunction2Use) {
+
+            exec.checkCanceled();
 
             final String col = throwExceptionIfRowIsNotFound(dataTableSpec, row);
 

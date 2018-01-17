@@ -46,17 +46,14 @@
 
 package org.knime.database.node.manipulation.groupby.dialog.column;
 
-import java.util.Collection;
-import java.util.LinkedList;
-
 import javax.swing.table.DefaultTableModel;
 
-import org.knime.base.data.aggregation.dialogutil.AbstractAggregationTableModel;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.core.data.DataType;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.database.node.manipulation.groupby.dialog.DBAbstractAggregationTableModel;
 
 /**
  * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.
@@ -64,7 +61,7 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
  * @author Tobias Koetter, University of Konstanz
  */
 public class DBColumnAggregationFunctionTableModel
-    extends AbstractAggregationTableModel<DBAggregationFunction, DBColumnAggregationFunctionRow> {
+    extends DBAbstractAggregationTableModel<DBAggregationFunction, DBColumnAggregationFunctionRow> {
 
     private static final long serialVersionUID = 1L;
 
@@ -87,38 +84,10 @@ public class DBColumnAggregationFunctionTableModel
     }
 
     /**
-     * @param type the type to check for compatibility
-     * @return indices of all rows that are compatible with the given type or an empty collection if none is compatible
+     * {@inheritDoc}
      */
-    public Collection<Integer> getCompatibleRowIdxs(final DataType type) {
-        return getRowIdxs(true, type);
-    }
-
-    /**
-     * @param type the type to check for compatibility
-     * @return indices of all rows that are not compatible with the given type or an empty collection if all are
-     *         compatible
-     */
-    public Collection<Integer> getNotCompatibleRowIdxs(final DataType type) {
-        return getRowIdxs(false, type);
-    }
-
-    private Collection<Integer> getRowIdxs(final boolean compatible, final DataType type) {
-        final Collection<Integer> result = new LinkedList<>();
-        for (int i = 0, length = getRowCount(); i < length; i++) {
-            if ((compatible && isCompatible(i, type)) || (!compatible && !isCompatible(i, type))) {
-                result.add(Integer.valueOf(i));
-            }
-        }
-        return result;
-    }
-
-    /**
-     * @param row the index of the row to check
-     * @param type the type to check for compatibility
-     * @return <code>true</code> if the row contains a numerical column
-     */
-    private boolean isCompatible(final int row, final DataType type) {
+    @Override
+    protected boolean isCompatible(final int row, final DataType type) {
         final DBColumnAggregationFunctionRow colAggr = getRow(row);
         return type.isASuperTypeOf(colAggr.getColumnSpec().getType());
     }
@@ -147,10 +116,10 @@ public class DBColumnAggregationFunctionTableModel
     }
 
     /**
-     * @param selectedRows the rows to update
-     * @param method the {@link DBAggregationFunction} to use
+     * {@inheritDoc}
      */
-    protected void setAggregationFunction(final int[] selectedRows, final AggregationFunction method) {
+    @Override
+    public void setAggregationFunction(final int[] selectedRows, final DBAggregationFunction method) {
         for (final int row : selectedRows) {
             updateFunction(row, method);
         }

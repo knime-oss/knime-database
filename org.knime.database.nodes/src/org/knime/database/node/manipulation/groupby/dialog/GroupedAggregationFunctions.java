@@ -92,7 +92,7 @@ public class GroupedAggregationFunctions {
      * @throws InvalidSettingsException
      */
     public List<DBColumnAggregationFunctionRow> getGroupedAggregationFunctions(final DataTableSpec tableSpec,
-        final GroupByUISettings settings) throws InvalidSettingsException {
+        final GroupByUIAggregationFunctionParameters settings) throws InvalidSettingsException {
 
         m_aggregationFunction2Use.clear();
         m_usedColNames.clear();

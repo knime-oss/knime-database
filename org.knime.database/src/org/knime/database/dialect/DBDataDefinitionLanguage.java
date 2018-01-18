@@ -1,5 +1,6 @@
 /*
  * ------------------------------------------------------------------------
+ *
  *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
@@ -40,71 +41,40 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * -------------------------------------------------------------------
+ * ---------------------------------------------------------------------
  *
  * History
- *    20.11.2008 (Tobias Koetter): created
+ *   Jan 15, 2018 (Noemi_Balassa): created
  */
+package org.knime.database.dialect;
 
-package org.knime.database.dialect.impl;
-
+import org.knime.database.SQLQuery;
+import org.knime.database.model.DBSchemaObject;
 
 /**
- *  This enum defines the different aggregation column name versions.
+ * Methods for creating DDL (Data Definition Language) statements.
  *
- * @author Tobias Koetter, University of Konstanz
+ * @author Noemi_Balassa
  */
-public enum ColumnNamePolicy {
-
-    /**Keeps the original column name.*/
-    KEEP_ORIGINAL_NAME("Keep original name(s)"),
-    /**Combines the aggregation method with the column name e.g. Avg(col1).*/
-    AGGREGATION_METHOD_COLUMN_NAME("Aggregation method (column name)"),
-    /**Combines the column name with the aggregation method e.g. col1(Avg).*/
-    COLUMN_NAME_AGGREGATION_METHOD("Column name (aggregation method)");
-
-    private final String m_label;
-
-    private ColumnNamePolicy(final String label) {
-        m_label = label;
-    }
+public interface DBDataDefinitionLanguage {
+    /**
+     * @param parameters the instance of {@link CreateTableParameters} class
+     * @return the {@link SQLQuery} that creates a new table
+     */
+    SQLQuery getCreateTableStatment(CreateTableParameters parameters);
 
     /**
-     * @return the label of this column name policy
+     * @param schemaObject the {@link DBSchemaObject} with the name of the table to create.
+     * @param sql the {@link SQLQuery} that should be used to create the table
+     * @return the array of {@link SQLQuery} statements that creates a table with the given name from the given sql
+     *         query
      */
-    public String getLabel() {
-        return m_label;
-    }
+    SQLQuery[] getCreateTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql);
 
     /**
-     * @param label the label of the {@link ColumnNamePolicy}
-     * @return the {@link ColumnNamePolicy} with the given label
+     * @param schemaObject the {@link DBSchemaObject} that describes the table that should be deleted.
+     * @param cascade <code>true</code> if the cascade option should be used
+     * @return the {@link SQLQuery} statement to drop the given table
      */
-    public static ColumnNamePolicy getPolicy4Label(final String label) {
-        for (final ColumnNamePolicy namePolicy : values()) {
-            if (namePolicy.getLabel().equals(label)) {
-                return namePolicy;
-            }
-        }
-        throw new IllegalArgumentException("Invalid ColumnNamePolicy label");
-    }
-
-    /**
-     * @return the labels of all available {@link ColumnNamePolicy} options
-     */
-    public static String[] getPolicyLabels() {
-        final ColumnNamePolicy[] values = values();
-        final String[] labels = new String[values.length];
-        for (int i = 0, length = values.length; i < length; i++) {
-            labels[i] = values[i].getLabel();
-        }
-        return labels;
-    }
-
-    /**
-     * @return the default {@link ColumnNamePolicy}
-     */
-    public static ColumnNamePolicy getDefault() {
-        return AGGREGATION_METHOD_COLUMN_NAME;
-    }
+    SQLQuery getDropTableStatement(DBSchemaObject schemaObject, boolean cascade);
 }

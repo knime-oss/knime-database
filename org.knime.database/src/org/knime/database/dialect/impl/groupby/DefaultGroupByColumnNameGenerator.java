@@ -18,9 +18,9 @@
 
 package org.knime.database.dialect.impl.groupby;
 
+import org.knime.database.dialect.ColumnNamePolicy;
 import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.dialect.groupby.GroupByColumnNameGenerator;
-import org.knime.database.dialect.impl.ColumnNamePolicy;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**

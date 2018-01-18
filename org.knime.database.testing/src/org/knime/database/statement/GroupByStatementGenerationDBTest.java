@@ -21,7 +21,7 @@ package org.knime.database.statement;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
 import static org.knime.database.TestResources.DB_STATEMENT_GENERATION_CSV_PATH;
-import static org.knime.database.dialect.impl.ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME;
+import static org.knime.database.dialect.ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;

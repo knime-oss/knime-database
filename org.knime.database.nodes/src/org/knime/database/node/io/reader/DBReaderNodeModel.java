@@ -69,6 +69,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBRowOutput;
+import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.DBNodeModel;
@@ -130,12 +131,10 @@ public class DBReaderNodeModel extends DBNodeModel {
     private DataTableSpec createDataTableSpecFromConfigRows(final DBTypeConverterRegistry dbTypeConverterRegistry)
         throws InvalidSettingsException {
         List<TypeConverterTableRow<SQLType>> rows = m_config.getTypeConverterModel().getRows();
-        String[] names = new String[rows.size()];
-        DataType[] types = new DataType[rows.size()];
 
+        DataTableSpec spec = null;
         for (int i = 0; i < rows.size(); i++) {
             TypeConverterTableRow<SQLType> row = rows.get(i);
-            names[i] = row.getName();
             String knimeTypeConverterId = row.getTypeConverterId();
             Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
                 dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId);
@@ -144,11 +143,13 @@ public class DBReaderNodeModel extends DBNodeModel {
                 throw new InvalidSettingsException(
                     String.format("Converter [%s] doesn't exists", knimeTypeConverterId));
             }
-            types[i] = db2KnimeConverter.get().getKNIMEType();
+            String columnName = row.getName();
+            final DataType type = db2KnimeConverter.get().getKNIMEType();
+            spec = DefaultDBMetaDataReader.addNewColumnToTableSpec(spec, columnName, type);
+
         }
 
-        DataTableSpec dataTableSpec = new DataTableSpec(null, names, types);
-        return dataTableSpec;
+        return spec;
     }
 
     /**

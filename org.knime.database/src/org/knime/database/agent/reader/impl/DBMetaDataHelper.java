@@ -52,11 +52,9 @@ import java.sql.JDBCType;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 
-import org.knime.core.data.DataColumnSpec;
-import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
-import org.knime.core.data.def.StringCell;
+import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
 import org.knime.database.agent.metadata.impl.model.DefaultDBColumn;
 import org.knime.database.agent.metadata.model.DBColumn;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
@@ -76,18 +74,15 @@ public class DBMetaDataHelper {
     public static DataTableSpec createKNIMETableSpec(final ResultSetMetaData rs,
         final DB2KNIMETypeConverterFactory[] converterFactories) throws SQLException {
         final int length = rs.getColumnCount();
-        final DataColumnSpecCreator specCreator = new DataColumnSpecCreator("DUMMY", StringCell.TYPE);
-        final DataColumnSpec[] colSpecs = new DataColumnSpec[length];
+        DataTableSpec spec = null;
         for (int i = 0; i < length; i++) {
-            final String name = rs.getColumnName(i + 1);
+            String columnName = rs.getColumnName(i + 1);
             final DataType knimeType = converterFactories[i].getKNIMEType();
-            specCreator.setName(name);
-            specCreator.setType(knimeType);
-            colSpecs[i] = specCreator.createSpec();
-        }
-        return new DataTableSpec(colSpecs);
-    }
+            spec = DefaultDBMetaDataReader.addNewColumnToTableSpec(spec, columnName, knimeType);
 
+        }
+        return spec;
+    }
 
     /**
      * @param rs

@@ -27,10 +27,9 @@ import java.sql.SQLType;
 import java.sql.Statement;
 import java.util.Objects;
 
-import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.def.StringCell;
+import org.knime.core.data.DataType;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.Pair;
@@ -86,27 +85,22 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
         try (Connection connection = m_connectionProvider.getConnection();
                 final Statement stmt = connection.createStatement();
                 final ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
-            final Pair<DBColumn[], DataColumnSpec[]> specs = getDBAndKNIMETableSpec(rs, null);
-            return new DBDataObject(query, new DataTableSpec(specs.getSecond()),
-                new DefaultDBTableSpec(specs.getFirst()));
+            final Pair<DBColumn[], DataTableSpec> specs = getDBAndKNIMETableSpec(rs, null);
+            return new DBDataObject(query, specs.getSecond(), new DefaultDBTableSpec(specs.getFirst()));
         }
     }
 
-    //TK_TODO: Have a look at the DBMetaDataHelper class which does somethign similar!!!
-
-    private Pair<DBColumn[], DataColumnSpec[]> getDBAndKNIMETableSpec(final ResultSet rs,
+    private Pair<DBColumn[], DataTableSpec> getDBAndKNIMETableSpec(final ResultSet rs,
         final DB2KNIMETypeConverterFactory[] converterFactories) throws SQLException {
         final ResultSetMetaData metaData = rs.getMetaData();
         final int columnCount = metaData.getColumnCount();
         final DBColumn[] dbCols = new DBColumn[columnCount];
-        final DataColumnSpec[] knimeCols = new DataColumnSpec[columnCount];
-        final DataColumnSpecCreator knimeSpecCreator = new DataColumnSpecCreator("DUMMY", StringCell.TYPE);
+        DataTableSpec spec = null;
         for (int i = 0; i < columnCount; i++) {
             final int dbColIdx = i + 1;
             final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
-            final String columnName = metaData.getColumnName(dbColIdx);
+            String columnName = metaData.getColumnName(dbColIdx);
             dbCols[i] = new DefaultDBColumn(columnName, sqlType, metaData.getColumnTypeName(dbColIdx));
-            knimeSpecCreator.setName(columnName);
             final DB2KNIMETypeConverterFactory converter;
             if (converterFactories == null) {
                 //TODO decide if we using only the default
@@ -114,9 +108,30 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
             } else {
                 converter = converterFactories[i];
             }
-            knimeSpecCreator.setType(converter.getKNIMEType());
-            knimeCols[i] = knimeSpecCreator.createSpec();
+
+            final DataType newType = converter.getKNIMEType();
+            spec = addNewColumnToTableSpec(spec, columnName, newType);
+
         }
-        return new Pair<>(dbCols, knimeCols);
+        return new Pair<>(dbCols, spec);
     }
+
+    /**
+     * @param spec the given @{link DataTableSpec}
+     * @param columnName the new column's name
+     * @param type the new column's type
+     * @return the given @{link DataTableSpec} with the new column
+     */
+    public static DataTableSpec addNewColumnToTableSpec(final DataTableSpec spec, String columnName,
+        final DataType type) {
+        if (spec == null) {
+            return new DataTableSpec("database", new DataColumnSpecCreator(columnName, type).createSpec());
+        } else {
+            columnName = DataTableSpec.getUniqueColumnName(spec, columnName);
+            return new DataTableSpec("database", spec,
+                new DataTableSpec(new DataColumnSpecCreator(columnName, type).createSpec()));
+        }
+
+    }
+
 }

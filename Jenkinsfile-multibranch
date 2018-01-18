@@ -1,4 +1,4 @@
-node {      
+node {
     try {
         def mvnHome
 
@@ -13,16 +13,21 @@ node {
             // Get some code from a GitHub repository
             checkout scm
 
-            step([
-                $class: 'LastChangesPublisher',
-                format: 'LINE',
-                matchWordsThreshold: '0.25',
-                matching: 'NONE',
-                matchingMaxComparisons: '1000',
-                showFiles: true,
-                synchronisedScroll: true,
-                endRevision: ''
-            ])
+            try {
+                step([
+                    $class: 'LastChangesPublisher',
+                    format: 'LINE',
+                    matchWordsThreshold: '0.25',
+                    matching: 'NONE',
+                    matchingMaxComparisons: '1000',
+                    showFiles: true,
+                    synchronisedScroll: true,
+                    endRevision: ''
+                ])
+            } catch (any) {
+                echo 'First time build. Skipping Last Changes Publisher.See JENKINS-45720 for more details.'
+            }
+
             // Get the Maven tool.
             // ** NOTE: This 'M3' Maven tool must be configured in the global configuration.           
             mvnHome = tool 'M3'

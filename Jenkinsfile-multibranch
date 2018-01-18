@@ -1,0 +1,66 @@
+node {      
+    try {
+        def mvnHome
+
+        def SCM_POOL_SCHEDULE = "${env.SCM_POOL_SCHEDULE}" ?: 'H/10 * * * *'
+
+        def BUILD_FAILURE_EMAILS = "${env.BUILD_FAILURE_EMAILS}"
+
+        // Poll SCM & disable concurrent builds properties
+        properties([disableConcurrentBuilds(), pipelineTriggers([pollSCM("${SCM_POOL_SCHEDULE}")])])
+       
+        stage('Preparation') {
+            // Get some code from a GitHub repository
+            checkout scm
+
+            step([
+                $class: 'LastChangesPublisher',
+                format: 'LINE',
+                matchWordsThreshold: '0.25',
+                matching: 'NONE',
+                matchingMaxComparisons: '1000',
+                showFiles: true,
+                synchronisedScroll: true,
+                endRevision: ''
+            ])
+            // Get the Maven tool.
+            // ** NOTE: This 'M3' Maven tool must be configured in the global configuration.           
+            mvnHome = tool 'M3'
+        }
+       
+        stage('Build') {
+            // set environment
+            env.DISPLAY = ':1'
+
+            try {
+                // Run the maven build
+                withEnv(['databases.in_memory_only=false']) {
+                    if (isUnix()) {
+                        sh "'${mvnHome}/bin/mvn' -Ddatabases.in_memory_only=false clean verify"
+                    } else {
+                        bat(/"${mvnHome}\bin\mvn" -Ddatabases.in_memory_only=false clean verify/)
+                    }       
+                }
+            } finally {
+                junit '**/target/surefire-reports/TEST-*.xml'
+            }
+        }
+        
+    } catch (any) {
+        currentBuild.result = 'FAILURE'
+
+        if ("${BUILD_FAILURE_EMAILS}"?.trim()) {
+            emailext(
+                body: '${DEFAULT_CONTENT}',
+                mimeType: 'text/html',
+                replyTo: '${DEFAULT_REPLYTO}',
+                subject: '${DEFAULT_SUBJECT}',
+                to: "${BUILD_FAILURE_EMAILS}"
+            )
+        }
+        
+        throw any //re throw exception to prevent the build from proceeding
+    } finally {
+        //Do nothing
+    }
+}

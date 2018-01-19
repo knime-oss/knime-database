@@ -748,4 +748,23 @@ propagated with or for interoperation with KNIME.
          version="0.0.0"
          unpack="false"/>
 
+   <plugin
+         id="org.knime.database.nodes"
+         download-size="0"
+         install-size="0"
+         version="0.0.0"/>
+
+   <plugin
+         id="org.knime.database.ui"
+         download-size="0"
+         install-size="0"
+         version="0.0.0"/>
+
+   <plugin
+         id="org.knime.database.agents.db2"
+         download-size="0"
+         install-size="0"
+         version="0.0.0"
+         unpack="false"/>
+
 </feature>

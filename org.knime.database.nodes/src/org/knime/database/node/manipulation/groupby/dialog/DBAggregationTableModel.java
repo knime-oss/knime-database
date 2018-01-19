@@ -50,6 +50,8 @@ package org.knime.database.node.manipulation.groupby.dialog;
 
 import java.util.Collection;
 
+import javax.swing.table.TableModel;
+
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.base.data.aggregation.dialogutil.AggregationTableModel;
 import org.knime.core.data.DataType;
@@ -60,8 +62,8 @@ import org.knime.database.api.aggregation.DBAggregationFunction;
 /**
  *
  * @author Mor_Kalla
- * @param <F>
- * @param <R>
+ * @param <F> the {@link AggregationFunction} implementation that aggregation panel use
+ * @param <R> the {@link AggregationFunctionRow} implementation this {@link TableModel} operates with
  */
 public interface DBAggregationTableModel<F extends AggregationFunction, R extends AggregationFunctionRow<?>>
     extends AggregationTableModel<R> {

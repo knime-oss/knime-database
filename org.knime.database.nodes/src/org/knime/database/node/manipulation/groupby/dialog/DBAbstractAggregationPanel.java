@@ -59,6 +59,7 @@ import javax.swing.ListCellRenderer;
 
 import org.knime.base.data.aggregation.dialogutil.AbstractAggregationPanel;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRow;
+import org.knime.base.data.aggregation.dialogutil.AggregationTableModel;
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.StringCell;
@@ -70,14 +71,15 @@ import org.knime.database.api.aggregation.DBAggregationFunction;
 /**
  *
  * @author Mor_Kalla
- * @param <F>
- * @param <T>
- * @param <R>
- * @param <L>
+ * @param <F> the {@link AggregationFunction} the row contains
+ * @param <T> the {@link AggregationTableModel} implementation to work with
+ * @param <R> the {@link AggregationFunctionRow} implementation to work with
+ * @param <L> the class of the list elements the user can choose from
  */
-public abstract class DBAbstractAggregationPanel<F extends AggregationFunction, T extends DBAggregationTableModel<
-        F,
-            R>, R extends AggregationFunctionRow<?>, L extends Object>
+public abstract class DBAbstractAggregationPanel<F extends AggregationFunction,
+                                                 T extends DBAggregationTableModel<F, R>,
+                                                 R extends AggregationFunctionRow<?>,
+                                                 L extends Object>
     extends AbstractAggregationPanel<T, R, L> {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBAbstractAggregationPanel.class);
@@ -125,30 +127,10 @@ public abstract class DBAbstractAggregationPanel<F extends AggregationFunction, 
     protected void createSelectColumnsBasedOnType(final JPopupMenu menu) {
         final Collection<DataType> existingTypes = getAllPresentTypes();
 
-        if (existingTypes.size() < 3) {
-            //create no sub menu if their are to few different types
-            for (final DataType type : existingTypes) {
-                if (type == DoubleCell.TYPE || type == StringCell.TYPE) {
-                    //skip the general and numerical types
-                    continue;
-                }
-                final JMenuItem selectCompatible = new JMenuItem("Select " + type.toString() + " columns");
-                selectCompatible.addActionListener(e -> selectCompatibleRows(type));
-                menu.add(selectCompatible);
-            }
+        if (isSubMenuNeeded(existingTypes)) {
+            addSubMenuForTypes(menu, existingTypes);
         } else {
-            //create a column selection sub menu
-            final JMenu menuItem = new JMenu("Select all...");
-            final JMenuItem supportedMenu = menu.add(menuItem);
-            for (final DataType type : existingTypes) {
-                if (type == DoubleCell.TYPE) {
-                    //skip the general and numerical types
-                    continue;
-                }
-                final JMenuItem selectCompatible = new JMenuItem(type.toString() + " columns");
-                selectCompatible.addActionListener(e -> selectCompatibleRows(type));
-                supportedMenu.add(selectCompatible);
-            }
+            addTypesToMenu(menu, existingTypes);
         }
 
         final Collection<Integer> numericIdxs = getTableModel().getCompatibleRowIdxs(DoubleCell.TYPE);
@@ -157,6 +139,34 @@ public abstract class DBAbstractAggregationPanel<F extends AggregationFunction, 
         final Collection<Integer> nonNumericIdxs = getTableModel().getNotCompatibleRowIdxs(DoubleCell.TYPE);
         addSelectBasedOnTypesByIndexesIfAny(menu, nonNumericIdxs, "Select all non-numerical columns");
 
+    }
+
+    private boolean isSubMenuNeeded(final Collection<DataType> existingTypes) {
+        return existingTypes.size() >= 3;
+    }
+
+    private void addTypesToMenu(final JPopupMenu menu, final Collection<DataType> existingTypes) {
+        for (final DataType type : existingTypes) {
+            if (type == DoubleCell.TYPE || type == StringCell.TYPE) {
+                continue;
+            }
+            final JMenuItem selectCompatible = new JMenuItem("Select " + type.toString() + " columns");
+            selectCompatible.addActionListener(e -> selectCompatibleRows(type));
+            menu.add(selectCompatible);
+        }
+    }
+
+    private void addSubMenuForTypes(final JPopupMenu menu, final Collection<DataType> existingTypes) {
+        final JMenu menuItem = new JMenu("Select all...");
+        final JMenuItem supportedMenu = menu.add(menuItem);
+        for (final DataType type : existingTypes) {
+            if (type == DoubleCell.TYPE) {
+                continue;
+            }
+            final JMenuItem selectCompatible = new JMenuItem(type.toString() + " columns");
+            selectCompatible.addActionListener(e -> selectCompatibleRows(type));
+            supportedMenu.add(selectCompatible);
+        }
     }
 
     private void addSelectBasedOnTypesByIndexesIfAny(final JPopupMenu menu, final Collection<Integer> indexes,
@@ -205,7 +215,6 @@ public abstract class DBAbstractAggregationPanel<F extends AggregationFunction, 
 
         final List<DBAggregationFunction> methodList = getAggregationFunctionsForPopUpMenu();
 
-        //we need no sub menu for a single group
         for (final DBAggregationFunction method : methodList) {
             final JMenuItem methodItem = new JMenuItem(method.getLabel());
             methodItem.setToolTipText(method.getDescription());

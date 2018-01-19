@@ -52,9 +52,13 @@ import java.sql.JDBCType;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Optional;
 
 import org.knime.core.data.LongValue;
 import org.knime.core.data.def.LongCell;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.DataConverterFactory;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -63,8 +67,22 @@ import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDB
  */
 public final class DBTypeConverterLong extends AbstractBidirectionalDBTypeConverter<LongValue, LongCell, Long> {
 
-    /** Single instance. */
-    public static final DBTypeConverterLong INSTANCE = new DBTypeConverterLong();
+    /** Factory for the parent class. */
+    public static final class Factory implements DataConverterFactory {
+
+        /** Single instance. */
+        private static final DBTypeConverterLong INSTANCE = new DBTypeConverterLong();
+
+        @Override
+        public Optional<KNIME2DBTypeConverterFactory> getKnime2DBFactory() {
+            return Optional.of(INSTANCE);
+        }
+
+        @Override
+        public Optional<DB2KNIMETypeConverterFactory> getDB2KnimeFactory() {
+            return Optional.of(INSTANCE);
+        }
+    }
 
     private DBTypeConverterLong() {
         super("longConverter", "Long converter", LongCell.TYPE, JDBCType.BIGINT);

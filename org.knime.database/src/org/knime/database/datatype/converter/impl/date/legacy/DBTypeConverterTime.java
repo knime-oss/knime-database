@@ -55,12 +55,16 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Time;
+import java.util.Optional;
 import java.util.TimeZone;
 
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.date.DateAndTimeCell;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.DataConverterFactory;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -70,8 +74,22 @@ import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDB
 public final class DBTypeConverterTime
     extends AbstractBidirectionalDBTypeConverter<DateAndTimeCell, DateAndTimeCell, Time> {
 
+    /** Factory for the parent class. */
+    public static final class Factory implements DataConverterFactory {
+
     /** Default instance. */
-    public static final DBTypeConverterTime INSTANCE = new DBTypeConverterTime(TimeZone.getDefault());
+        private static final DBTypeConverterTime INSTANCE = new DBTypeConverterTime(TimeZone.getDefault());
+
+        @Override
+        public Optional<KNIME2DBTypeConverterFactory> getKnime2DBFactory() {
+            return Optional.of(INSTANCE);
+        }
+
+        @Override
+        public Optional<DB2KNIMETypeConverterFactory> getDB2KnimeFactory() {
+            return Optional.of(INSTANCE);
+        }
+    }
 
     private TimeZone m_tz;
 

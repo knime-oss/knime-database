@@ -53,9 +53,13 @@ import java.sql.JDBCType;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Optional;
 
 import org.knime.core.data.StringValue;
 import org.knime.core.data.def.StringCell;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.DataConverterFactory;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -65,8 +69,21 @@ import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDB
  */
 public final class DBTypeConverterString extends AbstractBidirectionalDBTypeConverter<StringValue, StringCell, String> {
 
-    /** The only instance. */
-    public static final DBTypeConverterString INSTANCE = new DBTypeConverterString();
+    /** Factory for the parent class. */
+    public static final class Factory implements DataConverterFactory {
+        /** The only instance. */
+        private static final DBTypeConverterString INSTANCE = new DBTypeConverterString();
+
+        @Override
+        public Optional<KNIME2DBTypeConverterFactory> getKnime2DBFactory() {
+            return Optional.of(INSTANCE);
+        }
+
+        @Override
+        public Optional<DB2KNIMETypeConverterFactory> getDB2KnimeFactory() {
+            return Optional.of(INSTANCE);
+        }
+    }
 
     private DBTypeConverterString() {
         super("stringConverter", "String converter", StringCell.TYPE, JDBCType.VARCHAR);

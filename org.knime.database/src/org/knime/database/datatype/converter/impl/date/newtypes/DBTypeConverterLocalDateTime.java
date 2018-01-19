@@ -55,10 +55,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import org.knime.core.data.time.localdatetime.LocalDateTimeCell;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeValue;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.DataConverterFactory;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -68,8 +72,22 @@ import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDB
 public final class DBTypeConverterLocalDateTime
     extends AbstractBidirectionalDBTypeConverter<LocalDateTimeValue, LocalDateTimeCell, Timestamp> {
 
-    /** Default instance. */
-    public static final DBTypeConverterLocalDateTime INSTANCE = new DBTypeConverterLocalDateTime();
+    /** Factory for the parent class. */
+    public static final class Factory implements DataConverterFactory {
+
+        /** Default instance. */
+        private static final DBTypeConverterLocalDateTime INSTANCE = new DBTypeConverterLocalDateTime();
+
+        @Override
+        public Optional<KNIME2DBTypeConverterFactory> getKnime2DBFactory() {
+            return Optional.of(INSTANCE);
+        }
+
+        @Override
+        public Optional<DB2KNIMETypeConverterFactory> getDB2KnimeFactory() {
+            return Optional.of(INSTANCE);
+        }
+    }
 
     /***/
     private DBTypeConverterLocalDateTime() {

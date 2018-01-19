@@ -61,9 +61,9 @@ import org.knime.core.node.NodeLogger;
  *
  * @author Viktor Buria, KNIME
  */
-public final class ExtensionUtils {
+public final class EclipseExtensionUtils {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(ExtensionUtils.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(EclipseExtensionUtils.class);
 
     /**
      * This method can iterate over the provided extension point and handle result by means of provided lambda function
@@ -130,7 +130,7 @@ public final class ExtensionUtils {
          * @param extension the Eclipse extension
          * @param config the Eclipse extension's configuration object
          */
-        void handleExtension(final T extension, IConfigurationElement config);
+        void handleExtension(T extension, IConfigurationElement config);
     }
 
 }

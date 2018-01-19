@@ -45,7 +45,7 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 /**
- * 
+ *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
 @SuppressWarnings({"javadoc", "resource", "boxing"})
@@ -53,7 +53,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
     /**
      * Constructor for class DefaultQuatingTest.
-     * 
+     *
      * @param testsetName
      * @param database
      */
@@ -78,15 +78,15 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            int columnCount = 1;
+            final int columnCount = 1;
 
             final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
             final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-            SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
+            final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
 
-            converterFactories[0] = DBTypeConverterInteger.INSTANCE;
+            converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
             readDataMap.put(0, new ArrayList<>());
 
             // when
@@ -122,15 +122,15 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            int columnCount = 1;
+            final int columnCount = 1;
 
             final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
             final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-            SQLQuery sqlQuery = session.getDBStatementGenerator().createSelectTableStatement(null, "users");
+            final SQLQuery sqlQuery = session.getDBStatementGenerator().createSelectTableStatement(null, "users");
 
-            converterFactories[0] = DBTypeConverterInteger.INSTANCE;
+            converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
             readDataMap.put(0, new ArrayList<>());
 
             // when
@@ -165,15 +165,15 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            int columnCount = 1;
+            final int columnCount = 1;
 
             final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
             final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
-            SQLQuery sqlQuery = session.getDBStatementGenerator().createSelectTableStatement(null, "USers");
+            final SQLQuery sqlQuery = session.getDBStatementGenerator().createSelectTableStatement(null, "USers");
 
-            converterFactories[0] = DBTypeConverterInteger.INSTANCE;
+            converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
             readDataMap.put(0, new ArrayList<>());
 
             // when

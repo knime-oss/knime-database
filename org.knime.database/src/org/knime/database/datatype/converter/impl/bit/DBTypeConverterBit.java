@@ -52,8 +52,12 @@ import java.io.IOException;
 import java.sql.JDBCType;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Optional;
 
 import org.knime.core.data.def.BooleanCell;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.DataConverterFactory;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.impl.helper.AbstractDB2KNIMETypeConverter;
 
 /**
@@ -62,8 +66,21 @@ import org.knime.database.datatype.converter.impl.helper.AbstractDB2KNIMETypeCon
  */
 public final class DBTypeConverterBit extends AbstractDB2KNIMETypeConverter<BooleanCell, Boolean> {
 
-    /** The only instance. */
-    public static final DBTypeConverterBit INSTANCE = new DBTypeConverterBit();
+    /** Factory for the parent class. */
+    public static final class Factory implements DataConverterFactory {
+        /** The only instance. */
+        private static final DBTypeConverterBit INSTANCE = new DBTypeConverterBit();
+
+        @Override
+        public Optional<KNIME2DBTypeConverterFactory> getKnime2DBFactory() {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<DB2KNIMETypeConverterFactory> getDB2KnimeFactory() {
+            return Optional.of(INSTANCE);
+        }
+    }
 
     /**
      * Constructor for class DBTypeConverterBit.
@@ -86,6 +103,6 @@ public final class DBTypeConverterBit extends AbstractDB2KNIMETypeConverter<Bool
      */
     @Override
     protected BooleanCell convertValue(final Boolean b) {
-        return b.booleanValue() ? BooleanCell.TRUE : BooleanCell.FALSE;
+        return b ? BooleanCell.TRUE : BooleanCell.FALSE;
     }
 }

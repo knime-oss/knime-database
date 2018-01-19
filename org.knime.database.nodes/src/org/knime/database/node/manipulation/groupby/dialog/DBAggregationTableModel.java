@@ -61,13 +61,8 @@ import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider
 /**
  *
  * @author Mor_Kalla
-<<<<<<< HEAD
  * @param <F> the {@link AggregationFunction} implementation that aggregation panel use
  * @param <R> the {@link AggregationFunctionRow} implementation this {@link TableModel} operates with
-=======
- * @param <F>
- * @param <R>
->>>>>>> AP-8506: refactor UI panels, and node models
  */
 public interface DBAggregationTableModel<F extends AggregationFunction, R extends AggregationFunctionRow<?>>
     extends AggregationTableModel<R> {

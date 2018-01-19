@@ -59,10 +59,7 @@ import javax.swing.ListCellRenderer;
 
 import org.knime.base.data.aggregation.dialogutil.AbstractAggregationPanel;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRow;
-<<<<<<< HEAD
 import org.knime.base.data.aggregation.dialogutil.AggregationTableModel;
-=======
->>>>>>> AP-8506: refactor UI panels, and node models
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.StringCell;

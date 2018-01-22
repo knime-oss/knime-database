@@ -18,7 +18,7 @@
 
 package org.knime.database.agent.postgres;
 
-import org.knime.database.writer.DefaultDatabaseWriterExecutor;
+import org.knime.database.agent.writer.impl.DefaultDatabaseWriterExecutor;
 
 /**
  *

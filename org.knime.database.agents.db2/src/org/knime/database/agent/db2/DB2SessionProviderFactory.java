@@ -19,11 +19,11 @@
 package org.knime.database.agent.db2;
 
 import org.knime.core.util.Version;
-import org.knime.database.agent.session.DefaultDBSessionProvider;
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.session.DBSessionParameters;
-import org.knime.database.api.agent.session.DBSessionProvider;
-import org.knime.database.api.agent.session.DBSessionProviderFactory;
+import org.knime.database.DBType;
+import org.knime.database.agent.DBAgentParameters;
+import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.impl.DefaultDBAgent;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.pivot.PivotStatementGenerator;
@@ -35,7 +35,7 @@ import org.knime.database.structure.DefaultDBStructureManipulator;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class DB2SessionProviderFactory implements DBSessionProviderFactory {
+public class DB2SessionProviderFactory implements DBAgentFactory {
 
     /**
      * {@inheritDoc}
@@ -57,9 +57,9 @@ public class DB2SessionProviderFactory implements DBSessionProviderFactory {
      * {@inheritDoc}
      */
     @Override
-    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
-        final DefaultDBSessionProvider.Builder builder =
-            DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
+    public DBAgent createAgent(final DBAgentParameters sessionParameters) {
+        final DefaultDBAgent.Builder builder =
+            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
 
         final DBStatementManipulator statementManipulator =
             new DB2StatementManipulator(sessionParameters.getKnimedbProperties());

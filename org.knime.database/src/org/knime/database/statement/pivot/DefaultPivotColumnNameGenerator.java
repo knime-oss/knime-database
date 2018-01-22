@@ -21,8 +21,8 @@ package org.knime.database.statement.pivot;
 import java.util.Iterator;
 import java.util.List;
 
-import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
+import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.statement.ColumnNamePolicy;
 
 /**

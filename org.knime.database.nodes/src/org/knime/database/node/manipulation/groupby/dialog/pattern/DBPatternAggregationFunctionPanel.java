@@ -80,7 +80,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.core.node.util.DataColumnSpecListCellRenderer;
-import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**

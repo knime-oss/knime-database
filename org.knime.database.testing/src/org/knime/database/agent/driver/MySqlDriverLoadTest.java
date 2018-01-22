@@ -28,9 +28,9 @@ import java.util.List;
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.driver.DBDriverWrapper;
-import org.knime.database.api.agent.driver.DriverDefinition;
+import org.knime.database.DBType;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DriverDefinition;
 
 @SuppressWarnings("javadoc")
 public class MySqlDriverLoadTest extends AbstractDriverLoadTest {

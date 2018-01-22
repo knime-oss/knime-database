@@ -51,7 +51,7 @@ package org.knime.database.node.utility.tablecreator.util;
 import java.util.List;
 
 import org.knime.core.data.DataType;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 
 /**
  *

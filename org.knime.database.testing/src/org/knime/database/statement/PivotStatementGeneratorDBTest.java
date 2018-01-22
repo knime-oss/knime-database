@@ -44,17 +44,18 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.Pair;
-import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
-import org.knime.database.api.DBDataObject;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.api.agent.session.CloseableDBSession;
-import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.DBDataObject;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.impl.model.DBTableName;
+import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.InsertParameters;
+import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
 import org.knime.database.api.statement.pivot.PivotParameters;
-import org.knime.database.api.writer.DBWriter;
-import org.knime.database.api.writer.InsertParameters;
-import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
+import org.knime.database.session.CloseableDBSession;
 import org.knime.database.statement.pivot.DefaultPivotColumnNameGenerator;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
@@ -63,7 +64,6 @@ import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
-import org.knime.database.writer.DefaultRowInput;
 
 /**
  * 

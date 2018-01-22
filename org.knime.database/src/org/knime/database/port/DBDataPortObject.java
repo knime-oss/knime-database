@@ -79,14 +79,14 @@ import org.knime.core.node.port.PortTypeRegistry;
 import org.knime.core.node.workflow.BufferedDataTableView;
 import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.util.SwingWorkerWithContext;
-import org.knime.database.api.DBDataObject;
-import org.knime.database.api.DBRowOutput;
-import org.knime.database.api.DBTableSpec;
-import org.knime.database.api.agent.session.DBSessionID;
-import org.knime.database.api.agent.session.DBSessionInformation;
-import org.knime.database.api.reader.DBReader;
-import org.knime.database.types.DB2KNIMETypeConverterFactory;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.DBDataObject;
+import org.knime.database.DBRowOutput;
+import org.knime.database.DBTableSpec;
+import org.knime.database.agent.reader.DBReader;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.session.DBSessionID;
+import org.knime.database.session.DBSessionInformation;
 
 /**
  * {@link PortObject} implementation that contains {@link DBSessionInformation} to connect to a database and a

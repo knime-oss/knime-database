@@ -18,7 +18,8 @@
 
 package org.knime.database.agent.driver;
 
-import org.knime.database.api.agent.driver.DriverRegistry;
+import org.knime.database.driver.DriverRegistry;
+import org.knime.database.driver.impl.DefaultDriverRegistry;
 import org.knime.database.testing.framework.AbstractTest;
 
 /**

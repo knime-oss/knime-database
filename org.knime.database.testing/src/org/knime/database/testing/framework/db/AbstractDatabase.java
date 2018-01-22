@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.connection.ConnectionProvider;
-import org.knime.database.api.agent.driver.DBDriverWrapper;
+import org.knime.database.DBType;
+import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.DBValidator.DBValidatorSupplier;
 import org.knime.database.testing.framework.Database;

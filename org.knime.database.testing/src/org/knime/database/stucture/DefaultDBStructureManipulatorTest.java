@@ -15,15 +15,15 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.api.agent.KNIMEDBProperties;
-import org.knime.database.api.agent.connection.ConnectionProvider;
-import org.knime.database.api.agent.session.DBSessionParameters;
-import org.knime.database.api.agent.transaction.TransactionHandler;
+import org.knime.database.KNIMEDBProperties;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgentParameters;
+import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.DBTableStatementCreator;
-import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
@@ -87,7 +87,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
         when(m_connectionProvider.getConnection()).thenReturn(m_connection);
         when(m_statementGenerator.getDBTableStatementCreator()).thenReturn(m_statmentCreator);
         m_parameters = new DropTableParameters(new DBTableName("myTable"), false);
-        final DBSessionParameters sessionParameters = new DBSessionParameters(m_connectionProvider, m_knimedbProperties, m_transactionHandler);
+        final DBAgentParameters sessionParameters = new DBAgentParameters(m_connectionProvider, m_knimedbProperties, m_transactionHandler);
         m_structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);
     }
 

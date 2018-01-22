@@ -23,7 +23,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
-import org.knime.database.api.DBType;
+import org.knime.database.DBType;
 
 public class DBProperties {
 

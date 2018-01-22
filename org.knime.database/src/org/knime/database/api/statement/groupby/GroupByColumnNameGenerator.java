@@ -18,8 +18,8 @@
 
 package org.knime.database.api.statement.groupby;
 
-import org.knime.database.api.aggregation.DBAggregationFunction;
 import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
  *

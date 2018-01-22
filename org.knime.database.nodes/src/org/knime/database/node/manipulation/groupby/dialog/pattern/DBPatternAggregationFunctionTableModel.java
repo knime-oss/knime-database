@@ -62,7 +62,7 @@ import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRow;
 import org.knime.core.data.DataType;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
-import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
  * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.

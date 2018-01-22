@@ -3,7 +3,7 @@ package org.knime.database.testing.framework.validator;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-import org.knime.database.api.agent.KNIMEDBProperties;
+import org.knime.database.KNIMEDBProperties;
 
 /**
  *

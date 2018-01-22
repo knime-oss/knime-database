@@ -23,11 +23,11 @@ import java.util.HashSet;
 import java.util.Properties;
 import java.util.Set;
 
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.KNIMEDBProperties;
-import org.knime.database.api.agent.connection.JdbcProperties;
-import org.knime.database.api.agent.driver.DBDriverLocator;
-import org.knime.database.api.agent.driver.URLTemplates;
+import org.knime.database.DBType;
+import org.knime.database.KNIMEDBProperties;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DBDriverLocator;
+import org.knime.database.driver.URLTemplates;
 
 /**
  *

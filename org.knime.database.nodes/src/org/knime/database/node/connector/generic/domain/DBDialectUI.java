@@ -50,7 +50,7 @@ package org.knime.database.node.connector.generic.domain;
 
 import java.util.Objects;
 
-import org.knime.database.api.DBDialect;
+import org.knime.database.DBDialect;
 
 /**
  *

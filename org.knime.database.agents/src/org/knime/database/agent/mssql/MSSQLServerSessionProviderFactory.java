@@ -19,37 +19,37 @@
 package org.knime.database.agent.mssql;
 
 import org.knime.core.util.Version;
-import org.knime.database.agent.session.DefaultDBSessionProvider;
-import org.knime.database.aggregation.DefaultDBAggregationFunctionRegistry;
-import org.knime.database.aggregation.function.AvgDBAggregationFunction;
-import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
-import org.knime.database.aggregation.function.CountDBAggregationFunction;
-import org.knime.database.aggregation.function.CountDistinctDBAggregationFunction;
-import org.knime.database.aggregation.function.MaxDBAggregationFunction;
-import org.knime.database.aggregation.function.MinDBAggregationFunction;
-import org.knime.database.aggregation.function.SumDBAggregationFunction;
-import org.knime.database.aggregation.function.SumDistinctDBAggregationFunction;
-import org.knime.database.aggregation.function.sqlserver.ChecksumDBAggregationFunction;
-import org.knime.database.aggregation.function.sqlserver.CountBigDistinctDBAggregationFunction;
-import org.knime.database.aggregation.function.sqlserver.StdDevDBAggregationFunction;
-import org.knime.database.aggregation.function.sqlserver.StdDevPDBAggregationFunction;
-import org.knime.database.aggregation.function.sqlserver.VarDBAggregationFunction;
-import org.knime.database.aggregation.function.sqlserver.VarPDBAggregationFunction;
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.session.DBSessionParameters;
-import org.knime.database.api.agent.session.DBSessionProvider;
-import org.knime.database.api.agent.session.DBSessionProviderFactory;
-import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.DBType;
+import org.knime.database.agent.DBAgentParameters;
+import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.impl.DefaultDBAgent;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.pivot.PivotStatementGenerator;
+import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
+import org.knime.database.function.aggregation.impl.functions.AvgDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.SumDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.sqlserver.ChecksumDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.sqlserver.CountBigDistinctDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.sqlserver.StdDevDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.sqlserver.StdDevPDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.sqlserver.VarDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.sqlserver.VarPDBAggregationFunction;
 import org.knime.database.statement.pivot.CasePivotStatementGenerator;
 
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
-public class MSSQLServerSessionProviderFactory implements DBSessionProviderFactory {
+public class MSSQLServerSessionProviderFactory implements DBAgentFactory {
 
     /**
      * {@inheritDoc}
@@ -71,9 +71,9 @@ public class MSSQLServerSessionProviderFactory implements DBSessionProviderFacto
      * {@inheritDoc}
      */
     @Override
-    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
-        final DefaultDBSessionProvider.Builder builder =
-            DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
+    public DBAgent createAgent(final DBAgentParameters sessionParameters) {
+        final DefaultDBAgent.Builder builder =
+            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
 
         final DBStatementManipulator statementManipulator =
             new MSSQLServerStatementManipulator(sessionParameters.getKnimedbProperties());

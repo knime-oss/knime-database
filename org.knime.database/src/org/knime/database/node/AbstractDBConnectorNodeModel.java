@@ -60,11 +60,11 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.database.agent.session.DBSessionCache;
-import org.knime.database.api.agent.session.DBSession;
-import org.knime.database.api.agent.session.DBSessionID;
-import org.knime.database.api.agent.session.DBSessionInformation;
 import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionID;
+import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.impl.DBSessionCache;
 
 /**
  * Abstract class that all db connector nodes should implement.

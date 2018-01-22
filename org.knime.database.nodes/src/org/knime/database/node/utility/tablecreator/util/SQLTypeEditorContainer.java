@@ -52,7 +52,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 
 /**
  *

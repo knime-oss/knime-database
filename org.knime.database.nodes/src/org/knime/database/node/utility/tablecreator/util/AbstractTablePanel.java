@@ -69,7 +69,7 @@ import javax.swing.table.TableColumnModel;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 
 /**
  *

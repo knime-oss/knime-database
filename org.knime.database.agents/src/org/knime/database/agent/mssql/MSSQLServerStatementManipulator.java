@@ -17,7 +17,7 @@
  */
 package org.knime.database.agent.mssql;
 
-import org.knime.database.api.agent.KNIMEDBProperties;
+import org.knime.database.KNIMEDBProperties;
 import org.knime.database.statement.DefaultDBStatementManipulator;
 
 /**

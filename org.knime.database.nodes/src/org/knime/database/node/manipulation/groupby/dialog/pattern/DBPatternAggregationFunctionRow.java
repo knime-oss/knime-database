@@ -60,7 +60,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationFunctionRow;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 

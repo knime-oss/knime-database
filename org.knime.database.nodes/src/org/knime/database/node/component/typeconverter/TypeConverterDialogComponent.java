@@ -64,7 +64,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 
 /**
  * The Type Converter dialog component

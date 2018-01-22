@@ -75,11 +75,11 @@ import org.knime.core.node.defaultnodesettings.DialogComponentStringSelection;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.DataValueColumnFilter;
-import org.knime.database.api.agent.session.DBSession;
-import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.session.DBSession;
 
 /**
  * The node dialog of the database pivot node.

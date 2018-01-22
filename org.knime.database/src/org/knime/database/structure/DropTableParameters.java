@@ -50,7 +50,7 @@ package org.knime.database.structure;
 
 import java.util.Objects;
 
-import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.agent.metadata.impl.model.DBTableName;
 
 /**
  *

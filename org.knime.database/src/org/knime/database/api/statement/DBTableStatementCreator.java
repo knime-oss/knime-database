@@ -48,7 +48,7 @@
  */
 package org.knime.database.api.statement;
 
-import org.knime.database.api.SQLQuery;
+import org.knime.database.SQLQuery;
 import org.knime.database.structure.CreateTableParameters;
 
 /**

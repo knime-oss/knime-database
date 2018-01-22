@@ -48,7 +48,7 @@
  */
 package org.knime.database.structure;
 
-import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.agent.metadata.impl.model.DBTableName;
 
 /**
  * Container object for collecting data to create a new table in a database. A Builder design pattern has been used to

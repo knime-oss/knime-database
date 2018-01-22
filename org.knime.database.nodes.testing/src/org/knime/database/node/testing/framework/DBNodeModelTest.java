@@ -22,8 +22,8 @@ import java.sql.SQLException;
 
 import org.junit.After;
 import org.knime.core.node.NodeModel;
-import org.knime.database.api.agent.session.DBSessionID;
 import org.knime.database.node.testing.framework.helper.DBHelper;
+import org.knime.database.session.DBSessionID;
 
 /**
  * Base class to test a Node Model with a default Database

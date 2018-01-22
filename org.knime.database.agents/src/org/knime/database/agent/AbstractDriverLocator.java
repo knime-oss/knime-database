@@ -18,9 +18,9 @@
 
 package org.knime.database.agent;
 
-import org.knime.database.api.agent.KNIMEDBProperties;
-import org.knime.database.api.agent.connection.JdbcProperties;
-import org.knime.database.api.agent.driver.DBDriverLocator;
+import org.knime.database.KNIMEDBProperties;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DBDriverLocator;
 
 /**
  * Base class for Database Driver Locators

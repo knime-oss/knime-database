@@ -57,12 +57,12 @@ import java.util.stream.Collectors;
 
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.util.Pair;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.SQLQuery;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
 import org.knime.database.api.statement.pivot.PivotParameters;
 import org.knime.database.api.statement.pivot.PivotStatementGenerator;
+import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
  * This class creates a SQL statement for pivoting using basic SQL. A SQL statement for pivoting is built as follows:

@@ -35,15 +35,15 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.agent.session.DefaultDBSessionInformation;
-import org.knime.database.api.DBDialect;
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.KNIMEDBProperties;
-import org.knime.database.api.agent.connection.DBConnectionProperties;
-import org.knime.database.api.agent.connection.JdbcProperties;
-import org.knime.database.api.agent.driver.DriverDefinition;
-import org.knime.database.api.agent.session.DBSessionID;
-import org.knime.database.api.agent.session.DBSessionInformation;
+import org.knime.database.DBDialect;
+import org.knime.database.DBType;
+import org.knime.database.KNIMEDBProperties;
+import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DriverDefinition;
+import org.knime.database.session.DBSessionID;
+import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.impl.DefaultDBSessionInformation;
 
 @SuppressWarnings("javadoc")
 public class DBSessionInternalsSerializerTest {

@@ -61,11 +61,11 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.metadata.DBMetadataProvider;
-import org.knime.database.api.metadata.model.DBObject;
+import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.model.DBObject;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * The dialog window for the metadata tree browser.

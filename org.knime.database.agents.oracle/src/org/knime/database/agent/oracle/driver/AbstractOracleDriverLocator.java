@@ -18,17 +18,17 @@
 
 package org.knime.database.agent.oracle.driver;
 
-import static org.knime.database.api.agent.driver.URLTemplate.NAME_SERVICE;
-import static org.knime.database.api.agent.driver.URLTemplate.NAME_SID;
+import static org.knime.database.driver.URLTemplate.NAME_SERVICE;
+import static org.knime.database.driver.URLTemplate.NAME_SID;
 
 import java.util.Properties;
 
+import org.knime.database.DBType;
+import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.AbstractDriverLocator;
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.KNIMEDBProperties;
-import org.knime.database.api.agent.connection.JdbcProperties;
-import org.knime.database.api.agent.driver.URLTemplate;
-import org.knime.database.api.agent.driver.URLTemplates;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.URLTemplate;
+import org.knime.database.driver.URLTemplates;
 
 /**
  * Base Class providing information about the Oracle drivers for fetching the driver over extension point

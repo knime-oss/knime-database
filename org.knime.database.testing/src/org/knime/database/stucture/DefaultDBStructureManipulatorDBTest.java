@@ -15,16 +15,16 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.api.agent.KNIMEDBProperties;
-import org.knime.database.api.agent.connection.ConnectionProvider;
-import org.knime.database.api.agent.session.DBSessionParameters;
-import org.knime.database.api.agent.transaction.TransactionHandler;
+import org.knime.database.KNIMEDBProperties;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgentParameters;
+import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.pivot.PivotStatementGenerator;
 import org.knime.database.api.structure.DBStructureManipulator;
-import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.statement.DefaultDBStatementGenerator;
 import org.knime.database.statement.DefaultDBStatementManipulator;
 import org.knime.database.statement.pivot.DefaultPivotStatementGenerator;
@@ -74,7 +74,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     }
 
     private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-        final DBSessionParameters sessionParameters = new DBSessionParameters(connectionProvider, m_knimedbProperties, m_transactionHandler);
+        final DBAgentParameters sessionParameters = new DBAgentParameters(connectionProvider, m_knimedbProperties, m_transactionHandler);
         return new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);
     }
 

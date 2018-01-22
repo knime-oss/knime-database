@@ -20,54 +20,54 @@ package org.knime.database.agent.postgres;
 
 import org.knime.core.data.StringValue;
 import org.knime.core.util.Version;
-import org.knime.database.agent.session.DefaultDBSessionProvider;
-import org.knime.database.aggregation.DefaultDBAggregationFunctionRegistry;
-import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
-import org.knime.database.aggregation.function.BitAndDBAggregationFunction;
-import org.knime.database.aggregation.function.BitOrDBAggregationFunction;
-import org.knime.database.aggregation.function.CorrDBAggregationFunction;
-import org.knime.database.aggregation.function.CountDistinctDBAggregationFunction;
-import org.knime.database.aggregation.function.CovarPopDBAggregationFunction;
-import org.knime.database.aggregation.function.CovarSampDBAggregationFunction;
-import org.knime.database.aggregation.function.GroupConcatDBAggregationFunction;
-import org.knime.database.aggregation.function.MaxDBAggregationFunction;
-import org.knime.database.aggregation.function.MinDBAggregationFunction;
-import org.knime.database.aggregation.function.RegrAvgXDBAggregationFunction;
-import org.knime.database.aggregation.function.RegrAvgYDBAggregationFunction;
-import org.knime.database.aggregation.function.RegrCountDBAggregationFunction;
-import org.knime.database.aggregation.function.RegrInterceptDBAggregationFunction;
-import org.knime.database.aggregation.function.RegrR2DBAggregationFunction;
-import org.knime.database.aggregation.function.RegrSXXDBAggregationFunction;
-import org.knime.database.aggregation.function.RegrSXYDBAggregationFunction;
-import org.knime.database.aggregation.function.RegrSYYDBAggregationFunction;
-import org.knime.database.aggregation.function.RegrSlopeDBAggregationFunction;
-import org.knime.database.aggregation.function.StdDevPopDBAggregationFunction;
-import org.knime.database.aggregation.function.StdDevSampDBAggregationFunction;
-import org.knime.database.aggregation.function.SumDistinctDBAggregationFunction;
-import org.knime.database.aggregation.function.VarPopDBAggregationFunction;
-import org.knime.database.aggregation.function.VarSampDBAggregationFunction;
-import org.knime.database.aggregation.function.postgresql.ArrayAggDBAggregationFunction;
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.session.DBSessionParameters;
-import org.knime.database.api.agent.session.DBSessionProvider;
-import org.knime.database.api.agent.session.DBSessionProviderFactory;
-import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.DBType;
+import org.knime.database.agent.DBAgentParameters;
+import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.impl.DefaultDBAgent;
+import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.pivot.PivotStatementGenerator;
-import org.knime.database.api.writer.DBWriter;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
+import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.BitAndDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.BitOrDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.CorrDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.CovarPopDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.CovarSampDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.RegrAvgXDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.RegrAvgYDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.RegrCountDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.RegrInterceptDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.RegrR2DBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.RegrSXXDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.RegrSXYDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.RegrSYYDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.RegrSlopeDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.StdDevPopDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.StdDevSampDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.postgresql.ArrayAggDBAggregationFunction;
 import org.knime.database.statement.DefaultDBStatementGenerator;
 import org.knime.database.statement.DefaultDBStatementManipulator;
 import org.knime.database.statement.pivot.CasePivotStatementGenerator;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
-import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
-import org.knime.database.writer.DefaultDBWriter;
 
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
-public class PostgresSessionProviderFactory implements DBSessionProviderFactory {
+public class PostgresSessionProviderFactory implements DBAgentFactory {
 
     /**
      * {@inheritDoc}
@@ -89,9 +89,9 @@ public class PostgresSessionProviderFactory implements DBSessionProviderFactory 
      * {@inheritDoc}
      */
     @Override
-    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
-        final DefaultDBSessionProvider.Builder builder =
-            DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
+    public DBAgent createAgent(final DBAgentParameters sessionParameters) {
+        final DefaultDBAgent.Builder builder =
+            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
 
         final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
         final DBStatementManipulator statementManipulator =

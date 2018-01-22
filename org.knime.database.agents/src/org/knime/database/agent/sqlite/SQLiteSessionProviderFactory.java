@@ -19,38 +19,38 @@
 package org.knime.database.agent.sqlite;
 
 import org.knime.core.util.Version;
-import org.knime.database.agent.session.DefaultDBSessionProvider;
-import org.knime.database.aggregation.DefaultDBAggregationFunctionRegistry;
-import org.knime.database.aggregation.function.AvgDistinctDBAggregationFunction;
-import org.knime.database.aggregation.function.CountDistinctDBAggregationFunction;
-import org.knime.database.aggregation.function.GroupConcatDBAggregationFunction;
-import org.knime.database.aggregation.function.MaxDBAggregationFunction;
-import org.knime.database.aggregation.function.MinDBAggregationFunction;
-import org.knime.database.aggregation.function.SumDistinctDBAggregationFunction;
-import org.knime.database.aggregation.function.sqlite.TotalDBAggregationFunction;
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.connection.ConnectionProvider;
-import org.knime.database.api.agent.session.DBSessionParameters;
-import org.knime.database.api.agent.session.DBSessionProvider;
-import org.knime.database.api.agent.session.DBSessionProviderFactory;
-import org.knime.database.api.aggregation.DBAggregationFunctionRegistry;
-import org.knime.database.api.metadata.DBMetaDataReader;
-import org.knime.database.api.metadata.DBMetadataProvider;
+import org.knime.database.DBType;
+import org.knime.database.agent.DBAgentParameters;
+import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.impl.DefaultDBAgent;
+import org.knime.database.agent.metadata.DBMetaDataReader;
+import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
+import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.pivot.PivotStatementGenerator;
-import org.knime.database.metadata.DefaultDBMetaDataReader;
-import org.knime.database.metadata.DefaultDBMetadataProvider;
+import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
+import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.sqlite.TotalDBAggregationFunction;
 import org.knime.database.statement.DefaultDBStatementManipulator;
 import org.knime.database.statement.pivot.DefaultPivotStatementGenerator;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
-import org.knime.database.types.registry.DefaultDBTypeConverterRegistry;
 
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
-public class SQLiteSessionProviderFactory implements DBSessionProviderFactory {
+public class SQLiteSessionProviderFactory implements DBAgentFactory {
 
     /**
      * {@inheritDoc}
@@ -72,9 +72,9 @@ public class SQLiteSessionProviderFactory implements DBSessionProviderFactory {
      * {@inheritDoc}
      */
     @Override
-    public DBSessionProvider createSessionProvider(final DBSessionParameters sessionParameters) {
-        final DefaultDBSessionProvider.Builder builder =
-            DefaultDBSessionProvider.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
+    public DBAgent createAgent(final DBAgentParameters sessionParameters) {
+        final DefaultDBAgent.Builder builder =
+            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
 
         final DBStatementManipulator statementManipulator =
             new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());

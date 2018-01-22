@@ -20,7 +20,7 @@ package org.knime.database.testing.framework.db;
 
 import java.util.Objects;
 
-import org.knime.database.api.DBType;
+import org.knime.database.DBType;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.Database.RemoteDatabaseBuilder;
 

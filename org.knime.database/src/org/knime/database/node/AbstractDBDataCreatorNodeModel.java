@@ -58,13 +58,13 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.database.api.DBDataObject;
-import org.knime.database.api.agent.session.DBSession;
+import org.knime.database.DBDataObject;
 import org.knime.database.port.AbstractDBSessionPortObject;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.session.DBSession;
 
 /**
  * Abstract class that expects a {@link DBSessionPortObject} and returns a {@link DBDataPortObject}.

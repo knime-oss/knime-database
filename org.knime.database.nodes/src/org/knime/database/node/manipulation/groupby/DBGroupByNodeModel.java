@@ -134,11 +134,11 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final List<DBDataTypeAggregationFunctionRow> typeFunctions = DBDataTypeAggregationFunctionRow
             .loadFunctions(m_settings, DBGroupByConfig.CFG_TYPE_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
 
-        GroupByUIAggregationFunctionParameters groupBySettings =
+        final GroupByUIAggregationFunctionParameters groupBySettings =
             new GroupByUIAggregationFunctionParameters(includedGroupByCols, columnFunctions, patternFunctions,
                 typeFunctions, m_config.getAddCountStar().getBooleanValue());
 
-        GroupedAggregationFunctions functions = new GroupedAggregationFunctions();
+        final GroupedAggregationFunctions functions = new GroupedAggregationFunctions();
         m_aggregationFunction2Use = functions.getGroupedAggregationFunctions(tableSpec, groupBySettings);
 
         if (functions.isAggregationColumnIgnored()) {
@@ -236,10 +236,10 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
         exec.checkCanceled();
 
-        for (String col : m_config.getGroupByCols().getIncludeList()) {
-            final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(col);
+        for (String column : m_config.getGroupByCols().getIncludeList()) {
+            final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(column);
             if (columnSpec == null) {
-                throw new InvalidSettingsException("Group column '" + col + "' not found in input table");
+                throw new InvalidSettingsException("Group column '" + column + "' not found in input table");
             }
             colSpecs.add(columnSpec);
         }

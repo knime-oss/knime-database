@@ -60,7 +60,7 @@ import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggreg
  */
 public class GroupByUIAggregationFunctionParameters {
 
-    private final List<String> m_includedGroupByCols;
+    private final List<String> m_groupByCols;
 
     private final List<DBColumnAggregationFunctionRow> m_columnFunctions;
 
@@ -71,17 +71,17 @@ public class GroupByUIAggregationFunctionParameters {
     private final boolean m_addCountStar;
 
     /**
-     * @param includedGroupByCols
-     * @param columnFunctions
-     * @param patternFunctions
-     * @param typeFunctions
-     * @param addCountStar
+     * @param groupByCols columns to group by
+     * @param columnFunctions list of aggregation to functions by column name
+     * @param patternFunctions list of aggregation to functions by pattern
+     * @param typeFunctions list of aggregation to functions by type
+     * @param addCountStar if count(*) column is needed in statement
      */
-    public GroupByUIAggregationFunctionParameters(final List<String> includedGroupByCols,
+    public GroupByUIAggregationFunctionParameters(final List<String> groupByCols,
         final List<DBColumnAggregationFunctionRow> columnFunctions,
         final List<DBPatternAggregationFunctionRow> patternFunctions,
         final List<DBDataTypeAggregationFunctionRow> typeFunctions, final boolean addCountStar) {
-        m_includedGroupByCols = includedGroupByCols;
+        m_groupByCols = groupByCols;
         m_columnFunctions = columnFunctions;
         m_patternFunctions = patternFunctions;
         m_typeFunctions = typeFunctions;
@@ -91,8 +91,8 @@ public class GroupByUIAggregationFunctionParameters {
     /**
      * @return the includedGroupByCols
      */
-    public List<String> getIncludedGroupByCols() {
-        return m_includedGroupByCols;
+    public List<String> getGroupByCols() {
+        return m_groupByCols;
     }
 
     /**
@@ -128,7 +128,7 @@ public class GroupByUIAggregationFunctionParameters {
      */
     @Override
     public String toString() {
-        return "GroupByUISettings [m_includedGroupByCols=" + m_includedGroupByCols + ", m_columnFunctions="
+        return "GroupByUISettings [m_groupByCols=" + m_groupByCols + ", m_columnFunctions="
             + m_columnFunctions + ", m_patternFunctions=" + m_patternFunctions + ", m_typeFunctions=" + m_typeFunctions
             + ", m_addCountStar=" + m_addCountStar + "]";
     }

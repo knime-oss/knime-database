@@ -122,14 +122,14 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
      * @param type the new column's type
      * @return the given @{link DataTableSpec} with the new column
      */
-    public static DataTableSpec addNewColumnToTableSpec(final DataTableSpec spec, String columnName,
+    public static DataTableSpec addNewColumnToTableSpec(final DataTableSpec spec, final String columnName,
         final DataType type) {
         if (spec == null) {
             return new DataTableSpec("database", new DataColumnSpecCreator(columnName, type).createSpec());
         } else {
-            columnName = DataTableSpec.getUniqueColumnName(spec, columnName);
+            String newColumnName = DataTableSpec.getUniqueColumnName(spec, columnName);
             return new DataTableSpec("database", spec,
-                new DataTableSpec(new DataColumnSpecCreator(columnName, type).createSpec()));
+                new DataTableSpec(new DataColumnSpecCreator(newColumnName, type).createSpec()));
         }
 
     }

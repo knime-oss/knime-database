@@ -95,14 +95,15 @@ public class GroupedAggregationFunctions {
         m_aggregationFunction2Use.clear();
         m_usedColNames.clear();
 
-        m_usedColNames.addAll(settings.getIncludedGroupByCols());
+        m_usedColNames.addAll(settings.getGroupByCols());
 
         addAggregationColumns(tableSpec, settings.getColumnFunctions());
         addPatternAggregationColumns(tableSpec, settings.getPatternFunctions());
         addTypeAggregationColumns(tableSpec, settings.getTypeFunctions());
 
-        if (!isColumnSelected(settings.getIncludedGroupByCols(), settings.isAddCountStar())) {
-            throwInvalidException("Please select at least one group or aggregation function or the COUNT(*) option.");
+        if (!isColumnSelected(settings.getGroupByCols(), settings.isAddCountStar())) {
+            throw new InvalidSettingsException(
+                "Please select at least one group or aggregation function or the COUNT(*) option.");
         }
 
         return m_aggregationFunction2Use;
@@ -138,7 +139,7 @@ public class GroupedAggregationFunctions {
 
     private void throwExceptionIfInvalid(final AggregationFunction function) throws InvalidSettingsException {
         if (function instanceof InvalidAggregationFunction) {
-            throwInvalidException(((InvalidAggregationFunction)function).getErrorMessage());
+            throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
         }
     }
 
@@ -155,7 +156,7 @@ public class GroupedAggregationFunctions {
                 final String message = String.format("Exception in aggregation function %s of column %s: %s ",
                     function.getLabel(), row.getColumnSpec().getName(), e.getMessage());
 
-                throwInvalidException(message);
+                throw new InvalidSettingsException(message);
             }
         }
     }
@@ -203,10 +204,6 @@ public class GroupedAggregationFunctions {
                 }
             }
         }
-    }
-
-    private void throwInvalidException(final String message) throws InvalidSettingsException {
-        throw new InvalidSettingsException(message);
     }
 
     private boolean isColumnSelected(final List<String> includedGroupByColumns, final boolean addCountStar) {

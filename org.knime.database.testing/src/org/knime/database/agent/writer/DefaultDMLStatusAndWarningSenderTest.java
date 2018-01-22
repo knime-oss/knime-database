@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.writer;
+package org.knime.database.agent.writer;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Matchers.any;

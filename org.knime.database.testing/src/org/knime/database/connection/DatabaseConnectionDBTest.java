@@ -1,4 +1,4 @@
-package org.knime.database.agent.connection;
+package org.knime.database.connection;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;

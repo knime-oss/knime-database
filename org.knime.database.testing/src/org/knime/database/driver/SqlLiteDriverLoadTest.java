@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.agent.driver;
+package org.knime.database.driver;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
@@ -29,20 +29,14 @@ import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
 
-/**
- *
- * @author Viktor Buria, KNIME.com
- */
 @SuppressWarnings("javadoc")
-public class H2DriverLoadTest extends AbstractDriverLoadTest {
+public class SqlLiteDriverLoadTest extends AbstractDriverLoadTest {
 
     @Test
-    public void canLoadH2Driver() {
+    public void canLoadSqlLiteDriver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.H2);
+        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.SQL_LITE);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));
@@ -50,10 +44,10 @@ public class H2DriverLoadTest extends AbstractDriverLoadTest {
         assertThat(driverWrapper, notNullValue());
         assertThat(driverWrapper.getDriver(), notNullValue());
         final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-        assertThat(driverDefinition.getName(), containsString("H2"));
-        assertThat(driverDefinition.getVersion(), is(new Version(1, 4, 0)));
-        assertThat(driverDefinition.getDriverClass(), is("org.h2.Driver"));
-        assertThat(driverDefinition.getDBType(), is(DBType.H2));
+        assertThat(driverDefinition.getName(), containsString("SQLite"));
+        assertThat(driverDefinition.getVersion(), is(new Version(3, 8, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("org.sqlite.JDBC"));
+        assertThat(driverDefinition.getDBType(), is(DBType.SQL_LITE));
         assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
     }
 

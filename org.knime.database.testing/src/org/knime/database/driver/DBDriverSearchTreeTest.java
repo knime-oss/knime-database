@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.agent.driver;
+package org.knime.database.driver;
 
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertNull;
@@ -34,9 +34,6 @@ import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.JdbcProperties;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
-import org.knime.database.driver.URLTemplates;
 import org.knime.database.driver.impl.DBDriverSearchTree;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;

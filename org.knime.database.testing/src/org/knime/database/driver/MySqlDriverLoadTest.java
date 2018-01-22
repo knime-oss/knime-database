@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.agent.driver;
+package org.knime.database.driver;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
@@ -29,16 +29,14 @@ import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
 
 @SuppressWarnings("javadoc")
-public class MSSQLDriverLoadTest extends AbstractDriverLoadTest {
+public class MySqlDriverLoadTest extends AbstractDriverLoadTest {
 
     @Test
-    public void canLoadMySQLDriver() {
+    public void canLoadH2Driver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.MS_SQL_SERVER);
+        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.MY_SQL);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));
@@ -46,10 +44,10 @@ public class MSSQLDriverLoadTest extends AbstractDriverLoadTest {
         assertThat(driverWrapper, notNullValue());
         assertThat(driverWrapper.getDriver(), notNullValue());
         final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-        assertThat(driverDefinition.getName(), containsString("MSSQL Server"));
-        assertThat(driverDefinition.getVersion(), is(new Version(1, 3, 0)));
-        assertThat(driverDefinition.getDriverClass(), is("net.sourceforge.jtds.jdbc.Driver"));
-        assertThat(driverDefinition.getDBType(), is(DBType.MS_SQL_SERVER));
+        assertThat(driverDefinition.getName(), containsString("MySQL"));
+        assertThat(driverDefinition.getVersion(), is(new Version(5, 1, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("com.mysql.jdbc.Driver"));
+        assertThat(driverDefinition.getDBType(), is(DBType.MY_SQL));
         assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
     }
 

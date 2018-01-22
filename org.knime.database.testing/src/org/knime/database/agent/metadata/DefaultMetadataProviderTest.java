@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.metadata;
+package org.knime.database.agent.metadata;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -25,7 +25,6 @@ import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.agent.metadata.model.DBMetadata;
 import org.knime.database.api.structure.DBStructureManipulator;

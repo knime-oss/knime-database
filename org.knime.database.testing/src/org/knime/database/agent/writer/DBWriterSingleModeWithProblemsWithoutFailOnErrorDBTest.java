@@ -16,9 +16,9 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.writer;
+package org.knime.database.agent.writer;
 
-import static org.knime.database.TestResources.DB_WRITER_BATCH_CSV_PATH;
+import static org.knime.database.TestResources.DB_WRITER_SINGLE_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.sql.SQLException;
@@ -37,11 +37,8 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.DBType;
 import org.knime.database.agent.metadata.impl.model.DBTableName;
-import org.knime.database.agent.writer.DBWriter;
-import org.knime.database.agent.writer.DeleteParameters;
-import org.knime.database.agent.writer.InsertParameters;
-import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.api.structure.DBStructureManipulator;
 import org.knime.database.session.CloseableDBSession;
@@ -62,11 +59,11 @@ import org.mockito.junit.MockitoRule;
  * @author Mor Kalla, KNIME.com
  */
 @SuppressWarnings({"javadoc", "boxing", "unchecked"})
-public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends AbstractParametrizedDBTest {
+public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends AbstractParametrizedDBTest {
 
-    private static final int BATCH_SIZE = 3;
+    private static final int BATCH_SIZE = 1;
 
-    private static final boolean FAIL_ON_ERROR = true;
+    private static final boolean FAIL_ON_ERROR = false;
 
     @Rule
     public MockitoRule m_mockitoRule = MockitoJUnit.rule();
@@ -80,12 +77,12 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
     @Mock
     private ExecutionMonitor m_executionMonitor;
 
-    public DBWriterBatchModeWithProblemsWithFailOnErrorDBTest(final String testsetName, final Database<?> database) {
+    public DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }
 
-    @Test(expected = SQLException.class)
-    public void failInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
+    @Test
+    public void canInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
@@ -94,48 +91,7 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
             final DBTableName table = new DBTableName("users", "");
             createTable(session, executionMonitor, table);
 
-            final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "insertWithPrimaryKeyDuplication.csv");
-            final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-            final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
-
-            final DBWriter dbWriter = session.getDBWriter();
-
-            // when
-            try {
-                dbWriter.insert(executionMonitor, table, insertParameters);
-            } catch (final SQLException e) {
-                // then
-                final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(0));
-                throw e;
-            }
-        }
-    }
-
-    private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
-        throws CanceledExecutionException, SQLException {
-        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-        final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-        final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[]{userIdColumn, userNameColumn};
-
-        final CreateTableParameters tableParameters =
-            CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
-
-        final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-        structureManipulator.createTable(executionMonitor, tableParameters);
-    }
-
-    @Test(expected = SQLException.class)
-    public void failOnInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
-        // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-            final DBTableName table = new DBTableName("users", "");
-            createTable(session, executionMonitor, table);
-
-            final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "insertInvalidColumn.csv");
+            final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insertWithPrimaryKeyDuplication.csv");
             final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
             final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -143,11 +99,46 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
 
             // when
             dbWriter.insert(executionMonitor, table, insertParameters);
+
+            // then
+            final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+
+            if (DBType.SQL_LITE.equals(m_type)) {
+                Assert.assertThat(actualRowNumbers, Matchers.is(1));
+            } else {
+                Assert.assertThat(actualRowNumbers, Matchers.is(5));
+            }
+
+        }
+    }
+
+    @Test
+    public void canInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+            final DBTableName table = new DBTableName("users", "");
+            createTable(session, executionMonitor, table);
+
+            final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insertInvalidColumn.csv");
+            final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
+
+            final DBWriter dbWriter = session.getDBWriter();
+
+            // when
+            dbWriter.insert(executionMonitor, table, insertParameters);
+
+            // then
+            final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
 
     @Test(expected = ExecutionException.class)
-    public void failDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
+    public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
@@ -156,7 +147,7 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
             final DBTableName table = new DBTableName("users", "");
             createTable(session, executionMonitor, table);
 
-            DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "insert.csv");
+            DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insert.csv");
             final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
             final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -164,12 +155,12 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
 
             dbWriter.insert(executionMonitor, table, insertParameters);
 
-            dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "deleteRowCountLessThanBatchSize.csv");
+            dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "delete.csv");
 
             final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
             final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
             Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
-            Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0)).thenThrow(InterruptedException.class);
+            Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0), dataRowList.get(1)).thenThrow(InterruptedException.class);
 
             final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, m_rowInput, new String[]{"userid", "username"});
             // when
@@ -178,14 +169,14 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
             } catch (final ExecutionException e) {
                 // then
                 final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(5));
+                Assert.assertThat(actualRowNumbers, Matchers.is(4));
                 throw e;
             }
         }
     }
 
     @Test(expected = CanceledExecutionException.class)
-    public void failUpdateDatabase_whenUserCancels() throws Exception {
+    public void canUpdateDatabase_whenUserCancels() throws Exception {
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
@@ -194,7 +185,7 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
             final DBTableName table = new DBTableName("users", "");
             createTable(session, executionMonitor, table);
 
-            DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "insert.csv");
+            DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insert.csv");
             DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
             final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
 
@@ -202,7 +193,7 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
 
             dbWriter.insert(executionMonitor, table, insertParameters);
 
-            dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "deleteRowCountGreaterThanBatchSize.csv");
+            dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "update.csv");
             rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 
             Mockito.doNothing().doNothing().doThrow(CanceledExecutionException.class).when(m_executionMonitor).checkCanceled();
@@ -219,10 +210,68 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
                 actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
-                Assert.assertThat(actualRowNumbers, Matchers.is(1));
+                Assert.assertThat(actualRowNumbers, Matchers.is(2));
                 throw e;
             }
         }
+    }
+
+    @Test
+    public void canMergeDatabase_whenThereIsPrimatyKeyDuplication() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+            final DBTableName table = new DBTableName("users", "");
+            createTable(session, executionMonitor, table);
+
+            DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insert.csv");
+            DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
+
+            final DBWriter dbWriter = session.getDBWriter();
+
+            dbWriter.insert(executionMonitor, table, insertParameters);
+
+            dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "mergeUser.csv");
+            rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+
+            final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[]{"userid"}, new String[]{"username"});
+
+            // when
+            dbWriter.merge(m_executionMonitor, table, mergeParameters);
+
+            // then
+            // TODO check merge problems with SQLLite
+            if (DBType.SQL_LITE.equals(m_type)) {
+                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                Assert.assertThat(actualRowNumbers, Matchers.is(5));
+
+                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Joe'");
+                Assert.assertThat(actualRowNumbers, Matchers.is(0));
+            } else {
+                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                Assert.assertThat(actualRowNumbers, Matchers.is(6));
+
+                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Joe'");
+                Assert.assertThat(actualRowNumbers, Matchers.is(1));
+            }
+
+        }
+    }
+
+    private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
+        throws CanceledExecutionException, SQLException {
+        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
+        final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
+        final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[]{userIdColumn, userNameColumn};
+
+        final CreateTableParameters tableParameters =
+            CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+
+        final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+        structureManipulator.createTable(executionMonitor, tableParameters);
     }
 
 }

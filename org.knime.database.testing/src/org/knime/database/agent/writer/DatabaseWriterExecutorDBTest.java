@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.writer;
+package org.knime.database.agent.writer;
 
 import static org.knime.database.TestResources.DB_WRITER_EXECUTOR_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;

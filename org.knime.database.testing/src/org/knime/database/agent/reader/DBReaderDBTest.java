@@ -1,4 +1,4 @@
-package org.knime.database.reader;
+package org.knime.database.agent.reader;
 
 import java.sql.Connection;
 import java.sql.JDBCType;
@@ -19,7 +19,6 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.connection.DBConnectionManager;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;

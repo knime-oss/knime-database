@@ -1,4 +1,4 @@
-package org.knime.database.agent.connection;
+package org.knime.database.connection;
 
 import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
@@ -15,9 +15,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.knime.database.KNIMEDBProperties;
-import org.knime.database.connection.DBConnectionManager;
-import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.connection.impl.DefaultDBConnectionManager;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;

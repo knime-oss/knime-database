@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.writer;
+package org.knime.database.agent.writer;
 
 import static org.knime.database.TestResources.DB_WRITER_BATCH_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
@@ -39,11 +39,6 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.DBType;
 import org.knime.database.agent.metadata.impl.model.DBTableName;
-import org.knime.database.agent.writer.DBWriter;
-import org.knime.database.agent.writer.DeleteParameters;
-import org.knime.database.agent.writer.InsertParameters;
-import org.knime.database.agent.writer.MergeParameters;
-import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.api.structure.DBStructureManipulator;
 import org.knime.database.session.CloseableDBSession;

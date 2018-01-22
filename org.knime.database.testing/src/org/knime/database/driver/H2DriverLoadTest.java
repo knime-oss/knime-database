@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.agent.driver;
+package org.knime.database.driver;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
@@ -29,16 +29,18 @@ import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
 
+/**
+ *
+ * @author Viktor Buria, KNIME.com
+ */
 @SuppressWarnings("javadoc")
-public class MySqlDriverLoadTest extends AbstractDriverLoadTest {
+public class H2DriverLoadTest extends AbstractDriverLoadTest {
 
     @Test
     public void canLoadH2Driver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.MY_SQL);
+        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.H2);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));
@@ -46,10 +48,10 @@ public class MySqlDriverLoadTest extends AbstractDriverLoadTest {
         assertThat(driverWrapper, notNullValue());
         assertThat(driverWrapper.getDriver(), notNullValue());
         final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-        assertThat(driverDefinition.getName(), containsString("MySQL"));
-        assertThat(driverDefinition.getVersion(), is(new Version(5, 1, 0)));
-        assertThat(driverDefinition.getDriverClass(), is("com.mysql.jdbc.Driver"));
-        assertThat(driverDefinition.getDBType(), is(DBType.MY_SQL));
+        assertThat(driverDefinition.getName(), containsString("H2"));
+        assertThat(driverDefinition.getVersion(), is(new Version(1, 4, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("org.h2.Driver"));
+        assertThat(driverDefinition.getDBType(), is(DBType.H2));
         assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
     }
 

@@ -16,51 +16,39 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.agent.driver;
+package org.knime.database.driver;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
 
 import java.util.List;
 
-import org.hamcrest.CoreMatchers;
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
 
-/**
- *
- * @author Viktor Buria, KNIME.com
- */
 @SuppressWarnings("javadoc")
-public class OracleDriverLoadTest extends AbstractDriverLoadTest {
+public class MSSQLDriverLoadTest extends AbstractDriverLoadTest {
 
     @Test
-    public void canLoadLatestOracleDriver() {
+    public void canLoadMySQLDriver() {
         // when
-        final DBDriverWrapper latestDriver = DRIVER_REGISTRY.getLatestDriver(DBType.ORACLE);
+        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.MS_SQL_SERVER);
 
         // then
-        assertThat(latestDriver, CoreMatchers.notNullValue());
-        final DriverDefinition driverDefinition = latestDriver.getDriverDefinition();
-        assertThat(driverDefinition.getName(), containsString("ojdbc7"));
-        assertThat(driverDefinition.getVersion(), is(new Version(12, 1, 0)));
-        assertThat(driverDefinition.getDriverClass(), is("oracle.jdbc.driver.OracleDriver"));
-        assertThat(driverDefinition.getDBType(), is(DBType.ORACLE));
+        assertThat(driverWrappers, Matchers.hasSize(1));
+        final DBDriverWrapper driverWrapper = driverWrappers.get(0);
+        assertThat(driverWrapper, notNullValue());
+        assertThat(driverWrapper.getDriver(), notNullValue());
+        final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        assertThat(driverDefinition.getName(), containsString("MSSQL Server"));
+        assertThat(driverDefinition.getVersion(), is(new Version(1, 3, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("net.sourceforge.jtds.jdbc.Driver"));
+        assertThat(driverDefinition.getDBType(), is(DBType.MS_SQL_SERVER));
         assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
-    }
-
-    @Test
-    public void canLoadOracleDrivers() {
-        // when
-        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.ORACLE);
-
-        // then
-        assertThat(driverWrappers, Matchers.hasSize(2));
     }
 
 }

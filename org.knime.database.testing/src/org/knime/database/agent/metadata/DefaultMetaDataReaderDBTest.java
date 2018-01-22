@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.metadata;
+package org.knime.database.agent.metadata;
 
 import org.hamcrest.Matchers;
 import org.junit.Assert;
@@ -27,7 +27,6 @@ import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;

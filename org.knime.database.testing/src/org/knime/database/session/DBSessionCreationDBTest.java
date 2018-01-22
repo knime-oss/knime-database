@@ -1,4 +1,4 @@
-package org.knime.database.agent.session;
+package org.knime.database.session;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.isEmptyOrNullString;
@@ -24,8 +24,6 @@ import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.driver.DriverDefinition;
-import org.knime.database.session.CloseableDBSession;
-import org.knime.database.session.DBSessionID;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;

@@ -7,41 +7,29 @@
    <!-- H2 -->
    <extension
          point="org.knime.database.DBAgentProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.agent.h2.H2SessionProviderFactory">
-      </DBSessionProvider>
+      <DBAgent
+            ProviderClass="org.knime.database.agent.h2.H2AgentFactory">
+      </DBAgent>
    </extension>
 
-   <!-- SQLite -->
    <extension
          point="org.knime.database.DBAgentProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.agent.sqlite.SQLiteSessionProviderFactory">
-      </DBSessionProvider>
-   </extension>
-
-   <!-- MySQL -->
-   <extension
-         point="org.knime.database.DBAgentProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.agent.mysql.MySQLSessionProviderFactory">
-      </DBSessionProvider>
-   </extension>
-
-   <!-- Postgres -->
-   <extension
-         point="org.knime.database.DBAgentProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.agent.postgres.PostgresSessionProviderFactory">
-      </DBSessionProvider>
-   </extension>
-
-   <!-- MSSQL Server -->
-   <extension
-         point="org.knime.database.DBAgentProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.agent.mssql.MSSQLServerSessionProviderFactory">
-      </DBSessionProvider>
+      <!-- SQLite -->
+      <DBAgent
+            ProviderClass="org.knime.database.agent.sqlite.SQLiteAgentFactory">
+      </DBAgent>
+      <!-- MySQL -->
+      <DBAgent
+            ProviderClass="org.knime.database.agent.mysql.MySQLAgentFactory">
+      </DBAgent>
+      <!-- Postgres -->
+      <DBAgent
+            ProviderClass="org.knime.database.agent.postgres.PostgresAgentFactory">
+      </DBAgent>
+      <!-- MSSQL Server -->
+      <DBAgent
+            ProviderClass="org.knime.database.agent.mssql.MSSQLServerAgentFactory">
+      </DBAgent>
    </extension>
 
    <!--************************** Driver Locators **************************-->

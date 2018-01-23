@@ -35,7 +35,7 @@ import org.knime.database.structure.DefaultDBStructureManipulator;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class DB2SessionProviderFactory implements DBAgentFactory {
+public class DB2AgentFactory implements DBAgentFactory {
 
     /**
      * {@inheritDoc}

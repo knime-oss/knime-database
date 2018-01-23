@@ -49,7 +49,7 @@ import org.knime.database.statement.pivot.CasePivotStatementGenerator;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class MSSQLServerSessionProviderFactory implements DBAgentFactory {
+public class MSSQLServerAgentFactory implements DBAgentFactory {
 
     /**
      * {@inheritDoc}

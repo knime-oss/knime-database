@@ -6,9 +6,9 @@
 
     <extension
         point="org.knime.database.DBAgentProvider">
-        <DBSessionProvider
-            ProviderClass="org.knime.database.agent.oracle.OracleDBSessionProviderFactory">
-        </DBSessionProvider>
+        <DBAgent
+            ProviderClass="org.knime.database.agent.oracle.OracleAgentFactory">
+        </DBAgent>
     </extension>
 
     <!--************************** Driver Locators **************************-->

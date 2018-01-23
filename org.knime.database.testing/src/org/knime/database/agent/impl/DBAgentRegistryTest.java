@@ -45,7 +45,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
-public class DBSessionProviderRegistryTest extends AbstractTest {
+public class DBAgentRegistryTest extends AbstractTest {
 
     private static final DBType UNKNOWN_DB_TYPE = new DBType("UNKNOWN");
 
@@ -53,7 +53,7 @@ public class DBSessionProviderRegistryTest extends AbstractTest {
     public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
     @InjectMocks
-    private DBAgentParameters m_sessionProviderParameters;
+    private DBAgentParameters m_agentParameters;
 
     @Mock
     private ConnectionProvider m_connectionProvider;
@@ -129,8 +129,8 @@ public class DBSessionProviderRegistryTest extends AbstractTest {
         m_registry.addProvider(providerFactory3);
 
         // then
-        final Collection<DBAgentFactory> sessionProviders = m_registry.getProviders(DBType.H2);
-        assertThat(sessionProviders, Matchers.contains(providerFactory1, providerFactory3, providerFactory2));
+        final Collection<DBAgentFactory> agents = m_registry.getProviders(DBType.H2);
+        assertThat(agents, Matchers.contains(providerFactory1, providerFactory3, providerFactory2));
     }
 
     @Test

@@ -97,7 +97,7 @@ public class DefaultDBSession implements CloseableDBSession {
 
     private final DBConnectionManager m_connectionManager;
 
-    private final DBAgent m_dbSessionProvider;
+    private final DBAgent m_dbAgent;
 
     /**
      * @param sessionInfo {@link DBSessionInformation}
@@ -114,12 +114,12 @@ public class DefaultDBSession implements CloseableDBSession {
 
         final TransactionHandler transactionHandler = new DefaultTransactionHandler();
 
-        final DBAgentParameters sessionProviderParameters =
+        final DBAgentParameters agentParameters =
             new DBAgentParameters(m_connectionManager, sessionInfo.getKNIMEDBProperties(), transactionHandler);
 
         final DBAgentFactory providerFactory =
             DBAgentRegistry.getInstance().getProvider(sessionInfo.getDBType(), sessionInfo.getDBVersion());
-        m_dbSessionProvider = providerFactory.createAgent(sessionProviderParameters);
+        m_dbAgent = providerFactory.createAgent(agentParameters);
     }
 
     /**
@@ -135,7 +135,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public DBMetaDataReader getDBMetaDataReader() {
-        return m_dbSessionProvider.getDBMetaDataReader();
+        return m_dbAgent.getDBMetaDataReader();
     }
 
     /**
@@ -143,7 +143,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public DBMetadataProvider getDBMetadataProvider() {
-        return m_dbSessionProvider.getDBMetadataProvider();
+        return m_dbAgent.getDBMetadataProvider();
     }
 
     /**
@@ -151,7 +151,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public DBReader getDBReader() {
-        return m_dbSessionProvider.getDBReader();
+        return m_dbAgent.getDBReader();
     }
 
     /**
@@ -159,7 +159,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public DBStructureManipulator getDBStructureManipulator() {
-        return m_dbSessionProvider.getDBStructureManipulator();
+        return m_dbAgent.getDBStructureManipulator();
     }
 
     /**
@@ -167,7 +167,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public DBWriter getDBWriter() {
-        return m_dbSessionProvider.getDBWriter();
+        return m_dbAgent.getDBWriter();
     }
 
     /**
@@ -175,7 +175,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public DBStatementManipulator getDBStatementManipulator() {
-        return m_dbSessionProvider.getDBStatementManipulator();
+        return m_dbAgent.getDBStatementManipulator();
     }
 
     /**
@@ -183,7 +183,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public DBStatementGenerator getDBStatementGenerator() {
-        return m_dbSessionProvider.getDBStatementGenerator();
+        return m_dbAgent.getDBStatementGenerator();
     }
 
     /**
@@ -191,7 +191,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public DBTypeConverterRegistry getTypeConverterRegistry() {
-        return m_dbSessionProvider.getTypeConverterRegistry();
+        return m_dbAgent.getTypeConverterRegistry();
     }
 
     /**
@@ -199,7 +199,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public DBAggregationFunctionRegistry getAggregationFunctionRegistry() {
-        return m_dbSessionProvider.getAggregationFunctionRegistry();
+        return m_dbAgent.getAggregationFunctionRegistry();
     }
 
     /**
@@ -231,7 +231,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public Version getDBVersion() {
-        return m_dbSessionProvider.getSupportedDBVersion();
+        return m_dbAgent.getSupportedDBVersion();
     }
 
     /**

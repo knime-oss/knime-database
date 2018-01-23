@@ -4,9 +4,9 @@
 
    <extension
          point="org.knime.database.DBAgentProvider">
-      <DBSessionProvider
-            ProviderClass="org.knime.database.agent.db2.DB2SessionProviderFactory">            
-      </DBSessionProvider>
+      <DBAgent
+            ProviderClass="org.knime.database.agent.db2.DB2AgentFactory">
+      </DBAgent>
    </extension>
 
 </plugin>

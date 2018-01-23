@@ -67,7 +67,7 @@ import org.knime.database.statement.pivot.CasePivotStatementGenerator;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class PostgresSessionProviderFactory implements DBAgentFactory {
+public class PostgresAgentFactory implements DBAgentFactory {
 
     /**
      * {@inheritDoc}

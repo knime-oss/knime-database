@@ -80,7 +80,7 @@ import org.knime.database.statement.pivot.CasePivotStatementGenerator;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class OracleDBSessionProviderFactory implements DBAgentFactory {
+public class OracleAgentFactory implements DBAgentFactory {
 
     /**
      * {@inheritDoc}

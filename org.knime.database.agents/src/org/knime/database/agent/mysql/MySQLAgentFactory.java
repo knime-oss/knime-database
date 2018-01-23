@@ -56,7 +56,7 @@ import org.knime.database.statement.pivot.CasePivotStatementGenerator;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class MySQLSessionProviderFactory implements DBAgentFactory {
+public class MySQLAgentFactory implements DBAgentFactory {
 
     /**
      * {@inheritDoc}

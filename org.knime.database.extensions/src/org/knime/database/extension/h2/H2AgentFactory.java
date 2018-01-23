@@ -73,10 +73,10 @@ public class H2AgentFactory implements DBAgentFactory {
      * {@inheritDoc}
      */
     @Override
-    public DBAgent createAgent(final DBAgentParameters sessionParameters) {
+    public DBAgent createAgent(final DBAgentParameters agentParameters) {
 
         final DBStatementManipulator statementManipulator =
-            new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
+            new DefaultDBStatementManipulator(agentParameters.getKnimedbProperties());
         final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
         final DBStatementGenerator statementGenerator =
             new DefaultDBStatementGenerator(statementManipulator, pivotStatementGenerator);
@@ -91,7 +91,7 @@ public class H2AgentFactory implements DBAgentFactory {
             new StdDevPopDBAggregationFunction.Factory(), new StdDevSampDBAggregationFunction.Factory(),
             new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
 
-        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), sessionParameters)
+        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters)
             .withDbStatementGenerator(statementGenerator).withDbAggregationFunctionRegistry(functionRegistry).build();
     }
 

@@ -117,6 +117,7 @@ public class DBConnectorUIHelper {
 
     /**
      * Find all available database dialects
+     * @param dbTypeUI
      *
      * @return database types
      */

@@ -89,20 +89,19 @@ public class PostgresAgentFactory implements DBAgentFactory {
      * {@inheritDoc}
      */
     @Override
-    public DBAgent createAgent(final DBAgentParameters sessionParameters) {
+    public DBAgent createAgent(final DBAgentParameters agentParameters) {
         final DefaultDBAgent.Builder builder =
-            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
+            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters);
 
         final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
         final DBStatementManipulator statementManipulator =
-            new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
+            new DefaultDBStatementManipulator(agentParameters.getKnimedbProperties());
         final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
         final DBStatementGenerator statementGenerator =
             new DefaultDBStatementGenerator(statementManipulator, pivotStatementGenerator);
         final PostgresDatabaseWriterExecutor postgresWriterExecutor = new PostgresDatabaseWriterExecutor();
-        final DBWriter dbWriter =
-            new DefaultDBWriter(sessionParameters.getConnectionProvider(), sessionParameters.getKnimedbProperties(),
-                typeConverterRegistry, statementGenerator, postgresWriterExecutor);
+        final DBWriter dbWriter = new DefaultDBWriter(agentParameters.getConnectionProvider(),
+            agentParameters.getKnimedbProperties(), typeConverterRegistry, statementGenerator, postgresWriterExecutor);
 
         final DBAggregationFunctionRegistry functionRegistry =
             new DefaultDBAggregationFunctionRegistry(statementManipulator, new ArrayAggDBAggregationFunction.Factory(),

@@ -71,12 +71,12 @@ public class MSSQLServerAgentFactory implements DBAgentFactory {
      * {@inheritDoc}
      */
     @Override
-    public DBAgent createAgent(final DBAgentParameters sessionParameters) {
+    public DBAgent createAgent(final DBAgentParameters agentParameters) {
         final DefaultDBAgent.Builder builder =
-            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
+            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters);
 
         final DBStatementManipulator statementManipulator =
-            new MSSQLServerStatementManipulator(sessionParameters.getKnimedbProperties());
+            new MSSQLServerStatementManipulator(agentParameters.getKnimedbProperties());
         final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
         final DBStatementGenerator statementGenerator =
             new MSSQLServerStatementGenerator(statementManipulator, pivotStatementGenerator);

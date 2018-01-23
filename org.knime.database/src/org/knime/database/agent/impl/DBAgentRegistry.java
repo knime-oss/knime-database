@@ -75,18 +75,18 @@ public class DBAgentRegistry extends DBTypeProviderRegistry<DBAgentFactory> {
 
     private static final String EXT_POINT_ID = "org.knime.database.DBAgentProvider";
 
-    private static final DefaultDBAgentFactory DEFAULT_PROVIDER = new DefaultDBAgentFactory();
+    private static final DefaultDBAgentFactory DEFAULT_AGENT = new DefaultDBAgentFactory();
 
     private static class LazyHolder {
         public static final DBAgentRegistry INSTANCE = new DBAgentRegistry();
         static {
             // Initialize registry
-            INSTANCE.addProvider(DEFAULT_PROVIDER);
+            INSTANCE.addProvider(DEFAULT_AGENT);
             INSTANCE.registerExtensions(EXT_POINT_ID);
         }
     }
 
-    private final Map<DBType, SortedSet<DBAgentFactory>> m_provider = new HashMap<>();
+    private final Map<DBType, SortedSet<DBAgentFactory>> m_agents = new HashMap<>();
 
     DBAgentRegistry() {
         //avoid object creation
@@ -106,14 +106,14 @@ public class DBAgentRegistry extends DBTypeProviderRegistry<DBAgentFactory> {
      * @return all {@link DBAgentFactory} for the given {@link DBType}
      */
     public Collection<DBAgentFactory> getProviders(final DBType dbType) {
-        return m_provider.getOrDefault(dbType, Collections.emptySortedSet());
+        return m_agents.getOrDefault(dbType, Collections.emptySortedSet());
     }
 
     /**
      * @param type {@link DBType}
      * @param version {@link Version}
-     * @return the {@link DBAgent} for the given {@link DBType} and {link Version} or if none exists the
-     *         default provider for the {@link DBType}
+     * @return the {@link DBAgent} for the given {@link DBType} and {link Version} or if none exists the default
+     *         provider for the {@link DBType}
      */
     public DBAgentFactory getProvider(final DBType type, final Version version) {
         Collection<DBAgentFactory> providers = getProviders(type);
@@ -130,31 +130,29 @@ public class DBAgentRegistry extends DBTypeProviderRegistry<DBAgentFactory> {
      * @return the default provider to use
      */
     public DBAgentFactory getDefaultProvider(final DBType type) {
-        final SortedSet<DBAgentFactory> providers =
-            m_provider.getOrDefault(type, Collections.emptySortedSet());
-        return providers.isEmpty() ? DEFAULT_PROVIDER : providers.first();
+        final SortedSet<DBAgentFactory> agents = m_agents.getOrDefault(type, Collections.emptySortedSet());
+        return agents.isEmpty() ? DEFAULT_AGENT : agents.first();
     }
 
     /**
      * @return a {@link Collection} of all registered {@link DBType}s
      */
     public Collection<DBType> getRegisteredDBTypes() {
-        return Collections.unmodifiableCollection(m_provider.keySet());
+        return Collections.unmodifiableCollection(m_agents.keySet());
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected void addProvider(final DBAgentFactory providerFactory) {
-        Objects.requireNonNull(providerFactory, DBAgentFactory.class.getSimpleName() + " must not be null");
+    protected void addProvider(final DBAgentFactory agentFactory) {
+        Objects.requireNonNull(agentFactory, DBAgentFactory.class.getSimpleName() + " must not be null");
 
-        final SortedSet<DBAgentFactory> converterCollection =
-            m_provider.computeIfAbsent(providerFactory.getDBType(),
-                (k) -> new TreeSet<>(Comparator.comparing(DBAgentFactory::getSupportedDBVersion)));
-        if (!converterCollection.add(providerFactory)) {
-            LOGGER.warn("Duplicate converter factory found. Duplicate entry class: "
-                + providerFactory.getClass().getCanonicalName());
+        final SortedSet<DBAgentFactory> agents = m_agents.computeIfAbsent(agentFactory.getDBType(),
+            (k) -> new TreeSet<>(Comparator.comparing(DBAgentFactory::getSupportedDBVersion)));
+        if (!agents.add(agentFactory)) {
+            LOGGER.warn(
+                "Duplicate agent factory found. Duplicate entry class: " + agentFactory.getClass().getCanonicalName());
         }
     }
 }

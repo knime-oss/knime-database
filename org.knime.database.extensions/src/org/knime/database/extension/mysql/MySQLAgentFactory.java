@@ -78,14 +78,14 @@ public class MySQLAgentFactory implements DBAgentFactory {
      * {@inheritDoc}
      */
     @Override
-    public DBAgent createAgent(final DBAgentParameters sessionParameters) {
+    public DBAgent createAgent(final DBAgentParameters agentParameters) {
         final DefaultDBAgent.Builder builder =
-            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
+            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters);
 
         final DBStatementManipulator statementManipulator =
-            new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
+            new DefaultDBStatementManipulator(agentParameters.getKnimedbProperties());
         final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(sessionParameters.getConnectionProvider(),
+        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(agentParameters.getConnectionProvider(),
             statementManipulator, typeConverterRegistry);
         final DBMetadataProvider dbMetadataProvider =
             new DefaultDBMetadataProvider(executionMonitor -> new MySQLDBMetadata(dbMetaDataReader, executionMonitor));

@@ -72,17 +72,17 @@ public class SQLiteAgentFactory implements DBAgentFactory {
      * {@inheritDoc}
      */
     @Override
-    public DBAgent createAgent(final DBAgentParameters sessionParameters) {
+    public DBAgent createAgent(final DBAgentParameters agentParameters) {
         final DefaultDBAgent.Builder builder =
-            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
+            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters);
 
         final DBStatementManipulator statementManipulator =
-            new DefaultDBStatementManipulator(sessionParameters.getKnimedbProperties());
+            new DefaultDBStatementManipulator(agentParameters.getKnimedbProperties());
         final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
         final DBStatementGenerator statementGenerator =
             new SQLiteStatementGenerator(statementManipulator, pivotStatementGenerator);
         final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
-        final ConnectionProvider connectionProvider = sessionParameters.getConnectionProvider();
+        final ConnectionProvider connectionProvider = agentParameters.getConnectionProvider();
         final DBMetaDataReader dbMetaDataReader =
             new DefaultDBMetaDataReader(connectionProvider, statementManipulator, typeConverterRegistry);
         final DBMetadataProvider dbMetadataProvider =

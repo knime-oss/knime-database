@@ -57,17 +57,17 @@ public class DB2AgentFactory implements DBAgentFactory {
      * {@inheritDoc}
      */
     @Override
-    public DBAgent createAgent(final DBAgentParameters sessionParameters) {
+    public DBAgent createAgent(final DBAgentParameters agentParameters) {
         final DefaultDBAgent.Builder builder =
-            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), sessionParameters);
+            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters);
 
         final DBStatementManipulator statementManipulator =
-            new DB2StatementManipulator(sessionParameters.getKnimedbProperties());
+            new DB2StatementManipulator(agentParameters.getKnimedbProperties());
         final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
         final DBStatementGenerator statementGenerator =
             new DB2StatementGenerator(statementManipulator, pivotStatementGenerator);
         final DBStructureManipulator structureManipulator =
-            new DefaultDBStructureManipulator(sessionParameters, statementManipulator, statementGenerator);
+            new DefaultDBStructureManipulator(agentParameters, statementManipulator, statementGenerator);
 
         return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
             .withDbStructureManipulator(structureManipulator).build();

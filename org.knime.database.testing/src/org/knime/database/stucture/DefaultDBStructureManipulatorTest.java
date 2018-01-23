@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Collections;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -92,7 +93,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
         when(m_dialect.dataManipulation()).thenReturn(m_dmlDialect);
         m_parameters = new DropTableParameters(new DefaultDBTable("myTable"), false);
         final DBAgentParameters sessionParameters =
-            new DBAgentParameters(m_connectionProvider, DBSQLDialect.NAME_DEFAULT, m_knimedbProperties, m_transactionHandler);
+            new DBAgentParameters(Collections.emptyMap(), m_connectionProvider, DBSQLDialect.NAME_DEFAULT, m_knimedbProperties, m_transactionHandler);
         m_structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_dialect, m_dialectParameters);
     }
 

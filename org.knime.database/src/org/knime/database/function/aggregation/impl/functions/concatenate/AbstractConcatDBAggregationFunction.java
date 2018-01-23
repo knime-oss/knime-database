@@ -66,7 +66,7 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
     @Override
     public String getSQLFragment(final String tableName, final String colName, final DBSQLDialect dialect,
         final DBSQLDialectParameters dialectParameters) {
-        return getFunction() + "(" + tableName + "." + dialect.delimitIdentifier(colName, dialectParameters) + ", "
+        return getFunction() + "(" + tableName + "." + dialect.delimit(colName, dialectParameters) + ", "
             + quoteSeparator(getSettings().getSeparator()) + ")";
     }
 

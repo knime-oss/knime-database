@@ -38,6 +38,7 @@ import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.structuremanipulator.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
@@ -408,8 +409,10 @@ public class DefaultDBAgent implements DBAgent {
 
             final DBSQLDialect dialect = getOrCompute(m_dialect, this::findDialect);
 
-            final DBSQLDialectParameters dialectParameters =
-                getOrCompute(m_dialectParameters, () -> new DBSQLDialectParameters(m_dbType, knimedbProperties));
+            final DBSQLDialectParameters dialectParameters = getOrCompute(m_dialectParameters,
+                () -> new DBSQLDialectParameters(
+                    AttributeValueRepository.builder().withAttributeCollections(dialect.getAttributes())
+                        .withMappings(m_agentParameters.getAttributeValues()).build()));
 
             final DBStructureManipulator structureManipulator = getOrCompute(m_structureManipulator,
                 () -> new DefaultDBStructureManipulator(m_agentParameters, dialect, dialectParameters));

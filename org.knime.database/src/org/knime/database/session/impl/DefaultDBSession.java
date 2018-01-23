@@ -48,10 +48,12 @@
  */
 package org.knime.database.session.impl;
 
+import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Map;
 import java.util.Objects;
 
 import org.knime.core.util.Version;
@@ -113,8 +115,8 @@ public class DefaultDBSession implements CloseableDBSession {
 
         final TransactionHandler transactionHandler = new DefaultTransactionHandler();
 
-        final DBAgentParameters agentParameters = new DBAgentParameters(m_connectionManager,
-            sessionInfo.getDialectName(), sessionInfo.getKNIMEDBProperties(), transactionHandler);
+        final DBAgentParameters agentParameters = new DBAgentParameters(sessionInfo.getAttributeValues(),
+            m_connectionManager, sessionInfo.getDialectName(), sessionInfo.getKNIMEDBProperties(), transactionHandler);
 
         final DBAgentFactory providerFactory =
             DBAgentRegistry.getInstance().getProvider(sessionInfo.getDBType(), sessionInfo.getDBVersion());
@@ -271,6 +273,14 @@ public class DefaultDBSession implements CloseableDBSession {
     @Override
     public Connection getConnection() throws SQLException {
         return m_connectionManager.getConnection();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, ? extends Serializable> getAttributeValues() {
+        return m_sessionInfo.getAttributeValues();
     }
 
     /**

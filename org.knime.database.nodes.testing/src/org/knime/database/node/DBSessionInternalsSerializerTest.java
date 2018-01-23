@@ -19,6 +19,7 @@
 package org.knime.database.node;
 
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.samePropertyValuesAs;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
@@ -92,8 +93,9 @@ public class DBSessionInternalsSerializerTest {
         assertThat(sessionInfo.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
         assertThat(sessionInfo.getDialectName(), samePropertyValuesAs(expectedSession.getDialectName()));
         assertThat(sessionInfo.getConnectionParameter(), samePropertyValuesAs(expectedSession.getConnectionParameter()));
-        assertThat(sessionInfo.getKNIMEDBProperties().asMap(), samePropertyValuesAs(expectedSession.getKNIMEDBProperties().asMap()));
-        assertThat(sessionInfo.getJDBCProperties().getProperties(), samePropertyValuesAs(expectedSession.getJDBCProperties().getProperties()));
+        assertThat(sessionInfo.getKNIMEDBProperties().asMap(), is(equalTo(expectedSession.getKNIMEDBProperties().asMap())));
+        assertThat(sessionInfo.getJDBCProperties().getProperties(), is(equalTo(expectedSession.getJDBCProperties().getProperties())));
+        assertThat(sessionInfo.getAttributeValues(), is(equalTo(expectedSession.getAttributeValues())));
     }
 
     private DBSessionInformation creatDBSessionInfo() {
@@ -103,7 +105,7 @@ public class DBSessionInternalsSerializerTest {
         final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
         final JdbcProperties jdbcProperties = new JdbcProperties(Collections.singletonMap("key", "value"));
         return new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new Version(1, 0, 0), new DBSessionID("session_id"), driverDefinition,
-            connProperties, knimeProperties, jdbcProperties);
+            connProperties, knimeProperties, jdbcProperties, Collections.emptyMap());
     }
 
 }

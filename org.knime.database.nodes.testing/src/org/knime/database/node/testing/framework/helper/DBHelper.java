@@ -111,7 +111,7 @@ public final class DBHelper {
         final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
         final JdbcProperties jdbcProperties = new JdbcProperties(Collections.emptyMap());
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new Version(1, 0, 0), SESSION_ID,
-            driverDefinition, connProperties, knimeProperties, jdbcProperties);
+            driverDefinition, connProperties, knimeProperties, jdbcProperties, Collections.emptyMap());
 
         DBSessionCache.getInstance().getOrCreate(sessionInfo);
     }

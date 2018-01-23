@@ -24,6 +24,9 @@ import java.util.stream.Stream;
 
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
@@ -37,7 +40,40 @@ import org.knime.database.model.DBSchemaObject;
  * @author Noemi Balassa, KNIME.com
  */
 public class Db2DBSQLDialect extends SQL92DBSQLDialect {
-    // TODO: This dialect always supports case.
+    public static final AttributeCollection ATTRIBUTES;
+
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
+
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
+
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
+
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
+
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
+
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
+
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder(SQL92DBSQLDialect.ATTRIBUTES);
+        // Capabilities
+        builder.setGroup(SQL92DBSQLDialect.ATTRIBUTE_GROUP_CAPABILITIES);
+        ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.READ_ONLY,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
+        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+        ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.READ_ONLY,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE = builder.add(Accessibility.READ_ONLY,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        // Etc.
+        builder.setGroup(null);
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS);
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "DECLARE GLOBAL TEMPORARY");
+        ATTRIBUTES = builder.build();
+    }
 
     /**
      * {@inheritDoc}
@@ -69,8 +105,11 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         final DBSchemaObject schemaObject = parameters.getTableName();
         final String tableName;
         if (parameters.isTemporary()) {
-            statement.append("DECLARE ");
-            statement.append(temporary()).append(' ');
+            final String temporary = dialectParameters.getAttributeValues().get(
+                ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY);
+            if (!temporary.isEmpty()) {
+                statement.append(temporary).append(' ');
+            }
             tableName = enrichTempTableName(schemaObject.getName(), dialectParameters);
         } else {
             statement.append("CREATE ");
@@ -84,8 +123,8 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     protected void appendColumnDefinitions(final StringBuilder statement, final CreateTableParameters parameters,
         final DBSQLDialectParameters dialectParameters) {
 
-        final Set<String> constrainedColumns = Stream.of(parameters.getUniqueConstraints())
-            .flatMap(c -> c.getColumns().stream()).map(DBColumn::getName).collect(Collectors.toSet());
+        final Set<String> constrainedColumns = Stream.of(parameters.getUniqueConstraints()).flatMap(c -> c.getColumns()
+            .stream()).map(DBColumn::getName).collect(Collectors.toSet());
 
         boolean separate = false;
         for (final DBColumn column : parameters.getColumns()) {
@@ -94,8 +133,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
             } else {
                 separate = true;
             }
-            statement.append(delimitIdentifier(column.getName(), dialectParameters)).append(' ')
-                .append(column.getType());
+            statement.append(delimit(column.getName(), dialectParameters)).append(' ').append(column.getType());
             // Append the "NOT NULL" modifier for columns used in unique constraints.
             // https://www.ibm.com/support/knowledgecenter/en/SSEPEK_10.0.0/codes/src/tpc/n542.html
             if (column.isNotNull() || constrainedColumns.contains(column.getName())) {
@@ -108,12 +146,19 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
      * {@inheritDoc}
      */
     @Override
+    public AttributeCollection getAttributes() {
+        return ATTRIBUTES;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
         final DBSQLDialectParameters dialectParameters) {
         final String fullSchemaObjectName = createFullName(schemaObject, dialectParameters);
-        return new SQLQuery[]{
-            new SQLQuery("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery() + ") WITH NO DATA"),
-            new SQLQuery("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + ')')};
+        return new SQLQuery[]{new SQLQuery("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery()
+            + ") WITH NO DATA"), new SQLQuery("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + ')')};
     }
 
     /**
@@ -125,13 +170,4 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         // Db2 does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false, dialectParameters);
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String temporary() {
-        return "GLOBAL TEMPORARY";
-    }
-
 }

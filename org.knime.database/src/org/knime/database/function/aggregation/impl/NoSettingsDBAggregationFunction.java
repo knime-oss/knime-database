@@ -74,8 +74,8 @@ public abstract class NoSettingsDBAggregationFunction implements DBAggregationFu
     @Override
     public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
         final DBSQLDialectParameters dialectParameters) {
-        return getSQLFragment4SubQuery(tableName, dialect.delimitIdentifier(tableName, dialectParameters) + "."
-            + dialect.delimitIdentifier(columnName, dialectParameters), dialect, dialectParameters);
+        return getSQLFragment4SubQuery(tableName, dialect.delimit(tableName, dialectParameters) + "."
+            + dialect.delimit(columnName, dialectParameters), dialect, dialectParameters);
     }
 
     /**

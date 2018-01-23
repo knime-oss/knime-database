@@ -22,6 +22,9 @@ import java.util.Objects;
 
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
@@ -33,7 +36,36 @@ import org.knime.database.model.DBSchemaObject;
  * @author Noemi Balassa, KNIME.com
  */
 public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
-    // TODO: This dialect always supports case.
+    public static final AttributeCollection ATTRIBUTES;
+
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
+
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
+
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
+
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
+
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
+
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder(SQL92DBSQLDialect.ATTRIBUTES);
+        // Capabilities
+        builder.setGroup(SQL92DBSQLDialect.ATTRIBUTE_GROUP_CAPABILITIES);
+        ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.READ_ONLY,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
+        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+        ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.READ_ONLY,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE = builder.add(Accessibility.READ_ONLY,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        // Etc.
+        builder.setGroup(null);
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "");
+        ATTRIBUTES = builder.build();
+    }
 
     /**
      * {@inheritDoc}
@@ -63,13 +95,19 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
      * {@inheritDoc}
      */
     @Override
+    public AttributeCollection getAttributes() {
+        return ATTRIBUTES;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public String enrichTempTableName(final String tempTable, final DBSQLDialectParameters dialectParameters) {
         final String trimmedTempTable = Objects.requireNonNull(tempTable, "tempTable").trim();
         if (trimmedTempTable.isEmpty()) {
-            if (tempTable.isEmpty()) {
-                throw new IllegalArgumentException("tempTable must not be empty.");
-            }
-            throw new IllegalArgumentException("tempTable must not contain whitespace only.");
+            throw new IllegalArgumentException("tempTable must not " + (tempTable.isEmpty() ? "be empty."
+                : "contain whitespace only."));
         }
         final String result;
         if (trimmedTempTable.startsWith("#")) {
@@ -101,13 +139,4 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
         // MS SQL Server does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false, dialectParameters);
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String temporary() {
-        return "";
-    }
-
 }

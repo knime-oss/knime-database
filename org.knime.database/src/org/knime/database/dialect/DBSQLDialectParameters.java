@@ -51,8 +51,9 @@ package org.knime.database.dialect;
 import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 
 /**
  * Contains the parameter arguments for a {@link DBSQLDialect}.
@@ -60,63 +61,69 @@ import org.knime.database.KNIMEDBProperties;
  * @author Noemi Balassa
  */
 public class DBSQLDialectParameters {
-    private final KNIMEDBProperties m_properties;
+    private final AttributeValueRepository m_attributeValues;
 
-    // FIXME: This, along with the properties should originate from attributes.
-    private final boolean m_caseSupported;
-    private final String m_delimiter;
+    private final String m_closingDelimiter;
+
+    private final boolean m_identifierDelimitingEnabled;
+
+    private final String m_openingDelimiter;
 
     /**
      * Constructs a {@link DBSQLDialectParameters} object.
      *
-     * @param databaseType the type of the database the session is for.
-     * @param properties {@linkplain KNIMEDBProperties KNIME specific DB properties} to be added to the constructed
-     *            object.
+     * @param attributeValues the settings {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
+     *            values}.
      * @throws NullPointerException if {@code properties} is {@code null}.
      */
-    public DBSQLDialectParameters(final DBType databaseType, final KNIMEDBProperties properties) {
-        m_caseSupported = !Objects.requireNonNull(databaseType, "databaseType").getName().startsWith("sqlite");
-        m_properties = Objects.requireNonNull(properties, "properties");
-        m_delimiter = StringUtils.trimToNull(properties.getIdentifierQuoteString());
+    public DBSQLDialectParameters(final AttributeValueRepository attributeValues) {
+        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+        m_closingDelimiter = StringUtils
+            .trimToNull(attributeValues.get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING));
+        m_openingDelimiter = StringUtils
+            .trimToNull(attributeValues.get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING));
+        m_identifierDelimitingEnabled = m_closingDelimiter != null && m_openingDelimiter != null;
     }
 
     /**
-     * Gets the delimiter string for delimiting identifiers. Usually the delimiter is {@code "\""}, i.e. {@code '"'}.
-     * {@code null} indicates that no delimiter is to be used.
+     * Gets the settings {@linkplain Attribute attribute} {@linkplain AttributeValueRepository values}.
+     *
+     * @return a {@linkplain AttributeValueRepository repository} of {@linkplain Attribute attribute} values.
+     */
+    public AttributeValueRepository getAttributeValues() {
+        return m_attributeValues;
+    }
+
+    /**
+     * Gets the closing delimiter string for delimiting identifiers. Usually the delimiter is {@code "\""} i.e.
+     * {@code '"'} or e.g. {@code "]"}. {@code null} indicates that neither opening nor closing delimiter is to be used.
      *
      * @return a non-empty string to be used for delimiting identifiers, or {@code null} not to have identifiers
      *         delimited.
      */
-    public String getDelimiter() {
-        return m_delimiter;
+    public String getClosingDelimiter() {
+        return m_closingDelimiter;
     }
 
     /**
-     * Gets the {@linkplain KNIMEDBProperties KNIME specific DB properties}.
+     * Gets the opening delimiter string for delimiting identifiers. Usually the delimiter is {@code "\""} i.e.
+     * {@code '"'} or e.g. {@code "["}. {@code null} indicates that neither opening nor closing delimiter is to be used.
      *
-     * @return the {@linkplain KNIMEDBProperties KNIME specific DB properties} that may be consulted for determining the
-     *         required behavior.
+     * @return a non-empty string to be used for delimiting identifiers, or {@code null} not to have identifiers
+     *         delimited.
      */
-    public KNIMEDBProperties getProperties() {
-        return m_properties;
+    public String getOpeningDelimiter() {
+        return m_openingDelimiter;
     }
 
     /**
-     * Gets whether to use case expressions or not.
+     * Convenience method that tells whether {@linkplain #getOpeningDelimiter() opening} and
+     * {@linkplain #getClosingDelimiter() closing} delimiters are to be used.
      *
-     * @return {@code true} iff case expressions are to be used.
-     */
-    public boolean isCaseSupported() {
-        return m_caseSupported;
-    }
-
-    /**
-     * Convenience method that tells whether a {@linkplain #getDelimiter() delimiter} is to be used.
-     *
-     * @return {@code true} iff identifiers are to be delimited with the {@linkplain #getDelimiter() delimiter string}
-     *         available.
+     * @return {@code true} iff identifiers are to be delimited with the {@linkplain #getOpeningDelimiter() opening} and
+     *         {@linkplain #getClosingDelimiter() closing} delimiter strings.
      */
     public boolean isIdentifierDelimitingEnabled() {
-        return m_delimiter != null;
+        return m_identifierDelimitingEnabled;
     }
 }

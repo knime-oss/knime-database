@@ -52,6 +52,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.Serializable;
 import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
@@ -67,6 +68,7 @@ import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.node.attribute.Attributes;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
@@ -88,6 +90,8 @@ public class DBSessionInternalsSerializer {
     private static final String CONFIG_KNIME_PROPERTIES = "KNIME Properties";
 
     private static final String CONFIG_JDBC_PROPERTIES = "JDBC Properties";
+
+    private static final String CONFIG_ATTRIBUTES = "Attributes";
 
     private static final String KEY_SESSION_ID = "sessionID";
 
@@ -153,6 +157,8 @@ public class DBSessionInternalsSerializer {
         final ConfigWO jdbcConfig = settings.addConfig(CONFIG_JDBC_PROPERTIES);
         saveToConfig(jdbcConfig, dbSessionInfo.getJDBCProperties().asMap());
 
+        Attributes.saveAttributeValues(dbSessionInfo.getAttributeValues(), settings.addConfig(CONFIG_ATTRIBUTES));
+
         final File sessionFile = new File(nodeInternDir, FILE_DB_SESSION);
         try (OutputStream outStream = Files.newOutputStream(sessionFile.toPath())) {
             settings.saveToXML(outStream);
@@ -205,8 +211,11 @@ public class DBSessionInternalsSerializer {
             final ConfigRO jdbcConfig = settings.getConfig(CONFIG_JDBC_PROPERTIES);
             final JdbcProperties jdbcProperties = new JdbcProperties(loadFromConfig(jdbcConfig));
 
+            final Map<String, Serializable> attributeValues = new HashMap<>();
+            Attributes.loadAttributeValues(attributeValues, settings.getConfig(CONFIG_ATTRIBUTES));
+
             return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionId, driverDefinition,
-                connProperties, knimeProperties, jdbcProperties);
+                connProperties, knimeProperties, jdbcProperties, attributeValues);
         } catch (InvalidSettingsException e) {
             throw new IOException(e);
         }

@@ -98,7 +98,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final DBSQLDialect dialect = session.getDialect();
             final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
@@ -141,7 +141,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final DBSQLDialect dialect = session.getDialect();
             final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
@@ -186,7 +186,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final DBSQLDialect dialect = session.getDialect();
             final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
@@ -243,7 +243,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final DBSQLDialect dialect = session.getDialect();
             final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 

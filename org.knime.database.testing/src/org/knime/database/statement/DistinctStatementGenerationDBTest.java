@@ -88,7 +88,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
             final DBSQLDialect dialect = session.getDialect();
             final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("users", dialectParameters));
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("users", dialectParameters));
 
             // when
             final SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, dialectParameters, "name");
@@ -107,7 +107,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
             final DBSQLDialect dialect = session.getDialect();
             final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("users", dialectParameters));
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("users", dialectParameters));
 
             // when
             final SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, dialectParameters, "name", "age");

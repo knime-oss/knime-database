@@ -50,6 +50,8 @@ package org.knime.database.dialect;
 
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.model.DBSchemaObject;
@@ -203,6 +205,34 @@ public interface DBSQLDialect {
     String NAME_DEFAULT = "default";
 
     /**
+     * Creates a new derived column expression that assigns a column name to the argument expression.
+     *
+     * @param expression the expression to assign a column name to.
+     * @param columnName the column name to assign to {@code expression}.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
+     * @return a derived column expression string that assigns {@code columnName} to {@code expression}.
+     * @throws NullPointerException if {@code expression}, {@code columnName}, or {@code dialectParameters} is
+     *             {@code null}.
+     * @throws IllegalArgumentException if either {@code expression} or {@code columnName} is
+     *             {@linkplain String#isEmpty() empty} or whitespace only.
+     */
+    String asColumn(String expression, String columnName, DBSQLDialectParameters dialectParameters);
+
+    /**
+     * Creates a new table reference expression that assigns a correlation name to the argument expression.
+     *
+     * @param expression the expression to assign a correlation name to. Either a table/view name or a derived table.
+     * @param correlationName the correlation name to assign to {@code expression}.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
+     * @return a table reference expression string that assigns {@code correlationName} name to {@code expression}.
+     * @throws NullPointerException if {@code expression}, {@code correlationName}, or {@code dialectParameters} is
+     *             {@code null}.
+     * @throws IllegalArgumentException if either {@code expression} or {@code correlationName} is
+     *             {@linkplain String#isEmpty() empty} or whitespace only.
+     */
+    String asTable(String expression, String correlationName, DBSQLDialectParameters dialectParameters);
+
+    /**
      * Gets the full name of a {@link DBSchemaObject}.
      *
      * @param schemaObject the {@link DBSchemaObject} whose full name to get.
@@ -245,7 +275,7 @@ public interface DBSQLDialect {
      *         any change.
      * @throws NullPointerException if {@code identifier} is {@code null}.
      */
-    String delimitIdentifier(String identifier, DBSQLDialectParameters dialectParameters);
+    String delimit(String identifier, DBSQLDialectParameters dialectParameters);
 
     /**
      * Enrich a name of temporary table if it is needed. For example the # symbol will be added to the name for the
@@ -256,6 +286,13 @@ public interface DBSQLDialect {
      * @return the enriched name of temporary table that can be used in SQL statements
      */
     String enrichTempTableName(String tempTable, DBSQLDialectParameters dialectParameters);
+
+    /**
+     * Gets the {@linkplain Attribute attributes} of this dialect.
+     *
+     * @return an {@link AttributeCollection} with this dialect's {@linkplain Attribute attributes}.
+     */
+    AttributeCollection getAttributes();
 
     /**
      * Gets the description of this dialect.
@@ -280,14 +317,6 @@ public interface DBSQLDialect {
     String getTempTableName(DBSQLDialectParameters dialectParameters);
 
     /**
-     *
-     * @return representation of IF NOT EXISTS SQL keywords
-     * @deprecated Needs to be moved to properties or added directly to dialects with support for this syntax.
-     */
-    @Deprecated
-    String ifNotExists();
-
-    /**
      * Tells whether this dialect is compatible with the queried database type or not.
      * <p>
      * This is a best-effort estimation on dialects' part, but complete functional parity may not be guaranteed.
@@ -298,18 +327,4 @@ public interface DBSQLDialect {
      *         {@link DBType database type}.
      */
     boolean supports(DBType databaseType);
-
-    /**
-     *
-     * @return is database support IF NOT EXISTS statement
-     * @deprecated Needs to be moved to capabilities.
-     */
-    @Deprecated
-    boolean supportsIfNotExists();
-
-    /**
-     *
-     * @return representation of TEMPORARY SQL keyword
-     */
-    String temporary();
 }

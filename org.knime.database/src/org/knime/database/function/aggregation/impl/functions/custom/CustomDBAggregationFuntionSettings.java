@@ -184,14 +184,14 @@ public class CustomDBAggregationFuntionSettings {
      */
     public String getSQLFragment(final String tableName, final String colName, final DBSQLDialect dialect,
         final DBSQLDialectParameters dialectParameters) {
-        final String quoteColName = dialect.delimitIdentifier(tableName, dialectParameters) + "."
-            + dialect.delimitIdentifier(colName, dialectParameters);
+        final String quoteColName = dialect.delimit(tableName, dialectParameters) + "."
+            + dialect.delimit(colName, dialectParameters);
         final String function = m_function.getStringValue();
         String replacedFunction = function.replaceAll(COLUMN_NAME, quoteColName);
         final String secondCol = m_secondColumn.getStringValue();
         if (secondCol != null && !secondCol.isEmpty()) {
-            final String quotedSecondCol = dialect.delimitIdentifier(tableName, dialectParameters) + "."
-                + dialect.delimitIdentifier(secondCol, dialectParameters);
+            final String quotedSecondCol = dialect.delimit(tableName, dialectParameters) + "."
+                + dialect.delimit(secondCol, dialectParameters);
             replacedFunction = replacedFunction.replaceAll(SECOND_COLUMN_NAME, quotedSecondCol);
         }
         return replacedFunction;
@@ -211,8 +211,8 @@ public class CustomDBAggregationFuntionSettings {
         final String firstCol;
         if (secondCol != null && !secondCol.isEmpty()) {
             firstCol = "(" + subQuery + ")";
-            final String quotedSecondCol = dialect.delimitIdentifier(tableName, dialectParameters) + "."
-                + dialect.delimitIdentifier(secondCol, dialectParameters);
+            final String quotedSecondCol = dialect.delimit(tableName, dialectParameters) + "."
+                + dialect.delimit(secondCol, dialectParameters);
             replacedFunction = replacedFunction.replaceAll(SECOND_COLUMN_NAME, quotedSecondCol);
         } else {
             firstCol = subQuery;

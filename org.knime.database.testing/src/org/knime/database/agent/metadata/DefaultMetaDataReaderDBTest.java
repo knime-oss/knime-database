@@ -26,9 +26,9 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
@@ -67,7 +67,7 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
         setDatabase(H2Database.builder().withInitialScript(script).build());
 
         m_dialect = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
-        m_dialectParameters = new DBSQLDialectParameters(DBType.H2, KNIMEDBProperties.DEFAULT_PROPERTIES);
+        m_dialectParameters = new DBSQLDialectParameters(AttributeValueRepository.builder().withAttributeCollections(m_dialect.getAttributes()).build());
         m_typeRegistry = DefaultDBTypeConverterRegistry.getInstance();
 
         // when

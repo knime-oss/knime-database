@@ -104,8 +104,8 @@ public abstract class AbstractDistinctDBAggregationFunction extends AbstractBool
     public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
         final DBSQLDialectParameters dialectParameters) {
         return getFunction() + "(" + (isSelected() ? "DISTINCT " : "")
-            + dialect.delimitIdentifier(tableName, dialectParameters) + "."
-            + dialect.delimitIdentifier(columnName, dialectParameters) + ")";
+            + dialect.delimit(tableName, dialectParameters) + "."
+            + dialect.delimit(columnName, dialectParameters) + ")";
     }
 
     /**

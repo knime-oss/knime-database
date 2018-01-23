@@ -1,0 +1,230 @@
+/*
+ * ------------------------------------------------------------------------
+ *
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * ---------------------------------------------------------------------
+ *
+ * History
+ *   Feb 15, 2018 (Noemi_Balassa): created
+ */
+package org.knime.database.node.attribute;
+
+import java.io.Serializable;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import org.apache.commons.lang3.StringUtils;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.config.ConfigRO;
+import org.knime.core.node.config.ConfigWO;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.Attribute.InvalidValueAction;
+import org.knime.database.util.TriConsumer;
+
+/**
+ * Static utility methods for managing {@linkplain Attribute attributes}.
+ *
+ * @author Noemi Balassa
+ */
+public final class Attributes {
+    @FunctionalInterface
+    private interface ConfigROFunction<T> {
+        T apply(ConfigRO config, String key) throws InvalidSettingsException;
+    }
+
+    private static class TypeCodingDefinition<T extends Serializable> {
+        private final String m_prefix;
+
+        private final Class<T> m_type;
+
+        private final TriConsumer<ConfigWO, String, ? super T> m_saveMethod;
+
+        private final ConfigROFunction<? extends T> m_loadMethod;
+
+        TypeCodingDefinition(final String prefix, final Class<T> type,
+            final TriConsumer<ConfigWO, String, ? super T> saveMethod, final ConfigROFunction<? extends T> loadMethod) {
+            if (StringUtils.isBlank(Objects.requireNonNull(prefix, "prefix"))) {
+                throw new IllegalArgumentException(
+                    "prefix must not be " + (prefix.isEmpty() ? "empty." : "whitespace only."));
+            }
+            m_prefix = prefix;
+            m_type = Objects.requireNonNull(type, "type");
+            m_saveMethod = Objects.requireNonNull(saveMethod, "saveMethod");
+            m_loadMethod = Objects.requireNonNull(loadMethod, "loadMethod");
+        }
+
+        String getPrefix() {
+            return m_prefix;
+        }
+
+        T load(final ConfigRO config, final String key) throws InvalidSettingsException {
+            return m_loadMethod.apply(config, key);
+        }
+
+        void save(final ConfigWO config, final String key, final Object value) {
+            m_saveMethod.accept(config, key, m_type.cast(value));
+        }
+
+        public Class<T> getType() {
+            return m_type;
+        }
+    }
+
+    private static final List<TypeCodingDefinition<?>> TYPE_CODING_DEFINITIONS =
+        Arrays.asList(new TypeCodingDefinition<>("s_", String.class, ConfigWO::addString, ConfigRO::getString),
+            new TypeCodingDefinition<>("b_", Boolean.class, ConfigWO::addBoolean, ConfigRO::getBoolean),
+            new TypeCodingDefinition<>("i_", Integer.class, ConfigWO::addInt, ConfigRO::getInt));
+
+    /**
+     * Extracts the non-default values of the argument {@linkplain Attribute attributes} into a map.
+     *
+     * @param attributes the {@linkplain Attribute attributes} whose non-default values to extract.
+     * @param attributeValues the modifiable {@link Map} to extract the values into.
+     */
+    public static void extractNonDefaultValues(final Collection<Attribute<?>> attributes,
+        final Map<String, Serializable> attributeValues) {
+        Objects.requireNonNull(attributes, "attributes");
+        Objects.requireNonNull(attributeValues, "attributeValues");
+        if (attributes.isEmpty()) {
+            return;
+        }
+        for (final Attribute<?> attribute : attributes) {
+            if (attribute.isDefaultValueDifferent()) {
+                attributeValues.put(attribute.getId(), attribute.getValue());
+            }
+        }
+    }
+
+    /**
+     * Injects the values from the map into the {@linkplain Attribute#isEditable() editable} {@linkplain Attribute
+     * attributes} if the types are compatible. The {@linkplain Attribute attributes} not in the map are reset to their
+     * {@linkplain Attribute#getDefaultValue() default values}.
+     *
+     * @param attributeValues the {@link Map} of values to inject.
+     * @param attributes the {@linkplain Attribute attributes} to inject values into.
+     */
+    public static <T extends Collection<Attribute<?>>> void
+        injectEditableValues(final Map<String, Serializable> attributeValues, final T attributes) {
+        Objects.requireNonNull(attributeValues, "attributeValues");
+        Objects.requireNonNull(attributes, "attributes");
+        if (!attributes.isEmpty()) {
+            for (final Attribute<?> attribute : attributes) {
+                injectEditableValue(attribute, attributeValues);
+            }
+        }
+    }
+
+    /**
+     * Saves a mapping from {@link Attribute} {@linkplain Attribute#getId() IDs} to values into a configuration object.
+     *
+     * @param attributeValues the attribute values to save.
+     * @param config the write-only configuration to save into.
+     * @throws NullPointerException if {@code attributeValues} or {@code config} is {@code null}.
+     */
+    public static void saveAttributeValues(final Map<String, ? extends Serializable> attributeValues,
+        final ConfigWO config) {
+        Objects.requireNonNull(attributeValues, "attributeValues");
+        Objects.requireNonNull(config, "config");
+        attributeValues.forEach((id, value) -> {
+            for (final TypeCodingDefinition<?> codingDefinition : TYPE_CODING_DEFINITIONS) {
+                if (codingDefinition.getType().isInstance(value)) {
+                    codingDefinition.save(config, codingDefinition.getPrefix().concat(id), value);
+                    return;
+                }
+            }
+            throw new IllegalArgumentException(
+                "Unhandled attribute value type: " + (value == null ? null : value.getClass().getTypeName()));
+        });
+    }
+
+    /**
+     * Loads a mapping from {@link Attribute} {@linkplain Attribute#getId() IDs} to values from a configuration object.
+     *
+     * @param attributeValues the holder of attribute values to load into.
+     * @param config the read-only configuration to load from.
+     * @throws NullPointerException if {@code attributeValues} or {@code config} is {@code null}.
+     * @throws InvalidSettingsException if value for a key is not available.
+     */
+    public static void loadAttributeValues(final Map<String, Serializable> attributeValues,
+        final ConfigRO config) throws InvalidSettingsException {
+        Objects.requireNonNull(attributeValues, "attributeValues");
+        Objects.requireNonNull(config, "config");
+        attributeValues.clear();
+        for (final String prefixedId : config) {
+            for (final TypeCodingDefinition<?> codingDefinition : TYPE_CODING_DEFINITIONS) {
+                final String prefix = codingDefinition.getPrefix();
+                if (prefixedId.startsWith(prefix)) {
+                    final String id = prefixedId.substring(prefix.length());
+                    attributeValues.put(id, codingDefinition.load(config, prefixedId));
+                }
+            }
+        }
+    }
+
+    private static <T extends Serializable> void injectEditableValue(final Attribute<T> attribute,
+        final Map<String, Serializable> attributeValues) {
+        if (attribute.isEditable()) {
+            final String attributeId = attribute.getId();
+            final Object value = attributeValues.get(attributeId);
+            boolean hasBeenSet = false;
+            if (value != null || attributeValues.containsKey(attributeId)) {
+                if (value == null || attribute.getValueType().isInstance(value)) {
+                    attribute.setValue(attribute.getValueType().cast(value), InvalidValueAction.SET_DEFAULT);
+                    hasBeenSet = true;
+                } else if (value instanceof String) {
+                    attribute.setValueFromString((String)value, InvalidValueAction.SET_DEFAULT);
+                    hasBeenSet = true;
+                } // TODO: Warn about unsuccessful injection?
+            }
+            if (!hasBeenSet) {
+                attribute.setValue(attribute.getDefaultValue(), InvalidValueAction.SET_DEFAULT);
+            }
+        }
+    }
+
+    private Attributes() {
+        throw new UnsupportedOperationException();
+    }
+}

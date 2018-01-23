@@ -48,6 +48,8 @@
  */
 package org.knime.database.agent;
 
+import java.io.Serializable;
+import java.util.Map;
 import java.util.Objects;
 
 import org.knime.database.KNIMEDBProperties;
@@ -60,6 +62,8 @@ import org.knime.database.connection.transaction.TransactionHandler;
  */
 public class DBAgentParameters {
 
+    private final Map<String, ? extends Serializable> m_attributeValues;
+
     private final ConnectionProvider m_connectionProvider;
 
     private final String m_dialectName;
@@ -69,13 +73,16 @@ public class DBAgentParameters {
     private final TransactionHandler m_transactionHandler;
 
     /**
+     * @param attributeValues {@link Map}
      * @param connectionProvider {@link ConnectionProvider}
      * @param dialectName {@link String}
      * @param knimedbProperties {@link KNIMEDBProperties}
      * @param transactionHandler {@link TransactionHandler}
      */
-    public DBAgentParameters(final ConnectionProvider connectionProvider, final String dialectName,
+    public DBAgentParameters(final Map<String, ? extends Serializable> attributeValues,
+        final ConnectionProvider connectionProvider, final String dialectName,
         final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler) {
+        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
         m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
         m_dialectName = Objects.requireNonNull(dialectName, "dialectName");
         m_knimedbProperties = Objects.requireNonNull(knimedbProperties, "knimedbProperties");
@@ -83,7 +90,14 @@ public class DBAgentParameters {
     }
 
     /**
-     * @return the connection provider
+     * @return the attribute values.
+     */
+    public Map<String, ? extends Serializable> getAttributeValues() {
+        return m_attributeValues;
+    }
+
+    /**
+     * @return the connection provider.
      */
     public ConnectionProvider getConnectionProvider() {
         return m_connectionProvider;
@@ -97,14 +111,14 @@ public class DBAgentParameters {
     }
 
     /**
-     * @return the KNIME database properties
+     * @return the KNIME database properties.
      */
     public KNIMEDBProperties getKnimedbProperties() {
         return m_knimedbProperties;
     }
 
     /**
-     * @return the transaction handler
+     * @return the transaction handler.
      */
     public TransactionHandler getTransactionHandler() {
         return m_transactionHandler;

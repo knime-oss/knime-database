@@ -307,8 +307,8 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
         StringBuilder builder = new StringBuilder();
         builder.append(getLabel());
         builder.append(
-            "(" + dialect.delimitIdentifier(tableName, dialectParameters) + "."
-                + dialect.delimitIdentifier(columnName, dialectParameters) + ", ");
+            "(" + dialect.delimit(tableName, dialectParameters) + "."
+                + dialect.delimit(columnName, dialectParameters) + ", ");
         if (m_useWeightModel.getBooleanValue()) {
             builder.append(m_weightModel.getIntValue() + ", ");
         }

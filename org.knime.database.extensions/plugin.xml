@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+
+   <!--************************** DB Extensions **************************-->
+
+   <extension
+         point="org.knime.database.DBAgentProvider">
+      <!-- H2 -->
+      <DBAgent
+            ProviderClass="org.knime.database.extension.h2.H2AgentFactory">
+      </DBAgent>
+      <!-- SQLite -->
+      <DBAgent
+            ProviderClass="org.knime.database.extension.sqlite.SQLiteAgentFactory">
+      </DBAgent>
+      <!-- MySQL -->
+      <DBAgent
+            ProviderClass="org.knime.database.extension.mysql.MySQLAgentFactory">
+      </DBAgent>
+      <!-- Postgres -->
+      <DBAgent
+            ProviderClass="org.knime.database.extension.postgres.PostgresAgentFactory">
+      </DBAgent>
+      <!-- MSSQL Server -->
+      <DBAgent
+            ProviderClass="org.knime.database.extension.mssql.MSSQLServerAgentFactory">
+      </DBAgent>
+   </extension>
+
+   <!--************************** Driver Locators **************************-->
+
+   <extension
+         point="org.knime.database.DBDriverLocator">
+      <!-- H2 -->
+      <DBDriverLocator
+            driverLocator="org.knime.database.extension.h2.H2DriverLocator">
+      </DBDriverLocator>
+      <!-- SQLite -->
+      <DBDriverLocator
+            driverLocator="org.knime.database.extension.sqlite.SQLiteDriverLocator">
+      </DBDriverLocator>
+      <!-- MySQL -->
+      <DBDriverLocator
+            driverLocator="org.knime.database.extension.mysql.MySQLDriverLocator">
+      </DBDriverLocator>
+      <!-- Postgres -->
+      <DBDriverLocator
+            driverLocator="org.knime.database.extension.postgres.PostgresDriverLocator">
+      </DBDriverLocator>
+      <!-- MSSQL Server -->
+      <DBDriverLocator
+            driverLocator="org.knime.database.extension.mssql.MSSQLServerDriverLocator">
+      </DBDriverLocator>
+   </extension>
+   
+</plugin>

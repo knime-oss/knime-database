@@ -74,6 +74,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.agent.metadata.impl.model.DefaultDBColumn;
+import org.knime.database.agent.metadata.model.DBColumn;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.groupby.GroupByColumnNameGenerator;
 import org.knime.database.api.statement.groupby.GroupByParameters;
@@ -92,7 +93,6 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.database.statement.ColumnNamePolicy;
 import org.knime.database.statement.groupby.DefaultGroupByColumnNameGenerator;
-import org.knime.database.structure.DBColumn;
 
 /**
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland

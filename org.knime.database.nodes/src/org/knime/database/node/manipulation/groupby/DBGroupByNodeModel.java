@@ -173,9 +173,9 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBSession session = inSpec.getDBSession();
         final DBDataObject data = inSpec.getData();
 
-        SQLQuery newQuery = createQuery(data.getQuery(), session.getDBStatementGenerator(), exec);
+        final SQLQuery newQuery = createQuery(data.getQuery(), session.getDBStatementGenerator(), exec);
 
-        final DBDataObject newData = createOutSpec(inSpec, newQuery, checkRetrieveMetadata, exec);
+        final DBDataObject newData = getDBDataObjectOrCreateGuess(inSpec, newQuery, checkRetrieveMetadata, exec);
         return new DBDataPortObjectSpec(session.getID(), newData);
     }
 
@@ -204,7 +204,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         return generator.createGroupByStatement(parameters);
     }
 
-    private DBDataObject createOutSpec(final DBDataPortObjectSpec inSpec, final SQLQuery query,
+    private DBDataObject getDBDataObjectOrCreateGuess(final DBDataPortObjectSpec inSpec, final SQLQuery query,
         final boolean ignoreExceptions, final ExecutionMonitor exec)
         throws InvalidSettingsException, CanceledExecutionException {
 

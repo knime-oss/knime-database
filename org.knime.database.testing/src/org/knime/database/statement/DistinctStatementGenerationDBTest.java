@@ -33,13 +33,14 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.api.agent.session.CloseableDBSession;
-import org.knime.database.api.agent.session.DBSession;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.impl.model.DBTableName;
+import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.InsertParameters;
+import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.writer.DBWriter;
-import org.knime.database.api.writer.InsertParameters;
-import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.session.CloseableDBSession;
+import org.knime.database.session.DBSession;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
@@ -47,7 +48,6 @@ import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
-import org.knime.database.writer.DefaultRowInput;
 
 /**
  * 

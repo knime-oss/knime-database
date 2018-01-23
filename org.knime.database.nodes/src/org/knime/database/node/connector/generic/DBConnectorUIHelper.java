@@ -52,10 +52,10 @@ import java.util.List;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.database.agent.driver.DefaultDriverRegistry;
-import org.knime.database.api.DBDialect;
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.driver.DBDriverWrapper;
+import org.knime.database.DBDialect;
+import org.knime.database.DBType;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.impl.DefaultDriverRegistry;
 import org.knime.database.node.connector.generic.domain.DBDialectUI;
 import org.knime.database.node.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connector.generic.domain.DBTypeUI;
@@ -117,6 +117,7 @@ public class DBConnectorUIHelper {
 
     /**
      * Find all available database dialects
+     * @param dbTypeUI
      *
      * @return database types
      */

@@ -52,8 +52,8 @@ import java.sql.SQLException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.structure.CreateTableParameters;
 import org.knime.database.structure.DropTableParameters;
 

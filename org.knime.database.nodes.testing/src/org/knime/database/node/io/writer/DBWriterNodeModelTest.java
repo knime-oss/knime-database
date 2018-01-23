@@ -39,14 +39,14 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.api.DBDataObject;
-import org.knime.database.api.agent.session.DBSessionID;
+import org.knime.database.DBDataObject;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.session.DBSessionID;
 
 @SuppressWarnings("javadoc")
 public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {

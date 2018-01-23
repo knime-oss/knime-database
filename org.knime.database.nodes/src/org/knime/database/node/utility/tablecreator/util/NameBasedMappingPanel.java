@@ -64,7 +64,7 @@ import javax.swing.table.TableColumnModel;
 
 import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
 import org.knime.core.data.def.StringCell;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 
 /**
  * Panel used to map columns to SQL data types based on the name of the columns

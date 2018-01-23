@@ -58,7 +58,7 @@ import javax.swing.JList;
 import javax.swing.JTable;
 import javax.swing.ListCellRenderer;
 
-import org.knime.database.types.DBTypeConverterFactory;
+import org.knime.database.datatype.converter.DBTypeConverterFactory;
 
 /**
  * The Cell Editor implementation for the "converted to type" column

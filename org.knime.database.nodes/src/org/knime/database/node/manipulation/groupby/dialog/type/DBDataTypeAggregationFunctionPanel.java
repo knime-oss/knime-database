@@ -85,8 +85,8 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.core.node.util.DataTypeListCellRenderer;
-import org.knime.database.aggregation.function.CountDBAggregationFunction;
-import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**

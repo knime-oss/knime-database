@@ -30,12 +30,12 @@ import org.knime.core.data.def.DefaultRow;
 import org.knime.core.node.BufferedDataContainer;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
-import org.knime.database.api.DBDataObject;
-import org.knime.database.api.DBTableSpec;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.api.metadata.model.DBColumn;
-import org.knime.database.metadata.DefaultDBTableSpec;
-import org.knime.database.metadata.model.DefaultDBColumn;
+import org.knime.database.DBDataObject;
+import org.knime.database.DBTableSpec;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
+import org.knime.database.agent.metadata.impl.model.DefaultDBColumn;
+import org.knime.database.agent.metadata.model.DBColumn;
 
 public class DataHelper {
 

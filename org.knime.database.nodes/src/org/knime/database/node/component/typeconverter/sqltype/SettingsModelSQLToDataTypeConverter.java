@@ -63,16 +63,16 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.api.DBDataObject;
-import org.knime.database.api.agent.session.DBSession;
-import org.knime.database.api.metadata.model.DBColumn;
+import org.knime.database.DBDataObject;
+import org.knime.database.agent.metadata.model.DBColumn;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.component.typeconverter.SettingsModelTypeConverter;
 import org.knime.database.node.component.typeconverter.TypeConverterTableModel;
 import org.knime.database.node.component.typeconverter.TypeConverterTableRow;
 import org.knime.database.node.component.typeconverter.domain.SQLTypeUI;
 import org.knime.database.port.DBDataPortObjectSpec;
-import org.knime.database.types.DB2KNIMETypeConverterFactory;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.session.DBSession;
 
 /**
  *

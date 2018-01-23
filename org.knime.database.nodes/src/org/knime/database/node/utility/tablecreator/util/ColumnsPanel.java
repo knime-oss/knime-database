@@ -68,8 +68,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.table.TableColumnModel;
 
 import org.knime.core.data.def.StringCell;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.structure.DBColumn;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * Panel used to define column settings for table creator

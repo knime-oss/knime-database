@@ -50,10 +50,10 @@ package org.knime.database.node.component.dbrowser.filter.search;
 
 import java.util.regex.Pattern;
 
-import org.knime.database.api.metadata.model.DBObject;
-import org.knime.database.api.metadata.model.DBSchema;
-import org.knime.database.api.metadata.model.DBTable;
-import org.knime.database.api.metadata.model.DBView;
+import org.knime.database.agent.metadata.model.DBObject;
+import org.knime.database.agent.metadata.model.DBSchema;
+import org.knime.database.agent.metadata.model.DBTable;
+import org.knime.database.agent.metadata.model.DBView;
 
 /**
  * Search filter for the DBTable objects.

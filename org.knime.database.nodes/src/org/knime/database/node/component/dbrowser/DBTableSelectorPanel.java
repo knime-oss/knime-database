@@ -63,12 +63,12 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.api.metadata.DBMetadataProvider;
-import org.knime.database.api.metadata.model.DBObject;
-import org.knime.database.api.metadata.model.DBSchemaObject;
+import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.model.DBObject;
+import org.knime.database.agent.metadata.model.DBSchemaObject;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * Panel for the DB table selector.

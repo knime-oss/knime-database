@@ -66,16 +66,16 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.core.node.streamable.DataTableRowInput;
-import org.knime.database.api.agent.session.DBSession;
-import org.knime.database.api.writer.InsertParameters;
-import org.knime.database.api.writer.dml.DMLResult;
-import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.agent.metadata.impl.model.DBTableName;
+import org.knime.database.agent.writer.InsertParameters;
+import org.knime.database.agent.writer.dml.DMLResult;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.component.typeconverter.TypeConverterTableRow;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
-import org.knime.database.types.KNIME2DBTypeConverterFactory;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.session.DBSession;
 
 /**
  *

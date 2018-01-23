@@ -58,14 +58,14 @@ import java.sql.Statement;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.api.agent.connection.ConnectionProvider;
-import org.knime.database.api.agent.session.DBSessionParameters;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgentParameters;
+import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.DBTableStatementCreator;
 import org.knime.database.api.structure.DBStructureManipulator;
-import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.util.closeable.AutoRollback;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
 
@@ -89,12 +89,12 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     /**
      * Constructor
      *
-     * @param sessionParameters the {@link DBSessionParameters} instance to provide DB connections, properties and
+     * @param sessionParameters the {@link DBAgentParameters} instance to provide DB connections, properties and
      *            transaction handler
      * @param statementManipulator the {@link DBStatementManipulator} interface to create an SQL statement
      * @param statementGenerator the {@link DBStatementGenerator} to create predefined complex SQL statements
      */
-    public DefaultDBStructureManipulator(final DBSessionParameters sessionParameters,
+    public DefaultDBStructureManipulator(final DBAgentParameters sessionParameters,
         final DBStatementManipulator statementManipulator, final DBStatementGenerator statementGenerator) {
         requireNonNull(sessionParameters);
         requireNonNull(sessionParameters.getConnectionProvider());

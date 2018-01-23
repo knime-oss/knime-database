@@ -61,14 +61,14 @@ import javax.swing.JMenuItem;
 import javax.swing.JTable;
 
 import org.knime.core.data.DataType;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.DBTypeConverterFactory;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.component.typeconverter.TypeConverterHelper;
 import org.knime.database.node.component.typeconverter.TypeConverterTableModel;
 import org.knime.database.node.component.typeconverter.TypeUI;
 import org.knime.database.node.component.typeconverter.domain.DataTypeUI;
 import org.knime.database.node.component.typeconverter.domain.SQLTypeUI;
-import org.knime.database.types.DB2KNIMETypeConverterFactory;
-import org.knime.database.types.DBTypeConverterFactory;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  *

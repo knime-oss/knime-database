@@ -50,9 +50,9 @@ package org.knime.database.node.component.dbrowser.filter.search;
 
 import java.util.Iterator;
 
-import org.knime.database.api.metadata.model.DBColumnContainer;
-import org.knime.database.api.metadata.model.DBObject;
-import org.knime.database.api.metadata.model.DBSchema;
+import org.knime.database.agent.metadata.model.DBColumnContainer;
+import org.knime.database.agent.metadata.model.DBObject;
+import org.knime.database.agent.metadata.model.DBSchema;
 
 /**
  * This filter will filter out DBObjects that are empty (have no children).

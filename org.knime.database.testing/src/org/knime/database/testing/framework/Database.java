@@ -3,9 +3,9 @@ package org.knime.database.testing.framework;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.connection.ConnectionProvider;
-import org.knime.database.api.agent.driver.DBDriverWrapper;
+import org.knime.database.DBType;
+import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.driver.DBDriverWrapper;
 
 /**
  *

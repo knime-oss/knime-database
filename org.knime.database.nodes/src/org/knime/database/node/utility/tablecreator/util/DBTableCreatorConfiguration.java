@@ -70,9 +70,9 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.structure.DBColumn;
 import org.knime.database.structure.DBKey;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
 
 /**
  * A configuration class to store the settings of DBTable

@@ -12,8 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.driver.DBDriverWrapper;
+import org.knime.database.DBType;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 

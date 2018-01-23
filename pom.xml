@@ -16,9 +16,9 @@
     <modules>
         <module>org.knime.database</module>
         <module>org.knime.database.testing</module>
-        <module>org.knime.database.agents</module>
-        <module>org.knime.database.agents.oracle</module>
-        <module>org.knime.database.agents.db2</module>
+        <module>org.knime.database.extensions</module>
+        <module>org.knime.database.extensions.oracle</module>
+        <module>org.knime.database.extensions.db2</module>
         <module>org.knime.database.nodes</module>
         <module>org.knime.database.nodes.testing</module>
         <module>org.knime.database.ui</module>
@@ -43,7 +43,7 @@
             </dependency>
             <dependency>
                 <groupId>org.knime</groupId>
-                <artifactId>org.knime.database.agents</artifactId>
+                <artifactId>org.knime.database.extensions</artifactId>
                 <version>0.9.0-SNAPSHOT</version>
             </dependency>
             <dependency>

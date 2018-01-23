@@ -62,15 +62,15 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.core.util.Version;
-import org.knime.database.agent.session.DefaultDBSessionInformation;
-import org.knime.database.api.DBDialect;
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.KNIMEDBProperties;
-import org.knime.database.api.agent.connection.DBConnectionProperties;
-import org.knime.database.api.agent.connection.JdbcProperties;
-import org.knime.database.api.agent.driver.DriverDefinition;
-import org.knime.database.api.agent.session.DBSessionID;
-import org.knime.database.api.agent.session.DBSessionInformation;
+import org.knime.database.DBDialect;
+import org.knime.database.DBType;
+import org.knime.database.KNIMEDBProperties;
+import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DriverDefinition;
+import org.knime.database.session.DBSessionID;
+import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.impl.DefaultDBSessionInformation;
 
 /**
  * This class provide functionality to save and restore a {@link DBSessionInformation} from the Node internals

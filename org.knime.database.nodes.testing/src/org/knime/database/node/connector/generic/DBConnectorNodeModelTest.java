@@ -36,14 +36,14 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.agent.session.DBSessionCache;
-import org.knime.database.api.DBDialect;
-import org.knime.database.api.DBType;
-import org.knime.database.api.agent.KNIMEDBProperties;
-import org.knime.database.api.agent.session.DBSession;
-import org.knime.database.api.agent.session.DBSessionID;
+import org.knime.database.DBDialect;
+import org.knime.database.DBType;
+import org.knime.database.KNIMEDBProperties;
 import org.knime.database.node.testing.framework.NodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionID;
+import org.knime.database.session.impl.DBSessionCache;
 
 @SuppressWarnings({"javadoc"})
 public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel> {

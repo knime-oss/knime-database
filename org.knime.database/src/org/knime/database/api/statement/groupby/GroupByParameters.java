@@ -21,9 +21,9 @@ package org.knime.database.api.statement.groupby;
 import java.util.List;
 
 import org.knime.core.util.Pair;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.api.aggregation.DBAggregationFunction;
-import org.knime.database.metadata.model.DBTableName;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.impl.model.DBTableName;
+import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
  *

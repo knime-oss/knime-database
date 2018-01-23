@@ -23,8 +23,8 @@ import java.util.Map;
 import java.util.Set;
 
 import org.knime.core.data.DataColumnSpec;
-import org.knime.database.api.SQLQuery;
-import org.knime.database.api.aggregation.DBAggregationFunction;
+import org.knime.database.SQLQuery;
+import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.core.util.Pair;
 
 /**

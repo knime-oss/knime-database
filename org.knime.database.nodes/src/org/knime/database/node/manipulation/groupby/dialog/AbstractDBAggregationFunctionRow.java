@@ -55,9 +55,9 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
-import org.knime.database.aggregation.InvalidDBAggregationFunction;
-import org.knime.database.api.aggregation.DBAggregationFunction;
-import org.knime.database.api.aggregation.InvalidAggregationFunction;
+import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.database.function.aggregation.InvalidAggregationFunction;
+import org.knime.database.function.aggregation.impl.InvalidDBAggregationFunction;
 
 /**
  *

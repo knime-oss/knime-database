@@ -22,7 +22,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.api.agent.session.DBSession;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.utility.tablecreator.util.AdditionalSQLStatementPanel;
 import org.knime.database.node.utility.tablecreator.util.ColumnsPanel;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
@@ -32,7 +32,7 @@ import org.knime.database.node.utility.tablecreator.util.NameBasedKeysPanel;
 import org.knime.database.node.utility.tablecreator.util.NameBasedMappingPanel;
 import org.knime.database.node.utility.tablecreator.util.SQLTypeEditorContainer;
 import org.knime.database.port.DBSessionPortObjectSpec;
-import org.knime.database.types.registry.DBTypeConverterRegistry;
+import org.knime.database.session.DBSession;
 
 /**
  * <code>NodeDialog</code> for the "DBTableCreator" Node.

@@ -2,12 +2,10 @@ node {
     try {
         def mvnHome
 
-        def SCM_POOL_SCHEDULE = "${env.SCM_POOL_SCHEDULE}" ?: 'H/10 * * * *'
-
         def BUILD_FAILURE_EMAILS = "${env.BUILD_FAILURE_EMAILS}"
 
-        // Poll SCM & disable concurrent builds properties
-        properties([disableConcurrentBuilds(), pipelineTriggers([pollSCM("${SCM_POOL_SCHEDULE}")])])
+        // Disable concurrent builds
+        properties([disableConcurrentBuilds()])
        
         stage('Preparation') {
             // Get some code from a GitHub repository

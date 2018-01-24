@@ -150,10 +150,6 @@ final class DBPivotNodeModel extends DBNodeModel {
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
             .loadFunctions(m_settings, DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
         final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs = new ArrayList<>(1);
-        final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
-
-        usedColNames.addAll(m_config.getGroupByCols().getIncludeList());
-        usedColNames.addAll(m_config.getPivotCols().getIncludeList());
 
         m_aggregationFunction2Use.clear();
         for (DBColumnAggregationFunctionRow row : columnFunctions) {
@@ -176,7 +172,6 @@ final class DBPivotNodeModel extends DBNodeModel {
                     throw new InvalidSettingsException(message, e);
                 }
             }
-            usedColNames.add(row.getColumnSpec().getName());
             m_aggregationFunction2Use.add(row);
         }
 
@@ -197,7 +192,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         }
     }
 
-    private void errorHandling(final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs)
+    private void errorHandling(final List<DBColumnAggregationFunctionRow> invalidColAggrs)
         throws InvalidSettingsException {
 
         if (m_aggregationFunction2Use.isEmpty()) {
@@ -289,7 +284,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
             final DB2KNIMETypeConverterFactory db2KnimeConverter = Arrays.stream(dbTableSpec.getColumns())
                 .filter(c -> pivotColumn.equals(c.getName())).map(DBColumn::getColumnType)
-                .map(c -> typeConverterRegistry.getDB2KnimeDefaultConverter(c)).findFirst().get();
+                .map(typeConverterRegistry::getDB2KnimeDefaultConverter).findFirst().get();
 
             DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
 

@@ -45,7 +45,6 @@
  */
 package org.knime.database.node.manipulation.groupby.dialog.type;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -61,24 +60,16 @@ import org.knime.base.data.aggregation.dialogutil.AggregationFunctionAndRowTable
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
 import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
-import org.knime.core.data.DataCell;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.collection.CollectionCellFactory;
-import org.knime.core.data.collection.ListCell;
-import org.knime.core.data.collection.SetCell;
-import org.knime.core.data.date.DateAndTimeCell;
-import org.knime.core.data.def.BooleanCell;
-import org.knime.core.data.def.DoubleCell;
-import org.knime.core.data.def.IntCell;
-import org.knime.core.data.def.LongCell;
-import org.knime.core.data.def.StringCell;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.core.node.util.DataTypeListCellRenderer;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction;
 import org.knime.database.node.manipulation.groupby.dialog.DBAbstractAggregationPanel;
@@ -92,7 +83,7 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  */
 public class DBDataTypeAggregationFunctionPanel extends
     DBAbstractAggregationPanel<DBAggregationFunction, DBDataTypeAggregationFunctionTableModel,
-                               DBDataTypeAggregationFunctionRow, DataType> {
+    DBDataTypeAggregationFunctionRow, DataType> {
 
     /** This field holds all columns of the input table. */
     private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
@@ -198,12 +189,14 @@ public class DBDataTypeAggregationFunctionPanel extends
      * @param settings the settings to read from
      * @param functionProvider
      * @param spec initializes the component
+     * @param converterRegistry
      * @throws InvalidSettingsException if the settings are invalid
      */
     public void loadSettingsFrom(final NodeSettingsRO settings, final DBAggregationFunctionProvider functionProvider,
-        final DataTableSpec spec) throws InvalidSettingsException {
+        final DataTableSpec spec, final DBTypeConverterRegistry converterRegistry) throws InvalidSettingsException {
         setAggregationFunctionProvider(functionProvider);
-        initialize(spec, DBDataTypeAggregationFunctionRow.loadFunctions(settings, m_key, functionProvider, spec));
+        initialize(spec, DBDataTypeAggregationFunctionRow.loadFunctions(settings, m_key, functionProvider, spec),
+            converterRegistry);
     }
 
     /**
@@ -232,16 +225,13 @@ public class DBDataTypeAggregationFunctionPanel extends
      *
      * @param spec the {@link DataTableSpec} of the input table
      * @param colAggrs the {@link List} of {@link DBDataTypeAggregationFunctionRow}s that are initially used
+     * @param converterRegistry
      */
-    public void initialize(final DataTableSpec spec, final List<DBDataTypeAggregationFunctionRow> colAggrs) {
+    public void initialize(final DataTableSpec spec, final List<DBDataTypeAggregationFunctionRow> colAggrs,
+        final DBTypeConverterRegistry converterRegistry) {
         m_avAggrColSpecs.clear();
-        final List<DataType> listElements = getTypeList(spec);
 
-        // add the old date&time type to the panel if an aggregator had been configured for it previously
-        if (colAggrs.stream().anyMatch(a -> a.getDataType().equals(DateAndTimeCell.TYPE))) {
-            listElements.add(DateAndTimeCell.TYPE);
-        }
-
+        final List<DataType> listElements = getTypeList(spec, converterRegistry);
         initialize(listElements, colAggrs, spec);
     }
 
@@ -249,25 +239,14 @@ public class DBDataTypeAggregationFunctionPanel extends
      * @param spec
      * @return the {@link List} of {@link DataType}s the user can choose from
      */
-    private List<DataType> getTypeList(final DataTableSpec spec) {
-        final Set<DataType> types = new HashSet<>();
-        final DataType generalType = DataType.getType(DataCell.class);
-        types.add(generalType);
-        types.add(BooleanCell.TYPE);
-        types.add(IntCell.TYPE);
-        types.add(LongCell.TYPE);
-        types.add(DoubleCell.TYPE);
-        types.add(StringCell.TYPE);
-        types.add(ListCell.getCollectionType(generalType));
-        types.add(SetCell.getCollectionType(generalType));
+    private List<DataType> getTypeList(final DataTableSpec spec, final DBTypeConverterRegistry converterRegistry) {
+
+        final List<DataType> types = converterRegistry.getKnimeTypes();
         if (spec != null) {
-            for (DataColumnSpec colSpec : spec) {
-                types.add(colSpec.getType());
-            }
+            spec.stream().map(s -> s.getType()).filter(t -> !types.contains(t)).forEach(types::add);
         }
-        final List<DataType> typeList = new ArrayList<>(types);
-        Collections.sort(typeList, DataTypeNameSorter.getInstance());
-        return typeList;
+        Collections.sort(types, DataTypeNameSorter.getInstance());
+        return types;
     }
 
     /**

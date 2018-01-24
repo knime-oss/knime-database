@@ -48,8 +48,8 @@
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
+import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -71,18 +71,11 @@ import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggreg
  */
 public class GroupedAggregationFunctions {
 
-    private final List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use;
-
-    private final Set<String> m_usedColNames;
-
-    private DBColumnAggregationFunctionRow m_invalidColAggr;
-
     /**
      *
      */
     public GroupedAggregationFunctions() {
-        m_aggregationFunction2Use = new LinkedList<>();
-        m_usedColNames = new HashSet<>();
+
     }
 
     /**
@@ -91,55 +84,48 @@ public class GroupedAggregationFunctions {
      * @return the different aggregation functions
      * @throws InvalidSettingsException
      */
-    public List<DBColumnAggregationFunctionRow> getGroupedAggregationFunctions(final DataTableSpec tableSpec,
+    public GroupedAggregationFunctionsResult getGroupedAggregationFunctions(final DataTableSpec tableSpec,
         final GroupByUIAggregationFunctionParameters settings) throws InvalidSettingsException {
 
-        m_aggregationFunction2Use.clear();
-        m_usedColNames.clear();
+        final Set<String> usedColNames = new HashSet<>();
+        usedColNames.addAll(settings.getGroupByCols());
 
-        m_usedColNames.addAll(settings.getGroupByCols());
+        final GroupedAggregationFunctionsResult result = new GroupedAggregationFunctionsResult();
+        addAggregationColumns(result, usedColNames, tableSpec, settings.getColumnFunctions());
+        addPatternAggregationColumns(result, usedColNames, tableSpec, settings.getPatternFunctions());
+        addTypeAggregationColumns(result, usedColNames, tableSpec, settings.getTypeFunctions());
 
-        addAggregationColumns(tableSpec, settings.getColumnFunctions());
-        addPatternAggregationColumns(tableSpec, settings.getPatternFunctions());
-        addTypeAggregationColumns(tableSpec, settings.getTypeFunctions());
-
-        if (!isColumnSelected(settings.getGroupByCols(), settings.isAddCountStar())) {
+        if (!isColumnSelected(settings.getGroupByCols(), result.getAggregationFunction2Use(),
+            settings.isAddCountStar())) {
             throw new InvalidSettingsException(
                 "Please select at least one group or aggregation function or the COUNT(*) option.");
         }
 
-        return m_aggregationFunction2Use;
+        return result;
     }
 
-    private void addAggregationColumns(final DataTableSpec tableSpec,
-        final List<DBColumnAggregationFunctionRow> columnFunctions) throws InvalidSettingsException {
-        m_invalidColAggr = null;
+    private void addAggregationColumns(final GroupedAggregationFunctionsResult result, final Set<String> usedColNames,
+        final DataTableSpec tableSpec, final List<DBColumnAggregationFunctionRow> columnFunctions)
+        throws InvalidSettingsException {
         for (DBColumnAggregationFunctionRow row : columnFunctions) {
             final DataColumnSpec columnSpec = row.getColumnSpec();
             final DataColumnSpec inputSpec = tableSpec.getColumnSpec(columnSpec.getName());
             final AggregationFunction function = row.getFunction();
 
             if (!isCompitable(columnSpec, inputSpec)) {
-                m_invalidColAggr = row;
+                result.addInvalidColAggrs(row);
                 continue;
             }
 
-            throwExceptionIfInvalid(function);
-            configureAdditionalOptionsIfAny(tableSpec, row, function);
+            validateAggregationFunction(function);
+            configureAdditionalOptions(tableSpec, row, function);
 
-            m_usedColNames.add(row.getColumnSpec().getName());
-            m_aggregationFunction2Use.add(row);
+            usedColNames.add(row.getColumnSpec().getName());
+            result.addAggregationFunction2Use(row);
         }
     }
 
-    /**
-     * @return if minimum one aggregation column is ignored
-     */
-    public boolean isAggregationColumnIgnored() {
-        return m_invalidColAggr != null;
-    }
-
-    private void throwExceptionIfInvalid(final AggregationFunction function) throws InvalidSettingsException {
+    private void validateAggregationFunction(final AggregationFunction function) throws InvalidSettingsException {
         if (function instanceof InvalidAggregationFunction) {
             throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
         }
@@ -149,8 +135,8 @@ public class GroupedAggregationFunctions {
         return inputSpec != null && inputSpec.getType().equals(columnSpec.getType());
     }
 
-    private void configureAdditionalOptionsIfAny(final DataTableSpec tableSpec,
-        final DBColumnAggregationFunctionRow row, final AggregationFunction function) throws InvalidSettingsException {
+    private void configureAdditionalOptions(final DataTableSpec tableSpec, final DBColumnAggregationFunctionRow row,
+        final AggregationFunction function) throws InvalidSettingsException {
         if (function.hasOptionalSettings()) {
             try {
                 function.configure(tableSpec);
@@ -163,24 +149,29 @@ public class GroupedAggregationFunctions {
         }
     }
 
-    private void addPatternAggregationColumns(final DataTableSpec tableSpec,
+    private void addPatternAggregationColumns(final GroupedAggregationFunctionsResult result,
+        final Set<String> usedColNames, final DataTableSpec tableSpec,
         final List<DBPatternAggregationFunctionRow> patternFunctions) throws InvalidSettingsException {
 
-        if (tableSpec.getNumColumns() > m_usedColNames.size() && !patternFunctions.isEmpty()) {
-            for (final DataColumnSpec spec : tableSpec) {
-                if (!m_usedColNames.contains(spec.getName())) {
-                    for (final DBPatternAggregationFunctionRow patternFunction : patternFunctions) {
-                        final Pattern pattern = patternFunction.getRegexPattern();
-                        final DBAggregationFunction function = patternFunction.getFunction();
-                        if (isPatternCompatible(spec, pattern, function)) {
+        if (tableSpec.getNumColumns() <= usedColNames.size() || patternFunctions.isEmpty()) {
+            return;
+        }
 
-                            final DBColumnAggregationFunctionRow row =
-                                new DBColumnAggregationFunctionRow(spec, patternFunction.getFunction());
-                            m_aggregationFunction2Use.add(row);
-                            m_usedColNames.add(spec.getName());
-                        }
+        for (final DataColumnSpec spec : tableSpec) {
+            if (!usedColNames.contains(spec.getName())) {
+
+                for (final DBPatternAggregationFunctionRow patternFunction : patternFunctions) {
+                    final Pattern pattern = patternFunction.getRegexPattern();
+                    final DBAggregationFunction function = patternFunction.getFunction();
+                    if (isPatternCompatible(spec, pattern, function)) {
+
+                        final DBColumnAggregationFunctionRow row =
+                            new DBColumnAggregationFunctionRow(spec, patternFunction.getFunction());
+                        result.addAggregationFunction2Use(row);
+                        usedColNames.add(spec.getName());
                     }
                 }
+
             }
         }
     }
@@ -190,26 +181,77 @@ public class GroupedAggregationFunctions {
         return pattern != null && pattern.matcher(spec.getName()).matches() && function.isCompatible(spec.getType());
     }
 
-    private void addTypeAggregationColumns(final DataTableSpec tableSpec,
+    private void addTypeAggregationColumns(final GroupedAggregationFunctionsResult result,
+        final Set<String> usedColNames, final DataTableSpec tableSpec,
         final List<DBDataTypeAggregationFunctionRow> typeFunctions) throws InvalidSettingsException {
 
-        if (tableSpec.getNumColumns() > m_usedColNames.size() && !typeFunctions.isEmpty()) {
-            for (final DataColumnSpec spec : tableSpec) {
-                if (!m_usedColNames.contains(spec.getName())) {
-                    final DataType dataType = spec.getType();
+        if (tableSpec.getNumColumns() <= usedColNames.size() || typeFunctions.isEmpty()) {
+            return;
+        }
 
-                    typeFunctions.stream().filter(tr -> tr.isCompatibleType(dataType))
-                        .map(tr -> new DBColumnAggregationFunctionRow(spec, tr.getFunction())).forEach(r -> {
-                            m_aggregationFunction2Use.add(r);
-                            m_usedColNames.add(spec.getName());
-                        });
-                }
+        for (final DataColumnSpec spec : tableSpec) {
+            if (!usedColNames.contains(spec.getName())) {
+                final DataType dataType = spec.getType();
+
+                typeFunctions.stream().filter(tr -> tr.isCompatibleType(dataType))
+                    .map(tr -> new DBColumnAggregationFunctionRow(spec, tr.getFunction())).forEach(r -> {
+                        result.addAggregationFunction2Use(r);
+                        usedColNames.add(spec.getName());
+                    });
             }
         }
+
     }
 
-    private boolean isColumnSelected(final List<String> includedGroupByColumns, final boolean addCountStar) {
-        return !includedGroupByColumns.isEmpty() || !m_aggregationFunction2Use.isEmpty() || addCountStar;
+    private boolean isColumnSelected(final List<String> includedGroupByColumns,
+        final List<DBColumnAggregationFunctionRow> aggregationFunction2Use, final boolean addCountStar) {
+        return !includedGroupByColumns.isEmpty() || !aggregationFunction2Use.isEmpty() || addCountStar;
+    }
+
+    /**
+     * container class for result
+     *
+     * @author Mor_Kalla
+     */
+    public static class GroupedAggregationFunctionsResult {
+
+        private final List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use;
+
+        private final List<DBColumnAggregationFunctionRow> m_invalidColAggrs;
+
+        GroupedAggregationFunctionsResult() {
+            m_aggregationFunction2Use = new ArrayList<>();
+            m_invalidColAggrs = new ArrayList<>();
+        }
+
+        /**
+         * @return the aggregationFunction2Use
+         */
+        public List<DBColumnAggregationFunctionRow> getAggregationFunction2Use() {
+            return m_aggregationFunction2Use;
+        }
+
+        /**
+         * @param aggregationFunction
+         */
+        public void addAggregationFunction2Use(final DBColumnAggregationFunctionRow aggregationFunction) {
+            m_aggregationFunction2Use.add(aggregationFunction);
+        }
+
+        /**
+         * @return the invalidColAggrs
+         */
+        public List<DBColumnAggregationFunctionRow> getInvalidColAggrs() {
+            return m_invalidColAggrs;
+        }
+
+        /**
+         * @param invalidRow
+         */
+        public void addInvalidColAggrs(final DBColumnAggregationFunctionRow invalidRow) {
+            m_invalidColAggrs.add(invalidRow);
+        }
+
     }
 
 }

@@ -47,6 +47,7 @@ package org.knime.database.node.manipulation.pivot;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -148,7 +149,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
             .loadFunctions(m_settings, DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
-        DBColumnAggregationFunctionRow invalidColAggr = null;
+        final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs = new ArrayList<>(1);
         final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
 
         usedColNames.addAll(m_config.getGroupByCols().getIncludeList());
@@ -160,11 +161,11 @@ final class DBPivotNodeModel extends DBNodeModel {
             final DataColumnSpec inputSpec = tableSpec.getColumnSpec(columnSpec.getName());
             final AggregationFunction function = row.getFunction();
             if (inputSpec == null || !inputSpec.getType().equals(columnSpec.getType())) {
-                invalidColAggr = row;
+                invalidColAggrs.add(row);
                 continue;
             }
 
-            throwExceptionIfInvalid(function);
+            validateAggregationFunction(function);
 
             if (function.hasOptionalSettings()) {
                 try {
@@ -179,7 +180,7 @@ final class DBPivotNodeModel extends DBNodeModel {
             m_aggregationFunction2Use.add(row);
         }
 
-        errorHandling(invalidColAggr);
+        errorHandling(invalidColAggrs);
 
         DBDataPortObjectSpec resultSpec;
         try {
@@ -190,13 +191,14 @@ final class DBPivotNodeModel extends DBNodeModel {
         return new PortObjectSpec[]{resultSpec};
     }
 
-    private void throwExceptionIfInvalid(final AggregationFunction function) throws InvalidSettingsException {
+    private void validateAggregationFunction(final AggregationFunction function) throws InvalidSettingsException {
         if (function instanceof InvalidAggregationFunction) {
             throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
         }
     }
 
-    private void errorHandling(final DBColumnAggregationFunctionRow invalidColAggr) throws InvalidSettingsException {
+    private void errorHandling(final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs)
+        throws InvalidSettingsException {
 
         if (m_aggregationFunction2Use.isEmpty()) {
             throw new InvalidSettingsException("No aggregation columns selected.");
@@ -210,8 +212,8 @@ final class DBPivotNodeModel extends DBNodeModel {
             setWarningMessage("No grouping column included. Aggregate complete table");
         }
 
-        if (invalidColAggr != null) {
-            setWarningMessage("Aggregation functions ignored due to incompatible columns.");
+        if (!invalidColAggrs.isEmpty()) {
+            setWarningMessage(invalidColAggrs.size() + " aggregation functions ignored due to incompatible columns.");
         }
 
     }

@@ -92,7 +92,7 @@ public class DBPatternAggregationFunctionPanel extends
     DBAbstractAggregationPanel<DBAggregationFunction, DBPatternAggregationFunctionTableModel,
                                DBPatternAggregationFunctionRow, String> {
 
-    private static final int REGEX_SIZE = 45;
+    private static final int REGEXP_SIZE = 45;
 
     /** This field holds all columns of the input table. */
     private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
@@ -246,8 +246,8 @@ public class DBPatternAggregationFunctionPanel extends
         columnModel.getColumn(0).setCellEditor(new DBPatternTableCellEditor());
         columnModel.getColumn(1)
             .setCellRenderer(new BooleanCellRenderer("Tick if the pattern is a regular expression"));
-        columnModel.getColumn(1).setMinWidth(REGEX_SIZE);
-        columnModel.getColumn(1).setMaxWidth(REGEX_SIZE);
+        columnModel.getColumn(1).setMinWidth(REGEXP_SIZE);
+        columnModel.getColumn(1).setMaxWidth(REGEXP_SIZE);
         m_aggregationFunctionCellEditor = new DBPatternAggregationFunctionRowTableCellEditor(null);
         columnModel.getColumn(2).setCellEditor(m_aggregationFunctionCellEditor);
         columnModel.getColumn(2).setCellRenderer(new AggregationFunctionAndRowTableCellRenderer());
@@ -262,7 +262,7 @@ public class DBPatternAggregationFunctionPanel extends
      * @return the number of compatible rows
      */
     int noOfCompatibleRows(final DataType type) {
-        return getTableModel().getCompatibleRowIdxs(type).size();
+        return getTableModel().getCompatibleRowIndices(type).size();
     }
 
     /**

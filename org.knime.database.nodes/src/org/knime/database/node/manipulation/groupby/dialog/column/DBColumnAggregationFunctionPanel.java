@@ -51,6 +51,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.swing.JPopupMenu;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -82,7 +83,7 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  */
 public class DBColumnAggregationFunctionPanel extends
     DBAbstractAggregationPanel<DBAggregationFunction, DBColumnAggregationFunctionTableModel,
-                               DBColumnAggregationFunctionRow, DataColumnSpec> {
+    DBColumnAggregationFunctionRow, DataColumnSpec> {
 
     /** This field holds all columns of the input table. */
     private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
@@ -106,11 +107,7 @@ public class DBColumnAggregationFunctionPanel extends
     @Override
     protected Collection<DataType> getAllPresentTypes() {
         final List<DBColumnAggregationFunctionRow> rows = getTableModel().getRows();
-        final Set<DataType> types = new HashSet<>();
-        for (DBColumnAggregationFunctionRow row : rows) {
-            types.add(row.getColumnSpec().getType());
-        }
-        return types;
+        return rows.stream().map(r -> r.getColumnSpec().getType()).collect(Collectors.toSet());
     }
 
     /**
@@ -182,7 +179,7 @@ public class DBColumnAggregationFunctionPanel extends
      * @return the number of compatible rows
      */
     int noOfCompatibleRows(final DataType type) {
-        return getTableModel().getCompatibleRowIdxs(type).size();
+        return getTableModel().getCompatibleRowIndices(type).size();
     }
 
     /**

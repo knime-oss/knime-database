@@ -132,7 +132,7 @@ public class DBReaderNodeModel extends DBNodeModel {
         throws InvalidSettingsException {
         List<TypeConverterTableRow<SQLType>> rows = m_config.getTypeConverterModel().getRows();
 
-        DataTableSpec spec = null;
+        DataTableSpec dataTableSpec = null;
         for (int i = 0; i < rows.size(); i++) {
             TypeConverterTableRow<SQLType> row = rows.get(i);
             String knimeTypeConverterId = row.getTypeConverterId();
@@ -143,13 +143,12 @@ public class DBReaderNodeModel extends DBNodeModel {
                 throw new InvalidSettingsException(
                     String.format("Converter [%s] doesn't exists", knimeTypeConverterId));
             }
-            String columnName = row.getName();
             final DataType type = db2KnimeConverter.get().getKNIMEType();
-            spec = DefaultDBMetaDataReader.addNewColumnToTableSpec(spec, columnName, type);
+            dataTableSpec = DefaultDBMetaDataReader.addNewColumnToTableSpec(dataTableSpec, row.getName(), type);
 
         }
 
-        return spec;
+        return dataTableSpec;
     }
 
     /**

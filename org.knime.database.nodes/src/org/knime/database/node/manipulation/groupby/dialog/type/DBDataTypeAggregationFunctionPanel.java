@@ -51,6 +51,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.swing.JPopupMenu;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -107,11 +108,8 @@ public class DBDataTypeAggregationFunctionPanel extends
     @Override
     protected Collection<DataType> getAllPresentTypes() {
         final List<DBDataTypeAggregationFunctionRow> rows = getTableModel().getRows();
-        final Set<DataType> types = new HashSet<>();
-        for (DBDataTypeAggregationFunctionRow row : rows) {
-            types.add(row.getDataType());
-        }
-        return types;
+
+        return rows.stream().map(r -> r.getDataType()).collect(Collectors.toSet());
     }
 
     /**
@@ -243,7 +241,7 @@ public class DBDataTypeAggregationFunctionPanel extends
 
         final List<DataType> types = converterRegistry.getKnimeTypes();
         if (spec != null) {
-            spec.stream().map(s -> s.getType()).filter(t -> !types.contains(t)).forEach(types::add);
+            spec.stream().map(DataColumnSpec::getType).filter(t -> !types.contains(t)).forEach(types::add);
         }
         Collections.sort(types, DataTypeNameSorter.getInstance());
         return types;

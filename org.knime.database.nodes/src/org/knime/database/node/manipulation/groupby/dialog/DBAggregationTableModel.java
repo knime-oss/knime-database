@@ -72,14 +72,14 @@ public interface DBAggregationTableModel<F extends AggregationFunction, R extend
      * @param type the type to check for compatibility
      * @return indices of all rows that are compatible with the given type or an empty collection if none is compatible
      */
-    public Collection<Integer> getCompatibleRowIdxs(final DataType type);
+    public Collection<Integer> getCompatibleRowIndices(final DataType type);
 
     /**
      * @param type the type to check for compatibility
      * @return indices of all rows that are not compatible with the given type or an empty collection if all are
      *         compatible
      */
-    public Collection<Integer> getNotCompatibleRowIdxs(final DataType type);
+    public Collection<Integer> getNotCompatibleRowIndices(final DataType type);
 
     /**
      * @return the {@link AggregationFunctionProvider} might be <code>null</code>

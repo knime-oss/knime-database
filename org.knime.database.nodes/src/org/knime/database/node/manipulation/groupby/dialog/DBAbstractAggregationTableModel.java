@@ -66,8 +66,9 @@ import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider
  * @param <R> the {@link AggregationFunctionRow} implementation this {@link TableModel} operates with
  */
 public abstract class DBAbstractAggregationTableModel<F extends AggregationFunction,
-                                                      R extends AggregationFunctionRow<F>>
-    extends AbstractAggregationTableModel<F, R> implements DBAggregationTableModel<F, R> {
+        R extends AggregationFunctionRow<F>>
+        extends AbstractAggregationTableModel<F, R>
+        implements DBAggregationTableModel<F, R> {
 
     private static final long serialVersionUID = -2911426793618564643L;
 
@@ -87,8 +88,8 @@ public abstract class DBAbstractAggregationTableModel<F extends AggregationFunct
      * @return indices of all rows that are compatible with the given type or an empty collection if none is compatible
      */
     @Override
-    public Collection<Integer> getCompatibleRowIdxs(final DataType type) {
-        return getRowIdxs(true, type);
+    public Collection<Integer> getCompatibleRowIndices(final DataType type) {
+        return getRowIndices(true, type);
     }
 
     /**
@@ -97,19 +98,19 @@ public abstract class DBAbstractAggregationTableModel<F extends AggregationFunct
      *         compatible
      */
     @Override
-    public Collection<Integer> getNotCompatibleRowIdxs(final DataType type) {
-        return getRowIdxs(false, type);
+    public Collection<Integer> getNotCompatibleRowIndices(final DataType type) {
+        return getRowIndices(false, type);
     }
 
     /**
-     * @param compatible whether check for compatible or not compatible rows
+     * @param requireCompatibility whether check for compatible or not compatible rows
      * @param type the type to compatible or not compatible with
      * @return the row indexes
      */
-    protected Collection<Integer> getRowIdxs(final boolean compatible, final DataType type) {
+    protected Collection<Integer> getRowIndices(final boolean requireCompatibility, final DataType type) {
         final Collection<Integer> result = new LinkedList<>();
         for (int i = 0, length = getRowCount(); i < length; i++) {
-            if ((compatible && isCompatible(i, type)) || (!compatible && !isCompatible(i, type))) {
+            if ((requireCompatibility && isCompatible(i, type)) || (!requireCompatibility && !isCompatible(i, type))) {
                 result.add(Integer.valueOf(i));
             }
         }

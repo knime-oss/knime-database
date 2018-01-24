@@ -133,10 +133,10 @@ public abstract class DBAbstractAggregationPanel<F extends AggregationFunction,
             addTypesToMenu(menu, existingTypes);
         }
 
-        final Collection<Integer> numericIdxs = getTableModel().getCompatibleRowIdxs(DoubleCell.TYPE);
+        final Collection<Integer> numericIdxs = getTableModel().getCompatibleRowIndices(DoubleCell.TYPE);
         addSelectBasedOnTypesByIndexesIfAny(menu, numericIdxs, "Select all numerical columns");
 
-        final Collection<Integer> nonNumericIdxs = getTableModel().getNotCompatibleRowIdxs(DoubleCell.TYPE);
+        final Collection<Integer> nonNumericIdxs = getTableModel().getNotCompatibleRowIndices(DoubleCell.TYPE);
         addSelectBasedOnTypesByIndexesIfAny(menu, nonNumericIdxs, "Select all non-numerical columns");
 
     }
@@ -255,7 +255,7 @@ public abstract class DBAbstractAggregationPanel<F extends AggregationFunction,
      * @param type the type to check for compatibility
      */
     protected void selectCompatibleRows(final DataType type) {
-        final Collection<Integer> idxs = getTableModel().getCompatibleRowIdxs(type);
+        final Collection<Integer> idxs = getTableModel().getCompatibleRowIndices(type);
         updateSelection(idxs);
     }
 

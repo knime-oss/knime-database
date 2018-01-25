@@ -73,7 +73,7 @@ import org.knime.core.node.util.DataTypeListCellRenderer;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction;
-import org.knime.database.node.manipulation.groupby.dialog.DBAbstractAggregationPanel;
+import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationPanel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
@@ -83,7 +83,7 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  * @author Tobias Koetter, University of Konstanz
  */
 public class DBDataTypeAggregationFunctionPanel extends
-    DBAbstractAggregationPanel<DBAggregationFunction, DBDataTypeAggregationFunctionTableModel,
+    AbstractDBAggregationPanel<DBAggregationFunction, DBDataTypeAggregationFunctionTableModel,
     DBDataTypeAggregationFunctionRow, DataType> {
 
     /** This field holds all columns of the input table. */
@@ -117,7 +117,7 @@ public class DBDataTypeAggregationFunctionPanel extends
      */
     @Override
     protected List<DBAggregationFunction> getAggregationFunctionsForPopUpMenu() {
-        return getMethods4SelectedItems();
+        return getMethodsForSelectedItems();
     }
 
     /**
@@ -250,7 +250,7 @@ public class DBDataTypeAggregationFunctionPanel extends
     /**
      * @return a label list of all supported methods for the currently selected rows
      */
-    protected List<DBAggregationFunction> getMethods4SelectedItems() {
+    protected List<DBAggregationFunction> getMethodsForSelectedItems() {
         final int[] selectedRowIdxs = getSelectedRows();
         final Set<DataType> types = new HashSet<>(selectedRowIdxs.length);
         for (final int rowIdx : selectedRowIdxs) {

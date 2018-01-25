@@ -60,7 +60,7 @@ import org.knime.core.data.DataType;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.node.manipulation.groupby.dialog.DBAbstractAggregationTableModel;
+import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationTableModel;
 
 /**
  * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.
@@ -68,7 +68,7 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAbstractAggregation
  * @author Tobias Koetter, University of Konstanz
  */
 public class DBPatternAggregationFunctionTableModel
-    extends DBAbstractAggregationTableModel<DBAggregationFunction, DBPatternAggregationFunctionRow> {
+    extends AbstractDBAggregationTableModel<DBAggregationFunction, DBPatternAggregationFunctionRow> {
 
     private static final long serialVersionUID = 1L;
 

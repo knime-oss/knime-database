@@ -53,6 +53,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.model.DBTableName;
@@ -269,7 +270,7 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
 
         final String columns =
             Arrays.stream(new String[]{groupByColumnString, countStarColumnString, aggregationColumns})
-                .filter(s -> !s.isEmpty()).collect(Collectors.joining(", "));
+                .filter(StringUtils::isNotEmpty).collect(Collectors.joining(", "));
         return columns;
     }
 

@@ -47,7 +47,6 @@ package org.knime.database.node.manipulation.groupby;
 
 import java.sql.SQLException;
 import java.sql.SQLType;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -232,16 +231,16 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
             LOGGER.info("Could not determine table spec from database, trying to guess now", e);
             final DataTableSpec dataTableSpec = inSpec.getData().getKNIMETableSpec();
-            dbDataObject = creatingDBDataObject(session, dataTableSpec, query, exec);
+            dbDataObject = guessMetadata(session, dataTableSpec, query, exec);
         }
 
         return dbDataObject;
     }
 
-    private DBDataObject creatingDBDataObject(final DBSession session, final DataTableSpec dataTableSpec,
+    private DBDataObject guessMetadata(final DBSession session, final DataTableSpec dataTableSpec,
         final SQLQuery query, final ExecutionMonitor exec) throws InvalidSettingsException, CanceledExecutionException {
 
-        final List<DataColumnSpec> colSpecs = new ArrayList<>();
+        DataTableSpec spec = null;
 
         exec.checkCanceled();
 
@@ -250,12 +249,11 @@ final class DBGroupByNodeModel extends DBNodeModel {
             if (columnSpec == null) {
                 throw new InvalidSettingsException("Group column '" + column + "' not found in input table");
             }
-            colSpecs.add(columnSpec);
+            spec = addNewColumnToTableSpec(spec, columnSpec.getName(), columnSpec.getType());
         }
 
         if (m_config.getAddCountStar().getBooleanValue()) {
-            colSpecs.add(
-                new DataColumnSpecCreator(m_config.getCountStarColName().getStringValue(), LongCell.TYPE).createSpec());
+            spec = addNewColumnToTableSpec(spec, m_config.getCountStarColName().getStringValue(), LongCell.TYPE);
         }
 
         final ColumnNamePolicy columnNamePolicy =
@@ -276,11 +274,23 @@ final class DBGroupByNodeModel extends DBNodeModel {
             final DataType type = function.getType(dataTableSpec.getColumnSpec(columnName).getType());
 
             columnName = columnNameGenerator.createColumnName(row.getColumnSpec().getName(), row.getFunction());
-
-            colSpecs.add(new DataColumnSpecCreator(columnName, type).createSpec());
+            columnName = DataTableSpec.getUniqueColumnName(spec, columnName);
+            spec = addNewColumnToTableSpec(spec, columnName, type);
         }
 
-        return createDBDataObject(session, colSpecs, query);
+        return createDBDataObject(session, spec, query);
+    }
+
+    private DataTableSpec addNewColumnToTableSpec(final DataTableSpec spec, final String columnName,
+        final DataType type) {
+        if (spec == null) {
+            return new DataTableSpec("database", new DataColumnSpecCreator(columnName, type).createSpec());
+        } else {
+            String newColumnName = DataTableSpec.getUniqueColumnName(spec, columnName);
+            return new DataTableSpec("database", spec,
+                new DataTableSpec(new DataColumnSpecCreator(newColumnName, type).createSpec()));
+        }
+
     }
 
     private void validateRow(final DataTableSpec dataTableSpec, final DBColumnAggregationFunctionRow row,
@@ -293,10 +303,9 @@ final class DBGroupByNodeModel extends DBNodeModel {
         }
     }
 
-    private DBDataObject createDBDataObject(final DBSession session, final List<DataColumnSpec> colSpecs,
+    private DBDataObject createDBDataObject(final DBSession session, final DataTableSpec dataTableSpec,
         final SQLQuery query) {
 
-        final DataTableSpec dataTableSpec = new DataTableSpec(colSpecs.toArray(new DataColumnSpec[colSpecs.size()]));
         final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
         final DBColumn[] dbCols =
             dataTableSpec.stream().map(c -> getDBColumn(c, typeConverterRegistry)).toArray(DBColumn[]::new);

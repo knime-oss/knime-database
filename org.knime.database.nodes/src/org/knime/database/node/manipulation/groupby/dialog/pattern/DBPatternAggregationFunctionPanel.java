@@ -64,7 +64,6 @@ import javax.swing.JPopupMenu;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
-import org.apache.commons.lang3.NotImplementedException;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionAndRowTableCellRenderer;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
@@ -79,7 +78,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.core.node.util.DataColumnSpecListCellRenderer;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.node.manipulation.groupby.dialog.DBAbstractAggregationPanel;
+import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationPanel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
@@ -89,10 +88,9 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  * @author Tobias Koetter, University of Konstanz
  */
 public class DBPatternAggregationFunctionPanel extends
-    DBAbstractAggregationPanel<DBAggregationFunction, DBPatternAggregationFunctionTableModel,
-                               DBPatternAggregationFunctionRow, String> {
-
-    private static final int REGEXP_SIZE = 45;
+    AbstractDBAggregationPanel<DBAggregationFunction,
+    DBPatternAggregationFunctionTableModel,
+    DBPatternAggregationFunctionRow, String> {
 
     /** This field holds all columns of the input table. */
     private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
@@ -114,7 +112,7 @@ public class DBPatternAggregationFunctionPanel extends
      */
     @Override
     protected Collection<DataType> getAllPresentTypes() {
-        throw new NotImplementedException("This method is not implemented");
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -246,8 +244,9 @@ public class DBPatternAggregationFunctionPanel extends
         columnModel.getColumn(0).setCellEditor(new DBPatternTableCellEditor());
         columnModel.getColumn(1)
             .setCellRenderer(new BooleanCellRenderer("Tick if the pattern is a regular expression"));
-        columnModel.getColumn(1).setMinWidth(REGEXP_SIZE);
-        columnModel.getColumn(1).setMaxWidth(REGEXP_SIZE);
+        final int regexColumnWidth = 45;
+        columnModel.getColumn(1).setMinWidth(regexColumnWidth);
+        columnModel.getColumn(1).setMaxWidth(regexColumnWidth);
         m_aggregationFunctionCellEditor = new DBPatternAggregationFunctionRowTableCellEditor(null);
         columnModel.getColumn(2).setCellEditor(m_aggregationFunctionCellEditor);
         columnModel.getColumn(2).setCellRenderer(new AggregationFunctionAndRowTableCellRenderer());

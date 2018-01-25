@@ -76,13 +76,13 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
  * @param <R> the {@link AggregationFunctionRow} implementation to work with
  * @param <L> the class of the list elements the user can choose from
  */
-public abstract class DBAbstractAggregationPanel<F extends AggregationFunction,
+public abstract class AbstractDBAggregationPanel<F extends AggregationFunction,
                                                  T extends DBAggregationTableModel<F, R>,
                                                  R extends AggregationFunctionRow<?>,
                                                  L extends Object>
     extends AbstractAggregationPanel<T, R, L> {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBAbstractAggregationPanel.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBAggregationPanel.class);
 
     /**
      * @param title
@@ -91,7 +91,7 @@ public abstract class DBAbstractAggregationPanel<F extends AggregationFunction,
      * @param tableTitle
      * @param tableModel
      */
-    protected DBAbstractAggregationPanel(final String title, final String listTitle,
+    protected AbstractDBAggregationPanel(final String title, final String listTitle,
         final ListCellRenderer<? super L> cellRenderer, final String tableTitle, final T tableModel) {
         super(title, listTitle, cellRenderer, tableTitle, tableModel);
     }

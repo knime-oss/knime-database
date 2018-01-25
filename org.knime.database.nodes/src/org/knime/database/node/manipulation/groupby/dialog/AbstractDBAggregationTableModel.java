@@ -65,7 +65,7 @@ import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider
  * @param <F> the {@link AggregationFunction} implementation that aggregation panel use
  * @param <R> the {@link AggregationFunctionRow} implementation this {@link TableModel} operates with
  */
-public abstract class DBAbstractAggregationTableModel<F extends AggregationFunction,
+public abstract class AbstractDBAggregationTableModel<F extends AggregationFunction,
         R extends AggregationFunctionRow<F>>
         extends AbstractAggregationTableModel<F, R>
         implements DBAggregationTableModel<F, R> {
@@ -78,7 +78,7 @@ public abstract class DBAbstractAggregationTableModel<F extends AggregationFunct
      * @param appendMissingCol
      * @param provider
      */
-    public DBAbstractAggregationTableModel(final String[] colNames, final Class<?>[] colClasses,
+    public AbstractDBAggregationTableModel(final String[] colNames, final Class<?>[] colClasses,
         final boolean appendMissingCol, final AggregationFunctionProvider<F> provider) {
         super(colNames, colClasses, appendMissingCol, provider);
     }

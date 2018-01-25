@@ -127,7 +127,7 @@ final class DBPivotNodeModel extends DBNodeModel {
     @Override
     protected final PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
-        exec.setMessage("Retrieving metadata from database");
+        handleProgress(exec, 0.6, "Retrieving metadata from database.");
         final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
         final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec);
         final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
@@ -220,9 +220,10 @@ final class DBPivotNodeModel extends DBNodeModel {
         final DBDataObject data = inSpec.getData();
 
         try {
-            SQLQuery newQuery = createQuery(dbSession, data, exec);
+            handleProgress(exec, 0.8, "Creating query.");
+            final SQLQuery newQuery = createQuery(dbSession, data, exec);
 
-            exec.setMessage("Retrieving result specification.");
+            handleProgress(exec, 0.9, "Retrieving result specification.");
 
             final DBMetaDataReader dbmetaDataReader = dbSession.getDBMetaDataReader();
             final DBDataObject newData = dbmetaDataReader.getDBDataObject(exec, newQuery);
@@ -236,14 +237,11 @@ final class DBPivotNodeModel extends DBNodeModel {
     private SQLQuery createQuery(final DBSession dbSession, final DBDataObject data, final ExecutionMonitor exec)
         throws SQLException, CanceledExecutionException, IOException {
 
-        exec.setMessage("Getting pivot values.");
-
         final DBStatementGenerator statementGenerator = dbSession.getDBStatementGenerator();
         final SQLQuery sqlQuery = data.getQuery();
 
         final Map<DataColumnSpec, Set<Object>> pivotElements = getPivotElements(dbSession, data, exec);
 
-        exec.setProgress(0.8, "Getting aggregation methods and columns.");
         final List<String> groupByColumns = m_config.getGroupByCols().getIncludeList();
         final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
 
@@ -254,10 +252,13 @@ final class DBPivotNodeModel extends DBNodeModel {
         PivotParameters pivotParameters =
             new PivotParameters(sqlQuery, groupByColumns, pivotElements, aggregationValues, pivotColName);
 
-        exec.setProgress(0.9, "Creating query.");
-        exec.checkCanceled();
-
         return statementGenerator.createPivotStatement(pivotParameters);
+    }
+
+    private void handleProgress(final ExecutionMonitor exec, final double progress, final String message)
+        throws CanceledExecutionException {
+        exec.setProgress(progress, message);
+        exec.checkCanceled();
     }
 
     private Map<DataColumnSpec, Set<Object>> getPivotElements(final DBSession dbSession, final DBDataObject data,

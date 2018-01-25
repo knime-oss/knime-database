@@ -167,7 +167,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
     @Override
     protected final PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
-        exec.setMessage("Retrieving metadata from database");
+        handleProgress(exec, 0.6, "Retrieving metadata from database.");
         final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
         final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec, false);
         final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
@@ -180,16 +180,18 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBSession session = inSpec.getDBSession();
         final DBDataObject data = inSpec.getData();
 
-        exec.setProgress(0.8, "Creating query.");
-        exec.checkCanceled();
-
+        handleProgress(exec, 0.8, "Creating query.");
         final SQLQuery newQuery = createQuery(data.getQuery(), session.getDBStatementGenerator());
 
-        exec.setProgress(0.9, "Retrieving result specification.");
-        exec.checkCanceled();
-
+        handleProgress(exec, 0.9, "Retrieving result specification.");
         final DBDataObject newData = getDBDataObject(inSpec, newQuery, checkRetrieveMetadata, exec);
         return new DBDataPortObjectSpec(session.getID(), newData);
+    }
+
+    private void handleProgress(final ExecutionMonitor exec, final double progress, final String message)
+        throws CanceledExecutionException {
+        exec.setProgress(progress, message);
+        exec.checkCanceled();
     }
 
     private SQLQuery createQuery(final SQLQuery query, final DBStatementGenerator generator)

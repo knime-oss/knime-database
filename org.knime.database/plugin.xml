@@ -3,6 +3,11 @@
 <plugin>
    <extension-point id="DBDriverLocator" name="DBDriverLocator" schema="schema/DBDriverLocator.exsd"/>
    <extension-point id="DBAgentProvider" name="DBAgentProvider" schema="schema/DBAgentProvider.exsd"/>
+   <extension-point id="DBAggregationFunctionLocator" name="DBAggregationFunctionLocator"
+                    schema="schema/DBAggregationFunctionLocator.exsd"/>
+   
+   <!-- ********************************** DB Port Objects ********************************** -->
+   
    <extension
          point="org.knime.core.PortType">
       <portType
@@ -32,6 +37,50 @@
             specClass="org.knime.database.port.DBDataPortObjectSpec"
             specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
       </portType>
+   </extension>
+
+   <!-- ********************************** DB Aggregation Functions ********************************** -->
+
+   <extension
+        point="org.knime.database.DBAggregationFunctionLocator">
+   
+      <!-- ************************** Common Functions ************************** -->
+      
+      <!-- AvgDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.AvgDBAggregationFunction$Factory"
+            dbTypes="any"/>
+      
+      <!-- CountDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction$Factory"
+            dbTypes="any"/>
+
+      <!-- FirstDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.FirstDBAggregationFunction$Factory"
+            dbTypes="any"/>
+      
+      <!-- LastDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.LastDBAggregationFunction$Factory"
+            dbTypes="any"/>
+            
+      <!-- MaxDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction$Factory"
+            dbTypes="any"/>
+            
+      <!-- MinDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction$Factory"
+            dbTypes="any"/>
+            
+      <!-- SumDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.SumDBAggregationFunction$Factory"
+            dbTypes="any"/>
+                  
    </extension>
 
 </plugin>

@@ -18,12 +18,11 @@
 
 package org.knime.database.extension.postgres;
 
-import org.knime.core.data.StringValue;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DefaultDBAgent;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
@@ -35,33 +34,6 @@ import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
 import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
 import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
 import org.knime.database.dialect.pivot.PivotStatementGenerator;
-import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
-import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
-import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.BitAndDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.BitOrDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.CorrDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.CovarPopDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.CovarSampDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.RegrAvgXDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.RegrAvgYDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.RegrCountDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.RegrInterceptDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.RegrR2DBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.RegrSXXDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.RegrSXYDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.RegrSYYDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.RegrSlopeDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.StdDevPopDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.StdDevSampDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.postgresql.ArrayAggDBAggregationFunction;
 
 /**
  *
@@ -103,25 +75,8 @@ public class PostgresAgentFactory implements DBAgentFactory {
         final DBWriter dbWriter = new DefaultDBWriter(agentParameters.getConnectionProvider(),
             agentParameters.getKnimedbProperties(), typeConverterRegistry, statementGenerator, postgresWriterExecutor);
 
-        final DBAggregationFunctionRegistry functionRegistry =
-            new DefaultDBAggregationFunctionRegistry(statementManipulator, new ArrayAggDBAggregationFunction.Factory(),
-                new AvgDistinctDBAggregationFunction.Factory(), new BitAndDBAggregationFunction.Factory(),
-                new BitOrDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
-                new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
-                new SumDistinctDBAggregationFunction.Factory(),
-                new GroupConcatDBAggregationFunction.Factory("STRING_AGG", StringValue.class),
-                new CorrDBAggregationFunction.Factory(), new CovarPopDBAggregationFunction.Factory(),
-                new CovarSampDBAggregationFunction.Factory(), new RegrAvgXDBAggregationFunction.Factory(),
-                new RegrAvgYDBAggregationFunction.Factory(), new RegrCountDBAggregationFunction.Factory(),
-                new RegrInterceptDBAggregationFunction.Factory(), new RegrR2DBAggregationFunction.Factory(),
-                new RegrSlopeDBAggregationFunction.Factory(), new RegrSXXDBAggregationFunction.Factory(),
-                new RegrSXYDBAggregationFunction.Factory(), new RegrSYYDBAggregationFunction.Factory(),
-                new StdDevPopDBAggregationFunction.Factory(), new StdDevSampDBAggregationFunction.Factory(),
-                new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
-
         return builder.withTypeConverterRegistry(typeConverterRegistry).withDbStatementManipulator(statementManipulator)
-            .withDbStatementGenerator(statementGenerator).withDbWriter(dbWriter)
-            .withDbAggregationFunctionRegistry(functionRegistry).build();
+            .withDbStatementGenerator(statementGenerator).withDbWriter(dbWriter).build();
     }
 
 }

@@ -20,9 +20,9 @@ package org.knime.database.extension.sqlite;
 
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DefaultDBAgent;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.metadata.DBMetadataProvider;
@@ -36,15 +36,6 @@ import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
 import org.knime.database.dialect.impl.pivot.DefaultPivotStatementGenerator;
 import org.knime.database.dialect.pivot.PivotStatementGenerator;
-import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
-import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
-import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.sqlite.TotalDBAggregationFunction;
 
 /**
  *
@@ -88,15 +79,9 @@ public class SQLiteAgentFactory implements DBAgentFactory {
         final DBMetadataProvider dbMetadataProvider =
             new DefaultDBMetadataProvider(executionMonitor -> new SQLiteDBMetadata(dbMetaDataReader, executionMonitor));
 
-        final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
-            statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
-            new CountDistinctDBAggregationFunction.Factory(), new GroupConcatDBAggregationFunction.Factory(),
-            new MaxDBAggregationFunction.Factory(), new MinDBAggregationFunction.Factory(),
-            new SumDistinctDBAggregationFunction.Factory(), new TotalDBAggregationFunction.Factory());
-
         return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
             .withTypeConverterRegistry(typeConverterRegistry).withDbMetaDataReader(dbMetaDataReader)
-            .withDbMetadataProvider(dbMetadataProvider).withDbAggregationFunctionRegistry(functionRegistry).build();
+            .withDbMetadataProvider(dbMetadataProvider).build();
     }
 
 }

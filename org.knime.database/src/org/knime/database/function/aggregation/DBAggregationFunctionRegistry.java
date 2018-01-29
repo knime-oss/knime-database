@@ -18,9 +18,7 @@
 
 package org.knime.database.function.aggregation;
 
-import java.util.Collection;
-
-import org.knime.database.function.aggregation.impl.InvalidDBAggregationFunction;
+import org.knime.database.DBType;
 
 /**
  *
@@ -31,20 +29,10 @@ public interface DBAggregationFunctionRegistry {
     /**
      * Returns a list if all aggregation functions that the current database supports.
      *
-     * @return {@link Collection} of all supported {@link DBAggregationFunction}s
+     * @param dbType the database type to get compatible aggregation functions for.
+     * @return the {@link DBAggregationFunctionSet} of all supported {@link DBAggregationFunction}s
      * @since 2.11
      */
-    public Collection<DBAggregationFunction> getAggregationFunctions();
-
-    /**
-     * Returns the aggregation function with the given id, if the current database supports it. Otherwise a
-     * {@link InvalidDBAggregationFunction} is returned.
-     *
-     * @param id the id as returned by {@link DBAggregationFunction#getId()}
-     * @return the {@link DBAggregationFunction} for the given name or an instance of the
-     *         {@link InvalidDBAggregationFunction} that has the given id
-     * @since 2.11
-     */
-    public DBAggregationFunction getAggregationFunction(final String id);
+    public DBAggregationFunctionSet getAggregationFunctions(final DBType dbType);
 
 }

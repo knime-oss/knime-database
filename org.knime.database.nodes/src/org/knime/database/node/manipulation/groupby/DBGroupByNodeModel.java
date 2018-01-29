@@ -78,10 +78,9 @@ import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.dialect.impl.ColumnNamePolicy;
 import org.knime.database.dialect.impl.groupby.DefaultGroupByColumnNameGenerator;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.model.DBColumn;
-import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.model.impl.DefaultDBColumn;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.GroupByUIAggregationFunctionParameters;
@@ -124,9 +123,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DataTableSpec tableSpec = dbSpec.getData().getKNIMETableSpec();
         final DBSession session = dbSpec.getDBSession();
 
-        final DBAggregationFunctionRegistry aggregationFunctionRegistry = session.getAggregationFunctionRegistry();
         final DBAggregationFunctionProvider functionProvider =
-            new DBAggregationFunctionProvider(aggregationFunctionRegistry);
+            new DBAggregationFunctionProvider(session.getAggregationFunctions());
 
         final List<String> includedGroupByCols = m_config.getGroupByCols().getIncludeList();
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
@@ -237,8 +235,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
         return dbDataObject;
     }
 
-    private DBDataObject guessMetadata(final DBSession session, final DataTableSpec dataTableSpec,
-        final SQLQuery query, final ExecutionMonitor exec) throws InvalidSettingsException, CanceledExecutionException {
+    private DBDataObject guessMetadata(final DBSession session, final DataTableSpec dataTableSpec, final SQLQuery query,
+        final ExecutionMonitor exec) throws InvalidSettingsException, CanceledExecutionException {
 
         DataTableSpec spec = null;
 
@@ -260,19 +258,11 @@ final class DBGroupByNodeModel extends DBNodeModel {
             ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
         final GroupByColumnNameGenerator columnNameGenerator = new DefaultGroupByColumnNameGenerator(columnNamePolicy);
 
-        final DBAggregationFunctionRegistry functionRegistry = session.getAggregationFunctionRegistry();
-
         for (final DBColumnAggregationFunctionRow row : m_aggregationFunction2Use) {
-
             exec.checkCanceled();
-
             String columnName = row.getColumnSpec().getName();
             validateRow(dataTableSpec, row, columnName);
-
-            final String methodId = row.getFunction().getId();
-            final DBAggregationFunction function = functionRegistry.getAggregationFunction(methodId);
-            final DataType type = function.getType(dataTableSpec.getColumnSpec(columnName).getType());
-
+            final DataType type = row.getFunction().getType(dataTableSpec.getColumnSpec(columnName).getType());
             columnName = columnNameGenerator.createColumnName(row.getColumnSpec().getName(), row.getFunction());
             columnName = DataTableSpec.getUniqueColumnName(spec, columnName);
             spec = addNewColumnToTableSpec(spec, columnName, type);

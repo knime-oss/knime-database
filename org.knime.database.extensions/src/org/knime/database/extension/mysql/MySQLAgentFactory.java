@@ -20,9 +20,9 @@ package org.knime.database.extension.mysql;
 
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DefaultDBAgent;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.metadata.DBMetadataProvider;
@@ -36,21 +36,6 @@ import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
 import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
 import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
 import org.knime.database.dialect.pivot.PivotStatementGenerator;
-import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
-import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
-import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.BitAndDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.BitOrDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.BitXOrDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.StdDevPopDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.StdDevSampDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction;
 
 /**
  *
@@ -94,18 +79,8 @@ public class MySQLAgentFactory implements DBAgentFactory {
         final DBStatementGenerator statementGenerator =
             new DefaultDBStatementGenerator(statementManipulator, pivotStatementGenerator);
 
-        final DBAggregationFunctionRegistry functionRegistry = new DefaultDBAggregationFunctionRegistry(
-            statementManipulator, new AvgDistinctDBAggregationFunction.Factory(),
-            new BitAndDBAggregationFunction.Factory(), new BitOrDBAggregationFunction.Factory(),
-            new BitXOrDBAggregationFunction.Factory(), new CountDistinctDBAggregationFunction.Factory(),
-            new GroupConcatDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
-            new MinDBAggregationFunction.Factory(), new StdDevPopDBAggregationFunction.Factory(),
-            new StdDevSampDBAggregationFunction.Factory(), new SumDistinctDBAggregationFunction.Factory(),
-            new VarPopDBAggregationFunction.Factory(), new VarSampDBAggregationFunction.Factory());
-
         return builder.withDbStatementManipulator(statementManipulator).withTypeConverterRegistry(typeConverterRegistry)
-            .withDbAggregationFunctionRegistry(functionRegistry).withDbMetadataProvider(dbMetadataProvider)
-            .withDbStatementGenerator(statementGenerator).build();
+            .withDbMetadataProvider(dbMetadataProvider).withDbStatementGenerator(statementGenerator).build();
     }
 
 }

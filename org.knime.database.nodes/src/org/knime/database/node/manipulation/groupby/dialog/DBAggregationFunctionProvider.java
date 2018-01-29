@@ -62,7 +62,7 @@ import org.apache.commons.lang3.StringEscapeUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.function.aggregation.impl.DBAggregationFunctionLabelComparator;
 
 /**
@@ -72,13 +72,13 @@ import org.knime.database.function.aggregation.impl.DBAggregationFunctionLabelCo
  */
 public class DBAggregationFunctionProvider implements AggregationFunctionProvider<DBAggregationFunction> {
 
-    private final DBAggregationFunctionRegistry m_aggregationFunctionRegistry;
+    private final DBAggregationFunctionSet m_aggregationFunctions;
 
     /**
-     * @param aggregationFunctionRegistry
+     * @param aggregationFunctions
      */
-    public DBAggregationFunctionProvider(final DBAggregationFunctionRegistry aggregationFunctionRegistry) {
-        m_aggregationFunctionRegistry = aggregationFunctionRegistry;
+    public DBAggregationFunctionProvider(final DBAggregationFunctionSet aggregationFunctions) {
+        m_aggregationFunctions = aggregationFunctions;
     }
 
     /**
@@ -87,7 +87,7 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
     @Override
     public List<DBAggregationFunction> getCompatibleFunctions(final DataType type, final boolean sorted) {
         final Collection<DBAggregationFunction> aggregationFunctions =
-            m_aggregationFunctionRegistry.getAggregationFunctions();
+            m_aggregationFunctions.getFunctions();
         final List<DBAggregationFunction> compatible = new ArrayList<>(aggregationFunctions.size());
         for (DBAggregationFunction function : aggregationFunctions) {
             if (type == null || function.isCompatible(type)) {
@@ -105,7 +105,7 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     @Override
     public DBAggregationFunction getFunction(final String id) {
-        return m_aggregationFunctionRegistry.getAggregationFunction(id);
+        return m_aggregationFunctions.getFunction(id);
     }
 
     /**
@@ -113,9 +113,7 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
      */
     @Override
     public DBAggregationFunction getDefaultFunction(final DataType type) {
-        final Collection<DBAggregationFunction> aggregationFunctions =
-            m_aggregationFunctionRegistry.getAggregationFunctions();
-        for (DBAggregationFunction function : aggregationFunctions) {
+        for (DBAggregationFunction function : m_aggregationFunctions.getFunctions()) {
             if (function.isCompatible(type)) {
                 return function;
             }

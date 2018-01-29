@@ -48,16 +48,23 @@
  */
 package org.knime.database;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
 /**
  * Type of database e.g. Oracle, MySQL, etc.
- * 
+ *
  * @author Tobias Koetter, KNIME
  */
 public class DBType {
 
-    public static final DBType DEFAULT = new DBType("default", "Any Database");
+    public static final DBType ANY = new DBType("any", "Any Database");
+
+    public static final DBType DEFAULT = new DBType("default", "Default Database");
 
     public static final DBType H2 = new DBType("h2", "H2");
 
@@ -69,9 +76,14 @@ public class DBType {
 
     public static final DBType MY_SQL = new DBType("mysql", "MySQL");
 
-    public static final DBType SQL_LITE = new DBType("sqllite", "SQLite");
+    public static final DBType SQL_LITE = new DBType("sqlite", "SQLite");
 
     public static final DBType IBM_DB2 = new DBType("db2", "IBM Db2");
+
+    /**
+     * DBTypes which is encoded into a String should be separated by this symbol
+     */
+    private static final String SPLITTER = ",";
 
     private final String m_name;
 
@@ -93,6 +105,29 @@ public class DBType {
         Validate.notBlank(name);
         m_name = name;
         m_description = description;
+    }
+
+    /**
+     * Parse sting of comma separated DB types and return them as a set of of {@link DBType} objects
+     *
+     * @param dbTypesStr comma separated list of DB types
+     * @return the Set of {@link DBType} objects
+     */
+    public static Set<DBType> parseDBTypesString(final String dbTypesStr) {
+        final Set<DBType> result = new HashSet<>();
+
+        if (StringUtils.isBlank(dbTypesStr)) {
+            result.add(DBType.ANY);
+        } else {
+
+            for (String item : dbTypesStr.split(SPLITTER)) {
+                if (StringUtils.isNoneBlank(item)) {
+                    result.add(new DBType(item.trim()));
+                }
+            }
+        }
+
+        return Collections.unmodifiableSet(result);
     }
 
     /**

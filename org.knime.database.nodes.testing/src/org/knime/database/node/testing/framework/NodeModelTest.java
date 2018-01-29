@@ -39,13 +39,18 @@ import org.mockito.Mockito;
  *
  * @author Viktor Buria, KNIME
  */
-public abstract class NodeModelTest<M extends NodeModel> extends NodeTest<M> {
+public abstract class NodeModelTest<M extends NodeModel> {
 
-    protected M m_nodeModel;
+
+    private final NodeFactory<M> m_nodeFactory = createNodeFactory();
 
     private NodeModelInvoker m_nodeModelInvoker;
 
+    protected M m_nodeModel;
+
     protected ExecutionContext m_context;
+
+    protected abstract NodeFactory<M> createNodeFactory();
 
     @After
     public void tearDownNode() throws Throwable {

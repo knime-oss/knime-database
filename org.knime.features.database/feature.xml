@@ -735,14 +735,14 @@ propagated with or for interoperation with KNIME.
          version="0.0.0"/>
 
    <plugin
-         id="org.knime.database.agents"
+         id="org.knime.database.extensions"
          download-size="0"
          install-size="0"
          version="0.0.0"
          unpack="false"/>
 
    <plugin
-         id="org.knime.database.agents.oracle"
+         id="org.knime.database.extensions.oracle"
          download-size="0"
          install-size="0"
          version="0.0.0"
@@ -761,7 +761,7 @@ propagated with or for interoperation with KNIME.
          version="0.0.0"/>
 
    <plugin
-         id="org.knime.database.agents.db2"
+         id="org.knime.database.extensions.db2"
          download-size="0"
          install-size="0"
          version="0.0.0"

@@ -38,13 +38,13 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.DBType;
+import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
-import org.knime.database.api.structure.DBStructureManipulator;
+import org.knime.database.dialect.CreateTableParameters;
+import org.knime.database.dialect.DBKey;
 import org.knime.database.model.impl.DBTableName;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
-import org.knime.database.structure.CreateTableParameters;
-import org.knime.database.structure.DBKey;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
@@ -384,9 +384,9 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
         throws CanceledExecutionException, SQLException {
 
-        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-        final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-        final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[]{userIdColumn, userNameColumn};
+        final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
+        final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
+        final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
 
         final CreateTableParameters tableParameters =
             CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();

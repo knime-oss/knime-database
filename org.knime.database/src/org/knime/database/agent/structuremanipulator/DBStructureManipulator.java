@@ -44,28 +44,53 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2017. dec. 12. (Mor_Kalla): created
+ *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.api.statement.pivot;
+package org.knime.database.agent.structuremanipulator;
 
-import java.util.List;
+import java.sql.SQLException;
 
-import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.structuremanipulator.impl.DropTableParameters;
+import org.knime.database.dialect.CreateTableParameters;
+import org.knime.database.model.impl.DBTableName;
 
 /**
- * Interface to name columns of pivot table
+ * Interface that provides methods to manipulate objects in the DB e.g. by executing DDL statements such as creat or
+ * drop table statements.
  *
- * @author Mor_Kalla
+ * @author Tobias Koetter, KNIME
  */
-public interface PivotColumnNameGenerator {
+public interface DBStructureManipulator {
 
     /**
-     * @param origName Column name
-     * @param function Aggregation function
-     * @param values Pivot values
-     * @return columnName
+     * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
+     * @param parameters {@link DropTableParameters} that describes the table that should be deleted
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
      */
-    public String createColumnName(final String origName, final DBAggregationFunction function,
-        final List<Object> values);
+    void dropTable(ExecutionMonitor executionMonitor, DropTableParameters parameters)
+        throws CanceledExecutionException, SQLException;
+
+    /**
+     * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
+     * @param parameters {@link CreateTableParameters} contains required information to create new DB table
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
+     */
+    void createTable(ExecutionMonitor executionMonitor, CreateTableParameters parameters)
+        throws CanceledExecutionException, SQLException;
+
+    /**
+     * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
+     * @param table the {@link DBTableName} that describes the table that should be created
+     * @param sql the {@link SQLQuery} that should be used to create the table
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
+     */
+    void createTableAsSelect(ExecutionMonitor executionMonitor, DBTableName table, SQLQuery sql)
+        throws CanceledExecutionException, SQLException;
 
 }

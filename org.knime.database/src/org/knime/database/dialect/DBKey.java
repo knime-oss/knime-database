@@ -44,24 +44,94 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 21, 2017 (Tobias): created
+ *   Dec 23, 2015 (budiyanto): created
  */
-package org.knime.database.api.statement;
+package org.knime.database.dialect;
 
-import org.knime.database.SQLQuery;
-import org.knime.database.structure.CreateTableParameters;
+import java.util.Set;
 
 /**
- * Interface that provides methods to create a new DB table.
- * 
- * @author Tobias Koetter, KNIME
+ * Class to represent a key in database
+ *
+ * @author Budi Yanto, KNIME.com
+ * @since 3.3
  */
-public interface DBTableStatementCreator {
+public class DBKey {
+
+    /** Name of the key **/
+    private String m_name;
+
+    /** Columns used to define the key **/
+    private Set<DBColumn> m_columns;
+
+    /** Attribute to indicate whether the key is primary key or not **/
+    private boolean m_primaryKey;
 
     /**
-     * @param parameters the instance of {@link CreateTableParameters} class
-     * @return the {@link SQLQuery} that creates a new table
+     * Creates a new instance of DBKey
+     *
+     * @param name name of the key
+     * @param columns columns used to define the key
+     * @param primaryKey true if the key is a primary key, otherwise false
      */
-    SQLQuery getCreateTableStatment(CreateTableParameters parameters);
+    public DBKey(final String name, final Set<DBColumn> columns, final boolean primaryKey) {
+        m_name = name;
+        m_columns = columns;
+        m_primaryKey = primaryKey;
+    }
+
+    /**
+     * Returns the name of the key
+     *
+     * @return the name
+     */
+    public String getName() {
+        return m_name;
+    }
+
+    /**
+     * Sets the name of the key
+     *
+     * @param name the name to set
+     */
+    public void setName(final String name) {
+        m_name = name;
+    }
+
+    /**
+     * Returns the columns that define the key
+     *
+     * @return the columns
+     */
+    public Set<DBColumn> getColumns() {
+        return m_columns;
+    }
+
+    /**
+     * Sets the columns to define the key
+     *
+     * @param columns the columns to set
+     */
+    public void setColumns(final Set<DBColumn> columns) {
+        m_columns = columns;
+    }
+
+    /**
+     * Returns true if the key is a primary key, otherwise returns false
+     *
+     * @return true if the key is a primary key, otherwise false
+     */
+    public boolean isPrimaryKey() {
+        return m_primaryKey;
+    }
+
+    /**
+     * Sets to true if the key is a primary key, otherwise sets to false
+     *
+     * @param primaryKey true if the key is a primary key, otherwise false
+     */
+    public void setPrimaryKey(final boolean primaryKey) {
+        m_primaryKey = primaryKey;
+    }
 
 }

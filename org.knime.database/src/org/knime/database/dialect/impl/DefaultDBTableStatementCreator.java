@@ -46,12 +46,15 @@
  * History
  *   Oct 5, 2017 (Viktor_Buria): created
  */
-package org.knime.database.structure;
+package org.knime.database.dialect.impl;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.SQLQuery;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.DBTableStatementCreator;
+import org.knime.database.dialect.CreateTableParameters;
+import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBTableStatementCreator;
 import org.knime.database.model.impl.DBTableName;
 
 /**

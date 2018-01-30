@@ -16,12 +16,12 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.statement.groupby;
+package org.knime.database.dialect.impl.groupby;
 
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.groupby.GroupByColumnNameGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.groupby.GroupByColumnNameGenerator;
+import org.knime.database.dialect.impl.ColumnNamePolicy;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.statement.ColumnNamePolicy;
 
 /**
  *

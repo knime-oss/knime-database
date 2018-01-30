@@ -46,7 +46,7 @@
  * History
  *   Oct 11, 2017 (Viktor_Buria): created
  */
-package org.knime.database.statement;
+package org.knime.database.dialect.impl;
 
 import java.util.Arrays;
 import java.util.List;
@@ -56,16 +56,15 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.DBTableStatementCreator;
-import org.knime.database.api.statement.groupby.GroupByColumnNameGenerator;
-import org.knime.database.api.statement.groupby.GroupByParameters;
-import org.knime.database.api.statement.pivot.PivotParameters;
-import org.knime.database.api.statement.pivot.PivotStatementGenerator;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBTableStatementCreator;
+import org.knime.database.dialect.groupby.GroupByColumnNameGenerator;
+import org.knime.database.dialect.groupby.GroupByParameters;
+import org.knime.database.dialect.pivot.PivotParameters;
+import org.knime.database.dialect.pivot.PivotStatementGenerator;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.model.impl.DBTableName;
-import org.knime.database.structure.DefaultDBTableStatementCreator;
 
 /**
  *

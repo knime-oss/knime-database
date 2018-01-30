@@ -46,7 +46,7 @@
  * History
  *   Dec 23, 2015 (budiyanto): created
  */
-package org.knime.database.structure;
+package org.knime.database.dialect;
 
 /**
  * Class to represent a column in database

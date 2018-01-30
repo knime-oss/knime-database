@@ -44,94 +44,71 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 23, 2015 (budiyanto): created
+ *   Oct 6, 2017 (Viktor_Buria): created
  */
-package org.knime.database.structure;
+package org.knime.database.agent.structuremanipulator.impl;
 
-import java.util.Set;
+import java.util.Objects;
+
+import org.knime.database.model.impl.DBTableName;
 
 /**
- * Class to represent a key in database
  *
- * @author Budi Yanto, KNIME.com
- * @since 3.3
+ * @author Viktor Buria, KNIME.com
  */
-public class DBKey {
+public class DropTableParameters {
 
-    /** Name of the key **/
-    private String m_name;
+    private final DBTableName m_table;
 
-    /** Columns used to define the key **/
-    private Set<DBColumn> m_columns;
+    private final boolean m_cascade;
 
-    /** Attribute to indicate whether the key is primary key or not **/
-    private boolean m_primaryKey;
+    private final boolean m_failIfNotExists;
 
     /**
-     * Creates a new instance of DBKey
+     * Constructor
      *
-     * @param name name of the key
-     * @param columns columns used to define the key
-     * @param primaryKey true if the key is a primary key, otherwise false
+     * @param table table to drop
+     * @param cascade <code>true</code> if the CASCADE option should be used to DROP table, otherwise <code>false</code>
      */
-    public DBKey(final String name, final Set<DBColumn> columns, final boolean primaryKey) {
-        m_name = name;
-        m_columns = columns;
-        m_primaryKey = primaryKey;
+    public DropTableParameters(final DBTableName table, final boolean cascade) {
+        this(table, cascade, false);
     }
 
     /**
-     * Returns the name of the key
+     * Constructor
      *
-     * @return the name
+     * @param table table to drop
+     * @param cascade <code>true</code> if the CASCADE option should be used to drop table, otherwise <code>false</code>
+     * @param failIfNotExists <code>true</code> if operation should FAIL when the required table does not exists,
+     *            otherwise <code>false</code>
      */
-    public String getName() {
-        return m_name;
+    public DropTableParameters(final DBTableName table, final boolean cascade, final boolean failIfNotExists) {
+        Objects.requireNonNull(table);
+        m_table = table;
+        m_cascade = cascade;
+        m_failIfNotExists = failIfNotExists;
     }
 
     /**
-     * Sets the name of the key
-     *
-     * @param name the name to set
+     * @return table to drop
      */
-    public void setName(final String name) {
-        m_name = name;
+    public DBTableName getTable() {
+        return m_table;
     }
 
     /**
-     * Returns the columns that define the key
-     *
-     * @return the columns
+     * @return <code>true</code> if the CASCADE option should be used to DROP table, otherwise <code>false</code>
      */
-    public Set<DBColumn> getColumns() {
-        return m_columns;
+    public boolean isCascade() {
+        return m_cascade;
     }
 
     /**
-     * Sets the columns to define the key
-     *
-     * @param columns the columns to set
+     * @return <code>true</code> if operation should FAIL when the required table does not exists, otherwise
+     *         <code>false</code>
      */
-    public void setColumns(final Set<DBColumn> columns) {
-        m_columns = columns;
-    }
-
-    /**
-     * Returns true if the key is a primary key, otherwise returns false
-     *
-     * @return true if the key is a primary key, otherwise false
-     */
-    public boolean isPrimaryKey() {
-        return m_primaryKey;
-    }
-
-    /**
-     * Sets to true if the key is a primary key, otherwise sets to false
-     *
-     * @param primaryKey true if the key is a primary key, otherwise false
-     */
-    public void setPrimaryKey(final boolean primaryKey) {
-        m_primaryKey = primaryKey;
+    public boolean isFailIfNotExists() {
+        return m_failIfNotExists;
     }
 
 }

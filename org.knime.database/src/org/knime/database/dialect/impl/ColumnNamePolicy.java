@@ -1,6 +1,5 @@
 /*
  * ------------------------------------------------------------------------
- *
  *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
@@ -41,88 +40,71 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * ---------------------------------------------------------------------
+ * -------------------------------------------------------------------
  *
  * History
- *   Sep 21, 2017 (Tobias): created
+ *    20.11.2008 (Tobias Koetter): created
  */
-package org.knime.database.api.statement;
 
-import org.knime.database.SQLQuery;
-import org.knime.database.model.impl.DBTableName;
+package org.knime.database.dialect.impl;
+
 
 /**
- * Interface that provides basic methods to create an SQL statement e.g. identifier quoting
- * 
- * @author Tobias Koetter, KNIME
+ *  This enum defines the different aggregation column name versions.
+ *
+ * @author Tobias Koetter, University of Konstanz
  */
-public interface DBStatementManipulator {
+public enum ColumnNamePolicy {
+
+    /**Keeps the original column name.*/
+    KEEP_ORIGINAL_NAME("Keep original name(s)"),
+    /**Combines the aggregation method with the column name e.g. Avg(col1).*/
+    AGGREGATION_METHOD_COLUMN_NAME("Aggregation method (column name)"),
+    /**Combines the column name with the aggregation method e.g. col1(Avg).*/
+    COLUMN_NAME_AGGREGATION_METHOD("Column name (aggregation method)");
+
+    private final String m_label;
+
+    private ColumnNamePolicy(final String label) {
+        m_label = label;
+    }
 
     /**
-     * @param identifier the identifier to quote
-     * @return the quoted identifier
+     * @return the label of this column name policy
      */
-    String quoteIdentifier(String identifier);
+    public String getLabel() {
+        return m_label;
+    }
 
     /**
-     * @param schema the optional schema of the table
-     * @param table the table to select
-     * @return the table representation for a query including schema if present and with quoting if necessary
+     * @param label the label of the {@link ColumnNamePolicy}
+     * @return the {@link ColumnNamePolicy} with the given label
      */
-    String getSQLTableName(String schema, String table);
+    public static ColumnNamePolicy getPolicy4Label(final String label) {
+        for (final ColumnNamePolicy namePolicy : values()) {
+            if (namePolicy.getLabel().equals(label)) {
+                return namePolicy;
+            }
+        }
+        throw new IllegalArgumentException("Invalid ColumnNamePolicy label");
+    }
 
     /**
-     * @param table {@link DBTableName}
-     * @return the full name of the table that can be used in SQL statements
+     * @return the labels of all available {@link ColumnNamePolicy} options
      */
-    String getSQLTableName(DBTableName table);
+    public static String[] getPolicyLabels() {
+        final ColumnNamePolicy[] values = values();
+        final String[] labels = new String[values.length];
+        for (int i = 0, length = values.length; i < length; i++) {
+            labels[i] = values[i].getLabel();
+        }
+        return labels;
+    }
 
     /**
-     * Modifies the query so that it does not return any rows. This is usually used for just getting the result's
-     * metadata from the database.
-     *
-     * @param sql any valid SQL query
-     * @return an SQL query
+     * @return the default {@link ColumnNamePolicy}
      */
-    public SQLQuery forMetadataOnly(final SQLQuery sql);
-
-    /**
-     * Returns a random name for a temporary table.
-     *
-     * @return a random table name
-     */
-    public String getTempTableName();
-
-    /**
-     *
-     * @return terminal character
-     */
-    String terminalCharacter();
-
-    /**
-     * Enrich a name of temporary table if it is needed. For example the # symbol will be added to the name for the
-     * MSSQLServer database.
-     *
-     * @param tempTable temporary table name
-     * @return the enriched name of temporary table that can be used in SQL statements
-     */
-    String enrichTempTableName(String tempTable);
-
-    /**
-     *
-     * @return representation of TEMPORARY SQL keyword
-     */
-    String temporary();
-
-    /**
-     *
-     * @return representation of IF NOT EXISTS SQL keywords
-     */
-    String ifNotExists();
-
-    /**
-     *
-     * @return is database support IF NOT EXISTS statement
-     */
-    boolean supportsIfNotExists();
+    public static ColumnNamePolicy getDefault() {
+        return AGGREGATION_METHOD_COLUMN_NAME;
+    }
 }

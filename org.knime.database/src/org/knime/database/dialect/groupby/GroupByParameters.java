@@ -16,52 +16,58 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.api.statement.pivot;
+package org.knime.database.dialect.groupby;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
-import org.knime.core.data.DataColumnSpec;
+import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.core.util.Pair;
+import org.knime.database.model.impl.DBTableName;
 
 /**
  *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
-public class PivotParameters {
+public class GroupByParameters {
 
     private final SQLQuery m_query;
 
+    private final DBTableName m_tableName;
+
     private final List<String> m_groupByColumns;
 
-    private final Map<DataColumnSpec, Set<Object>> m_pivotElements;
+    private final boolean m_addCountStar;
+
+    private final String m_countStarColumnName;
 
     private final List<Pair<String, DBAggregationFunction>> m_aggregationValues;
 
-    private final PivotColumnNameGenerator m_pivotColName;
+    private final GroupByColumnNameGenerator m_colNameGenerator;
 
     /**
-     * Constructor for class PivotParameters.
+     * Constructor for class GroupByParameters.
      *
      * @param query
+     * @param tableName
      * @param groupByColumns
-     * @param pivotElements
+     * @param addCountStar
+     * @param countStarColumnName
      * @param aggregationValues
-     * @param pivotColName
+     * @param colNameGenerator
      */
-    public PivotParameters(final SQLQuery query, final List<String> groupByColumns,
-        final Map<DataColumnSpec, Set<Object>> pivotElements,
+    public GroupByParameters(final SQLQuery query, final DBTableName tableName, final List<String> groupByColumns,
+        final boolean addCountStar, final String countStarColumnName,
         final List<Pair<String, DBAggregationFunction>> aggregationValues,
-        final PivotColumnNameGenerator pivotColName) {
+        final GroupByColumnNameGenerator colNameGenerator) {
 
         m_query = query;
+        m_tableName = tableName;
         m_groupByColumns = groupByColumns;
-        m_pivotElements = pivotElements;
+        m_addCountStar = addCountStar;
+        m_countStarColumnName = countStarColumnName;
         m_aggregationValues = aggregationValues;
-        m_pivotColName = pivotColName;
+        m_colNameGenerator = colNameGenerator;
     }
 
     /**
@@ -72,6 +78,13 @@ public class PivotParameters {
     }
 
     /**
+     * @return the tableName
+     */
+    public DBTableName getTableName() {
+        return m_tableName;
+    }
+
+    /**
      * @return the groupByColumns
      */
     public List<String> getGroupByColumns() {
@@ -79,10 +92,17 @@ public class PivotParameters {
     }
 
     /**
-     * @return the pivotElements
+     * @return the countStar
      */
-    public Map<DataColumnSpec, Set<Object>> getPivotElements() {
-        return m_pivotElements;
+    public boolean isAddCountStar() {
+        return m_addCountStar;
+    }
+
+    /**
+     * @return the countStarColumnName
+     */
+    public String getCountStarColumnName() {
+        return m_countStarColumnName;
     }
 
     /**
@@ -93,10 +113,10 @@ public class PivotParameters {
     }
 
     /**
-     * @return the pivotColName
+     * @return the colNameGenerator
      */
-    public PivotColumnNameGenerator getPivotColName() {
-        return m_pivotColName;
+    public GroupByColumnNameGenerator getColNameGenerator() {
+        return m_colNameGenerator;
     }
 
 }

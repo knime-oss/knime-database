@@ -46,23 +46,71 @@
  * History
  *   2017. dec. 12. (Mor_Kalla): created
  */
-package org.knime.database.api.statement.pivot;
+package org.knime.database.dialect.impl.pivot;
 
-import org.knime.database.api.statement.DBStatementManipulator;
+import java.util.List;
+
+import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DoubleValue;
+import org.knime.core.node.port.database.StatementManipulator;
+import org.knime.database.dialect.DBStatementManipulator;
 
 /**
+ * This class holds pivot columns and corresponding values
  *
  * @author Mor_Kalla
  */
-public interface PivotStatementGenerator {
+public class PivotColumnData {
+
+    private final DBStatementManipulator m_statementManipulator;
+
+    private final List<DataColumnSpec> m_myCols;
+
+    private final List<Object> m_myVals;
+
     /**
-     * Returns a SQL Statement for pivoting.
+     * Constructor of class {@link PivotColumnData}
      *
-     * @param statementManipulator
-     * @param pivotParameters
-     *
-     * @return SQL query that applies pivoting to the input query
+     * @param myCols List of {@link DataColumnSpec} holding pivot values
+     * @param myVals List of pivot values
+     * @param statementManipulator The {@link StatementManipulator} to use
      */
-    public String getPivotStatement(final DBStatementManipulator statementManipulator, PivotParameters pivotParameters);
+    public PivotColumnData(final DBStatementManipulator statementManipulator, final List<DataColumnSpec> myCols,
+        final List<Object> myVals) {
+        m_statementManipulator = statementManipulator;
+        m_myCols = myCols;
+        m_myVals = myVals;
+    }
+
+    /**
+     * @return String for pivot statement
+     */
+    public String getQuery() {
+        StringBuilder buf = new StringBuilder();
+        for (int i = 0; i < m_myCols.size(); i++) {
+            if (i != 0) {
+                buf.append(" AND ");
+            }
+            final DataColumnSpec col = m_myCols.get(i);
+            buf.append(m_statementManipulator.quoteIdentifier(col.getName()));
+            buf.append("=");
+            final boolean quoteVal = !col.getType().isCompatible(DoubleValue.class);
+            if (quoteVal) {
+                buf.append("'");
+            }
+            buf.append(m_myVals.get(i));
+            if (quoteVal) {
+                buf.append("'");
+            }
+        }
+        return buf.toString();
+    }
+
+    /**
+     * @return List of values in pivot column
+     */
+    public List<Object> getValues() {
+        return m_myVals;
+    }
 
 }

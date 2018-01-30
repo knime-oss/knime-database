@@ -16,9 +16,9 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.api.statement.groupby;
+package org.knime.database.dialect.groupby;
 
-import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**

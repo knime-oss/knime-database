@@ -16,14 +16,14 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.statement.pivot;
+package org.knime.database.dialect.impl.pivot;
 
 import java.util.Iterator;
 import java.util.List;
 
-import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
+import org.knime.database.dialect.impl.ColumnNamePolicy;
+import org.knime.database.dialect.pivot.PivotColumnNameGenerator;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.statement.ColumnNamePolicy;
 
 /**
  *

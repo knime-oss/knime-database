@@ -78,11 +78,13 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.reader.DBReader;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
-import org.knime.database.api.statement.pivot.PivotParameters;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.impl.ColumnNamePolicy;
+import org.knime.database.dialect.impl.pivot.DefaultPivotColumnNameGenerator;
+import org.knime.database.dialect.pivot.PivotColumnNameGenerator;
+import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.InvalidAggregationFunction;
@@ -93,8 +95,6 @@ import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggreg
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.database.statement.ColumnNamePolicy;
-import org.knime.database.statement.pivot.DefaultPivotColumnNameGenerator;
 
 /**
  * The node model of the database pivot node

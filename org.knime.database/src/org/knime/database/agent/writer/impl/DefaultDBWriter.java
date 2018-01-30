@@ -37,10 +37,10 @@ import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.agent.writer.dml.DMLWarningListener;
-import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.dialect.DBStatementGenerator;
 import org.knime.database.model.impl.DBTableName;
 
 /**

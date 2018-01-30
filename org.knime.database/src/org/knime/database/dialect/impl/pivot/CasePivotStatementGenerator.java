@@ -46,14 +46,14 @@
  * History
  *   2017. dec. 12. (Mor_Kalla): created
  */
-package org.knime.database.statement.pivot;
+package org.knime.database.dialect.impl.pivot;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.knime.core.util.Pair;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.pivot.PivotColumnNameGenerator;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**

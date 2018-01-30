@@ -58,8 +58,8 @@ import java.util.Set;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.database.structure.DBColumn;
-import org.knime.database.structure.DBKey;
+import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBKey;
 
 /**
  * Key row element of the KeysPanel

@@ -50,7 +50,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.dialect.DBStatementManipulator;
 
 /**
  * Class that save the settings of the {@link CustomDBAggregationFuntionSettingsPanel}.

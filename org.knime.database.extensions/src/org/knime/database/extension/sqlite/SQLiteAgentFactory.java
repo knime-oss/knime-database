@@ -28,12 +28,14 @@ import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.pivot.PivotStatementGenerator;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
+import org.knime.database.dialect.impl.pivot.DefaultPivotStatementGenerator;
+import org.knime.database.dialect.pivot.PivotStatementGenerator;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
@@ -43,8 +45,6 @@ import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFu
 import org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.sqlite.TotalDBAggregationFunction;
-import org.knime.database.statement.DefaultDBStatementManipulator;
-import org.knime.database.statement.pivot.DefaultPivotStatementGenerator;
 
 /**
  *

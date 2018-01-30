@@ -44,71 +44,25 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 6, 2017 (Viktor_Buria): created
+ *   2017. dec. 12. (Mor_Kalla): created
  */
-package org.knime.database.structure;
+package org.knime.database.dialect.pivot;
 
-import java.util.Objects;
-
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.dialect.DBStatementManipulator;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Mor_Kalla
  */
-public class DropTableParameters {
-
-    private final DBTableName m_table;
-
-    private final boolean m_cascade;
-
-    private final boolean m_failIfNotExists;
-
+public interface PivotStatementGenerator {
     /**
-     * Constructor
+     * Returns a SQL Statement for pivoting.
      *
-     * @param table table to drop
-     * @param cascade <code>true</code> if the CASCADE option should be used to DROP table, otherwise <code>false</code>
-     */
-    public DropTableParameters(final DBTableName table, final boolean cascade) {
-        this(table, cascade, false);
-    }
-
-    /**
-     * Constructor
+     * @param statementManipulator
+     * @param pivotParameters
      *
-     * @param table table to drop
-     * @param cascade <code>true</code> if the CASCADE option should be used to drop table, otherwise <code>false</code>
-     * @param failIfNotExists <code>true</code> if operation should FAIL when the required table does not exists,
-     *            otherwise <code>false</code>
+     * @return SQL query that applies pivoting to the input query
      */
-    public DropTableParameters(final DBTableName table, final boolean cascade, final boolean failIfNotExists) {
-        Objects.requireNonNull(table);
-        m_table = table;
-        m_cascade = cascade;
-        m_failIfNotExists = failIfNotExists;
-    }
-
-    /**
-     * @return table to drop
-     */
-    public DBTableName getTable() {
-        return m_table;
-    }
-
-    /**
-     * @return <code>true</code> if the CASCADE option should be used to DROP table, otherwise <code>false</code>
-     */
-    public boolean isCascade() {
-        return m_cascade;
-    }
-
-    /**
-     * @return <code>true</code> if operation should FAIL when the required table does not exists, otherwise
-     *         <code>false</code>
-     */
-    public boolean isFailIfNotExists() {
-        return m_failIfNotExists;
-    }
+    public String getPivotStatement(final DBStatementManipulator statementManipulator, PivotParameters pivotParameters);
 
 }

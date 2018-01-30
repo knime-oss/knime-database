@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.knime.core.node.NodeLogger;
-import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;

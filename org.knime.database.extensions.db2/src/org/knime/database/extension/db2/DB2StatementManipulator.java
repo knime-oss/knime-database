@@ -18,7 +18,7 @@
 package org.knime.database.extension.db2;
 
 import org.knime.database.KNIMEDBProperties;
-import org.knime.database.statement.DefaultDBStatementManipulator;
+import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
 
 /**
  *

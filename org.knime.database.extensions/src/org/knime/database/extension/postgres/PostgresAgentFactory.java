@@ -27,11 +27,14 @@ import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.impl.DefaultDBAgent;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.pivot.PivotStatementGenerator;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
+import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
+import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
+import org.knime.database.dialect.pivot.PivotStatementGenerator;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
@@ -59,9 +62,6 @@ import org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggre
 import org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.postgresql.ArrayAggDBAggregationFunction;
-import org.knime.database.statement.DefaultDBStatementGenerator;
-import org.knime.database.statement.DefaultDBStatementManipulator;
-import org.knime.database.statement.pivot.CasePivotStatementGenerator;
 
 /**
  *

@@ -81,7 +81,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.TableColumnModel;
 
-import org.knime.database.structure.DBColumn;
+import org.knime.database.dialect.DBColumn;
 
 /**
  * Panel used to define key settings for table creator

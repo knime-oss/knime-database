@@ -46,11 +46,11 @@
  * History
  *   Sep 21, 2017 (Tobias): created
  */
-package org.knime.database.api.statement;
+package org.knime.database.dialect;
 
 import org.knime.database.SQLQuery;
-import org.knime.database.api.statement.groupby.GroupByParameters;
-import org.knime.database.api.statement.pivot.PivotParameters;
+import org.knime.database.dialect.groupby.GroupByParameters;
+import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.model.impl.DBTableName;
 
 /**

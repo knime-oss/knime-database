@@ -49,10 +49,10 @@
 package org.knime.database.extension.mssql;
 
 import org.knime.database.SQLQuery;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.pivot.PivotStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
+import org.knime.database.dialect.pivot.PivotStatementGenerator;
 import org.knime.database.model.impl.DBTableName;
-import org.knime.database.statement.DefaultDBStatementGenerator;
 
 /**
  *

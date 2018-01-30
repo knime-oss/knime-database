@@ -24,9 +24,12 @@ import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.impl.DefaultDBAgent;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.pivot.PivotStatementGenerator;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
+import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
+import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
+import org.knime.database.dialect.pivot.PivotStatementGenerator;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
@@ -43,9 +46,6 @@ import org.knime.database.function.aggregation.impl.functions.VarPopDBAggregatio
 import org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.h2.BoolOrDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.h2.SelectivtyDBAggregationFunction;
-import org.knime.database.statement.DefaultDBStatementGenerator;
-import org.knime.database.statement.DefaultDBStatementManipulator;
-import org.knime.database.statement.pivot.CasePivotStatementGenerator;
 
 /**
  *

@@ -46,7 +46,7 @@
  * History
  *   Sep 27, 2017 (Viktor_Buria): created
  */
-package org.knime.database.structure;
+package org.knime.database.agent.structuremanipulator.impl;
 
 import static java.util.Objects.requireNonNull;
 
@@ -60,11 +60,12 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentParameters;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.DBTableStatementCreator;
-import org.knime.database.api.structure.DBStructureManipulator;
+import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.dialect.CreateTableParameters;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBTableStatementCreator;
 import org.knime.database.model.impl.DBTableName;
 import org.knime.database.util.closeable.AutoRollback;
 import org.knime.database.util.closeable.AutoSetAutoCommit;

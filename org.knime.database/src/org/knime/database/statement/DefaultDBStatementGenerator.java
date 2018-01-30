@@ -53,6 +53,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.model.DBTableName;
@@ -217,36 +218,13 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
     @Override
     public SQLQuery createGroupByStatement(final GroupByParameters groupByParameters) {
 
+        final List<String> groupByColumns = groupByParameters.getGroupByColumns();
         final String tableName = groupByParameters.getTableName().getName();
         final String query = groupByParameters.getQuery().getQuery();
-        final List<String> groupByColumns = groupByParameters.getGroupByColumns();
-        final List<Pair<String, DBAggregationFunction>> aggValues = groupByParameters.getAggregationValues();
-        final GroupByColumnNameGenerator columnNameGenerator = groupByParameters.getColNameGenerator();
 
-        final String groupByColumnString =
-            groupByColumns.stream().map(m_statementManipulator::quoteIdentifier).collect(Collectors.joining(", "));
+        final String columns = getGroupByColumns(groupByParameters);
 
-        String countStarColumnString = "";
-        if (groupByParameters.isAddCountStar()) {
-            countStarColumnString =
-                "COUNT(*) AS " + m_statementManipulator.quoteIdentifier(groupByParameters.getCountStarColumnName());
-        }
-
-        final String aggregationColumns =
-            aggValues.stream().map(p -> columnNameGenerator.createGroupByAggregationColumnName(m_statementManipulator,
-                tableName, p.getFirst(), p.getSecond())).collect(Collectors.joining(", "));
-
-        StringBuilder columnBuilder = new StringBuilder(groupByColumnString);
-
-        if (!countStarColumnString.isEmpty()) {
-            columnBuilder.append(", ").append(countStarColumnString);
-        }
-
-        if (!aggregationColumns.isEmpty()) {
-            columnBuilder.append(", ").append(aggregationColumns);
-        }
-
-        StringBuilder builder = new StringBuilder("SELECT " + columnBuilder.toString() + " FROM (" + query + ") ");
+        StringBuilder builder = new StringBuilder(String.format("SELECT %s FROM (%s) ", columns, query));
 
         //we add this hack since google big query requires the AS here but Oracle for example does not supports it
         //final boolean appendAs = connection.getDriver().toLowerCase().contains("googlebigquery");
@@ -257,6 +235,9 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
         //        }
         builder.append(m_statementManipulator.quoteIdentifier(tableName));
 
+        final String groupByColumnString =
+            groupByColumns.stream().map(m_statementManipulator::quoteIdentifier).collect(Collectors.joining(", "));
+
         if (!groupByColumns.isEmpty()) {
             builder.append(" GROUP BY ");
             builder.append(groupByColumnString);
@@ -264,6 +245,33 @@ public class DefaultDBStatementGenerator implements DBStatementGenerator {
 
         SQLQuery groupByQuery = new SQLQuery(builder.toString());
         return groupByQuery;
+    }
+
+    private String getGroupByColumns(final GroupByParameters groupByParameters) {
+
+        final List<String> groupByColumns = groupByParameters.getGroupByColumns();
+        final List<Pair<String, DBAggregationFunction>> aggValues = groupByParameters.getAggregationValues();
+        final String tableName = groupByParameters.getTableName().getName();
+
+        final String groupByColumnString =
+            groupByColumns.stream().map(m_statementManipulator::quoteIdentifier).collect(Collectors.joining(", "));
+
+        String countStarColumnString = "";
+        if (groupByParameters.isAddCountStar()) {
+            countStarColumnString =
+                "COUNT(*) AS " + m_statementManipulator.quoteIdentifier(groupByParameters.getCountStarColumnName());
+        }
+
+        final GroupByColumnNameGenerator columnNameGenerator = groupByParameters.getColNameGenerator();
+
+        final String aggregationColumns =
+            aggValues.stream().map(p -> columnNameGenerator.createGroupByAggregationColumnName(m_statementManipulator,
+                tableName, p.getFirst(), p.getSecond())).collect(Collectors.joining(", "));
+
+        final String columns =
+            Arrays.stream(new String[]{groupByColumnString, countStarColumnString, aggregationColumns})
+                .filter(StringUtils::isNotEmpty).collect(Collectors.joining(", "));
+        return columns;
     }
 
     /**

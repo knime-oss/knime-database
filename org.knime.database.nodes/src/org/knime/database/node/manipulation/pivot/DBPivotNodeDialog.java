@@ -58,8 +58,6 @@ import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 import org.knime.base.data.aggregation.dialogutil.column.AggregationColumnPanel;
 import org.knime.base.node.preproc.groupby.ColumnNamePolicy;
@@ -159,15 +157,8 @@ final class DBPivotNodeDialog extends NodeDialogPane {
     private JPanel createGroupByColumnsPanel(final SettingsModelFilterString groupByCols) {
         m_groupCol.setIncludeTitle(" Group column(s) ");
         m_groupCol.setExcludeTitle(" Available column(s) ");
-        //we are only interested in showing the invalid include columns
         m_groupCol.setShowInvalidIncludeColumns(true);
-        groupByCols.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(final ChangeEvent e) {
-                //remove all group columns from the aggregation column list
-                changeColumnsInAggregation();
-            }
-        });
+        groupByCols.addChangeListener(e -> changeColumnsInAggregation());
         final JPanel groupColPanel = m_groupCol.getComponentPanel();
         groupColPanel.setLayout(new GridLayout(1, 1));
         groupColPanel
@@ -178,15 +169,8 @@ final class DBPivotNodeDialog extends NodeDialogPane {
     private JPanel createPivotColumnsPanel(final SettingsModelFilterString pivotCols) {
         m_pivotCol.setIncludeTitle(" Pivot column(s) ");
         m_pivotCol.setExcludeTitle(" Available column(s) ");
-        //we are only interested in showing the invalid include columns
         m_pivotCol.setShowInvalidIncludeColumns(true);
-        pivotCols.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(final ChangeEvent e) {
-                //remove all pivot columns from the aggregation column list
-                changeColumnsInAggregation();
-            }
-        });
+        pivotCols.addChangeListener(e -> changeColumnsInAggregation());
         final JPanel pivotColPanel = m_pivotCol.getComponentPanel();
         pivotColPanel.setLayout(new GridLayout(1, 1));
         pivotColPanel

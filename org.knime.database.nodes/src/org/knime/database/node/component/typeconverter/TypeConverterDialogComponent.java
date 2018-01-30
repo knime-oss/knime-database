@@ -54,7 +54,6 @@ import static org.knime.database.node.component.typeconverter.TypeConverterTable
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 
-import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.TableColumn;
@@ -93,9 +92,8 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
     public TypeConverterDialogComponent(final SettingsModelTypeConverter model,
         final TypeConverterHelper<T, CT> typeConverterHelper) {
         super(model);
+        getComponentPanel().setLayout(new BorderLayout());
         m_typeConverterHelper = typeConverterHelper;
-
-        final JPanel panel = new JPanel(new BorderLayout());
 
         m_table = new JTable(model.getTableModel());
         m_table.setPreferredScrollableViewportSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
@@ -111,9 +109,8 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
         sqlTypeColumn.setCellRenderer(new ConvertToTypeCellRenderer(typeConverterHelper));
 
         final JScrollPane scrollPane = new JScrollPane(m_table);
-        panel.add(scrollPane);
 
-        getComponentPanel().add(panel);
+        getComponentPanel().add(scrollPane);
     }
 
     /**

@@ -45,23 +45,19 @@
  */
 package org.knime.database.node.manipulation.groupby.dialog.column;
 
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
-import javax.swing.JMenu;
-import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
 import org.knime.base.data.aggregation.ColumnAggregator;
-import org.knime.base.data.aggregation.dialogutil.AbstractAggregationPanel;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionAndRowTableCellRenderer;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
@@ -69,16 +65,14 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.collection.CollectionCellFactory;
-import org.knime.core.data.def.DoubleCell;
-import org.knime.core.data.def.StringCell;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.core.node.util.DataColumnSpecListCellRenderer;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction;
+import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationPanel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
@@ -88,9 +82,8 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  * @author Tobias Koetter, University of Konstanz
  */
 public class DBColumnAggregationFunctionPanel extends
-    AbstractAggregationPanel<DBColumnAggregationFunctionTableModel, DBColumnAggregationFunctionRow, DataColumnSpec> {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBColumnAggregationFunctionPanel.class);
+    AbstractDBAggregationPanel<DBAggregationFunction, DBColumnAggregationFunctionTableModel,
+    DBColumnAggregationFunctionRow, DataColumnSpec> {
 
     /** This field holds all columns of the input table. */
     private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
@@ -103,153 +96,26 @@ public class DBColumnAggregationFunctionPanel extends
      * {@inheritDoc}
      */
     @Override
-    protected JPopupMenu createTablePopupMenu() {
-        final JPopupMenu menu = new JPopupMenu();
-        final JMenuItem invalidRowsMenu = createInvalidRowsSelectionMenu();
-        if (invalidRowsMenu != null) {
-            menu.add(invalidRowsMenu);
-            menu.addSeparator();
-        }
-        createColumnSelectionMenu(menu);
-        menu.addSeparator();
-        createAggregationSection(menu);
-        return menu;
+    protected void createColumnSelectionMenu(final JPopupMenu menu) {
+        createSelectColumnsBasedOnType(menu);
+        addSelectAllMenuItem(menu);
     }
 
     /**
-     * Adds the column selection section to the given menu. This section allows the user to select all rows that are
-     * compatible to the chosen data type at once.
-     *
-     * @param menu the menu to append the column selection section
+     * {@inheritDoc}
      */
-    private void createColumnSelectionMenu(final JPopupMenu menu) {
-        final Collection<DataType> existingTypes = getAllPresentTypes();
-        if (existingTypes.size() < 3) {
-            //create no sub menu if their are to few different types
-            for (final DataType type : existingTypes) {
-                if (type == DoubleCell.TYPE || type == StringCell.TYPE) {
-                    //skip the general and numerical types
-                    continue;
-                }
-                final JMenuItem selectCompatible = new JMenuItem("Select " + type.toString() + " columns");
-                selectCompatible.addActionListener(new ActionListener() {
-                    /**
-                     * {@inheritDoc}
-                     */
-                    @Override
-                    public void actionPerformed(final ActionEvent e) {
-                        selectCompatibleRows(type);
-                    }
-                });
-                menu.add(selectCompatible);
-            }
-        } else {
-            //create a column selection sub menu
-            final JMenu menuItem = new JMenu("Select all...");
-            final JMenuItem supportedMenu = menu.add(menuItem);
-            for (final DataType type : existingTypes) {
-                if (type == DoubleCell.TYPE) {
-                    //skip the general and numerical types
-                    continue;
-                }
-                final JMenuItem selectCompatible = new JMenuItem(type.toString() + " columns");
-                selectCompatible.addActionListener(new ActionListener() {
-                    /**
-                     * {@inheritDoc}
-                     */
-                    @Override
-                    public void actionPerformed(final ActionEvent e) {
-                        selectCompatibleRows(type);
-                    }
-                });
-                supportedMenu.add(selectCompatible);
-            }
-        }
-        //add the select numerical columns entry if they are available
-        final Collection<Integer> numericIdxs = getTableModel().getCompatibleRowIdxs(DoubleCell.TYPE);
-        if (numericIdxs != null && !numericIdxs.isEmpty()) {
-            final JMenuItem selectNoneNumerical = new JMenuItem("Select all numerical columns");
-            selectNoneNumerical.addActionListener(new ActionListener() {
-                /**
-                 * {@inheritDoc}
-                 */
-                @Override
-                public void actionPerformed(final ActionEvent e) {
-                    updateSelection(numericIdxs);
-                }
-            });
-            menu.add(selectNoneNumerical);
-        }
-        //add the select none numerical columns entry if they are available
-        final Collection<Integer> nonNumericIdxs = getTableModel().getNotCompatibleRowIdxs(DoubleCell.TYPE);
-        if (nonNumericIdxs != null && !nonNumericIdxs.isEmpty()) {
-            final JMenuItem selectNoneNumerical = new JMenuItem("Select all non-numerical columns");
-            selectNoneNumerical.addActionListener(new ActionListener() {
-                /**
-                 * {@inheritDoc}
-                 */
-                @Override
-                public void actionPerformed(final ActionEvent e) {
-                    updateSelection(nonNumericIdxs);
-                }
-            });
-            menu.add(selectNoneNumerical);
-        }
-        //add the select all columns entry
-        final JMenuItem selectAll = new JMenuItem("Select all columns");
-        selectAll.addActionListener(new ActionListener() {
-            /**
-             * {@inheritDoc}
-             */
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                getTable().selectAll();
-            }
-        });
-        menu.add(selectAll);
-    }
-
-    /**
-     * @return all {@link DataType}s with at least one row in the table
-     */
-    private Collection<DataType> getAllPresentTypes() {
+    @Override
+    protected Collection<DataType> getAllPresentTypes() {
         final List<DBColumnAggregationFunctionRow> rows = getTableModel().getRows();
-        final Set<DataType> types = new HashSet<>();
-        for (DBColumnAggregationFunctionRow row : rows) {
-            types.add(row.getColumnSpec().getType());
-        }
-        return types;
+        return rows.stream().map(r -> r.getColumnSpec().getType()).collect(Collectors.toSet());
     }
 
     /**
-     * Adds the aggregation method section to the given menu. This section allows the user to set an aggregation method
-     * for all selected columns.
-     *
-     * @param menu the menu to append the aggregation section
+     * {@inheritDoc}
      */
-    private void createAggregationSection(final JPopupMenu menu) {
-        if (getSelectedRows().length <= 0) {
-            final JMenuItem noneSelected = new JMenuItem("Select a column to change method");
-            noneSelected.setEnabled(false);
-            menu.add(noneSelected);
-            return;
-        }
-        final List<DBAggregationFunction> methodList = getMethods4SelectedItems();
-        //we need no sub menu for a single group
-        for (final DBAggregationFunction method : methodList) {
-            final JMenuItem methodItem = new JMenuItem(method.getLabel());
-            methodItem.setToolTipText(method.getDescription());
-            methodItem.addActionListener(new ActionListener() {
-                /**
-                 * {@inheritDoc}
-                 */
-                @Override
-                public void actionPerformed(final ActionEvent e) {
-                    changeAggregationMethod(method.getId());
-                }
-            });
-            menu.add(methodItem);
-        }
+    @Override
+    protected List<DBAggregationFunction> getAggregationFunctionsForPopUpMenu() {
+        return getMethodsForSelectedItems();
     }
 
     /**
@@ -307,43 +173,13 @@ public class DBColumnAggregationFunctionPanel extends
     }
 
     /**
-     * Changes the aggregation method of all selected rows to the method with the given label.
-     *
-     * @param methodId the label of the aggregation method
-     */
-    protected void changeAggregationMethod(final String methodId) {
-        final int[] selectedRows = getSelectedRows();
-        AggregationFunctionProvider<DBAggregationFunction> provider = getTableModel().getAggregationFunctionProvider();
-        if (provider != null) {
-            getTableModel().setAggregationFunction(selectedRows, provider.getFunction(methodId));
-            final Collection<Integer> idxs = new LinkedList<>();
-            for (final int i : selectedRows) {
-                idxs.add(Integer.valueOf(i));
-            }
-            updateSelection(idxs);
-        } else {
-            LOGGER.error("Aggregation function provider shouldn not be null");
-        }
-    }
-
-    /**
-     * Selects all rows that are compatible with the given type.
-     *
-     * @param type the type to check for compatibility
-     */
-    protected void selectCompatibleRows(final DataType type) {
-        final Collection<Integer> idxs = getTableModel().getCompatibleRowIdxs(type);
-        updateSelection(idxs);
-    }
-
-    /**
      * Returns the number of rows that are compatible to the given type.
      *
      * @param type the type to check for
      * @return the number of compatible rows
      */
     int noOfCompatibleRows(final DataType type) {
-        return getTableModel().getCompatibleRowIdxs(type).size();
+        return getTableModel().getCompatibleRowIndices(type).size();
     }
 
     /**
@@ -441,7 +277,7 @@ public class DBColumnAggregationFunctionPanel extends
     /**
      * @return a label list of all supported methods for the currently selected rows
      */
-    protected List<DBAggregationFunction> getMethods4SelectedItems() {
+    protected List<DBAggregationFunction> getMethodsForSelectedItems() {
         final int[] selectedColumns = getSelectedRows();
         final Set<DataType> types = new HashSet<>(selectedColumns.length);
         for (final int row : selectedColumns) {
@@ -468,4 +304,5 @@ public class DBColumnAggregationFunctionPanel extends
         }
         return new DBColumnAggregationFunctionRow(colSpec, defaultFunction);
     }
+
 }

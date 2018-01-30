@@ -53,7 +53,6 @@ import java.sql.SQLException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.structuremanipulator.impl.DropTableParameters;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.model.impl.DefaultDBTable;
 

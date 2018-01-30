@@ -46,7 +46,7 @@
  * History
  *   Oct 6, 2017 (Viktor_Buria): created
  */
-package org.knime.database.agent.structuremanipulator.impl;
+package org.knime.database.agent.structuremanipulator;
 
 import java.util.Objects;
 

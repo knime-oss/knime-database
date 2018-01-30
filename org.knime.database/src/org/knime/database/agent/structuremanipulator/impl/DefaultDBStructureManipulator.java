@@ -61,6 +61,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
+import org.knime.database.agent.structuremanipulator.DropTableParameters;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBStatementGenerator;

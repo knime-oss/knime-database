@@ -28,7 +28,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
-import org.knime.database.agent.structuremanipulator.impl.DropTableParameters;
+import org.knime.database.agent.structuremanipulator.DropTableParameters;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBKey;

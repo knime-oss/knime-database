@@ -86,7 +86,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private final DBStatementGenerator m_statementGenerator;
 
-    private final DBTableStatementCreator m_statmentCreator;
+    private final DBTableStatementCreator m_statementCreator;
 
     /**
      * Constructor
@@ -105,8 +105,8 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         m_connectionProvider = sessionParameters.getConnectionProvider();
         m_statementManipulator = statementManipulator;
         m_statementGenerator = statementGenerator;
-        m_statmentCreator = statementGenerator.getDBTableStatementCreator();
-        requireNonNull(m_statmentCreator);
+        m_statementCreator = statementGenerator.getDBTableStatementCreator();
+        requireNonNull(m_statementCreator);
     }
 
     /**
@@ -150,7 +150,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 return;
             }
 
-            final SQLQuery query = m_statmentCreator.getCreateTableStatment(parameters);
+            final SQLQuery query = m_statementCreator.getCreateTableStatment(parameters);
             try (final Statement statement = connection.createStatement()) {
                 LOGGER.debug("Executing SQL statement \"" + query.getQuery() + "\"");
                 statement.execute(query.getQuery());

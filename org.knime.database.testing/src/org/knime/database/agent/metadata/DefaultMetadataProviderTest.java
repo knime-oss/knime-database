@@ -30,7 +30,7 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBKey;
 import org.knime.database.model.DBMetadata;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -62,7 +62,7 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            final DBTableName table = new DBTableName("users", "");
+            final DefaultDBTable table = new DefaultDBTable("users", "");
             final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
             final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
             final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};

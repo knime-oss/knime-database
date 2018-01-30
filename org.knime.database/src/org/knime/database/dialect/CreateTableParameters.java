@@ -48,7 +48,7 @@
  */
 package org.knime.database.dialect;
 
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  * Container object for collecting data to create a new table in a database. A Builder design pattern has been used to
@@ -58,7 +58,7 @@ import org.knime.database.model.impl.DBTableName;
  */
 public final class CreateTableParameters {
 
-    private final DBTableName m_table;
+    private final DefaultDBTable m_table;
 
     private final DBColumn[] m_columns;
 
@@ -78,11 +78,11 @@ public final class CreateTableParameters {
      * @param keys keys of the table
      * @return new instance of Builder
      */
-    public static Builder builder(final DBTableName table, final DBColumn[] columns, final DBKey[] keys) {
+    public static Builder builder(final DefaultDBTable table, final DBColumn[] columns, final DBKey[] keys) {
         return new Builder(table, columns, keys);
     }
 
-    private CreateTableParameters(final DBTableName table, final DBColumn[] columns, final DBKey[] keys,
+    private CreateTableParameters(final DefaultDBTable table, final DBColumn[] columns, final DBKey[] keys,
         final boolean temporary, final boolean ifNotExists, final String additionalSQLStatement) {
         if (columns == null || columns.length == 0) {
             throw new IllegalArgumentException("At least one column must be defined");
@@ -98,7 +98,7 @@ public final class CreateTableParameters {
     /**
      * @return table name to create
      */
-    public DBTableName getTableName() {
+    public DefaultDBTable getTableName() {
         return m_table;
     }
 
@@ -144,7 +144,7 @@ public final class CreateTableParameters {
      */
     public static final class Builder {
 
-        private final DBTableName m_table;
+        private final DefaultDBTable m_table;
 
         private final DBColumn[] m_columns;
 
@@ -156,7 +156,7 @@ public final class CreateTableParameters {
 
         private String m_additionalSQLStatement;
 
-        private Builder(final DBTableName table, final DBColumn[] columns, final DBKey[] keys) {
+        private Builder(final DefaultDBTable table, final DBColumn[] columns, final DBKey[] keys) {
             m_table = table;
             m_columns = columns;
             m_keys = keys;

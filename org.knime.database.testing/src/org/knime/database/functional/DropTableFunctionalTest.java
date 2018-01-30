@@ -32,7 +32,7 @@ import org.knime.database.agent.structuremanipulator.impl.DropTableParameters;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBKey;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -53,7 +53,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
             final String userTable = "user_table";
-            final DBTableName table = new DBTableName(userTable, "");
+            final DefaultDBTable table = new DefaultDBTable(userTable, "");
             final CreateTableParameters tableParameters = createTableParameters(table);
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
@@ -72,7 +72,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private CreateTableParameters createTableParameters(final DBTableName table) {
+    private CreateTableParameters createTableParameters(final DefaultDBTable table) {
         final DBColumn[] dbColumns = new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
 
         return CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
@@ -84,7 +84,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
             final String userTable = "user_table";
-            final DBTableName table = new DBTableName(userTable, "");
+            final DefaultDBTable table = new DefaultDBTable(userTable, "");
             final CreateTableParameters tableParameters = createTableParameters(table);
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
@@ -109,7 +109,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
             final String userTable = "user_table";
-            final DBTableName table = new DBTableName(userTable, "");
+            final DefaultDBTable table = new DefaultDBTable(userTable, "");
             final CreateTableParameters tableParameters = createTableParameters(table);
 
             final ExecutionMonitor executionMonitor = Mockito.spy(new ExecutionMonitor());
@@ -135,7 +135,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
             final String userTable = "user_table";
-            final DBTableName table = new DBTableName(userTable, "");
+            final DefaultDBTable table = new DefaultDBTable(userTable, "");
 
             final ExecutionMonitor executionMonitor = Mockito.spy(new ExecutionMonitor());
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
@@ -157,7 +157,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
             final String userTable = "user_table";
-            final DBTableName table = new DBTableName(userTable, "");
+            final DefaultDBTable table = new DefaultDBTable(userTable, "");
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();

@@ -57,7 +57,7 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -86,7 +86,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-            DBTableName table = new DBTableName("dailyincome");
+            DefaultDBTable table = new DefaultDBTable("dailyincome");
 
             DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
@@ -130,7 +130,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-            DBTableName table = new DBTableName("dailyincome");
+            DefaultDBTable table = new DefaultDBTable("dailyincome");
 
             DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
@@ -174,7 +174,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-            DBTableName table = new DBTableName("dailyincome");
+            DefaultDBTable table = new DefaultDBTable("dailyincome");
 
             DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
@@ -232,7 +232,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-            DBTableName table = new DBTableName("dailyincome");
+            DefaultDBTable table = new DefaultDBTable("dailyincome");
 
             DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
@@ -284,7 +284,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         }
     }
 
-    private void insertData(final CloseableDBSession session, final DBTableName table, final ExecutionMonitor executionMonitor)
+    private void insertData(final CloseableDBSession session, final DefaultDBTable table, final ExecutionMonitor executionMonitor)
         throws IOException, SQLException, CanceledExecutionException, ExecutionException {
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
         final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());

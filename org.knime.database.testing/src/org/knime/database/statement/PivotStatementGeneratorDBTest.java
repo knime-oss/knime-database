@@ -59,7 +59,7 @@ import org.knime.database.dialect.pivot.PivotColumnNameGenerator;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -88,7 +88,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-            DBTableName table = new DBTableName("dailyincome");
+            DefaultDBTable table = new DefaultDBTable("dailyincome");
             ExecutionMonitor executionMonitor = new ExecutionMonitor();
             createTable(session, executionMonitor, table);
 
@@ -137,7 +137,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-            DBTableName table = new DBTableName("dailyincome");
+            DefaultDBTable table = new DefaultDBTable("dailyincome");
             ExecutionMonitor executionMonitor = new ExecutionMonitor();
             createTable(session, executionMonitor, table);
 
@@ -198,7 +198,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private void createTable(final CloseableDBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
+    private void createTable(final CloseableDBSession session, final ExecutionMonitor executionMonitor, final DefaultDBTable table)
         throws CanceledExecutionException, SQLException {
         DBColumn[] columns =
             {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};

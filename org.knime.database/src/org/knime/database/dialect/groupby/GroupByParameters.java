@@ -23,7 +23,7 @@ import java.util.List;
 import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  *
@@ -33,7 +33,7 @@ public class GroupByParameters {
 
     private final SQLQuery m_query;
 
-    private final DBTableName m_tableName;
+    private final DefaultDBTable m_tableName;
 
     private final List<String> m_groupByColumns;
 
@@ -56,7 +56,7 @@ public class GroupByParameters {
      * @param aggregationValues
      * @param colNameGenerator
      */
-    public GroupByParameters(final SQLQuery query, final DBTableName tableName, final List<String> groupByColumns,
+    public GroupByParameters(final SQLQuery query, final DefaultDBTable tableName, final List<String> groupByColumns,
         final boolean addCountStar, final String countStarColumnName,
         final List<Pair<String, DBAggregationFunction>> aggregationValues,
         final GroupByColumnNameGenerator colNameGenerator) {
@@ -80,7 +80,7 @@ public class GroupByParameters {
     /**
      * @return the tableName
      */
-    public DBTableName getTableName() {
+    public DefaultDBTable getTableName() {
         return m_tableName;
     }
 

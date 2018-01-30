@@ -80,7 +80,7 @@ import org.knime.database.dialect.impl.groupby.DefaultGroupByColumnNameGenerator
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.model.DBColumn;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.model.impl.DefaultDBColumn;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
@@ -197,7 +197,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         throws CanceledExecutionException {
 
         final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
-        DBTableName tableName = new DBTableName("table_" + System.identityHashCode(this));
+        DefaultDBTable tableName = new DefaultDBTable("table_" + System.identityHashCode(this));
         final List<String> groupByCols = m_config.getGroupByCols().getIncludeList();
 
         final ColumnNamePolicy columnNamePolicy =

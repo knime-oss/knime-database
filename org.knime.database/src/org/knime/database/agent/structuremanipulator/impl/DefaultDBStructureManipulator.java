@@ -66,7 +66,7 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBStatementGenerator;
 import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.dialect.DBTableStatementCreator;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.util.closeable.AutoRollback;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
 
@@ -166,7 +166,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      * @return <code>true</code> if the table exists, <code>false</code> otherwise
      * @throws SQLException if an DB error occurs
      */
-    protected boolean isTableExists(final Connection connection, final DBTableName table) throws SQLException {
+    protected boolean isTableExists(final Connection connection, final DefaultDBTable table) throws SQLException {
         final NodeLogger logger = NodeLogger.getLogger(getClass());
         final String tableName = m_statementManipulator.getSQLTableName(table);
         logger.debug("Checking if table " + tableName + " exists");
@@ -187,7 +187,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      * {@inheritDoc}
      */
     @Override
-    public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DBTableName table,
+    public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
         final SQLQuery sql) throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
         try (final Connection connection = m_connectionProvider.getConnection();

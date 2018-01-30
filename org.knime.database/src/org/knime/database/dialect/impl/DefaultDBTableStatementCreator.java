@@ -55,7 +55,7 @@ import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBKey;
 import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.dialect.DBTableStatementCreator;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  * Default implementation of {@link DBTableStatementCreator} interface
@@ -107,7 +107,7 @@ public class DefaultDBTableStatementCreator implements DBTableStatementCreator {
      * @param ifNotExists <code>true</code> if the "ifNotExists" flag should be used, otherwise <code>false</code>
      * @return create table fragment
      */
-    protected String getCreateTableFragment(final DBTableName table, final boolean isTemporal,
+    protected String getCreateTableFragment(final DefaultDBTable table, final boolean isTemporal,
         final boolean ifNotExists) {
         final String tableName =
             isTemporal ? m_statementManipulator.enrichTempTableName(table.getName()) : table.getName();

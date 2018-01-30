@@ -50,7 +50,7 @@ package org.knime.database.agent.structuremanipulator.impl;
 
 import java.util.Objects;
 
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  *
@@ -58,7 +58,7 @@ import org.knime.database.model.impl.DBTableName;
  */
 public class DropTableParameters {
 
-    private final DBTableName m_table;
+    private final DefaultDBTable m_table;
 
     private final boolean m_cascade;
 
@@ -70,7 +70,7 @@ public class DropTableParameters {
      * @param table table to drop
      * @param cascade <code>true</code> if the CASCADE option should be used to DROP table, otherwise <code>false</code>
      */
-    public DropTableParameters(final DBTableName table, final boolean cascade) {
+    public DropTableParameters(final DefaultDBTable table, final boolean cascade) {
         this(table, cascade, false);
     }
 
@@ -82,7 +82,7 @@ public class DropTableParameters {
      * @param failIfNotExists <code>true</code> if operation should FAIL when the required table does not exists,
      *            otherwise <code>false</code>
      */
-    public DropTableParameters(final DBTableName table, final boolean cascade, final boolean failIfNotExists) {
+    public DropTableParameters(final DefaultDBTable table, final boolean cascade, final boolean failIfNotExists) {
         Objects.requireNonNull(table);
         m_table = table;
         m_cascade = cascade;
@@ -92,7 +92,7 @@ public class DropTableParameters {
     /**
      * @return table to drop
      */
-    public DBTableName getTable() {
+    public DefaultDBTable getTable() {
         return m_table;
     }
 

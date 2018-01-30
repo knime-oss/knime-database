@@ -41,7 +41,7 @@ import org.knime.database.datatype.converter.impl.character.DBTypeConverterStrin
 import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBKey;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -68,7 +68,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            final DBTableName table = new DBTableName("user1", "");
+            final DefaultDBTable table = new DefaultDBTable("user1", "");
             final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
             final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
             final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
@@ -119,7 +119,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            final DBTableName table = new DBTableName("user1", "");
+            final DefaultDBTable table = new DefaultDBTable("user1", "");
             final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
             final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
             final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
@@ -175,7 +175,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            final DBTableName table = new DBTableName("user1", "");
+            final DefaultDBTable table = new DefaultDBTable("user1", "");
             final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
             final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
             final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
@@ -218,7 +218,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            final DBTableName table = new DBTableName("user1", "");
+            final DefaultDBTable table = new DefaultDBTable("user1", "");
             final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
             final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
             final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};

@@ -32,7 +32,7 @@ import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
 import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
 import org.knime.database.dialect.impl.pivot.DefaultPivotStatementGenerator;
 import org.knime.database.dialect.pivot.PivotStatementGenerator;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.db.H2Database;
@@ -85,7 +85,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
         assertThat(m_database.getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
         final DBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
-        final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
+        final DefaultDBTable table = new DefaultDBTable("TEST_TABLE", "PUBLIC");
         final DropTableParameters parameters = new DropTableParameters(table, false);
 
         // when
@@ -103,7 +103,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-        final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
+        final DefaultDBTable table = new DefaultDBTable("TEST_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
         final DBKey[] keys = new DBKey[]{};
 
@@ -134,7 +134,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-        final DBTableName table = new DBTableName("TEST_TABLE", "PUBLIC");
+        final DefaultDBTable table = new DefaultDBTable("TEST_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
         final DBKey[] keys = {new DBKey("pk", new HashSet<>(Arrays.asList(columns)), true)};
         final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).build();
@@ -163,7 +163,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-        final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
+        final DefaultDBTable table = new DefaultDBTable("TEMP_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
         final DBKey[] keys = new DBKey[0];
         final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withTemporary(true).build();
@@ -183,7 +183,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-        final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
+        final DefaultDBTable table = new DefaultDBTable("TEMP_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
         final DBKey[] keys = new DBKey[0];
         final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withIfNotExists(true).build();
@@ -203,7 +203,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-        final DBTableName table = new DBTableName("TEMP_TABLE", "PUBLIC");
+        final DefaultDBTable table = new DefaultDBTable("TEMP_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
         final DBKey[] keys = new DBKey[0];
         final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withAdditionalSQLStatement("; SELECT 1").build();
@@ -223,7 +223,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(m_database.connectionProvider());
 
-        final DBTableName table = new DBTableName("CREATE_AS_SELECT_TABLE", "PUBLIC");
+        final DefaultDBTable table = new DefaultDBTable("CREATE_AS_SELECT_TABLE", "PUBLIC");
         final SQLQuery query = new SQLQuery("SELECT COL1, COL2 FROM PUBLIC.TEST_TABLE");
 
         // when

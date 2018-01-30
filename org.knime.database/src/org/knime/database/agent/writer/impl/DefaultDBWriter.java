@@ -41,7 +41,7 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  * This is the default implementation of the {@link DBWriter} interface.
@@ -167,7 +167,7 @@ public class DefaultDBWriter implements DBWriter {
      * {@inheritDoc}
      */
     @Override
-    public DMLResult insert(final ExecutionMonitor exec, final DBTableName table, final InsertParameters params)
+    public DMLResult insert(final ExecutionMonitor exec, final DefaultDBTable table, final InsertParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection()) {
@@ -194,7 +194,7 @@ public class DefaultDBWriter implements DBWriter {
      * {@inheritDoc}
      */
     @Override
-    public DMLResult update(final ExecutionMonitor exec, final DBTableName table, final UpdateParameters params)
+    public DMLResult update(final ExecutionMonitor exec, final DefaultDBTable table, final UpdateParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection()) {
@@ -222,7 +222,7 @@ public class DefaultDBWriter implements DBWriter {
      * {@inheritDoc}
      */
     @Override
-    public DMLResult merge(final ExecutionMonitor exec, final DBTableName table, final MergeParameters params)
+    public DMLResult merge(final ExecutionMonitor exec, final DefaultDBTable table, final MergeParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection()) {
@@ -253,7 +253,7 @@ public class DefaultDBWriter implements DBWriter {
      * {@inheritDoc}
      */
     @Override
-    public DMLResult delete(final ExecutionMonitor exec, final DBTableName table, final DeleteParameters params)
+    public DMLResult delete(final ExecutionMonitor exec, final DefaultDBTable table, final DeleteParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection()) {

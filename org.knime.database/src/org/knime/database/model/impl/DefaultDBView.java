@@ -24,24 +24,24 @@ import org.knime.database.model.DBView;
  *
  * @author Mor Kalla, KNIME.com
  */
-public class DBViewName extends DefaultDBColumnContainer implements DBView {
+public class DefaultDBView extends DefaultDBColumnContainer implements DBView {
 
     /**
-     * Constructor for class DBViewName.
+     * Constructor for class DefaultDBView.
      * 
      * @param viewName
      */
-    public DBViewName(final String viewName) {
+    public DefaultDBView(final String viewName) {
         super(viewName);
     }
 
     /**
-     * Constructor for class DBTableName.
+     * Constructor for class DefaultDBTable.
      *
      * @param viewName
      * @param schemaName
      */
-    public DBViewName(final String viewName, final String schemaName) {
+    public DefaultDBView(final String viewName, final String schemaName) {
         super(viewName, schemaName);
     }
 

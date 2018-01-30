@@ -24,24 +24,24 @@ import org.knime.database.model.DBTable;
  *
  * @author Mor_Kalla
  */
-public class DBTableName extends DefaultDBColumnContainer implements DBTable {
+public class DefaultDBTable extends DefaultDBColumnContainer implements DBTable {
 
     /**
-     * Constructor for class DBTableName.
+     * Constructor for class DefaultDBTable.
      *
      * @param tableName
      */
-    public DBTableName(final String tableName) {
+    public DefaultDBTable(final String tableName) {
         super(tableName);
     }
 
     /**
-     * Constructor for class DBTableName.
+     * Constructor for class DefaultDBTable.
      *
      * @param tableName
      * @param schemaName
      */
-    public DBTableName(final String tableName, final String schemaName) {
+    public DefaultDBTable(final String tableName, final String schemaName) {
         super(tableName, schemaName);
     }
 

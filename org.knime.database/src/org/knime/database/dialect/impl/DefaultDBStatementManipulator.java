@@ -23,7 +23,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  *
@@ -64,7 +64,7 @@ public class DefaultDBStatementManipulator implements DBStatementManipulator {
      * {@inheritDoc}
      */
     @Override
-    public String getSQLTableName(final DBTableName table) {
+    public String getSQLTableName(final DefaultDBTable table) {
         return getSQLTableName(table.getSchemaName(), table.getName());
     }
 

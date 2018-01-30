@@ -52,7 +52,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
 import org.knime.database.dialect.pivot.PivotStatementGenerator;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  *
@@ -70,13 +70,13 @@ public class DB2StatementGenerator extends DefaultDBStatementGenerator {
     }
 
     @Override
-    public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
+    public SQLQuery getDropTableStatement(final DefaultDBTable table, final boolean cascade) {
         // DB2 does not support the cascade option
         return super.getDropTableStatement(table, false);
     }
 
     @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
+    public SQLQuery[] getCreateTableAsSelectStatement(final DefaultDBTable table, final SQLQuery sql) {
         return new SQLQuery[]{
             new SQLQuery(String.format("CREATE TABLE %s AS (%s) WITH NO DATA",
                 m_statementManipulator.getSQLTableName(table), sql.getQuery())),

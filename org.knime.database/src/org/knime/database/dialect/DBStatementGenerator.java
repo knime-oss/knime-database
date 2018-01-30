@@ -51,7 +51,7 @@ package org.knime.database.dialect;
 import org.knime.database.SQLQuery;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.dialect.pivot.PivotParameters;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  * Interface that provides methods to create predefined complex SQL statements e.g. to create a new table.
@@ -72,22 +72,22 @@ public interface DBStatementGenerator {
      * @param table
      * @return the {@link SQLQuery} to check if a table exists
      */
-    SQLQuery getTableExistsStatement(DBTableName table);
+    SQLQuery getTableExistsStatement(DefaultDBTable table);
 
     /**
-     * @param table the {@link DBTableName} that describes the table that should be deleted
+     * @param table the {@link DefaultDBTable} that describes the table that should be deleted
      * @param cascade <code>true</code> if the cascade option should be used
      * @return the {@link SQLQuery} statement to drop the given table
      */
-    SQLQuery getDropTableStatement(DBTableName table, boolean cascade);
+    SQLQuery getDropTableStatement(DefaultDBTable table, boolean cascade);
 
     /**
-     * @param table the {@link DBTableName} name of the table to create
+     * @param table the {@link DefaultDBTable} name of the table to create
      * @param sql the {@link SQLQuery} that should be used to create the table
      * @return the array of {@link SQLQuery} statements that creates a table with the given name from the given sql
      *         query
      */
-    SQLQuery[] getCreateTableAsSelectStatement(DBTableName table, SQLQuery sql);
+    SQLQuery[] getCreateTableAsSelectStatement(DefaultDBTable table, SQLQuery sql);
 
     /**
      * @param schema the optional schema of the table
@@ -102,7 +102,7 @@ public interface DBStatementGenerator {
      * @param columnNames column names where to insert
      * @return the insert statement
      */
-    SQLQuery createInsertStatement(DBTableName table, String[] columnNames);
+    SQLQuery createInsertStatement(DefaultDBTable table, String[] columnNames);
 
     /**
      * @param table the optional schema of the table
@@ -110,14 +110,14 @@ public interface DBStatementGenerator {
      * @param whereColumns where columns in update statement
      * @return the update statement
      */
-    SQLQuery createUpdateStatement(DBTableName table, String[] setColumns, String[] whereColumns);
+    SQLQuery createUpdateStatement(DefaultDBTable table, String[] setColumns, String[] whereColumns);
 
     /**
      * @param table the optional schema of the table
      * @param whereColumns where columns in delete statement
      * @return the delete statement
      */
-    SQLQuery createDeleteStatement(DBTableName table, String[] whereColumns);
+    SQLQuery createDeleteStatement(DefaultDBTable table, String[] whereColumns);
 
     /**
      * @param pivotParameters - all parameters that need to create the pivot statement

@@ -70,7 +70,7 @@ import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.component.typeconverter.TypeConverterTableRow;
 import org.knime.database.port.DBSessionPortObject;
@@ -127,8 +127,8 @@ public class DBWriterNodeModel extends DBNodeModel {
         final DBSessionPortObject sessionPort = (DBSessionPortObject)inObjects[1];
 
         final DBSession dbSession = sessionPort.getDBSession();
-        final DBTableName tableName =
-            new DBTableName(m_config.getTableSelector().getTable(), m_config.getTableSelector().getSchema());
+        final DefaultDBTable tableName =
+            new DefaultDBTable(m_config.getTableSelector().getTable(), m_config.getTableSelector().getSchema());
         final int batchSize = m_config.getBatchSize().getIntValue();
         final boolean failOnError = m_config.getFailOnError().getBooleanValue();
 

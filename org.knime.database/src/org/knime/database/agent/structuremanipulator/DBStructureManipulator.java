@@ -55,7 +55,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.structuremanipulator.impl.DropTableParameters;
 import org.knime.database.dialect.CreateTableParameters;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  * Interface that provides methods to manipulate objects in the DB e.g. by executing DDL statements such as creat or
@@ -85,12 +85,12 @@ public interface DBStructureManipulator {
 
     /**
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBTableName} that describes the table that should be created
+     * @param table the {@link DefaultDBTable} that describes the table that should be created
      * @param sql the {@link SQLQuery} that should be used to create the table
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
-    void createTableAsSelect(ExecutionMonitor executionMonitor, DBTableName table, SQLQuery sql)
+    void createTableAsSelect(ExecutionMonitor executionMonitor, DefaultDBTable table, SQLQuery sql)
         throws CanceledExecutionException, SQLException;
 
 }

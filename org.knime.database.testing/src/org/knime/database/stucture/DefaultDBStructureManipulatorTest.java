@@ -28,7 +28,7 @@ import org.knime.database.dialect.DBKey;
 import org.knime.database.dialect.DBStatementGenerator;
 import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.dialect.DBTableStatementCreator;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.testing.framework.AbstractTest;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -83,10 +83,10 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     @Before
     public void setUp() throws SQLException {
         m_createTableParameters =
-            CreateTableParameters.builder(new DBTableName("dummy"), new DBColumn[]{new DBColumn("dummy", "number", false)}, new DBKey[0]).build();
+            CreateTableParameters.builder(new DefaultDBTable("dummy"), new DBColumn[]{new DBColumn("dummy", "number", false)}, new DBKey[0]).build();
         when(m_connectionProvider.getConnection()).thenReturn(m_connection);
         when(m_statementGenerator.getDBTableStatementCreator()).thenReturn(m_statmentCreator);
-        m_parameters = new DropTableParameters(new DBTableName("myTable"), false);
+        m_parameters = new DropTableParameters(new DefaultDBTable("myTable"), false);
         final DBAgentParameters sessionParameters = new DBAgentParameters(m_connectionProvider, m_knimedbProperties, m_transactionHandler);
         m_structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);
     }
@@ -106,8 +106,8 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     @Test(expected = SQLException.class)
     public void shouldRollback_whenDropTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
         // given
-        when(m_statementGenerator.getTableExistsStatement(any(DBTableName.class))).thenReturn(m_query);
-        when(m_statementGenerator.getDropTableStatement(any(DBTableName.class), anyBoolean())).thenReturn(m_query);
+        when(m_statementGenerator.getTableExistsStatement(any(DefaultDBTable.class))).thenReturn(m_query);
+        when(m_statementGenerator.getDropTableStatement(any(DefaultDBTable.class), anyBoolean())).thenReturn(m_query);
         when(m_connection.createStatement()).thenReturn(m_statement);
         doThrow(SQLException.class).when(m_connection).commit();
 

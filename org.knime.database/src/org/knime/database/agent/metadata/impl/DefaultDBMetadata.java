@@ -30,8 +30,8 @@ import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
-import org.knime.database.model.impl.DBTableName;
-import org.knime.database.model.impl.DBViewName;
+import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.impl.DefaultDBView;
 import org.knime.database.model.impl.DefaultDBSchema;
 
 /**
@@ -132,7 +132,7 @@ public class DefaultDBMetadata implements DBMetadata {
             while (rsTables.next()) {
                 m_executionMonitor.checkCanceled();
                 String tableName = rsTables.getString("TABLE_NAME");
-                DBTableName table = new DBTableName(tableName, schemaName);
+                DefaultDBTable table = new DefaultDBTable(tableName, schemaName);
                 table.setMetadataReader(m_metadataReader);
                 columnContainers.add(table);
             }
@@ -142,7 +142,7 @@ public class DefaultDBMetadata implements DBMetadata {
             while (rsViews.next()) {
                 m_executionMonitor.checkCanceled();
                 String viewName = rsViews.getString("TABLE_NAME");
-                DBViewName view = new DBViewName(viewName, schemaName);
+                DefaultDBView view = new DefaultDBView(viewName, schemaName);
                 view.setMetadataReader(m_metadataReader);
                 columnContainers.add(view);
             }
@@ -168,7 +168,7 @@ public class DefaultDBMetadata implements DBMetadata {
             while (rsTables.next()) {
                 m_executionMonitor.checkCanceled();
                 String tableName = rsTables.getString("TABLE_NAME");
-                DBTableName table = new DBTableName(tableName, catalogName);
+                DefaultDBTable table = new DefaultDBTable(tableName, catalogName);
                 table.setMetadataReader(m_metadataReader);
                 columnContainers.add(table);
             }
@@ -179,7 +179,7 @@ public class DefaultDBMetadata implements DBMetadata {
             while (rsViews.next()) {
                 m_executionMonitor.checkCanceled();
                 String viewName = rsViews.getString("TABLE_NAME");
-                DBViewName view = new DBViewName(viewName, catalogName);
+                DefaultDBView view = new DefaultDBView(viewName, catalogName);
                 view.setMetadataReader(m_metadataReader);
                 columnContainers.add(view);
             }

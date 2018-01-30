@@ -44,7 +44,7 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
     private final String m_schemaName;
 
     /**
-     * Constructor for class DBTableName.
+     * Constructor for {@link DefaultDBColumnContainer}.
      *
      * @param tableName
      */
@@ -53,7 +53,7 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
     }
 
     /**
-     * Constructor for class DBTableName.
+     * Constructor for {@link DefaultDBColumnContainer}.
      *
      * @param tableName
      * @param schemaName

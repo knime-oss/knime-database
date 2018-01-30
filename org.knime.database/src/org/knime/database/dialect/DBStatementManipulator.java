@@ -49,7 +49,7 @@
 package org.knime.database.dialect;
 
 import org.knime.database.SQLQuery;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  * Interface that provides basic methods to create an SQL statement e.g. identifier quoting
@@ -72,10 +72,10 @@ public interface DBStatementManipulator {
     String getSQLTableName(String schema, String table);
 
     /**
-     * @param table {@link DBTableName}
+     * @param table {@link DefaultDBTable}
      * @return the full name of the table that can be used in SQL statements
      */
-    String getSQLTableName(DBTableName table);
+    String getSQLTableName(DefaultDBTable table);
 
     /**
      * Modifies the query so that it does not return any rows. This is usually used for just getting the result's

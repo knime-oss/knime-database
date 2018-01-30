@@ -19,7 +19,7 @@ import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBKey;
 import org.knime.database.dialect.DBStatementGenerator;
 import org.knime.database.dialect.DBTableStatementCreator;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -80,7 +80,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
         final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
 
-        DBTableName tableName = new DBTableName(getTableName(), m_config.getSchema());
+        DefaultDBTable tableName = new DefaultDBTable(getTableName(), m_config.getSchema());
 
         CreateTableParameters tableParameters = CreateTableParameters.builder(tableName, columns, keys)
             .withIfNotExists(m_config.ifNotExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())
@@ -115,7 +115,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final DBColumn[] columns = m_config.getColumns().toArray(new DBColumn[0]);
         final DBKey[] keys = m_config.getKeys().toArray(new DBKey[0]);
 
-        DBTableName tableName = new DBTableName(getTableName(), m_config.getSchema());
+        DefaultDBTable tableName = new DefaultDBTable(getTableName(), m_config.getSchema());
 
         CreateTableParameters tableParameters = CreateTableParameters.builder(tableName, columns, keys)
             .withIfNotExists(m_config.ifNotExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())

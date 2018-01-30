@@ -41,7 +41,7 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBKey;
 import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -115,7 +115,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     }
 
     private void createTableAndInsertValues(final DBSession session) throws CanceledExecutionException, SQLException, ExecutionException, IOException {
-        final DBTableName table = new DBTableName("users");
+        final DefaultDBTable table = new DefaultDBTable("users");
         final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};
         final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();

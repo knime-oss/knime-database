@@ -37,7 +37,7 @@ import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBKey;
-import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -62,7 +62,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
-            final DBTableName table = new DBTableName(userTable, "");
+            final DefaultDBTable table = new DefaultDBTable(userTable, "");
             final org.knime.database.dialect.DBColumn[] dbColumns =
                 new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
 
@@ -88,7 +88,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
-            final DBTableName table = new DBTableName(tableWithPK, "");
+            final DefaultDBTable table = new DefaultDBTable(tableWithPK, "");
             final org.knime.database.dialect.DBColumn[] dbColumns =
                 new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true)};
 
@@ -130,7 +130,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
-            final DBTableName table = new DBTableName(tempTable, "");
+            final DefaultDBTable table = new DefaultDBTable(tempTable, "");
             final org.knime.database.dialect.DBColumn[] dbColumns =
                 new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true)};
 
@@ -159,7 +159,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
-            final DBTableName table = new DBTableName(userTable, "");
+            final DefaultDBTable table = new DefaultDBTable(userTable, "");
             final org.knime.database.dialect.DBColumn[] dbColumns =
                 new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true)};
 
@@ -188,7 +188,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
-            final DBTableName table = new DBTableName(oldUserTable, "");
+            final DefaultDBTable table = new DefaultDBTable(oldUserTable, "");
             final DBColumn[] dbColumns = new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
 
             final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
@@ -199,7 +199,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             Assert.assertThat(m_validator.hasTable(oldUserTable), is(TRUE));
             Assert.assertThat(m_validator.hasTable(newUserTable), is(FALSE));
 
-            final DBTableName newTable = new DBTableName(newUserTable, "");
+            final DefaultDBTable newTable = new DefaultDBTable(newUserTable, "");
 
             String queryString = DBType.MY_SQL.equals(m_type) ? "SELECT `userid`, `username` FROM `" + oldUserTable + "`"
                 : "SELECT \"userid\", \"username\" FROM \"" + oldUserTable + "\"";

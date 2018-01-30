@@ -52,7 +52,6 @@ import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.event.ActionEvent;
 import java.util.regex.Pattern;
 
 import javax.swing.JButton;
@@ -60,6 +59,7 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.border.EmptyBorder;
 
 import org.knime.database.node.component.dbrowser.filter.search.DefaultSearchFilter;
 import org.knime.database.node.component.dbrowser.filter.search.SchemaSearchFilter;
@@ -86,62 +86,65 @@ public class DBSearchFilterPanel extends JPanel {
      *
      * @param panel the metadata tree browser
      */
-    public DBSearchFilterPanel(final DBMetadataTreeBrowser panel) {
+    public DBSearchFilterPanel(final DBMetadataTreeBrowserPanel panel) {
         JLabel label = new JLabel("Search: ");
-        m_keyword.setToolTipText("Search using a keyword");
 
         m_dropDownList.setSelectedIndex(0);
         m_dropDownList.setToolTipText("Specify what to search");
-        JButton searchButton = new JButton("Search");
-        searchButton.setToolTipText("Apply search");
 
-        JButton resetButton = new JButton("Reset");
-        resetButton.setToolTipText("Reset search results");
-        resetButton.addActionListener((final ActionEvent e) -> {
-            doReset(panel);
-        });
+        m_keyword.setToolTipText("Search using a keyword");
+        m_keyword.addActionListener(e -> doSearch(panel));
 
-        searchButton.addActionListener((final ActionEvent e) -> {
-            doSearch(panel);
-        });
-
-        m_keyword.addActionListener((final ActionEvent e) -> {
-            doSearch(panel);
-        });
-
-        JPanel searchBoxContainer = new JPanel();
-        JPanel panelForm = new JPanel(new GridBagLayout());
-        searchBoxContainer.add(panelForm);
-
-        GridBagConstraints ct = new GridBagConstraints();
-        ct.insets = new Insets(0, 2, 0, 2);
-
-        ct.gridx = 0;
-        ct.gridy = 0;
-        panelForm.add(label, ct);
-
-        ct.gridx = 1;
-        ct.gridy = 0;
-        m_keyword.setPreferredSize(m_dropDownList.getPreferredSize());
-        panelForm.add(m_keyword, ct);
-        ct.gridx = 2;
-        ct.gridy = 0;
-
-        panelForm.add(m_dropDownList, ct);
-        ct.gridx = 3;
-        ct.gridy = 0;
-
-        panelForm.add(searchButton, ct);
-        ct.gridx = 4;
-        ct.gridy = 0;
-
-        panelForm.add(resetButton);
-        ct.gridx = 5;
-        ct.gridy = 0;
+        JButton searchButton = createSearchButton(panel);
+        JButton resetButton = createResetButton(panel);
+        JPanel searchPanel = createSearchPanel(label, searchButton, resetButton);
 
         setLayout(new BorderLayout());
-        add(searchBoxContainer, BorderLayout.WEST);
+        add(searchPanel, BorderLayout.NORTH);
 
+    }
+
+    private JButton createResetButton(final DBMetadataTreeBrowserPanel panel) {
+        JButton resetButton = new JButton("Reset");
+        resetButton.setToolTipText("Reset search results");
+        resetButton.addActionListener(e -> doReset(panel));
+        return resetButton;
+    }
+
+    private JButton createSearchButton(final DBMetadataTreeBrowserPanel panel) {
+        JButton searchButton = new JButton("Search");
+        searchButton.setToolTipText("Apply search");
+        searchButton.addActionListener(e -> doSearch(panel));
+        return searchButton;
+    }
+
+    private JPanel createSearchPanel(final JLabel label, final JButton searchButton, final JButton resetButton) {
+
+        JPanel panelForm = new JPanel(new GridBagLayout());
+        panelForm.setBorder(new EmptyBorder(5, 5, 5, 10));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(0, 3, 0, 3);
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        panelForm.add(label, gbc);
+
+        gbc.gridx++;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+        panelForm.add(m_keyword, gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        panelForm.add(m_dropDownList, gbc);
+
+        gbc.gridx++;
+        panelForm.add(searchButton, gbc);
+
+        gbc.gridx++;
+        panelForm.add(resetButton);
+        return panelForm;
     }
 
     /**
@@ -149,7 +152,7 @@ public class DBSearchFilterPanel extends JPanel {
      *
      * @param panel the tree browser
      */
-    private void doReset(final DBMetadataTreeBrowser panel) {
+    private void doReset(final DBMetadataTreeBrowserPanel panel) {
         panel.updateTreeFilter(null);
         m_keyword.setText("");
     }
@@ -159,7 +162,7 @@ public class DBSearchFilterPanel extends JPanel {
      *
      * @param panel the tree browser
      */
-    private void doSearch(final DBMetadataTreeBrowser panel) {
+    private void doSearch(final DBMetadataTreeBrowserPanel panel) {
         if (!m_keyword.getText().isEmpty()) {
             SearchFilter filter = null;
             Pattern regex = Pattern.compile("^.*(" + Pattern.quote(m_keyword.getText()) + ").*$",

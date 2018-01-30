@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.utility.tableselector;
 
+import java.awt.Dimension;
+
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
@@ -60,12 +62,19 @@ public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
 
     private final SettingsModelDBMetadata m_model = DBTableSelectorNodeModel.createModel();
 
-    private final DBTableSelectorDialogComponent m_comp = new DBTableSelectorDialogComponent(m_model, 0, true);
+    private final DBTableSelectorDialogComponent m_comp;
+
+    private static final int PANEL_DEFAULT_WIDTH = 720;
+
+    private static final int PANEL_DEFAULT_HEIGHT = 380;
 
     /**
      * Constructor.
      */
     public DBTableSelectorNodeDialog() {
+        m_comp = new DBTableSelectorDialogComponent(m_model, 0, true, "DB Table Selector", "Select a table",
+            "DB Table Selector Dialog");
         addDialogComponent(m_comp);
+        m_comp.getComponentPanel().setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
     }
 }

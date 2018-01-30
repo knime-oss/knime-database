@@ -49,32 +49,26 @@
 package org.knime.database.node.component.dbrowser;
 
 import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.event.ActionEvent;
-import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.SQLType;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTree;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.ToolTipManager;
 import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
-import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.SwingWorkerWithContext;
@@ -85,14 +79,13 @@ import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchema;
-import org.knime.database.model.DBTable;
-import org.knime.database.model.DBView;
 import org.knime.database.node.component.dbrowser.filter.search.EmptyNodeFilter;
 import org.knime.database.node.component.dbrowser.filter.search.FilteredDBMetadata;
 import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
 import org.knime.database.node.component.dbrowser.filter.search.TableSearchFilter;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
+import org.knime.database.node.util.DoubleOrSingleClickMouseAdapter;
 
 /**
  * The metadata tree browser. This panel contains the metadata tree browser and a refresh button to refresh the content
@@ -100,38 +93,21 @@ import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilt
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
-public class DBMetadataTreeBrowser extends JPanel {
+public class DBMetadataTreeBrowserPanel extends JPanel {
 
-    /**
-     * The property name for double clicking an object in the browser. Needed for the PropertyListener.
-     */
-    public static final String DOUBLE_CLICK_PROP_NAME = "doubleClickOk";
+    private static final boolean ALLOWS_CHILDREN = false;
 
     private static final long serialVersionUID = 1;
 
-    private static final ImageIcon TABLE_ICON =
-        new ImageIcon(DBMetadataTreeBrowser.class.getResource("icons/table.png"));
+    private static final DBObject LABEL_SCHEMA = createDBObject("SCHEMA");
 
-    private static final ImageIcon VIEW_ICON = new ImageIcon(DBMetadataTreeBrowser.class.getResource("icons/view.png"));
+    private static final DBObject LABEL_TABLE = createDBObject("TABLE");
 
-    private static final ImageIcon SCHEMA_ICON =
-        new ImageIcon(DBMetadataTreeBrowser.class.getResource("icons/schema.png"));
+    private static final DBObject LABEL_VIEW = createDBObject("VIEW");
 
-    private static final ImageIcon TABLE_CATEGORY_ICON =
-        new ImageIcon(DBMetadataTreeBrowser.class.getResource("icons/table_category.png"));
+    private static final DBObject LABEL_UNKNOWN = createDBObject("UNKNOWN");
 
-    private static final ImageIcon VIEW_CATEGORY_ICON =
-        new ImageIcon(DBMetadataTreeBrowser.class.getResource("icons/view_category.png"));
-
-    private static final DBObject SCHEMA_LABEL = createDBObject("SCHEMA");
-
-    private static final DBObject TABLE_LABEL = createDBObject("TABLE");
-
-    private static final DBObject VIEW_LABEL = createDBObject("VIEW");
-
-    private static final DBObject UNKNOWN_LABEL = createDBObject("UNKNOWN");
-
-    private static Map<SQLType, DataType> dataTypeMapping;
+    private final Map<SQLType, DataType> m_dataTypeMapping = new HashMap<>();
 
     private final JTree m_tree;
 
@@ -154,6 +130,8 @@ public class DBMetadataTreeBrowser extends JPanel {
     private final ExecutionMonitor m_executionMonitor;
 
     private final DBTypeConverterRegistry m_dbTypeConverterRegistry;
+
+    final DBMetadataTreeBrowserDialog m_parentDialog;
 
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
@@ -178,38 +156,27 @@ public class DBMetadataTreeBrowser extends JPanel {
     /**
      * Constructor for the metadata tree browser.
      *
+     * @param executionMonitor from node
      * @param metadataProvider the metadata provider
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
-     * @param executionMonitor from node
      * @param dbTypeConverterRegistry from database session data
+     * @param parentDialog the dialog that holds the panel
      */
-    public DBMetadataTreeBrowser(final DBMetadataProvider metadataProvider, final SelectionFilter selectionFilter,
-        final SelectedElementFilter selectedElementFilter, final ExecutionMonitor executionMonitor,
-        final DBTypeConverterRegistry dbTypeConverterRegistry) {
+    public DBMetadataTreeBrowserPanel(final ExecutionMonitor executionMonitor,
+        final DBMetadataProvider metadataProvider, final SelectionFilter selectionFilter,
+        final SelectedElementFilter selectedElementFilter, final DBTypeConverterRegistry dbTypeConverterRegistry,
+        final DBMetadataTreeBrowserDialog parentDialog) {
+
         super(new BorderLayout());
         m_selectionFilter = selectionFilter;
         m_selectedElementFilter = selectedElementFilter;
         m_dbmetaProvider = metadataProvider;
         m_executionMonitor = executionMonitor;
         m_dbTypeConverterRegistry = dbTypeConverterRegistry;
-        m_tree = new JTree(m_root);
-        ToolTipManager.sharedInstance().registerComponent(m_tree);
-        m_tree.setRootVisible(false);
-        m_tree.setToggleClickCount(1);
-        m_tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
-        m_tree.addMouseListener(new MouseAdapter() {
-            /** {@inheritDoc} */
-            @Override
-            public final void mouseClicked(final MouseEvent me) {
-                if (me.getClickCount() == 2) {
-                    firePropertyChange(DOUBLE_CLICK_PROP_NAME, false, true);
-                    lazyLoading();
-                }
-            }
-        });
+        m_parentDialog = parentDialog;
 
-        m_tree.setCellRenderer(new DBMetaDataTreeBrowserCellRenderer(m_selectedElementFilter));
+        m_tree = createTree();
 
         if (m_dbmetaProvider.getMetadata().isPresent() || closeWorker()) {
             m_scrollPane.setViewportView(m_tree);
@@ -220,15 +187,87 @@ public class DBMetadataTreeBrowser extends JPanel {
             fetchMetadata();
         }
 
-        m_refresh.addActionListener((final ActionEvent e) -> {
-            fetchMetadata();
-        });
+        m_refresh.addActionListener(e -> fetchMetadata());
 
-        m_scrollPane.setPreferredSize(new Dimension(100, 400));
         super.add(m_scrollPane, BorderLayout.CENTER);
         super.add(m_refresh, BorderLayout.SOUTH);
 
         super.setVisible(true);
+    }
+
+    private JTree createTree() {
+        JTree tree = new JTree(m_root);
+        ToolTipManager.sharedInstance().registerComponent(tree);
+        tree.setRootVisible(false);
+        tree.setToggleClickCount(0);
+        tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
+        tree.setCellRenderer(new DBMetaDataTreeBrowserCellRenderer(m_selectedElementFilter, m_dataTypeMapping));
+
+        tree.addMouseListener(
+            new DoubleOrSingleClickMouseAdapter(this::isOverNode, this::doubleClick, this::singleClick));
+
+        return tree;
+    }
+
+    private boolean isOverNode(final MouseEvent e) {
+        int nodeIndex = m_tree.getRowForLocation(e.getX(), e.getY());
+        return nodeIndex != -1;
+    }
+
+    private void singleClick() {
+        final DefaultMutableTreeNode node = (DefaultMutableTreeNode)m_tree.getLastSelectedPathComponent();
+
+        if (isColumnFetchingNeeded(node)) {
+            lazyLoadColumns(node);
+        } else {
+            toogleNode(node);
+        }
+    }
+
+    private void toogleNode(final DefaultMutableTreeNode node) {
+        TreePath treePath = new TreePath(node.getPath());
+        if (m_tree.isExpanded(treePath)) {
+            m_tree.collapsePath(treePath);
+        } else {
+            m_tree.expandPath(treePath);
+        }
+    }
+
+    private boolean isColumnFetchingNeeded(final DefaultMutableTreeNode node) {
+        return node.getChildCount() == 0 && node.getUserObject() instanceof DBColumnContainer;
+    }
+
+    private void lazyLoadColumns(final DefaultMutableTreeNode node) {
+
+        DefaultMutableTreeNode infoNode = new DefaultMutableTreeNode("Fetching columns...", ALLOWS_CHILDREN);
+        node.add(infoNode);
+        m_tree.expandPath(new TreePath(node.getPath()));
+
+        fetchColumnsAndUpdateNode(node, infoNode);
+    }
+
+    private void fetchColumnsAndUpdateNode(final DefaultMutableTreeNode node, final DefaultMutableTreeNode infoNode) {
+
+        SwingUtilities.invokeLater(() -> {
+            DBColumnContainer table = (DBColumnContainer)node.getUserObject();
+            Iterable<DBColumn> columns = table.fetchColumns(m_executionMonitor);
+            if (columns != null) {
+                addColumnNodes(node, columns);
+            } else {
+                DefaultMutableTreeNode errorNode =
+                    new DefaultMutableTreeNode("Error fetching columns", ALLOWS_CHILDREN);
+                node.add(errorNode);
+            }
+
+            node.remove(infoNode);
+            m_tree.expandPath(new TreePath(node.getPath()));
+            ((DefaultTreeModel)m_tree.getModel()).reload(node);
+        });
+
+    }
+
+    private void doubleClick() {
+        m_parentDialog.executeOkCommand();
     }
 
     /**
@@ -239,7 +278,8 @@ public class DBMetadataTreeBrowser extends JPanel {
     public final void updateTreeFilter(final SearchFilter filter) {
         m_tree.collapsePath(new TreePath(m_root));
         m_root.removeAllChildren();
-        dataTypeMapping = createSQLTypeToDefaultDataTypeMap();
+        m_dataTypeMapping.clear();
+        m_dataTypeMapping.putAll(createSQLTypeToDefaultDataTypeMap());
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
         final Optional<DBMetadata> dbmetadata = m_dbmetaProvider.getMetadata();
@@ -250,35 +290,15 @@ public class DBMetadataTreeBrowser extends JPanel {
             }
 
             Iterable<DBSchema> schemas = metadata.getSchemas();
-            final DefaultMutableTreeNode schemaNode = new DefaultMutableTreeNode(SCHEMA_LABEL);
-            schemaNode.setAllowsChildren(true);
+            final DefaultMutableTreeNode schemaNodes = new DefaultMutableTreeNode(LABEL_SCHEMA);
+            schemaNodes.setAllowsChildren(true);
 
             for (final DBSchema schema : schemas) {
-                DefaultMutableTreeNode schemaName;
-                if (schema.getName().isEmpty()) {
-                    schemaName = new DefaultMutableTreeNode(UNKNOWN_LABEL);
-                } else {
-                    schemaName = new DefaultMutableTreeNode(schema);
-                }
-
-                schemaName.setAllowsChildren(true);
-
-                DefaultMutableTreeNode tableNode = createChildrenNodes(TABLE_LABEL, schema.getTables());
-
-                if (tableNode.getChildCount() > 0) {
-                    schemaName.add(tableNode);
-                }
-
-                DefaultMutableTreeNode viewNode = createChildrenNodes(VIEW_LABEL, schema.getViews());
-
-                if (viewNode.getChildCount() > 0) {
-                    schemaName.add(viewNode);
-                }
-
-                schemaNode.add(schemaName);
+                final DefaultMutableTreeNode schemaNode = createSchemaNodeWithChildren(schema);
+                schemaNodes.add(schemaNode);
             }
 
-            m_root.add(schemaNode);
+            m_root.add(schemaNodes);
 
             if (filter != null) {
                 expandAllNodes();
@@ -291,6 +311,24 @@ public class DBMetadataTreeBrowser extends JPanel {
 
             m_scrollPane.setViewportView(m_tree);
         }
+    }
+
+    private DefaultMutableTreeNode createSchemaNodeWithChildren(final DBSchema schema) {
+        final DefaultMutableTreeNode schemaName =
+            new DefaultMutableTreeNode(schema.getName().isEmpty() ? LABEL_UNKNOWN : schema);
+
+        schemaName.setAllowsChildren(true);
+
+        DefaultMutableTreeNode tableNode = createChildrenNodes(LABEL_TABLE, schema.getTables());
+        if (tableNode.getChildCount() > 0) {
+            schemaName.add(tableNode);
+        }
+
+        DefaultMutableTreeNode viewNode = createChildrenNodes(LABEL_VIEW, schema.getViews());
+        if (viewNode.getChildCount() > 0) {
+            schemaName.add(viewNode);
+        }
+        return schemaName;
     }
 
     private Map<SQLType, DataType> createSQLTypeToDefaultDataTypeMap() {
@@ -315,16 +353,16 @@ public class DBMetadataTreeBrowser extends JPanel {
      */
     private DefaultMutableTreeNode createChildrenNodes(final DBObject parentNodeName,
         final Iterable<? extends DBColumnContainer> elements) {
+
         DefaultMutableTreeNode parentNode = new DefaultMutableTreeNode(parentNodeName);
         parentNode.setAllowsChildren(true);
 
-        for (final DBColumnContainer obj : elements) {
-            DefaultMutableTreeNode objName = new DefaultMutableTreeNode(obj);
-
-            if (obj.isColumnsFetchedAlready()) {
-                addColumnNodes(objName, obj.getStoredColumns(m_executionMonitor));
+        for (final DBColumnContainer columnContainer : elements) {
+            DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(columnContainer);
+            if (columnContainer.isColumnsFetchedAlready()) {
+                addColumnNodes(treeNode, columnContainer.getStoredColumns(m_executionMonitor));
             }
-            parentNode.add(objName);
+            parentNode.add(treeNode);
         }
         return parentNode;
     }
@@ -527,155 +565,6 @@ public class DBMetadataTreeBrowser extends JPanel {
         area.setEditable(false);
         area.setLineWrap(true);
         return area;
-    }
-
-    /**
-     * Do lazy loading for the table columns. This method will fetch the currently selected node in the tree and if the
-     * node is a table, load the columns.
-     */
-    private void lazyLoading() {
-        final DefaultMutableTreeNode node = (DefaultMutableTreeNode)m_tree.getLastSelectedPathComponent();
-        if (node == null) {
-            return;
-        }
-
-        // Lazy loading of table columns
-        if (node.getChildCount() == 0 && node.getUserObject() instanceof DBColumnContainer) {
-            DBColumnContainer table = (DBColumnContainer)node.getUserObject();
-            Iterable<DBColumn> columns = table.fetchColumns(m_executionMonitor);
-            if (columns != null) {
-                addColumnNodes(node, columns);
-                m_tree.expandPath(new TreePath(node.getPath()));
-            } else {
-                DefaultMutableTreeNode errorNode = new DefaultMutableTreeNode("Error fetching columns.", false);
-                node.add(errorNode);
-            }
-        }
-    }
-
-    private static class TreeItemData {
-
-        private Icon m_icon;
-
-        private String m_tooltip;
-
-        /**
-         * Constructor for class TreeItemExtraData.
-         *
-         * @param icon
-         * @param tooltip
-         */
-        public TreeItemData(final Icon icon, final String tooltip) {
-            super();
-            m_icon = icon;
-            m_tooltip = tooltip;
-        }
-
-        /**
-         * @return the icon
-         */
-        public Icon getIcon() {
-            return m_icon;
-        }
-
-        /**
-         * @return the tool tip
-         */
-        public String getTooltip() {
-            return m_tooltip;
-        }
-
-    }
-
-    private static class DBMetaDataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
-        private static final long serialVersionUID = 2873103713192152036L;
-
-        private SelectedElementFilter m_selectedElementFilter;
-
-        /**
-         * Constructor for class DBMetaDataTreeBrowserCellRenderer.
-         *
-         * @param selectedElementFilter
-         */
-        public DBMetaDataTreeBrowserCellRenderer(final SelectedElementFilter selectedElementFilter) {
-            m_selectedElementFilter = selectedElementFilter;
-        }
-
-        @Override
-        public Component getTreeCellRendererComponent(final JTree tree, final Object value, final boolean sel,
-            final boolean expanded, final boolean leaf, final int row, final boolean hasfocus) {
-
-            String text = value.toString();
-            DefaultMutableTreeNode node = (DefaultMutableTreeNode)value;
-            StringBuffer html = new StringBuffer("<html>");
-            if (node.getUserObject() instanceof DBObject) {
-                DBObject nodeObject = (DBObject)node.getUserObject();
-                if (m_selectedElementFilter.filter(nodeObject)) {
-                    html.append("<b>" + text + "</b>");
-                } else {
-                    html.append(text);
-                }
-            } else {
-                html.append(text);
-            }
-            html.append("</html>");
-
-            Component result =
-                super.getTreeCellRendererComponent(tree, html.toString(), sel, expanded, leaf, row, hasfocus);
-
-            TreeItemData treeItemData = getAdditionalTreeItemData(node.getUserObject());
-            addTooltipIfAny(treeItemData.getTooltip());
-            addNodeIconIfAny(treeItemData.getIcon());
-
-            return result;
-        }
-
-        /**
-         *
-         * @param obj the DBObject, whose icon should be returned
-         * @return the TreeItemData for the DBObject
-         */
-        private TreeItemData getAdditionalTreeItemData(final Object obj) {
-            Icon nodeIcon = null;
-            String tooltip = "";
-
-            if (obj instanceof DBObject) {
-                DBObject nodeObject = (DBObject)obj;
-                if (nodeObject instanceof DBSchema) {
-                    nodeIcon = SCHEMA_ICON;
-                } else if (nodeObject instanceof DBTable) {
-                    nodeIcon = TABLE_ICON;
-                } else if (nodeObject instanceof DBView) {
-                    nodeIcon = VIEW_ICON;
-                } else if (nodeObject instanceof DBColumn) {
-                    SQLType sqlType = ((DBColumn)nodeObject).getColumnType();
-                    DataType dataType = dataTypeMapping.getOrDefault(sqlType, DataType.getType(DataCell.class));
-                    tooltip = sqlType.getName();
-                    if (dataType != null) {
-                        nodeIcon = dataType.getIcon();
-                    }
-                }
-            } else {
-                if (obj.equals(TABLE_LABEL)) {
-                    nodeIcon = TABLE_CATEGORY_ICON;
-                } else if (obj.equals(VIEW_LABEL)) {
-                    nodeIcon = VIEW_CATEGORY_ICON;
-                }
-            }
-            return new TreeItemData(nodeIcon, tooltip);
-        }
-
-        private void addNodeIconIfAny(final Icon icon) {
-            if (icon != null) {
-                setIcon(icon);
-            }
-        }
-
-        private void addTooltipIfAny(final String tooltip) {
-            if (!tooltip.isEmpty()) {
-                setToolTipText(tooltip);
-            }
-        }
     }
 
 }

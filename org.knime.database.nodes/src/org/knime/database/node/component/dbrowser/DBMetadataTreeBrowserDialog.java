@@ -49,11 +49,9 @@
 package org.knime.database.node.component.dbrowser;
 
 import java.awt.BorderLayout;
-import java.awt.Dialog;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Frame;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -76,7 +74,13 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
     private static final long serialVersionUID = 3508901287156639856L;
 
-    private final DBMetadataTreeBrowser m_panel;
+    private static final int PANEL_DEFAULT_WIDTH = 500;
+
+    private static final int PANEL_DEFAULT_HEIGHT = 500;
+
+    private static final boolean MODAL_WINDOW = true;
+
+    private final DBMetadataTreeBrowserPanel m_panel;
 
     private DBObject m_selectedObject = null;
 
@@ -98,48 +102,54 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetadataProvider,
         final String label, final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
         final ExecutionMonitor executionMonitor, final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        super(frame);
+        super(frame, MODAL_WINDOW);
         m_selectionFilter = selectionFilter;
 
         setTitle(label);
-        setLocationRelativeTo(frame);
-
+        setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setModalityType(Dialog.DEFAULT_MODALITY_TYPE);
-        setAlwaysOnTop(true);
 
-        m_panel = new DBMetadataTreeBrowser(dbmetadataProvider, selectionFilter, selectedElementFilter,
-            executionMonitor, dbTypeConverterRegistry);
-        DBSearchFilterPanel searchFilter = new DBSearchFilterPanel(m_panel);
+        m_panel = new DBMetadataTreeBrowserPanel(executionMonitor, dbmetadataProvider, selectionFilter,
+            selectedElementFilter, dbTypeConverterRegistry, this);
 
-        add(searchFilter, BorderLayout.NORTH);
+        DBSearchFilterPanel searchFilterPanel = new DBSearchFilterPanel(m_panel);
+
+        add(searchFilterPanel, BorderLayout.NORTH);
         add(m_panel, BorderLayout.CENTER);
-        JPanel buttonPanel = new JPanel(new FlowLayout());
-        JButton okButton = new JButton("OK");
-        okButton.setActionCommand("ok");
-        okButton.addActionListener(new ButtonListener());
-        buttonPanel.add(okButton, BorderLayout.EAST);
-        JButton cancelButton = new JButton("Cancel");
-        cancelButton.setActionCommand("cancel");
-        cancelButton.addActionListener(new ButtonListener());
-        buttonPanel.add(cancelButton, BorderLayout.WEST);
 
+        JPanel buttonPanel = createControlButtonPanel();
         add(buttonPanel, BorderLayout.SOUTH);
+
         pack();
+        setLocationRelativeTo(frame);
 
     }
 
-    /**
-     * Open the dialog window and update the selected element filter.
-     *
-     * @param selectedElementFilter the new selected element filter
-     */
-    public void open(final SelectedElementFilter selectedElementFilter) {
-        m_panel.updateSelectedObject(selectedElementFilter);
-        m_selectedObject = m_panel.getSelectedObject();
-        setVisible(true);
+    private JPanel createControlButtonPanel() {
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        JButton okButton = new JButton("OK");
+        okButton.addActionListener(e -> executeOkCommand());
+        buttonPanel.add(okButton, BorderLayout.EAST);
 
-        dispose();
+        JButton cancelButton = new JButton("Cancel");
+        cancelButton.addActionListener(e -> closeDialog());
+        buttonPanel.add(cancelButton, BorderLayout.WEST);
+
+        return buttonPanel;
+    }
+
+    /**
+     * execute ok command on dialog
+     */
+    public void executeOkCommand() {
+        DBObject selectedObj = m_panel.getSelectedObject();
+        if (selectedObj != null) {
+            setSelectedObject(selectedObj);
+            closeDialog();
+        } else {
+            JOptionPane.showMessageDialog(m_panel, getSelectionFilter().getErrorMessage(), "Selection not allowed",
+                JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     /**
@@ -160,36 +170,45 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         return m_cancelledJob;
     }
 
-    private void executeOkCommand() {
-        DBObject selectedObj = m_panel.getSelectedObject();
-        if (selectedObj != null) {
-            m_selectedObject = selectedObj;
-            closeDialog();
-        } else {
-            JOptionPane.showMessageDialog(m_panel, m_selectionFilter.getErrorMessage(), "Selection not allowed",
-                JOptionPane.ERROR_MESSAGE);
-        }
+    /**
+     * @return the cancelledJob
+     */
+    public boolean isCancelledJob() {
+        return m_cancelledJob;
     }
 
-    private void closeDialog() {
-        m_cancelledJob = !m_panel.closeWorker();
+    /**
+     * @param selectedObject the selectedObject to set
+     */
+    public void setSelectedObject(final DBObject selectedObject) {
+        m_selectedObject = selectedObject;
+    }
+
+    /**
+     * @return the selectionFilter
+     */
+    public SelectionFilter getSelectionFilter() {
+        return m_selectionFilter;
+    }
+
+    /**
+     * Open the dialog window and update the selected element filter.
+     *
+     * @param selectedElementFilter the new selected element filter
+     */
+    public void open(final SelectedElementFilter selectedElementFilter) {
+        m_panel.updateSelectedObject(selectedElementFilter);
+        m_selectedObject = m_panel.getSelectedObject();
+        setVisible(true);
         dispose();
     }
 
-    private class ButtonListener implements ActionListener {
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public void actionPerformed(final ActionEvent e) {
-            if (e.getActionCommand().equals("ok")) {
-                executeOkCommand();
-            } else if (e.getActionCommand().equals("cancel")) {
-                closeDialog();
-            }
-
-        }
+    /**
+     * to close the dialog
+     */
+    public void closeDialog() {
+        m_cancelledJob = !m_panel.closeWorker();
+        dispose();
     }
 
 }

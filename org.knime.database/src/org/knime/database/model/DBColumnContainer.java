@@ -46,26 +46,36 @@
  * History
  *   Feb 21, 2017 (adewi): created
  */
-package org.knime.database.agent.metadata.model;
+package org.knime.database.model;
+
+import org.knime.core.node.ExecutionMonitor;
 
 /**
- * Interface of DBObject, which comprises all objects in databases, e.g Schema, Table, View, Column, etc.
+ * Interface for DBColumnContainer. A DBColumnContainer is a container for any DB Object that has columns.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
-public interface DBObject {
+public interface DBColumnContainer extends DBSchemaObject {
 
     /**
-     * Get the name of the object.
+     * Get the columns that have already fetched before or null.
      * 
-     * @return the object name
+     * @param executionMonitor
+     * @return an Iterable of @{DBColumn}
      */
-    String getName();
+    Iterable<DBColumn> getStoredColumns(ExecutionMonitor executionMonitor);
 
     /**
-     * {@inheritDoc}
+     * Fetch and get columns.
+     * 
+     * @param executionMonitor
+     * @return an Iterable of @{DBColumn}
      */
-    @Override
-    String toString();
+    Iterable<DBColumn> fetchColumns(ExecutionMonitor executionMonitor);
+
+    /**
+     * @return if columns were already fetched before
+     */
+    boolean isColumnsFetchedAlready();
 
 }

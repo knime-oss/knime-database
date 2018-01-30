@@ -16,12 +16,12 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.agent.metadata.impl.model;
+package org.knime.database.model.impl;
 
 import java.util.Collection;
 
-import org.knime.database.agent.metadata.model.DBColumnContainer;
-import org.knime.database.agent.metadata.model.DBSchema;
+import org.knime.database.model.DBColumnContainer;
+import org.knime.database.model.DBSchema;
 
 /**
  *

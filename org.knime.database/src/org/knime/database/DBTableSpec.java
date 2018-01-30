@@ -48,7 +48,7 @@
  */
 package org.knime.database;
 
-import org.knime.database.agent.metadata.model.DBColumn;
+import org.knime.database.model.DBColumn;
 
 /**
  *

@@ -27,12 +27,12 @@ import java.util.List;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.DBMetaDataReader;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
-import org.knime.database.agent.metadata.impl.model.DBViewName;
-import org.knime.database.agent.metadata.impl.model.DefaultDBSchema;
-import org.knime.database.agent.metadata.model.DBColumnContainer;
-import org.knime.database.agent.metadata.model.DBMetadata;
-import org.knime.database.agent.metadata.model.DBSchema;
+import org.knime.database.model.DBColumnContainer;
+import org.knime.database.model.DBMetadata;
+import org.knime.database.model.DBSchema;
+import org.knime.database.model.impl.DBTableName;
+import org.knime.database.model.impl.DBViewName;
+import org.knime.database.model.impl.DefaultDBSchema;
 
 /**
  *

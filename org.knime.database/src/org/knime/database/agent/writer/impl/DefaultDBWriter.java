@@ -29,7 +29,6 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DeleteParameters;
 import org.knime.database.agent.writer.InsertParameters;
@@ -42,6 +41,7 @@ import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.model.impl.DBTableName;
 
 /**
  * This is the default implementation of the {@link DBWriter} interface.

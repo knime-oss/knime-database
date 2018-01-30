@@ -22,8 +22,8 @@ import java.util.Random;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.model.impl.DBTableName;
 
 /**
  *

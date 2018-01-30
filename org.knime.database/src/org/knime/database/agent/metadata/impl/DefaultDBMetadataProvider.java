@@ -56,7 +56,7 @@ import java.util.Optional;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.DBMetadataProvider;
-import org.knime.database.agent.metadata.model.DBMetadata;
+import org.knime.database.model.DBMetadata;
 
 /**
  * Default DB metadata provider to provide DBMetadata.

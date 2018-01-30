@@ -48,8 +48,8 @@
  */
 package org.knime.database.node.component.dbrowser.filter.selected;
 
-import org.knime.database.agent.metadata.model.DBColumnContainer;
-import org.knime.database.agent.metadata.model.DBObject;
+import org.knime.database.model.DBColumnContainer;
+import org.knime.database.model.DBObject;
 
 /**
  * Implementation of the SelectedElementFilter for selecting Column Container. In this case, the selected column

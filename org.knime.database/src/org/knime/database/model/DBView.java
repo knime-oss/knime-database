@@ -46,7 +46,7 @@
  * History
  *   Feb 21, 2017 (adewi): created
  */
-package org.knime.database.agent.metadata.model;
+package org.knime.database.model;
 
 /**
  * Interface for DBView.

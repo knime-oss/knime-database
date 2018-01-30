@@ -49,7 +49,7 @@
 package org.knime.database.api.statement;
 
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
+import org.knime.database.model.impl.DBTableName;
 
 /**
  * Interface that provides basic methods to create an SQL statement e.g. identifier quoting

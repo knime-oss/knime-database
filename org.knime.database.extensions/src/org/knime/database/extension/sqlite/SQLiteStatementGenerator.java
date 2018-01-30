@@ -49,9 +49,9 @@
 package org.knime.database.extension.sqlite;
 
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.pivot.PivotStatementGenerator;
+import org.knime.database.model.impl.DBTableName;
 import org.knime.database.statement.DefaultDBStatementGenerator;
 
 /**

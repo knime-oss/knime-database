@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.agent.metadata.impl.model;
+package org.knime.database.model.impl;
 
 import java.sql.SQLException;
 import java.util.Arrays;
@@ -26,8 +26,8 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetaDataReader;
-import org.knime.database.agent.metadata.model.DBColumn;
-import org.knime.database.agent.metadata.model.DBColumnContainer;
+import org.knime.database.model.DBColumn;
+import org.knime.database.model.DBColumnContainer;
 
 /**
  *

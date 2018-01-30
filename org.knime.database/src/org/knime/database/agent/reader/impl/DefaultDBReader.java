@@ -31,11 +31,11 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.model.DBColumn;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.model.DBColumn;
 
 /**
  * This is the default implementation of the {@link DBReader} interface.

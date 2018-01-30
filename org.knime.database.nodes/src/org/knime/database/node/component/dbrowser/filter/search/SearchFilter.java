@@ -48,7 +48,7 @@
  */
 package org.knime.database.node.component.dbrowser.filter.search;
 
-import org.knime.database.agent.metadata.model.DBObject;
+import org.knime.database.model.DBObject;
 
 /**
  * Interface for the search filter.

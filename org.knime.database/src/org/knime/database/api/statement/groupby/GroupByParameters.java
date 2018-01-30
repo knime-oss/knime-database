@@ -22,8 +22,8 @@ import java.util.List;
 
 import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.database.model.impl.DBTableName;
 
 /**
  *

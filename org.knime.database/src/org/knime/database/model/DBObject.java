@@ -46,13 +46,18 @@
  * History
  *   Feb 21, 2017 (adewi): created
  */
-package org.knime.database.agent.metadata.model;
+package org.knime.database.model;
 
 /**
- * Interface for DBTable.
+ * Interface of DBObject, which comprises all objects in databases, e.g Schema, Table, View, Column, etc.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
-public interface DBTable extends DBColumnContainer {
-
+public interface DBObject {
+    /**
+     * Get the name of the object.
+     *
+     * @return the object name
+     */
+    String getName();
 }

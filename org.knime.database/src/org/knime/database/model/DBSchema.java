@@ -46,45 +46,43 @@
  * History
  *   Feb 21, 2017 (adewi): created
  */
-package org.knime.database.agent.metadata.model;
+package org.knime.database.model;
 
-import java.sql.SQLType;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 /**
- * Interface for DBColumn.
+ * Interface of DBSchema
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
-public interface DBColumn extends DBObject {
+public interface DBSchema extends DBObject {
 
     /**
-     * Get the name of the column type.
+     * Get all column containers (Table, View, etc).
      *
-     * @return the column type name
+     * @return an Iterable of DBColumnContainer
      */
-    String getColumnTypeName();
+    Iterable<DBColumnContainer> getColumnContainers();
 
     /**
-     * Get the column type in SQLType format.
+     * Get all tables in this schema.
      *
-     * @return the column type
+     * @return the tables
      */
-    SQLType getColumnType();
+    public default Iterable<DBTable> getTables() {
+        return StreamSupport.stream(getColumnContainers().spliterator(), false).filter(c -> c instanceof DBTable)
+            .map(c -> (DBTable)c).collect(Collectors.toList());
+    }
 
-    //    /**
-    //     * Get the parent's name of this DBColumn.
-    //     *
-    //     * @return the parent's name
-    //     */
-    //    String getColumnContainerName();
-    //
-    //    /**
-    //     * Get the parent's full name of this DBColumn, which is the schema
-    //     * name and the table/view name separated by dot,
-    //     * e.g schemaName.tableName.
-    //     *
-    //     * @return the full parent's name
-    //     */
-    //    String getFullColumnContainerName();
+    /**
+     * Get all views in this schema.
+     *
+     * @return the views
+     */
+    public default Iterable<DBView> getViews() {
+        return StreamSupport.stream(getColumnContainers().spliterator(), false).filter(c -> c instanceof DBView)
+            .map(c -> (DBView)c).collect(Collectors.toList());
+    }
 
 }

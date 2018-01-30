@@ -44,45 +44,73 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Feb 21, 2017 (adewi): created
+ *   Oct 18, 2017 (Tobias): created
  */
-package org.knime.database.agent.metadata.model;
+package org.knime.database.model.impl;
 
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
+import java.sql.SQLType;
+import java.util.Objects;
+
+import org.apache.commons.lang3.StringUtils;
+import org.knime.database.model.DBColumn;
 
 /**
- * Interface of DBSchema
  *
- * @author Andisa Dewi, KNIME.com, Berlin, Germany
+ * @author Tobias Koetter, KNIME
  */
-public interface DBSchema extends DBObject {
+public class DefaultDBColumn implements DBColumn {
+
+    private String m_name;
+
+    private SQLType m_columnType;
+
+    private String m_columnTypeName;
 
     /**
-     * Get all column containers (Table, View, etc).
+     * @param name column name
+     * @param columnType column {@link SQLType}
+     * @param columnTypeName column type name
      *
-     * @return an Iterable of DBColumnContainer
      */
-    Iterable<DBColumnContainer> getColumnContainers();
-
-    /**
-     * Get all tables in this schema.
-     *
-     * @return the tables
-     */
-    public default Iterable<DBTable> getTables() {
-        return StreamSupport.stream(getColumnContainers().spliterator(), false).filter(c -> c instanceof DBTable)
-            .map(c -> (DBTable)c).collect(Collectors.toList());
+    public DefaultDBColumn(final String name, final SQLType columnType, final String columnTypeName) {
+        StringUtils.isNoneEmpty(name);
+        StringUtils.isNoneEmpty(columnTypeName);
+        Objects.requireNonNull(columnType);
+        m_name = name;
+        m_columnType = columnType;
+        m_columnTypeName = columnTypeName;
     }
 
     /**
-     * Get all views in this schema.
-     *
-     * @return the views
+     * {@inheritDoc}
      */
-    public default Iterable<DBView> getViews() {
-        return StreamSupport.stream(getColumnContainers().spliterator(), false).filter(c -> c instanceof DBView)
-            .map(c -> (DBView)c).collect(Collectors.toList());
+    @Override
+    public String getName() {
+        return m_name;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getColumnTypeName() {
+        return m_columnTypeName;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLType getColumnType() {
+        return m_columnType;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return getName();
     }
 
 }

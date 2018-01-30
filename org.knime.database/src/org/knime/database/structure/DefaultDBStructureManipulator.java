@@ -60,12 +60,12 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentParameters;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.api.statement.DBStatementGenerator;
 import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.api.statement.DBTableStatementCreator;
 import org.knime.database.api.structure.DBStructureManipulator;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.model.impl.DBTableName;
 import org.knime.database.util.closeable.AutoRollback;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
 

@@ -44,73 +44,22 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 18, 2017 (Tobias): created
+ *   Feb 21, 2017 (adewi): created
  */
-package org.knime.database.agent.metadata.impl.model;
-
-import java.sql.SQLType;
-import java.util.Objects;
-
-import org.apache.commons.lang3.StringUtils;
-import org.knime.database.agent.metadata.model.DBColumn;
+package org.knime.database.model;
 
 /**
+ * Interface for DBSchemaObject.
  *
- * @author Tobias Koetter, KNIME
+ * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
-public class DefaultDBColumn implements DBColumn {
-
-    private String m_name;
-
-    private SQLType m_columnType;
-
-    private String m_columnTypeName;
+public interface DBSchemaObject extends DBObject {
 
     /**
-     * @param name column name
-     * @param columnType column {@link SQLType}
-     * @param columnTypeName column type name
+     * Get the name of the schema.
      *
+     * @return the schema name
      */
-    public DefaultDBColumn(final String name, final SQLType columnType, final String columnTypeName) {
-        StringUtils.isNoneEmpty(name);
-        StringUtils.isNoneEmpty(columnTypeName);
-        Objects.requireNonNull(columnType);
-        m_name = name;
-        m_columnType = columnType;
-        m_columnTypeName = columnTypeName;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getName() {
-        return m_name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getColumnTypeName() {
-        return m_columnTypeName;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLType getColumnType() {
-        return m_columnType;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String toString() {
-        return getName();
-    }
+    String getSchemaName();
 
 }

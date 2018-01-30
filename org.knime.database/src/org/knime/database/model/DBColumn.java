@@ -46,36 +46,45 @@
  * History
  *   Feb 21, 2017 (adewi): created
  */
-package org.knime.database.agent.metadata.model;
+package org.knime.database.model;
 
-import org.knime.core.node.ExecutionMonitor;
+import java.sql.SQLType;
 
 /**
- * Interface for DBColumnContainer. A DBColumnContainer is a container for any DB Object that has columns.
+ * Interface for DBColumn.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
-public interface DBColumnContainer extends DBSchemaObject {
+public interface DBColumn extends DBObject {
 
     /**
-     * Get the columns that have already fetched before or null.
-     * 
-     * @param executionMonitor
-     * @return an Iterable of @{DBColumn}
+     * Get the name of the column type.
+     *
+     * @return the column type name
      */
-    Iterable<DBColumn> getStoredColumns(ExecutionMonitor executionMonitor);
+    String getColumnTypeName();
 
     /**
-     * Fetch and get columns.
-     * 
-     * @param executionMonitor
-     * @return an Iterable of @{DBColumn}
+     * Get the column type in SQLType format.
+     *
+     * @return the column type
      */
-    Iterable<DBColumn> fetchColumns(ExecutionMonitor executionMonitor);
+    SQLType getColumnType();
 
-    /**
-     * @return if columns were already fetched before
-     */
-    boolean isColumnsFetchedAlready();
+    //    /**
+    //     * Get the parent's name of this DBColumn.
+    //     *
+    //     * @return the parent's name
+    //     */
+    //    String getColumnContainerName();
+    //
+    //    /**
+    //     * Get the parent's full name of this DBColumn, which is the schema
+    //     * name and the table/view name separated by dot,
+    //     * e.g schemaName.tableName.
+    //     *
+    //     * @return the full parent's name
+    //     */
+    //    String getFullColumnContainerName();
 
 }

@@ -47,6 +47,7 @@ package org.knime.database.node.manipulation.pivot;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -126,7 +127,7 @@ final class DBPivotNodeModel extends DBNodeModel {
     @Override
     protected final PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
-        exec.setMessage("Retrieving metadata from database");
+        handleProgress(exec, 0.6, "Retrieving metadata from database.");
         final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
         final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec);
         final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
@@ -148,39 +149,33 @@ final class DBPivotNodeModel extends DBNodeModel {
 
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
             .loadFunctions(m_settings, DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
-        DBColumnAggregationFunctionRow invalidColAggr = null;
-        final Set<String> usedColNames = new HashSet<>(tableSpec.getNumColumns());
+        final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs = new ArrayList<>(1);
 
-        usedColNames.addAll(m_config.getGroupByCols().getIncludeList());
-        usedColNames.addAll(m_config.getPivotCols().getIncludeList());
         m_aggregationFunction2Use.clear();
-
         for (DBColumnAggregationFunctionRow row : columnFunctions) {
             final DataColumnSpec columnSpec = row.getColumnSpec();
             final DataColumnSpec inputSpec = tableSpec.getColumnSpec(columnSpec.getName());
             final AggregationFunction function = row.getFunction();
             if (inputSpec == null || !inputSpec.getType().equals(columnSpec.getType())) {
-                invalidColAggr = row;
+                invalidColAggrs.add(row);
                 continue;
             }
-            if (function instanceof InvalidAggregationFunction) {
-                throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
-            }
+
+            validateAggregationFunction(function);
+
             if (function.hasOptionalSettings()) {
                 try {
                     function.configure(tableSpec);
                 } catch (InvalidSettingsException e) {
-                    throw new InvalidSettingsException(
-                        "Wrong aggregation function configuration '" + function.getLabel() + "' of column '"
-                            + row.getColumnSpec().getName() + "': " + e.getMessage(),
-                        e);
+                    String message = String.format("Wrong aggregation function configuration '%s' of column '%s': %s",
+                        function.getLabel(), row.getColumnSpec().getName(), e.getMessage());
+                    throw new InvalidSettingsException(message, e);
                 }
             }
-            usedColNames.add(row.getColumnSpec().getName());
             m_aggregationFunction2Use.add(row);
         }
 
-        errorHandling(invalidColAggr);
+        errorHandling(invalidColAggrs);
 
         DBDataPortObjectSpec resultSpec;
         try {
@@ -191,33 +186,33 @@ final class DBPivotNodeModel extends DBNodeModel {
         return new PortObjectSpec[]{resultSpec};
     }
 
-    private void errorHandling(final DBColumnAggregationFunctionRow invalidColAggr) throws InvalidSettingsException {
+    private void validateAggregationFunction(final AggregationFunction function) throws InvalidSettingsException {
+        if (function instanceof InvalidAggregationFunction) {
+            throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
+        }
+    }
+
+    private void errorHandling(final List<DBColumnAggregationFunctionRow> invalidColAggrs)
+        throws InvalidSettingsException {
 
         if (m_aggregationFunction2Use.isEmpty()) {
             throw new InvalidSettingsException("No aggregation columns selected.");
-        }
-
-        if (m_config.getGroupByCols().getIncludeList().isEmpty()) {
-            setWarningMessage("No grouping column included. Aggregate complete table");
         }
 
         if (m_config.getPivotCols().getIncludeList().isEmpty()) {
             throw new InvalidSettingsException("No pivot columns selected.");
         }
 
-        if (invalidColAggr != null) {
-            setWarningMessage("Aggregation functions ignored due to incompatible columns.");
+        if (m_config.getGroupByCols().getIncludeList().isEmpty()) {
+            setWarningMessage("No grouping column included. Aggregate complete table");
+        }
+
+        if (!invalidColAggrs.isEmpty()) {
+            setWarningMessage(invalidColAggrs.size() + " aggregation functions ignored due to incompatible columns.");
         }
 
     }
 
-    /**
-     * @param inSpec Spec of the input database object
-     * @param exec The {@link ExecutionMonitor}
-     * @return Spec of the output database object
-     * @throws InvalidSettingsException if the current settings are invalid
-     * @throws CanceledExecutionException if execution is canceled
-     */
     private DBDataPortObjectSpec createDbOutSpec(final DBDataPortObjectSpec inSpec, final ExecutionMonitor exec)
         throws InvalidSettingsException, CanceledExecutionException {
 
@@ -225,29 +220,28 @@ final class DBPivotNodeModel extends DBNodeModel {
         final DBDataObject data = inSpec.getData();
 
         try {
-            String newQuery = createQuery(dbSession, data, exec);
+            handleProgress(exec, 0.8, "Creating query.");
+            final SQLQuery newQuery = createQuery(dbSession, data, exec);
 
-            exec.setMessage("Retrieving result specification.");
+            handleProgress(exec, 0.9, "Retrieving result specification.");
 
             final DBMetaDataReader dbmetaDataReader = dbSession.getDBMetaDataReader();
-            final DBDataObject newData = dbmetaDataReader.getDBDataObject(exec, new SQLQuery(newQuery));
+            final DBDataObject newData = dbmetaDataReader.getDBDataObject(exec, newQuery);
+
             return new DBDataPortObjectSpec(dbSession.getID(), newData);
         } catch (SQLException | IOException e) {
             throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
         }
     }
 
-    private String createQuery(final DBSession dbSession, final DBDataObject data, final ExecutionMonitor exec)
+    private SQLQuery createQuery(final DBSession dbSession, final DBDataObject data, final ExecutionMonitor exec)
         throws SQLException, CanceledExecutionException, IOException {
-
-        exec.setMessage("Getting pivot values.");
 
         final DBStatementGenerator statementGenerator = dbSession.getDBStatementGenerator();
         final SQLQuery sqlQuery = data.getQuery();
 
         final Map<DataColumnSpec, Set<Object>> pivotElements = getPivotElements(dbSession, data, exec);
 
-        exec.setProgress(0.8, "Getting aggregation methods and columns.");
         final List<String> groupByColumns = m_config.getGroupByCols().getIncludeList();
         final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
 
@@ -258,10 +252,13 @@ final class DBPivotNodeModel extends DBNodeModel {
         PivotParameters pivotParameters =
             new PivotParameters(sqlQuery, groupByColumns, pivotElements, aggregationValues, pivotColName);
 
-        exec.setProgress(0.9, "Creating query.");
-        exec.checkCanceled();
+        return statementGenerator.createPivotStatement(pivotParameters);
+    }
 
-        return statementGenerator.createPivotStatement(pivotParameters).getQuery();
+    private void handleProgress(final ExecutionMonitor exec, final double progress, final String message)
+        throws CanceledExecutionException {
+        exec.setProgress(progress, message);
+        exec.checkCanceled();
     }
 
     private Map<DataColumnSpec, Set<Object>> getPivotElements(final DBSession dbSession, final DBDataObject data,
@@ -288,7 +285,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
             final DB2KNIMETypeConverterFactory db2KnimeConverter = Arrays.stream(dbTableSpec.getColumns())
                 .filter(c -> pivotColumn.equals(c.getName())).map(DBColumn::getColumnType)
-                .map(c -> typeConverterRegistry.getDB2KnimeDefaultConverter(c)).findFirst().get();
+                .map(typeConverterRegistry::getDB2KnimeDefaultConverter).findFirst().get();
 
             DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
 

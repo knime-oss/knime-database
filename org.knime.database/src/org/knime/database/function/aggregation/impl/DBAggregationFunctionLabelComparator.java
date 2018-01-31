@@ -54,7 +54,7 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
  * Compares two {@link DBAggregationFunction}s based on their name.
- * 
+ *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 2.11
  */

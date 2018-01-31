@@ -48,7 +48,7 @@
  */
 package org.knime.database.function.aggregation.impl.functions;
 
-import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.function.aggregation.impl.functions.booleanoption.AbstractBooleanDBAggregationFunction;
 
 /**

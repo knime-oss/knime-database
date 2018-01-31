@@ -55,9 +55,9 @@ import java.sql.SQLException;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
-import org.knime.database.agent.metadata.impl.model.DefaultDBColumn;
-import org.knime.database.agent.metadata.model.DBColumn;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.model.DBColumn;
+import org.knime.database.model.impl.DefaultDBColumn;
 
 /**
  *

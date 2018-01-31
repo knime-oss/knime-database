@@ -51,9 +51,9 @@ package org.knime.database.node.component.dbrowser.filter.search;
 import java.util.Iterator;
 import java.util.regex.Pattern;
 
-import org.knime.database.agent.metadata.model.DBColumnContainer;
-import org.knime.database.agent.metadata.model.DBObject;
-import org.knime.database.agent.metadata.model.DBSchema;
+import org.knime.database.model.DBColumnContainer;
+import org.knime.database.model.DBObject;
+import org.knime.database.model.DBSchema;
 
 /**
  * Default search filter for all DB objects.

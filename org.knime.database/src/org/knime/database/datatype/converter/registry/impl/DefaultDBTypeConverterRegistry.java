@@ -71,7 +71,6 @@ import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.collection.SetCell;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBTableSpec;
-import org.knime.database.agent.metadata.model.DBColumn;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.DBTypeConverterFactory;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
@@ -100,6 +99,7 @@ import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterReal;
 import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterSmallInt;
 import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterTinyInt;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.model.DBColumn;
 
 /**
  *

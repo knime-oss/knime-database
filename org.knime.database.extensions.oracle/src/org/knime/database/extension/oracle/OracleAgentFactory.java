@@ -28,11 +28,12 @@ import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.pivot.PivotStatementGenerator;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
+import org.knime.database.dialect.pivot.PivotStatementGenerator;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
@@ -74,7 +75,6 @@ import org.knime.database.function.aggregation.impl.functions.oracle.StatsTTestP
 import org.knime.database.function.aggregation.impl.functions.oracle.StatsWsrTestDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.oracle.VarianceDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.sqlserver.StdDevDBAggregationFunction;
-import org.knime.database.statement.pivot.CasePivotStatementGenerator;
 
 /**
  *

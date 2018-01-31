@@ -34,16 +34,16 @@ import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
-import org.knime.database.api.statement.DBStatementManipulator;
+import org.knime.database.dialect.CreateTableParameters;
+import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
-import org.knime.database.structure.CreateTableParameters;
-import org.knime.database.structure.DBColumn;
-import org.knime.database.structure.DBKey;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
@@ -115,7 +115,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     }
 
     private void createTableAndInsertValues(final DBSession session) throws CanceledExecutionException, SQLException, ExecutionException, IOException {
-        final DBTableName table = new DBTableName("users");
+        final DefaultDBTable table = new DefaultDBTable("users");
         final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};
         final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();

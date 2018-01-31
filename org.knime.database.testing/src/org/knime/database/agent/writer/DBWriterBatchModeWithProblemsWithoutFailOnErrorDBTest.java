@@ -48,17 +48,17 @@ import org.knime.database.DBRowOutput;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetaDataReader;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
-import org.knime.database.api.structure.DBStructureManipulator;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.impl.character.DBTypeConverterString;
 import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger;
+import org.knime.database.dialect.CreateTableParameters;
+import org.knime.database.dialect.DBKey;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
-import org.knime.database.structure.CreateTableParameters;
-import org.knime.database.structure.DBKey;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
@@ -103,7 +103,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            final DBTableName table = new DBTableName("users", "");
+            final DefaultDBTable table = new DefaultDBTable("users", "");
             createTable(session, executionMonitor, table);
 
             final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "insertWithPrimaryKeyDuplication.csv");
@@ -194,7 +194,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            final DBTableName table = new DBTableName("users", "");
+            final DefaultDBTable table = new DefaultDBTable("users", "");
             createTable(session, executionMonitor, table);
 
             final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "insertInvalidColumn.csv");
@@ -219,7 +219,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            final DBTableName table = new DBTableName("users", "");
+            final DefaultDBTable table = new DefaultDBTable("users", "");
             createTable(session, executionMonitor, table);
 
             DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "insert.csv");
@@ -257,7 +257,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            final DBTableName table = new DBTableName("users", "");
+            final DefaultDBTable table = new DefaultDBTable("users", "");
             createTable(session, executionMonitor, table);
 
             DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "insert.csv");
@@ -291,11 +291,11 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
         }
     }
 
-    private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
+    private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DefaultDBTable table)
         throws CanceledExecutionException, SQLException {
-        final org.knime.database.structure.DBColumn userIdColumn = new org.knime.database.structure.DBColumn("userid", "INTEGER", false);
-        final org.knime.database.structure.DBColumn userNameColumn = new org.knime.database.structure.DBColumn("username", "varchar(20)", false);
-        final org.knime.database.structure.DBColumn[] dbColumns = new org.knime.database.structure.DBColumn[]{userIdColumn, userNameColumn};
+        final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
+        final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
+        final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
 
         final CreateTableParameters tableParameters =
             CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();

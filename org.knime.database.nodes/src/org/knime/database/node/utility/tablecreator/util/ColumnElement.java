@@ -51,7 +51,7 @@ package org.knime.database.node.utility.tablecreator.util;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.database.structure.DBColumn;
+import org.knime.database.dialect.DBColumn;
 
 /**
  * Column row element of the ColumnsPanel

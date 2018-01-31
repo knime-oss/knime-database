@@ -71,15 +71,17 @@ import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
-import org.knime.database.agent.metadata.impl.model.DefaultDBColumn;
-import org.knime.database.agent.metadata.model.DBColumn;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.groupby.GroupByColumnNameGenerator;
-import org.knime.database.api.statement.groupby.GroupByParameters;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.groupby.GroupByColumnNameGenerator;
+import org.knime.database.dialect.groupby.GroupByParameters;
+import org.knime.database.dialect.impl.ColumnNamePolicy;
+import org.knime.database.dialect.impl.groupby.DefaultGroupByColumnNameGenerator;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.model.DBColumn;
+import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.impl.DefaultDBColumn;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.GroupByUIAggregationFunctionParameters;
@@ -91,8 +93,6 @@ import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggreg
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.database.statement.ColumnNamePolicy;
-import org.knime.database.statement.groupby.DefaultGroupByColumnNameGenerator;
 
 /**
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
@@ -197,7 +197,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         throws CanceledExecutionException {
 
         final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
-        DBTableName tableName = new DBTableName("table_" + System.identityHashCode(this));
+        DefaultDBTable tableName = new DefaultDBTable("table_" + System.identityHashCode(this));
         final List<String> groupByCols = m_config.getGroupByCols().getIncludeList();
 
         final ColumnNamePolicy columnNamePolicy =

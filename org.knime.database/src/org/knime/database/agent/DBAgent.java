@@ -51,11 +51,11 @@ package org.knime.database.agent;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.structure.DBStructureManipulator;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 
 /**

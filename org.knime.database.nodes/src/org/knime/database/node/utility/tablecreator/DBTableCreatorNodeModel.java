@@ -12,18 +12,18 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBTableStatementCreator;
-import org.knime.database.api.structure.DBStructureManipulator;
+import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.dialect.CreateTableParameters;
+import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.DBTableStatementCreator;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.database.structure.CreateTableParameters;
-import org.knime.database.structure.DBColumn;
-import org.knime.database.structure.DBKey;
 
 /**
  * This is the model implementation of DBTableCreator.
@@ -80,7 +80,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
         final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
 
-        DBTableName tableName = new DBTableName(getTableName(), m_config.getSchema());
+        DefaultDBTable tableName = new DefaultDBTable(getTableName(), m_config.getSchema());
 
         CreateTableParameters tableParameters = CreateTableParameters.builder(tableName, columns, keys)
             .withIfNotExists(m_config.ifNotExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())
@@ -115,7 +115,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final DBColumn[] columns = m_config.getColumns().toArray(new DBColumn[0]);
         final DBKey[] keys = m_config.getKeys().toArray(new DBKey[0]);
 
-        DBTableName tableName = new DBTableName(getTableName(), m_config.getSchema());
+        DefaultDBTable tableName = new DefaultDBTable(getTableName(), m_config.getSchema());
 
         CreateTableParameters tableParameters = CreateTableParameters.builder(tableName, columns, keys)
             .withIfNotExists(m_config.ifNotExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())

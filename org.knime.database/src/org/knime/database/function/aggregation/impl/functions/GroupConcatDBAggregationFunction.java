@@ -22,6 +22,7 @@ package org.knime.database.function.aggregation.impl.functions;
 
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
+import org.knime.core.data.StringValue;
 import org.knime.core.data.def.StringCell;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
@@ -100,6 +101,33 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
         @Override
         public DBAggregationFunction createInstance() {
             return new GroupConcatDBAggregationFunction(m_name, m_function, m_supportedValueClass);
+        }
+    }
+
+    /** Factory class for the String Aggregation function. */
+    public static final class StringAggregationFactory implements DBAggregationFunctionFactory {
+
+        private final Factory m_factory;
+
+        /**
+         * Default constructor
+         */
+        public StringAggregationFactory() {
+            m_factory = new Factory("STRING_AGG", StringValue.class);
+        }
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public String getId() {
+            return m_factory.getId();
+        }
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public DBAggregationFunction createInstance() {
+            return m_factory.createInstance();
         }
     }
 

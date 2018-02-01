@@ -50,9 +50,9 @@ package org.knime.database.node.component.dbrowser.filter.search;
 
 import java.util.regex.Pattern;
 
-import org.knime.database.agent.metadata.model.DBColumn;
-import org.knime.database.agent.metadata.model.DBObject;
-import org.knime.database.agent.metadata.model.DBSchema;
+import org.knime.database.model.DBColumn;
+import org.knime.database.model.DBObject;
+import org.knime.database.model.DBSchema;
 
 /**
  * Search filter for the DBColumn objects.

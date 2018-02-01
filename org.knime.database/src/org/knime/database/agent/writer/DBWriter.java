@@ -53,10 +53,10 @@ import java.util.concurrent.ExecutionException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.agent.writer.dml.DMLWarningListener;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  * Interface that provides methods to insert, update and delete data in the DB.
@@ -81,49 +81,49 @@ public interface DBWriter {
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBTableName} that describes the table where rows should be inserted
+     * @param table the {@link DefaultDBTable} that describes the table where rows should be inserted
      * @param params {@link InsertParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws SQLException
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
-    DMLResult insert(ExecutionMonitor exec, DBTableName table, InsertParameters params)
+    DMLResult insert(ExecutionMonitor exec, DefaultDBTable table, InsertParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBTableName} that describes the table where rows should be updated
+     * @param table the {@link DefaultDBTable} that describes the table where rows should be updated
      * @param params {@link UpdateParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws SQLException
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
-    DMLResult update(ExecutionMonitor exec, DBTableName table, UpdateParameters params)
+    DMLResult update(ExecutionMonitor exec, DefaultDBTable table, UpdateParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBTableName} that describes the table where rows should be merged
+     * @param table the {@link DefaultDBTable} that describes the table where rows should be merged
      * @param params {@link MergeParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws SQLException
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
-    DMLResult merge(ExecutionMonitor exec, DBTableName table, MergeParameters params)
+    DMLResult merge(ExecutionMonitor exec, DefaultDBTable table, MergeParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DBTableName} that describes the table where rows should be deleted
+     * @param table the {@link DefaultDBTable} that describes the table where rows should be deleted
      * @param params {@link DeleteParameters}
      * @return {@link DMLResult} with information about the query execution
      * @throws SQLException
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
-    DMLResult delete(ExecutionMonitor exec, DBTableName table, DeleteParameters params)
+    DMLResult delete(ExecutionMonitor exec, DefaultDBTable table, DeleteParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException;
 }

@@ -24,12 +24,12 @@ import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.impl.DefaultDBAgent;
-import org.knime.database.api.statement.DBStatementGenerator;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.pivot.PivotStatementGenerator;
-import org.knime.database.api.structure.DBStructureManipulator;
-import org.knime.database.statement.pivot.CasePivotStatementGenerator;
-import org.knime.database.structure.DefaultDBStructureManipulator;
+import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
+import org.knime.database.agent.structuremanipulator.impl.DefaultDBStructureManipulator;
+import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
+import org.knime.database.dialect.pivot.PivotStatementGenerator;
 
 /**
  *

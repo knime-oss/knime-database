@@ -18,7 +18,7 @@
 package org.knime.database.extension.mssql;
 
 import org.knime.database.KNIMEDBProperties;
-import org.knime.database.statement.DefaultDBStatementManipulator;
+import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
 
 /**
  *

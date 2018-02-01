@@ -49,10 +49,10 @@
 package org.knime.database.extension.oracle;
 
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.pivot.PivotStatementGenerator;
-import org.knime.database.statement.DefaultDBStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
+import org.knime.database.dialect.pivot.PivotStatementGenerator;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  *
@@ -70,7 +70,7 @@ public class OracleStatementGenerator extends DefaultDBStatementGenerator {
     }
 
     @Override
-    public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
+    public SQLQuery getDropTableStatement(final DefaultDBTable table, final boolean cascade) {
         final StringBuilder query = new StringBuilder("DROP TABLE ");
         query.append(m_statementManipulator.getSQLTableName(table));
         if (cascade) {

@@ -46,20 +46,21 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.pivot.PivotColumnNameGenerator;
-import org.knime.database.api.statement.pivot.PivotParameters;
+import org.knime.database.dialect.CreateTableParameters;
+import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.impl.ColumnNamePolicy;
+import org.knime.database.dialect.impl.pivot.DefaultPivotColumnNameGenerator;
+import org.knime.database.dialect.pivot.PivotColumnNameGenerator;
+import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
-import org.knime.database.statement.pivot.DefaultPivotColumnNameGenerator;
-import org.knime.database.structure.CreateTableParameters;
-import org.knime.database.structure.DBColumn;
-import org.knime.database.structure.DBKey;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
@@ -87,7 +88,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-            DBTableName table = new DBTableName("dailyincome");
+            DefaultDBTable table = new DefaultDBTable("dailyincome");
             ExecutionMonitor executionMonitor = new ExecutionMonitor();
             createTable(session, executionMonitor, table);
 
@@ -136,7 +137,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
-            DBTableName table = new DBTableName("dailyincome");
+            DefaultDBTable table = new DefaultDBTable("dailyincome");
             ExecutionMonitor executionMonitor = new ExecutionMonitor();
             createTable(session, executionMonitor, table);
 
@@ -197,7 +198,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private void createTable(final CloseableDBSession session, final ExecutionMonitor executionMonitor, final DBTableName table)
+    private void createTable(final CloseableDBSession session, final ExecutionMonitor executionMonitor, final DefaultDBTable table)
         throws CanceledExecutionException, SQLException {
         DBColumn[] columns =
             {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};

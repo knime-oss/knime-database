@@ -51,7 +51,7 @@ package org.knime.database;
 import java.util.Objects;
 
 import org.knime.core.data.DataTableSpec;
-import org.knime.database.agent.metadata.model.DBColumnContainer;
+import org.knime.database.model.DBColumnContainer;
 
 /**
  * Container that describes a data object in the DB such as a table or a SQl queryDBDataObject.

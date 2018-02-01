@@ -48,8 +48,8 @@
  */
 package org.knime.database.node.component.dbrowser.filter.selected;
 
-import org.knime.database.agent.metadata.model.DBObject;
-import org.knime.database.agent.metadata.model.DBTable;
+import org.knime.database.model.DBObject;
+import org.knime.database.model.DBTable;
 
 /**
  * Implementation of the SelectedElementFilter for selecting Table. In this case, the selected table name and its

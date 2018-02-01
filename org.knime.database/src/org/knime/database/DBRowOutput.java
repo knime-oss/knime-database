@@ -53,7 +53,7 @@ import java.util.Iterator;
 
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.database.agent.metadata.model.DBColumn;
+import org.knime.database.model.DBColumn;
 
 /**
  * Encapsulates the result of a DB query.

@@ -36,12 +36,12 @@ import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetaDataReader;
-import org.knime.database.agent.metadata.impl.model.DefaultDBColumn;
-import org.knime.database.agent.metadata.model.DBColumn;
-import org.knime.database.api.statement.DBStatementManipulator;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.model.DBColumn;
+import org.knime.database.model.impl.DefaultDBColumn;
 
 /**
  *

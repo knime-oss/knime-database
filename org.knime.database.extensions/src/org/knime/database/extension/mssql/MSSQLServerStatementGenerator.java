@@ -49,10 +49,10 @@
 package org.knime.database.extension.mssql;
 
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.impl.model.DBTableName;
-import org.knime.database.api.statement.DBStatementManipulator;
-import org.knime.database.api.statement.pivot.PivotStatementGenerator;
-import org.knime.database.statement.DefaultDBStatementGenerator;
+import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
+import org.knime.database.dialect.pivot.PivotStatementGenerator;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  *
@@ -70,13 +70,13 @@ public class MSSQLServerStatementGenerator extends DefaultDBStatementGenerator {
     }
 
     @Override
-    public SQLQuery getDropTableStatement(final DBTableName table, final boolean cascade) {
+    public SQLQuery getDropTableStatement(final DefaultDBTable table, final boolean cascade) {
         // sql server does not support the cascade option
         return super.getDropTableStatement(table, false);
     }
 
     @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBTableName table, final SQLQuery sql) {
+    public SQLQuery[] getCreateTableAsSelectStatement(final DefaultDBTable table, final SQLQuery sql) {
         return new SQLQuery[]{new SQLQuery(String.format("SELECT * INTO %s FROM (%s) as %s",
             m_statementManipulator.getSQLTableName(table), sql.getQuery(), m_statementManipulator.getTempTableName()))};
     }

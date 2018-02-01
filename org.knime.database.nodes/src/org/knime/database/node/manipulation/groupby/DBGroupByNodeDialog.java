@@ -80,7 +80,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.impl.ColumnNamePolicy;
-import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.ValueClassFilter;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
@@ -258,11 +257,8 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         final DataTableSpec spec = dbspec.getData().getKNIMETableSpec();
         try {
 
-            final DBAggregationFunctionRegistry aggregationFunctionRegistry =
-                dbspec.getDBSession().getAggregationFunctionRegistry();
-
             final DBAggregationFunctionProvider functionProvider =
-                new DBAggregationFunctionProvider(aggregationFunctionRegistry);
+                new DBAggregationFunctionProvider(dbspec.getDBSession().getAggregationFunctions());
 
             final DBTypeConverterRegistry converterRegistry = dbspec.getDBSession().getTypeConverterRegistry();
 

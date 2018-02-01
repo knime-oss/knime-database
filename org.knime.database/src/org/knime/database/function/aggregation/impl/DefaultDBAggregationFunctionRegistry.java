@@ -18,71 +18,111 @@
 
 package org.knime.database.function.aggregation.impl;
 
-import java.util.ArrayList;
-import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import org.eclipse.core.runtime.IConfigurationElement;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.DBType;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
-import org.knime.database.function.aggregation.impl.functions.AvgDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.FirstDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.LastDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.SumDBAggregationFunction;
+import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.function.aggregation.impl.functions.custom.CustomDBAggregationFunction;
+import org.knime.database.util.ExtensionUtils;
 
 /**
  *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
-public class DefaultDBAggregationFunctionRegistry implements DBAggregationFunctionRegistry {
+public final class DefaultDBAggregationFunctionRegistry implements DBAggregationFunctionRegistry {
 
-    private static final DBAggregationFunctionFactory[] DEFAULT_AGGREGATION_FUNCTIONS =
-        new DBAggregationFunctionFactory[]{new AvgDBAggregationFunction.Factory(),
-            new CountDBAggregationFunction.Factory(), new FirstDBAggregationFunction.Factory(),
-            new LastDBAggregationFunction.Factory(), new MaxDBAggregationFunction.Factory(),
-            new MinDBAggregationFunction.Factory(), new SumDBAggregationFunction.Factory()};
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBAggregationFunctionRegistry.class);
 
-    private final Map<String, DBAggregationFunctionFactory> m_aggregationFunctions;
+    /**
+     * The name of attribute to create an executable extension.
+     */
+    private static final String ATTRIBUTE_EXECUTABLE = "factory";
+
+    /**
+     * The name of attribute to provide a comma separated list of supported DBTypes
+     */
+    private static final String ATTRIBUTE_DB_TYPES = "dbTypes";
+
+    /**
+     * The name of the extension point that is used to read available aggregation functions.
+     */
+    private static final String EXTENSION_POINT_ID = "org.knime.database.DBAggregationFunctionLocator";
+
+    private static final DBAggregationFunctionRegistry INSTANCE = new DefaultDBAggregationFunctionRegistry();
+
+    /**
+     * Gets the singleton {@link DBAggregationFunctionRegistry}.
+     *
+     * @return the singleton instance of this type.
+     */
+    public static DBAggregationFunctionRegistry getInstance() {
+        return INSTANCE;
+    }
+
+    private final Map<DBType, Map<String, DBAggregationFunctionFactory>> m_dbTypeToFactories = new HashMap<>();
 
     /**
      * Constructor for class DefaultDBAggregationFunctionProvider.
      *
-     * @param stmtManipulator
-     * @param aggregationFunctions
+     * @param dbType
      */
-    public DefaultDBAggregationFunctionRegistry(final DBStatementManipulator stmtManipulator,
-        final DBAggregationFunctionFactory... aggregationFunctions) {
+    private DefaultDBAggregationFunctionRegistry() {
+        ExtensionUtils.loadExecutableExtensionsBy(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
+            DBAggregationFunctionFactory.class, this::handleExtension);
+        distributeUniversalFunctions();
+        addCustomFunction();
+    }
 
-        final DBAggregationFunctionFactory[] aggFunctions =
-            aggregationFunctions != null ? aggregationFunctions : DEFAULT_AGGREGATION_FUNCTIONS;
+    private void handleExtension(final DBAggregationFunctionFactory functionFactory,
+        final IConfigurationElement config) {
+        registerExtension(functionFactory, DBType.parseDBTypesString(config.getAttribute(ATTRIBUTE_DB_TYPES)));
+    }
 
-        m_aggregationFunctions = new HashMap<>(aggFunctions.length);
-        for (DBAggregationFunctionFactory function : aggFunctions) {
-            final DBAggregationFunctionFactory duplicateFunction =
-                m_aggregationFunctions.put(function.getId(), function);
-            if (duplicateFunction != null) {
-                NodeLogger.getLogger(DefaultDBAggregationFunctionRegistry.class)
-                    .error("Duplicate aggregation function found for id: " + function.getId() + " class 1: "
-                        + function.getClass().getName() + " class 2: " + duplicateFunction.getClass().getName());
+    private void registerExtension(final DBAggregationFunctionFactory functionFactory, final Set<DBType> dbTypes) {
+        for (final DBType dbType : dbTypes) {
+            final DBAggregationFunctionFactory previousFactory = m_dbTypeToFactories
+                .computeIfAbsent(dbType, (key) -> new HashMap<>()).put(functionFactory.getId(), functionFactory);
+            if (previousFactory != null) {
+                LOGGER.warnWithFormat(
+                    "Duplicate aggregation function found for id: %s, previous class: %s, new class: %s."
+                        + " The latest one would be used.",
+                    functionFactory.getId(), previousFactory.getClass().getTypeName(),
+                    functionFactory.getClass().getTypeName());
             }
         }
-
-        addTheCustomIfItDoesNotExists();
-
     }
 
-    private void addTheCustomIfItDoesNotExists() {
-        if (!m_aggregationFunctions.containsKey(CustomDBAggregationFunction.ID)) {
-            final DBAggregationFunctionFactory customFunction = new CustomDBAggregationFunction.Factory();
-            m_aggregationFunctions.put(customFunction.getId(), customFunction);
+    private void distributeUniversalFunctions() {
+        final Set<Map.Entry<String, DBAggregationFunctionFactory>> anyEntries =
+            m_dbTypeToFactories.getOrDefault(DBType.ANY, Collections.emptyMap()).entrySet();
+        if (!anyEntries.isEmpty()) {
+
+            for (final Map.Entry<DBType, Map<String, DBAggregationFunctionFactory>> entry : m_dbTypeToFactories
+                .entrySet()) {
+                final DBType dbType = entry.getKey();
+                if (!DBType.ANY.equals(dbType)) {
+
+                    final Map<String, DBAggregationFunctionFactory> factories = entry.getValue();
+                    for (final Map.Entry<String, DBAggregationFunctionFactory> anyEntry : anyEntries) {
+                        factories.putIfAbsent(anyEntry.getKey(), anyEntry.getValue());
+                    }
+                }
+            }
+        }
+    }
+
+    private void addCustomFunction() {
+        final DBAggregationFunctionFactory customFunction = new CustomDBAggregationFunction.Factory();
+        for (final Map<String, DBAggregationFunctionFactory> factories : m_dbTypeToFactories.values()) {
+            factories.putIfAbsent(customFunction.getId(), customFunction);
         }
     }
 
@@ -90,25 +130,13 @@ public class DefaultDBAggregationFunctionRegistry implements DBAggregationFuncti
      * {@inheritDoc}
      */
     @Override
-    public Collection<DBAggregationFunction> getAggregationFunctions() {
-        final List<DBAggregationFunction> clone = new ArrayList<>(m_aggregationFunctions.size());
-        for (DBAggregationFunctionFactory function : m_aggregationFunctions.values()) {
-            clone.add(function.createInstance());
+    public DBAggregationFunctionSet getAggregationFunctions(final DBType dbType) {
+        final Map<String, DBAggregationFunctionFactory> factories = m_dbTypeToFactories.getOrDefault(dbType,
+            m_dbTypeToFactories.getOrDefault(DBType.ANY, Collections.emptyMap()));
+        final Map<String, DBAggregationFunction> functionMap = new HashMap<>(factories.size());
+        for (DBAggregationFunctionFactory factory : factories.values()) {
+            functionMap.put(factory.getId(), factory.createInstance());
         }
-        return clone;
+        return new DefaultDBAggregationFunctionSet(functionMap);
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBAggregationFunction getAggregationFunction(final String id) {
-        final DBAggregationFunctionFactory function = m_aggregationFunctions.get(id);
-        if (function != null) {
-            return function.createInstance();
-        }
-        final String msg = "The function '" + id + "' is not supported by the current database.";
-        return new InvalidDBAggregationFunction(id, msg, null);
-    }
-
 }

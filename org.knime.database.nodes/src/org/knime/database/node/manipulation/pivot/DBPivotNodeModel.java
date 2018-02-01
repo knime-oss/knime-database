@@ -86,7 +86,6 @@ import org.knime.database.dialect.impl.pivot.DefaultPivotColumnNameGenerator;
 import org.knime.database.dialect.pivot.PivotColumnNameGenerator;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.InvalidAggregationFunction;
 import org.knime.database.model.DBColumn;
 import org.knime.database.node.DBNodeModel;
@@ -144,8 +143,8 @@ final class DBPivotNodeModel extends DBNodeModel {
         final DataTableSpec tableSpec = dbSpec.getData().getKNIMETableSpec();
         final DBSession dbSession = dbSpec.getDBSession();
 
-        final DBAggregationFunctionRegistry functionRegistry = dbSession.getAggregationFunctionRegistry();
-        final DBAggregationFunctionProvider functionProvider = new DBAggregationFunctionProvider(functionRegistry);
+        final DBAggregationFunctionProvider functionProvider =
+            new DBAggregationFunctionProvider(dbSession.getAggregationFunctions());
 
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
             .loadFunctions(m_settings, DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);

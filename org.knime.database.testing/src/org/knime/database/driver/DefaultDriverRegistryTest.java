@@ -47,7 +47,7 @@ public class DefaultDriverRegistryTest {
         Assert.assertThat(dbTypes, notNullValue());
         Assert.assertThat(dbTypes.size(), greaterThan(1));
         final Set<String> types = dbTypes.stream().map(DBType::getName).collect(Collectors.toSet());
-        Assert.assertThat(types, hasItems("h2", "sqllite"));
+        Assert.assertThat(types, hasItems("h2", "sqlite"));
     }
 
 }

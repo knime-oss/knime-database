@@ -56,7 +56,7 @@ import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.DBStatementGenerator;
 import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 
 /**
  * Interface that bundles methods to work with a DB such as reading and writing data.
@@ -109,8 +109,8 @@ public interface DBAgent extends DBAgentID {
     DBTypeConverterRegistry getTypeConverterRegistry();
 
     /**
-     * @return the @{link DBAggregationFunctionProvider} which provides aggregation functions to a selected database
+     * @return the {@link DBAggregationFunctionSet} for the database.
      */
-    DBAggregationFunctionRegistry getAggregationFunctionRegistry();
+    DBAggregationFunctionSet getAggregationFunctions();
 
 }

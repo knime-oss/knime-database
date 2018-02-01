@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Schema file written by PDE -->
+<schema targetNamespace="org.knime.database" xmlns="http://www.w3.org/2001/XMLSchema">
+<annotation>
+      <appinfo>
+         <meta.schema plugin="org.knime.database" id="DBAggregationFunctionLocator" name="DBAggregationFunctionLocator"/>
+      </appinfo>
+      <documentation>
+         This extension point enables plugins to contribute to available database aggregation functions.
+      </documentation>
+   </annotation>
+
+   <element name="extension">
+      <annotation>
+         <appinfo>
+            <meta.element />
+         </appinfo>
+      </annotation>
+      <complexType>
+         <sequence minOccurs="1" maxOccurs="unbounded">
+            <element ref="DBAggregationFunction" minOccurs="1" maxOccurs="unbounded"/>
+         </sequence>
+         <attribute name="point" type="string" use="required">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="id" type="string">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="name" type="string">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+               <appinfo>
+                  <meta.attribute translatable="true"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <element name="DBAggregationFunction">
+      <annotation>
+         <documentation>
+            An interface to discribe a databse aggregation function mupping
+         </documentation>
+      </annotation>
+      <complexType>
+         <attribute name="factory" type="string" use="required">
+            <annotation>
+               <documentation>
+                  A factory class for the  database aggregation function
+               </documentation>
+               <appinfo>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.function.aggregation.DBAggregationFunctionFactory"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+         <attribute name="dbTypes" type="string" use="default" value="any">
+            <annotation>
+               <documentation>
+                  Comma  separated list of supported DB Types, for example: &quot;postgres,oracle, mysql&quot;.
+The &quot;any&quot; value can be used to register an aggregation function for any of relation databases.
+               </documentation>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="since"/>
+      </appinfo>
+      <documentation>
+         KNME 3.6.0
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="examples"/>
+      </appinfo>
+      <documentation>
+         &lt;pre&gt;
+    &lt;extension
+        point=&quot;org.knime.database.DBAggregationFunctionLocator&quot;&gt;
+        
+      &lt;DBAggregationFunction
+            factory=&quot;org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory&quot;
+            dbTypes=&quot;h2,mssqlserver,mysql,postgres,sqlite&quot;/&gt;
+            
+   &lt;/extension&gt; 
+&lt;/pre&gt;
+      </documentation>
+   </annotation>
+
+
+   <annotation>
+      <appinfo>
+         <meta.section type="implementation"/>
+      </appinfo>
+      <documentation>
+         All DB Aggregation Functions in the KNIME databse framework are registered via this extension point, therefore simply have a look at the sources of org.knime.database.function.aggregation.
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="copyright"/>
+      </appinfo>
+      <documentation>
+         KNIME AG, Zurich, Switzerland
+      </documentation>
+   </annotation>
+
+</schema>

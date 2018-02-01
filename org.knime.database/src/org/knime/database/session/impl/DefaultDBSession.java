@@ -58,9 +58,9 @@ import org.knime.core.util.Version;
 import org.knime.database.DBDialect;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
-import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.metadata.DBMetadataProvider;
@@ -79,7 +79,7 @@ import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
 import org.knime.database.driver.impl.DefaultDriverRegistry;
-import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
+import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
@@ -198,8 +198,8 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
-    public DBAggregationFunctionRegistry getAggregationFunctionRegistry() {
-        return m_dbAgent.getAggregationFunctionRegistry();
+    public DBAggregationFunctionSet getAggregationFunctions() {
+        return m_dbAgent.getAggregationFunctions();
     }
 
     /**

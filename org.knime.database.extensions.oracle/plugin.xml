@@ -24,4 +24,201 @@
             driverLocator="org.knime.database.extension.oracle.driver.OracleOjdbc7DriverLocator">
         </DBDriverLocator>
     </extension>
+  
+   <!-- ********************************** DB Aggregation Functions ********************************** -->
+
+   <extension
+        point="org.knime.database.DBAggregationFunctionLocator">
+
+      <!-- ************************** Common ************************** -->      
+                  
+      <!-- AvgDistinctDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- CountDistinctDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StdDevPopDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevPopDBAggregationFunction$Factory"
+            dbTypes="oracle"/>            
+
+      <!-- StdDevSampDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevSampDBAggregationFunction$Factory"
+            dbTypes="oracle"/>            
+            
+      <!-- VarPopDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+            
+      <!--VarSampDBAggregationFunction  -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- SumDistinctDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- CorrDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CorrDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+            
+      <!-- CovarPopDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CovarPopDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+            
+      <!-- CovarSampDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CovarSampDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+            
+      <!-- RegrAvgXDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrAvgXDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+            
+      <!-- RegrAvgYDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrAvgYDBAggregationFunction$Factory"
+            dbTypes="oracle"/>            
+
+      <!-- RegrCountDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrCountDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- RegrInterceptDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrInterceptDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- RegrR2DBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrR2DBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- RegrSlopeDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSlopeDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- RegrSXXDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSXXDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- RegrSXYDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSXYDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- RegrSYYDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSYYDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- ************************** Oracle Only ************************** -->
+
+      <!-- CorrSDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.CorrSDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- CorrKDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.CorrKDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- MedianDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.MedianDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsModeDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsModeDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsCrosstabDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsCrosstabDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsKsTestDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsKsTestDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsWsrTestDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsWsrTestDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsOneWayAnovaDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsOneWayAnovaDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsBinomialTestDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsBinomialTestDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsFTestDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsFTestDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsMwTestDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsMwTestDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsTTestPairedDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsTTestPairedDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsTTestIndepDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsTTestIndepDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsTTestIndepUDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsTTestIndepUDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StatsTTestOneDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StatsTTestOneDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- StdDevDBAggregationFunction for Oracle-->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.StdDevDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- ApproxCountDistinctDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.ApproxCountDistinctDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+      <!-- VarianceDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.oracle.functions.VarianceDBAggregationFunction$Factory"
+            dbTypes="oracle"/>
+
+   </extension>
+
 </plugin>

@@ -53,5 +53,187 @@
             driverLocator="org.knime.database.extension.mssql.MSSQLServerDriverLocator">
       </DBDriverLocator>
    </extension>
-   
+
+   <!-- ********************************** DB Aggregation Functions ********************************** -->
+
+   <extension
+        point="org.knime.database.DBAggregationFunctionLocator">
+
+      <!-- ************************** Common ************************** -->      
+                  
+      <!-- AvgDistinctDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory"
+            dbTypes="h2,mssqlserver,mysql,postgres,sqlite"/>
+
+      <!-- BitAndDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.BitAndDBAggregationFunction$Factory"
+            dbTypes="h2,mssqlserver,mysql,postgres"/>
+
+      <!-- BitOrDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.BitOrDBAggregationFunction$Factory"
+            dbTypes="h2,mysql,postgres"/>
+            
+      <!-- CountDistinctDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction$Factory"
+            dbTypes="h2,mssqlserver,mysql,postgres,sqlite"/>
+
+      <!-- GroupConcatDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction$Factory"
+            dbTypes="h2,mysql,sqlite"/>                        
+
+      <!-- GroupConcatDBAggregationFunction with STRING_AGG -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction$StringAggregationFactory"
+            dbTypes="postgres"/>
+
+      <!-- StdDevPopDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevPopDBAggregationFunction$Factory"
+            dbTypes="h2,mysql,postgres"/>            
+
+      <!-- StdDevSampDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevSampDBAggregationFunction$Factory"
+            dbTypes="h2,mysql,postgres"/>            
+            
+      <!-- VarPopDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction$Factory"
+            dbTypes="h2,mysql,postgres"/>
+            
+      <!--VarSampDBAggregationFunction  -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction$Factory"
+            dbTypes="h2,mysql,postgres"/>
+
+      <!-- SumDistinctDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction$Factory"
+            dbTypes="mssqlserver,mysql,postgres,sqlite"/>
+
+      <!-- CorrDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CorrDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+            
+      <!-- CovarPopDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CovarPopDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+            
+      <!-- CovarSampDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CovarSampDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+            
+      <!-- RegrAvgXDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrAvgXDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+            
+      <!-- RegrAvgYDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrAvgYDBAggregationFunction$Factory"
+            dbTypes="postgres"/>            
+
+      <!-- RegrCountDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrCountDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+
+      <!-- RegrInterceptDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrInterceptDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+
+      <!-- RegrR2DBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrR2DBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+
+      <!-- RegrSlopeDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSlopeDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+
+      <!-- RegrSXXDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSXXDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+
+      <!-- RegrSXYDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSXYDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+
+      <!-- RegrSYYDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSYYDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+
+      <!-- ************************** H2 ************************** -->
+
+      <!-- BoolOrDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.h2.functions.BoolOrDBAggregationFunction$Factory"
+            dbTypes="h2"/>
+
+      <!-- SelectivtyDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.h2.functions.SelectivtyDBAggregationFunction$Factory"
+            dbTypes="h2"/>
+
+      <!-- ************************** SQLite ************************** -->
+
+      <!-- TotalDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.sqlite.functions.TotalDBAggregationFunction$Factory"
+            dbTypes="sqlite"/>
+
+      <!-- ************************** Postgres ************************** -->
+
+      <!-- ArrayAggDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.postgres.functions.ArrayAggDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+
+      <!-- ************************** MSSQL Server ************************** -->
+
+      <!-- ChecksumDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.mssql.functions.ChecksumDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- CountBigDistinctDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.mssql.functions.CountBigDistinctDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- StdDevDBAggregationFunction for MSSQL Server -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.mssql.functions.StdDevDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- StdDevPDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.mssql.functions.StdDevPDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- VarDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.mssql.functions.VarDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- VarPDBAggregationFunction -->
+      <DBAggregationFunction
+            factory="org.knime.database.extension.mssql.functions.VarPDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+   </extension>
+
 </plugin>

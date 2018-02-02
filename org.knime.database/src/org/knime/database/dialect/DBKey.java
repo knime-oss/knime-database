@@ -56,7 +56,7 @@ import java.util.Set;
  * @author Budi Yanto, KNIME.com
  * @since 3.3
  */
-public class DBKey {
+public class DBKey { // FIXME: This class should be called DBUniqueConstraint.
 
     /** Name of the key **/
     private String m_name;

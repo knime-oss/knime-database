@@ -52,8 +52,9 @@ import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.ColumnNamePolicy;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBDialect;
+import org.knime.database.dialect.DBDialectParameters;
 import org.knime.database.dialect.DBKey;
-import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.dialect.impl.pivot.DefaultPivotColumnNameGenerator;
 import org.knime.database.dialect.pivot.PivotColumnNameGenerator;
 import org.knime.database.dialect.pivot.PivotParameters;
@@ -92,13 +93,14 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             ExecutionMonitor executionMonitor = new ExecutionMonitor();
             createTable(session, executionMonitor, table);
 
-            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            final DBDialect dialect = session.getDialect();
+            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
-            SQLQuery metadataQuery =
-                new SQLQuery("SELECT " + statementManipulator.quoteIdentifier("incomeday") + " FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            SQLQuery metadataQuery = new SQLQuery(
+                "SELECT " + dialect.delimitIdentifier("incomeday", dialectParameters) + " FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
             DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(executionMonitor, metadataQuery);
 
             DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
@@ -115,7 +117,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
 
             // when
-            SQLQuery pivotQuery = session.getDBStatementGenerator().createPivotStatement(pivotParameters);
+            SQLQuery pivotQuery = dialect.dataManipulation().createPivotStatement(pivotParameters, dialectParameters);
 
             // then
             try (Connection connection = session.getConnection();
@@ -150,13 +152,14 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = m_database.getValidator().queryRowNumbers("dailyincome", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(28));
 
-            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            final DBDialect dialect = session.getDialect();
+            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
-            SQLQuery metadataQuery =
-                new SQLQuery("SELECT " + statementManipulator.quoteIdentifier("incomeday") + " FROM " + statementManipulator.quoteIdentifier("dailyincome"));
+            SQLQuery metadataQuery = new SQLQuery(
+                "SELECT " + dialect.delimitIdentifier("incomeday", dialectParameters) + " FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
             DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(executionMonitor, metadataQuery);
 
             DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
@@ -173,7 +176,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
 
             // when
-            SQLQuery pivotQuery = session.getDBStatementGenerator().createPivotStatement(pivotParameters);
+            SQLQuery pivotQuery = dialect.dataManipulation().createPivotStatement(pivotParameters, dialectParameters);
 
             // then
             try (Connection connection = session.getConnection();

@@ -24,16 +24,7 @@ import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DefaultDBAgent;
-import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
-import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
-import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
-import org.knime.database.dialect.pivot.PivotStatementGenerator;
 
 /**
  *
@@ -62,21 +53,11 @@ public class PostgresAgentFactory implements DBAgentFactory {
      */
     @Override
     public DBAgent createAgent(final DBAgentParameters agentParameters) {
-        final DefaultDBAgent.Builder builder =
-            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters);
-
-        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        final DBStatementManipulator statementManipulator =
-            new DefaultDBStatementManipulator(agentParameters.getKnimedbProperties());
-        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-        final DBStatementGenerator statementGenerator =
-            new DefaultDBStatementGenerator(statementManipulator, pivotStatementGenerator);
-        final PostgresDatabaseWriterExecutor postgresWriterExecutor = new PostgresDatabaseWriterExecutor();
-        final DBWriter dbWriter = new DefaultDBWriter(agentParameters.getConnectionProvider(),
-            agentParameters.getKnimedbProperties(), typeConverterRegistry, statementGenerator, postgresWriterExecutor);
-
-        return builder.withTypeConverterRegistry(typeConverterRegistry).withDbStatementManipulator(statementManipulator)
-            .withDbStatementGenerator(statementGenerator).withDbWriter(dbWriter).build();
+        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters)
+            .withWriter(arguments -> new DefaultDBWriter(arguments.getConnectionProvider(),
+                arguments.getKnimedbProperties(), arguments.getTypeConverterRegistry(), arguments.getDialect(),
+                arguments.getDialectParameters(), new PostgresDatabaseWriterExecutor()))
+            .build();
     }
 
 }

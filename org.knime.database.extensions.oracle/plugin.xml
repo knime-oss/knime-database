@@ -220,5 +220,11 @@
             dbTypes="oracle"/>
 
    </extension>
+   <extension
+         point="org.knime.database.Dialect">
+      <Dialect
+            implementation="org.knime.database.extension.oracle.dialect.OracleDBDialect">
+      </Dialect>
+   </extension>
 
 </plugin>

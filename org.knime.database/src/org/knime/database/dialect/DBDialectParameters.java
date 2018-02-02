@@ -49,9 +49,9 @@
 package org.knime.database.dialect;
 
 import java.util.Objects;
-import java.util.Random;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 
 /**
@@ -60,35 +60,24 @@ import org.knime.database.KNIMEDBProperties;
  * @author Noemi Balassa
  */
 public class DBDialectParameters {
-    private final ColumnNamePolicy m_columnNamePolicy;
-
     private final KNIMEDBProperties m_properties;
 
+    // FIXME: This, along with the properties should originate from attributes.
+    private final boolean m_caseSupported;
     private final String m_delimiter;
-
-    private final Random m_random;
 
     /**
      * Constructs a {@link DBDialectParameters} object.
      *
+     * @param databaseType the type of the database the session is for.
      * @param properties {@linkplain KNIMEDBProperties KNIME specific DB properties} to be added to the constructed
      *            object.
      * @throws NullPointerException if {@code properties} is {@code null}.
      */
-    public DBDialectParameters(final KNIMEDBProperties properties, final ColumnNamePolicy columnNamePolicy) {
-        m_columnNamePolicy = Objects.requireNonNull(columnNamePolicy, "columnNamePolicy");
+    public DBDialectParameters(final DBType databaseType, final KNIMEDBProperties properties) {
+        m_caseSupported = !Objects.requireNonNull(databaseType, "databaseType").getName().startsWith("sqlite");
         m_properties = Objects.requireNonNull(properties, "properties");
         m_delimiter = StringUtils.trimToNull(properties.getIdentifierQuoteString());
-        m_random = new Random();
-    }
-
-    /**
-     * Gets the {@linkplain ColumnNamePolicy column name policy} to adhere to when generating statements.
-     *
-     * @return the {@linkplain ColumnNamePolicy column name policy} to keep.
-     */
-    public ColumnNamePolicy getColumnNamePolicy() {
-        return m_columnNamePolicy;
     }
 
     /**
@@ -113,12 +102,12 @@ public class DBDialectParameters {
     }
 
     /**
-     * Gets the random number generator for temporary identifier generation.
+     * Gets whether to use case expressions or not.
      *
-     * @return a generator of pseudorandom numbers.
+     * @return {@code true} iff case expressions are to be used.
      */
-    public Random getRandom() {
-        return m_random;
+    public boolean isCaseSupported() {
+        return m_caseSupported;
     }
 
     /**

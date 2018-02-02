@@ -50,7 +50,8 @@ package org.knime.database.function.aggregation;
 
 import org.knime.core.data.DataType;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBDialect;
+import org.knime.database.dialect.DBDialectParameters;
 
 /**
  * This interface defines a database specific aggregation function such as count. Before implementing your own function
@@ -70,21 +71,25 @@ public interface DBAggregationFunction extends AggregationFunction {
     DataType getType(final DataType originalType);
 
     /**
-     * @param manipulator {@link DBStatementManipulator} for quoting the column name if necessary
      * @param tableName the name of the table the column belongs to
      * @param columnName the column to use
+     * @param dialect {@link DBDialect} for delimiting the column name if necessary.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the sql fragment to use in the sql query e.g. SUM(colName)
      */
-    String getSQLFragment(DBStatementManipulator manipulator, String tableName, String columnName);
+    String getSQLFragment(String tableName, String columnName, DBDialect dialect,
+        DBDialectParameters dialectParameters);
 
     /**
-     * @param manipulator {@link DBStatementManipulator} for quoting the column name if necessary
      * @param tableName the name of the table the column belongs to
      * @param subQuery the sub query to use e.g. CASE statement
+     * @param dialect {@link DBDialect} for delimiting the column name if necessary.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the sql fragment to use in the sql query e.g. SUM(colName)
      * @since 3.1
      */
-    String getSQLFragment4SubQuery(DBStatementManipulator manipulator, String tableName, String subQuery);
+    String getSQLFragment4SubQuery(String tableName, String subQuery, DBDialect dialect,
+        DBDialectParameters dialectParameters);
 
     /**
      * @return the name of the function used in the column name

@@ -15,55 +15,56 @@
  * email: contact@knime.com
  * ---------------------------------------------------------------------
  */
-package org.knime.database.extension.mssql;
 
-import org.knime.database.KNIMEDBProperties;
-import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
+package org.knime.database.extension.postgres.dialect;
+
+import org.knime.database.DBType;
+import org.knime.database.SQLQuery;
+import org.knime.database.dialect.DBDialect;
+import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.impl.SQL92DBDialect;
+import org.knime.database.model.DBSchemaObject;
 
 /**
- *
- * @author Viktor Buria, KNIME.com
+ * {@link DBDialect} for PostgreSQL databases.
+ * 
+ * @author Noemi Balassa, KNIME.com
  */
-public class MSSQLServerStatementManipulator extends DefaultDBStatementManipulator {
+public class PostgreSQLDBDialect extends SQL92DBDialect {
+    // TODO: This dialect always supports case.
 
     /**
-     * Constructor
-     *
-     * @param properties KNIME DB advanced properties
+     * {@inheritDoc}
      */
-    public MSSQLServerStatementManipulator(final KNIMEDBProperties properties) {
-        super(properties);
+    @Override
+    public String getDescription() {
+        return "PostgreSQL dialect";
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String terminalCharacter() {
-        return "";
+    public String getName() {
+        return "postgres";
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String enrichTempTableName(final String tempTable) {
-        // TODO: REVIEW IT!
-        // Legacy implementation.
-        /*
-         * if (tempTable.startsWith("#")) {
-         * setWarning("Leading # does not have to be set manually. This might have an unexpected effect."
-         * ); }
-         */
-        return "#" + tempTable;
+    public boolean supports(final DBType databaseType) {
+        return databaseType.getName().startsWith("postgres");
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public String temporary() {
-        return "";
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
+        final DBDialectParameters dialectParameters) {
+        return new SQLQuery[]{new SQLQuery(
+            "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS (" + sql.getQuery() + ')')};
     }
 
     /**
@@ -71,7 +72,7 @@ public class MSSQLServerStatementManipulator extends DefaultDBStatementManipulat
      */
     @Override
     public String ifNotExists() {
-        return "";
+        return "IF NOT EXISTS";
     }
 
     /**
@@ -79,7 +80,6 @@ public class MSSQLServerStatementManipulator extends DefaultDBStatementManipulat
      */
     @Override
     public boolean supportsIfNotExists() {
-        return false;
+        return true;
     }
-
 }

@@ -39,7 +39,8 @@ import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBDialect;
+import org.knime.database.dialect.DBDialectParameters;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
 
@@ -51,19 +52,23 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
 
     private final ConnectionProvider m_connectionProvider;
 
-    private final DBStatementManipulator m_dbStatementManipulator;
+    private final DBDialect m_dialect;
+
+    private final DBDialectParameters m_dialectParameters;
 
     private final DBTypeConverterRegistry m_typeConverter;
 
     /**
      * @param connectionProvider
-     * @param dbStatementManipulator
+     * @param dialect the {@link DBDialect} to use for statement creation.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param typeConverter
      */
-    public DefaultDBMetaDataReader(final ConnectionProvider connectionProvider,
-        final DBStatementManipulator dbStatementManipulator, final DBTypeConverterRegistry typeConverter) {
+    public DefaultDBMetaDataReader(final ConnectionProvider connectionProvider, final DBDialect dialect,
+        final DBDialectParameters dialectParameters, final DBTypeConverterRegistry typeConverter) {
         m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
-        m_dbStatementManipulator = Objects.requireNonNull(dbStatementManipulator, "dbStatementManipulator");
+        m_dialect = Objects.requireNonNull(dialect, "dialect");
+        m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
         m_typeConverter = Objects.requireNonNull(typeConverter, "typeConverter");
     }
 
@@ -82,7 +87,7 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query)
         throws CanceledExecutionException, SQLException {
         exec.checkCanceled();
-        final SQLQuery forMetadataOnly = m_dbStatementManipulator.forMetadataOnly(query);
+        final SQLQuery forMetadataOnly = m_dialect.dataManipulation().forMetadataOnly(query, m_dialectParameters);
         exec.checkCanceled();
         try (Connection connection = m_connectionProvider.getConnection();
                 final Statement stmt = connection.createStatement();

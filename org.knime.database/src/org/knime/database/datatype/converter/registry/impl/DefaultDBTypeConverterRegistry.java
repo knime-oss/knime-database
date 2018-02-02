@@ -135,7 +135,7 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         //TODO: How to handle all different KNIME types in one converterDataType knimeType
 
         //load data type converters from the extension point
-        EclipseExtensionUtils.loadExecutableExtensionsBy(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
+        EclipseExtensionUtils.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
             DataConverterFactory.class, this::handleExtension);
 
         add((KNIME2DBTypeConverterFactory[])GenericKNIMEDBTypeConverter.getDefaultConverter());

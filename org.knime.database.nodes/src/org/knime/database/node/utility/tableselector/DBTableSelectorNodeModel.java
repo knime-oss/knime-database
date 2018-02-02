@@ -91,8 +91,8 @@ public class DBTableSelectorNodeModel extends AbstractDBDataCreatorNodeModel {
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session)
         throws CanceledExecutionException, SQLException {
-        final SQLQuery selectTableStatement =
-            session.getDBStatementGenerator().createSelectTableStatement(m_model.getSchema(), m_model.getTable());
+        final SQLQuery selectTableStatement = session.getDialect().dataManipulation()
+            .createSelectStatement(m_model.getSchema(), m_model.getTable(), session.getDialectParameters());
         final DBDataObject data = session.getDBMetaDataReader().getDBDataObject(exec, selectTableStatement);
         return data;
     }

@@ -4,6 +4,7 @@ import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
+import static org.mockito.Mockito.when;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -15,6 +16,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentParameters;
@@ -25,13 +27,10 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBDialect;
+import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBDialectRegistry;
 import org.knime.database.dialect.DBKey;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
-import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
-import org.knime.database.dialect.impl.pivot.DefaultPivotStatementGenerator;
-import org.knime.database.dialect.pivot.PivotStatementGenerator;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.DBValidator;
@@ -62,20 +61,20 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Mock
     private ExecutionMonitor m_executionMonitor;
 
-    private DBStatementManipulator m_statementManipulator;
+    private DBDialect m_dialect;
 
-    private DBStatementGenerator m_statementGenerator;
+    private DBDialectParameters m_dialectParameters;
 
     @Before
     public void setUp() {
-        m_statementManipulator = new DefaultDBStatementManipulator(KNIMEDBProperties.DEFAULT_PROPERTIES);
-        final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
-        m_statementGenerator = new DefaultDBStatementGenerator(m_statementManipulator, pivotStatementGenerator);
+        m_dialect = DBDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
+        when(m_knimedbProperties.getIdentifierQuoteString()).thenReturn(KNIMEDBProperties.DEFAULT_PROPERTIES.getIdentifierQuoteString());
+        m_dialectParameters = new DBDialectParameters(DBType.H2, m_knimedbProperties);
     }
 
     private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-        final DBAgentParameters sessionParameters = new DBAgentParameters(connectionProvider, m_knimedbProperties, m_transactionHandler);
-        return new DefaultDBStructureManipulator(sessionParameters, m_statementManipulator, m_statementGenerator);
+        final DBAgentParameters agentParameters = new DBAgentParameters(connectionProvider, DBDialect.NAME_DEFAULT, m_knimedbProperties, m_transactionHandler);
+        return new DefaultDBStructureManipulator(agentParameters, m_dialect, m_dialectParameters);
     }
 
     @Test

@@ -81,7 +81,8 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.ColumnNamePolicy;
-import org.knime.database.dialect.DBStatementGenerator;
+import org.knime.database.dialect.DBDataManipulationLanguage;
+import org.knime.database.dialect.DBDialectParameters;
 import org.knime.database.dialect.impl.pivot.DefaultPivotColumnNameGenerator;
 import org.knime.database.dialect.pivot.PivotColumnNameGenerator;
 import org.knime.database.dialect.pivot.PivotParameters;
@@ -236,7 +237,6 @@ final class DBPivotNodeModel extends DBNodeModel {
     private SQLQuery createQuery(final DBSession dbSession, final DBDataObject data, final ExecutionMonitor exec)
         throws SQLException, CanceledExecutionException, IOException {
 
-        final DBStatementGenerator statementGenerator = dbSession.getDBStatementGenerator();
         final SQLQuery sqlQuery = data.getQuery();
 
         final Map<DataColumnSpec, Set<Object>> pivotElements = getPivotElements(dbSession, data, exec);
@@ -251,7 +251,8 @@ final class DBPivotNodeModel extends DBNodeModel {
         PivotParameters pivotParameters =
             new PivotParameters(sqlQuery, groupByColumns, pivotElements, aggregationValues, pivotColName);
 
-        return statementGenerator.createPivotStatement(pivotParameters);
+        return dbSession.getDialect().dataManipulation().createPivotStatement(pivotParameters,
+            dbSession.getDialectParameters());
     }
 
     private void handleProgress(final ExecutionMonitor exec, final double progress, final String message)
@@ -273,12 +274,14 @@ final class DBPivotNodeModel extends DBNodeModel {
         final List<String> pivotColumns = m_config.getPivotCols().getIncludeList();
         int counter = 1;
         int listSize = pivotColumns.size();
+        final DBDataManipulationLanguage dmlDialect = dbSession.getDialect().dataManipulation();
+        final DBDialectParameters dialectParameters = dbSession.getDialectParameters();
         for (String pivotColumn : pivotColumns) {
             subExec.setProgress(counter / (double)listSize, "Fetching unique values for column " + pivotColumn
                 + ". There are " + (listSize - counter) + " columns left.");
 
             final SQLQuery valueQuery =
-                dbSession.getDBStatementGenerator().createDistinctSelectFromQuery(sqlQuery, pivotColumn);
+                dmlDialect.createDistinctSelectFromQuery(sqlQuery, dialectParameters, pivotColumn);
 
             final DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
 

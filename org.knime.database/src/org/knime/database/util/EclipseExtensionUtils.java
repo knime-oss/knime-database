@@ -50,7 +50,6 @@ package org.knime.database.util;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IConfigurationElement;
-import org.eclipse.core.runtime.IExtension;
 import org.eclipse.core.runtime.IExtensionPoint;
 import org.eclipse.core.runtime.IExtensionRegistry;
 import org.eclipse.core.runtime.Platform;
@@ -68,45 +67,38 @@ public final class EclipseExtensionUtils {
     /**
      * This method can iterate over the provided extension point and handle result by means of provided lambda function
      *
-     * @param extensionPointID the extension point ID
+     * @param extensionPointId the extension point ID
      * @param executableAttribute the name of attribute to provide factory class
      * @param extensionClass the type of provided factory class. It is mostly here for type safety.
      * @param handler the lambda expression to accept an extension
      */
-    public static <T> void loadExecutableExtensionsBy(final String extensionPointID, final String executableAttribute,
+    public static <T> void loadExecutableExtensions(final String extensionPointId, final String executableAttribute,
         final Class<T> extensionClass, final ExecutableExtensionHandler<T> handler) {
         final IExtensionRegistry extensionRegistry = Platform.getExtensionRegistry();
 
-        LOGGER.debugWithFormat("Loading extension by Extension Point %s", extensionPointID);
+        LOGGER.debugWithFormat("Loading extensions through extension point: %s", extensionPointId);
 
-        final IExtensionPoint extensionPoint = extensionRegistry.getExtensionPoint(extensionPointID);
+        final IExtensionPoint extensionPoint = extensionRegistry.getExtensionPoint(extensionPointId);
 
         if (extensionPoint == null) {
-            throw new IllegalStateException("Invalid extension point id:" + extensionPointID);
+            LOGGER.error("Invalid extension point: " + extensionPointId);
+            throw new IllegalStateException("Invalid extension point id:" + extensionPointId);
         }
 
-        for (IExtension ext : extensionPoint.getExtensions()) {
-            final IConfigurationElement[] elements = ext.getConfigurationElements();
+        for (IConfigurationElement configuration : extensionPoint.getConfigurationElements()) {
             try {
-                for (IConfigurationElement configuration : elements) {
-
-                    final Object extension = configuration.createExecutableExtension(executableAttribute);
-                    if (extension != null) {
-                        final String extensionClassName = extension.getClass().getSimpleName();
-                        LOGGER.debugWithFormat("Executable extension %s has been created", executableAttribute);
-
-                        if (extensionClass.isInstance(extension)) {
-                            LOGGER.debugWithFormat("Executable is instance of %s", extensionClassName);
-
-                            handler.handleExtension(extensionClass.cast(extension), configuration);
-                        } else {
-                            LOGGER.warnWithFormat("Extension isn't instance of %s", extensionClassName);
-                        }
-
+                final Object extension = configuration.createExecutableExtension(executableAttribute);
+                if (extension != null) {
+                    final String extensionClassName = extension.getClass().getSimpleName();
+                    LOGGER.debugWithFormat("Executable extension %s has been created", executableAttribute);
+                    if (extensionClass.isInstance(extension)) {
+                        LOGGER.debugWithFormat("Executable is instance of %s", extensionClassName);
+                        handler.handleExtension(extensionClass.cast(extension), configuration);
                     } else {
-                        LOGGER.warnWithFormat("Executable extension %s can't be created", executableAttribute);
+                        LOGGER.warnWithFormat("Extension isn't instance of %s", extensionClassName);
                     }
-
+                } else {
+                    LOGGER.warnWithFormat("Executable extension %s could not be created", executableAttribute);
                 }
             } catch (CoreException coreException) {
                 LOGGER.error(coreException);
@@ -119,11 +111,10 @@ public final class EclipseExtensionUtils {
      * The functional interface to handle an Eclipse executable extension.
      *
      * @author Viktor_Buria
-     * @param <T> a type of executable extension
+     * @param <T> the type of executable extension.
      */
     @FunctionalInterface
     public interface ExecutableExtensionHandler<T> {
-
         /**
          * The Eclipse extension handler
          *

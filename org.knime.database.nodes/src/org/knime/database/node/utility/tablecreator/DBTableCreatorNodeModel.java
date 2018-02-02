@@ -17,8 +17,6 @@ import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBKey;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBTableStatementCreator;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
 import org.knime.database.port.DBSessionPortObject;
@@ -77,24 +75,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("At least one column must be defined.");
         }
 
-        final DBColumn[] columns = m_config.getColumns().stream().toArray(DBColumn[]::new);
-        final DBKey[] keys = m_config.getKeys().stream().toArray(DBKey[]::new);
-
         DefaultDBTable tableName = new DefaultDBTable(getTableName(), m_config.getSchema());
-
-        CreateTableParameters tableParameters = CreateTableParameters.builder(tableName, columns, keys)
-            .withIfNotExists(m_config.ifNotExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())
-            .withTemporary(m_config.isTempTable()).build();
-
-        DBStatementGenerator dbStatementGenerator = dbSession.getDBStatementGenerator();
-        DBTableStatementCreator dbTableStatementCreator = dbStatementGenerator.getDBTableStatementCreator();
-        dbTableStatementCreator.getCreateTableStatment(tableParameters);
-
-        try {
-            dbTableStatementCreator.getCreateTableStatment(tableParameters);
-        } catch (Exception e) {
-            throw new InvalidSettingsException(e.getMessage());
-        }
 
         pushFlowVariables(tableName.getSchemaName(), tableName.getName());
         return new PortObjectSpec[]{inSpecs[0]};

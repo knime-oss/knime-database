@@ -35,11 +35,11 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.DBDialect;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
+import org.knime.database.dialect.DBDialect;
 import org.knime.database.driver.DriverDefinition;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -90,7 +90,7 @@ public class DBSessionInternalsSerializerTest {
         assertThat(sessionInfo.getID(), equalTo(expectedSession.getID()));
         assertThat(sessionInfo.getDBVersion(), equalTo(expectedSession.getDBVersion()));
         assertThat(sessionInfo.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
-        assertThat(sessionInfo.getDBDialect(), samePropertyValuesAs(expectedSession.getDBDialect()));
+        assertThat(sessionInfo.getDialectName(), samePropertyValuesAs(expectedSession.getDialectName()));
         assertThat(sessionInfo.getConnectionParameter(), samePropertyValuesAs(expectedSession.getConnectionParameter()));
         assertThat(sessionInfo.getKNIMEDBProperties().asMap(), samePropertyValuesAs(expectedSession.getKNIMEDBProperties().asMap()));
         assertThat(sessionInfo.getJDBCProperties().getProperties(), samePropertyValuesAs(expectedSession.getJDBCProperties().getProperties()));
@@ -101,7 +101,7 @@ public class DBSessionInternalsSerializerTest {
         final DBConnectionProperties connProperties = new DBConnectionProperties("url", "user", "password");
         final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
         final JdbcProperties jdbcProperties = new JdbcProperties(Collections.singletonMap("key", "value"));
-        return new DefaultDBSessionInformation(DBType.H2, DBDialect.DEFAULT, new Version(1, 0, 0), new DBSessionID("session_id"), driverDefinition,
+        return new DefaultDBSessionInformation(DBType.H2, DBDialect.NAME_DEFAULT, new Version(1, 0, 0), new DBSessionID("session_id"), driverDefinition,
             connProperties, knimeProperties, jdbcProperties);
     }
 

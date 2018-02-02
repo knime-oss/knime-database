@@ -20,16 +20,10 @@ package org.knime.database.extension.db2;
 
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DefaultDBAgent;
-import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
-import org.knime.database.agent.structuremanipulator.impl.DefaultDBStructureManipulator;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
-import org.knime.database.dialect.pivot.PivotStatementGenerator;
 
 /**
  *
@@ -58,19 +52,7 @@ public class DB2AgentFactory implements DBAgentFactory {
      */
     @Override
     public DBAgent createAgent(final DBAgentParameters agentParameters) {
-        final DefaultDBAgent.Builder builder =
-            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters);
-
-        final DBStatementManipulator statementManipulator =
-            new DB2StatementManipulator(agentParameters.getKnimedbProperties());
-        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-        final DBStatementGenerator statementGenerator =
-            new DB2StatementGenerator(statementManipulator, pivotStatementGenerator);
-        final DBStructureManipulator structureManipulator =
-            new DefaultDBStructureManipulator(agentParameters, statementManipulator, statementGenerator);
-
-        return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
-            .withDbStructureManipulator(structureManipulator).build();
+        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters).build();
     }
 
 }

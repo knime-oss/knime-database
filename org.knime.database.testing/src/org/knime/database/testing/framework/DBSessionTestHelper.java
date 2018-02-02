@@ -28,11 +28,11 @@ import java.util.Map;
 import java.util.Properties;
 
 import org.knime.core.util.Version;
-import org.knime.database.DBDialect;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
+import org.knime.database.dialect.DBDialect;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
 import org.knime.database.session.CloseableDBSession;
@@ -67,8 +67,6 @@ public class DBSessionTestHelper {
 
         final DBType dbType = database.getDbType();
 
-        final DBDialect dbDialect = DBDialect.DEFAULT;
-
         final KNIMEDBProperties knimedbProperties = getKNIMEPropertiesBy(dbType);
 
         final DBDriverWrapper driver = database.getDriver();
@@ -81,8 +79,8 @@ public class DBSessionTestHelper {
 
         final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
 
-        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, dbDialect, dbVersion, new DBSessionID(createSessionID(database)),
-            driverDefinition, connProperties, knimedbProperties, jdbcProperties);
+        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, DBDialect.NAME_DEFAULT, dbVersion,
+            new DBSessionID(createSessionID(database)), driverDefinition, connProperties, knimedbProperties, jdbcProperties);
 
         final CloseableDBSession dbSession = (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
         Mockito.doNothing().when(dbSession).close();

@@ -58,22 +58,34 @@ import org.knime.database.model.DBSchemaObject;
  */
 public interface DBDialect {
     /**
+     * The accompanying description for the {@linkplain #NAME_DEFAULT default} abstract dialect.
+     */
+    public static final String DESCRIPTION_DEFAULT = "Find automatically";
+
+    /**
+     * The name of the default abstract dialect.
+     */
+    public static final String NAME_DEFAULT = "default";
+
+    /**
      * Gets the full name of a {@link DBSchemaObject}.
      *
      * @param schemaObject the {@link DBSchemaObject} whose full name to get.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the full name of the table that can be used in SQL statements
      */
-    String createFullName(DBSchemaObject schemaObject);
+    String createFullName(DBSchemaObject schemaObject, DBDialectParameters dialectParameters);
 
     /**
      * @param schema the optional schema of the object.
      * @param name the name of the object whose qualified or local name to produce.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the qualified name of object with {@code name} if the {@code schema} is specified, otherwise the object's
      *         local name.
      * @throws NullPointerException if {@code name} is {@code null}.
      * @throws IllegalArgumentException if {@code name} is empty or contains only whitespace.
      */
-    String createFullName(String schema, String name);
+    String createFullName(String schema, String name, DBDialectParameters dialectParameters);
 
     /**
      * Gets a dialect-specific DDL (Data Definition Language) statement creator object.
@@ -93,20 +105,22 @@ public interface DBDialect {
      * Delimits an identifier if delimiting is enabled.
      *
      * @param identifier the identifier to delimit.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return if delimiting is enabled then the delimited {@code identifier}, otherwise the {@code identifier} without
      *         any change.
      * @throws NullPointerException if {@code identifier} is {@code null}.
      */
-    String delimitIdentifier(String identifier);
+    String delimitIdentifier(String identifier, DBDialectParameters dialectParameters);
 
     /**
      * Enrich a name of temporary table if it is needed. For example the # symbol will be added to the name for the
      * MSSQLServer database.
      *
-     * @param tempTable temporary table name
+     * @param tempTable the base temporary table name to enrich.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the enriched name of temporary table that can be used in SQL statements
      */
-    String enrichTempTableName(String tempTable);
+    String enrichTempTableName(String tempTable, DBDialectParameters dialectParameters);
 
     /**
      * Gets the description of this dialect.
@@ -125,9 +139,10 @@ public interface DBDialect {
     /**
      * Returns a random name for a temporary table.
      *
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return a random table name
      */
-    String getTempTableName();
+    String getTempTableName(DBDialectParameters dialectParameters);
 
     /**
      *
@@ -143,11 +158,11 @@ public interface DBDialect {
      * This is a best-effort estimation on dialects' part, but complete functional parity may not be guaranteed.
      * </p>
      *
-     * @param dataBaseType the database type whose compatibility to query.
+     * @param databaseType the database type whose compatibility to query.
      * @return {@code true} iff this {@linkplain DBDialect dialect} can be expected to be compatible with the
      *         {@link DBType database type}.
      */
-    boolean supports(DBType dataBaseType);
+    boolean supports(DBType databaseType);
 
     /**
      *

@@ -54,8 +54,8 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBDialect;
+import org.knime.database.dialect.DBDialectParameters;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 
 /**
@@ -81,7 +81,7 @@ public interface DBAgent extends DBAgentID {
     DBReader getDBReader();
 
     /**
-     * @return the {@link DBStatementManipulator} that provides methods to execute DDL statements e.g . create or drop
+     * @return the {@link DBStructureManipulator} that provides methods to execute DDL statements e.g . create or drop
      *         tables
      */
     DBStructureManipulator getDBStructureManipulator();
@@ -92,16 +92,16 @@ public interface DBAgent extends DBAgentID {
     DBWriter getDBWriter();
 
     /**
-     * @return the {@link DBStatementManipulator} that provides basic methods to create an SQL statement e.g. identifier
-     *         quoting
+     * @return the {@link DBDialect} that provides low-level methods for creating SQL statements and fragments e.g. a
+     *         select statement or delimiting identifiers.
      */
-    DBStatementManipulator getDBStatementManipulator();
+    DBDialect getDialect();
 
     /**
-     * @return the {@link DBStatementGenerator} that provides methods for predefined complex SQL statements e.g. to
-     *         create a new table
+     * @return the {@link DBDialectParameters} that contains the session-specific parameters for the
+     *         {@link #getDialect() dialect used}.
      */
-    DBStatementGenerator getDBStatementGenerator();
+    DBDialectParameters getDialectParameters();
 
     /**
      * @return the {@link DBTypeConverterRegistry} which provides converters to convert between DB and KNIME data types

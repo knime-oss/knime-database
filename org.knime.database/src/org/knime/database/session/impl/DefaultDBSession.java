@@ -55,7 +55,6 @@ import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.core.util.Version;
-import org.knime.database.DBDialect;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.DBAgent;
@@ -74,8 +73,8 @@ import org.knime.database.connection.impl.DefaultDBConnectionManager;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.connection.transaction.impl.DefaultTransactionHandler;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBDialect;
+import org.knime.database.dialect.DBDialectParameters;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DriverDefinition;
 import org.knime.database.driver.impl.DefaultDriverRegistry;
@@ -114,8 +113,8 @@ public class DefaultDBSession implements CloseableDBSession {
 
         final TransactionHandler transactionHandler = new DefaultTransactionHandler();
 
-        final DBAgentParameters agentParameters =
-            new DBAgentParameters(m_connectionManager, sessionInfo.getKNIMEDBProperties(), transactionHandler);
+        final DBAgentParameters agentParameters = new DBAgentParameters(m_connectionManager,
+            sessionInfo.getDialectName(), sessionInfo.getKNIMEDBProperties(), transactionHandler);
 
         final DBAgentFactory providerFactory =
             DBAgentRegistry.getInstance().getProvider(sessionInfo.getDBType(), sessionInfo.getDBVersion());
@@ -174,16 +173,24 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
-    public DBStatementManipulator getDBStatementManipulator() {
-        return m_dbAgent.getDBStatementManipulator();
+    public DBDialect getDialect() {
+        return m_dbAgent.getDialect();
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public DBStatementGenerator getDBStatementGenerator() {
-        return m_dbAgent.getDBStatementGenerator();
+    public DBDialectParameters getDialectParameters() {
+        return m_dbAgent.getDialectParameters();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getDialectName() {
+        return m_sessionInfo.getDialectName();
     }
 
     /**
@@ -216,14 +223,6 @@ public class DefaultDBSession implements CloseableDBSession {
     @Override
     public DBType getDBType() {
         return m_sessionInfo.getDBType();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBDialect getDBDialect() {
-        return m_sessionInfo.getDBDialect();
     }
 
     /**

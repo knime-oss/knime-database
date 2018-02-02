@@ -235,5 +235,23 @@
             dbTypes="mssqlserver"/>
 
    </extension>
+   <extension
+         point="org.knime.database.Dialect">
+      <Dialect
+            implementation="org.knime.database.extension.h2.dialect.H2DBDialect">
+      </Dialect>
+      <Dialect
+            implementation="org.knime.database.extension.mssql.dialect.MSSQLDBDialect">
+      </Dialect>
+      <Dialect
+            implementation="org.knime.database.extension.mysql.dialect.MySQLDBDialect">
+      </Dialect>
+      <Dialect
+            implementation="org.knime.database.extension.postgres.dialect.PostgreSQLDBDialect">
+      </Dialect>
+      <Dialect
+            implementation="org.knime.database.extension.sqlite.dialect.SQLiteDBDialect">
+      </Dialect>
+   </extension>
 
 </plugin>

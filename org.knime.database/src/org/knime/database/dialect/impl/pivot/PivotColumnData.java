@@ -49,11 +49,12 @@
 package org.knime.database.dialect.impl.pivot;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DoubleValue;
-import org.knime.core.node.port.database.StatementManipulator;
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBDialect;
+import org.knime.database.dialect.DBDialectParameters;
 
 /**
  * This class holds pivot columns and corresponding values
@@ -62,7 +63,9 @@ import org.knime.database.dialect.DBStatementManipulator;
  */
 public class PivotColumnData {
 
-    private final DBStatementManipulator m_statementManipulator;
+    private final DBDialect m_dialect;
+
+    private final DBDialectParameters m_dialectParameters;
 
     private final List<DataColumnSpec> m_myCols;
 
@@ -71,13 +74,15 @@ public class PivotColumnData {
     /**
      * Constructor of class {@link PivotColumnData}
      *
+     * @param dialect the {@link DBDialect} to use for delimiting column names.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param myCols List of {@link DataColumnSpec} holding pivot values
      * @param myVals List of pivot values
-     * @param statementManipulator The {@link StatementManipulator} to use
      */
-    public PivotColumnData(final DBStatementManipulator statementManipulator, final List<DataColumnSpec> myCols,
-        final List<Object> myVals) {
-        m_statementManipulator = statementManipulator;
+    public PivotColumnData(final DBDialect dialect, final DBDialectParameters dialectParameters,
+        final List<DataColumnSpec> myCols, final List<Object> myVals) {
+        m_dialect = Objects.requireNonNull(dialect, "dialect");
+        m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
         m_myCols = myCols;
         m_myVals = myVals;
     }
@@ -92,7 +97,7 @@ public class PivotColumnData {
                 buf.append(" AND ");
             }
             final DataColumnSpec col = m_myCols.get(i);
-            buf.append(m_statementManipulator.quoteIdentifier(col.getName()));
+            buf.append(m_dialect.delimitIdentifier(col.getName(), m_dialectParameters));
             buf.append("=");
             final boolean quoteVal = !col.getType().isCompatible(DoubleValue.class);
             if (quoteVal) {

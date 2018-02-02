@@ -58,23 +58,27 @@ import org.knime.database.model.DBSchemaObject;
  */
 public interface DBDataDefinitionLanguage {
     /**
-     * @param parameters the instance of {@link CreateTableParameters} class
+     * @param parameters the parameters controlling the {@code CREATE TABLE} statement creation.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the {@link SQLQuery} that creates a new table
      */
-    SQLQuery getCreateTableStatment(CreateTableParameters parameters);
+    SQLQuery getCreateTableStatment(CreateTableParameters parameters, DBDialectParameters dialectParameters);
 
     /**
      * @param schemaObject the {@link DBSchemaObject} with the name of the table to create.
      * @param sql the {@link SQLQuery} that should be used to create the table
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the array of {@link SQLQuery} statements that creates a table with the given name from the given sql
      *         query
      */
-    SQLQuery[] getCreateTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql);
+    SQLQuery[] getCreateTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql,
+        DBDialectParameters dialectParameters);
 
     /**
      * @param schemaObject the {@link DBSchemaObject} that describes the table that should be deleted.
      * @param cascade <code>true</code> if the cascade option should be used
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the {@link SQLQuery} statement to drop the given table
      */
-    SQLQuery getDropTableStatement(DBSchemaObject schemaObject, boolean cascade);
+    SQLQuery getDropTableStatement(DBSchemaObject schemaObject, boolean cascade, DBDialectParameters dialectParameters);
 }

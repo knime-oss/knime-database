@@ -6,6 +6,7 @@
    <extension-point id="DataConverterLocator" name="DataConverterLocator" schema="schema/DataConverterLocator.exsd"/>
    <extension-point id="DBAggregationFunctionLocator" name="DBAggregationFunctionLocator"
                     schema="schema/DBAggregationFunctionLocator.exsd"/>
+   <extension-point id="Dialect" name="Dialect" schema="schema/Dialect.exsd"/>
 
    <!-- ********************************** DB Port Objects ********************************** -->
 

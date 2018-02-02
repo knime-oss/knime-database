@@ -6,7 +6,7 @@
          <meta.schema plugin="org.knime.database" id="DBAggregationFunctionLocator" name="DBAggregationFunctionLocator"/>
       </appinfo>
       <documentation>
-         This extension point enables plugins to contribute to available database aggregation functions.
+         This extension point enables plugins to contribute to the available database aggregation functions.
       </documentation>
    </annotation>
 
@@ -50,7 +50,7 @@
    <element name="DBAggregationFunction">
       <annotation>
          <documentation>
-            An interface to discribe a databse aggregation function mupping
+            An interface to describe a databse aggregation function mapping.
          </documentation>
       </annotation>
       <complexType>
@@ -68,7 +68,7 @@
             <annotation>
                <documentation>
                   Comma  separated list of supported DB Types, for example: &quot;postgres,oracle, mysql&quot;.
-The &quot;any&quot; value can be used to register an aggregation function for any of relation databases.
+The &quot;any&quot; value can be used to register an aggregation function for every relational database.
                </documentation>
             </annotation>
          </attribute>
@@ -80,7 +80,7 @@ The &quot;any&quot; value can be used to register an aggregation function for an
          <meta.section type="since"/>
       </appinfo>
       <documentation>
-         KNME 3.6.0
+         KNIME 3.6.0
       </documentation>
    </annotation>
 

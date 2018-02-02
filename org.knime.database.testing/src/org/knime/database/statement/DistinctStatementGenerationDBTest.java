@@ -39,8 +39,9 @@ import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBDialect;
+import org.knime.database.dialect.DBDialectParameters;
 import org.knime.database.dialect.DBKey;
-import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -74,7 +75,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
             SQLQuery query = new SQLQuery("SELECT * FROM users");
 
             // when
-            session.getDBStatementGenerator().createDistinctSelectFromQuery(query);
+            session.getDialect().dataManipulation().createDistinctSelectFromQuery(query, session.getDialectParameters());
         }
     }
 
@@ -85,11 +86,12 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
             createTableAndInsertValues(session);
 
-            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("users"));
+            final DBDialect dialect = session.getDialect();
+            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("users", dialectParameters));
 
             // when
-            SQLQuery distinctQuery = session.getDBStatementGenerator().createDistinctSelectFromQuery(query, "name");
+            SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, dialectParameters, "name");
 
             // then
             assertSelectCount(session, distinctQuery, 2);
@@ -103,11 +105,12 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
             createTableAndInsertValues(session);
 
-            DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-            SQLQuery query = new SQLQuery("SELECT * FROM " + statementManipulator.quoteIdentifier("users"));
+            final DBDialect dialect = session.getDialect();
+            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("users", dialectParameters));
 
             // when
-            SQLQuery distinctQuery = session.getDBStatementGenerator().createDistinctSelectFromQuery(query, "name", "age");
+            SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, dialectParameters, "name", "age");
 
             // then
             assertSelectCount(session, distinctQuery, 4);

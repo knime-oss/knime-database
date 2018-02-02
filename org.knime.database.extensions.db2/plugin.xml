@@ -8,5 +8,11 @@
             ProviderClass="org.knime.database.extension.db2.DB2AgentFactory">
       </DBAgent>
    </extension>
+   <extension
+         point="org.knime.database.Dialect">
+      <Dialect
+            implementation="org.knime.database.extension.db2.dialect.DB2DBDialect">
+      </Dialect>
+   </extension>
 
 </plugin>

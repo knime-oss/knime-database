@@ -75,7 +75,7 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
      * @param dbType
      */
     private DefaultDBAggregationFunctionRegistry() {
-        EclipseExtensionUtils.loadExecutableExtensionsBy(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
+        EclipseExtensionUtils.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
             DBAggregationFunctionFactory.class, this::handleExtension);
         distributeUniversalFunctions();
         addCustomFunction();

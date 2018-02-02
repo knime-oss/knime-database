@@ -73,10 +73,9 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.ColumnNamePolicy;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.groupby.GroupByColumnNameGenerator;
+import org.knime.database.dialect.DBDataManipulationLanguage;
+import org.knime.database.dialect.DBDialectParameters;
 import org.knime.database.dialect.groupby.GroupByParameters;
-import org.knime.database.dialect.impl.groupby.DefaultGroupByColumnNameGenerator;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
@@ -171,6 +170,21 @@ final class DBGroupByNodeModel extends DBNodeModel {
         return new PortObject[]{outObject};
     }
 
+    private String createGroupByColumnName(final String columnName, final DBAggregationFunction function,
+        final ColumnNamePolicy columnNamePolicy) {
+        final String method = function.getColumnName();
+        switch (columnNamePolicy) {
+            case KEEP_ORIGINAL_NAME:
+                return columnName;
+            case AGGREGATION_METHOD_COLUMN_NAME:
+                return method + "(" + columnName + ")";
+            case COLUMN_NAME_AGGREGATION_METHOD:
+                return columnName + "(" + method + ")";
+            default:
+                return columnName;
+        }
+    }
+
     private DBDataPortObjectSpec createDbOutSpec(final DBDataPortObjectSpec inSpec, final ExecutionMonitor exec,
         final boolean checkRetrieveMetadata) throws InvalidSettingsException, CanceledExecutionException {
 
@@ -178,7 +192,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBDataObject data = inSpec.getData();
 
         handleProgress(exec, 0.8, "Creating query.");
-        final SQLQuery newQuery = createQuery(data.getQuery(), session.getDBStatementGenerator());
+        final SQLQuery newQuery =
+            createQuery(data.getQuery(), session.getDialect().dataManipulation(), session.getDialectParameters());
 
         handleProgress(exec, 0.9, "Retrieving result specification.");
         final DBDataObject newData = getDBDataObject(inSpec, newQuery, checkRetrieveMetadata, exec);
@@ -191,8 +206,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
         exec.checkCanceled();
     }
 
-    private SQLQuery createQuery(final SQLQuery query, final DBStatementGenerator generator)
-        throws CanceledExecutionException {
+    private SQLQuery createQuery(final SQLQuery query, final DBDataManipulationLanguage dmlDialect,
+        final DBDialectParameters dialectParameters) throws CanceledExecutionException {
 
         final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
         DefaultDBTable tableName = new DefaultDBTable("table_" + System.identityHashCode(this));
@@ -201,16 +216,15 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final ColumnNamePolicy columnNamePolicy =
             ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
 
-        final GroupByColumnNameGenerator columnNameGenerator = new DefaultGroupByColumnNameGenerator(columnNamePolicy);
-
         final List<Pair<String, DBAggregationFunction>> aggValues = m_aggregationFunction2Use.stream()
             .map(f -> new Pair<>(f.getColumnSpec().getName(), f.getFunction())).collect(Collectors.toList());
 
         final String countStarColumnName = m_config.getCountStarColName().getStringValue();
-        final GroupByParameters parameters = new GroupByParameters(query, tableName, groupByCols,
-            addCountStar.getBooleanValue(), countStarColumnName, aggValues, columnNameGenerator);
+        final GroupByParameters parameters =
+            new GroupByParameters(query, tableName, groupByCols, addCountStar.getBooleanValue(), countStarColumnName,
+                aggValues, (columnName, function) -> createGroupByColumnName(columnName, function, columnNamePolicy));
 
-        return generator.createGroupByStatement(parameters);
+        return dmlDialect.createGroupByStatement(parameters, dialectParameters);
     }
 
     private DBDataObject getDBDataObject(final DBDataPortObjectSpec inSpec, final SQLQuery query,
@@ -256,14 +270,12 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
         final ColumnNamePolicy columnNamePolicy =
             ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
-        final GroupByColumnNameGenerator columnNameGenerator = new DefaultGroupByColumnNameGenerator(columnNamePolicy);
-
         for (final DBColumnAggregationFunctionRow row : m_aggregationFunction2Use) {
             exec.checkCanceled();
             String columnName = row.getColumnSpec().getName();
             validateRow(dataTableSpec, row, columnName);
             final DataType type = row.getFunction().getType(dataTableSpec.getColumnSpec(columnName).getType());
-            columnName = columnNameGenerator.createColumnName(row.getColumnSpec().getName(), row.getFunction());
+            columnName = createGroupByColumnName(row.getColumnSpec().getName(), row.getFunction(), columnNamePolicy);
             columnName = DataTableSpec.getUniqueColumnName(spec, columnName);
             spec = addNewColumnToTableSpec(spec, columnName, type);
         }

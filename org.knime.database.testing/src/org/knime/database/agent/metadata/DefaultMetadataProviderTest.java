@@ -15,7 +15,6 @@
  * email: contact@knime.com
  * ---------------------------------------------------------------------
  */
-
 package org.knime.database.agent.metadata;
 
 import java.util.Arrays;
@@ -78,7 +77,6 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 
             Assert.assertNotNull(metadata);
             Assert.assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));
-
         }
 
     }

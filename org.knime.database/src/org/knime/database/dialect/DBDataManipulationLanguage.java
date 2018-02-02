@@ -61,70 +61,81 @@ import org.knime.database.model.DBSchemaObject;
 public interface DBDataManipulationLanguage {
     /**
      * @param schemaObject the schema object for which to create the statement.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param whereColumns where columns in delete statement
      * @return the delete statement
      */
-    SQLQuery createDeleteStatement(DBSchemaObject schemaObject, String[] whereColumns);
+    SQLQuery createDeleteStatement(DBSchemaObject schemaObject, DBDialectParameters dialectParameters,
+        String... whereColumns);
 
     /**
      * @param query
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param columns
-     * @param strings
      * @return select with distinct
      */
-    SQLQuery createDistinctSelectFromQuery(SQLQuery query, String... columns);
+    SQLQuery createDistinctSelectFromQuery(SQLQuery query, DBDialectParameters dialectParameters, String... columns);
 
     /**
      * @param groupByParameters - all parameters that need to create the group by statement
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the group by statement
      */
-    SQLQuery createGroupByStatement(GroupByParameters groupByParameters);
+    SQLQuery createGroupByStatement(GroupByParameters groupByParameters, DBDialectParameters dialectParameters);
 
     /**
      * @param schemaObject the schema object for which to create the statement.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param columnNames column names where to insert
      * @return the insert statement
      */
-    SQLQuery createInsertStatement(DBSchemaObject schemaObject, String[] columnNames);
+    SQLQuery createInsertStatement(DBSchemaObject schemaObject, DBDialectParameters dialectParameters,
+        String... columnNames);
 
     /**
      * Creates a SQL statement for pivoting.
      *
      * @param pivotParameters all parameters needed to create the pivot statement.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return an SQL query that applies pivoting to the input query.
      */
-    SQLQuery createPivotStatement(PivotParameters pivotParameters);
+    SQLQuery createPivotStatement(PivotParameters pivotParameters, DBDialectParameters dialectParameters);
 
     /**
      * @param schema the optional schema of the object.
      * @param name the name of the object.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the {@link SQLQuery} containing the select statement.
      */
-    SQLQuery createSelectStatement(String schema, String name);
+    SQLQuery createSelectStatement(String schema, String name, DBDialectParameters dialectParameters);
 
     /**
      * @param schemaObject the schema object for which to create the statement.
      * @param setColumns columns to set in update statement
      * @param whereColumns where columns in update statement
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the update statement
      */
-    SQLQuery createUpdateStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns);
+    SQLQuery createUpdateStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns,
+        DBDialectParameters dialectParameters);
 
     /**
      * Modifies the query so that it does not return any rows. This is usually used for just getting the result's
      * metadata from the database.
      *
      * @param sql any valid SQL query
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return an SQL query
      */
-    SQLQuery forMetadataOnly(SQLQuery sql);
+    SQLQuery forMetadataOnly(SQLQuery sql, DBDialectParameters dialectParameters);
 
     /**
      * Returns the {@link SQLQuery} to check if a table exists if no query is returned the DB provides means to deal
      * with existing tables in the create table statement e.g. CREAT TABLE IF NOT EXISTS.
      *
      * @param schemaObject the schema object for which to create the statement.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the {@link SQLQuery} to check if a table exists
      */
-    SQLQuery getTableExistsStatement(DBSchemaObject schemaObject);
+    SQLQuery getTableExistsStatement(DBSchemaObject schemaObject, DBDialectParameters dialectParameters);
 }

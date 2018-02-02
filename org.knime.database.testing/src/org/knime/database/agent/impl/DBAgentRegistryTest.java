@@ -34,14 +34,8 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
-import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.DBAgentFactory;
-import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.testing.framework.AbstractTest;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
@@ -51,18 +45,6 @@ public class DBAgentRegistryTest extends AbstractTest {
 
     @Rule
     public MockitoRule m_mockitoRule = MockitoJUnit.rule();
-
-    @InjectMocks
-    private DBAgentParameters m_agentParameters;
-
-    @Mock
-    private ConnectionProvider m_connectionProvider;
-
-    @Mock
-    private KNIMEDBProperties m_knimedbProperties;
-
-    @Mock
-    private TransactionHandler m_transactionHandler;
 
     private DBAgentRegistry m_registry;
 

@@ -21,8 +21,6 @@ import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
 import org.knime.database.driver.DriverDefinition;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -95,11 +93,9 @@ public class DBSessionCreationDBTest extends AbstractParametrizedDBTest {
             final DBWriter writer = session.getDBWriter();
             assertThat(writer, Matchers.notNullValue());
 
-            final DBStatementManipulator statementManipulator = session.getDBStatementManipulator();
-            assertThat(statementManipulator, Matchers.notNullValue());
+            assertThat(session.getDialect(), Matchers.notNullValue());
 
-            final DBStatementGenerator statementGenerator = session.getDBStatementGenerator();
-            assertThat(statementGenerator, Matchers.notNullValue());
+            assertThat(session.getDialectParameters(), Matchers.notNullValue());
 
             final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
             assertThat(typeConverterRegistry, Matchers.notNullValue());

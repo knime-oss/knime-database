@@ -25,13 +25,15 @@ import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
+import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
-import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
+import org.knime.database.dialect.DBDialect;
+import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBDialectRegistry;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.mockito.Mock;
@@ -51,7 +53,9 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
     @Mock
     private ExecutionMonitor m_executionMonitor;
 
-    private DBStatementManipulator m_dbStatementManipulator;
+    private DBDialect m_dialect;
+
+    private DBDialectParameters m_dialectParameters;
 
     private DBTypeConverterRegistry m_typeRegistry;
 
@@ -61,11 +65,12 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
         // given
         final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
         m_database = H2Database.builder().withInitialScript(script).build();
-        m_dbStatementManipulator = new DefaultDBStatementManipulator(KNIMEDBProperties.DEFAULT_PROPERTIES);
+        m_dialect = DBDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
+        m_dialectParameters = new DBDialectParameters(DBType.H2, KNIMEDBProperties.DEFAULT_PROPERTIES);
         m_typeRegistry = DefaultDBTypeConverterRegistry.getInstance();
 
         // when
-        final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(), m_dbStatementManipulator, m_typeRegistry);
+        final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(), m_dialect, m_dialectParameters, m_typeRegistry);
 
         final SQLQuery query = new SQLQuery("SELECT * FROM users");
         final DBDataObject actual = metaDataReader.getDBDataObject(m_executionMonitor, query);

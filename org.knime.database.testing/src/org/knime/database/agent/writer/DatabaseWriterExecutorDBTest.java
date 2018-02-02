@@ -101,7 +101,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         m_executionData =
             new ExecutionData(m_connection, m_executionMonitor, 1, false, new SQLQuery("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"));
 
-        final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
@@ -128,7 +128,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         initCommonParameters(dataTableFromCSV);
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-        final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
@@ -160,7 +160,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         initCommonParameters(dataTableFromCSV);
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-        final DBTypeConverterRegistry dbTypeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();

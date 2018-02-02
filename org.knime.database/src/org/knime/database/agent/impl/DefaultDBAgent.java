@@ -96,8 +96,7 @@ public class DefaultDBAgent implements DBAgent {
         final DBMetaDataReader dbMetaDataReader, final DBMetadataProvider dbMetadataProvider, final DBReader dbReader,
         final DBStructureManipulator dbStructureManipulator, final DBWriter dbWriter,
         final DBStatementManipulator dbStatementManipulator, final DBStatementGenerator dbStatementGenerator,
-        final DBTypeConverterRegistry typeConverterRegistry,
-        final DBAggregationFunctionSet aggregationFunctions) {
+        final DBTypeConverterRegistry typeConverterRegistry, final DBAggregationFunctionSet aggregationFunctions) {
         m_dbType = dbType;
         m_supportedDBVersion = supportedDBVersion;
         m_dbMetaDataReader = dbMetaDataReader;
@@ -277,8 +276,7 @@ public class DefaultDBAgent implements DBAgent {
          * @param dbAggregationFunctions
          * @return this
          */
-        public Builder
-            withDbAggregationFunctionRegistry(final DBAggregationFunctionSet dbAggregationFunctions) {
+        public Builder withDbAggregationFunctionRegistry(final DBAggregationFunctionSet dbAggregationFunctions) {
             m_dbAggregationFunctions = dbAggregationFunctions;
             return this;
         }
@@ -333,11 +331,10 @@ public class DefaultDBAgent implements DBAgent {
                 () -> new DefaultDBStructureManipulator(m_agentParameters, statementManipulator, statementGenerator));
 
             final DBTypeConverterRegistry typeConverterRegistry =
-                getOrCompute(m_typeConverterRegistry, DefaultDBTypeConverterRegistry::new);
+                getOrCompute(m_typeConverterRegistry, () -> DefaultDBTypeConverterRegistry.getInstance());
 
-            final DBAggregationFunctionSet aggregationFunctionSet =
-                getOrCompute(m_dbAggregationFunctions,
-                        () -> DefaultDBAggregationFunctionRegistry.getInstance().getAggregationFunctions(m_dbType));
+            final DBAggregationFunctionSet aggregationFunctionSet = getOrCompute(m_dbAggregationFunctions,
+                () -> DefaultDBAggregationFunctionRegistry.getInstance().getAggregationFunctions(m_dbType));
 
             final DBMetaDataReader dbMetaDataReader = getOrCompute(m_dbMetaDataReader,
                 () -> new DefaultDBMetaDataReader(connectionProvider, statementManipulator, typeConverterRegistry));
@@ -349,9 +346,9 @@ public class DefaultDBAgent implements DBAgent {
             final DBWriter dbWriter = getOrCompute(m_dbWriter, () -> new DefaultDBWriter(connectionProvider,
                 knimedbProperties, typeConverterRegistry, statementGenerator));
 
-            return new DefaultDBAgent(m_dbType, m_supportedDBVersion, dbMetaDataReader, dbMetaDataProvider,
-                dbReader, dbStructureManipulator, dbWriter, statementManipulator, statementGenerator,
-                typeConverterRegistry, aggregationFunctionSet);
+            return new DefaultDBAgent(m_dbType, m_supportedDBVersion, dbMetaDataReader, dbMetaDataProvider, dbReader,
+                dbStructureManipulator, dbWriter, statementManipulator, statementGenerator, typeConverterRegistry,
+                aggregationFunctionSet);
         }
 
         /**

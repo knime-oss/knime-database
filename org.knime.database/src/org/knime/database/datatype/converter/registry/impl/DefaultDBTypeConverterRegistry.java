@@ -87,7 +87,7 @@ import org.knime.database.util.EclipseExtensionUtils;
  *
  * @author Tobias Koetter, KNIME.com
  */
-public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
+public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
 
     /**
      * The name of the extension point that is used to read available data converters.
@@ -113,10 +113,21 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
 
     private final KNIME2DBTypeConverterFactory m_defaultKnime2Db = DefaultKNIME2DBTypeConverter.INSTANCE;
 
+    private static final DefaultDBTypeConverterRegistry INSTANCE = new DefaultDBTypeConverterRegistry();
+
+    /**
+     * Gets the singleton {@link DBTypeConverterRegistry}.
+     *
+     * @return the singleton instance of this type.
+     */
+    public static DBTypeConverterRegistry getInstance() {
+        return INSTANCE;
+    }
+
     /**
      * Default constructor
      */
-    public DefaultDBTypeConverterRegistry() {
+    private DefaultDBTypeConverterRegistry() {
         add(m_defaultKnime2Db);
         add(m_defaultDb2Knime);
 

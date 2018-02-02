@@ -72,7 +72,7 @@ public class SQLiteAgentFactory implements DBAgentFactory {
         final PivotStatementGenerator pivotStatementGenerator = new DefaultPivotStatementGenerator();
         final DBStatementGenerator statementGenerator =
             new SQLiteStatementGenerator(statementManipulator, pivotStatementGenerator);
-        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         final ConnectionProvider connectionProvider = agentParameters.getConnectionProvider();
         final DBMetaDataReader dbMetaDataReader =
             new DefaultDBMetaDataReader(connectionProvider, statementManipulator, typeConverterRegistry);

@@ -31,7 +31,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.function.aggregation.impl.functions.custom.CustomDBAggregationFunction;
-import org.knime.database.util.ExtensionUtils;
+import org.knime.database.util.EclipseExtensionUtils;
 
 /**
  *
@@ -75,7 +75,7 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
      * @param dbType
      */
     private DefaultDBAggregationFunctionRegistry() {
-        ExtensionUtils.loadExecutableExtensionsBy(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
+        EclipseExtensionUtils.loadExecutableExtensionsBy(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
             DBAggregationFunctionFactory.class, this::handleExtension);
         distributeUniversalFunctions();
         addCustomFunction();

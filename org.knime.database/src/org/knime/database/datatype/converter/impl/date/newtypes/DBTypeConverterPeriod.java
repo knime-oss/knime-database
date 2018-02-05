@@ -54,10 +54,14 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Period;
+import java.util.Optional;
 
 import org.knime.core.data.time.period.PeriodCell;
 import org.knime.core.data.time.period.PeriodCellFactory;
 import org.knime.core.data.time.period.PeriodValue;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.DataConverterFactory;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -66,8 +70,22 @@ import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDB
  */
 public final class DBTypeConverterPeriod extends AbstractBidirectionalDBTypeConverter<PeriodValue, PeriodCell, String> {
 
-    /** Default instance. */
-    public static final DBTypeConverterPeriod INSTANCE = new DBTypeConverterPeriod();
+    /** Factory for the parent class. */
+    public static final class Factory implements DataConverterFactory {
+
+        /** Default instance. */
+        private static final DBTypeConverterPeriod INSTANCE = new DBTypeConverterPeriod();
+
+        @Override
+        public Optional<KNIME2DBTypeConverterFactory> getKnime2DBFactory() {
+            return Optional.of(INSTANCE);
+        }
+
+        @Override
+        public Optional<DB2KNIMETypeConverterFactory> getDB2KnimeFactory() {
+            return Optional.of(INSTANCE);
+        }
+    }
 
     /***/
     private DBTypeConverterPeriod() {

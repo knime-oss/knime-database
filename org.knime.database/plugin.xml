@@ -3,11 +3,12 @@
 <plugin>
    <extension-point id="DBDriverLocator" name="DBDriverLocator" schema="schema/DBDriverLocator.exsd"/>
    <extension-point id="DBAgentProvider" name="DBAgentProvider" schema="schema/DBAgentProvider.exsd"/>
+   <extension-point id="DataConverterLocator" name="DataConverterLocator" schema="schema/DataConverterLocator.exsd"/>
    <extension-point id="DBAggregationFunctionLocator" name="DBAggregationFunctionLocator"
                     schema="schema/DBAggregationFunctionLocator.exsd"/>
-   
+
    <!-- ********************************** DB Port Objects ********************************** -->
-   
+
    <extension
          point="org.knime.core.PortType">
       <portType
@@ -39,18 +40,130 @@
       </portType>
    </extension>
 
+   <!--************************** Data Converters **************************-->
+
+   <extension
+           point="org.knime.database.DataConverterLocator">
+
+      <!-- Bit -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.bit.DBTypeConverterBit$Factory">
+      </DataConverterLocator>
+
+      <!-- Boolean -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.bit.DBTypeConverterBoolean$Factory">
+      </DataConverterLocator>
+
+      <!-- String -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.character.DBTypeConverterString$Factory">
+      </DataConverterLocator>
+
+      <!-- Legacy Date -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.date.legacy.DBTypeConverterDate$Factory">
+      </DataConverterLocator>
+
+      <!-- Legacy Time -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.date.legacy.DBTypeConverterTime$Factory">
+      </DataConverterLocator>
+
+      <!-- Legacy Timestamp -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.date.legacy.DBTypeConverterTimestamp$Factory">
+      </DataConverterLocator>
+
+      <!-- Duration -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterDuration$Factory">
+      </DataConverterLocator>
+
+      <!-- LocalDate -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterLocalDate$Factory">
+      </DataConverterLocator>
+
+      <!-- LocalDateTime -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterLocalDateTime$Factory">
+      </DataConverterLocator>
+
+      <!-- LocalTime -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterLocalTime$Factory">
+      </DataConverterLocator>
+
+      <!-- Period -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterPeriod$Factory">
+      </DataConverterLocator>
+
+      <!-- ZonedDateTime -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterZonedDateTime$Factory">
+      </DataConverterLocator>
+
+      <!-- Decimal -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.numeric.DBTypeConverterDecimal$Factory">
+      </DataConverterLocator>
+
+      <!-- Double -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.numeric.DBTypeConverterDouble$Factory">
+      </DataConverterLocator>
+
+      <!-- Float -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.numeric.DBTypeConverterFloat$Factory">
+      </DataConverterLocator>
+
+      <!-- Integer -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger$Factory">
+      </DataConverterLocator>
+
+      <!-- Long -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.numeric.DBTypeConverterLong$Factory">
+      </DataConverterLocator>
+
+      <!-- Numeric -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.numeric.DBTypeConverterNumeric$Factory">
+      </DataConverterLocator>
+
+      <!-- Real -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.numeric.DBTypeConverterReal$Factory">
+      </DataConverterLocator>
+
+      <!-- SmallInt -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.numeric.DBTypeConverterSmallInt$Factory">
+      </DataConverterLocator>
+
+      <!-- TinyInt -->
+      <DataConverterLocator
+              factory="org.knime.database.datatype.converter.impl.numeric.DBTypeConverterTinyInt$Factory">
+      </DataConverterLocator>
+
+   </extension>
+
    <!-- ********************************** DB Aggregation Functions ********************************** -->
 
    <extension
         point="org.knime.database.DBAggregationFunctionLocator">
-   
+
       <!-- ************************** Common Functions ************************** -->
-      
+
       <!-- AvgDBAggregationFunction -->
       <DBAggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.AvgDBAggregationFunction$Factory"
             dbTypes="any"/>
-      
+
       <!-- CountDBAggregationFunction -->
       <DBAggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction$Factory"
@@ -60,27 +173,27 @@
       <DBAggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.FirstDBAggregationFunction$Factory"
             dbTypes="any"/>
-      
+
       <!-- LastDBAggregationFunction -->
       <DBAggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.LastDBAggregationFunction$Factory"
             dbTypes="any"/>
-            
+
       <!-- MaxDBAggregationFunction -->
       <DBAggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction$Factory"
             dbTypes="any"/>
-            
+
       <!-- MinDBAggregationFunction -->
       <DBAggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction$Factory"
             dbTypes="any"/>
-            
+
       <!-- SumDBAggregationFunction -->
       <DBAggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.SumDBAggregationFunction$Factory"
             dbTypes="any"/>
-                  
+
    </extension>
 
 </plugin>

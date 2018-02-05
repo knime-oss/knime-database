@@ -52,8 +52,12 @@ import java.io.IOException;
 import java.sql.JDBCType;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Optional;
 
 import org.knime.core.data.def.DoubleCell;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.DataConverterFactory;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.impl.helper.AbstractDB2KNIMETypeConverter;
 
 /**
@@ -62,8 +66,22 @@ import org.knime.database.datatype.converter.impl.helper.AbstractDB2KNIMETypeCon
  */
 public final class DBTypeConverterReal extends AbstractDB2KNIMETypeConverter<DoubleCell, Float> {
 
-    /** The only instance. */
-    public static final DBTypeConverterReal INSTANCE = new DBTypeConverterReal();
+    /** Factory for the parent class. */
+    public static final class Factory implements DataConverterFactory {
+
+        /** The only instance. */
+        private static final DBTypeConverterReal INSTANCE = new DBTypeConverterReal();
+
+        @Override
+        public Optional<KNIME2DBTypeConverterFactory> getKnime2DBFactory() {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<DB2KNIMETypeConverterFactory> getDB2KnimeFactory() {
+            return Optional.of(INSTANCE);
+        }
+    }
 
     /**
      * Constructor for class DBTypeConverterReal.

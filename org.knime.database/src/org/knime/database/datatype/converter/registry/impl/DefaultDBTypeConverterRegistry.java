@@ -51,7 +51,6 @@ package org.knime.database.datatype.converter.registry.impl;
 import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -63,6 +62,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import org.eclipse.core.runtime.IConfigurationElement;
 import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
@@ -73,41 +73,31 @@ import org.knime.core.node.NodeLogger;
 import org.knime.database.DBTableSpec;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.DBTypeConverterFactory;
+import org.knime.database.datatype.converter.DataConverterFactory;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.impl.DefaultDB2KNIMETypeConverter;
 import org.knime.database.datatype.converter.impl.DefaultKNIME2DBTypeConverter;
 import org.knime.database.datatype.converter.impl.GenericKNIMEDBTypeConverter;
-import org.knime.database.datatype.converter.impl.bit.DBTypeConverterBit;
-import org.knime.database.datatype.converter.impl.bit.DBTypeConverterBoolean;
-import org.knime.database.datatype.converter.impl.character.DBTypeConverterString;
-import org.knime.database.datatype.converter.impl.date.legacy.DBTypeConverterDate;
-import org.knime.database.datatype.converter.impl.date.legacy.DBTypeConverterTime;
-import org.knime.database.datatype.converter.impl.date.legacy.DBTypeConverterTimestamp;
-import org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterDuration;
-import org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterLocalDate;
-import org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterLocalDateTime;
-import org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterLocalTime;
-import org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterPeriod;
-import org.knime.database.datatype.converter.impl.date.newtypes.DBTypeConverterZonedDateTime;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterDecimal;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterDouble;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterFloat;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterLong;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterNumeric;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterReal;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterSmallInt;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterTinyInt;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.model.DBColumn;
+import org.knime.database.util.EclipseExtensionUtils;
 
 /**
+ * Data type converter registry
  *
- * @noextend Pending API.
- * @noimplement Pending API.
  * @author Tobias Koetter, KNIME.com
  */
-public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
+public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
+
+    /**
+     * The name of the extension point that is used to read available data converters.
+     */
+    private static final String EXTENSION_POINT_ID = "org.knime.database.DataConverterLocator";
+
+    /**
+     * The name of the executable extension (the interface implementation that delivers data converter information).
+     */
+    private static final String ATTRIBUTE_EXECUTABLE = "factory";
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBTypeConverterRegistry.class);
 
@@ -123,53 +113,39 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
 
     private final KNIME2DBTypeConverterFactory m_defaultKnime2Db = DefaultKNIME2DBTypeConverter.INSTANCE;
 
+    private static final DefaultDBTypeConverterRegistry INSTANCE = new DefaultDBTypeConverterRegistry();
+
     /**
+     * Gets the singleton {@link DBTypeConverterRegistry}.
      *
+     * @return the singleton instance of this type.
      */
-    public DefaultDBTypeConverterRegistry() {
-        super();
-        add(m_defaultKnime2Db,
-            //binary
-            //TODO: How to handle all different KNIME types in one converterDataType knimeType
+    public static DBTypeConverterRegistry getInstance() {
+        return INSTANCE;
+    }
 
-            //bit
-            DBTypeConverterBoolean.INSTANCE,
+    /**
+     * Default constructor
+     */
+    private DefaultDBTypeConverterRegistry() {
+        add(m_defaultKnime2Db);
+        add(m_defaultDb2Knime);
 
-            //character
-            DBTypeConverterString.INSTANCE,
+        //binary
+        //TODO: How to handle all different KNIME types in one converterDataType knimeType
 
-            //date&time (legacy)
-            DBTypeConverterDate.INSTANCE, DBTypeConverterTime.INSTANCE, DBTypeConverterTimestamp.INSTANCE,
+        //load data type converters from the extension point
+        EclipseExtensionUtils.loadExecutableExtensionsBy(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
+            DataConverterFactory.class, this::handleExtension);
 
-            //date&time
-            DBTypeConverterDuration.INSTANCE, DBTypeConverterLocalDate.INSTANCE, DBTypeConverterLocalDateTime.INSTANCE,
-            DBTypeConverterLocalTime.INSTANCE, DBTypeConverterPeriod.INSTANCE, DBTypeConverterZonedDateTime.INSTANCE,
-
-            //numeric
-            DBTypeConverterDouble.INSTANCE, DBTypeConverterInteger.INSTANCE, DBTypeConverterLong.INSTANCE);
         add((KNIME2DBTypeConverterFactory[])GenericKNIMEDBTypeConverter.getDefaultConverter());
-        add(m_defaultDb2Knime,
-            //binary
-            //TODO: How to handle all different KNIME types in one converter
-
-            //bit
-            DBTypeConverterBoolean.INSTANCE, DBTypeConverterBit.INSTANCE,
-
-            //character
-            DBTypeConverterString.INSTANCE,
-
-            //date&time (legacy)
-            DBTypeConverterDate.INSTANCE, DBTypeConverterTime.INSTANCE, DBTypeConverterTimestamp.INSTANCE,
-
-            //date&time
-            DBTypeConverterDuration.INSTANCE, DBTypeConverterLocalDate.INSTANCE, DBTypeConverterLocalDateTime.INSTANCE,
-            DBTypeConverterLocalTime.INSTANCE, DBTypeConverterPeriod.INSTANCE, DBTypeConverterZonedDateTime.INSTANCE,
-
-            //numeric
-            DBTypeConverterDecimal.INSTANCE, DBTypeConverterDouble.INSTANCE, DBTypeConverterFloat.INSTANCE,
-            DBTypeConverterInteger.INSTANCE, DBTypeConverterLong.INSTANCE, DBTypeConverterNumeric.INSTANCE,
-            DBTypeConverterReal.INSTANCE, DBTypeConverterSmallInt.INSTANCE, DBTypeConverterTinyInt.INSTANCE);
         add((DB2KNIMETypeConverterFactory[])GenericKNIMEDBTypeConverter.getDefaultConverter());
+    }
+
+    private void handleExtension(final DataConverterFactory dataConverterFactory,
+        final IConfigurationElement iConfigurationElement) {
+        dataConverterFactory.getKnime2DBFactory().ifPresent(this::add);
+        dataConverterFactory.getDB2KnimeFactory().ifPresent(this::add);
     }
 
     /**
@@ -394,8 +370,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
 
         final List<DataType> basicTypes = getKnimeTypes();
 
-        final Set<DataType> types = new HashSet<>();
-        types.addAll(basicTypes);
+        final Set<DataType> types = new HashSet<>(basicTypes);
         for (DataType type : basicTypes) {
             types.add(ListCell.getCollectionType(type));
             types.add(SetCell.getCollectionType(type));
@@ -412,7 +387,7 @@ public class DefaultDBTypeConverterRegistry implements DBTypeConverterRegistry {
             }
         }
         final List<DataType> typeList = new ArrayList<>(types);
-        Collections.sort(typeList, DataTypeNameSorter.getInstance());
+        typeList.sort(DataTypeNameSorter.getInstance());
         return typeList;
     }
 

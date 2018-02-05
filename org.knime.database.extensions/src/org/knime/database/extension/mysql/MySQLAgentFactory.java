@@ -69,7 +69,7 @@ public class MySQLAgentFactory implements DBAgentFactory {
 
         final DBStatementManipulator statementManipulator =
             new DefaultDBStatementManipulator(agentParameters.getKnimedbProperties());
-        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(agentParameters.getConnectionProvider(),
             statementManipulator, typeConverterRegistry);
         final DBMetadataProvider dbMetadataProvider =

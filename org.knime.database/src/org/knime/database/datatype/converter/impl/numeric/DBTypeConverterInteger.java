@@ -53,9 +53,13 @@ import java.sql.JDBCType;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Optional;
 
 import org.knime.core.data.IntValue;
 import org.knime.core.data.def.IntCell;
+import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.DataConverterFactory;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDBTypeConverter;
 
 /**
@@ -64,8 +68,22 @@ import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDB
  */
 public final class DBTypeConverterInteger extends AbstractBidirectionalDBTypeConverter<IntValue, IntCell, Integer> {
 
-    /** Default instance. */
-    public static final DBTypeConverterInteger INSTANCE = new DBTypeConverterInteger();
+    /** Factory for the parent class. */
+    public static final class Factory implements DataConverterFactory {
+
+        /** Default instance. */
+        private static final DBTypeConverterInteger INSTANCE = new DBTypeConverterInteger();
+
+        @Override
+        public Optional<KNIME2DBTypeConverterFactory> getKnime2DBFactory() {
+            return Optional.of(INSTANCE);
+        }
+
+        @Override
+        public Optional<DB2KNIMETypeConverterFactory> getDB2KnimeFactory() {
+            return Optional.of(INSTANCE);
+        }
+    }
 
     /**
      * Constructor.

@@ -48,11 +48,11 @@
  */
 package org.knime.database.node.component.dbrowser;
 
-import java.awt.BorderLayout;
 import java.awt.Container;
-import java.awt.FlowLayout;
 import java.awt.Frame;
-import java.awt.event.ActionEvent;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
@@ -93,82 +93,134 @@ public class DBTableSelectorPanel extends JPanel {
 
     private DBMetadataTreeBrowserDialog m_dialog = null;
 
-    private boolean m_updateDialog = false;
+    private boolean m_dialogUpdated = false;
 
     /**
      * Constructor for the table selector panel
      *
      * @param dbMetadataProvider the metadata provider
      * @param borderLabel the label for this panel
+     * @param buttonText text for dialog opening button
+     * @param dialogTitle the title for dialog window
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      */
     public DBTableSelectorPanel(final DBMetadataProvider dbMetadataProvider, final String borderLabel,
-        final SelectionFilter selectionFilter, final SelectedColumnContainerFilter selectedElementFilter) {
+        final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
+        final SelectedColumnContainerFilter selectedElementFilter) {
+
         if (borderLabel != null && !borderLabel.isEmpty()) {
             setBorder(BorderFactory.createTitledBorder(borderLabel));
         }
 
-        JLabel schemaLabel = new JLabel("Schema: ");
-        JLabel tableLabel = new JLabel("Table: ");
-
         m_executionMonitor = new ExecutionMonitor();
 
-        m_schemaField = new JTextField(15);
-        m_tableField = new JTextField(15);
+        m_tableField = new JTextField();
+        m_schemaField = new JTextField();
 
-        schemaLabel.setLabelFor(m_schemaField);
+        final GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 3, 5, 5);
+
+        final JPanel schemaPanel = createSchemaPanel(gbc);
+        final JPanel tablePanel = createTablePanel(gbc);
+
+        m_showButton = new JButton(buttonText);
+        m_showButton.addActionListener(e -> showButtonAction(dialogTitle, selectionFilter, selectedElementFilter));
+
+        addComponentsToBasePanel(gbc, schemaPanel, tablePanel);
+    }
+
+    private JPanel createTablePanel(final GridBagConstraints gbc) {
+        JLabel tableLabel = new JLabel("Table: ");
         tableLabel.setLabelFor(m_tableField);
 
-        JPanel schemaPanel = new JPanel(new FlowLayout());
-        schemaPanel.add(schemaLabel, BorderLayout.WEST);
-        schemaPanel.add(m_schemaField, BorderLayout.CENTER);
+        final JPanel tablePanel = new JPanel(new GridBagLayout());
+        gbc.gridy = 0;
+        gbc.gridx = 0;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        tablePanel.add(tableLabel, gbc);
+        gbc.gridx++;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        tablePanel.add(m_tableField, gbc);
+        return tablePanel;
+    }
 
-        JPanel tablePanel = new JPanel(new FlowLayout());
-        tablePanel.add(tableLabel, BorderLayout.WEST);
-        tablePanel.add(m_tableField, BorderLayout.CENTER);
+    private JPanel createSchemaPanel(final GridBagConstraints gbc) {
+        final JLabel schemaLabel = new JLabel("Schema: ");
+        schemaLabel.setLabelFor(m_schemaField);
 
-        m_showButton = new JButton("Show browser");
+        final JPanel schemaPanel = new JPanel(new GridBagLayout());
+        gbc.gridy = 0;
+        gbc.gridx = 0;
+        gbc.weightx = 0;
+        schemaPanel.add(schemaLabel, gbc);
+        gbc.gridx++;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        schemaPanel.add(m_schemaField, gbc);
+        return schemaPanel;
+    }
 
-        m_showButton.addActionListener((final ActionEvent e) -> {
+    private void showButtonAction(final String dialogTitle, final SelectionFilter selectionFilter,
+        final SelectedColumnContainerFilter selectedElementFilter) {
+        final Container container = getParentFrame();
+        m_executionMonitor.getProgressMonitor().reset();
 
-            Container container = getParent();
-            while (container != null) {
-                if (container instanceof Frame) {
-                    break;
+        selectedElementFilter.setSchema(m_schemaField.getText());
+        selectedElementFilter.setTable(m_tableField.getText());
+
+        if (m_dialog == null || m_dialogUpdated || (m_dialog != null && m_dialog.isJobCancelled())) {
+            m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, dialogTitle,
+                selectionFilter, selectedElementFilter, m_executionMonitor, m_dbTypeConverterRegistry);
+            m_dialog.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosing(final WindowEvent windowEvent) {
+                    m_executionMonitor.getProgressMonitor().setExecuteCanceled();
                 }
-                container = container.getParent();
+            });
+            m_dialogUpdated = false;
+        }
+        m_dialog.open(selectedElementFilter);
+
+        DBObject selectedObject = m_dialog.getSelectedObject();
+        if (selectedObject != null && selectionFilter.filter(selectedObject)) {
+            DBSchemaObject selObject = (DBSchemaObject)selectedObject;
+            m_schemaField.setText(selObject.getSchemaName());
+            m_tableField.setText(selObject.getName());
+        }
+    }
+
+    private Container getParentFrame() {
+        Container container = getParent();
+        while (container != null) {
+            if (container instanceof Frame) {
+                break;
             }
+            container = container.getParent();
+        }
+        return container;
+    }
 
-            m_executionMonitor.getProgressMonitor().reset();
-
-            selectedElementFilter.setSchema(m_schemaField.getText());
-            selectedElementFilter.setTable(m_tableField.getText());
-
-            if (m_dialog == null || m_updateDialog || (m_dialog != null && m_dialog.isJobCancelled())) {
-                m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, borderLabel,
-                    selectionFilter, selectedElementFilter, m_executionMonitor, m_dbTypeConverterRegistry);
-                m_dialog.addWindowListener(new WindowAdapter() {
-                    @Override
-                    public void windowClosing(final WindowEvent windowEvent) {
-                        m_executionMonitor.getProgressMonitor().setExecuteCanceled();
-                    }
-                });
-                m_updateDialog = false;
-            }
-            m_dialog.open(selectedElementFilter);
-
-            DBObject selectedObject = m_dialog.getSelectedObject();
-            if (selectedObject != null && selectionFilter.filter(selectedObject)) {
-                DBSchemaObject selObject = (DBSchemaObject)selectedObject;
-                m_schemaField.setText(selObject.getSchemaName());
-                m_tableField.setText(selObject.getName());
-            }
-        });
-
-        add(schemaPanel, BorderLayout.WEST);
-        add(tablePanel, BorderLayout.CENTER);
-        add(m_showButton, BorderLayout.EAST);
+    private void addComponentsToBasePanel(final GridBagConstraints gbc, final JPanel schemaPanel,
+        final JPanel tablePanel) {
+        setLayout(new GridBagLayout());
+        gbc.gridx = 0;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.gridwidth = 1;
+        add(schemaPanel, gbc);
+        gbc.gridx++;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.gridwidth = 1;
+        add(tablePanel, gbc);
+        gbc.gridx++;
+        gbc.weightx = 0;
+        gbc.gridwidth = 1;
+        gbc.fill = GridBagConstraints.NONE;
+        add(m_showButton, gbc);
     }
 
     private void enableShowButton() {
@@ -195,7 +247,7 @@ public class DBTableSelectorPanel extends JPanel {
             disableShowButton();
         } else {
             enableShowButton();
-            m_updateDialog = true;
+            m_dialogUpdated = true;
         }
 
     }

@@ -70,7 +70,7 @@ public class OracleAgentFactory implements DBAgentFactory {
         final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
         final DBStatementGenerator statementGenerator =
             new OracleStatementGenerator(statementManipulator, pivotStatementGenerator);
-        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(agentParameters.getConnectionProvider(),
             statementManipulator, typeConverterRegistry);
         final DBMetadataProvider dbMetadataProvider =

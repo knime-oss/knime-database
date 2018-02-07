@@ -170,8 +170,8 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
         // readDataMap.put(i, new ArrayList<>());
         // }
 
-        converterFactories[0] = DBTypeConverterInteger.INSTANCE;
-        converterFactories[1] = DBTypeConverterString.INSTANCE;
+        converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
+        converterFactories[1] = new DBTypeConverterString.Factory().getDB2KnimeFactory().get();
 
         readDataMap.put(0, new ArrayList<>());
         readDataMap.put(1, new ArrayList<>());

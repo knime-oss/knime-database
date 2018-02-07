@@ -65,7 +65,7 @@ public class PostgresAgentFactory implements DBAgentFactory {
         final DefaultDBAgent.Builder builder =
             DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters);
 
-        final DBTypeConverterRegistry typeConverterRegistry = new DefaultDBTypeConverterRegistry();
+        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         final DBStatementManipulator statementManipulator =
             new DefaultDBStatementManipulator(agentParameters.getKnimedbProperties());
         final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();

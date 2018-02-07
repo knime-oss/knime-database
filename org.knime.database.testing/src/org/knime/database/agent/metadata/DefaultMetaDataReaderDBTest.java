@@ -62,7 +62,7 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
         final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
         m_database = H2Database.builder().withInitialScript(script).build();
         m_dbStatementManipulator = new DefaultDBStatementManipulator(KNIMEDBProperties.DEFAULT_PROPERTIES);
-        m_typeRegistry = new DefaultDBTypeConverterRegistry();
+        m_typeRegistry = DefaultDBTypeConverterRegistry.getInstance();
 
         // when
         final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(), m_dbStatementManipulator, m_typeRegistry);

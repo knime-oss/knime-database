@@ -56,8 +56,8 @@ import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.driver.DriverDefinition;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 
@@ -75,7 +75,7 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
 
     private final String m_dialectName;
 
-    private final DriverDefinition m_driverDefinition;
+    private final DBDriverDefinition m_driverDefinition;
 
     private final DBConnectionProperties m_connProperties;
 
@@ -85,16 +85,16 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
 
     /**
      * @param type {@link DBType}
-     * @param dialectName the name of the chosen {@link DBDialect}.
+     * @param dialectName the name of the chosen {@link DBSQLDialect}.
      * @param dbVersion {@link Version} of the {@link DBAgent} to use
-     * @param driverDefinition {@link DriverDefinition}
+     * @param driverDefinition {@link DBDriverDefinition}
      * @param connProperties {@link DBConnectionProperties}
      * @param knimeProperties {@link KNIMEDBProperties}
      * @param jdbcProperties {@link JdbcProperties}
      *
      */
     public DefaultDBSessionInformation(final DBType type, final String dialectName, final Version dbVersion,
-        final DriverDefinition driverDefinition, final DBConnectionProperties connProperties,
+        final DBDriverDefinition driverDefinition, final DBConnectionProperties connProperties,
         final KNIMEDBProperties knimeProperties, final JdbcProperties jdbcProperties) {
         this(type, dialectName, dbVersion, new DBSessionID(), driverDefinition, connProperties, knimeProperties,
             jdbcProperties);
@@ -102,17 +102,17 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
 
     /**
      * @param type {@link DBType}
-     * @param dialectName the name of the chosen {@link DBDialect}.
+     * @param dialectName the name of the chosen {@link DBSQLDialect}.
      * @param dbVersion {@link Version} of the {@link DBAgent} to use
      * @param id the unique id of this session
-     * @param driverDefinition {@link DriverDefinition}
+     * @param driverDefinition {@link DBDriverDefinition}
      * @param connProperties {@link DBConnectionProperties}
      * @param knimeProperties {@link KNIMEDBProperties}
      * @param jdbcProperties {@link JdbcProperties}
      *
      */
     public DefaultDBSessionInformation(final DBType type, final String dialectName, final Version dbVersion,
-        final DBSessionID id, final DriverDefinition driverDefinition, final DBConnectionProperties connProperties,
+        final DBSessionID id, final DBDriverDefinition driverDefinition, final DBConnectionProperties connProperties,
         final KNIMEDBProperties knimeProperties, final JdbcProperties jdbcProperties) {
         m_type = Objects.requireNonNull(type, "type");
         m_dialectName = Objects.requireNonNull(dialectName, "dialectName");
@@ -160,7 +160,7 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * {@inheritDoc}
      */
     @Override
-    public DriverDefinition getDriverDefinition() {
+    public DBDriverDefinition getDriverDefinition() {
         return m_driverDefinition;
     }
 

@@ -34,6 +34,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.hamcrest.CoreMatchers;
 import org.hamcrest.Matchers;
@@ -49,14 +50,11 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
-import org.knime.database.dialect.ColumnNamePolicy;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.DBKey;
-import org.knime.database.dialect.impl.pivot.DefaultPivotColumnNameGenerator;
-import org.knime.database.dialect.pivot.PivotColumnNameGenerator;
+import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
@@ -73,6 +71,11 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
  */
 @SuppressWarnings({"javadoc", "boxing"})
 public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
+
+    private static String createAggregationMethodColumnName(final String columnName, final DBAggregationFunction function, final List<Object> pivotValues) {
+        return pivotValues.stream().map(value -> value == null ? "?" : value).map(Object::toString).collect(Collectors.joining("_")) + "+"
+            + function.getColumnName() + "(" + columnName + ")";
+    }
 
     /**
      * Constructor for class PivotStatementGeneratorTest.
@@ -93,8 +96,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             ExecutionMonitor executionMonitor = new ExecutionMonitor();
             createTable(session, executionMonitor, table);
 
-            final DBDialect dialect = session.getDialect();
-            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
+            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
             SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
@@ -112,9 +115,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
             aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-            final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
-
-            PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
+            PivotParameters pivotParameters =
+                new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, PivotStatementGeneratorDBTest::createAggregationMethodColumnName);
 
             // when
             SQLQuery pivotQuery = dialect.dataManipulation().createPivotStatement(pivotParameters, dialectParameters);
@@ -152,8 +154,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = m_database.getValidator().queryRowNumbers("dailyincome", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(28));
 
-            final DBDialect dialect = session.getDialect();
-            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
+            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
             SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
@@ -171,9 +173,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
             aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
 
-            final PivotColumnNameGenerator pivotColName = new DefaultPivotColumnNameGenerator(ColumnNamePolicy.AGGREGATION_METHOD_COLUMN_NAME);
-
-            PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, pivotColName);
+            PivotParameters pivotParameters =
+                new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, PivotStatementGeneratorDBTest::createAggregationMethodColumnName);
 
             // when
             SQLQuery pivotQuery = dialect.dataManipulation().createPivotStatement(pivotParameters, dialectParameters);
@@ -205,7 +206,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
         throws CanceledExecutionException, SQLException {
         DBColumn[] columns =
             {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
-        CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+        CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
         session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
     }
 

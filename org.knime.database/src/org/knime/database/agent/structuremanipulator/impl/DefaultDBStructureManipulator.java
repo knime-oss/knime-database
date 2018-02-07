@@ -65,8 +65,8 @@ import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.structuremanipulator.DropTableParameters;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.CreateTableParameters;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.util.closeable.AutoRollback;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
@@ -82,20 +82,20 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private final ConnectionProvider m_connectionProvider;
 
-    private final DBDialect m_dialect;
+    private final DBSQLDialect m_dialect;
 
-    private final DBDialectParameters m_dialectParameters;
+    private final DBSQLDialectParameters m_dialectParameters;
 
     /**
      * Constructor
      *
      * @param sessionParameters the {@link DBAgentParameters} instance to provide DB connections, properties and
      *            transaction handler
-     * @param dialect the {@link DBDialect} interface to create an SQL statements.
+     * @param dialect the {@link DBSQLDialect} interface to create an SQL statements.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    public DefaultDBStructureManipulator(final DBAgentParameters sessionParameters, final DBDialect dialect,
-        final DBDialectParameters dialectParameters) {
+    public DefaultDBStructureManipulator(final DBAgentParameters sessionParameters, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
         m_connectionProvider = requireNonNull(
             requireNonNull(sessionParameters, "sessionParameters").getConnectionProvider(), "connectionProvider");
         m_dialect = requireNonNull(dialect, "dialect");

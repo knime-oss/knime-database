@@ -1,5 +1,7 @@
 package org.knime.database.node.utility.tablecreator;
 
+import java.util.List;
+
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.node.io.database.DBNodeModel;
 import org.knime.core.data.DataTableSpec;
@@ -16,7 +18,7 @@ import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
 import org.knime.database.port.DBSessionPortObject;
@@ -94,11 +96,12 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
 
         final DBColumn[] columns = m_config.getColumns().toArray(new DBColumn[0]);
-        final DBKey[] keys = m_config.getKeys().toArray(new DBKey[0]);
+        final List<DBUniqueConstraint> keys = m_config.getKeys();
+        final DBUniqueConstraint[] uniqueConstraints = keys.toArray(new DBUniqueConstraint[keys.size()]);
 
         DefaultDBTable tableName = new DefaultDBTable(getTableName(), m_config.getSchema());
 
-        CreateTableParameters tableParameters = CreateTableParameters.builder(tableName, columns, keys)
+        CreateTableParameters tableParameters = CreateTableParameters.builder(tableName, columns, uniqueConstraints)
             .withIfNotExists(m_config.ifNotExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())
             .withTemporary(m_config.isTempTable()).build();
 

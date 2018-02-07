@@ -69,8 +69,8 @@ import org.knime.core.node.defaultnodesettings.DialogComponentNumberEdit;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 
@@ -302,8 +302,8 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
      * {@inheritDoc}
      */
     @Override
-    public String getSQLFragment(final String tableName, final String columnName, final DBDialect dialect,
-        final DBDialectParameters dialectParameters) {
+    public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
         StringBuilder builder = new StringBuilder();
         builder.append(getLabel());
         builder.append(
@@ -324,8 +324,8 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
      * {@inheritDoc}
      */
     @Override
-    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBDialect dialect,
-        final DBDialectParameters dialectParameters) {
+    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
         StringBuilder builder = new StringBuilder();
         builder.append(getLabel());
         builder.append("((" + subQuery + "), ");

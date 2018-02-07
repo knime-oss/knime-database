@@ -31,9 +31,9 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.DBDialectRegistry;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.mockito.Mock;
@@ -53,9 +53,9 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
     @Mock
     private ExecutionMonitor m_executionMonitor;
 
-    private DBDialect m_dialect;
+    private DBSQLDialect m_dialect;
 
-    private DBDialectParameters m_dialectParameters;
+    private DBSQLDialectParameters m_dialectParameters;
 
     private DBTypeConverterRegistry m_typeRegistry;
 
@@ -65,8 +65,8 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
         // given
         final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
         m_database = H2Database.builder().withInitialScript(script).build();
-        m_dialect = DBDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
-        m_dialectParameters = new DBDialectParameters(DBType.H2, KNIMEDBProperties.DEFAULT_PROPERTIES);
+        m_dialect = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
+        m_dialectParameters = new DBSQLDialectParameters(DBType.H2, KNIMEDBProperties.DEFAULT_PROPERTIES);
         m_typeRegistry = DefaultDBTypeConverterRegistry.getInstance();
 
         // when

@@ -35,8 +35,8 @@ import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
-import org.knime.database.driver.impl.DefaultDriverRegistry;
+import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -57,7 +57,7 @@ public class DBHelper {
 
     private static final String JDBC_URL = "jdbc:h2:mem:test";
 
-    private static final DBDriverWrapper DRIVER = DefaultDriverRegistry.getInstance().getDriver("H2 driver");
+    private static final DBDriverWrapper DRIVER = DefaultDBDriverRegistry.getInstance().getDriver("H2 driver");
 
     private static Connection connection;
 
@@ -89,7 +89,7 @@ public class DBHelper {
      * Register default DB Session for testing purpose
      */
     public static synchronized void registerDBSession() {
-        final DriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
+        final DBDriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
         final DBConnectionProperties connProperties = new DBConnectionProperties(DBHelper.JDBC_URL, "", "");
         final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
         final JdbcProperties jdbcProperties = new JdbcProperties(Collections.emptyMap());

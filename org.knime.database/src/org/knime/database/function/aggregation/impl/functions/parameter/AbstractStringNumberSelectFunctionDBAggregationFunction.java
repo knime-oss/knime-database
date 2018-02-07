@@ -59,8 +59,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
@@ -119,8 +119,8 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
     }
 
     @Override
-    public String getSQLFragment(final String tableName, final String columnName, final DBDialect dialect,
-        final DBDialectParameters dialectParameters) {
+    public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
         return getLabel() + "(" + dialect.delimitIdentifier(tableName, dialectParameters) + "."
             + dialect.delimitIdentifier(columnName, dialectParameters) + ", '"
             + m_stringParameterSettings.getParameter() + "', " + m_numberParameterSettings.getParameter() + ", '"
@@ -128,8 +128,8 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
     }
 
     @Override
-    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBDialect dialect,
-        final DBDialectParameters dialectParameters) {
+    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
         return getLabel() + "((" + subQuery + "), '" + m_stringParameterSettings.getParameter() + "', "
             + m_numberParameterSettings.getParameter() + ", '" + m_selectFunctionSettings.getParameter() + "')";
     }

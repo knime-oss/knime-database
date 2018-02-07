@@ -73,11 +73,11 @@ import org.knime.database.connection.impl.DefaultDBConnectionManager;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.connection.transaction.impl.DefaultTransactionHandler;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
-import org.knime.database.driver.impl.DefaultDriverRegistry;
+import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -106,7 +106,7 @@ public class DefaultDBSession implements CloseableDBSession {
         m_sessionInfo = sessionInfo;
 
         final DBDriverWrapper driverWrapper =
-            DefaultDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
+            DefaultDBDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
 
         m_connectionManager = new DefaultDBConnectionManager(m_sessionInfo.getConnectionParameter(),
             m_sessionInfo.getKNIMEDBProperties(), m_sessionInfo.getJDBCProperties(), driverWrapper);
@@ -173,7 +173,7 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
-    public DBDialect getDialect() {
+    public DBSQLDialect getDialect() {
         return m_dbAgent.getDialect();
     }
 
@@ -181,7 +181,7 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
-    public DBDialectParameters getDialectParameters() {
+    public DBSQLDialectParameters getDialectParameters() {
         return m_dbAgent.getDialectParameters();
     }
 
@@ -237,7 +237,7 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
-    public DriverDefinition getDriverDefinition() {
+    public DBDriverDefinition getDriverDefinition() {
         return m_sessionInfo.getDriverDefinition();
     }
 

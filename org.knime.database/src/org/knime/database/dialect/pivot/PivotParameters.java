@@ -20,12 +20,14 @@ package org.knime.database.dialect.pivot;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.knime.core.data.DataColumnSpec;
+import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.core.util.Pair;
+import org.knime.database.util.TriFunction;
 
 /**
  *
@@ -41,7 +43,7 @@ public class PivotParameters {
 
     private final List<Pair<String, DBAggregationFunction>> m_aggregationValues;
 
-    private final PivotColumnNameGenerator m_pivotColName;
+    private final TriFunction<String, DBAggregationFunction, List<Object>, String> m_columnNameCreator;
 
     /**
      * Constructor for class PivotParameters.
@@ -50,18 +52,17 @@ public class PivotParameters {
      * @param groupByColumns
      * @param pivotElements
      * @param aggregationValues
-     * @param pivotColName
+     * @param columnNameCreator
      */
     public PivotParameters(final SQLQuery query, final List<String> groupByColumns,
         final Map<DataColumnSpec, Set<Object>> pivotElements,
         final List<Pair<String, DBAggregationFunction>> aggregationValues,
-        final PivotColumnNameGenerator pivotColName) {
-
+        final TriFunction<String, DBAggregationFunction, List<Object>, String> columnNameCreator) {
         m_query = query;
         m_groupByColumns = groupByColumns;
         m_pivotElements = pivotElements;
         m_aggregationValues = aggregationValues;
-        m_pivotColName = pivotColName;
+        m_columnNameCreator = Objects.requireNonNull(columnNameCreator, "columnNameCreator");
     }
 
     /**
@@ -93,10 +94,10 @@ public class PivotParameters {
     }
 
     /**
-     * @return the pivotColName
+     * @return the {@linkplain TriFunction column name creator} to use.
      */
-    public PivotColumnNameGenerator getPivotColName() {
-        return m_pivotColName;
+    public TriFunction<String, DBAggregationFunction, List<Object>, String> getColumnNameCreator() {
+        return m_columnNameCreator;
     }
 
 }

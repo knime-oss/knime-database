@@ -3,10 +3,10 @@
 <schema targetNamespace="org.knime.database" xmlns="http://www.w3.org/2001/XMLSchema">
 <annotation>
       <appinfo>
-         <meta.schema plugin="org.knime.database" id="Dialect" name="Dialect"/>
+         <meta.schema plugin="org.knime.database" id="Driver" name="Driver"/>
       </appinfo>
       <documentation>
-         This extension point enables plugins to contribute to the available SQL database dialects.
+         [This extension point enables plugins to contribute to available DB drivers&apos; configuration.]
       </documentation>
    </annotation>
 
@@ -18,7 +18,7 @@
       </annotation>
       <complexType>
          <sequence minOccurs="1" maxOccurs="unbounded">
-            <element ref="Dialect" minOccurs="1" maxOccurs="unbounded"/>
+            <element ref="Driver" minOccurs="1" maxOccurs="unbounded"/>
          </sequence>
          <attribute name="point" type="string" use="required">
             <annotation>
@@ -47,15 +47,20 @@
       </complexType>
    </element>
 
-   <element name="Dialect">
+   <element name="Driver">
+      <annotation>
+         <documentation>
+            The way to provide JDBC database drivers.
+         </documentation>
+      </annotation>
       <complexType>
-         <attribute name="implementation" type="string" use="required">
+         <attribute name="locator" type="string" use="required">
             <annotation>
                <documentation>
-                  Specify a class that implements the org.knime.database.dialect.DBDialect interface.
+                  The DBDriverLocator class that contains administration data of the database driver class.
                </documentation>
                <appinfo>
-                  <meta.attribute kind="java" basedOn=":org.knime.database.dialect.DBDialect"/>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.driver.DBDriverLocator"/>
                </appinfo>
             </annotation>
          </attribute>
@@ -67,7 +72,7 @@
          <meta.section type="since"/>
       </appinfo>
       <documentation>
-         KNIME 3.6.0
+         3.5.0
       </documentation>
    </annotation>
 
@@ -76,31 +81,27 @@
          <meta.section type="examples"/>
       </appinfo>
       <documentation>
-         &lt;pre&gt;
-    &lt;extension point=&quot;org.knime.database.Dialect&quot;&gt;
-        &lt;Dialect implementation=&quot;org.knime.database.extension.mydb.dialect.MyDbDBDialect&quot;/&gt;
-    &lt;/extension&gt; 
-&lt;/pre&gt;
+         [Enter extension point usage example here.]
       </documentation>
    </annotation>
 
+   <annotation>
+      <appinfo>
+         <meta.section type="apiinfo"/>
+      </appinfo>
+      <documentation>
+         [Enter API information here.]
+      </documentation>
+   </annotation>
 
    <annotation>
       <appinfo>
          <meta.section type="implementation"/>
       </appinfo>
       <documentation>
-         SQL dialects other than the fallback implementation in the KNIME databse framework are registered via this extension point. See either that implementation in the org.knime.database.dialect.impl package, or the sources of the org.knime.database.extensions or org.knime.database.extension.* modules&apos; for implementations extending the fallback one.
+         [Enter information about supplied implementation of this extension point.]
       </documentation>
    </annotation>
 
-   <annotation>
-      <appinfo>
-         <meta.section type="copyright"/>
-      </appinfo>
-      <documentation>
-         KNIME AG, Zurich, Switzerland
-      </documentation>
-   </annotation>
 
 </schema>

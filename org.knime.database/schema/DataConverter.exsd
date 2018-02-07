@@ -3,10 +3,10 @@
 <schema targetNamespace="org.knime.database" xmlns="http://www.w3.org/2001/XMLSchema">
 <annotation>
       <appinfo>
-         <meta.schema plugin="org.knime.database" id="DBAgentProvider" name="DBAgentProvider"/>
+         <meta.schema plugin="org.knime.database" id="DataConverter" name="DataConverter"/>
       </appinfo>
       <documentation>
-         Extension point for all DBAgent implementations.
+         This extension point allow you to register custom data converters.
       </documentation>
    </annotation>
 
@@ -17,8 +17,8 @@
          </appinfo>
       </annotation>
       <complexType>
-         <sequence>
-            <element ref="DBAgent" minOccurs="1" maxOccurs="unbounded"/>
+         <sequence minOccurs="1" maxOccurs="unbounded">
+            <element ref="DataConverter"/>
          </sequence>
          <attribute name="point" type="string" use="required">
             <annotation>
@@ -47,15 +47,20 @@
       </complexType>
    </element>
 
-   <element name="DBAgent">
+   <element name="DataConverter">
+      <annotation>
+         <documentation>
+            This element should be used as an entry point to register custom data converters
+         </documentation>
+      </annotation>
       <complexType>
-         <attribute name="ProviderClass" type="string" use="required">
+         <attribute name="factory" type="string" use="required">
             <annotation>
                <documentation>
-                  
+                  A factory class for the data converter implementation.
                </documentation>
                <appinfo>
-                  <meta.attribute kind="java" basedOn=":org.knime.database.agent.DBAgent"/>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.datatype.converter.DataConverterFactory"/>
                </appinfo>
             </annotation>
          </attribute>
@@ -67,7 +72,7 @@
          <meta.section type="since"/>
       </appinfo>
       <documentation>
-         [Enter the first release in which this extension point appears.]
+         KNME 3.6.0
       </documentation>
    </annotation>
 
@@ -76,27 +81,33 @@
          <meta.section type="examples"/>
       </appinfo>
       <documentation>
-         [Enter extension point usage example here.]
+         The following is an example of the extension point: 
+
+&lt;pre&gt;
+    &lt;extension point=&quot;org.knime.database.DataConverter&quot;&gt;
+        &lt;DataConverter factory=&quot;org.knime.database.extension.mydb.data.converter.BitConverterFactory&quot;/&gt;
+    &lt;/extension&gt;
+&lt;/pre&gt;
       </documentation>
    </annotation>
 
-   <annotation>
-      <appinfo>
-         <meta.section type="apiinfo"/>
-      </appinfo>
-      <documentation>
-         [Enter API information here.]
-      </documentation>
-   </annotation>
 
    <annotation>
       <appinfo>
          <meta.section type="implementation"/>
       </appinfo>
       <documentation>
-         [Enter information about supplied implementation of this extension point.]
+         All Data Converters in the KNIME core are registered via this extension point, therefore simply have a look at the sources of org.knime.database.datatype.converter.
       </documentation>
    </annotation>
 
+   <annotation>
+      <appinfo>
+         <meta.section type="copyright"/>
+      </appinfo>
+      <documentation>
+         KNIME AG, Zurich, Switzerland
+      </documentation>
+   </annotation>
 
 </schema>

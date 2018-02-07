@@ -78,7 +78,7 @@ public class DBDriverSearchTreeTest {
 
     private DBDriverWrapper createDriverWrapper(final String name, final Version version, final String driverClass, final DBType dbType) {
         final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
-        return new DBDriverWrapper(new DriverDefinition(name, version, driverClass, dbType, ""), m_dummyDriverMock, KNIMEDBProperties.DEFAULT_PROPERTIES,
+        return new DBDriverWrapper(new DBDriverDefinition(name, version, driverClass, dbType, ""), m_dummyDriverMock, KNIMEDBProperties.DEFAULT_PROPERTIES,
             jdbcProperties, new URLTemplates());
     }
 
@@ -109,8 +109,8 @@ public class DBDriverSearchTreeTest {
         final DBDriverWrapper dBDriverWrapperInvalid = createDriverWrapper("", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"));
         m_dBDriverSearchTree.addDriver(dBDriverWrapperInvalid);
 
-        final DriverDefinition driverDefinition1 =
-            new DriverDefinition("DEFINITION_NAME_1", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"), "");
+        final DBDriverDefinition driverDefinition1 =
+            new DBDriverDefinition("DEFINITION_NAME_1", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"), "");
         final List<DBDriverWrapper> drivers = m_dBDriverSearchTree.getDrivers(driverDefinition1.getDBType());
 
         assertThat(drivers.size(), is(0));
@@ -119,7 +119,7 @@ public class DBDriverSearchTreeTest {
     @Test
     public void sameDefinitionName() {
         final DBDriverWrapper dBDriverWrapper1 = createDriverWrapper("DEFINITION_NAME_1", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"));
-        final DriverDefinition driverDefinitionSearched = dBDriverWrapper1.getDriverDefinition();
+        final DBDriverDefinition driverDefinitionSearched = dBDriverWrapper1.getDriverDefinition();
 
         final DBDriverWrapper dBDriverWrapper2 = createDriverWrapper("DEFINITION_NAME_2", new Version(2, 2, 0), "DRIVER_CLASS_NAME_2", new DBType("DBTYPE_2"));
 
@@ -139,8 +139,8 @@ public class DBDriverSearchTreeTest {
         m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
         m_dBDriverSearchTree.addDriver(dBDriverWrapper2);
 
-        final DriverDefinition driverDefinitionSearched =
-            new DriverDefinition("DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"), "");
+        final DBDriverDefinition driverDefinitionSearched =
+            new DBDriverDefinition("DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"), "");
         final DBDriverWrapper driver = m_dBDriverSearchTree.getDriver(driverDefinitionSearched);
 
         assertThat(driver, is(dBDriverWrapper1));
@@ -154,8 +154,8 @@ public class DBDriverSearchTreeTest {
         m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
         m_dBDriverSearchTree.addDriver(dBDriverWrapper2);
 
-        final DriverDefinition driverDefinitionSearched =
-            new DriverDefinition("DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0), "DRIVER_CLASS_NAME_NONEXISTENT", new DBType("DBTYPE_1"), "");
+        final DBDriverDefinition driverDefinitionSearched =
+            new DBDriverDefinition("DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0), "DRIVER_CLASS_NAME_NONEXISTENT", new DBType("DBTYPE_1"), "");
 
         final DBDriverWrapper driverFound = m_dBDriverSearchTree.getDriver(driverDefinitionSearched);
 
@@ -170,8 +170,8 @@ public class DBDriverSearchTreeTest {
         m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
         m_dBDriverSearchTree.addDriver(dBDriverWrapper2);
 
-        final DriverDefinition driverDefinitionSearched =
-            new DriverDefinition("DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_NONEXISTENT"), "");
+        final DBDriverDefinition driverDefinitionSearched =
+            new DBDriverDefinition("DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_NONEXISTENT"), "");
 
         final DBDriverWrapper driverFound = m_dBDriverSearchTree.getDriver(driverDefinitionSearched);
 
@@ -187,8 +187,8 @@ public class DBDriverSearchTreeTest {
         m_dBDriverSearchTree.addDriver(dBDriverWrapper1);
         m_dBDriverSearchTree.addDriver(dBDriverWrapper12);
 
-        final DriverDefinition driverDefinitionSearched =
-            new DriverDefinition("DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"), "");
+        final DBDriverDefinition driverDefinitionSearched =
+            new DBDriverDefinition("DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"), "");
 
         final DBDriverWrapper driverFound = m_dBDriverSearchTree.getDriver(driverDefinitionSearched);
 

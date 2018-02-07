@@ -53,8 +53,8 @@ import java.util.Objects;
 
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DoubleValue;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 
 /**
  * This class holds pivot columns and corresponding values
@@ -63,9 +63,9 @@ import org.knime.database.dialect.DBDialectParameters;
  */
 public class PivotColumnData {
 
-    private final DBDialect m_dialect;
+    private final DBSQLDialect m_dialect;
 
-    private final DBDialectParameters m_dialectParameters;
+    private final DBSQLDialectParameters m_dialectParameters;
 
     private final List<DataColumnSpec> m_myCols;
 
@@ -74,12 +74,12 @@ public class PivotColumnData {
     /**
      * Constructor of class {@link PivotColumnData}
      *
-     * @param dialect the {@link DBDialect} to use for delimiting column names.
+     * @param dialect the {@link DBSQLDialect} to use for delimiting column names.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param myCols List of {@link DataColumnSpec} holding pivot values
      * @param myVals List of pivot values
      */
-    public PivotColumnData(final DBDialect dialect, final DBDialectParameters dialectParameters,
+    public PivotColumnData(final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters,
         final List<DataColumnSpec> myCols, final List<Object> myVals) {
         m_dialect = Objects.requireNonNull(dialect, "dialect");
         m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");

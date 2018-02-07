@@ -3,10 +3,10 @@
 <schema targetNamespace="org.knime.database" xmlns="http://www.w3.org/2001/XMLSchema">
 <annotation>
       <appinfo>
-         <meta.schema plugin="org.knime.database" id="DBDriverLocator" name="DBDriverLocator"/>
+         <meta.schema plugin="org.knime.database" id="Agent" name="Agent"/>
       </appinfo>
       <documentation>
-         [This extension point enables plugins to contribute to available DB drivers' configuration.]
+         Extension point for all DBAgent implementations.
       </documentation>
    </annotation>
 
@@ -17,8 +17,8 @@
          </appinfo>
       </annotation>
       <complexType>
-         <sequence minOccurs="1" maxOccurs="unbounded">
-            <element ref="DBDriverLocator" minOccurs="1" maxOccurs="unbounded"/>
+         <sequence>
+            <element ref="Agent" minOccurs="1" maxOccurs="unbounded"/>
          </sequence>
          <attribute name="point" type="string" use="required">
             <annotation>
@@ -47,20 +47,15 @@
       </complexType>
    </element>
 
-   <element name="DBDriverLocator">
-      <annotation>
-         <documentation>
-            DBDriverLocator : the way to provide database JDBC drivers
-         </documentation>
-      </annotation>
+   <element name="Agent">
       <complexType>
-         <attribute name="driverLocator" type="string">
+         <attribute name="factory" type="string" use="required">
             <annotation>
                <documentation>
-                  The class that contains administration data of the database driver class.
+                  
                </documentation>
                <appinfo>
-                  <meta.attribute kind="java" basedOn=":org.knime.database.driver.DBDriverLocator"/>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.agent.DBAgentFactory"/>
                </appinfo>
             </annotation>
          </attribute>
@@ -72,7 +67,7 @@
          <meta.section type="since"/>
       </appinfo>
       <documentation>
-         3.5.0
+         [Enter the first release in which this extension point appears.]
       </documentation>
    </annotation>
 

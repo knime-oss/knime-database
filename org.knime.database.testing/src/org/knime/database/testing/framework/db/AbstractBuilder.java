@@ -22,15 +22,15 @@ import java.util.Objects;
 import java.util.Properties;
 
 import org.knime.database.DBType;
-import org.knime.database.driver.DriverRegistry;
-import org.knime.database.driver.impl.DefaultDriverRegistry;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.Database.DatabaseBuilder;
 
 @SuppressWarnings({"unchecked", "rawtypes"})
 abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> implements DatabaseBuilder<B, D> {
 
-    protected static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
+    protected static final DBDriverRegistry DRIVER_REGISTRY = DefaultDBDriverRegistry.getInstance();
 
     protected final DBType m_dbType;
 

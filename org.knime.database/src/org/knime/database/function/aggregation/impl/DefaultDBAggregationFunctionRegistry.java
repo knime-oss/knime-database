@@ -31,7 +31,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.function.aggregation.impl.functions.custom.CustomDBAggregationFunction;
-import org.knime.database.util.EclipseExtensionUtils;
+import org.knime.database.util.ExtensionPoints;
 
 /**
  *
@@ -54,7 +54,7 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
     /**
      * The name of the extension point that is used to read available aggregation functions.
      */
-    private static final String EXTENSION_POINT_ID = "org.knime.database.DBAggregationFunctionLocator";
+    private static final String EXTENSION_POINT_ID = "org.knime.database.AggregationFunction";
 
     private static final DBAggregationFunctionRegistry INSTANCE = new DefaultDBAggregationFunctionRegistry();
 
@@ -75,7 +75,7 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
      * @param dbType
      */
     private DefaultDBAggregationFunctionRegistry() {
-        EclipseExtensionUtils.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
+        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
             DBAggregationFunctionFactory.class, this::handleExtension);
         distributeUniversalFunctions();
         addCustomFunction();

@@ -57,43 +57,42 @@ import java.util.stream.Collectors;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
-import org.knime.database.dialect.impl.SQL92DBDialect;
-import org.knime.database.util.EclipseExtensionUtils;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.util.ExtensionPoints;
 
 /**
- * {@link DBDialect} extension registry.
+ * {@link DBSQLDialect} extension registry.
  *
  * @author Noemi Balassa
  */
-public final class DBDialectRegistry {
-
-    private static final String EXTENSION_POINT_ID = "org.knime.database.Dialect";
+public final class DBSQLDialectRegistry {
+    private static final String EXTENSION_POINT_ID = "org.knime.database.SQLDialect";
 
     private static final String EXTENSION_POINT_ATTRIBUTE = "implementation";
 
-    private static final DBDialectRegistry INSTANCE = new DBDialectRegistry();
+    private static final DBSQLDialectRegistry INSTANCE = new DBSQLDialectRegistry();
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDialectRegistry.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSQLDialectRegistry.class);
 
     /**
-     * Gets the singleton {@link DBDialectRegistry} instance.
+     * Gets the singleton {@link DBSQLDialectRegistry} instance.
      *
-     * @return the only {@link DBDialectRegistry} instance.
+     * @return the only {@link DBSQLDialectRegistry} instance.
      */
-    public static DBDialectRegistry getInstance() {
+    public static DBSQLDialectRegistry getInstance() {
         return INSTANCE;
     }
 
-    private final DBDialect m_fallback = SQL92DBDialect.getInstance();
+    private final DBSQLDialect m_fallback = SQL92DBSQLDialect.getInstance();
 
-    private final Map<String, DBDialect> m_dialects;
+    private final Map<String, DBSQLDialect> m_dialects;
 
-    private DBDialectRegistry() {
-        final Map<String, DBDialect> dialects = new HashMap<>(1);
+    private DBSQLDialectRegistry() {
+        final Map<String, DBSQLDialect> dialects = new HashMap<>(1);
         dialects.put(m_fallback.getName(), m_fallback);
-        EclipseExtensionUtils.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE, DBDialect.class,
-            (dialect, configuration) -> {
-                final DBDialect registered = dialects.put(dialect.getName(), dialect);
+        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE,
+            DBSQLDialect.class, (dialect, configuration) -> {
+                final DBSQLDialect registered = dialects.put(dialect.getName(), dialect);
                 if (registered != null && LOGGER.isDebugEnabled()) {
                     LOGGER.debugWithFormat(
                         "The registered dialect implementation for \"%s\" has been replaced: %s -> %s",
@@ -104,47 +103,49 @@ public final class DBDialectRegistry {
     }
 
     /**
-     * Gets all registered {@linkplain DBDialect dialects}.
+     * Gets all registered {@linkplain DBSQLDialect dialects}.
      *
-     * @return a {@link Collection} of the registered {@link DBDialect} instances.
+     * @return a {@link Collection} of the registered {@link DBSQLDialect} instances.
      */
-    public Collection<DBDialect> getAllDialects() {
+    public Collection<DBSQLDialect> getAllDialects() {
         return m_dialects.values();
     }
 
     /**
-     * Gets the default registered {@link DBDialect} that claims compatibility with a {@linkplain DBType database type}.
+     * Gets the default registered {@link DBSQLDialect} that claims compatibility with a {@linkplain DBType database
+     * type}.
      *
-     * @param databaseType the {@linkplain DBType database type} to retrieve default compatible {@link DBDialect} for.
-     * @return the default {@link DBDialect} instance compatible with {@code databaseType} found. Never {@code null}.
+     * @param databaseType the {@linkplain DBType database type} to retrieve default compatible {@link DBSQLDialect}
+     *            for.
+     * @return the default {@link DBSQLDialect} instance compatible with {@code databaseType} found. Never {@code null}.
      */
-    public DBDialect getDefaultDialectFor(final DBType databaseType) {
+    public DBSQLDialect getDefaultDialectFor(final DBType databaseType) {
         return m_dialects.values().stream().filter(dialect -> dialect != m_fallback && dialect.supports(databaseType))
             .findFirst().orElse(m_fallback);
     }
 
     /**
-     * Get all registered {@linkplain DBDialect dialects} that claim compatibility with a {@linkplain DBType database
+     * Get all registered {@linkplain DBSQLDialect dialects} that claim compatibility with a {@linkplain DBType database
      * type}.
      *
-     * @param databaseType the {@linkplain DBType database type} to retrieve compatible {@linkplain DBDialect dialects}
-     *            for.
-     * @return a {@link Collection} of the registered compatible {@link DBDialect} instances.
+     * @param databaseType the {@linkplain DBType database type} to retrieve compatible {@linkplain DBSQLDialect
+     *            dialects} for.
+     * @return a {@link Collection} of the registered compatible {@link DBSQLDialect} instances.
      */
-    public Collection<DBDialect> getDialectsFor(final DBType databaseType) {
+    public Collection<DBSQLDialect> getDialectsFor(final DBType databaseType) {
         return Collections.unmodifiableCollection(
             m_dialects.values().stream().filter(dialect -> dialect.supports(databaseType)).collect(Collectors.toSet()));
     }
 
     /**
-     * Gets the registered {@link DBDialect} {@linkplain DBDialect#getName() with the specified name}.
+     * Gets the registered {@link DBSQLDialect} {@linkplain DBSQLDialect#getName() with the specified name}.
      *
-     * @param name the name of the {@link DBDialect} to get.
-     * @return an {@link Optional} either containing the {@link DBDialect} {@linkplain DBDialect#getName() identified
-     *         by} {@code name} or being {@linkplain Optional#empty() empty} when no such instance is registered.
+     * @param name the name of the {@link DBSQLDialect} to get.
+     * @return an {@link Optional} either containing the {@link DBSQLDialect} {@linkplain DBSQLDialect#getName()
+     *         identified by} {@code name} or being {@linkplain Optional#empty() empty} when no such instance is
+     *         registered.
      */
-    public Optional<DBDialect> getDialect(final String name) {
+    public Optional<DBSQLDialect> getDialect(final String name) {
         return Optional.ofNullable(m_dialects.get(name));
     }
-
 }

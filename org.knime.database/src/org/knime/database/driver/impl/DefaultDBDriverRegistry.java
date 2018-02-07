@@ -71,10 +71,10 @@ import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.JdbcProperties;
+import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverLocator;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
-import org.knime.database.driver.DriverRegistry;
 import org.knime.database.driver.URLTemplates;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.wiring.BundleWiring;
@@ -85,43 +85,43 @@ import org.osgi.framework.wiring.BundleWiring;
  *
  * @author Tamas_Pacsay
  */
-public final class DefaultDriverRegistry implements DriverRegistry {
+public final class DefaultDBDriverRegistry implements DBDriverRegistry {
 
     /**
      * The name of the extension point that is used to read available database drivers.
      */
-    public static final String EXTENSION_POINT_NAME = "org.knime.database.DBDriverLocator";
+    public static final String EXTENSION_POINT_NAME = "org.knime.database.Driver";
 
     /**
      * The name of the executable extension (the interface implementation that delivers driver information).
      */
-    public static final String EXECUTABLE_EXTENSION_NAME = "driverLocator";
+    public static final String EXECUTABLE_EXTENSION_NAME = "locator";
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDriverRegistry.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBDriverRegistry.class);
 
     private final DBDriverSearchTree m_dbDriverSearchTree;
 
-    private static DefaultDriverRegistry defaultDriverRegistry;
+    private static DefaultDBDriverRegistry defaultDriverRegistry;
 
     /**
      * For testability reasons IExtensionRegistry registry <- Platform.getExtensionRegistry(); On the other hand after
      * installing a new plugin with DB driver, Eclipse must be restarted. So reading of the drivers' information is
      * enough to fetch once in a session.
      */
-    private DefaultDriverRegistry() {
+    private DefaultDBDriverRegistry() {
         m_dbDriverSearchTree = new DBDriverSearchTree();
         final IExtensionRegistry extentionRegistry = Platform.getExtensionRegistry();
         loadDriversFromExtensionPoint(extentionRegistry);
     }
 
     /**
-     * Use this function to get the single instance of the {@DefaultDriverRegistry}
+     * Use this function to get the single instance of the {@DefaultDBDriverRegistry}
      *
      * @return the single instance available
      */
-    public static DefaultDriverRegistry getInstance() {
+    public static DefaultDBDriverRegistry getInstance() {
         if (defaultDriverRegistry == null) {
-            defaultDriverRegistry = new DefaultDriverRegistry();
+            defaultDriverRegistry = new DefaultDBDriverRegistry();
         }
 
         return defaultDriverRegistry;
@@ -163,7 +163,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
         Driver driver = (Driver)driverClass.newInstance();
         Version version = new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0);
 
-        DriverDefinition driverDefinition = new DriverDefinition(name, version, driverClassName, dbType, "");
+        DBDriverDefinition driverDefinition = new DBDriverDefinition(name, version, driverClassName, dbType, "");
         DBDriverWrapper dBDriverWrapper =
             new DBDriverWrapper(driverDefinition, driver, knimedbProperties, jdbcProperties, urlTemplates);
         return dBDriverWrapper;
@@ -181,7 +181,7 @@ public final class DefaultDriverRegistry implements DriverRegistry {
      * {@inheritDoc}
      */
     @Override
-    public DBDriverWrapper getDriver(final DriverDefinition definition) {
+    public DBDriverWrapper getDriver(final DBDriverDefinition definition) {
         return m_dbDriverSearchTree.getDriver(definition);
     }
 

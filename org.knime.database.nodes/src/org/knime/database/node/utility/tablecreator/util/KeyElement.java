@@ -59,7 +59,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBUniqueConstraint;
 
 /**
  * Key row element of the KeysPanel
@@ -98,8 +98,8 @@ class KeyElement extends RowElement {
     /** The configuration key for the primary key */
     private static final String CFG_KEY_PRIMARY = "primaryKey";
 
-    /** The underlying DBKey element */
-    private DBKey m_key;
+    /** The underlying DBUniqueConstraint element */
+    private DBUniqueConstraint m_key;
 
     /**
      * Creates a new instance of KeyElement with primary key value
@@ -120,7 +120,7 @@ class KeyElement extends RowElement {
      */
     KeyElement(final String name, final Set<ColumnElement> columns, final boolean primaryKey) {
         super(DEFAULT_PREFIX);
-        m_key = new DBKey(name, convertColumnElementsToDBColumns(columns), primaryKey);
+        m_key = new DBUniqueConstraint(name, convertColumnElementsToDBColumns(columns), primaryKey);
     }
 
     /**
@@ -196,11 +196,11 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * Returns the underlying DBKey instance
+     * Returns the underlying DBUniqueConstraint instance
      *
-     * @return the underlying DBKey instance
+     * @return the underlying DBUniqueConstraint instance
      */
-    DBKey getDBKey() {
+    DBUniqueConstraint getDBKey() {
         return m_key;
     }
 
@@ -261,7 +261,7 @@ class KeyElement extends RowElement {
 
             final boolean primaryKey = settings.getBoolean(CFG_KEY_PRIMARY);
 
-            m_key = new DBKey(name, dbColumns, primaryKey);
+            m_key = new DBUniqueConstraint(name, dbColumns, primaryKey);
         } catch (InvalidSettingsException ex) {
             // Do nothing if no settings are found
         }

@@ -3,10 +3,10 @@
 <schema targetNamespace="org.knime.database" xmlns="http://www.w3.org/2001/XMLSchema">
 <annotation>
       <appinfo>
-         <meta.schema plugin="org.knime.database" id="DBAggregationFunctionLocator" name="DBAggregationFunctionLocator"/>
+         <meta.schema plugin="org.knime.database" id="SQLDialect" name="SQLDialect"/>
       </appinfo>
       <documentation>
-         This extension point enables plugins to contribute to the available database aggregation functions.
+         This extension point enables plugins to contribute to the available SQL database dialects.
       </documentation>
    </annotation>
 
@@ -18,7 +18,7 @@
       </annotation>
       <complexType>
          <sequence minOccurs="1" maxOccurs="unbounded">
-            <element ref="DBAggregationFunction" minOccurs="1" maxOccurs="unbounded"/>
+            <element ref="SQLDialect" minOccurs="1" maxOccurs="unbounded"/>
          </sequence>
          <attribute name="point" type="string" use="required">
             <annotation>
@@ -47,29 +47,16 @@
       </complexType>
    </element>
 
-   <element name="DBAggregationFunction">
-      <annotation>
-         <documentation>
-            An interface to describe a databse aggregation function mapping.
-         </documentation>
-      </annotation>
+   <element name="SQLDialect">
       <complexType>
-         <attribute name="factory" type="string" use="required">
+         <attribute name="implementation" type="string" use="required">
             <annotation>
                <documentation>
-                  A factory class for the  database aggregation function
+                  Specify a class that implements the org.knime.database.dialect.DBSQLDialect interface.
                </documentation>
                <appinfo>
-                  <meta.attribute kind="java" basedOn=":org.knime.database.function.aggregation.DBAggregationFunctionFactory"/>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.dialect.DBSQLDialect"/>
                </appinfo>
-            </annotation>
-         </attribute>
-         <attribute name="dbTypes" type="string" use="default" value="any">
-            <annotation>
-               <documentation>
-                  Comma  separated list of supported DB Types, for example: &quot;postgres,oracle, mysql&quot;.
-The &quot;any&quot; value can be used to register an aggregation function for every relational database.
-               </documentation>
             </annotation>
          </attribute>
       </complexType>
@@ -90,14 +77,9 @@ The &quot;any&quot; value can be used to register an aggregation function for ev
       </appinfo>
       <documentation>
          &lt;pre&gt;
-    &lt;extension
-        point=&quot;org.knime.database.DBAggregationFunctionLocator&quot;&gt;
-        
-      &lt;DBAggregationFunction
-            factory=&quot;org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory&quot;
-            dbTypes=&quot;h2,mssqlserver,mysql,postgres,sqlite&quot;/&gt;
-            
-   &lt;/extension&gt; 
+    &lt;extension point=&quot;org.knime.database.SQLDialect&quot;&gt;
+        &lt;SQLDialect implementation=&quot;org.knime.database.extension.mydb.dialect.MyDbDBDialect&quot;/&gt;
+    &lt;/extension&gt;
 &lt;/pre&gt;
       </documentation>
    </annotation>
@@ -108,7 +90,7 @@ The &quot;any&quot; value can be used to register an aggregation function for ev
          <meta.section type="implementation"/>
       </appinfo>
       <documentation>
-         All DB Aggregation Functions in the KNIME databse framework are registered via this extension point, therefore simply have a look at the sources of org.knime.database.function.aggregation.
+         SQL dialects other than the fallback implementation in the KNIME databse framework are registered via this extension point. See either that implementation in the org.knime.database.dialect.impl package, or the sources of the org.knime.database.extensions or org.knime.database.extension.* modules&apos; for implementations extending the fallback one.
       </documentation>
    </annotation>
 

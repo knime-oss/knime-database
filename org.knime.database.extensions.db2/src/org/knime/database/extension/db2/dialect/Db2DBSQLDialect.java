@@ -16,29 +16,29 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.sqlite.dialect;
+package org.knime.database.extension.db2.dialect;
 
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.impl.SQL92DBDialect;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
 
 /**
- * {@link DBDialect} for SQLite databases.
+ * {@link DBSQLDialect} for DB2 databases.
  * 
  * @author Noemi Balassa, KNIME.com
  */
-public class SQLiteDBDialect extends SQL92DBDialect {
-    // TODO: This dialect never supports case.
+public class Db2DBSQLDialect extends SQL92DBSQLDialect {
+    // TODO: This dialect always supports case.
 
     /**
      * {@inheritDoc}
      */
     @Override
     public String getDescription() {
-        return "SQLite SQL dialect";
+        return "IBM Db2 dialect";
     }
 
     /**
@@ -46,7 +46,7 @@ public class SQLiteDBDialect extends SQL92DBDialect {
      */
     @Override
     public String getName() {
-        return "sqlite";
+        return "db2";
     }
 
     /**
@@ -54,7 +54,7 @@ public class SQLiteDBDialect extends SQL92DBDialect {
      */
     @Override
     public boolean supports(final DBType databaseType) {
-        return databaseType.getName().startsWith("sqlite");
+        return databaseType.getName().startsWith("db2");
     }
 
     /**
@@ -62,9 +62,11 @@ public class SQLiteDBDialect extends SQL92DBDialect {
      */
     @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBDialectParameters dialectParameters) {
-        return new SQLQuery[]{new SQLQuery(
-            "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS " + sql.getQuery())};
+        final DBSQLDialectParameters dialectParameters) {
+        final String fullSchemaObjectName = createFullName(schemaObject, dialectParameters);
+        return new SQLQuery[]{
+            new SQLQuery("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery() + ") WITH NO DATA"),
+            new SQLQuery("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + ')')};
     }
 
     /**
@@ -72,8 +74,8 @@ public class SQLiteDBDialect extends SQL92DBDialect {
      */
     @Override
     public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
-        final DBDialectParameters dialectParameters) {
-        // SQLite does not support the cascade option.
+        final DBSQLDialectParameters dialectParameters) {
+        // Db2 does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false, dialectParameters);
     }
 
@@ -98,6 +100,7 @@ public class SQLiteDBDialect extends SQL92DBDialect {
      */
     @Override
     public String temporary() {
-        return "TEMPORARY";
+        return "USER TEMPORARY";
     }
+
 }

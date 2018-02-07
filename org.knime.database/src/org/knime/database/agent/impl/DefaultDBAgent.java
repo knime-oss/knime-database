@@ -41,10 +41,10 @@ import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.DBDialectRegistry;
-import org.knime.database.dialect.impl.SQL92DBDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
 
@@ -69,9 +69,9 @@ public class DefaultDBAgent implements DBAgent {
 
         private final DBTypeConverterRegistry m_typeConverterRegistry;
 
-        private final DBDialect m_dialect;
+        private final DBSQLDialect m_dialect;
 
-        private final DBDialectParameters m_dialectParameters;
+        private final DBSQLDialectParameters m_dialectParameters;
 
         /**
          * Constructs a {@link DBWriterConstructorArguments} object.
@@ -84,7 +84,7 @@ public class DefaultDBAgent implements DBAgent {
          */
         protected DBWriterConstructorArguments(final ConnectionProvider connectionProvider,
             final KNIMEDBProperties knimedbProperties, final DBTypeConverterRegistry typeConverterRegistry,
-            final DBDialect dialect, final DBDialectParameters dialectParameters) {
+            final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters) {
             m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
             m_knimedbProperties = Objects.requireNonNull(knimedbProperties, "knimedbProperties");
             m_typeConverterRegistry = Objects.requireNonNull(typeConverterRegistry, "typeConverterRegistry");
@@ -116,14 +116,14 @@ public class DefaultDBAgent implements DBAgent {
         /**
          * @return the dialect
          */
-        public DBDialect getDialect() {
+        public DBSQLDialect getDialect() {
             return m_dialect;
         }
 
         /**
          * @return the dialectParameters
          */
-        public DBDialectParameters getDialectParameters() {
+        public DBSQLDialectParameters getDialectParameters() {
             return m_dialectParameters;
         }
     }
@@ -142,9 +142,9 @@ public class DefaultDBAgent implements DBAgent {
 
     private final DBWriter m_writer;
 
-    private final DBDialect m_dialect;
+    private final DBSQLDialect m_dialect;
 
-    private final DBDialectParameters m_dialectParameters;
+    private final DBSQLDialectParameters m_dialectParameters;
 
     private final DBTypeConverterRegistry m_typeConverterRegistry;
 
@@ -167,8 +167,8 @@ public class DefaultDBAgent implements DBAgent {
      */
     protected DefaultDBAgent(final DBType dbType, final Version supportedDBVersion,
         final DBMetaDataReader metadataReader, final DBMetadataProvider metadataProvider, final DBReader reader,
-        final DBStructureManipulator structureManipulator, final DBWriter writer, final DBDialect dialect,
-        final DBDialectParameters dialectParameters, final DBTypeConverterRegistry typeConverterRegistry,
+        final DBStructureManipulator structureManipulator, final DBWriter writer, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters, final DBTypeConverterRegistry typeConverterRegistry,
         final DBAggregationFunctionSet aggregationFunctions) {
         m_dbType = Objects.requireNonNull(dbType, "dbType");
         m_supportedDBVersion = Objects.requireNonNull(supportedDBVersion, "supportedDBVersion");
@@ -219,12 +219,12 @@ public class DefaultDBAgent implements DBAgent {
     }
 
     @Override
-    public DBDialect getDialect() {
+    public DBSQLDialect getDialect() {
         return m_dialect;
     }
 
     @Override
-    public DBDialectParameters getDialectParameters() {
+    public DBSQLDialectParameters getDialectParameters() {
         return m_dialectParameters;
     }
 
@@ -282,9 +282,9 @@ public class DefaultDBAgent implements DBAgent {
 
         private DBAggregationFunctionSet m_aggregationFunctions;
 
-        private DBDialect m_dialect;
+        private DBSQLDialect m_dialect;
 
-        private DBDialectParameters m_dialectParameters;
+        private DBSQLDialectParameters m_dialectParameters;
 
         private DBTypeConverterRegistry m_typeConverterRegistry;
 
@@ -379,7 +379,7 @@ public class DefaultDBAgent implements DBAgent {
          * @param dialect
          * @return this
          */
-        public Builder withDbDialect(final DBDialect dialect) {
+        public Builder withDbDialect(final DBSQLDialect dialect) {
             m_dialect = dialect;
             return this;
         }
@@ -388,7 +388,7 @@ public class DefaultDBAgent implements DBAgent {
          * @param dialectParameters
          * @return this
          */
-        public Builder withDialectParameters(final DBDialectParameters dialectParameters) {
+        public Builder withDialectParameters(final DBSQLDialectParameters dialectParameters) {
             m_dialectParameters = dialectParameters;
             return this;
         }
@@ -412,10 +412,10 @@ public class DefaultDBAgent implements DBAgent {
             final DBReader reader =
                 getOrCompute(m_reader, () -> new DefaultDBReader(connectionProvider, knimedbProperties));
 
-            final DBDialect dialect = getOrCompute(m_dialect, this::findDialect);
+            final DBSQLDialect dialect = getOrCompute(m_dialect, this::findDialect);
 
-            final DBDialectParameters dialectParameters =
-                getOrCompute(m_dialectParameters, () -> new DBDialectParameters(m_dbType, knimedbProperties));
+            final DBSQLDialectParameters dialectParameters =
+                getOrCompute(m_dialectParameters, () -> new DBSQLDialectParameters(m_dbType, knimedbProperties));
 
             final DBStructureManipulator structureManipulator = getOrCompute(m_structureManipulator,
                 () -> new DefaultDBStructureManipulator(m_agentParameters, dialect, dialectParameters));
@@ -450,15 +450,15 @@ public class DefaultDBAgent implements DBAgent {
         }
 
         /**
-         * Finds a {@link DBDialect} according to the arguments received from the session being created.
+         * Finds a {@link DBSQLDialect} according to the arguments received from the session being created.
          *
-         * @return a {@link DBDialect} implementation.
+         * @return a {@link DBSQLDialect} implementation.
          */
-        protected DBDialect findDialect() {
+        protected DBSQLDialect findDialect() {
             final String dialectName = m_agentParameters.getDialectName();
-            return DBDialect.NAME_DEFAULT.equals(dialectName)
-                    ? DBDialectRegistry.getInstance().getDefaultDialectFor(m_dbType)
-                    : DBDialectRegistry.getInstance().getDialect(dialectName).orElse(SQL92DBDialect.getInstance());
+            return DBSQLDialect.NAME_DEFAULT.equals(dialectName)
+                ? DBSQLDialectRegistry.getInstance().getDefaultDialectFor(m_dbType)
+                : DBSQLDialectRegistry.getInstance().getDialect(dialectName).orElse(SQL92DBSQLDialect.getInstance());
         }
 
         /**

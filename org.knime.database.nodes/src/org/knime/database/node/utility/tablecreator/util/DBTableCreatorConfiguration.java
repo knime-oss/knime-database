@@ -72,7 +72,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBUniqueConstraint;
 
 /**
  * A configuration class to store the settings of DBTable
@@ -332,8 +332,8 @@ public class DBTableCreatorConfiguration {
      *
      * @return the keys
      */
-    public List<DBKey> getKeys() {
-        List<DBKey> keys = new ArrayList<>();
+    public List<DBUniqueConstraint> getKeys() {
+        List<DBUniqueConstraint> keys = new ArrayList<>();
         for (RowElement el : getRowElements(CFG_KEYS_SETTINGS)) {
             KeyElement elem = (KeyElement)el;
             keys.add(elem.getDBKey());

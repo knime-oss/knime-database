@@ -49,5 +49,6 @@ Export-Package: org.knime.database,
  org.knime.database.node,
  org.knime.database.port,
  org.knime.database.session,
- org.knime.database.session.impl
+ org.knime.database.session.impl,
+ org.knime.database.util
 Import-Package: org.knime.base.data.aggregation.dialogutil.type

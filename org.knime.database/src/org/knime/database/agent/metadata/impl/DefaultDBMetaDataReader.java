@@ -39,8 +39,8 @@ import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
 
@@ -52,20 +52,20 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
 
     private final ConnectionProvider m_connectionProvider;
 
-    private final DBDialect m_dialect;
+    private final DBSQLDialect m_dialect;
 
-    private final DBDialectParameters m_dialectParameters;
+    private final DBSQLDialectParameters m_dialectParameters;
 
     private final DBTypeConverterRegistry m_typeConverter;
 
     /**
      * @param connectionProvider
-     * @param dialect the {@link DBDialect} to use for statement creation.
+     * @param dialect the {@link DBSQLDialect} to use for statement creation.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param typeConverter
      */
-    public DefaultDBMetaDataReader(final ConnectionProvider connectionProvider, final DBDialect dialect,
-        final DBDialectParameters dialectParameters, final DBTypeConverterRegistry typeConverter) {
+    public DefaultDBMetaDataReader(final ConnectionProvider connectionProvider, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters, final DBTypeConverterRegistry typeConverter) {
         m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
         m_dialect = Objects.requireNonNull(dialect, "dialect");
         m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");

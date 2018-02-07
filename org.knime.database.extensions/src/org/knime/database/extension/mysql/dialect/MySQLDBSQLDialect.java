@@ -16,21 +16,21 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.db2.dialect;
+package org.knime.database.extension.mysql.dialect;
 
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.impl.SQL92DBDialect;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
 
 /**
- * {@link DBDialect} for DB2 databases.
+ * {@link DBSQLDialect} for MySQL databases.
  * 
  * @author Noemi Balassa, KNIME.com
  */
-public class DB2DBDialect extends SQL92DBDialect {
+public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
     // TODO: This dialect always supports case.
 
     /**
@@ -38,7 +38,7 @@ public class DB2DBDialect extends SQL92DBDialect {
      */
     @Override
     public String getDescription() {
-        return "IBM Db2 dialect";
+        return "MySQL SQL dialect";
     }
 
     /**
@@ -46,7 +46,7 @@ public class DB2DBDialect extends SQL92DBDialect {
      */
     @Override
     public String getName() {
-        return "db2";
+        return "mysql";
     }
 
     /**
@@ -54,7 +54,7 @@ public class DB2DBDialect extends SQL92DBDialect {
      */
     @Override
     public boolean supports(final DBType databaseType) {
-        return databaseType.getName().startsWith("db2");
+        return databaseType.getName().startsWith("mysql");
     }
 
     /**
@@ -62,21 +62,9 @@ public class DB2DBDialect extends SQL92DBDialect {
      */
     @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBDialectParameters dialectParameters) {
-        final String fullSchemaObjectName = createFullName(schemaObject, dialectParameters);
-        return new SQLQuery[]{
-            new SQLQuery("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery() + ") WITH NO DATA"),
-            new SQLQuery("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + ')')};
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
-        final DBDialectParameters dialectParameters) {
-        // Db2 does not support the cascade option.
-        return super.getDropTableStatement(schemaObject, false, dialectParameters);
+        final DBSQLDialectParameters dialectParameters) {
+        return new SQLQuery[]{new SQLQuery(
+            "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS (" + sql.getQuery() + ')')};
     }
 
     /**
@@ -100,7 +88,6 @@ public class DB2DBDialect extends SQL92DBDialect {
      */
     @Override
     public String temporary() {
-        return "USER TEMPORARY";
+        return "TEMPORARY";
     }
-
 }

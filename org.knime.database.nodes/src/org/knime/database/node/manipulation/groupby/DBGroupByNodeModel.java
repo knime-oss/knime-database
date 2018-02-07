@@ -72,15 +72,15 @@ import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.ColumnNamePolicy;
-import org.knime.database.dialect.DBDataManipulationLanguage;
-import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.GroupByUIAggregationFunctionParameters;
 import org.knime.database.node.manipulation.groupby.dialog.GroupedAggregationFunctions;
@@ -206,8 +206,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
         exec.checkCanceled();
     }
 
-    private SQLQuery createQuery(final SQLQuery query, final DBDataManipulationLanguage dmlDialect,
-        final DBDialectParameters dialectParameters) throws CanceledExecutionException {
+    private SQLQuery createQuery(final SQLQuery query, final DBSQLDialect.DataManipulationLanguage dmlDialect,
+        final DBSQLDialectParameters dialectParameters) throws CanceledExecutionException {
 
         final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
         DefaultDBTable tableName = new DefaultDBTable("table_" + System.identityHashCode(this));

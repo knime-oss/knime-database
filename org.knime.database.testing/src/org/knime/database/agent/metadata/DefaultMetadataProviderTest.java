@@ -27,7 +27,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
@@ -66,8 +66,9 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
             final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
             final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
 
-            final CreateTableParameters tableParameters =
-                CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+            final CreateTableParameters tableParameters = CreateTableParameters
+                .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
+                .build();
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
             structureManipulator.createTable(executionMonitor, tableParameters);

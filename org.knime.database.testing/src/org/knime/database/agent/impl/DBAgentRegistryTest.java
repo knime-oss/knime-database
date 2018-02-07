@@ -80,7 +80,7 @@ public class DBAgentRegistryTest extends AbstractTest {
         when(providerFactory.getSupportedDBVersion()).thenReturn(version);
 
         // when
-        m_registry.addProvider(providerFactory);
+        m_registry.registerFactory(providerFactory);
 
         // then
         final Collection<DBAgentFactory> providerFactories = m_registry.getProviders(DBType.H2);
@@ -106,9 +106,9 @@ public class DBAgentRegistryTest extends AbstractTest {
         when(providerFactory3.getSupportedDBVersion()).thenReturn(version3);
 
         // when
-        m_registry.addProvider(providerFactory1);
-        m_registry.addProvider(providerFactory2);
-        m_registry.addProvider(providerFactory3);
+        m_registry.registerFactory(providerFactory1);
+        m_registry.registerFactory(providerFactory2);
+        m_registry.registerFactory(providerFactory3);
 
         // then
         final Collection<DBAgentFactory> agents = m_registry.getProviders(DBType.H2);

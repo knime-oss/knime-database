@@ -27,10 +27,10 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.DBDialectRegistry;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.DBValidator;
@@ -61,19 +61,20 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Mock
     private ExecutionMonitor m_executionMonitor;
 
-    private DBDialect m_dialect;
+    private DBSQLDialect m_dialect;
 
-    private DBDialectParameters m_dialectParameters;
+    private DBSQLDialectParameters m_dialectParameters;
 
     @Before
     public void setUp() {
-        m_dialect = DBDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
+        m_dialect = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
         when(m_knimedbProperties.getIdentifierQuoteString()).thenReturn(KNIMEDBProperties.DEFAULT_PROPERTIES.getIdentifierQuoteString());
-        m_dialectParameters = new DBDialectParameters(DBType.H2, m_knimedbProperties);
+        m_dialectParameters = new DBSQLDialectParameters(DBType.H2, m_knimedbProperties);
     }
 
     private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-        final DBAgentParameters agentParameters = new DBAgentParameters(connectionProvider, DBDialect.NAME_DEFAULT, m_knimedbProperties, m_transactionHandler);
+        final DBAgentParameters agentParameters =
+            new DBAgentParameters(connectionProvider, DBSQLDialect.NAME_DEFAULT, m_knimedbProperties, m_transactionHandler);
         return new DefaultDBStructureManipulator(agentParameters, m_dialect, m_dialectParameters);
     }
 
@@ -104,7 +105,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBTable table = new DefaultDBTable("TEST_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
-        final DBKey[] keys = new DBKey[]{};
+        final DBUniqueConstraint[] keys = new DBUniqueConstraint[]{};
 
         final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).build();
 
@@ -135,7 +136,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBTable table = new DefaultDBTable("TEST_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
-        final DBKey[] keys = {new DBKey("pk", new HashSet<>(Arrays.asList(columns)), true)};
+        final DBUniqueConstraint[] keys = {new DBUniqueConstraint("pk", new HashSet<>(Arrays.asList(columns)), true)};
         final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).build();
 
         // when
@@ -164,7 +165,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBTable table = new DefaultDBTable("TEMP_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
-        final DBKey[] keys = new DBKey[0];
+        final DBUniqueConstraint[] keys = new DBUniqueConstraint[0];
         final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withTemporary(true).build();
 
         // when
@@ -184,7 +185,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBTable table = new DefaultDBTable("TEMP_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
-        final DBKey[] keys = new DBKey[0];
+        final DBUniqueConstraint[] keys = new DBUniqueConstraint[0];
         final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withIfNotExists(true).build();
 
         // when
@@ -204,7 +205,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
         final DefaultDBTable table = new DefaultDBTable("TEMP_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
-        final DBKey[] keys = new DBKey[0];
+        final DBUniqueConstraint[] keys = new DBUniqueConstraint[0];
         final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withAdditionalSQLStatement("; SELECT 1").build();
 
         // when

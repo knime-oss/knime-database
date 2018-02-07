@@ -16,29 +16,29 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.mysql.dialect;
+package org.knime.database.extension.sqlite.dialect;
 
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.impl.SQL92DBDialect;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
 
 /**
- * {@link DBDialect} for MySQL databases.
+ * {@link DBSQLDialect} for SQLite databases.
  * 
  * @author Noemi Balassa, KNIME.com
  */
-public class MySQLDBDialect extends SQL92DBDialect {
-    // TODO: This dialect always supports case.
+public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
+    // TODO: This dialect never supports case.
 
     /**
      * {@inheritDoc}
      */
     @Override
     public String getDescription() {
-        return "MySQL SQL dialect";
+        return "SQLite SQL dialect";
     }
 
     /**
@@ -46,7 +46,7 @@ public class MySQLDBDialect extends SQL92DBDialect {
      */
     @Override
     public String getName() {
-        return "mysql";
+        return "sqlite";
     }
 
     /**
@@ -54,7 +54,7 @@ public class MySQLDBDialect extends SQL92DBDialect {
      */
     @Override
     public boolean supports(final DBType databaseType) {
-        return databaseType.getName().startsWith("mysql");
+        return databaseType.getName().startsWith("sqlite");
     }
 
     /**
@@ -62,9 +62,19 @@ public class MySQLDBDialect extends SQL92DBDialect {
      */
     @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBDialectParameters dialectParameters) {
+        final DBSQLDialectParameters dialectParameters) {
         return new SQLQuery[]{new SQLQuery(
-            "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS (" + sql.getQuery() + ')')};
+            "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS " + sql.getQuery())};
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
+        final DBSQLDialectParameters dialectParameters) {
+        // SQLite does not support the cascade option.
+        return super.getDropTableStatement(schemaObject, false, dialectParameters);
     }
 
     /**

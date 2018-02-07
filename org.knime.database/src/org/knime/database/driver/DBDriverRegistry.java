@@ -57,7 +57,7 @@ import org.knime.database.DBType;
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DriverRegistry {
+public interface DBDriverRegistry {
 
     /**
      * @param driverLocator
@@ -75,20 +75,20 @@ public interface DriverRegistry {
     /**
      * Searches for a driver following the rules of the driver lookup tree.
      *
-     * @param definition the {@link DriverDefinition}
+     * @param definition the {@link DBDriverDefinition}
      * @return {@link DBDriverWrapper}
      */
-    DBDriverWrapper getDriver(DriverDefinition definition);
+    DBDriverWrapper getDriver(DBDriverDefinition definition);
 
     /**
      * @param type the {@link DBType}
-     * @return all {@link DriverDefinition}s that are compatible with the given {@link DBType}
+     * @return all {@link DBDriverDefinition}s that are compatible with the given {@link DBType}
      */
     List<DBDriverWrapper> getDrivers(DBType type);
 
     /**
      * @param type the {@link DBType}
-     * @return the {@link DriverDefinition} with the highest version that is compatible with the given {@link DBType}
+     * @return the {@link DBDriverDefinition} with the highest version that is compatible with the given {@link DBType}
      */
     DBDriverWrapper getLatestDriver(DBType type);
 

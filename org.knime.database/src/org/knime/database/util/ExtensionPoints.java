@@ -48,6 +48,8 @@
  */
 package org.knime.database.util;
 
+import java.util.function.BiConsumer;
+
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IExtensionPoint;
@@ -56,13 +58,12 @@ import org.eclipse.core.runtime.Platform;
 import org.knime.core.node.NodeLogger;
 
 /**
- * This is a helper class to deal with Eclipse extension points
+ * This is a helper class for working with Eclipse extension points.
  *
  * @author Viktor Buria, KNIME
  */
-public final class EclipseExtensionUtils {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(EclipseExtensionUtils.class);
+public final class ExtensionPoints {
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(ExtensionPoints.class);
 
     /**
      * This method can iterate over the provided extension point and handle result by means of provided lambda function
@@ -73,7 +74,7 @@ public final class EclipseExtensionUtils {
      * @param handler the lambda expression to accept an extension
      */
     public static <T> void loadExecutableExtensions(final String extensionPointId, final String executableAttribute,
-        final Class<T> extensionClass, final ExecutableExtensionHandler<T> handler) {
+        final Class<T> extensionClass, final BiConsumer<T, IConfigurationElement> handler) {
         final IExtensionRegistry extensionRegistry = Platform.getExtensionRegistry();
 
         LOGGER.debugWithFormat("Loading extensions through extension point: %s", extensionPointId);
@@ -93,7 +94,7 @@ public final class EclipseExtensionUtils {
                     LOGGER.debugWithFormat("Executable extension %s has been created", executableAttribute);
                     if (extensionClass.isInstance(extension)) {
                         LOGGER.debugWithFormat("Executable is instance of %s", extensionClassName);
-                        handler.handleExtension(extensionClass.cast(extension), configuration);
+                        handler.accept(extensionClass.cast(extension), configuration);
                     } else {
                         LOGGER.warnWithFormat("Extension isn't instance of %s", extensionClassName);
                     }
@@ -104,24 +105,5 @@ public final class EclipseExtensionUtils {
                 LOGGER.error(coreException);
             }
         }
-
     }
-
-    /**
-     * The functional interface to handle an Eclipse executable extension.
-     *
-     * @author Viktor_Buria
-     * @param <T> the type of executable extension.
-     */
-    @FunctionalInterface
-    public interface ExecutableExtensionHandler<T> {
-        /**
-         * The Eclipse extension handler
-         *
-         * @param extension the Eclipse extension
-         * @param config the Eclipse extension's configuration object
-         */
-        void handleExtension(T extension, IConfigurationElement config);
-    }
-
 }

@@ -20,10 +20,10 @@ import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverLocator;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverRegistry;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
-import org.knime.database.driver.impl.DefaultDriverRegistry;
+import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DB2Validator;
 
@@ -36,7 +36,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
     private static final DBProperties PROPERTIES = new DBProperties(DBType.IBM_DB2);
 
-    private static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
+    private static final DBDriverRegistry DRIVER_REGISTRY = DefaultDBDriverRegistry.getInstance();
     // Register IBM Db2 driver
     static {
         if (Boolean.valueOf(PROPERTIES.get(DBProperties.ENABLE))) {

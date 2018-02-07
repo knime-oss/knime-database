@@ -80,7 +80,7 @@ import org.knime.database.datatype.converter.impl.DefaultKNIME2DBTypeConverter;
 import org.knime.database.datatype.converter.impl.GenericKNIMEDBTypeConverter;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.model.DBColumn;
-import org.knime.database.util.EclipseExtensionUtils;
+import org.knime.database.util.ExtensionPoints;
 
 /**
  * Data type converter registry
@@ -92,7 +92,7 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
     /**
      * The name of the extension point that is used to read available data converters.
      */
-    private static final String EXTENSION_POINT_ID = "org.knime.database.DataConverterLocator";
+    private static final String EXTENSION_POINT_ID = "org.knime.database.DataConverter";
 
     /**
      * The name of the executable extension (the interface implementation that delivers data converter information).
@@ -135,7 +135,7 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         //TODO: How to handle all different KNIME types in one converterDataType knimeType
 
         //load data type converters from the extension point
-        EclipseExtensionUtils.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
+        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
             DataConverterFactory.class, this::handleExtension);
 
         add((KNIME2DBTypeConverterFactory[])GenericKNIMEDBTypeConverter.getDefaultConverter());

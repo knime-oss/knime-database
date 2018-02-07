@@ -44,41 +44,46 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jan 15, 2018 (Noemi_Balassa): created
+ *   Feb 7, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.dialect;
+package org.knime.database.util;
 
-import org.knime.database.SQLQuery;
-import org.knime.database.model.DBSchemaObject;
+import java.util.Objects;
+import java.util.function.Function;
 
 /**
- * Methods for creating DDL (Data Definition Language) statements.
+ * Represents a function that accepts three arguments and produces a result.
+ *
+ * @param <T> the type of the first argument to the function.
+ * @param <U> the type of the second argument to the function.
+ * @param <V> the type of the third argument to the function.
+ * @param <R> the type of the result of the function.
  *
  * @author Noemi_Balassa
  */
-public interface DBDataDefinitionLanguage {
+public interface TriFunction<T, U, V, R> {
     /**
-     * @param parameters the parameters controlling the {@code CREATE TABLE} statement creation.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
-     * @return the {@link SQLQuery} that creates a new table
+     * Applies this function to the given arguments.
+     *
+     * @param t the first function argument.
+     * @param u the second function argument.
+     * @param v the third function argument.
+     * @return the function result.
      */
-    SQLQuery getCreateTableStatment(CreateTableParameters parameters, DBDialectParameters dialectParameters);
+    R apply(T t, U u, V v);
 
     /**
-     * @param schemaObject the {@link DBSchemaObject} with the name of the table to create.
-     * @param sql the {@link SQLQuery} that should be used to create the table
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
-     * @return the array of {@link SQLQuery} statements that creates a table with the given name from the given sql
-     *         query
+     * Returns a composed function that first applies this function to its input, and then applies the {@code after}
+     * function to the result. If evaluation of either function throws an exception, it is relayed to the caller of the
+     * composed function.
+     *
+     * @param <W> the type of output of the {@code after} function, and of the composed function.
+     * @param after the function to apply after this function is applied.
+     * @return a composed function that first applies this function and then applies the {@code after} function.
+     * @throws NullPointerException if {@code after} is {@code null}.
      */
-    SQLQuery[] getCreateTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql,
-        DBDialectParameters dialectParameters);
-
-    /**
-     * @param schemaObject the {@link DBSchemaObject} that describes the table that should be deleted.
-     * @param cascade <code>true</code> if the cascade option should be used
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
-     * @return the {@link SQLQuery} statement to drop the given table
-     */
-    SQLQuery getDropTableStatement(DBSchemaObject schemaObject, boolean cascade, DBDialectParameters dialectParameters);
+    default <W> TriFunction<T, U, V, W> andThen(final Function<? super R, ? extends W> after) {
+        Objects.requireNonNull(after, "after");
+        return (final T t, final U u, final V v) -> after.apply(apply(t, u, v));
+    }
 }

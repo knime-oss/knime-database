@@ -29,7 +29,7 @@ import org.knime.database.agent.impl.DefaultDBAgent;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class DB2AgentFactory implements DBAgentFactory {
+public class Db2AgentFactory implements DBAgentFactory {
 
     /**
      * {@inheritDoc}

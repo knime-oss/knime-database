@@ -22,17 +22,17 @@ import java.util.Objects;
 
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.impl.SQL92DBDialect;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
 
 /**
- * {@link DBDialect} for Microsoft SQL Server databases.
+ * {@link DBSQLDialect} for Microsoft SQL Server databases.
  * 
  * @author Noemi Balassa, KNIME.com
  */
-public class MSSQLDBDialect extends SQL92DBDialect {
+public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     // TODO: This dialect always supports case.
 
     /**
@@ -63,7 +63,7 @@ public class MSSQLDBDialect extends SQL92DBDialect {
      * {@inheritDoc}
      */
     @Override
-    public String enrichTempTableName(final String tempTable, final DBDialectParameters dialectParameters) {
+    public String enrichTempTableName(final String tempTable, final DBSQLDialectParameters dialectParameters) {
         final String trimmedTempTable = Objects.requireNonNull(tempTable, "tempTable").trim();
         if (trimmedTempTable.isEmpty()) {
             throw new IllegalArgumentException(
@@ -85,7 +85,7 @@ public class MSSQLDBDialect extends SQL92DBDialect {
      */
     @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBDialectParameters dialectParameters) {
+        final DBSQLDialectParameters dialectParameters) {
         return new SQLQuery[]{new SQLQuery("SELECT * INTO " + createFullName(schemaObject, dialectParameters)
             + " FROM (" + sql.getQuery() + ") AS " + getTempTableName(dialectParameters))};
     }
@@ -95,7 +95,7 @@ public class MSSQLDBDialect extends SQL92DBDialect {
      */
     @Override
     public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
-        final DBDialectParameters dialectParameters) {
+        final DBSQLDialectParameters dialectParameters) {
         // MS SQL Server does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false, dialectParameters);
     }

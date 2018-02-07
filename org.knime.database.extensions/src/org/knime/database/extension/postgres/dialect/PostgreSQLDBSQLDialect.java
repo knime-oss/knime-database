@@ -16,21 +16,21 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.oracle.dialect;
+package org.knime.database.extension.postgres.dialect;
 
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.impl.SQL92DBDialect;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
 
 /**
- * {@link DBDialect} for Oracle databases.
+ * {@link DBSQLDialect} for PostgreSQL databases.
  * 
  * @author Noemi Balassa, KNIME.com
  */
-public class OracleDBDialect extends SQL92DBDialect {
+public class PostgreSQLDBSQLDialect extends SQL92DBSQLDialect {
     // TODO: This dialect always supports case.
 
     /**
@@ -38,7 +38,7 @@ public class OracleDBDialect extends SQL92DBDialect {
      */
     @Override
     public String getDescription() {
-        return "Oracle SQL dialect";
+        return "PostgreSQL dialect";
     }
 
     /**
@@ -46,7 +46,7 @@ public class OracleDBDialect extends SQL92DBDialect {
      */
     @Override
     public String getName() {
-        return "oracle";
+        return "postgres";
     }
 
     /**
@@ -54,7 +54,7 @@ public class OracleDBDialect extends SQL92DBDialect {
      */
     @Override
     public boolean supports(final DBType databaseType) {
-        return databaseType.getName().startsWith("oracle");
+        return databaseType.getName().startsWith("postgres");
     }
 
     /**
@@ -62,7 +62,7 @@ public class OracleDBDialect extends SQL92DBDialect {
      */
     @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBDialectParameters dialectParameters) {
+        final DBSQLDialectParameters dialectParameters) {
         return new SQLQuery[]{new SQLQuery(
             "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS (" + sql.getQuery() + ')')};
     }
@@ -71,13 +71,15 @@ public class OracleDBDialect extends SQL92DBDialect {
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
-        final DBDialectParameters dialectParameters) {
-        final StringBuilder statement =
-            new StringBuilder("DROP TABLE ").append(createFullName(schemaObject, dialectParameters));
-        if (cascade) {
-            statement.append(" CASCADE CONSTRAINTS");
-        }
-        return new SQLQuery(statement.toString());
+    public String ifNotExists() {
+        return "IF NOT EXISTS";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean supportsIfNotExists() {
+        return true;
     }
 }

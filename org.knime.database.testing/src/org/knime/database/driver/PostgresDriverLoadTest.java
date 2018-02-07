@@ -47,7 +47,7 @@ public class PostgresDriverLoadTest extends AbstractDriverLoadTest {
         final DBDriverWrapper driverWrapper = driverWrappers.get(0);
         assertThat(driverWrapper, notNullValue());
         assertThat(driverWrapper.getDriver(), notNullValue());
-        final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
         assertThat(driverDefinition.getName(), containsString("PostgreSQL"));
         assertThat(driverDefinition.getVersion(), is(new Version(9, 4, 0)));
         assertThat(driverDefinition.getDriverClass(), is("org.postgresql.Driver"));

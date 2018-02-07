@@ -25,11 +25,9 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBDataDefinitionLanguage;
-import org.knime.database.dialect.DBDataManipulationLanguage;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.testing.framework.AbstractTest;
 import org.mockito.Mock;
@@ -66,16 +64,16 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     private ExecutionMonitor m_executionMonitor;
 
     @Mock
-    private DBDialect m_dialect;
+    private DBSQLDialect m_dialect;
 
     @Mock
-    private DBDataDefinitionLanguage m_ddlDialect;
+    private DBSQLDialect.DataDefinitionLanguage m_ddlDialect;
 
     @Mock
-    private DBDataManipulationLanguage m_dmlDialect;
+    private DBSQLDialect.DataManipulationLanguage m_dmlDialect;
 
     @Mock
-    private DBDialectParameters m_dialectParameters;
+    private DBSQLDialectParameters m_dialectParameters;
 
     private CreateTableParameters m_createTableParameters;
 
@@ -87,14 +85,14 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 
     @Before
     public void setUp() throws SQLException {
-        m_createTableParameters =
-            CreateTableParameters.builder(new DefaultDBTable("dummy"), new DBColumn[]{new DBColumn("dummy", "number", false)}, new DBKey[0]).build();
+        m_createTableParameters = CreateTableParameters
+            .builder(new DefaultDBTable("dummy"), new DBColumn[]{new DBColumn("dummy", "number", false)}, new DBUniqueConstraint[0]).build();
         when(m_connectionProvider.getConnection()).thenReturn(m_connection);
         when(m_dialect.dataDefinition()).thenReturn(m_ddlDialect);
         when(m_dialect.dataManipulation()).thenReturn(m_dmlDialect);
         m_parameters = new DropTableParameters(new DefaultDBTable("myTable"), false);
         final DBAgentParameters sessionParameters =
-            new DBAgentParameters(m_connectionProvider, DBDialect.NAME_DEFAULT, m_knimedbProperties, m_transactionHandler);
+            new DBAgentParameters(m_connectionProvider, DBSQLDialect.NAME_DEFAULT, m_knimedbProperties, m_transactionHandler);
         m_structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_dialect, m_dialectParameters);
     }
 

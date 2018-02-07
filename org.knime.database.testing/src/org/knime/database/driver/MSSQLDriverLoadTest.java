@@ -43,7 +43,7 @@ public class MSSQLDriverLoadTest extends AbstractDriverLoadTest {
         final DBDriverWrapper driverWrapper = driverWrappers.get(0);
         assertThat(driverWrapper, notNullValue());
         assertThat(driverWrapper.getDriver(), notNullValue());
-        final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
         assertThat(driverDefinition.getName(), containsString("MSSQL Server"));
         assertThat(driverDefinition.getVersion(), is(new Version(1, 3, 0)));
         assertThat(driverDefinition.getDriverClass(), is("net.sourceforge.jtds.jdbc.Driver"));

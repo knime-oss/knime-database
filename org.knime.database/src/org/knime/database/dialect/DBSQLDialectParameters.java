@@ -55,11 +55,11 @@ import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 
 /**
- * Contains the parameter arguments for a {@link DBDialect}.
+ * Contains the parameter arguments for a {@link DBSQLDialect}.
  *
  * @author Noemi Balassa
  */
-public class DBDialectParameters {
+public class DBSQLDialectParameters {
     private final KNIMEDBProperties m_properties;
 
     // FIXME: This, along with the properties should originate from attributes.
@@ -67,14 +67,14 @@ public class DBDialectParameters {
     private final String m_delimiter;
 
     /**
-     * Constructs a {@link DBDialectParameters} object.
+     * Constructs a {@link DBSQLDialectParameters} object.
      *
      * @param databaseType the type of the database the session is for.
      * @param properties {@linkplain KNIMEDBProperties KNIME specific DB properties} to be added to the constructed
      *            object.
      * @throws NullPointerException if {@code properties} is {@code null}.
      */
-    public DBDialectParameters(final DBType databaseType, final KNIMEDBProperties properties) {
+    public DBSQLDialectParameters(final DBType databaseType, final KNIMEDBProperties properties) {
         m_caseSupported = !Objects.requireNonNull(databaseType, "databaseType").getName().startsWith("sqlite");
         m_properties = Objects.requireNonNull(properties, "properties");
         m_delimiter = StringUtils.trimToNull(properties.getIdentifierQuoteString());

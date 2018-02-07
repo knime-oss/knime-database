@@ -3,10 +3,10 @@
 <schema targetNamespace="org.knime.database" xmlns="http://www.w3.org/2001/XMLSchema">
 <annotation>
       <appinfo>
-         <meta.schema plugin="org.knime.database" id="DataConverterLocator" name="DataConverterLocator"/>
+         <meta.schema plugin="org.knime.database" id="AggregationFunction" name="AggregationFunction"/>
       </appinfo>
       <documentation>
-         This extension point allow you to register custom data converters.
+         This extension point enables plugins to contribute to the available database aggregation functions.
       </documentation>
    </annotation>
 
@@ -18,7 +18,7 @@
       </annotation>
       <complexType>
          <sequence minOccurs="1" maxOccurs="unbounded">
-            <element ref="DataConverterLocator"/>
+            <element ref="AggregationFunction" minOccurs="1" maxOccurs="unbounded"/>
          </sequence>
          <attribute name="point" type="string" use="required">
             <annotation>
@@ -47,21 +47,29 @@
       </complexType>
    </element>
 
-   <element name="DataConverterLocator">
+   <element name="AggregationFunction">
       <annotation>
          <documentation>
-            This element should be used as an entry point to register custom data converters
+            An interface to describe a databse aggregation function mapping.
          </documentation>
       </annotation>
       <complexType>
-         <attribute name="factory" type="string">
+         <attribute name="factory" type="string" use="required">
             <annotation>
                <documentation>
-                  A factory class for the  data converter function
+                  A factory class for the  database aggregation function
                </documentation>
                <appinfo>
-                  <meta.attribute kind="java" basedOn=":org.knime.database.datatype.converter.DataConverterFactory"/>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.function.aggregation.DBAggregationFunctionFactory"/>
                </appinfo>
+            </annotation>
+         </attribute>
+         <attribute name="dbTypes" type="string" use="default" value="any">
+            <annotation>
+               <documentation>
+                  Comma  separated list of supported DB Types, for example: &quot;postgres,oracle, mysql&quot;.
+The &quot;any&quot; value can be used to register an aggregation function for every relational database.
+               </documentation>
             </annotation>
          </attribute>
       </complexType>
@@ -72,7 +80,7 @@
          <meta.section type="since"/>
       </appinfo>
       <documentation>
-         KNME 3.6.0
+         KNIME 3.6.0
       </documentation>
    </annotation>
 
@@ -81,16 +89,12 @@
          <meta.section type="examples"/>
       </appinfo>
       <documentation>
-         The following is an example of the extension point: 
-
-&lt;pre&gt;
-   &lt;extension
-           point=&quot;org.knime.database.DataConverterLocator&quot;&gt;
-
-      &lt;DataConverterLocator
-              converterLocator=&quot;org.knime.database.datatype.converter.registry.impl.locator.bit.BitConverterLocator&quot;&gt;
-      &lt;/DataConverterLocator&gt;
-   &lt;/extension&gt;
+         &lt;pre&gt;
+    &lt;extension point=&quot;org.knime.database.AggregationFunction&quot;&gt;
+        &lt;AggregationFunction
+            factory=&quot;org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory&quot;
+            dbTypes=&quot;h2,mssqlserver,mysql,postgres,sqlite&quot;/&gt;
+    &lt;/extension&gt; 
 &lt;/pre&gt;
       </documentation>
    </annotation>
@@ -101,7 +105,7 @@
          <meta.section type="implementation"/>
       </appinfo>
       <documentation>
-         All Data Converters in the KNIME core are registered via this extension point, therefore simply have a look at the sources of org.knime.database.datatype.converter.
+         All DB Aggregation Functions in the KNIME databse framework are registered via this extension point, therefore simply have a look at the sources of org.knime.database.function.aggregation.
       </documentation>
    </annotation>
 

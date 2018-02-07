@@ -39,9 +39,9 @@ import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -86,8 +86,8 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
             createTableAndInsertValues(session);
 
-            final DBDialect dialect = session.getDialect();
-            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
+            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
             SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("users", dialectParameters));
 
             // when
@@ -105,8 +105,8 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
             createTableAndInsertValues(session);
 
-            final DBDialect dialect = session.getDialect();
-            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
+            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
             SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("users", dialectParameters));
 
             // when
@@ -120,7 +120,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     private void createTableAndInsertValues(final DBSession session) throws CanceledExecutionException, SQLException, ExecutionException, IOException {
         final DefaultDBTable table = new DefaultDBTable("users");
         final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};
-        final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+        final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 

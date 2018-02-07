@@ -46,7 +46,7 @@
  *    20.11.2008 (Tobias Koetter): created
  */
 
-package org.knime.database.dialect;
+package org.knime.database.node.manipulation;
 
 
 /**

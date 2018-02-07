@@ -54,8 +54,8 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 
 /**
@@ -92,16 +92,16 @@ public interface DBAgent extends DBAgentID {
     DBWriter getDBWriter();
 
     /**
-     * @return the {@link DBDialect} that provides low-level methods for creating SQL statements and fragments e.g. a
+     * @return the {@link DBSQLDialect} that provides low-level methods for creating SQL statements and fragments e.g. a
      *         select statement or delimiting identifiers.
      */
-    DBDialect getDialect();
+    DBSQLDialect getDialect();
 
     /**
-     * @return the {@link DBDialectParameters} that contains the session-specific parameters for the
+     * @return the {@link DBSQLDialectParameters} that contains the session-specific parameters for the
      *         {@link #getDialect() dialect used}.
      */
-    DBDialectParameters getDialectParameters();
+    DBSQLDialectParameters getDialectParameters();
 
     /**
      * @return the {@link DBTypeConverterRegistry} which provides converters to convert between DB and KNIME data types

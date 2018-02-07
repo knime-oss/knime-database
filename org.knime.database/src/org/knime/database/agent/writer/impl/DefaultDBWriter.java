@@ -41,9 +41,8 @@ import org.knime.database.agent.writer.dml.DMLWarningListener;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.DBDataManipulationLanguage;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.impl.DefaultDBTable;
 
 /**
@@ -55,9 +54,9 @@ public class DefaultDBWriter implements DBWriter {
 
     private final ConnectionProvider m_connectionProvider;
 
-    private final DBDialect m_dialect;
+    private final DBSQLDialect m_dialect;
 
-    private final DBDialectParameters m_dialectParameters;
+    private final DBSQLDialectParameters m_dialectParameters;
 
     private final DBTypeConverterRegistry m_typeConverterRegistry;
 
@@ -71,12 +70,12 @@ public class DefaultDBWriter implements DBWriter {
      * @param connectionProvider
      * @param knimedbProperties
      * @param typeConverterRegistry
-     * @param dialect the {@link DBDialect} to use for statement creation.
+     * @param dialect the {@link DBSQLDialect} to use for statement creation.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry typeConverterRegistry, final DBDialect dialect,
-        final DBDialectParameters dialectParameters) {
+        final DBTypeConverterRegistry typeConverterRegistry, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
 
         this(connectionProvider, knimedbProperties, typeConverterRegistry, dialect, dialectParameters,
             new DefaultDatabaseWriterExecutor(), new DefaultDMLStatusAndWarningSender());
@@ -86,13 +85,13 @@ public class DefaultDBWriter implements DBWriter {
      * @param connectionProvider
      * @param knimedbProperties
      * @param typeConverterRegistry
-     * @param dialect the {@link DBDialect} to use for statement creation.
+     * @param dialect the {@link DBSQLDialect} to use for statement creation.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param writerExecutor
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry typeConverterRegistry, final DBDialect dialect,
-        final DBDialectParameters dialectParameters, final DefaultDatabaseWriterExecutor writerExecutor) {
+        final DBTypeConverterRegistry typeConverterRegistry, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters, final DefaultDatabaseWriterExecutor writerExecutor) {
 
         this(connectionProvider, knimedbProperties, typeConverterRegistry, dialect, dialectParameters, writerExecutor,
             new DefaultDMLStatusAndWarningSender());
@@ -102,13 +101,14 @@ public class DefaultDBWriter implements DBWriter {
      * @param connectionProvider
      * @param knimedbProperties
      * @param typeConverterRegistry
-     * @param dialect the {@link DBDialect} to use for statement creation.
+     * @param dialect the {@link DBSQLDialect} to use for statement creation.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param dmlStatusAndWarningSender
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry typeConverterRegistry, final DBDialect dialect,
-        final DBDialectParameters dialectParameters, final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender) {
+        final DBTypeConverterRegistry typeConverterRegistry, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters,
+        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender) {
 
         this(connectionProvider, knimedbProperties, typeConverterRegistry, dialect, dialectParameters,
             new DefaultDatabaseWriterExecutor(), dmlStatusAndWarningSender);
@@ -118,14 +118,14 @@ public class DefaultDBWriter implements DBWriter {
      * @param connectionProvider
      * @param knimedbProperties
      * @param typeConverterRegistry
-     * @param dialect the {@link DBDialect} to use for statement creation.
+     * @param dialect the {@link DBSQLDialect} to use for statement creation.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param writerExecutor
      * @param dmlStatusAndWarningSender
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry typeConverterRegistry, final DBDialect dialect,
-        final DBDialectParameters dialectParameters, final DefaultDatabaseWriterExecutor writerExecutor,
+        final DBTypeConverterRegistry typeConverterRegistry, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters, final DefaultDatabaseWriterExecutor writerExecutor,
         final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender) {
         m_connectionProvider = connectionProvider;
         m_knimedbProps = knimedbProperties;
@@ -248,7 +248,7 @@ public class DefaultDBWriter implements DBWriter {
             final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
             FillProperties fillProperties = getFillProperties(rowInput, columns);
 
-            final DBDataManipulationLanguage dmlDialect = m_dialect.dataManipulation();
+            final DBSQLDialect.DataManipulationLanguage dmlDialect = m_dialect.dataManipulation();
             final SQLQuery stmtUpdate =
                 dmlDialect.createUpdateStatement(table, setColumns, whereColumns, m_dialectParameters);
             final SQLQuery stmtInsert = dmlDialect.createInsertStatement(table, m_dialectParameters, columns);

@@ -61,7 +61,7 @@ import org.knime.database.DBTypeProvider;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DriverDefinition implements DBTypeProvider {
+public class DBDriverDefinition implements DBTypeProvider {
 
     private final String m_name;
 
@@ -80,7 +80,7 @@ public class DriverDefinition implements DBTypeProvider {
      * @param dbType the database flavor
      * @param description the driver description
      */
-    public DriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType,
+    public DBDriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType,
         final String description) {
         Validate.notEmpty(name);
         Objects.requireNonNull(version);
@@ -152,7 +152,7 @@ public class DriverDefinition implements DBTypeProvider {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        DriverDefinition other = (DriverDefinition)obj;
+        DBDriverDefinition other = (DBDriverDefinition)obj;
         if (m_dbType == null) {
             if (other.m_dbType != null) {
                 return false;
@@ -186,7 +186,7 @@ public class DriverDefinition implements DBTypeProvider {
 
     @Override
     public String toString() {
-        return "DriverDefinition [m_name=" + m_name + ", m_version=" + m_version + ", m_driverClass=" + m_driverClass
+        return "DBDriverDefinition [m_name=" + m_name + ", m_version=" + m_version + ", m_driverClass=" + m_driverClass
             + ", m_dbType=" + m_dbType + ", m_description=" + m_description + "]";
     }
 }

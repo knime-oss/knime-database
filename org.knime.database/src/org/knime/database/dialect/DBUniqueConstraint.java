@@ -56,7 +56,7 @@ import java.util.Set;
  * @author Budi Yanto, KNIME.com
  * @since 3.3
  */
-public class DBKey { // FIXME: This class should be called DBUniqueConstraint.
+public class DBUniqueConstraint {
 
     /** Name of the key **/
     private String m_name;
@@ -68,13 +68,13 @@ public class DBKey { // FIXME: This class should be called DBUniqueConstraint.
     private boolean m_primaryKey;
 
     /**
-     * Creates a new instance of DBKey
+     * Creates a new {@link DBUniqueConstraint} instance.
      *
      * @param name name of the key
      * @param columns columns used to define the key
      * @param primaryKey true if the key is a primary key, otherwise false
      */
-    public DBKey(final String name, final Set<DBColumn> columns, final boolean primaryKey) {
+    public DBUniqueConstraint(final String name, final Set<DBColumn> columns, final boolean primaryKey) {
         m_name = name;
         m_columns = columns;
         m_primaryKey = primaryKey;

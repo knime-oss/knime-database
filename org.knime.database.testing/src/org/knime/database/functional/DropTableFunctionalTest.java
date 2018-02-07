@@ -31,7 +31,7 @@ import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.structuremanipulator.DropTableParameters;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -75,7 +75,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     private CreateTableParameters createTableParameters(final DefaultDBTable table) {
         final DBColumn[] dbColumns = new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
 
-        return CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
+        return CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
     }
 
     @Test

@@ -47,9 +47,9 @@ import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBDialect;
-import org.knime.database.dialect.DBDialectParameters;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
@@ -92,12 +92,12 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
-            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
             ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-            final DBDialect dialect = session.getDialect();
-            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
+            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
             SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
@@ -135,12 +135,12 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
-            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
             ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-            final DBDialect dialect = session.getDialect();
-            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
+            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
             SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
@@ -178,14 +178,14 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
-            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
             ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
             insertData(session, table, executionMonitor);
 
-            final DBDialect dialect = session.getDialect();
-            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
+            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
             SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
@@ -235,14 +235,14 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
-            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBKey[]{}).build();
+            CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
             ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
             insertData(session, table, executionMonitor);
 
-            final DBDialect dialect = session.getDialect();
-            final DBDialectParameters dialectParameters = session.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
+            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
             SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");

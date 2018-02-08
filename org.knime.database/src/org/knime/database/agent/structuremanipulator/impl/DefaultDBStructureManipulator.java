@@ -144,7 +144,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 return;
             }
 
-            final SQLQuery query = m_dialect.dataDefinition().getCreateTableStatment(parameters, m_dialectParameters);
+            final SQLQuery query = m_dialect.dataDefinition().getCreateTableStatement(parameters, m_dialectParameters);
             try (final Statement statement = connection.createStatement()) {
                 LOGGER.debug("Executing SQL statement \"" + query.getQuery() + "\"");
                 statement.execute(query.getQuery());

@@ -207,7 +207,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
     }
 
     private SQLQuery createQuery(final SQLQuery query, final DBSQLDialect.DataManipulationLanguage dmlDialect,
-        final DBSQLDialectParameters dialectParameters) throws CanceledExecutionException {
+        final DBSQLDialectParameters dialectParameters) {
 
         final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
         DefaultDBTable tableName = new DefaultDBTable("table_" + System.identityHashCode(this));

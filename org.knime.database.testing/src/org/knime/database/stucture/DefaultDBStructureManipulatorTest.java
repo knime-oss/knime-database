@@ -139,7 +139,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     public void shouldRollback_whenCreateTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
         // given
         when(m_connection.createStatement()).thenReturn(m_statement);
-        when(m_ddlDialect.getCreateTableStatment(m_createTableParameters, m_dialectParameters)).thenReturn(m_query);
+        when(m_ddlDialect.getCreateTableStatement(m_createTableParameters, m_dialectParameters)).thenReturn(m_query);
         doThrow(SQLException.class).when(m_connection).commit();
 
         // when

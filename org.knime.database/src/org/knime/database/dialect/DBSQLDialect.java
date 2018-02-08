@@ -71,7 +71,7 @@ public interface DBSQLDialect {
          * @param dialectParameters the dialect-specific parameters controlling statement creation.
          * @return the {@link SQLQuery} that creates a new table
          */
-        SQLQuery getCreateTableStatment(CreateTableParameters parameters, DBSQLDialectParameters dialectParameters);
+        SQLQuery getCreateTableStatement(CreateTableParameters parameters, DBSQLDialectParameters dialectParameters);
 
         /**
          * @param schemaObject the {@link DBSchemaObject} with the name of the table to create.

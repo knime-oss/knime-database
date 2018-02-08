@@ -65,9 +65,9 @@ import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.dialect.impl.pivot.PivotColumnData;
 import org.knime.database.dialect.pivot.PivotParameters;
@@ -235,7 +235,7 @@ public class SQL92DBSQLDialect
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery getCreateTableStatment(final CreateTableParameters parameters,
+    public SQLQuery getCreateTableStatement(final CreateTableParameters parameters,
         final DBSQLDialectParameters dialectParameters) {
         final StringBuilder builder = new StringBuilder();
         appendTableDefinitionStart(builder, parameters, dialectParameters);
@@ -537,8 +537,8 @@ public class SQL92DBSQLDialect
         if (dialectParameters.isCaseSupported()) {
             outerSelectStatement = createOuterSelectStatementForCasePivot(queryString, groupByColumns, pivotColumnData,
                 aggValues, dialectParameters);
-            innerStatement = createInnerStatementForCasePivot(queryString, groupByColumns, pivotColumnData, aggValues,
-                pivotParameters, dialectParameters);
+            innerStatement = createInnerStatementForCasePivot(outerSelectStatement, queryString, groupByColumns,
+                pivotColumnData, aggValues, pivotParameters, dialectParameters);
             outerGroupByStatement = createOuterSelectStatementForCasePivot(queryString, groupByColumns, pivotColumnData,
                 aggValues, dialectParameters);
         } else {
@@ -546,8 +546,8 @@ public class SQL92DBSQLDialect
                 pivotParameters, dialectParameters);
             innerStatement = createInnerStatement(queryString, groupByColumns, pivotColumnData, aggValues,
                 pivotParameters, dialectParameters);
-            outerGroupByStatement = createOuterGroupByStatement(queryString, groupByColumns, pivotColumnData, aggValues,
-                dialectParameters);
+            outerGroupByStatement =
+                createOuterGroupByStatement(queryString, groupByColumns, pivotColumnData, aggValues, dialectParameters);
         }
         return new SQLQuery(getResultStatement(outerSelectStatement, innerStatement, outerGroupByStatement).toString());
     }
@@ -701,11 +701,13 @@ public class SQL92DBSQLDialect
         return innerStatement;
     }
 
-    private StringBuilder createInnerStatementForCasePivot(final String query, final List<String> groupByColumnsList,
-        final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues,
-        final PivotParameters pivotParameters, final DBSQLDialectParameters dialectParameters) {
+    private StringBuilder createInnerStatementForCasePivot(final String outerSelectStatement, final String query,
+        final List<String> groupByColumnsList, final List<PivotColumnData> pivotColumnDatas,
+        final List<Pair<String, DBAggregationFunction>> aggValues, final PivotParameters pivotParameters,
+        final DBSQLDialectParameters dialectParameters) {
 
         final StringBuilder innerStatementBuilder = new StringBuilder();
+        boolean separate = !outerSelectStatement.isEmpty();
         for (final PivotColumnData pivotData : pivotColumnDatas) {
             final StringBuilder caseStatement = new StringBuilder();
             final TriFunction<String, DBAggregationFunction, List<Object>, String> columnNameCreator =
@@ -713,7 +715,11 @@ public class SQL92DBSQLDialect
             for (Pair<String, DBAggregationFunction> entry : aggValues) {
                 String columnName = entry.getFirst();
                 DBAggregationFunction aggMethod = entry.getSecond();
-                caseStatement.append(", ");
+                if (separate) {
+                    caseStatement.append(", ");
+                } else {
+                    separate = true;
+                }
                 caseStatement.append(aggMethod.getSQLFragment4SubQuery("T", "CASE WHEN " + pivotData.getQuery()
                     + " THEN " + delimitIdentifier(columnName, dialectParameters) + " END", this, dialectParameters));
                 caseStatement.append(" ");
@@ -755,11 +761,16 @@ public class SQL92DBSQLDialect
         final TriFunction<String, DBAggregationFunction, List<Object>, String> columnNameCreator =
             pivotParameters.getColumnNameCreator();
         int idx = 1;
+        boolean separate = !groupbyColumns.isEmpty();
         for (PivotColumnData pivotColumnData : pivotColumnDatas) {
             String identifier = delimitIdentifier("P_" + idx, dialectParameters);
             int j = 1;
             for (Pair<String, DBAggregationFunction> pair : aggValues) {
-                outerSelectStatement.append(", ");
+                if (separate) {
+                    outerSelectStatement.append(", ");
+                } else {
+                    separate = true;
+                }
                 String pivotColName =
                     columnNameCreator.apply(pair.getFirst(), pair.getSecond(), pivotColumnData.getValues());
                 String columnIdentifier = identifier + ".c" + j;
@@ -852,5 +863,4 @@ public class SQL92DBSQLDialect
         }
         return result;
     }
-
 }

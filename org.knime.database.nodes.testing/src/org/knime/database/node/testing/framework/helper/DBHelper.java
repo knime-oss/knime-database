@@ -34,8 +34,9 @@ import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
-import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
@@ -86,14 +87,14 @@ public class DBHelper {
     }
 
     /**
-     * Register default DB Session for testing purpose
+     * Register default DB Session for testing purposes.
      */
-    public static synchronized void registerDBSession() {
+    public static synchronized void registerDefaultDBSession() {
         final DBDriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
         final DBConnectionProperties connProperties = new DBConnectionProperties(DBHelper.JDBC_URL, "", "");
         final KNIMEDBProperties knimeProperties = KNIMEDBProperties.DEFAULT_PROPERTIES;
         final JdbcProperties jdbcProperties = new JdbcProperties(Collections.emptyMap());
-        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, "default", new Version(1, 0, 0), SESSION_ID,
+        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new Version(1, 0, 0), SESSION_ID,
             driverDefinition, connProperties, knimeProperties, jdbcProperties);
 
         DBSessionCache.getInstance().getOrCreate(sessionInfo);

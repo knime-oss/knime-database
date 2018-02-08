@@ -88,7 +88,7 @@ public final class DBSQLDialectRegistry {
     private final Map<String, DBSQLDialect> m_dialects;
 
     private DBSQLDialectRegistry() {
-        final Map<String, DBSQLDialect> dialects = new HashMap<>(1);
+        final Map<String, DBSQLDialect> dialects = new HashMap<>(8);
         dialects.put(m_fallback.getName(), m_fallback);
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE,
             DBSQLDialect.class, (dialect, configuration) -> {

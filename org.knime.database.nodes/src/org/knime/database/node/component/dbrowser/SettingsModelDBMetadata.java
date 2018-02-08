@@ -69,13 +69,9 @@ public class SettingsModelDBMetadata extends SettingsModel {
 
     private static final String TABLE = "table";
 
-    private static final String COLUMN = "column";
-
     private String m_schema;
 
     private String m_table;
-
-    private String m_column;
 
     private String m_config;
 
@@ -87,7 +83,6 @@ public class SettingsModelDBMetadata extends SettingsModel {
     public SettingsModelDBMetadata(final String configName) {
         m_schema = "";
         m_table = "";
-        m_column = "";
         m_config = configName;
     }
 
@@ -125,8 +120,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
         final Config config;
         try {
             config = settings.getConfig(m_config);
-            setValues(config.getString(SCHEMA, m_schema), config.getString(TABLE, m_table),
-                config.getString(COLUMN, m_column));
+            setValues(config.getString(SCHEMA, m_schema), config.getString(TABLE, m_table));
         } catch (InvalidSettingsException ex) {
             throw new NotConfigurableException(ex.getMessage());
         }
@@ -147,7 +141,6 @@ public class SettingsModelDBMetadata extends SettingsModel {
      */
     @Override
     protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        // nothing to validate?
     }
 
     /**
@@ -156,8 +149,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
     @Override
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         Config config = settings.getConfig(m_config);
-        setValues(config.getString(SCHEMA, m_schema), config.getString(TABLE, m_table),
-            config.getString(COLUMN, m_column));
+        setValues(config.getString(SCHEMA, m_schema), config.getString(TABLE, m_table));
 
     }
 
@@ -169,8 +161,6 @@ public class SettingsModelDBMetadata extends SettingsModel {
         Config config = settings.addConfig(m_config);
         config.addString(SCHEMA, m_schema);
         config.addString(TABLE, m_table);
-        config.addString(COLUMN, m_column);
-
     }
 
     /**
@@ -191,23 +181,6 @@ public class SettingsModelDBMetadata extends SettingsModel {
         boolean changed = false;
         changed = setSchema(schema) || changed;
         changed = setTable(table) || changed;
-        if (changed) {
-            notifyChangeListeners();
-        }
-    }
-
-    /**
-     * Set the schema, table and column values.
-     *
-     * @param schema the schema name
-     * @param table the table name
-     * @param column the column name
-     */
-    public void setValues(final String schema, final String table, final String column) {
-        boolean changed = false;
-        changed = setSchema(schema) || changed;
-        changed = setTable(table) || changed;
-        changed = setColumn(column) || changed;
         if (changed) {
             notifyChangeListeners();
         }
@@ -235,17 +208,6 @@ public class SettingsModelDBMetadata extends SettingsModel {
         return !sameValue;
     }
 
-    private boolean setColumn(final String newValue) {
-        boolean sameValue;
-        if (newValue == null) {
-            sameValue = (m_column == null);
-        } else {
-            sameValue = newValue.equals(m_column);
-        }
-        m_column = newValue;
-        return !sameValue;
-    }
-
     /**
      * Get the schema name.
      *
@@ -262,15 +224,6 @@ public class SettingsModelDBMetadata extends SettingsModel {
      */
     public String getTable() {
         return m_table;
-    }
-
-    /**
-     * Get the column name.
-     *
-     * @return column the column name
-     */
-    public String getColumn() {
-        return m_column;
     }
 
     /**

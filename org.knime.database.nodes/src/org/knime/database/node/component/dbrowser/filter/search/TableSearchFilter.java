@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.component.dbrowser.filter.search;
 
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import org.knime.database.model.DBObject;
@@ -62,9 +63,15 @@ import org.knime.database.model.DBView;
  */
 public class TableSearchFilter implements SearchFilter {
 
-    private static final int TABLE_ONLY = 0;
+    /**
+     * Shows only the tables
+     */
+    public static final int TABLE_ONLY = 0;
 
-    private static final int VIEW_ONLY = 1;
+    /**
+     * Shows only the views
+     */
+    public static final int VIEW_ONLY = 1;
 
     private final Pattern m_regex;
 
@@ -78,8 +85,8 @@ public class TableSearchFilter implements SearchFilter {
      *
      */
     public TableSearchFilter(final Pattern regex, final int filterOption) {
-        m_regex = regex;
-        m_option = filterOption;
+        m_regex = Objects.requireNonNull(regex, "regex");
+        m_option = Objects.requireNonNull(filterOption, "filterOption");
     }
 
     /**

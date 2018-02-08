@@ -48,6 +48,9 @@
  */
 package org.knime.database.model;
 
+import java.sql.SQLException;
+
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 
 /**
@@ -59,7 +62,7 @@ public interface DBColumnContainer extends DBSchemaObject {
 
     /**
      * Get the columns that have already fetched before or null.
-     * 
+     *
      * @param executionMonitor
      * @return an Iterable of @{DBColumn}
      */
@@ -67,11 +70,13 @@ public interface DBColumnContainer extends DBSchemaObject {
 
     /**
      * Fetch and get columns.
-     * 
+     *
      * @param executionMonitor
      * @return an Iterable of @{DBColumn}
+     * @throws SQLException
+     * @throws CanceledExecutionException
      */
-    Iterable<DBColumn> fetchColumns(ExecutionMonitor executionMonitor);
+    Iterable<DBColumn> fetchColumns(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
 
     /**
      * @return if columns were already fetched before

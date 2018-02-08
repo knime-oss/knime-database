@@ -97,7 +97,7 @@ public class SelectionTableFilter implements SelectionFilter {
      */
     @Override
     public String getErrorMessage() {
-        return "Please select a table.";
+        return m_isViewEnabled ? "Please select a table or a view." : "Please select a table.";
     }
 
 }

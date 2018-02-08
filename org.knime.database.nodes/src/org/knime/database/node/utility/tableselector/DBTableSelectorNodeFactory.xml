@@ -9,13 +9,29 @@
 
     <fullDescription>
         <intro>
-            This node allows the user to select the database table to work with.
+            This node takes a database connection as input and allows selecting a table based on the incoming database 
+            JDBC connection. The node outputs the incoming connection together with the query which can later on be used
+            in subsequent database manipulation nodes.
         </intro>
-    </fullDescription>
 
+        <option name="Options">
+                Type Schema name and Table name, or click on <i>Select a Table</i> and select a table or a view 
+                from the pop up window.
+        </option>
+    
+        <option name="Database Metadata Browser">
+                At first opening it fetches from database then it holds the previously loaded metadata. 
+                Click <i>refresh</i> to refetch data from database.
+                The data is grouped by type. By clicking to an entity it shows contained elements. 
+                To select a table or view select the name and click <i>Ok</i> or double click to the element. 
+                Write something to search input and click <i>Search</i> to search with filtering. 
+                To reset searching click <i>reset</i>.
+        </option>
+    </fullDescription>
     <ports>
         <inPort index="0" name="Database Connection">Database Connection</inPort>
-        <outPort index="0" name="Database Table Connections">Database Table Connections
+        <outPort index="0" name="A database connection with an initial table">
+            A database connection with an initial table
         </outPort>
     </ports>
 </knimeNode>

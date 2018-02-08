@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.component.dbrowser.filter.search;
 
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import org.knime.database.model.DBColumn;
@@ -69,7 +70,7 @@ public class ColumnSearchFilter implements SearchFilter {
      * @param regex the regular expression that should be matched
      */
     public ColumnSearchFilter(final Pattern regex) {
-        m_regex = regex;
+        m_regex = Objects.requireNonNull(regex, "regex");
     }
 
     /**

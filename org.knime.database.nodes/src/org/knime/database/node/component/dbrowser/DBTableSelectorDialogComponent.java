@@ -48,7 +48,10 @@
  */
 package org.knime.database.node.component.dbrowser;
 
+import java.awt.BorderLayout;
+
 import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
 import javax.swing.event.ChangeEvent;
 
 import org.knime.core.node.InvalidSettingsException;
@@ -82,15 +85,35 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      */
     public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final int portIdx,
         final boolean viewEnabled) {
+        this(model, portIdx, viewEnabled, "Database Metadata Browser", "Show browser", "Database Metadata Browser");
+    }
+
+    /**
+     * Constructor for the table selector dialog component.
+     *
+     * @param model the settingsmodel for the DB metadata
+     * @param portIdx the index of the {@link DBSessionPortObjectSpec} to use to retrieve the meta data
+     * @param viewEnabled <code>true</code> if view selection is enabled, false otherwise
+     * @param borderLabel of the component
+     * @param buttonText text of button that will open the dialog
+     * @param dialogTitle
+     */
+    public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final int portIdx,
+        final boolean viewEnabled, final String borderLabel, final String buttonText, final String dialogTitle) {
         super(model);
         if (portIdx < 0) {
             throw new IllegalArgumentException("DBSessionPortObject must not be negative");
         }
         m_portIdx = portIdx;
+
         final JPanel existingPanel = getComponentPanel();
-        m_panel = new DBTableSelectorPanel(null, "Database Metadata Browser", new SelectionTableFilter(viewEnabled),
-            new SelectedColumnContainerFilter());
-        existingPanel.add(m_panel);
+
+        m_panel = new DBTableSelectorPanel(null, borderLabel, buttonText, dialogTitle,
+            new SelectionTableFilter(viewEnabled), new SelectedColumnContainerFilter());
+
+        existingPanel.setLayout(new BorderLayout());
+        existingPanel.add(m_panel, BorderLayout.NORTH);
+        existingPanel.setBorder(new EmptyBorder(10, 0, 0, 0));
 
         model.prependChangeListener((final ChangeEvent e) -> {
             updateComponent();
@@ -127,14 +150,13 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
         } else {
             updateMetadataProviderAndTypeConverterUtil(null, null);
         }
-        final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
 
+        final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
         m_panel.setSchema(model.getSchema());
         m_panel.setTable(model.getTable());
-
-        // update enable status
         setEnabledComponents(model.isEnabled());
 
+        getComponentPanel().updateUI();
     }
 
     /**

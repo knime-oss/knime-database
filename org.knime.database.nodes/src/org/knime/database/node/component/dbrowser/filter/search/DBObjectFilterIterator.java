@@ -49,6 +49,7 @@
 package org.knime.database.node.component.dbrowser.filter.search;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 import org.knime.database.model.DBObject;
 
@@ -76,17 +77,14 @@ public class DBObjectFilterIterator<D extends DBObject> implements Iterator<D>, 
      */
     public DBObjectFilterIterator(final Iterable<D> iter, final SearchFilter filter,
         final ElementWrapper<D, D> elementCreator) {
-        m_iter = iter.iterator();
-        m_filter = filter;
-        m_creator = elementCreator;
+
+        final Iterable<D> iterable = Objects.requireNonNull(iter, "iter");
+        m_iter = Objects.requireNonNull(iterable.iterator(), "iterator");
+        m_filter = Objects.requireNonNull(filter, "filter");
+        m_creator = Objects.requireNonNull(elementCreator, "elementCreator");
         m_next = getNext();
     }
 
-    /**
-     * Get the next element. Only elements that pass the filter will be returned.
-     *
-     * @return the next element that has been wrapped
-     */
     private D getNext() {
         while (m_iter.hasNext()) {
             D nextElem = m_iter.next();

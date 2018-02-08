@@ -50,6 +50,7 @@ package org.knime.database.node.component.dbrowser;
 
 import java.awt.BorderLayout;
 import java.awt.event.MouseEvent;
+import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -70,6 +71,7 @@ import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
 import org.knime.core.data.DataType;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.agent.metadata.DBMetadataProvider;
@@ -123,7 +125,9 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
 
     private final SelectionFilter m_selectionFilter;
 
-    private SwingWorker<Void, Void> m_worker;
+    private SwingWorker<Void, Void> m_refreshWorker;
+
+    private SwingWorker<Void, Void> m_columnFetchingWorker;
 
     private SelectedElementFilter m_selectedElementFilter;
 
@@ -178,7 +182,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
 
         m_tree = createTree();
 
-        if (m_dbmetaProvider.getMetadata().isPresent() || closeWorker()) {
+        if (m_dbmetaProvider.getMetadata().isPresent()) {
             m_scrollPane.setViewportView(m_tree);
             updateTreeFilter(null);
         } else {
@@ -207,6 +211,14 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
             new DoubleOrSingleClickMouseAdapter(this::isOverNode, this::doubleClick, this::singleClick));
 
         return tree;
+    }
+
+    /**
+     * make sure the tree is updated after error or cancellation
+     */
+    public void switchToTreeUI() {
+        m_scrollPane.setViewportView(m_tree);
+        updateTreeFilter(null);
     }
 
     private boolean isOverNode(final MouseEvent e) {
@@ -248,22 +260,45 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
 
     private void fetchColumnsAndUpdateNode(final DefaultMutableTreeNode node, final DefaultMutableTreeNode infoNode) {
 
-        SwingUtilities.invokeLater(() -> {
-            DBColumnContainer table = (DBColumnContainer)node.getUserObject();
-            Iterable<DBColumn> columns = table.fetchColumns(m_executionMonitor);
-            if (columns != null) {
-                addColumnNodes(node, columns);
-            } else {
-                DefaultMutableTreeNode errorNode =
-                    new DefaultMutableTreeNode("Error fetching columns", ALLOWS_CHILDREN);
-                node.add(errorNode);
+
+        m_columnFetchingWorker = new SwingWorkerWithContext<Void, Void>() {
+            /**
+             * {@inheritDoc}
+             */
+            @Override
+            protected Void doInBackgroundWithContext() throws Exception {
+                DBColumnContainer table = (DBColumnContainer)node.getUserObject();
+                DefaultMutableTreeNode errorNode = null;
+                Iterable<DBColumn> columns = null;
+                try {
+                    columns = table.fetchColumns(m_executionMonitor);
+                } catch (SQLException | CanceledExecutionException e) {
+                    errorNode = new DefaultMutableTreeNode(new ErrorTreeNode(e), ALLOWS_CHILDREN);
+                }
+
+                if (errorNode != null) {
+                    final DefaultMutableTreeNode nodeToAdd = errorNode;
+                    SwingUtilities.invokeLater(() -> {
+                        node.remove(infoNode);
+                        node.add(nodeToAdd);
+                        m_tree.expandPath(new TreePath(node.getPath()));
+                        ((DefaultTreeModel)m_tree.getModel()).reload(node);
+                    });
+                }
+
+                if (columns != null) {
+                    final Iterable<DBColumn> columnsToAdd = columns;
+                    SwingUtilities.invokeLater(() -> {
+                        node.remove(infoNode);
+                        addColumnsToNode(node, columnsToAdd);
+                        m_tree.expandPath(new TreePath(node.getPath()));
+                        ((DefaultTreeModel)m_tree.getModel()).reload(node);
+                    });
+                }
+                return null;
             }
-
-            node.remove(infoNode);
-            m_tree.expandPath(new TreePath(node.getPath()));
-            ((DefaultTreeModel)m_tree.getModel()).reload(node);
-        });
-
+        };
+        m_columnFetchingWorker.execute();
     }
 
     private void doubleClick() {
@@ -313,6 +348,15 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
         }
     }
 
+    private DBMetadata changeToFilteredMetadata(final DBMetadata metadata, final SearchFilter filter) {
+        final DBMetadata filteredMetadata = new FilteredDBMetadata(metadata, filter);
+        if (filter instanceof TableSearchFilter) {
+            return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(true));
+        } else {
+            return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(false));
+        }
+    }
+
     private DefaultMutableTreeNode createSchemaNodeWithChildren(final DBSchema schema) {
         final DefaultMutableTreeNode schemaName =
             new DefaultMutableTreeNode(schema.getName().isEmpty() ? LABEL_UNKNOWN : schema);
@@ -335,22 +379,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
         return m_dbTypeConverterRegistry.getSQLTypesMapWithDefaultDataTypes();
     }
 
-    private DBMetadata changeToFilteredMetadata(final DBMetadata metadata, final SearchFilter filter) {
-        DBMetadata filteredMetadata = new FilteredDBMetadata(metadata, filter);
-        if (filter instanceof TableSearchFilter) {
-            return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(true));
-        } else {
-            return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(false));
-        }
-    }
-
-    /**
-     * Create a node for a DBObject that will also contain its children as nodes.
-     *
-     * @param parentNodeName the parent DBObject
-     * @param elements the children of the DBObject. The type should be DBColumnContainer
-     * @return the parent node containing its children as sub-nodes as well
-     */
     private DefaultMutableTreeNode createChildrenNodes(final DBObject parentNodeName,
         final Iterable<? extends DBColumnContainer> elements) {
 
@@ -360,20 +388,14 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
         for (final DBColumnContainer columnContainer : elements) {
             DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(columnContainer);
             if (columnContainer.isColumnsFetchedAlready()) {
-                addColumnNodes(treeNode, columnContainer.getStoredColumns(m_executionMonitor));
+                addColumnsToNode(treeNode, columnContainer.getStoredColumns(m_executionMonitor));
             }
             parentNode.add(treeNode);
         }
         return parentNode;
     }
 
-    /**
-     * Create columns nodes and add them to the corresponding table node.
-     *
-     * @param node the table node
-     * @param columns the columns that should be converted to nodes
-     */
-    private void addColumnNodes(final DefaultMutableTreeNode node, final Iterable<DBColumn> columns) {
+    private void addColumnsToNode(final DefaultMutableTreeNode node, final Iterable<DBColumn> columns) {
         if (node == null) {
             return;
         }
@@ -387,11 +409,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
         }
     }
 
-    /**
-     * Fetch the metadata from the database. This process could take a while and will be done in background.
-     */
     private void fetchMetadata() {
-        m_worker = new SwingWorkerWithContext<Void, Void>() {
+        m_refreshWorker = new SwingWorkerWithContext<Void, Void>() {
 
             /** {@inheritDoc} */
             @Override
@@ -400,7 +419,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
                     m_refresh.setEnabled(false);
                     m_infoMessage
                         .setText("Fetching metadata...\n\nPlease note that this might take some time depending on "
-                            + "the size of the database.\n\nDouble-clicking on a table/view would load its columns.");
+                            + "the size of the database.");
                     m_scrollPane.setViewportView(m_infoMessage);
                     m_dbmetaProvider.refresh(m_executionMonitor);
                     updateTreeFilter(null);
@@ -419,21 +438,15 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
                 m_refresh.setEnabled(true);
             }
         };
-        m_worker.execute();
+        m_refreshWorker.execute();
     }
 
-    /**
-     * Set the tree to the default view (expanded to the selected object, if exists).
-     */
     private void setTreeViewToDefault() {
         m_tree.expandPath(new TreePath(m_root));
         expandSchemas();
         updateSelectedObject(m_selectedElementFilter);
     }
 
-    /**
-     * Expand all nodes down to the table nodes.
-     */
     private void expandAllNodes() {
         DefaultMutableTreeNode currentNode = m_root.getNextNode();
 
@@ -447,10 +460,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
 
     }
 
-    /**
-     * Check if there are more than 1 schema. If only 1 schema exists, expand the schema. Else, do nothing. This should
-     * be done recursively to the children as well.
-     */
     private void expandSchemas() {
         DefaultMutableTreeNode currentNode = m_root.getNextNode();
 
@@ -460,11 +469,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
         }
     }
 
-    /**
-     * Expand nodes that don't have any siblings.
-     *
-     * @param parentNode the parent node that doesn't have siblings.
-     */
     private void expandChildrenNodes(final DefaultMutableTreeNode parentNode) {
         int currentLevel = parentNode.getLevel() + 1;
         DefaultMutableTreeNode currentNode = parentNode.getNextNode();
@@ -476,47 +480,36 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
                 }
             }
             currentNode = currentNode.getNextNode();
-
         }
-
     }
 
-    /**
-     * Search the selected DBObject. This method is needed so that after building the tree, the path to the selected
-     * object (if not null) can be immediately expanded.
-     *
-     * @return the selected node
-     */
     @SuppressWarnings("unchecked")
     private DefaultMutableTreeNode searchSelectedNode() {
         DefaultMutableTreeNode selectedNode = null;
-        for (Enumeration<DefaultMutableTreeNode> e = m_root.depthFirstEnumeration(); e.hasMoreElements()
-            && selectedNode == null;) {
+
+        final Enumeration<DefaultMutableTreeNode> e = m_root.depthFirstEnumeration();
+        while (e.hasMoreElements() && selectedNode == null) {
             DefaultMutableTreeNode node = e.nextElement();
             if (node.getUserObject() instanceof DBObject) {
                 if (m_selectedElementFilter.filter((DBObject)node.getUserObject())) {
                     selectedNode = node;
                 }
             }
-
         }
+
         return selectedNode;
     }
 
     /**
-     * Close the swing worker or cancel if it's done.
-     *
-     * @return false if the worker is cancelled before the job is done, true otherwise.
+     * cancel metadata fetching
      */
-    public boolean closeWorker() {
-        if (m_worker == null) {
-            return false;
+    public void cancelWorkers() {
+        if (m_refreshWorker != null) {
+            m_refreshWorker.cancel(true);
         }
-        if (m_worker != null && !m_worker.isDone()) {
-            m_worker.cancel(true);
-            return false;
+        if (m_columnFetchingWorker != null) {
+            m_columnFetchingWorker.cancel(true);
         }
-        return true;
     }
 
     /**

@@ -49,6 +49,7 @@
 package org.knime.database.node.component.dbrowser.filter.search;
 
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import org.knime.database.model.DBColumnContainer;
@@ -70,7 +71,7 @@ public class DefaultSearchFilter implements SearchFilter {
      * @param regex the regular expression that should be matched
      */
     public DefaultSearchFilter(final Pattern regex) {
-        m_regex = regex;
+        m_regex = Objects.requireNonNull(regex, "regex");
     }
 
     /**

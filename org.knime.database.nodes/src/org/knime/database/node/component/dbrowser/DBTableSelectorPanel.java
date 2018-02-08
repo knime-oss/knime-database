@@ -93,7 +93,7 @@ public class DBTableSelectorPanel extends JPanel {
 
     private DBMetadataTreeBrowserDialog m_dialog = null;
 
-    private boolean m_dialogUpdated = false;
+    private boolean m_metaDataProviderUpdated = false;
 
     /**
      * Constructor for the table selector panel
@@ -113,6 +113,7 @@ public class DBTableSelectorPanel extends JPanel {
             setBorder(BorderFactory.createTitledBorder(borderLabel));
         }
 
+        m_dbMetadataProvider = dbMetadataProvider;
         m_executionMonitor = new ExecutionMonitor();
 
         m_tableField = new JTextField();
@@ -121,8 +122,8 @@ public class DBTableSelectorPanel extends JPanel {
         final GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 3, 5, 5);
 
-        final JPanel schemaPanel = createSchemaPanel(gbc);
-        final JPanel tablePanel = createTablePanel(gbc);
+        final JPanel schemaPanel = createTextFieldPanel(gbc, "Schema: ", m_schemaField);
+        final JPanel tablePanel = createTextFieldPanel(gbc, "Table: ", m_tableField);
 
         m_showButton = new JButton(buttonText);
         m_showButton.addActionListener(e -> showButtonAction(dialogTitle, selectionFilter, selectedElementFilter));
@@ -130,37 +131,20 @@ public class DBTableSelectorPanel extends JPanel {
         addComponentsToBasePanel(gbc, schemaPanel, tablePanel);
     }
 
-    private JPanel createTablePanel(final GridBagConstraints gbc) {
-        JLabel tableLabel = new JLabel("Table: ");
-        tableLabel.setLabelFor(m_tableField);
+    private JPanel createTextFieldPanel(final GridBagConstraints gbc, final String label, final JTextField field) {
+        final JLabel labelForField = new JLabel(label);
+        labelForField.setLabelFor(m_schemaField);
 
-        final JPanel tablePanel = new JPanel(new GridBagLayout());
+        final JPanel panel = new JPanel(new GridBagLayout());
         gbc.gridy = 0;
         gbc.gridx = 0;
         gbc.weightx = 0;
-        gbc.fill = GridBagConstraints.NONE;
-        tablePanel.add(tableLabel, gbc);
+        panel.add(labelForField, gbc);
         gbc.gridx++;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        tablePanel.add(m_tableField, gbc);
-        return tablePanel;
-    }
-
-    private JPanel createSchemaPanel(final GridBagConstraints gbc) {
-        final JLabel schemaLabel = new JLabel("Schema: ");
-        schemaLabel.setLabelFor(m_schemaField);
-
-        final JPanel schemaPanel = new JPanel(new GridBagLayout());
-        gbc.gridy = 0;
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        schemaPanel.add(schemaLabel, gbc);
-        gbc.gridx++;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        schemaPanel.add(m_schemaField, gbc);
-        return schemaPanel;
+        panel.add(field, gbc);
+        return panel;
     }
 
     private void showButtonAction(final String dialogTitle, final SelectionFilter selectionFilter,
@@ -171,17 +155,21 @@ public class DBTableSelectorPanel extends JPanel {
         selectedElementFilter.setSchema(m_schemaField.getText());
         selectedElementFilter.setTable(m_tableField.getText());
 
-        if (m_dialog == null || m_dialogUpdated || (m_dialog != null && m_dialog.isJobCancelled())) {
+        if (m_dialog == null || m_metaDataProviderUpdated || !m_dbMetadataProvider.getMetadata().isPresent()) {
             m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, dialogTitle,
                 selectionFilter, selectedElementFilter, m_executionMonitor, m_dbTypeConverterRegistry);
             m_dialog.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowClosing(final WindowEvent windowEvent) {
-                    m_executionMonitor.getProgressMonitor().setExecuteCanceled();
+                    m_dialog.closeDialog();
                 }
             });
-            m_dialogUpdated = false;
+
+            m_metaDataProviderUpdated = false;
+        } else {
+            m_dialog.switchToTreeUI();
         }
+
         m_dialog.open(selectedElementFilter);
 
         DBObject selectedObject = m_dialog.getSelectedObject();
@@ -247,7 +235,7 @@ public class DBTableSelectorPanel extends JPanel {
             disableShowButton();
         } else {
             enableShowButton();
-            m_dialogUpdated = true;
+            m_metaDataProviderUpdated = true;
         }
 
     }

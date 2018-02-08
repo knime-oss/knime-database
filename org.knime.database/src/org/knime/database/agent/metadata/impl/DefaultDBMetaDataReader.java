@@ -81,11 +81,15 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query)
         throws CanceledExecutionException, SQLException {
+        exec.checkCanceled();
         final SQLQuery forMetadataOnly = m_dbStatementManipulator.forMetadataOnly(query);
+        exec.checkCanceled();
         try (Connection connection = m_connectionProvider.getConnection();
                 final Statement stmt = connection.createStatement();
                 final ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
+            exec.checkCanceled();
             final Pair<DBColumn[], DataTableSpec> specs = getDBAndKNIMETableSpec(rs, null);
+            exec.checkCanceled();
             return new DBDataObject(query, specs.getSecond(), new DefaultDBTableSpec(specs.getFirst()));
         }
     }

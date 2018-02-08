@@ -74,10 +74,8 @@ public class FilteredDBMetadata implements DBMetadata {
      * @param searchFilter the filter to be applied on the metadata
      */
     public FilteredDBMetadata(final DBMetadata metadata, final SearchFilter searchFilter) {
-        Objects.requireNonNull(metadata);
-        Objects.requireNonNull(searchFilter);
-        m_metadata = metadata;
-        m_searchFilter = searchFilter;
+        m_metadata = Objects.requireNonNull(metadata, "metadata");
+        m_searchFilter = Objects.requireNonNull(searchFilter, "searchFilter");
         m_schemas = fetchSchemas();
     }
 
@@ -97,11 +95,6 @@ public class FilteredDBMetadata implements DBMetadata {
         return m_schemas;
     }
 
-    /**
-     * Fetch the schemas from the database. This should only be called once, and the result will be stored in an array.
-     *
-     * @return the Iterable<DBSchema>
-     */
     private Iterable<DBSchema> fetchSchemas() {
         Iterable<DBSchema> schemas = m_metadata.getSchemas();
         return new DBObjectFilterIterator<>(schemas, m_searchFilter, new ElementWrapper<DBSchema, DBSchema>() {

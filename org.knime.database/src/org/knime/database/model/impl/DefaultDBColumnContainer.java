@@ -114,16 +114,10 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      * {@inheritDoc}
      */
     @Override
-    public Iterable<DBColumn> fetchColumns(final ExecutionMonitor executionMonitor) {
+    public Iterable<DBColumn> fetchColumns(final ExecutionMonitor executionMonitor)
+        throws SQLException, CanceledExecutionException {
         DBDataObject dbDataObject = null;
-        try {
-            dbDataObject =
-                m_metadataReader.getDBDataObject(executionMonitor, new SQLQuery("SELECT * FROM " + getName()));
-        } catch (CanceledExecutionException | SQLException e) {
-            e.printStackTrace();
-            return null;
-        }
-
+        dbDataObject = m_metadataReader.getDBDataObject(executionMonitor, new SQLQuery("SELECT * FROM " + getName()));
         m_columns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
         return m_columns;
     }

@@ -84,9 +84,9 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
     private DBObject m_selectedObject = null;
 
-    private boolean m_cancelledJob = false;
-
     private final SelectionFilter m_selectionFilter;
+
+    private final ExecutionMonitor m_executionMonitor;
 
     /**
      * Constructor for the metadata tree browser dialog.
@@ -108,21 +108,21 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         setTitle(label);
         setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        m_executionMonitor = executionMonitor;
 
         m_panel = new DBMetadataTreeBrowserPanel(executionMonitor, dbmetadataProvider, selectionFilter,
             selectedElementFilter, dbTypeConverterRegistry, this);
 
-        DBSearchFilterPanel searchFilterPanel = new DBSearchFilterPanel(m_panel);
+        final DBSearchFilterPanel searchFilterPanel = new DBSearchFilterPanel(m_panel);
 
         add(searchFilterPanel, BorderLayout.NORTH);
         add(m_panel, BorderLayout.CENTER);
 
-        JPanel buttonPanel = createControlButtonPanel();
+        final JPanel buttonPanel = createControlButtonPanel();
         add(buttonPanel, BorderLayout.SOUTH);
 
         pack();
         setLocationRelativeTo(frame);
-
     }
 
     private JPanel createControlButtonPanel() {
@@ -162,22 +162,6 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     }
 
     /**
-     * Returns whether the previous fetching job is cancelled.
-     *
-     * @return true if the window is closed during metadata fetching. Return true if fetching is successful
-     */
-    public boolean isJobCancelled() {
-        return m_cancelledJob;
-    }
-
-    /**
-     * @return the cancelledJob
-     */
-    public boolean isCancelledJob() {
-        return m_cancelledJob;
-    }
-
-    /**
      * @param selectedObject the selectedObject to set
      */
     public void setSelectedObject(final DBObject selectedObject) {
@@ -192,6 +176,13 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     }
 
     /**
+     *
+     */
+    public void switchToTreeUI() {
+        m_panel.switchToTreeUI();
+    }
+
+    /**
      * Open the dialog window and update the selected element filter.
      *
      * @param selectedElementFilter the new selected element filter
@@ -200,14 +191,14 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         m_panel.updateSelectedObject(selectedElementFilter);
         m_selectedObject = m_panel.getSelectedObject();
         setVisible(true);
-        dispose();
     }
 
     /**
-     * to close the dialog
+     * To close the dialog
      */
     public void closeDialog() {
-        m_cancelledJob = !m_panel.closeWorker();
+        m_executionMonitor.getProgressMonitor().setExecuteCanceled();
+        m_panel.cancelWorkers();
         dispose();
     }
 

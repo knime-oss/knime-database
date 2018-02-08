@@ -105,9 +105,9 @@ public class DBMetaDataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
     public Component getTreeCellRendererComponent(final JTree tree, final Object value, final boolean sel,
         final boolean expanded, final boolean leaf, final int row, final boolean hasfocus) {
 
-        String text = value.toString();
-        DefaultMutableTreeNode node = (DefaultMutableTreeNode)value;
-        StringBuilder html = new StringBuilder("<html>");
+        final String text = value.toString();
+        final DefaultMutableTreeNode node = (DefaultMutableTreeNode)value;
+        final StringBuilder html = new StringBuilder("<html>");
         if (node.getUserObject() instanceof DBObject) {
             DBObject nodeObject = (DBObject)node.getUserObject();
             if (m_selectedElementFilter.filter(nodeObject)) {
@@ -120,7 +120,7 @@ public class DBMetaDataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
         }
         html.append("</html>");
 
-        Component result =
+        final Component result =
             super.getTreeCellRendererComponent(tree, html.toString(), sel, expanded, leaf, row, hasfocus);
 
         setAdditionalData(node.getUserObject());
@@ -151,6 +151,8 @@ public class DBMetaDataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
                     nodeIcon = dataType.getIcon();
                 }
             }
+        } else if (obj instanceof ErrorTreeNode) {
+            tooltip = ((ErrorTreeNode)obj).getTooltipMessage();
         }
 
         addTooltip(tooltip);

@@ -150,16 +150,13 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
         } else {
             updateMetadataProviderAndTypeConverterUtil(null, null);
         }
-        final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
 
+        final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
         m_panel.setSchema(model.getSchema());
         m_panel.setTable(model.getTable());
-
-        // update enable status
         setEnabledComponents(model.isEnabled());
 
         getComponentPanel().updateUI();
-
     }
 
     /**

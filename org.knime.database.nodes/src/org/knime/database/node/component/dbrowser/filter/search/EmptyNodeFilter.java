@@ -49,6 +49,7 @@
 package org.knime.database.node.component.dbrowser.filter.search;
 
 import java.util.Iterator;
+import java.util.Objects;
 
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBObject;
@@ -69,7 +70,7 @@ public class EmptyNodeFilter implements SearchFilter {
      * @param removeEmptySchema true if any empty schema should be removed, false to keep them
      */
     public EmptyNodeFilter(final boolean removeEmptySchema) {
-        m_removeEmptySchema = removeEmptySchema;
+        m_removeEmptySchema = Objects.requireNonNull(removeEmptySchema, "removeEmptySchema");
     }
 
     /**

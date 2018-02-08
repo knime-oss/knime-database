@@ -77,6 +77,14 @@ public class DBSearchFilterPanel extends JPanel {
 
     private static final String[] FILTER_OPTION = {"All", "Schema", "Table", "View"};
 
+    private static final int ALL = 0;
+
+    private static final int SCHEMA = 1;
+
+    private static final int TABLE = 2;
+
+    private static final int VIEW = 3;
+
     private final JTextField m_keyword = new JTextField(10);
 
     private final JComboBox<String> m_dropDownList = new JComboBox<>(FILTER_OPTION);
@@ -147,38 +155,28 @@ public class DBSearchFilterPanel extends JPanel {
         return panelForm;
     }
 
-    /**
-     * Reset the tree browser and the search box.
-     *
-     * @param panel the tree browser
-     */
     private void doReset(final DBMetadataTreeBrowserPanel panel) {
         panel.updateTreeFilter(null);
         m_keyword.setText("");
     }
 
-    /**
-     * Execute the search filter. At the end the tree browser should be updated.
-     *
-     * @param panel the tree browser
-     */
     private void doSearch(final DBMetadataTreeBrowserPanel panel) {
         if (!m_keyword.getText().isEmpty()) {
             SearchFilter filter = null;
             Pattern regex = Pattern.compile("^.*(" + Pattern.quote(m_keyword.getText()) + ").*$",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
             switch (m_dropDownList.getSelectedIndex()) {
-                case 0:
+                case ALL:
                     filter = new DefaultSearchFilter(regex);
                     break;
-                case 1:
+                case SCHEMA:
                     filter = new SchemaSearchFilter(regex);
                     break;
-                case 2:
-                    filter = new TableSearchFilter(regex, 0);
+                case TABLE:
+                    filter = new TableSearchFilter(regex, TableSearchFilter.TABLE_ONLY);
                     break;
-                case 3:
-                    filter = new TableSearchFilter(regex, 1);
+                case VIEW:
+                    filter = new TableSearchFilter(regex, TableSearchFilter.VIEW_ONLY);
                     break;
                 default:
                     break;

@@ -48,7 +48,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
-@SuppressWarnings({"javadoc", "resource", "boxing"})
+@SuppressWarnings({"javadoc", "boxing"})
 public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
     /**
@@ -90,15 +90,10 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             readDataMap.put(0, new ArrayList<>());
 
             // when
-            final DBRowOutput dbRowOutput = session.getDBReader().readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
+            final String result = session.getDBReader().readTable(this::readTheFirstValue, executionMonitor, sqlQuery, blobFactory, converterFactories);
 
             // then
-            String value = null;
-            while (dbRowOutput.hasNext()) {
-                final DataRow dataRow = dbRowOutput.next();
-                value = dataRow.getCell(0).toString();
-            }
-            Assert.assertThat(value, CoreMatchers.is("1"));
+            Assert.assertThat(result, CoreMatchers.is("1"));
         }
 
     }
@@ -134,15 +129,10 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             readDataMap.put(0, new ArrayList<>());
 
             // when
-            final DBRowOutput dbRowOutput = session.getDBReader().readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
+            final String result = session.getDBReader().readTable(this::readTheFirstValue, executionMonitor, sqlQuery, blobFactory, converterFactories);
 
             // then
-            String value = null;
-            while (dbRowOutput.hasNext()) {
-                final DataRow dataRow = dbRowOutput.next();
-                value = dataRow.getCell(0).toString();
-            }
-            Assert.assertThat(value, CoreMatchers.is("1"));
+            Assert.assertThat(result, CoreMatchers.is("1"));
         }
     }
 
@@ -177,16 +167,21 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             readDataMap.put(0, new ArrayList<>());
 
             // when
-            final DBRowOutput dbRowOutput = session.getDBReader().readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
+            final String result = session.getDBReader().readTable(this::readTheFirstValue, executionMonitor, sqlQuery, blobFactory, converterFactories);
 
             // then
-            String value = null;
-            while (dbRowOutput.hasNext()) {
-                final DataRow dataRow = dbRowOutput.next();
-                value = dataRow.getCell(0).toString();
-            }
-            Assert.assertThat(value, CoreMatchers.is("1"));
+            Assert.assertThat(result, CoreMatchers.is("1"));
         }
+    }
+
+    private String readTheFirstValue(final DBRowOutput rowOutput) {
+        String value = null;
+        while (rowOutput.hasNext()) {
+            final DataRow dataRow = rowOutput.next();
+            value = dataRow.getCell(0).toString();
+        }
+
+        return value;
     }
 
 }

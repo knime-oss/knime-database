@@ -76,11 +76,11 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
-import org.knime.database.DBRowOutput;
 import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
@@ -303,8 +303,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         final SQLQuery valueQuery, final DB2KNIMETypeConverterFactory db2KnimeConverter)
         throws CanceledExecutionException, IOException, SQLException {
 
-        try (DBRowOutput rowOutput =
-            dbReader.readTable(exec, valueQuery, new BinaryObjectCellFactory(), db2KnimeConverter)) {
+        final ReaderFunction<Set<Object>> function = rowOutput -> {
             exec.checkCanceled();
             final Set<Object> values = new HashSet<>();
             while (rowOutput.hasNext()) {
@@ -314,7 +313,9 @@ final class DBPivotNodeModel extends DBNodeModel {
             }
 
             return values;
-        }
+        };
+
+        return dbReader.readTable(function, exec, valueQuery, new BinaryObjectCellFactory(), db2KnimeConverter);
     }
 
     private List<Pair<String, DBAggregationFunction>> getAggregationValues(final ExecutionMonitor exec)

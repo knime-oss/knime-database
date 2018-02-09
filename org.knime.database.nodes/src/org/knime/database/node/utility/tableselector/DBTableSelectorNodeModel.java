@@ -80,7 +80,7 @@ public class DBTableSelectorNodeModel extends AbstractDBDataCreatorNodeModel {
     @Override
     protected DBDataObject configure(final DBSession session) throws InvalidSettingsException {
         if ((m_model.getTable() == null) || m_model.getTable().isEmpty()) {
-            throw new InvalidSettingsException("No query configured");
+            throw new InvalidSettingsException("No table or view defined");
         }
         try {
             return createDBDataObject(new ExecutionMonitor(), session);

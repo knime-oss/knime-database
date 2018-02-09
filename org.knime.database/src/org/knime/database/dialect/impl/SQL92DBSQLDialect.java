@@ -707,7 +707,8 @@ public class SQL92DBSQLDialect
         final DBSQLDialectParameters dialectParameters) {
 
         final StringBuilder innerStatementBuilder = new StringBuilder();
-        boolean separate = !outerSelectStatement.isEmpty();
+        final boolean noGroupByColumns = outerSelectStatement.isEmpty();
+        boolean separate = !noGroupByColumns;
         for (final PivotColumnData pivotData : pivotColumnDatas) {
             final StringBuilder caseStatement = new StringBuilder();
             final TriFunction<String, DBAggregationFunction, List<Object>, String> columnNameCreator =
@@ -729,7 +730,14 @@ public class SQL92DBSQLDialect
             innerStatementBuilder.append(caseStatement);
         }
 
+        final boolean noColumns = noGroupByColumns && innerStatementBuilder.length() == 0;
+        if (noColumns) {
+            innerStatementBuilder.append("NULL AS ").append(delimitIdentifier("NULL", dialectParameters));
+        }
         innerStatementBuilder.append(" FROM (" + query + ") T");
+        if (noColumns) {
+            innerStatementBuilder.append(" WHERE 1 = 0");
+        }
         return innerStatementBuilder;
     }
 
@@ -781,7 +789,14 @@ public class SQL92DBSQLDialect
             idx++;
         }
 
+        final boolean noColumns = outerSelectStatement.length() == 0;
+        if (noColumns) {
+            outerSelectStatement.append("NULL AS ").append(delimitIdentifier("NULL", dialectParameters));
+        }
         outerSelectStatement.append(" FROM (" + query + ") T");
+        if (noColumns) {
+            outerSelectStatement.append(" WHERE 1 = 0");
+        }
         return outerSelectStatement.toString();
     }
 

@@ -291,7 +291,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
             DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
 
-            final Set<Object> values = readingDistinctValuesFromDatabase(exec, dbReader, valueQuery, db2KnimeConverter);
+            final Set<Object> values = readDistinctValuesFromDatabase(exec, dbReader, valueQuery, db2KnimeConverter);
             pivotElements.put(columnSpec, values);
 
             counter++;
@@ -299,7 +299,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         return pivotElements;
     }
 
-    private Set<Object> readingDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
+    private Set<Object> readDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
         final SQLQuery valueQuery, final DB2KNIMETypeConverterFactory db2KnimeConverter)
         throws CanceledExecutionException, IOException, SQLException {
 

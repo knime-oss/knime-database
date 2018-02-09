@@ -138,6 +138,55 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
     }
 
     @Test
+    public void canGenerateTheRightPivotStatement_WithoutGroupsAndValues() throws Exception {
+        // given
+        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+
+            DefaultDBTable table = new DefaultDBTable("dailyincome");
+            ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            createTable(session, executionMonitor, table);
+
+            final DBSQLDialect dialect = session.getDialect();
+            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
+            SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+
+            final List<String> groupByColumns = Collections.emptyList();
+
+            SQLQuery metadataQuery = new SQLQuery(
+                "SELECT " + dialect.delimitIdentifier("incomeday", dialectParameters) + " FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(executionMonitor, metadataQuery);
+
+            DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
+            DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
+
+            final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
+            pivotElements.put(columnSpec, Collections.emptySet());
+
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+
+            PivotParameters pivotParameters =
+                new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, PivotStatementGeneratorDBTest::createAggregationMethodColumnName);
+
+            // when
+            SQLQuery pivotQuery = dialect.dataManipulation().createPivotStatement(pivotParameters, dialectParameters);
+
+            // then
+            try (Connection connection = session.getConnection();
+                    Statement stmt = connection.createStatement();
+                    ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
+
+                ResultSetMetaData metadata = rs.getMetaData();
+
+                int columnCount = metadata.getColumnCount();
+
+                assertThat(columnCount, CoreMatchers.is(1));
+                assertThat(metadata.getColumnName(1), CoreMatchers.is("NULL"));
+            }
+        }
+    }
+
+    @Test
     public void canGenerateTheRightPivotStatement_WithoutValues() throws Exception {
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {

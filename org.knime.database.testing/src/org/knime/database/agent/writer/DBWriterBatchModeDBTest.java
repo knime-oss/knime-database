@@ -41,7 +41,7 @@ import org.knime.database.DBType;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.CreateTableParameters;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -388,8 +388,9 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
         final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
 
-        final CreateTableParameters tableParameters =
-            CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)}).build();
+        final CreateTableParameters tableParameters = CreateTableParameters
+            .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
+            .build();
 
         final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
         structureManipulator.createTable(executionMonitor, tableParameters);

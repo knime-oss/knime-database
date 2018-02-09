@@ -36,7 +36,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
-import org.knime.database.dialect.DBKey;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -66,7 +66,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             final org.knime.database.dialect.DBColumn[] dbColumns =
                 new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
 
-            final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
+            final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             // when
@@ -92,8 +92,8 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             final org.knime.database.dialect.DBColumn[] dbColumns =
                 new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true)};
 
-            final CreateTableParameters tableParameters =
-                CreateTableParameters.builder(table, dbColumns, new DBKey[]{new DBKey("pk01", Collections.singleton(dbColumns[0]), true)}).build();
+            final CreateTableParameters tableParameters = CreateTableParameters
+                .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("pk01", Collections.singleton(dbColumns[0]), true)}).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             // when
@@ -134,7 +134,8 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             final org.knime.database.dialect.DBColumn[] dbColumns =
                 new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true)};
 
-            final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).withTemporary(true).build();
+            final CreateTableParameters tableParameters =
+                CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).withTemporary(true).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             // when
@@ -163,7 +164,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             final org.knime.database.dialect.DBColumn[] dbColumns =
                 new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true)};
 
-            final CreateTableParameters.Builder builder = CreateTableParameters.builder(table, dbColumns, new DBKey[0]);
+            final CreateTableParameters.Builder builder = CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]);
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             structureManipulator.createTable(executionMonitor, builder.build());
@@ -191,7 +192,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable(oldUserTable, "");
             final DBColumn[] dbColumns = new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
 
-            final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBKey[0]).build();
+            final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             structureManipulator.createTable(executionMonitor, tableParameters);

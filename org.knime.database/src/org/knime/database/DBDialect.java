@@ -129,7 +129,7 @@ public class DBDialect {
 
     @Override
     public String toString() {
-        return "DBDialect [m_name=" + m_name + ", m_description=" + m_description + "]";
+        return "DBSQLDialect [m_name=" + m_name + ", m_description=" + m_description + "]";
     }
 
 }

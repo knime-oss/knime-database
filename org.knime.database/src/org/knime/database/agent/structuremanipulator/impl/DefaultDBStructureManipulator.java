@@ -54,6 +54,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Objects;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -64,9 +65,8 @@ import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.structuremanipulator.DropTableParameters;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.CreateTableParameters;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.dialect.DBTableStatementCreator;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.util.closeable.AutoRollback;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
@@ -82,31 +82,24 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private final ConnectionProvider m_connectionProvider;
 
-    private final DBStatementManipulator m_statementManipulator;
+    private final DBSQLDialect m_dialect;
 
-    private final DBStatementGenerator m_statementGenerator;
-
-    private final DBTableStatementCreator m_statementCreator;
+    private final DBSQLDialectParameters m_dialectParameters;
 
     /**
      * Constructor
      *
      * @param sessionParameters the {@link DBAgentParameters} instance to provide DB connections, properties and
      *            transaction handler
-     * @param statementManipulator the {@link DBStatementManipulator} interface to create an SQL statement
-     * @param statementGenerator the {@link DBStatementGenerator} to create predefined complex SQL statements
+     * @param dialect the {@link DBSQLDialect} interface to create an SQL statements.
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    public DefaultDBStructureManipulator(final DBAgentParameters sessionParameters,
-        final DBStatementManipulator statementManipulator, final DBStatementGenerator statementGenerator) {
-        requireNonNull(sessionParameters);
-        requireNonNull(sessionParameters.getConnectionProvider());
-        requireNonNull(statementManipulator);
-        requireNonNull(statementGenerator);
-        m_connectionProvider = sessionParameters.getConnectionProvider();
-        m_statementManipulator = statementManipulator;
-        m_statementGenerator = statementGenerator;
-        m_statementCreator = statementGenerator.getDBTableStatementCreator();
-        requireNonNull(m_statementCreator);
+    public DefaultDBStructureManipulator(final DBAgentParameters sessionParameters, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
+        m_connectionProvider = requireNonNull(
+            requireNonNull(sessionParameters, "sessionParameters").getConnectionProvider(), "connectionProvider");
+        m_dialect = requireNonNull(dialect, "dialect");
+        m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
     }
 
     /**
@@ -120,8 +113,8 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 final Statement statement = connection.createStatement();
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 final AutoRollback autoRollback = new AutoRollback(connection)) {
-            final SQLQuery dropTableQuery =
-                m_statementGenerator.getDropTableStatement(parameters.getTable(), parameters.isCascade());
+            final SQLQuery dropTableQuery = m_dialect.dataDefinition().getDropTableStatement(parameters.getTable(),
+                parameters.isCascade(), m_dialectParameters);
 
             if (parameters.isFailIfNotExists() || isTableExists(connection, parameters.getTable())) {
                 statement.execute(dropTableQuery.getQuery());
@@ -137,6 +130,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     /**
      * {@inheritDoc}
      */
+    @SuppressWarnings("deprecation")
     @Override
     public void createTable(final ExecutionMonitor executionMonitor, final CreateTableParameters parameters)
         throws CanceledExecutionException, SQLException {
@@ -145,12 +139,12 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 final AutoRollback autoRollback = new AutoRollback(connection)) {
 
-            if (parameters.isIfNotExists() && !m_statementManipulator.supportsIfNotExists()
+            if (parameters.isIfNotExists() && !m_dialect.supportsIfNotExists()
                 && isTableExists(connection, parameters.getTableName())) {
                 return;
             }
 
-            final SQLQuery query = m_statementCreator.getCreateTableStatment(parameters);
+            final SQLQuery query = m_dialect.dataDefinition().getCreateTableStatement(parameters, m_dialectParameters);
             try (final Statement statement = connection.createStatement()) {
                 LOGGER.debug("Executing SQL statement \"" + query.getQuery() + "\"");
                 statement.execute(query.getQuery());
@@ -169,9 +163,9 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      */
     protected boolean isTableExists(final Connection connection, final DefaultDBTable table) throws SQLException {
         final NodeLogger logger = NodeLogger.getLogger(getClass());
-        final String tableName = m_statementManipulator.getSQLTableName(table);
+        final String tableName = m_dialect.createFullName(table, m_dialectParameters);
         logger.debug("Checking if table " + tableName + " exists");
-        final SQLQuery ifExistsQuery = m_statementGenerator.getTableExistsStatement(table);
+        final SQLQuery ifExistsQuery = m_dialect.dataManipulation().getTableExistsStatement(table, m_dialectParameters);
         final String query = ifExistsQuery.getQuery();
         logger.debug("Execute query: " + query);
         try (ResultSet rs = connection.createStatement().executeQuery(query)) {
@@ -195,8 +189,8 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 final Statement statement = connection.createStatement();
                 final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 final AutoRollback autoRollback = new AutoRollback(connection)) {
-
-            final SQLQuery[] queries = m_statementGenerator.getCreateTableAsSelectStatement(table, sql);
+            final SQLQuery[] queries =
+                m_dialect.dataDefinition().getCreateTableAsSelectStatement(table, sql, m_dialectParameters);
             for (SQLQuery query : queries) {
                 statement.execute(query.getQuery());
             }

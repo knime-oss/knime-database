@@ -61,8 +61,8 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.DBType;
-import org.knime.database.driver.DriverRegistry;
-import org.knime.database.driver.impl.DefaultDriverRegistry;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 
 /**
  * Data Transfer Object to exchange settings between the DB Connector's dialog and the model entities
@@ -71,7 +71,7 @@ import org.knime.database.driver.impl.DefaultDriverRegistry;
  */
 public class DBSessionSettings {
 
-    private static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
+    private static final DBDriverRegistry DRIVER_REGISTRY = DefaultDBDriverRegistry.getInstance();
 
     private static final String CONFIG_SESSION_INFO = "session_info";
 

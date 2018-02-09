@@ -24,16 +24,7 @@ import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DefaultDBAgent;
-import org.knime.database.agent.metadata.DBMetaDataReader;
-import org.knime.database.agent.metadata.DBMetadataProvider;
-import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
-import org.knime.database.dialect.pivot.PivotStatementGenerator;
 
 /**
  *
@@ -62,23 +53,10 @@ public class OracleAgentFactory implements DBAgentFactory {
      */
     @Override
     public DBAgent createAgent(final DBAgentParameters agentParameters) {
-        final DefaultDBAgent.Builder builder =
-            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters);
-
-        final DBStatementManipulator statementManipulator =
-            new OracleStatementManipulator(agentParameters.getKnimedbProperties());
-        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-        final DBStatementGenerator statementGenerator =
-            new OracleStatementGenerator(statementManipulator, pivotStatementGenerator);
-        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        final DBMetaDataReader dbMetaDataReader = new DefaultDBMetaDataReader(agentParameters.getConnectionProvider(),
-            statementManipulator, typeConverterRegistry);
-        final DBMetadataProvider dbMetadataProvider =
-            new DefaultDBMetadataProvider(executionMonitor -> new OracleDBMetadata(dbMetaDataReader, executionMonitor));
-
-        return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
-            .withTypeConverterRegistry(typeConverterRegistry).withDbMetaDataReader(dbMetaDataReader)
-            .withDbMetadataProvider(dbMetadataProvider).build();
+        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters)
+            .withMetadataProvider(metadataReader -> new DefaultDBMetadataProvider(
+                executionMonitor -> new OracleDBMetadata(metadataReader, executionMonitor)))
+            .build();
     }
 
 }

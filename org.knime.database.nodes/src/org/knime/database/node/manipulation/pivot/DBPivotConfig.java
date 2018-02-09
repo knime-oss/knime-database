@@ -53,7 +53,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.database.dialect.impl.ColumnNamePolicy;
+import org.knime.database.node.manipulation.ColumnNamePolicy;
 
 /**
  *

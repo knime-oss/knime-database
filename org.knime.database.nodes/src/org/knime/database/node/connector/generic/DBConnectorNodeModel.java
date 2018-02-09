@@ -55,13 +55,12 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.util.Version;
-import org.knime.database.DBDialect;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.impl.DefaultDriverRegistry;
+import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.node.AbstractDBConnectorNodeModel;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -96,23 +95,20 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         final DBSessionID sessionID = new DBSessionID();
         final Version sessionVersion = new Version(1, 0, 0);
         final DBType dbType =
-            DefaultDriverRegistry.getInstance().getRegisteredDBTypeBy(m_sessionSettings.getDBTypeName());
+            DefaultDBDriverRegistry.getInstance().getRegisteredDBTypeBy(m_sessionSettings.getDBTypeName());
 
-        //TODO: AP-8655: Retrieve DBDialect from the DBDialectRegistry
+        //TODO: AP-8655: Retrieve DBSQLDialect from the DBSQLDialectRegistry
         final String dialectName = m_sessionSettings.getDBDialectName();
-        final DBDialect dbDialect = DBDialect.DEFAULT.getName().equals(dialectName) ? DBDialect.DEFAULT
-            : DBDialect.SQL_92.getName().equals(dialectName) ? DBDialect.SQL_92 : null;
-
-        DBDriverWrapper driver = DefaultDriverRegistry.getInstance().getDriver(m_sessionSettings.getDriverName());
+        DBDriverWrapper driver = DefaultDBDriverRegistry.getInstance().getDriver(m_sessionSettings.getDriverName());
         if (driver == null) {
-            driver = DefaultDriverRegistry.getInstance().getLatestDriver(dbType);
+            driver = DefaultDBDriverRegistry.getInstance().getLatestDriver(dbType);
         }
         final DBConnectionProperties connectionProperties = new DBConnectionProperties(m_sessionSettings.getDBUrl(),
             m_modelAuthentication.getUserName(getCredentialsProvider()),
             m_modelAuthentication.getPassword(getCredentialsProvider()));
         final JdbcProperties jdbcProperties = new JdbcProperties(m_sessionSettings.getJdbcProperties());
         final KNIMEDBProperties knimeProperties = new KNIMEDBProperties(m_sessionSettings.getAdvancedProperties());
-        return new DefaultDBSessionInformation(dbType, dbDialect, sessionVersion, sessionID,
+        return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionID,
             driver.getDriverDefinition(), connectionProperties, knimeProperties, jdbcProperties);
     }
 

@@ -56,7 +56,7 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
+import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.URLTemplate;
 
 /**
@@ -88,7 +88,7 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
         m_toolTip = buildToolTip(driver.getDriverDefinition());
     }
 
-    private String buildToolTip(final DriverDefinition driver) {
+    private String buildToolTip(final DBDriverDefinition driver) {
         final StringBuilder sb = new StringBuilder("<html>");
         sb.append(String.format("%s : [%s]", driver.getDriverClass(), driver.getVersion()));
         final String description = driver.getDescription();

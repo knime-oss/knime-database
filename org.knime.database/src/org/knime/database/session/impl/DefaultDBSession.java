@@ -55,7 +55,6 @@ import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.core.util.Version;
-import org.knime.database.DBDialect;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.DBAgent;
@@ -74,11 +73,11 @@ import org.knime.database.connection.impl.DefaultDBConnectionManager;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.connection.transaction.impl.DefaultTransactionHandler;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
-import org.knime.database.driver.impl.DefaultDriverRegistry;
+import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -107,15 +106,15 @@ public class DefaultDBSession implements CloseableDBSession {
         m_sessionInfo = sessionInfo;
 
         final DBDriverWrapper driverWrapper =
-            DefaultDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
+            DefaultDBDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
 
         m_connectionManager = new DefaultDBConnectionManager(m_sessionInfo.getConnectionParameter(),
             m_sessionInfo.getKNIMEDBProperties(), m_sessionInfo.getJDBCProperties(), driverWrapper);
 
         final TransactionHandler transactionHandler = new DefaultTransactionHandler();
 
-        final DBAgentParameters agentParameters =
-            new DBAgentParameters(m_connectionManager, sessionInfo.getKNIMEDBProperties(), transactionHandler);
+        final DBAgentParameters agentParameters = new DBAgentParameters(m_connectionManager,
+            sessionInfo.getDialectName(), sessionInfo.getKNIMEDBProperties(), transactionHandler);
 
         final DBAgentFactory providerFactory =
             DBAgentRegistry.getInstance().getProvider(sessionInfo.getDBType(), sessionInfo.getDBVersion());
@@ -174,16 +173,24 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
-    public DBStatementManipulator getDBStatementManipulator() {
-        return m_dbAgent.getDBStatementManipulator();
+    public DBSQLDialect getDialect() {
+        return m_dbAgent.getDialect();
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public DBStatementGenerator getDBStatementGenerator() {
-        return m_dbAgent.getDBStatementGenerator();
+    public DBSQLDialectParameters getDialectParameters() {
+        return m_dbAgent.getDialectParameters();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getDialectName() {
+        return m_sessionInfo.getDialectName();
     }
 
     /**
@@ -222,14 +229,6 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
-    public DBDialect getDBDialect() {
-        return m_sessionInfo.getDBDialect();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public Version getDBVersion() {
         return m_dbAgent.getSupportedDBVersion();
     }
@@ -238,7 +237,7 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
-    public DriverDefinition getDriverDefinition() {
+    public DBDriverDefinition getDriverDefinition() {
         return m_sessionInfo.getDriverDefinition();
     }
 

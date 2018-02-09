@@ -48,7 +48,8 @@
  */
 package org.knime.database.function.aggregation.impl.functions;
 
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.function.aggregation.impl.functions.booleanoption.AbstractBooleanDBAggregationFunction;
 
 /**
@@ -96,24 +97,25 @@ public abstract class AbstractDistinctDBAggregationFunction extends AbstractBool
 
     /**
      * {@inheritDoc}
-     * 
+     *
      * @since 3.1
      */
     @Override
-    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName,
-        final String columnName) {
-        return getFunction() + "(" + (isSelected() ? "DISTINCT " : "") + manipulator.quoteIdentifier(tableName) + "."
-            + manipulator.quoteIdentifier(columnName) + ")";
+    public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
+        return getFunction() + "(" + (isSelected() ? "DISTINCT " : "")
+            + dialect.delimitIdentifier(tableName, dialectParameters) + "."
+            + dialect.delimitIdentifier(columnName, dialectParameters) + ")";
     }
 
     /**
      * {@inheritDoc}
-     * 
+     *
      * @since 3.1
      */
     @Override
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
-        final String subQuery) {
+    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
         return getFunction() + "(" + (isSelected() ? "DISTINCT (" : "") + subQuery + (isSelected() ? ")" : "") + ")";
     }
 }

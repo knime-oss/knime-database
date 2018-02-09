@@ -60,7 +60,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.DriverDefinition;
+import org.knime.database.driver.DBDriverDefinition;
 
 /**
  *
@@ -70,7 +70,7 @@ public class DBDriverSearchTree {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDriverSearchTree.class);
 
-    private final Map<DriverDefinition, DBDriverWrapper> m_driverMap = new ConcurrentHashMap<>();
+    private final Map<DBDriverDefinition, DBDriverWrapper> m_driverMap = new ConcurrentHashMap<>();
 
     /**
      * Driver information read from the extension point as a registration information source.
@@ -79,7 +79,7 @@ public class DBDriverSearchTree {
      */
     public void addDriver(final DBDriverWrapper driverWrapper) {
         Objects.requireNonNull(driverWrapper, "DriverWrapper should not be null");
-        final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
 
         if (isDriverNameRegisteredAlready(driverDefinition)) {
             LOGGER.errorWithFormat("addDriver() : driver with the name %s already exists.", driverDefinition.getName());
@@ -92,7 +92,7 @@ public class DBDriverSearchTree {
         }
     }
 
-    private boolean isDriverNameRegisteredAlready(final DriverDefinition definition) {
+    private boolean isDriverNameRegisteredAlready(final DBDriverDefinition definition) {
         return m_driverMap.keySet().stream().filter(df -> definition.getName().equals(df.getName())).findFirst()
             .isPresent();
     }
@@ -104,7 +104,7 @@ public class DBDriverSearchTree {
      * @return a registered {@link DBDriverWrapper} instance or null otherwise
      */
     public DBDriverWrapper getDriverByName(final String driverName) {
-        final Optional<DriverDefinition> driverDefinition =
+        final Optional<DBDriverDefinition> driverDefinition =
             m_driverMap.keySet().stream().filter(df -> driverName.equals(df.getName())).findFirst();
         return driverDefinition.isPresent() ? m_driverMap.get(driverDefinition.get()) : null;
     }
@@ -112,10 +112,10 @@ public class DBDriverSearchTree {
     /**
      * Searches for a driver following the rules of the Driver Lookup Tree.
      *
-     * @param definition the {@link DriverDefinition} null fields, these field correspond to *.
+     * @param definition the {@link DBDriverDefinition} null fields, these field correspond to *.
      * @return {@link DBDriverWrapper} in case of error null will be returned
      */
-    public DBDriverWrapper getDriver(final DriverDefinition definition) {
+    public DBDriverWrapper getDriver(final DBDriverDefinition definition) {
         DBDriverWrapper driver = m_driverMap.get(definition);
         if (driver == null) {
             driver = getDriverByName(definition);
@@ -128,9 +128,9 @@ public class DBDriverSearchTree {
         return driver;
     }
 
-    private DBDriverWrapper getDriverByName(final DriverDefinition definition) {
+    private DBDriverWrapper getDriverByName(final DBDriverDefinition definition) {
         DBDriverWrapper driver = null;
-        final Optional<DriverDefinition> definitionByName =
+        final Optional<DBDriverDefinition> definitionByName =
             m_driverMap.keySet().stream().filter(df -> definition.getName().equals(df.getName())).findFirst();
         if (definitionByName.isPresent()) {
             if (isDefinitionsEqualByTypeAndDriverClass(definition, definitionByName.get())) {
@@ -145,20 +145,20 @@ public class DBDriverSearchTree {
         return driver;
     }
 
-    private boolean isDefinitionsEqualByTypeAndDriverClass(final DriverDefinition definition,
-        final DriverDefinition definitionByName) {
+    private boolean isDefinitionsEqualByTypeAndDriverClass(final DBDriverDefinition definition,
+        final DBDriverDefinition definitionByName) {
         return definition.getDBType().equals(definitionByName.getDBType())
             && definition.getDriverClass().equals(definitionByName.getDriverClass());
     }
 
-    private DBDriverWrapper getDriverWhenDriverNameNotFound(final DriverDefinition definition) {
-        final List<DriverDefinition> definitionsByTypeAndDriverClass =
+    private DBDriverWrapper getDriverWhenDriverNameNotFound(final DBDriverDefinition definition) {
+        final List<DBDriverDefinition> definitionsByTypeAndDriverClass =
             getDriverDefinitionBy(definition.getDBType(), definition.getDriverClass());
         final Version version = definition.getVersion();
         DBDriverWrapper driver = null;
         if (!definitionsByTypeAndDriverClass.isEmpty()) {
 
-            final DriverDefinition definitionWithSameVersion = definitionsByTypeAndDriverClass.stream()
+            final DBDriverDefinition definitionWithSameVersion = definitionsByTypeAndDriverClass.stream()
                 .filter(df -> version.equals(df.getVersion())).findFirst().orElse(null);
             if (definitionWithSameVersion != null) {
                 driver = m_driverMap.get(definitionWithSameVersion);
@@ -176,7 +176,7 @@ public class DBDriverSearchTree {
         return driver;
     }
 
-    private List<DriverDefinition> getDriverDefinitionBy(final DBType type, final String driverClass) {
+    private List<DBDriverDefinition> getDriverDefinitionBy(final DBType type, final String driverClass) {
         return m_driverMap.keySet().stream()
             .filter(df -> type.equals(df.getDBType()) && driverClass.equals(df.getDriverClass()))
             .collect(Collectors.toList());
@@ -184,7 +184,7 @@ public class DBDriverSearchTree {
 
     /**
      * @param type the {@link DBType}
-     * @return all {@link DriverDefinition}s that are compatible with the given {@link DBType}
+     * @return all {@link DBDriverDefinition}s that are compatible with the given {@link DBType}
      */
     public List<DBDriverWrapper> getDrivers(final DBType type) {
         Objects.requireNonNull(type, "The DBType should not be NULL");
@@ -197,7 +197,7 @@ public class DBDriverSearchTree {
 
     /**
      * @param type the {@link DBType}
-     * @return the {@link DriverDefinition} with the highest version that is compatible with the given {@link DBType}
+     * @return the {@link DBDriverDefinition} with the highest version that is compatible with the given {@link DBType}
      */
     public DBDriverWrapper getLatestDriver(final DBType type) {
         Objects.requireNonNull(type, "The DBType should not be NULL");

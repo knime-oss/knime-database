@@ -42,7 +42,7 @@ public interface DBMetadataProvider {
 
     /**
      * Fetch the metadata from the database.
-     * 
+     *
      * @param executionMonitor
      * @return the {@link DBMetadata}
      *

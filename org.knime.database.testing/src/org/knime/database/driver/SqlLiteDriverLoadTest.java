@@ -43,7 +43,7 @@ public class SqlLiteDriverLoadTest extends AbstractDriverLoadTest {
         final DBDriverWrapper driverWrapper = driverWrappers.get(0);
         assertThat(driverWrapper, notNullValue());
         assertThat(driverWrapper.getDriver(), notNullValue());
-        final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
         assertThat(driverDefinition.getName(), containsString("SQLite"));
         assertThat(driverDefinition.getVersion(), is(new Version(3, 8, 0)));
         assertThat(driverDefinition.getDriverClass(), is("org.sqlite.JDBC"));

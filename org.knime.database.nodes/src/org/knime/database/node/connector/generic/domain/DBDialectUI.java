@@ -63,7 +63,7 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
     private final String m_description;
 
     /**
-     * @param dbDialect the {@link DBDialect}
+     * @param dbDialect the {@link DBSQLDialect}
      */
     public DBDialectUI(final DBDialect dbDialect) {
         Objects.requireNonNull(dbDialect, "dbDialect must not be null");

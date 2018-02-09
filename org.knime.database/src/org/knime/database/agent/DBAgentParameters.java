@@ -62,18 +62,22 @@ public class DBAgentParameters {
 
     private final ConnectionProvider m_connectionProvider;
 
+    private final String m_dialectName;
+
     private final KNIMEDBProperties m_knimedbProperties;
 
     private final TransactionHandler m_transactionHandler;
 
     /**
      * @param connectionProvider {@link ConnectionProvider}
+     * @param dialectName {@link String}
      * @param knimedbProperties {@link KNIMEDBProperties}
      * @param transactionHandler {@link TransactionHandler}
      */
-    public DBAgentParameters(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final TransactionHandler transactionHandler) {
+    public DBAgentParameters(final ConnectionProvider connectionProvider, final String dialectName,
+        final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler) {
         m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
+        m_dialectName = Objects.requireNonNull(dialectName, "dialectName");
         m_knimedbProperties = Objects.requireNonNull(knimedbProperties, "knimedbProperties");
         m_transactionHandler = Objects.requireNonNull(transactionHandler, "transactionHandler");
     }
@@ -83,6 +87,13 @@ public class DBAgentParameters {
      */
     public ConnectionProvider getConnectionProvider() {
         return m_connectionProvider;
+    }
+
+    /**
+     * @return the name of the chosen dialect.
+     */
+    public String getDialectName() {
+        return m_dialectName;
     }
 
     /**

@@ -61,7 +61,7 @@ import org.knime.database.connection.JdbcProperties;
  */
 public class DBDriverWrapper implements DBDriverProperties {
 
-    private final DriverDefinition m_driverDefinition;
+    private final DBDriverDefinition m_driverDefinition;
 
     private final Driver m_driver;
 
@@ -79,7 +79,7 @@ public class DBDriverWrapper implements DBDriverProperties {
      * @param jdbcProperties - the JDBC properties
      * @param urlTemplates
      */
-    public DBDriverWrapper(final DriverDefinition driverDefinition, final Driver driver,
+    public DBDriverWrapper(final DBDriverDefinition driverDefinition, final Driver driver,
         final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties,
         final URLTemplates urlTemplates) {
         validateInputParameters(driverDefinition, driver, knimedbProperties, jdbcProperties, urlTemplates);
@@ -90,7 +90,7 @@ public class DBDriverWrapper implements DBDriverProperties {
         m_urlTemplates = urlTemplates;
     }
 
-    private void validateInputParameters(final DriverDefinition driverDefinition, final Driver driver,
+    private void validateInputParameters(final DBDriverDefinition driverDefinition, final Driver driver,
         final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties,
         final URLTemplates urlTemplates) {
         Objects.requireNonNull(driverDefinition);
@@ -103,9 +103,9 @@ public class DBDriverWrapper implements DBDriverProperties {
     /**
      * Gets the driver definition data member.
      *
-     * @return {@link DriverDefinition} - the description of the driver
+     * @return {@link DBDriverDefinition} - the description of the driver
      */
-    public DriverDefinition getDriverDefinition() {
+    public DBDriverDefinition getDriverDefinition() {
         return m_driverDefinition;
     }
 

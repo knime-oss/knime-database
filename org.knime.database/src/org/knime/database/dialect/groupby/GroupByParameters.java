@@ -19,6 +19,8 @@
 package org.knime.database.dialect.groupby;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.function.BiFunction;
 
 import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
@@ -43,7 +45,7 @@ public class GroupByParameters {
 
     private final List<Pair<String, DBAggregationFunction>> m_aggregationValues;
 
-    private final GroupByColumnNameGenerator m_colNameGenerator;
+    private final BiFunction<String, DBAggregationFunction, String> m_columnNameCreator;
 
     /**
      * Constructor for class GroupByParameters.
@@ -54,12 +56,12 @@ public class GroupByParameters {
      * @param addCountStar
      * @param countStarColumnName
      * @param aggregationValues
-     * @param colNameGenerator
+     * @param columnNameCreator
      */
     public GroupByParameters(final SQLQuery query, final DefaultDBTable tableName, final List<String> groupByColumns,
         final boolean addCountStar, final String countStarColumnName,
         final List<Pair<String, DBAggregationFunction>> aggregationValues,
-        final GroupByColumnNameGenerator colNameGenerator) {
+        final BiFunction<String, DBAggregationFunction, String> columnNameCreator) {
 
         m_query = query;
         m_tableName = tableName;
@@ -67,7 +69,7 @@ public class GroupByParameters {
         m_addCountStar = addCountStar;
         m_countStarColumnName = countStarColumnName;
         m_aggregationValues = aggregationValues;
-        m_colNameGenerator = colNameGenerator;
+        m_columnNameCreator = Objects.requireNonNull(columnNameCreator, "columnNameCreator");
     }
 
     /**
@@ -113,10 +115,12 @@ public class GroupByParameters {
     }
 
     /**
-     * @return the colNameGenerator
+     * Gets the {@linkplain BiFunction name creator} for columns that contain the results of function invocations.
+     *
+     * @return the {@linkplain BiFunction column name creator} to use when functions are applied.
      */
-    public GroupByColumnNameGenerator getColNameGenerator() {
-        return m_colNameGenerator;
+    public BiFunction<String, DBAggregationFunction, String> getColumnNameCreator() {
+        return m_columnNameCreator;
     }
 
 }

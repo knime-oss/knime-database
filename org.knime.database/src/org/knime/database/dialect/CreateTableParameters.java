@@ -62,7 +62,7 @@ public final class CreateTableParameters {
 
     private final DBColumn[] m_columns;
 
-    private final DBKey[] m_keys;
+    private final DBUniqueConstraint[] m_uniqueConstraints;
 
     private final boolean m_temporary;
 
@@ -75,21 +75,23 @@ public final class CreateTableParameters {
      *
      * @param table table name to create
      * @param columns columns of the table
-     * @param keys keys of the table
+     * @param uniqueConstraints the unique constraints of the table.
      * @return new instance of Builder
      */
-    public static Builder builder(final DefaultDBTable table, final DBColumn[] columns, final DBKey[] keys) {
-        return new Builder(table, columns, keys);
+    public static Builder builder(final DefaultDBTable table, final DBColumn[] columns,
+        final DBUniqueConstraint[] uniqueConstraints) {
+        return new Builder(table, columns, uniqueConstraints);
     }
 
-    private CreateTableParameters(final DefaultDBTable table, final DBColumn[] columns, final DBKey[] keys,
-        final boolean temporary, final boolean ifNotExists, final String additionalSQLStatement) {
+    private CreateTableParameters(final DefaultDBTable table, final DBColumn[] columns,
+        final DBUniqueConstraint[] uniqueConstraints, final boolean temporary, final boolean ifNotExists,
+        final String additionalSQLStatement) {
         if (columns == null || columns.length == 0) {
             throw new IllegalArgumentException("At least one column must be defined");
         }
         m_table = table;
         m_columns = columns;
-        m_keys = keys;
+        m_uniqueConstraints = uniqueConstraints;
         m_temporary = temporary;
         m_ifNotExists = ifNotExists;
         m_additionalSQLStatement = additionalSQLStatement;
@@ -110,10 +112,10 @@ public final class CreateTableParameters {
     }
 
     /**
-     * @return keys of the table
+     * @return the unique constraints of the table.
      */
-    public DBKey[] getKeys() {
-        return m_keys;
+    public DBUniqueConstraint[] getUniqueConstraints() {
+        return m_uniqueConstraints;
     }
 
     /**
@@ -148,7 +150,7 @@ public final class CreateTableParameters {
 
         private final DBColumn[] m_columns;
 
-        private final DBKey[] m_keys;
+        private final DBUniqueConstraint[] m_uniqueConstraints;
 
         private boolean m_temporary;
 
@@ -156,10 +158,11 @@ public final class CreateTableParameters {
 
         private String m_additionalSQLStatement;
 
-        private Builder(final DefaultDBTable table, final DBColumn[] columns, final DBKey[] keys) {
+        private Builder(final DefaultDBTable table, final DBColumn[] columns,
+            final DBUniqueConstraint[] uniqueConstraints) {
             m_table = table;
             m_columns = columns;
-            m_keys = keys;
+            m_uniqueConstraints = uniqueConstraints;
         }
 
         /**
@@ -193,7 +196,7 @@ public final class CreateTableParameters {
          * @return immutable instance of {link@ CreateTableParameters}
          */
         public CreateTableParameters build() {
-            return new CreateTableParameters(m_table, m_columns, m_keys, m_temporary, m_ifNotExists,
+            return new CreateTableParameters(m_table, m_columns, m_uniqueConstraints, m_temporary, m_ifNotExists,
                 m_additionalSQLStatement);
         }
 

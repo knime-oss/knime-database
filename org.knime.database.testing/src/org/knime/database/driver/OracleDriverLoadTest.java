@@ -44,7 +44,7 @@ public class OracleDriverLoadTest extends AbstractDriverLoadTest {
 
         // then
         assertThat(latestDriver, CoreMatchers.notNullValue());
-        final DriverDefinition driverDefinition = latestDriver.getDriverDefinition();
+        final DBDriverDefinition driverDefinition = latestDriver.getDriverDefinition();
         assertThat(driverDefinition.getName(), containsString("ojdbc7"));
         assertThat(driverDefinition.getVersion(), is(new Version(12, 1, 0)));
         assertThat(driverDefinition.getDriverClass(), is("oracle.jdbc.driver.OracleDriver"));

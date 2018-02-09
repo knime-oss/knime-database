@@ -48,6 +48,9 @@
  */
 package org.knime.database.node.connector.generic;
 
+import java.util.Optional;
+
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
@@ -57,8 +60,11 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.Authe
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
+import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.node.AbstractDBConnectorNodeModel;
@@ -94,20 +100,44 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
 
         final DBSessionID sessionID = new DBSessionID();
         final Version sessionVersion = new Version(1, 0, 0);
-        final DBType dbType =
-            DefaultDBDriverRegistry.getInstance().getRegisteredDBTypeBy(m_sessionSettings.getDBTypeName());
+        final DBType dbType = DBAgentRegistry.getInstance().getRegisteredDBType(m_sessionSettings.getDBType()).get();
 
-        //TODO: AP-8655: Retrieve DBSQLDialect from the DBSQLDialectRegistry
-        final String dialectName = m_sessionSettings.getDBDialectName();
-        DBDriverWrapper driver = DefaultDBDriverRegistry.getInstance().getDriver(m_sessionSettings.getDriverName());
+        final String settingsDialect = m_sessionSettings.getDialect();
+        final Optional<DBSQLDialect> dialect = DBSQLDialectRegistry.getInstance().getDialect(settingsDialect);
+        final String dialectName;
+        if (dialect.isPresent()) {
+            dialectName = dialect.get().getName();
+        } else {
+            dialectName = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(dbType).getName();
+
+            if (StringUtils.isNotEmpty(settingsDialect)) {
+                setWarningMessage("The selected SQL dialect could not be found and the default is used instead.");
+                LOGGER.warnWithFormat(
+                    "The selected SQL dialect [%s] could not be found and the default [%s] is used instead.",
+                    settingsDialect, dialectName);
+            }
+        }
+
+        final String sessionsDriver = m_sessionSettings.getDriver();
+        DBDriverWrapper driver = DefaultDBDriverRegistry.getInstance().getDriver(sessionsDriver);
         if (driver == null) {
             driver = DefaultDBDriverRegistry.getInstance().getLatestDriver(dbType);
+
+            if (StringUtils.isNotEmpty(sessionsDriver)) {
+                setWarningMessage("The selected driver could not be found and the latest "
+                    + "for the chosen database type is used instead.");
+                LOGGER.warnWithFormat(
+                    "The selected driver [%s] could not be found and the latest [%s] is used instead.", sessionsDriver,
+                    driver.getDriverDefinition().getName());
+            }
         }
+
         final DBConnectionProperties connectionProperties = new DBConnectionProperties(m_sessionSettings.getDBUrl(),
             m_modelAuthentication.getUserName(getCredentialsProvider()),
             m_modelAuthentication.getPassword(getCredentialsProvider()));
         final JdbcProperties jdbcProperties = new JdbcProperties(m_sessionSettings.getJdbcProperties());
         final KNIMEDBProperties knimeProperties = new KNIMEDBProperties(m_sessionSettings.getAdvancedProperties());
+
         return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionID,
             driver.getDriverDefinition(), connectionProperties, knimeProperties, jdbcProperties);
     }

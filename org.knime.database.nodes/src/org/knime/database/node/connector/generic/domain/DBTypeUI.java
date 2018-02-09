@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   11 нояб. 2017 г. (viktor): created
+ *   11 пїЅпїЅпїЅпїЅ. 2017 пїЅ. (viktor): created
  */
 package org.knime.database.node.connector.generic.domain;
 
@@ -60,6 +60,8 @@ import org.knime.database.DBType;
  */
 public class DBTypeUI implements Comparable<DBTypeUI> {
 
+    private final DBType m_dbType;
+
     private final String m_name;
 
     private final String m_description;
@@ -70,10 +72,17 @@ public class DBTypeUI implements Comparable<DBTypeUI> {
      * @param dbType the {@link DBType}
      */
     public DBTypeUI(final DBType dbType) {
-        Objects.requireNonNull(dbType, "dbType must not be null");
+        m_dbType = Objects.requireNonNull(dbType, "dbType");
         m_name = dbType.getName();
         final String description = dbType.getDescription();
         m_description = StringUtils.isBlank(description) ? m_name : description;
+    }
+
+    /**
+     * @return the dbType
+     */
+    public DBType getDbType() {
+        return m_dbType;
     }
 
     /**

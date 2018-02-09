@@ -185,10 +185,7 @@ public class DBSessionInternalsSerializer {
             final Version sessionVersion = new Version(sessionConfig.getString(KEY_SESSION_VERSION));
             final DBType dbType =
                 new DBType(sessionConfig.getString(KEY_DB_TYPE_NAME), sessionConfig.getString(KEY_DB_TYPE_DESCRIPTION));
-
-            //TODO: AP-8655: Remove default values
-            final String dialectName = sessionConfig.getString(KEY_DB_DIALECT_NAME, "default");
-
+            final String dialectName = sessionConfig.getString(KEY_DB_DIALECT_NAME);
             final String dbUrl = sessionConfig.getString(KEY_DB_URL);
             final String user = sessionConfig.getString(KEY_DB_USER);
             final String password = sessionConfig.getPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY);

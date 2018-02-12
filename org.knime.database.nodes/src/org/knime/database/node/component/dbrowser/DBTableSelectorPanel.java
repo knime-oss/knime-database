@@ -116,8 +116,8 @@ public class DBTableSelectorPanel extends JPanel {
         m_dbMetadataProvider = dbMetadataProvider;
         m_executionMonitor = new ExecutionMonitor();
 
-        m_tableField = new JTextField();
-        m_schemaField = new JTextField();
+        m_tableField = new JTextField(25);
+        m_schemaField = new JTextField(25);
 
         final GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 3, 5, 5);

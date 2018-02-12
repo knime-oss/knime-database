@@ -4,34 +4,35 @@
     xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd">
     <name>DB Table Selector</name>
     <shortDescription>
-        Database table selector node.
+        Database table selector node allows to select a table or view.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            This node takes a database connection as input and allows selecting a table based on the incoming database 
-            JDBC connection. The node outputs the incoming connection together with the query which can later on be used
-            in subsequent database manipulation nodes.
+            This node takes a database connection as input and allows selecting a table or view based on the 
+            incoming database connection. The node outputs the incoming connection together with the query referencing
+            the selected table or view which can be used in subsequent database nodes.
         </intro>
 
-        <option name="Options">
-                Type Schema name and Table name, or click on <i>Select a Table</i> and select a table or a view 
-                from the pop up window.
+        <option name="Schema">
+            The optional database schema name.
         </option>
-    
-        <option name="Database Metadata Browser">
-                At first opening it fetches from database then it holds the previously loaded metadata. 
-                Click <i>refresh</i> to refetch data from database.
-                The data is grouped by type. By clicking to an entity it shows contained elements. 
-                To select a table or view select the name and click <i>Ok</i> or double click to the element. 
-                Write something to search input and click <i>Search</i> to search with filtering. 
-                To reset searching click <i>reset</i>.
+        <option name="Table">
+            The table or view name.
+        </option>
+        <option name="Select a table">
+            Click on the button to open the Database Metadata Browser which allows you to browse the database
+            metadata and to select a table or view. At first opening it fetches the metadata from the database and
+            caches it for subsequent use. Click the <i>Refresh</i> button to re-fetch the metadata from the database.
+            The data is grouped by type. By clicking on an entity it shows contained elements. 
+            To select a table or view select the name and click <i>OK</i> or double click the element. 
+            To search for a particular table or view name enter the name or parts of the name into the search field and 
+            click <i>Search</i>. The drop down box allows you to further narrow down the result by type e.g. schema 
+            or table. To reset the search filter click <i>Reset</i>.
         </option>
     </fullDescription>
     <ports>
-        <inPort index="0" name="Database Connection">Database Connection</inPort>
-        <outPort index="0" name="A database connection with an initial table">
-            A database connection with an initial table
-        </outPort>
+        <inPort index="0" name="DB Connection">DB Connection</inPort>
+        <outPort index="0" name="DB Data"> DB Data referencing the selected table</outPort>
     </ports>
 </knimeNode>

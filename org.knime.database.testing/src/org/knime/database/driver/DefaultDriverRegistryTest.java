@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 import org.junit.Assert;
 import org.junit.Test;
 import org.knime.database.DBType;
-import org.knime.database.driver.impl.DefaultDriverRegistry;
+import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 
 @SuppressWarnings("javadoc")
 public class DefaultDriverRegistryTest {
@@ -38,7 +38,7 @@ public class DefaultDriverRegistryTest {
     @SuppressWarnings("boxing")
     public void canRetrieveRegisteredDBTypes() {
         // given
-        final DefaultDriverRegistry driverRegistry = DefaultDriverRegistry.getInstance();
+        final DefaultDBDriverRegistry driverRegistry = DefaultDBDriverRegistry.getInstance();
 
         // when
         final List<DBType> dbTypes = driverRegistry.getRegisteredDBTypes();

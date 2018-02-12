@@ -47,7 +47,7 @@ public class H2DriverLoadTest extends AbstractDriverLoadTest {
         final DBDriverWrapper driverWrapper = driverWrappers.get(0);
         assertThat(driverWrapper, notNullValue());
         assertThat(driverWrapper.getDriver(), notNullValue());
-        final DriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
         assertThat(driverDefinition.getName(), containsString("H2"));
         assertThat(driverDefinition.getVersion(), is(new Version(1, 4, 0)));
         assertThat(driverDefinition.getDriverClass(), is("org.h2.Driver"));

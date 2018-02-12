@@ -51,6 +51,6 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
      * Register default DB Session for testing purpose
      */
     protected void registerDBSession() {
-        DBHelper.registerDBSession();
+        DBHelper.registerDefaultDBSession();
     }
 }

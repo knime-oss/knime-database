@@ -24,10 +24,6 @@ import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DefaultDBAgent;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
-import org.knime.database.dialect.pivot.PivotStatementGenerator;
 
 /**
  *
@@ -56,17 +52,7 @@ public class MSSQLServerAgentFactory implements DBAgentFactory {
      */
     @Override
     public DBAgent createAgent(final DBAgentParameters agentParameters) {
-        final DefaultDBAgent.Builder builder =
-            DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters);
-
-        final DBStatementManipulator statementManipulator =
-            new MSSQLServerStatementManipulator(agentParameters.getKnimedbProperties());
-        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-        final DBStatementGenerator statementGenerator =
-            new MSSQLServerStatementGenerator(statementManipulator, pivotStatementGenerator);
-
-        return builder.withDbStatementManipulator(statementManipulator).withDbStatementGenerator(statementGenerator)
-            .build();
+        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters).build();
     }
 
 }

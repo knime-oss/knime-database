@@ -24,12 +24,6 @@ import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DefaultDBAgent;
-import org.knime.database.dialect.DBStatementGenerator;
-import org.knime.database.dialect.DBStatementManipulator;
-import org.knime.database.dialect.impl.DefaultDBStatementGenerator;
-import org.knime.database.dialect.impl.DefaultDBStatementManipulator;
-import org.knime.database.dialect.impl.pivot.CasePivotStatementGenerator;
-import org.knime.database.dialect.pivot.PivotStatementGenerator;
 
 /**
  *
@@ -58,15 +52,7 @@ public class H2AgentFactory implements DBAgentFactory {
      */
     @Override
     public DBAgent createAgent(final DBAgentParameters agentParameters) {
-
-        final DBStatementManipulator statementManipulator =
-            new DefaultDBStatementManipulator(agentParameters.getKnimedbProperties());
-        final PivotStatementGenerator pivotStatementGenerator = new CasePivotStatementGenerator();
-        final DBStatementGenerator statementGenerator =
-            new DefaultDBStatementGenerator(statementManipulator, pivotStatementGenerator);
-
-        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters)
-            .withDbStatementGenerator(statementGenerator).build();
+        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters).build();
     }
 
 }

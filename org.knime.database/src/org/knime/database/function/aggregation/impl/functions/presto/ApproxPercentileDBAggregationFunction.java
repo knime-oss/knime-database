@@ -69,7 +69,8 @@ import org.knime.core.node.defaultnodesettings.DialogComponentNumberEdit;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 
@@ -301,12 +302,13 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
      * {@inheritDoc}
      */
     @Override
-    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName,
-        final String columnName) {
+    public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
         StringBuilder builder = new StringBuilder();
         builder.append(getLabel());
         builder.append(
-            "(" + manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(columnName) + ", ");
+            "(" + dialect.delimitIdentifier(tableName, dialectParameters) + "."
+                + dialect.delimitIdentifier(columnName, dialectParameters) + ", ");
         if (m_useWeightModel.getBooleanValue()) {
             builder.append(m_weightModel.getIntValue() + ", ");
         }
@@ -322,8 +324,8 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
      * {@inheritDoc}
      */
     @Override
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
-        final String subQuery) {
+    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
         StringBuilder builder = new StringBuilder();
         builder.append(getLabel());
         builder.append("((" + subQuery + "), ");

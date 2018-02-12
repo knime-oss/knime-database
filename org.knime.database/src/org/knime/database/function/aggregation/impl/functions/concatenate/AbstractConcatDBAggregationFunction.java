@@ -27,7 +27,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
@@ -63,9 +64,9 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
      * @since 3.1
      */
     @Override
-    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName,
-        final String colName) {
-        return getFunction() + "(" + tableName + "." + manipulator.quoteIdentifier(colName) + ", "
+    public String getSQLFragment(final String tableName, final String colName, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
+        return getFunction() + "(" + tableName + "." + dialect.delimitIdentifier(colName, dialectParameters) + ", "
             + quoteSeparator(getSettings().getSeparator()) + ")";
     }
 
@@ -75,8 +76,8 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
      * @since 3.1
      */
     @Override
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
-        final String subQuery) {
+    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
         return getFunction() + "((" + subQuery + "), " + quoteSeparator(getSettings().getSeparator()) + ")";
     }
 

@@ -2,11 +2,11 @@
 <?eclipse version="3.4"?>
 <plugin>
 
-   <extension
-         point="org.knime.database.DBAgentProvider">
-      <DBAgent
-            ProviderClass="org.knime.database.extension.db2.DB2AgentFactory">
-      </DBAgent>
+   <extension point="org.knime.database.Agent">
+      <Agent factory="org.knime.database.extension.db2.Db2AgentFactory"/>
+   </extension>
+   <extension point="org.knime.database.SQLDialect">
+      <SQLDialect implementation="org.knime.database.extension.db2.dialect.Db2DBSQLDialect"/>
    </extension>
 
 </plugin>

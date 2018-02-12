@@ -55,7 +55,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.database.dialect.DBStatementManipulator;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
@@ -71,10 +72,10 @@ public abstract class NoSettingsDBAggregationFunction implements DBAggregationFu
      * {@inheritDoc}
      */
     @Override
-    public String getSQLFragment(final DBStatementManipulator manipulator, final String tableName,
-        final String columnName) {
-        return getSQLFragment4SubQuery(manipulator, tableName,
-            manipulator.quoteIdentifier(tableName) + "." + manipulator.quoteIdentifier(columnName));
+    public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
+        return getSQLFragment4SubQuery(tableName, dialect.delimitIdentifier(tableName, dialectParameters) + "."
+            + dialect.delimitIdentifier(columnName, dialectParameters), dialect, dialectParameters);
     }
 
     /**
@@ -83,8 +84,8 @@ public abstract class NoSettingsDBAggregationFunction implements DBAggregationFu
      * @since 3.1
      */
     @Override
-    public String getSQLFragment4SubQuery(final DBStatementManipulator manipulator, final String tableName,
-        final String subQuery) {
+    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect,
+        final DBSQLDialectParameters dialectParameters) {
         return getLabel() + "(" + subQuery + ")";
     }
 

@@ -18,7 +18,7 @@
 
 package org.knime.database.driver;
 
-import org.knime.database.driver.impl.DefaultDriverRegistry;
+import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.testing.framework.AbstractTest;
 
 /**
@@ -27,6 +27,6 @@ import org.knime.database.testing.framework.AbstractTest;
  */
 public class AbstractDriverLoadTest extends AbstractTest {
 
-    protected static final DriverRegistry DRIVER_REGISTRY = DefaultDriverRegistry.getInstance();
+    protected static final DBDriverRegistry DRIVER_REGISTRY = DefaultDBDriverRegistry.getInstance();
 
 }

@@ -16,7 +16,6 @@ import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.DBRowOutput;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
@@ -95,10 +94,7 @@ public class DBReaderDBTest extends AbstractDBTest {
         final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
         final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
-        // when
-        try (final DBRowOutput dbRowOutput = dbReader.readTable(m_executionMonitor, sqlQuery, blobFactory, db2KNIMETypeConverterFactories)) {
-
-            // then
+        final ReaderFunction<List<String>> function = dbRowOutput -> {
             final List<String> dataRowList = new ArrayList<>();
 
             dbRowOutput.hasNext();
@@ -110,9 +106,15 @@ public class DBReaderDBTest extends AbstractDBTest {
             }
 
             dbRowOutput.hasNext();
+            return dataRowList;
+        };
 
-            Assert.assertThat(dataRowList, CoreMatchers.hasItems("John", "Sarah"));
-        }
+        // when
+        final List<String> dataRowList = dbReader.readTable(function, m_executionMonitor, sqlQuery, blobFactory, db2KNIMETypeConverterFactories);
+
+        // then
+
+        Assert.assertThat(dataRowList, CoreMatchers.hasItems("John", "Sarah"));
 
     }
 

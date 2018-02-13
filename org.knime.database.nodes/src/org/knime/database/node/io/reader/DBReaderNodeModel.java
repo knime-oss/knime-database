@@ -68,8 +68,8 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.DBDataObject;
-import org.knime.database.DBRowOutput;
 import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
+import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.DBNodeModel;
@@ -180,9 +180,7 @@ public class DBReaderNodeModel extends DBNodeModel {
             }
         }
 
-        exec.setMessage("Execute query...");
-        try (final DBRowOutput rowOutput =
-            dbSession.getDBReader().readTable(exec, data.getQuery(), new BinaryObjectCellFactory(exec), converters);) {
+        final ReaderFunction<BufferedDataTable> function = rowOutput -> {
             exec.setMessage("Reading rows from db...");
             final BufferedDataContainer container = exec.createDataContainer(rowOutput.getKNIMETableSpec());
             long counter = 0;
@@ -191,8 +189,15 @@ public class DBReaderNodeModel extends DBNodeModel {
                 exec.setMessage(++counter + " rows read from db");
             }
             container.close();
-            return new PortObject[]{container.getTable()};
-        }
+            return container.getTable();
+        };
+
+        exec.setMessage("Execute query...");
+
+        final BufferedDataTable table = dbSession.getDBReader().readTable(function, exec, data.getQuery(),
+            new BinaryObjectCellFactory(exec), converters);
+
+        return new PortObject[]{table};
     }
 
     /**

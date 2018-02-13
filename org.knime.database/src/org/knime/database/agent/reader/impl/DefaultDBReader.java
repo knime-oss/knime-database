@@ -32,6 +32,7 @@ import org.knime.database.DBRowOutput;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
@@ -60,19 +61,20 @@ public class DefaultDBReader implements DBReader {
     /**
      * {@inheritDoc}
      */
-    @SuppressWarnings("resource") // the connection is closed in DefaultDBRowOutput
     @Override
-    public DBRowOutput readTable(final ExecutionMonitor exec, final SQLQuery query,
+    public <R> R readTable(final ReaderFunction<R> function, final ExecutionMonitor exec, final SQLQuery query,
         final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory... converterFactories)
         throws CanceledExecutionException, SQLException, IOException {
 
         exec.checkCanceled();
 
-        Connection connection = m_connectionProvider.getConnection();
-        Statement stmt = connection.createStatement();
-        ResultSet rs = stmt.executeQuery(query.getQuery());
+        try (Connection connection = m_connectionProvider.getConnection();
+                Statement stmt = connection.createStatement();
+                ResultSet rs = stmt.executeQuery(query.getQuery());
+                DBRowOutput result = readResult(exec, rs, blobFactory, converterFactories)) {
+            return function.apply(result);
+        }
 
-        return readResult(exec, rs, blobFactory, converterFactories);
     }
 
     /**

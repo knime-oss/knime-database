@@ -51,6 +51,7 @@ package org.knime.database.datatype.converter.registry.impl;
 import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -359,7 +360,7 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
     @Override
     public List<DataType> getKNIMETypeList(final DataTableSpec spec) {
 
-        final List<DataType> basicTypes = (List<DataType>)DataTypeRegistry.getInstance().availableDataTypes();
+        final Collection<DataType> basicTypes = DataTypeRegistry.getInstance().availableDataTypes();
 
         final Set<DataType> types = new HashSet<>(basicTypes);
         for (DataType type : basicTypes) {

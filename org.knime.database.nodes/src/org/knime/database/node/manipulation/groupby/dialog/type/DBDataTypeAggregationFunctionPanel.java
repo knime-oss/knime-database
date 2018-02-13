@@ -46,7 +46,6 @@
 package org.knime.database.node.manipulation.groupby.dialog.type;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -83,8 +82,10 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  * @author Tobias Koetter, University of Konstanz
  */
 public class DBDataTypeAggregationFunctionPanel extends
-    AbstractDBAggregationPanel<DBAggregationFunction, DBDataTypeAggregationFunctionTableModel,
-    DBDataTypeAggregationFunctionRow, DataType> {
+      AbstractDBAggregationPanel<DBAggregationFunction,
+      DBDataTypeAggregationFunctionTableModel,
+      DBDataTypeAggregationFunctionRow,
+      DataType> {
 
     /** This field holds all columns of the input table. */
     private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
@@ -235,12 +236,11 @@ public class DBDataTypeAggregationFunctionPanel extends
      */
     private List<DataType> getTypeList(final DataTableSpec spec) {
 
-        final List<DataType> types = (List<DataType>)DataTypeRegistry.getInstance().availableDataTypes();
+        final Collection<DataType> types = DataTypeRegistry.getInstance().availableDataTypes();
         if (spec != null) {
             spec.stream().map(DataColumnSpec::getType).filter(t -> !types.contains(t)).forEach(types::add);
         }
-        Collections.sort(types, DataTypeNameSorter.getInstance());
-        return types;
+        return types.stream().sorted(DataTypeNameSorter.getInstance()).collect(Collectors.toList());
     }
 
     /**

@@ -26,6 +26,8 @@ import java.sql.Driver;
 import java.util.List;
 import java.util.Properties;
 
+import org.hamcrest.Matchers;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -56,6 +58,43 @@ public class DBDriverSearchTreeTest {
     @Before
     public void createDBDriverSearchTree() {
         m_dBDriverSearchTree = new DBDriverSearchTree();
+    }
+
+    @Test
+    public void canReturnDriversByDBType() {
+        // given
+        final DBType dbType = new DBType("DBTYPE_1");
+        final DBDriverWrapper driverWrapper = createDriverWrapper("DEFINITION_NAME_1", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", dbType);
+        m_dBDriverSearchTree.addDriver(driverWrapper);
+
+        // when
+        final List<DBDriverWrapper> drivers = m_dBDriverSearchTree.getDrivers(dbType);
+
+        // then
+        Assert.assertThat(drivers, Matchers.notNullValue());
+        Assert.assertThat(drivers, Matchers.hasSize(1));
+        Assert.assertThat(drivers.get(0), Matchers.equalTo(driverWrapper));
+    }
+
+    @Test
+    public void canReturnAllDriversForDefaultDBType() {
+        // given
+        final DBType dbType1 = new DBType("DBTYPE_1");
+        final DBDriverWrapper driverWrapper1 = createDriverWrapper("DEFINITION_NAME_1", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", dbType1);
+
+        final DBType dbType2 = new DBType("DBTYPE_2");
+        final DBDriverWrapper driverWrapper2 = createDriverWrapper("DEFINITION_NAME_2", new Version(1, 2, 0), "DRIVER_CLASS_NAME_2", dbType2);
+
+        m_dBDriverSearchTree.addDriver(driverWrapper1);
+        m_dBDriverSearchTree.addDriver(driverWrapper2);
+
+        // when
+        final List<DBDriverWrapper> drivers = m_dBDriverSearchTree.getDrivers(DBType.DEFAULT);
+
+        // then
+        Assert.assertThat(drivers, Matchers.notNullValue());
+        Assert.assertThat(drivers, Matchers.hasSize(2));
+        Assert.assertThat(drivers, Matchers.containsInAnyOrder(driverWrapper1, driverWrapper2));
     }
 
     @Test
@@ -113,7 +152,7 @@ public class DBDriverSearchTreeTest {
             new DBDriverDefinition("DEFINITION_NAME_1", new Version(1, 1, 0), "DRIVER_CLASS_NAME_1", new DBType("DBTYPE_1"), "");
         final List<DBDriverWrapper> drivers = m_dBDriverSearchTree.getDrivers(driverDefinition1.getDBType());
 
-        assertThat(drivers.size(), is(0));
+        assertThat(drivers, Matchers.empty());
     }
 
     @Test

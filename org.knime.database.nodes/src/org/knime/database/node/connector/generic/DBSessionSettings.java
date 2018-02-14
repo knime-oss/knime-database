@@ -61,7 +61,8 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.DBType;
-import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.agent.impl.DBAgentRegistry;
+import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 
 /**
@@ -70,8 +71,6 @@ import org.knime.database.driver.impl.DefaultDBDriverRegistry;
  * @author Viktor Buria, KNIME
  */
 public class DBSessionSettings {
-
-    private static final DBDriverRegistry DRIVER_REGISTRY = DefaultDBDriverRegistry.getInstance();
 
     private static final String CONFIG_SESSION_INFO = "session_info";
 
@@ -83,15 +82,15 @@ public class DBSessionSettings {
 
     private static final String KEY_DB_DIALECT = "db_dialect";
 
-    private static final String KEY_DRIVER_NAME = "driver_name";
+    private static final String KEY_DB_DRIVER = "driver_name";
 
     private static final String KEY_DB_URL = "db_url";
 
-    private String m_dbTypeName;
+    private String m_dbType;
 
-    private String m_dbDialectName;
+    private String m_dialect;
 
-    private String m_dbDriverName;
+    private String m_driver;
 
     private String m_dbUrl;
 
@@ -110,17 +109,17 @@ public class DBSessionSettings {
      *
      * @return the {@link DBType}'s name
      */
-    public String getDBTypeName() {
-        return m_dbTypeName;
+    public String getDBType() {
+        return m_dbType;
     }
 
     /**
      * Set database type
      *
-     * @param dbTypeName {@link DBType} name
+     * @param dbType {@link DBType} name
      */
-    public void setDBTypeName(final String dbTypeName) {
-        this.m_dbTypeName = dbTypeName;
+    public void setDBType(final String dbType) {
+        this.m_dbType = dbType;
     }
 
     /**
@@ -128,17 +127,17 @@ public class DBSessionSettings {
      *
      * @return the database dialect name
      */
-    public String getDBDialectName() {
-        return m_dbDialectName;
+    public String getDialect() {
+        return m_dialect;
     }
 
     /**
      * Set database dialect
      *
-     * @param dbDialectName the name of database dialect
+     * @param dialect the name of database dialect
      */
-    public void setDBDialectName(final String dbDialectName) {
-        m_dbDialectName = dbDialectName;
+    public void setDialect(final String dialect) {
+        m_dialect = dialect;
     }
 
     /**
@@ -146,17 +145,17 @@ public class DBSessionSettings {
      *
      * @return DB driver name
      */
-    public String getDriverName() {
-        return m_dbDriverName;
+    public String getDriver() {
+        return m_driver;
     }
 
     /**
      * Set database driver
      *
-     * @param driverName DB driver name
+     * @param driver DB driver name
      */
-    public void setDriverName(final String driverName) {
-        this.m_dbDriverName = driverName;
+    public void setDriver(final String driver) {
+        this.m_driver = driver;
     }
 
     /**
@@ -218,15 +217,15 @@ public class DBSessionSettings {
     //************************* Save, Validate & Load Settings *************************
 
     /**
-     * Save settings to workspace
+     * Save settings into workspace
      *
-     * @param settings
+     * @param settings the {@link ConfigWO} write only interface to store Node settings into workspace
      */
     public void saveSettingsTo(final ConfigWO settings) {
         final ConfigWO sessionInfoConfig = settings.addConfig(CONFIG_SESSION_INFO);
-        sessionInfoConfig.addString(KEY_DB_TYPE, m_dbTypeName);
-        sessionInfoConfig.addString(KEY_DB_DIALECT, m_dbDialectName);
-        sessionInfoConfig.addString(KEY_DRIVER_NAME, m_dbDriverName);
+        sessionInfoConfig.addString(KEY_DB_TYPE, m_dbType);
+        sessionInfoConfig.addString(KEY_DB_DIALECT, m_dialect);
+        sessionInfoConfig.addString(KEY_DB_DRIVER, m_driver);
         sessionInfoConfig.addString(KEY_DB_URL, m_dbUrl);
 
         final ConfigWO jdbcConfig = sessionInfoConfig.addConfig(CONFIG_JDBC_PARAMETERS);
@@ -237,26 +236,21 @@ public class DBSessionSettings {
     }
 
     private void saveParameters(final Map<String, String> parameters, final ConfigWO config) {
-        parameters.entrySet().forEach(entry -> {
-            config.addString(entry.getKey(), entry.getValue());
-        });
+        parameters.forEach(config::addString);
     }
 
     /**
      * Validate settings before loading to model
      *
-     * @param nodeSettings NodeSettings
-     * @throws InvalidSettingsException
+     * @param nodeSettings the {@link NodeSettingsRO} read only interface to access Node settings
+     * @throws InvalidSettingsException will be thrown for invalid settings
      */
     public void validateSettings(final NodeSettingsRO nodeSettings) throws InvalidSettingsException {
         final Config sessionInfoConfig = nodeSettings.getConfig(CONFIG_SESSION_INFO);
         final DBSessionSettings sessionSettings = new DBSessionSettings();
-        sessionSettings.setDBTypeName(sessionInfoConfig.getString(KEY_DB_TYPE));
-
-        //TODO: [AP-8655]: Remove the "default" during the task integration phase
-        sessionSettings.setDBDialectName(sessionInfoConfig.getString(KEY_DB_DIALECT, "default"));
-
-        sessionSettings.setDriverName(sessionInfoConfig.getString(KEY_DRIVER_NAME));
+        sessionSettings.setDBType(sessionInfoConfig.getString(KEY_DB_TYPE));
+        sessionSettings.setDialect(sessionInfoConfig.getString(KEY_DB_DIALECT));
+        sessionSettings.setDriver(sessionInfoConfig.getString(KEY_DB_DRIVER));
         sessionSettings.setDBUrl(sessionInfoConfig.getString(KEY_DB_URL));
 
         final ConfigRO jdbcConfig = sessionInfoConfig.getConfig(CONFIG_JDBC_PARAMETERS);
@@ -276,34 +270,33 @@ public class DBSessionSettings {
      * Validate database session settings
      *
      * @param sessionSettings database session settings
-     * @throws InvalidSettingsException
+     * @throws InvalidSettingsException will be thrown for invalid settings
      */
     public void validateSessionSettings(final DBSessionSettings sessionSettings) throws InvalidSettingsException {
-        Objects.requireNonNull(sessionSettings, "DBSessionSettings must not be null");
+        Objects.requireNonNull(sessionSettings, "sessionSettings");
 
-        final String dbTypeName = sessionSettings.getDBTypeName();
-        if (StringUtils.isBlank(dbTypeName) || Objects.isNull(DRIVER_REGISTRY.getRegisteredDBTypeBy(dbTypeName))) {
-            throw new InvalidSettingsException("Please enter a valid DB type");
+        final String dbType = sessionSettings.getDBType();
+        if (StringUtils.isBlank(dbType) || !DBAgentRegistry.getInstance().getRegisteredDBType(dbType).isPresent()) {
+            throw new InvalidSettingsException("Please choose a valid database type.");
         }
 
-        final String dbDialectName = sessionSettings.getDBDialectName();
-        if (StringUtils.isBlank(dbDialectName)) {
-            //TODO: AP-8655: Add proper validation
-            throw new InvalidSettingsException("Please enter a valid DB dialect");
+        final String dialect = sessionSettings.getDialect();
+        if (StringUtils.isBlank(dialect) || !DBSQLDialectRegistry.getInstance().getDialect(dialect).isPresent()) {
+            throw new InvalidSettingsException("Please choose a valid SQL dialect.");
         }
 
-        final String driverName = sessionSettings.getDriverName();
-        if (StringUtils.isBlank(driverName) || Objects.isNull(DRIVER_REGISTRY.getDriver(driverName))) {
-            throw new InvalidSettingsException("Please enter a valid driver name");
+        final String driver = sessionSettings.getDriver();
+        if (StringUtils.isBlank(driver) || Objects.isNull(DefaultDBDriverRegistry.getInstance().getDriver(driver))) {
+            throw new InvalidSettingsException("Please choose a valid driver name.");
         }
 
         final String dbUrl = sessionSettings.getDBUrl();
         if (StringUtils.isBlank(dbUrl) || !isValidateUrl(dbUrl)) {
-            throw new InvalidSettingsException("Please enter a valid URL");
+            throw new InvalidSettingsException("Please enter a valid URL.");
         }
 
         if (sessionSettings.getAdvancedProperties().isEmpty()) {
-            throw new InvalidSettingsException("Please enter valid advanced properties");
+            throw new InvalidSettingsException("Please enter valid advanced properties.");
         }
     }
 
@@ -314,24 +307,21 @@ public class DBSessionSettings {
     /**
      * Load settings from workspace
      *
-     * @param settings NodeSettings
-     * @throws InvalidSettingsException
+     * @param settings the {@link ConfigRO} read only interface to access Node settings
+     * @throws InvalidSettingsException will be thrown for invalid settings
      */
     public void loadSettingsFrom(final ConfigRO settings) throws InvalidSettingsException {
         final Config sessionInfoConfig = settings.getConfig(CONFIG_SESSION_INFO);
-        m_dbTypeName = sessionInfoConfig.getString(KEY_DB_TYPE);
-
-        //TODO: AP-8655: Remove the "default" value
-        m_dbDialectName = sessionInfoConfig.getString(KEY_DB_DIALECT, "default");
-
-        m_dbDriverName = sessionInfoConfig.getString(KEY_DRIVER_NAME);
+        m_dbType = sessionInfoConfig.getString(KEY_DB_TYPE);
+        m_dialect = sessionInfoConfig.getString(KEY_DB_DIALECT);
+        m_driver = sessionInfoConfig.getString(KEY_DB_DRIVER);
         m_dbUrl = sessionInfoConfig.getString(KEY_DB_URL);
 
         final ConfigRO jdbcConfig = sessionInfoConfig.getConfig(CONFIG_JDBC_PARAMETERS);
         loadParameters(m_jdbcProperties, jdbcConfig);
 
-        final ConfigRO advanvedConfig = sessionInfoConfig.getConfig(CONFIG_ADVANCED_PARAMETERS);
-        loadParameters(m_advancedProperties, advanvedConfig);
+        final ConfigRO advancedConfig = sessionInfoConfig.getConfig(CONFIG_ADVANCED_PARAMETERS);
+        loadParameters(m_advancedProperties, advancedConfig);
     }
 
     private void loadParameters(final Map<String, String> parameters, final ConfigRO config)

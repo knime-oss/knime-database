@@ -24,10 +24,10 @@ import static org.junit.Assert.assertThat;
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.database.DBType;
+import org.knime.database.extension.oracle.functions.CorrSDBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
-import org.knime.database.function.aggregation.impl.functions.AvgDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction;
 
 @SuppressWarnings("javadoc")
@@ -41,11 +41,11 @@ public class DefaultDBAggregationFunctionRegistryTest {
         final DBAggregationFunctionSet functions = m_registry.getAggregationFunctions(DBType.ORACLE);
 
         // when
-        final DBAggregationFunction aggregationFunction = functions.getFunction("AVG");
+        final DBAggregationFunction aggregationFunction = functions.getFunction("CORR_S");
 
         // then
         assertThat(aggregationFunction, notNullValue());
-        assertThat(aggregationFunction, Matchers.instanceOf(AvgDBAggregationFunction.class));
+        assertThat(aggregationFunction, Matchers.instanceOf(CorrSDBAggregationFunction.class));
     }
 
     @Test

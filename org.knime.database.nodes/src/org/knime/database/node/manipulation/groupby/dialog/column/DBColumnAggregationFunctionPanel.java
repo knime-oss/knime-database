@@ -71,7 +71,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.core.node.util.DataColumnSpecListCellRenderer;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction;
 import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationPanel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
@@ -300,7 +300,7 @@ public class DBColumnAggregationFunctionPanel extends
         if (provider != null) {
             defaultFunction = provider.getDefaultFunction(colSpec.getType());
         } else {
-            defaultFunction = new CountDBAggregationFunction.Factory().createInstance();
+            defaultFunction = new CountDistinctDBAggregationFunction.Factory().createInstance();
         }
         return new DBColumnAggregationFunctionRow(colSpec, defaultFunction);
     }

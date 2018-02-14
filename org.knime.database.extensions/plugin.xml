@@ -38,11 +38,6 @@
 
       <!-- ************************** Common ************************** -->      
                   
-      <!-- AvgDistinctDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory"
-            dbTypes="h2,mssqlserver,mysql,postgres,sqlite"/>
-
       <!-- BitAndDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.BitAndDBAggregationFunction$Factory"
@@ -52,11 +47,6 @@
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.BitOrDBAggregationFunction$Factory"
             dbTypes="h2,mysql,postgres"/>
-            
-      <!-- CountDistinctDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction$Factory"
-            dbTypes="h2,mssqlserver,mysql,postgres,sqlite"/>
 
       <!-- GroupConcatDBAggregationFunction -->
       <AggregationFunction
@@ -87,11 +77,6 @@
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction$Factory"
             dbTypes="h2,mysql,postgres"/>
-
-      <!-- SumDistinctDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction$Factory"
-            dbTypes="mssqlserver,mysql,postgres,sqlite"/>
 
       <!-- CorrDBAggregationFunction -->
       <AggregationFunction

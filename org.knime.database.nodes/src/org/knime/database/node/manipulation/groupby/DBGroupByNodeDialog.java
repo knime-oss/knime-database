@@ -78,7 +78,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.ValueClassFilter;
@@ -260,12 +259,10 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
             final DBAggregationFunctionProvider functionProvider =
                 new DBAggregationFunctionProvider(dbspec.getDBSession().getAggregationFunctions());
 
-            final DBTypeConverterRegistry converterRegistry = dbspec.getDBSession().getTypeConverterRegistry();
-
             m_config.loadSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
             m_patternPanel.loadSettingsFrom(settings, functionProvider, spec);
-            m_typePanel.loadSettingsFrom(settings, functionProvider, spec, converterRegistry);
+            m_typePanel.loadSettingsFrom(settings, functionProvider, spec);
             refreshDescriptionTabContent(functionProvider);
             m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
             changeColumnsInAggregation();

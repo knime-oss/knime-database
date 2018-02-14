@@ -68,17 +68,18 @@ public interface DBReader {
     //constructor with DBConnection, KNIMEProperties
 
     /**
+     * @param readerFunction behavior that how reader should process the data
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param query the {@link SQLQuery} to execute
      * @param blobFactory {@link BinaryObjectCellFactory} to create binary cells in KNIME
      * @param converterFactories the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
-     * @return {@link DBRowOutput} the result of the {@link SQLQuery}
+     * @return R parameter, that given in the exact ReaderFunction
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      * @throws IOException
      */
-    DBRowOutput readTable(ExecutionMonitor exec, SQLQuery query, final BinaryObjectCellFactory blobFactory,
-        DB2KNIMETypeConverterFactory... converterFactories)
+    <R> R readTable(final ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
+        final BinaryObjectCellFactory blobFactory, DB2KNIMETypeConverterFactory... converterFactories)
         throws CanceledExecutionException, SQLException, IOException;
 
     //maybe only protected

@@ -44,46 +44,27 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   01.08.2014 (koetter): created
+ *   2018. febr. 9. (Mor_Kalla): created
  */
-package org.knime.database.function.aggregation.impl.functions;
+package org.knime.database.agent.reader;
 
-import org.knime.core.data.DoubleValue;
-import org.knime.core.data.def.DoubleCell;
-import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
-import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.database.DBRowOutput;
 
 /**
+ * Represents a function that accepts a {@link DBRowOutput} and produces a result.
  *
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
+ * @author Mor_Kalla
+ * @param <R> type that function will return
  */
-public final class AvgDBAggregationFunction extends SimpleDBAggregationFunction {
-    private static final String ID = "AVG";
+@FunctionalInterface
+public interface ReaderFunction<R> {
 
-    /** Factory for the parent class. */
-    public static final class Factory implements DBAggregationFunctionFactory {
-        private static final AvgDBAggregationFunction INSTANCE = new AvgDBAggregationFunction();
+    /**
+     * @param rowOutput the given row output from {@link DBReader}
+     * @return the given R type
+     * @throws CanceledExecutionException
+     */
+    R apply(DBRowOutput rowOutput) throws CanceledExecutionException;
 
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public String getId() {
-            return ID;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public DBAggregationFunction createInstance() {
-            return INSTANCE;
-        }
-    }
-
-    private AvgDBAggregationFunction() {
-        super(ID, "Computes the average.", DoubleCell.TYPE, DoubleValue.class);
-    }
 }

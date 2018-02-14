@@ -24,11 +24,11 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.DBDataObject;
-import org.knime.database.DBRowOutput;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DeleteParameters;
@@ -262,7 +262,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         }
     }
 
-    @SuppressWarnings("resource")
     private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt)
         throws CanceledExecutionException, SQLException, IOException {
 
@@ -300,15 +299,17 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         readDataMap.put(0, new ArrayList<>());
         readDataMap.put(1, new ArrayList<>());
 
-        final DBRowOutput dbRowOutput = dbReader.readTable(executionMonitor, sqlQuery, blobFactory, converterFactories);
-
-        while (dbRowOutput.hasNext()) {
-            final DataRow dataRow = dbRowOutput.next();
-            for (int i = 0; i < columnCount; i++) {
-                readDataMap.get(i).add(dataRow.getCell(i).toString());
+        final ReaderFunction<Map<Integer, List<String>>> function = dbRowOutput -> {
+            while (dbRowOutput.hasNext()) {
+                final DataRow dataRow = dbRowOutput.next();
+                for (int i = 0; i < columnCount; i++) {
+                    readDataMap.get(i).add(dataRow.getCell(i).toString());
+                }
             }
-        }
-        return readDataMap;
+            return readDataMap;
+        };
+
+        return dbReader.readTable(function, executionMonitor, sqlQuery, blobFactory, converterFactories);
     }
 
     private ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {

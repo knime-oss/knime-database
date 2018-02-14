@@ -72,7 +72,7 @@ import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider
 import org.knime.core.node.util.DataTypeListCellRenderer;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction;
 import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationPanel;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
@@ -273,7 +273,7 @@ public class DBDataTypeAggregationFunctionPanel extends
         if (provider != null) {
             defaultFunction = provider.getDefaultFunction(type);
         } else {
-            defaultFunction = new CountDBAggregationFunction.Factory().createInstance();
+            defaultFunction = new CountDistinctDBAggregationFunction.Factory().createInstance();
         }
         return new DBDataTypeAggregationFunctionRow(type, defaultFunction);
     }

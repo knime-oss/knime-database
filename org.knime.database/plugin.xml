@@ -116,14 +116,14 @@
 
       <!-- ************************** Common Functions ************************** -->
 
-      <!-- AvgDBAggregationFunction -->
+      <!-- AvgDistinctDBAggregationFunction -->
       <AggregationFunction
-            factory="org.knime.database.function.aggregation.impl.functions.AvgDBAggregationFunction$Factory"
+            factory="org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory"
             dbTypes="any"/>
 
-      <!-- CountDBAggregationFunction -->
+      <!-- CountDistinctDBAggregationFunction -->
       <AggregationFunction
-            factory="org.knime.database.function.aggregation.impl.functions.CountDBAggregationFunction$Factory"
+            factory="org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction$Factory"
             dbTypes="any"/>
 
       <!-- FirstDBAggregationFunction -->
@@ -148,7 +148,7 @@
 
       <!-- SumDBAggregationFunction -->
       <AggregationFunction
-            factory="org.knime.database.function.aggregation.impl.functions.SumDBAggregationFunction$Factory"
+            factory="org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction$Factory"
             dbTypes="any"/>
 
    </extension>

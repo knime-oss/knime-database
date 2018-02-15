@@ -92,15 +92,4 @@ public interface DBDriverRegistry {
      */
     DBDriverWrapper getLatestDriver(DBType type);
 
-    /**
-     * @return list of registered DB Types
-     */
-    List<DBType> getRegisteredDBTypes();
-
-    /**
-     * @param name {@link DBType}'s name
-     * @return {@link DBType}
-     */
-    public DBType getRegisteredDBTypeBy(final String name);
-
 }

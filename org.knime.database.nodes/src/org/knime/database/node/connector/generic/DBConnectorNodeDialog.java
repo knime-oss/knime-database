@@ -59,8 +59,10 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import javax.swing.BorderFactory;
+import javax.swing.ComboBoxModel;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
@@ -83,6 +85,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.StringHistory;
+import org.knime.database.DBType;
 import org.knime.database.node.connector.generic.domain.DBDialectUI;
 import org.knime.database.node.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connector.generic.domain.DBTypeUI;
@@ -114,9 +117,9 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     private final JComboBox<DBTypeUI> m_dbType = new JComboBox<>();
 
-    private final JComboBox<DBDialectUI> m_dbDialect = new JComboBox<>();
+    private final JComboBox<DBDialectUI> m_dialect = new JComboBox<>();
 
-    private final JComboBox<DBDriverUI> m_driverName = new JComboBox<>();
+    private final JComboBox<DBDriverUI> m_driver = new JComboBox<>();
 
     private final JComboBox<String> m_dbUrl = new JComboBox<>();
 
@@ -145,7 +148,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
      * Default Constructor
      */
     public DBConnectorNodeDialog() {
-        m_driverName.setRenderer(new DriverComboBoxToolTipRenderer());
+        m_driver.setRenderer(new DriverComboBoxToolTipRenderer());
 
         addTab(TAB_CONNECTION_SETTINGS, createConnectionSettingsTab());
         addTab(TAB_JDBC_PARAMETERS, createJDBCParametersTab());
@@ -206,7 +209,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         gbc.ipadx = 10;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.NONE;
-        panel.add(m_dbDialect, gbc);
+        panel.add(m_dialect, gbc);
         // line: Driver Name
         final JLabel driverNameLabel = new JLabel("Driver Name:", SwingConstants.LEFT);
         gbc.gridy++;
@@ -221,7 +224,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         gbc.weightx = 1;
         gbc.insets = FIELD_INSET;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(m_driverName, gbc);
+        panel.add(m_driver, gbc);
         // line: Database URL
         final JLabel dbUrlLabel = new JLabel("Database URL:", SwingConstants.LEFT);
         gbc.gridy++;
@@ -291,9 +294,9 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
             refreshDriverNames(dbTypeUI);
         });
 
-        m_driverName.addActionListener(event -> {
-            final DBDriverUI driverUI = (DBDriverUI)m_driverName.getSelectedItem();
-            m_driverName.setToolTipText(driverUI.getToolTip());
+        m_driver.addActionListener(event -> {
+            final DBDriverUI driverUI = (DBDriverUI)m_driver.getSelectedItem();
+            m_driver.setToolTipText(driverUI.getToolTip());
             refreshDBUrls(driverUI);
             refreshJdbcParametersTable(driverUI);
             refreshAdvancedParametersTable(driverUI);
@@ -333,13 +336,19 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     }
 
     private void refreshDBDialects(final DBTypeUI dbTypeUI) {
-        m_dbDialect.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBDialects(dbTypeUI)));
-        m_dbDialect.setSelectedIndex(0);
+        m_dialect.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBDialects(dbTypeUI)));
+        m_dialect.setSelectedItem(DBConnectorUIHelper.getDefaultDialect(dbTypeUI));
     }
 
     private void refreshDriverNames(final DBTypeUI dbTypeUI) {
-        m_driverName.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBDriversBy(dbTypeUI)));
-        m_driverName.setSelectedIndex(0);
+        m_driver.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBDrivers(dbTypeUI)));
+        selectFirstItem(m_driver);
+    }
+
+    private <T> void selectFirstItem(final JComboBox<T> comboBox) {
+        if (comboBox.getModel().getSize() > 0) {
+            comboBox.setSelectedIndex(0);
+        }
     }
 
     private void refreshDBUrls(final DBDriverUI driverUI) {
@@ -349,7 +358,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
             DATABASE_URLS.add(iterator.previous());
         }
         m_dbUrl.setModel(new DefaultComboBoxModel<>(DATABASE_URLS.getHistory()));
-        m_dbUrl.setSelectedIndex(0);
+        selectFirstItem(m_dbUrl);
     }
 
     private void refreshJdbcParametersTable(final DBDriverUI driverUI) {
@@ -368,13 +377,13 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         final DBTypeUI dbTypeUI = (DBTypeUI)m_dbType.getSelectedItem();
-        m_sessionSettings.setDBTypeName(dbTypeUI != null ? dbTypeUI.getName() : null);
+        m_sessionSettings.setDBType(dbTypeUI != null ? dbTypeUI.getName() : null);
 
-        final DBDialectUI dbDialectUI = (DBDialectUI)m_dbDialect.getSelectedItem();
-        m_sessionSettings.setDBDialectName(dbDialectUI != null ? dbDialectUI.getName() : null);
+        final DBDialectUI dbDialectUI = (DBDialectUI)m_dialect.getSelectedItem();
+        m_sessionSettings.setDialect(dbDialectUI != null ? dbDialectUI.getName() : null);
 
-        final DBDriverUI driverUI = (DBDriverUI)m_driverName.getSelectedItem();
-        m_sessionSettings.setDriverName(driverUI != null ? driverUI.getName() : null);
+        final DBDriverUI driverUI = (DBDriverUI)m_driver.getSelectedItem();
+        m_sessionSettings.setDriver(driverUI != null ? driverUI.getName() : null);
 
         final String dbUrl = (String)m_dbUrl.getEditor().getItem();
         m_sessionSettings.setDBUrl(dbUrl);
@@ -420,30 +429,39 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
             refreshDBTypes();
 
-            final String dbTypeName = m_sessionSettings.getDBTypeName();
-            final Optional<DBTypeUI> dbType = DBConnectorUIHelper.getDBTypeBy(dbTypeName);
+            // DB Types
+            final String dbTypeName = m_sessionSettings.getDBType();
+            final Optional<DBTypeUI> dbType =
+                findComboBoxModelItem(m_dbType.getModel(), item -> item.getName().equals(dbTypeName));
             if (dbType.isPresent()) {
                 m_dbType.setSelectedItem(dbType.get());
             } else {
-                m_dbType.setSelectedIndex(0);
+                m_dbType.setSelectedItem(new DBTypeUI(DBType.H2));
             }
 
-            final String dbDialectName = m_sessionSettings.getDBDialectName();
-            final Optional<DBDialectUI> dbDialect = DBConnectorUIHelper.getDBDialectBy(dbDialectName);
-            if (dbDialect.isPresent()) {
-                m_dbDialect.setSelectedItem(dbDialect.get());
+            // SQL Dialects
+            final String dialectName = m_sessionSettings.getDialect();
+            final Optional<DBDialectUI> dialect =
+                findComboBoxModelItem(m_dialect.getModel(), item -> item.getName().equals(dialectName));
+            if (dialect.isPresent()) {
+                m_dialect.setSelectedItem(dialect.get());
             } else {
-                m_dbDialect.setSelectedIndex(0);
+                final DBTypeUI currentDbType = (DBTypeUI)m_dbType.getSelectedItem();
+                final DBDialectUI defaultDialect = DBConnectorUIHelper.getDefaultDialect(currentDbType);
+                m_dialect.setSelectedItem(defaultDialect);
             }
 
-            final String driverName = m_sessionSettings.getDriverName();
-            final Optional<DBDriverUI> driver = DBConnectorUIHelper.getDBDriverBy(driverName);
+            // Drivers
+            final String driverName = m_sessionSettings.getDriver();
+            final Optional<DBDriverUI> driver =
+                findComboBoxModelItem(m_driver.getModel(), item -> item.getName().equals(driverName));
             if (driver.isPresent()) {
-                m_driverName.setSelectedItem(driver.get());
+                m_driver.setSelectedItem(driver.get());
             } else {
-                m_driverName.setSelectedIndex(0);
+                selectFirstItem(m_driver);
             }
 
+            // DB URLs
             final String dbUrl = m_sessionSettings.getDBUrl();
             if (StringUtils.isNotBlank(dbUrl)) {
                 DATABASE_URLS.add(dbUrl);
@@ -451,11 +469,13 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
                 m_dbUrl.setSelectedItem(dbUrl);
             }
 
+            // JDBC Properties
             final Map<String, String> jdbcParameters = m_sessionSettings.getJdbcProperties();
             if (!jdbcParameters.isEmpty()) {
                 m_jdbcParametersModel.setData(jdbcParameters);
             }
 
+            // Advanced Properties
             final Map<String, String> advancedParameters = m_sessionSettings.getAdvancedProperties();
             if (!advancedParameters.isEmpty()) {
                 m_advancedParametersModel.setData(advancedParameters);
@@ -465,6 +485,16 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
             throw new NotConfigurableException("Can't load settings", e);
         }
         m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
+    }
+
+    private <T> Optional<T> findComboBoxModelItem(final ComboBoxModel<T> model, final Predicate<T> predicate) {
+        for (int size = model.getSize(), i = 0; i < size; i++) {
+            T item = model.getElementAt(i);
+            if (predicate.test(item)) {
+                return Optional.of(item);
+            }
+        }
+        return Optional.empty();
     }
 
     private static class DriverComboBoxToolTipRenderer extends DefaultListCellRenderer {

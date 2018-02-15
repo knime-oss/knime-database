@@ -129,11 +129,6 @@ public interface DBTypeConverterRegistry {
     Map<DataType, List<SQLType>> getSqlTypesMap();
 
     /**
-     * @return all the supported knime types based on converter factories
-     */
-    List<DataType> getKnimeTypes();
-
-    /**
      * @param id the unique ID of the {@link KNIME2DBTypeConverterFactory} to retrieve
      * @return the {@link KNIME2DBTypeConverterFactory} with the given ID
      * @throws IllegalStateException if no factory was found

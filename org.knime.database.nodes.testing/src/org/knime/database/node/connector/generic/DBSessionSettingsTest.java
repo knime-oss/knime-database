@@ -26,9 +26,9 @@ import java.util.Collections;
 import org.junit.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
-import org.knime.database.DBDialect;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 
 @SuppressWarnings("javadoc")
 public class DBSessionSettingsTest {
@@ -46,9 +46,9 @@ public class DBSessionSettingsTest {
         actualSessionSettings.loadSettingsFrom(nodeSettings);
 
         // then
-        assertThat(actualSessionSettings.getDBTypeName(), is(sessionSettings.getDBTypeName()));
-        assertThat(actualSessionSettings.getDBDialectName(), is(sessionSettings.getDBDialectName()));
-        assertThat(actualSessionSettings.getDriverName(), is(sessionSettings.getDriverName()));
+        assertThat(actualSessionSettings.getDBType(), is(sessionSettings.getDBType()));
+        assertThat(actualSessionSettings.getDialect(), is(sessionSettings.getDialect()));
+        assertThat(actualSessionSettings.getDriver(), is(sessionSettings.getDriver()));
         assertThat(actualSessionSettings.getDBUrl(), is(sessionSettings.getDBUrl()));
         assertThat(actualSessionSettings.getJdbcProperties(), is(sessionSettings.getJdbcProperties()));
         assertThat(actualSessionSettings.getAdvancedProperties(), is(sessionSettings.getAdvancedProperties()));
@@ -69,7 +69,7 @@ public class DBSessionSettingsTest {
     public void shouldThrowException_whenDBTypeIsInvalid() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
-        sessionSettings.setDBTypeName("invalid db type");
+        sessionSettings.setDBType("invalid db type");
 
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
@@ -82,7 +82,7 @@ public class DBSessionSettingsTest {
     public void shouldThrowException_whenDriverNameIsInvalid() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
-        sessionSettings.setDriverName("invalid driver");
+        sessionSettings.setDriver("invalid driver");
 
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
@@ -119,9 +119,9 @@ public class DBSessionSettingsTest {
 
     private DBSessionSettings createValidSessionSettings() {
         final DBSessionSettings sessionSettings = new DBSessionSettings();
-        sessionSettings.setDBTypeName(DBType.H2.getName());
-        sessionSettings.setDBDialectName(DBDialect.SQL_92.getName());
-        sessionSettings.setDriverName("H2 driver");
+        sessionSettings.setDBType(DBType.H2.getName());
+        sessionSettings.setDialect(SQL92DBSQLDialect.getInstance().getName());
+        sessionSettings.setDriver("H2 driver");
         sessionSettings.setDBUrl("jdbc:h2:mem:test");
         sessionSettings.setJdbcProperties(Collections.singletonMap("jdbc_key", "jdbc_value"));
         sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.asMap());

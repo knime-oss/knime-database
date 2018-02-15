@@ -46,7 +46,6 @@
 package org.knime.database.node.manipulation.groupby.dialog.type;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -64,13 +63,13 @@ import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.data.DataTypeRegistry;
 import org.knime.core.data.collection.CollectionCellFactory;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 import org.knime.core.node.util.DataTypeListCellRenderer;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction;
 import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregationPanel;
@@ -83,8 +82,10 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  * @author Tobias Koetter, University of Konstanz
  */
 public class DBDataTypeAggregationFunctionPanel extends
-    AbstractDBAggregationPanel<DBAggregationFunction, DBDataTypeAggregationFunctionTableModel,
-    DBDataTypeAggregationFunctionRow, DataType> {
+      AbstractDBAggregationPanel<DBAggregationFunction,
+      DBDataTypeAggregationFunctionTableModel,
+      DBDataTypeAggregationFunctionRow,
+      DataType> {
 
     /** This field holds all columns of the input table. */
     private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
@@ -187,14 +188,12 @@ public class DBDataTypeAggregationFunctionPanel extends
      * @param settings the settings to read from
      * @param functionProvider
      * @param spec initializes the component
-     * @param converterRegistry
      * @throws InvalidSettingsException if the settings are invalid
      */
     public void loadSettingsFrom(final NodeSettingsRO settings, final DBAggregationFunctionProvider functionProvider,
-        final DataTableSpec spec, final DBTypeConverterRegistry converterRegistry) throws InvalidSettingsException {
+        final DataTableSpec spec) throws InvalidSettingsException {
         setAggregationFunctionProvider(functionProvider);
-        initialize(spec, DBDataTypeAggregationFunctionRow.loadFunctions(settings, m_key, functionProvider, spec),
-            converterRegistry);
+        initialize(spec, DBDataTypeAggregationFunctionRow.loadFunctions(settings, m_key, functionProvider, spec));
     }
 
     /**
@@ -223,13 +222,11 @@ public class DBDataTypeAggregationFunctionPanel extends
      *
      * @param spec the {@link DataTableSpec} of the input table
      * @param colAggrs the {@link List} of {@link DBDataTypeAggregationFunctionRow}s that are initially used
-     * @param converterRegistry
      */
-    public void initialize(final DataTableSpec spec, final List<DBDataTypeAggregationFunctionRow> colAggrs,
-        final DBTypeConverterRegistry converterRegistry) {
+    public void initialize(final DataTableSpec spec, final List<DBDataTypeAggregationFunctionRow> colAggrs) {
         m_avAggrColSpecs.clear();
 
-        final List<DataType> listElements = getTypeList(spec, converterRegistry);
+        final List<DataType> listElements = getTypeList(spec);
         initialize(listElements, colAggrs, spec);
     }
 
@@ -237,14 +234,13 @@ public class DBDataTypeAggregationFunctionPanel extends
      * @param spec
      * @return the {@link List} of {@link DataType}s the user can choose from
      */
-    private List<DataType> getTypeList(final DataTableSpec spec, final DBTypeConverterRegistry converterRegistry) {
+    private List<DataType> getTypeList(final DataTableSpec spec) {
 
-        final List<DataType> types = converterRegistry.getKnimeTypes();
+        final Collection<DataType> types = DataTypeRegistry.getInstance().availableDataTypes();
         if (spec != null) {
             spec.stream().map(DataColumnSpec::getType).filter(t -> !types.contains(t)).forEach(types::add);
         }
-        Collections.sort(types, DataTypeNameSorter.getInstance());
-        return types;
+        return types.stream().sorted(DataTypeNameSorter.getInstance()).collect(Collectors.toList());
     }
 
     /**

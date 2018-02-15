@@ -50,9 +50,10 @@ package org.knime.database.node.connector.generic.domain;
 
 import java.util.Objects;
 
-import org.knime.database.DBDialect;
+import org.knime.database.dialect.DBSQLDialect;
 
 /**
+ * A view of {@link DBSQLDialect} for the Node dialog's UI needs.
  *
  * @author Viktor Buria, KNIME
  */
@@ -63,12 +64,14 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
     private final String m_description;
 
     /**
-     * @param dbDialect the {@link DBSQLDialect}
+     *  Constructor
+     *
+     * @param dialect the {@link DBSQLDialect} object
      */
-    public DBDialectUI(final DBDialect dbDialect) {
-        Objects.requireNonNull(dbDialect, "dbDialect must not be null");
-        m_name = Objects.requireNonNull(dbDialect.getName(), "name must not be null");
-        m_description = Objects.requireNonNull(dbDialect.getDescription(), "description must not be null");
+    public DBDialectUI(final DBSQLDialect dialect) {
+        Objects.requireNonNull(dialect, "dialect");
+        m_name = Objects.requireNonNull(dialect.getName(), "dialect.name");
+        m_description = Objects.requireNonNull(dialect.getDescription(), "dialect.description");
     }
 
     public String getName() {

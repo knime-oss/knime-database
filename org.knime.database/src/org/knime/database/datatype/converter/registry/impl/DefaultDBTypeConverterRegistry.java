@@ -51,6 +51,7 @@ package org.knime.database.datatype.converter.registry.impl;
 import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -67,6 +68,7 @@ import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.data.DataTypeRegistry;
 import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.collection.SetCell;
 import org.knime.core.node.NodeLogger;
@@ -355,20 +357,10 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         return sqlTypesMap;
     }
 
-    /**
-     */
-    @Override
-    public List<DataType> getKnimeTypes() {
-        List<DataType> dataTypes = new LinkedList<>();
-        dataTypes.add(m_defaultDb2Knime.getKNIMEType());
-        dataTypes.addAll(m_knime.keySet());
-        return dataTypes;
-    }
-
     @Override
     public List<DataType> getKNIMETypeList(final DataTableSpec spec) {
 
-        final List<DataType> basicTypes = getKnimeTypes();
+        final Collection<DataType> basicTypes = DataTypeRegistry.getInstance().availableDataTypes();
 
         final Set<DataType> types = new HashSet<>(basicTypes);
         for (DataType type : basicTypes) {

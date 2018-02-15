@@ -54,6 +54,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -69,7 +70,7 @@ import org.knime.database.util.ExtensionPoints;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBAgentRegistry {
+public final class DBAgentRegistry {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBAgentRegistry.class);
 
@@ -79,19 +80,18 @@ public class DBAgentRegistry {
 
     private static final DefaultDBAgentFactory DEFAULT_FACTORY = new DefaultDBAgentFactory();
 
-    private static class LazyHolder {
-        public static final DBAgentRegistry INSTANCE = new DBAgentRegistry();
-        static {
-            // Initialize registry
-            INSTANCE.registerFactory(DEFAULT_FACTORY);
-            ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE,
-                DBAgentFactory.class, (factory, configuration) -> INSTANCE.registerFactory(factory));
-        }
+    private static final DBAgentRegistry INSTANCE = new DBAgentRegistry();
+
+    static {
+        // Initialize registry
+        INSTANCE.registerFactory(DEFAULT_FACTORY);
+        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE, DBAgentFactory.class,
+            (factory, configuration) -> INSTANCE.registerFactory(factory));
     }
 
     private final Map<DBType, SortedSet<DBAgentFactory>> m_factories = new HashMap<>();
 
-    DBAgentRegistry() {
+    private DBAgentRegistry() {
         // Avoid object creation.
     }
 
@@ -100,8 +100,8 @@ public class DBAgentRegistry {
      *
      * @return the only instance
      */
-    public static synchronized DBAgentRegistry getInstance() {
-        return LazyHolder.INSTANCE;
+    public static DBAgentRegistry getInstance() {
+        return INSTANCE;
     }
 
     /**
@@ -138,10 +138,23 @@ public class DBAgentRegistry {
     }
 
     /**
-     * @return a {@link Collection} of all registered {@link DBType}s
+     * Provide a {@link Collection} of all registered {@link DBType}s.
+     *
+     * @return the {@link Collection} of all registered {@link DBType}s.
      */
     public Collection<DBType> getRegisteredDBTypes() {
         return Collections.unmodifiableCollection(m_factories.keySet());
+    }
+
+    /**
+     * Finds a registered {@link DBType} by name.
+     *
+     * @param name the name of {@link DBType} to find
+     * @return the {@link DBType} for the given name and return empty value otherwise
+     */
+    public Optional<DBType> getRegisteredDBType(final String name) {
+        Objects.requireNonNull(name, "DBType name");
+        return getRegisteredDBTypes().stream().filter(dbType -> name.equals(dbType.getName())).findFirst();
     }
 
     /**

@@ -64,7 +64,7 @@ public class DBType {
 
     public static final DBType ANY = new DBType("any", "Any Database");
 
-    public static final DBType DEFAULT = new DBType("default", "Default Database");
+    public static final DBType DEFAULT = new DBType("default", "Default");
 
     public static final DBType H2 = new DBType("h2", "H2");
 

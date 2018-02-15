@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
+<knimeNode type="Sink" icon="./db_update.png">
+    <name>DB Update</name>
+
+    <shortDescription>
+        Updates the selected rows in the database with the
+        data values from the input
+        tables.
+    </shortDescription>
+
+    <fullDescription>
+        <intro>
+            Updates the data rows in the database with the data values
+            from the input tables.
+            All selected column names need to
+            exactly match the column names from
+            the database.
+            The WHERE
+            column values need to match the row to update; whereas the
+            SET
+            column values
+            are replaced by the input row values.
+            <br />
+            The output table contains two additional columns if Show
+            update statuses checkbox is checked.
+            The first extra columns
+            is the number of rows affected by the UPDATE
+            statement.
+            A
+            number greater than or equal to zero -- indicates that the
+            command
+            was processed successfully and is
+            an update count
+            giving the number of rows in the database that were
+            affected
+            by the command's execution
+            A value of -2 -- indicates that
+            the command was processed successfully
+            but that the number of
+            rows affected
+            is unknown. The second shows a warning message,
+            if any.
+        </intro>
+
+        <tab name="Settings">
+            <option name="Database metadata browser">
+                Click Show Browser and select a table in
+                the pop up dialog, or enter a valid Schema and Table
+                name
+                to inputs.
+            </option>
+
+            <option name="Batch size">
+                Enter a number greater than 0 for the
+                number of rows updated in one batch
+                job; 1 means on row
+                at a time.
+            </option>
+
+            <option name="Fail on error">
+                Disable this if you want to continue
+                after an error.
+            </option>
+
+            <option name="Show update statuses">
+                Enable this to add two additional
+                (status and warning) columns to output.
+            </option>
+            <option name="SET columns">
+                Select all columns used for the SET
+                clause of the UPDATE statement;
+                those column values need
+                to match the corresponding
+                value in the database
+                in order
+                to run the update.
+            </option>
+            <option name="WHERE columns">
+                Select all columns used for the WHERE
+                clause of the UPDATE statement;
+                those column values need
+                to match the corresponding
+                value in the database
+                in order
+                to run the update.
+            </option>
+        </tab>
+        <tab name="Converters">
+            <option name="">
+                Select an SQL type for the given data
+                types.
+            </option>
+        </tab>
+    </fullDescription>
+
+    <ports>
+        <inPort index="0" name="Data to update row in Database">
+            Table with the data rows to be updated
+            in the database.
+        </inPort>
+        <inPort index="1" name="DB Connection">
+            DB Connection
+        </inPort>
+        <outPort index="0" name="Input Data with Update Status">
+            Input table with additional
+            column providing number of affected rows in the database and
+            warnings, if checked in the dialog.
+        </outPort>
+        <outPort index="1" name="DB Data">
+            DB Data referencing the selected
+            table.
+        </outPort>
+    </ports>
+</knimeNode>

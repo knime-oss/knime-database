@@ -83,7 +83,7 @@
 
     <ports>
         <inPort index="0" name="Data to delete row in Database">
-            Table with data rows to be deleted
+            Table with the data rows to be deleted
             in the database.
         </inPort>
         <inPort index="1" name="DB Connection">

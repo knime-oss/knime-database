@@ -68,7 +68,7 @@ public interface KNIME2DBTypeConverter {
     /**
      * @return the {@link SQLType} this converter is writing into the database
      */
-    public SQLType getSQLType();
+    SQLType getSQLType();
 
     /**
      * @param stmt the {@link PreparedStatement} to write the value of type {@link #getSQLType()}
@@ -77,5 +77,5 @@ public interface KNIME2DBTypeConverter {
      * @param cell the {@link DataCell} that contains the value. Might be a {@link MissingCell}.
      * @throws SQLException if an exception occurs while writing the value to the db
      */
-    public void writeValue(PreparedStatement stmt, int parameterIndex, DataCell cell) throws SQLException;
+    void writeValue(PreparedStatement stmt, int parameterIndex, DataCell cell) throws SQLException;
 }

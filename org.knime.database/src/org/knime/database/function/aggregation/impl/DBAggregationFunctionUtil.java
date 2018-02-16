@@ -62,7 +62,7 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 public final class DBAggregationFunctionUtil {
 
     private DBAggregationFunctionUtil() {
-
+        throw new UnsupportedOperationException();
     }
 
     /**

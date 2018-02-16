@@ -30,9 +30,9 @@ import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
+import org.knime.database.model.impl.DefaultDBSchema;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.model.impl.DefaultDBView;
-import org.knime.database.model.impl.DefaultDBSchema;
 
 /**
  *
@@ -40,29 +40,17 @@ import org.knime.database.model.impl.DefaultDBSchema;
  */
 public class DefaultDBMetadata implements DBMetadata {
 
-    static final String[] DATABASE_TABLE_TYPE = {"TABLE"};
+    private static final String[] DATABASE_TABLE_TYPE = {"TABLE"};
 
-    static final String[] DATABASE_VIEW_TYPE = {"VIEW"};
+    private static final String[] DATABASE_VIEW_TYPE = {"VIEW"};
 
-    /**
-     *
-     */
-    protected final DBMetaDataReader m_metadataReader;
+    private final DBMetaDataReader m_metadataReader;
 
-    /**
-     *
-     */
-    protected final ExecutionMonitor m_executionMonitor;
+    private final ExecutionMonitor m_executionMonitor;
 
-    /**
-     * Name of the database
-     */
-    protected String m_databaseName;
+    private final Iterable<DBSchema> m_schemas;
 
-    /**
-     * Iterable of schemas from database
-     */
-    protected final Iterable<DBSchema> m_schemas;
+    private String m_databaseName;
 
     /**
      * Constructor for the DBMetadata. It fetches metadata information.
@@ -199,11 +187,34 @@ public class DefaultDBMetadata implements DBMetadata {
     }
 
     /**
+     * Set a database name.
+     *
+     * @param databaseName the name of database to set.
+     */
+    protected void setDatabaseName(final String databaseName) {
+        m_databaseName = databaseName;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public Iterable<DBSchema> getSchemas() {
         return m_schemas;
+    }
+
+    /**
+     * @return the {@link DBMetaDataReader} object.
+     */
+    protected DBMetaDataReader getMetadataReader() {
+        return m_metadataReader;
+    }
+
+    /**
+     * @return the {@linkplain ExecutionMonitor execution monitor}.
+     */
+    protected ExecutionMonitor getExecutionMonitor() {
+        return m_executionMonitor;
     }
 
 }

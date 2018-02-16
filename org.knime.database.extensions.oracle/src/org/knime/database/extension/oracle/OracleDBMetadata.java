@@ -41,12 +41,12 @@ import org.knime.database.model.impl.DefaultDBSchema;
  */
 public class OracleDBMetadata extends DefaultDBMetadata {
 
-    private static final Set<String> IGNORED_ORACLE_SCHEMAS = new HashSet<>(Arrays.asList(new String[]{"APEX_040000",
-        "APEX_PUBLIC_USER", "CTXSYS", "FLOWS_FILES", "MDSYS", "OUTLN", "SYS", "SYSTEM", "XDB", "XS$NULL"}));
+    private static final Set<String> IGNORED_ORACLE_SCHEMAS = new HashSet<>(Arrays.asList("APEX_040000",
+            "APEX_PUBLIC_USER", "CTXSYS", "FLOWS_FILES", "MDSYS", "OUTLN", "SYS", "SYSTEM", "XDB", "XS$NULL"));
 
     /**
      * Constructor for class OracleDBMetadata.
-     * 
+     *
      * @param metadataReader
      * @param executionMonitor
      * @throws SQLException
@@ -66,8 +66,8 @@ public class OracleDBMetadata extends DefaultDBMetadata {
     @Override
     protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException, CanceledExecutionException {
         try {
-            final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
-            m_databaseName = dbMetaData.getDatabaseProductName();
+            final DatabaseMetaData dbMetaData = getMetadataReader().readDatabaseMetaData(getExecutionMonitor());
+            setDatabaseName(dbMetaData.getDatabaseProductName());
             try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
                 final List<DBSchema> schemas = new ArrayList<>();
                 while (rsSchemas.next()) {

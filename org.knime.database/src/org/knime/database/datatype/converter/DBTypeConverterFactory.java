@@ -62,27 +62,27 @@ public interface DBTypeConverterFactory {
      *
      * @return the unique identifier of the factory
      */
-    public String getID();
+    String getID();
 
     /**
      * @return the name of the converter which is displayed to a user
      */
-    public String getName();
+    String getName();
 
     /**
      * @return the description of the convert which might be displayed in user facing descriptions e.g. tool tips
      */
-    public String getDescription();
+    String getDescription();
 
     /**
      * @return the priority of this converter which specifies the priority the converter should be used e.g. the
      *         {@link DBTypeConverterRegistry} is returning the converter with the highest priority first. The priority
      *         can be positive and negative. The default priority is 0.
      */
-    public int getPriority();
+    int getPriority();
 
     /**
      * @return <code>true</code> if the converter should not be available for selection any more
      */
-    public boolean isDeprecated();
+    boolean isDeprecated();
 }

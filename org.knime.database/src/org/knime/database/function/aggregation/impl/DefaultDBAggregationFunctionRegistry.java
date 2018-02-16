@@ -71,8 +71,6 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
 
     /**
      * Constructor for class DefaultDBAggregationFunctionProvider.
-     *
-     * @param dbType
      */
     private DefaultDBAggregationFunctionRegistry() {
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,

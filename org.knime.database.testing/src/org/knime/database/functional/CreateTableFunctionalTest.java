@@ -54,11 +54,11 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateTable() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final String userTable = "user_table";
 
-            Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
@@ -73,7 +73,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             structureManipulator.createTable(executionMonitor, tableParameters);
 
             // then
-            Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(TRUE));
         }
     }
 
@@ -82,9 +82,9 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
     public void canCreateTableWithPrimaryKey() throws Exception {
         // given
         final String tableWithPK = "table_with_pk";
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            Assert.assertThat(m_validator.hasTable(tableWithPK), is(FALSE));
+            Assert.assertThat(getValidator().hasTable(tableWithPK), is(FALSE));
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
@@ -100,18 +100,18 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             structureManipulator.createTable(executionMonitor, tableParameters);
 
             // then
-            Assert.assertThat(m_validator.hasTable(tableWithPK), is(TRUE));
+            Assert.assertThat(getValidator().hasTable(tableWithPK), is(TRUE));
 
             final Map<DBType, String> expectPKNames = new HashMap<>();
             expectPKNames.put(DBType.MY_SQL, "primary");
 
-            m_validator.verifyMetadata(metadata -> {
-                try (final ResultSet rs = metadata.getPrimaryKeys(null, null, tableWithPK)) {
+            getValidator().verifyMetadata(metadata -> {
+                try (ResultSet rs = metadata.getPrimaryKeys(null, null, tableWithPK)) {
                     assertThat(rs.next(), is(TRUE));
-                    String expectedPrimaryKey = DBType.SQL_LITE.equals(m_type) ? "\"pk01\"" : "pk01";
-                    assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(), is(expectPKNames.getOrDefault(m_type, expectedPrimaryKey)));
+                    final String expectedPrimaryKey = DBType.SQL_LITE.equals(getType()) ? "\"pk01\"" : "pk01";
+                    assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(), is(expectPKNames.getOrDefault(getType(), expectedPrimaryKey)));
                     assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));
-                    String expectedColumnName = DBType.SQL_LITE.equals(m_type) ? "\"userid\"" : "userid";
+                    final String expectedColumnName = DBType.SQL_LITE.equals(getType()) ? "\"userid\"" : "userid";
                     assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is(expectedColumnName));
                     assertThat(rs.next(), is(FALSE));
                 }
@@ -124,9 +124,9 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
     public void canCreateTemporaryTable() throws Exception {
         // given
         final String tempTable = "temp_table";
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            Assert.assertThat(m_validator.hasTable(tempTable), is(FALSE));
+            Assert.assertThat(getValidator().hasTable(tempTable), is(FALSE));
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
@@ -142,10 +142,10 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             structureManipulator.createTable(executionMonitor, tableParameters);
 
             // then
-            if (DBType.H2.equals(m_type) || DBType.ORACLE.equals(m_type)) {
-                Assert.assertThat(m_validator.hasTable(tempTable), is(TRUE));
+            if (DBType.H2.equals(getType()) || DBType.ORACLE.equals(getType())) {
+                Assert.assertThat(getValidator().hasTable(tempTable), is(TRUE));
             } else {
-                m_logger.warnWithFormat("Can't test a creation of Temporary Table for the %s", m_type);
+                getLogger().warnWithFormat("Can't test a creation of Temporary Table for the %s", getType());
             }
         }
     }
@@ -154,9 +154,9 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
     public void canHandleIfNotExistsCase() throws Exception {
         // given
         final String userTable = "user_table";
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
 
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
@@ -169,20 +169,20 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             structureManipulator.createTable(executionMonitor, builder.build());
 
-            Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(TRUE));
 
             // when
             structureManipulator.createTable(executionMonitor, builder.withIfNotExists(true).build());
 
             // then
-            Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(TRUE));
         }
     }
 
     @Test
     public void canCreateTableAsSelect() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final String oldUserTable = "old_user_table";
             final String newUserTable = "new_user_table";
@@ -197,12 +197,12 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             structureManipulator.createTable(executionMonitor, tableParameters);
 
-            Assert.assertThat(m_validator.hasTable(oldUserTable), is(TRUE));
-            Assert.assertThat(m_validator.hasTable(newUserTable), is(FALSE));
+            Assert.assertThat(getValidator().hasTable(oldUserTable), is(TRUE));
+            Assert.assertThat(getValidator().hasTable(newUserTable), is(FALSE));
 
             final DefaultDBTable newTable = new DefaultDBTable(newUserTable, "");
 
-            String queryString = DBType.MY_SQL.equals(m_type) ? "SELECT `userid`, `username` FROM `" + oldUserTable + "`"
+            final String queryString = DBType.MY_SQL.equals(getType()) ? "SELECT `userid`, `username` FROM `" + oldUserTable + "`"
                 : "SELECT \"userid\", \"username\" FROM \"" + oldUserTable + "\"";
 
             final SQLQuery query = new SQLQuery(queryString);
@@ -210,7 +210,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             structureManipulator.createTableAsSelect(executionMonitor, newTable, query);
 
             // then
-            Assert.assertThat(m_validator.hasTable(newUserTable), is(TRUE));
+            Assert.assertThat(getValidator().hasTable(newUserTable), is(TRUE));
         }
     }
 

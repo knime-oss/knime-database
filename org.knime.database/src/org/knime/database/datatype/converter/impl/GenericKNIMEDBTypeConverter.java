@@ -80,13 +80,15 @@ import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDB
  */
 public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConverter<DataCell, DataCell, InputStream> {
 
+    private static final int PRIORITY_LOW = -10;
+
     /**
      * @param knimeType {@link DataType}
      */
     public GenericKNIMEDBTypeConverter(final DataType knimeType) {
         super("genericSerializer" + knimeType.getCellClass().getName(), "Generic converter for " + knimeType.getName(),
             "This converter supports all KNIME data types and converts them into a BLOB value", knimeType,
-            JDBCType.VARBINARY, -10);
+            JDBCType.VARBINARY, PRIORITY_LOW);
     }
 
     /**
@@ -110,8 +112,8 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
         throws SQLException {
         Optional<DataCellSerializer<DataCell>> optional =
             DataTypeRegistry.getInstance().getSerializer(value.getClass());
-        try (final DBByteArrayOutStream bos = new DBByteArrayOutStream();
-                final DBDataCellDataOutput cos = new DBDataCellDataOutput(bos)) {
+        try (DBByteArrayOutStream bos = new DBByteArrayOutStream();
+                DBDataCellDataOutput cos = new DBDataCellDataOutput(bos)) {
             if (optional.isPresent()) {
                 final DataCellSerializer<DataCell> serializer = optional.get();
                 serializer.serialize(value, cos);
@@ -141,7 +143,7 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
         final Class<? extends DataCell> cellClass = getKNIMEType().getCellClass();
         final Optional<DataCellSerializer<DataCell>> serializer =
             DataTypeRegistry.getInstance().getSerializer(cellClass);
-        try (final DBDataCellObjectInputStream in = new DBDataCellObjectInputStream(bis, cellClass.getClassLoader())) {
+        try (DBDataCellObjectInputStream in = new DBDataCellObjectInputStream(bis, cellClass.getClassLoader())) {
             final DataCell result;
             if (serializer.isPresent()) {
                 result = serializer.get().deserialize(in);

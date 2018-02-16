@@ -83,7 +83,7 @@ public class DBWriterSingleModeWithProblemsWithFailOnErrorDBTest extends Abstrac
     @Test(expected = SQLException.class)
     public void failInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -101,7 +101,7 @@ public class DBWriterSingleModeWithProblemsWithFailOnErrorDBTest extends Abstrac
                 dbWriter.insert(executionMonitor, table, insertParameters);
             } catch (final SQLException e) {
                 // then
-                final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(0));
                 throw e;
             }
@@ -111,7 +111,7 @@ public class DBWriterSingleModeWithProblemsWithFailOnErrorDBTest extends Abstrac
     @Test(expected = SQLException.class)
     public void failOnInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -132,7 +132,7 @@ public class DBWriterSingleModeWithProblemsWithFailOnErrorDBTest extends Abstrac
     @Test(expected = ExecutionException.class)
     public void failDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -160,7 +160,7 @@ public class DBWriterSingleModeWithProblemsWithFailOnErrorDBTest extends Abstrac
                 dbWriter.delete(executionMonitor, table, deleteParameters);
             } catch (final ExecutionException e) {
                 // then
-                final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
                 throw e;
             }
@@ -170,7 +170,7 @@ public class DBWriterSingleModeWithProblemsWithFailOnErrorDBTest extends Abstrac
     @Test(expected = CanceledExecutionException.class)
     public void failUpdateDatabase_whenUserCancels() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -198,10 +198,10 @@ public class DBWriterSingleModeWithProblemsWithFailOnErrorDBTest extends Abstrac
                 dbWriter.update(m_executionMonitor, table, updateParameters);
             } catch (final CanceledExecutionException e) {
                 // then
-                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
                 throw e;
             }
@@ -211,7 +211,7 @@ public class DBWriterSingleModeWithProblemsWithFailOnErrorDBTest extends Abstrac
     @Test(expected = CanceledExecutionException.class)
     public void failMergeDatabase_whenUserCancels() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -238,10 +238,10 @@ public class DBWriterSingleModeWithProblemsWithFailOnErrorDBTest extends Abstrac
                 dbWriter.update(m_executionMonitor, table, mergeParameters);
             } catch (final CanceledExecutionException e) {
                 // then
-                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
                 throw e;
             }

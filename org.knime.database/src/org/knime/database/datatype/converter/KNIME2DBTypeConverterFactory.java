@@ -64,12 +64,12 @@ public interface KNIME2DBTypeConverterFactory extends DBTypeConverterFactory {
     /**
      * @return the KNIME {@link DataType} this converter supports
      */
-    public DataType getSupportedKNIMEType();
+    DataType getSupportedKNIMEType();
 
     /**
      * @return the {@link SQLType} the corresponding {@link DB2KNIMETypeConverter} is writing into the database
      */
-    public SQLType getSQLType();
+    SQLType getSQLType();
 
     /**
      * @param properties {@link KNIMEDBProperties} that contains additional information about the db session the
@@ -77,6 +77,6 @@ public interface KNIME2DBTypeConverterFactory extends DBTypeConverterFactory {
      * @param knimeType the {@link DataType} to get the converter for
      * @return the {@link KNIME2DBTypeConverter}
      */
-    public KNIME2DBTypeConverter getConverter(KNIMEDBProperties properties, DataType knimeType);
+    KNIME2DBTypeConverter getConverter(KNIMEDBProperties properties, DataType knimeType);
 
 }

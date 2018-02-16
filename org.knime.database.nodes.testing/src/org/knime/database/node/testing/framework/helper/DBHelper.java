@@ -49,7 +49,7 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
  *
  * @author Viktor Buria, KNIME
  */
-public class DBHelper {
+public final class DBHelper {
 
     /**
      * Default Session ID for tests
@@ -62,16 +62,20 @@ public class DBHelper {
 
     private static Connection connection;
 
+    private DBHelper() {
+        throw new UnsupportedOperationException();
+    }
+
     public static synchronized void execute(final String sql) throws SQLException {
         Objects.requireNonNull(sql, "sql string must not be empty");
-        try (final Statement statement = getConnection().createStatement()) {
+        try (Statement statement = getConnection().createStatement()) {
             statement.execute(sql);
         }
     }
 
     public static synchronized <R> R executeQuery(final String sql, final ResultSetFunction<R> function) throws SQLException {
         Objects.requireNonNull(sql, "sql string must not be empty");
-        try (final Statement statement = getConnection().createStatement(); final ResultSet rs = statement.executeQuery(sql)) {
+        try (Statement statement = getConnection().createStatement(); ResultSet rs = statement.executeQuery(sql)) {
             return function.apply(rs);
         }
     }
@@ -120,7 +124,7 @@ public class DBHelper {
     public static synchronized void disposeDatabase() throws SQLException {
         final Optional<DBSession> session = DBSessionCache.getInstance().get(SESSION_ID);
         if (session.isPresent() || connection != null) {
-            try (final Connection connection = getConnection(); final Statement statement = connection.createStatement()) {
+            try (Connection connection = getConnection(); Statement statement = connection.createStatement()) {
                 statement.execute("DROP ALL OBJECTS");
             }
         }

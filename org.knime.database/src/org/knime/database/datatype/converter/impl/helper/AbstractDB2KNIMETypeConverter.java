@@ -181,7 +181,7 @@ public abstract class AbstractDB2KNIMETypeConverter<C extends DataCell, O extend
      * @throws SQLException if an exception occurs
      * @throws IOException if an exception occurs
      */
-    protected abstract O readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException;
+    protected abstract O readObject(ResultSet rs, int columnIndex) throws SQLException, IOException;
 
     /**
      * @param o the none null
@@ -189,5 +189,5 @@ public abstract class AbstractDB2KNIMETypeConverter<C extends DataCell, O extend
      * @throws SQLException if an exception occurs
      * @throws IOException if an exception occurs
      */
-    protected abstract C convertValue(final O o) throws SQLException, IOException;
+    protected abstract C convertValue(O o) throws SQLException, IOException;
 }

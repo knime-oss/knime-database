@@ -64,13 +64,14 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 
         // given
         final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
-        m_database = H2Database.builder().withInitialScript(script).build();
+        setDatabase(H2Database.builder().withInitialScript(script).build());
+
         m_dialect = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
         m_dialectParameters = new DBSQLDialectParameters(DBType.H2, KNIMEDBProperties.DEFAULT_PROPERTIES);
         m_typeRegistry = DefaultDBTypeConverterRegistry.getInstance();
 
         // when
-        final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(m_database.connectionProvider(), m_dialect, m_dialectParameters, m_typeRegistry);
+        final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(getDatabase().connectionProvider(), m_dialect, m_dialectParameters, m_typeRegistry);
 
         final SQLQuery query = new SQLQuery("SELECT * FROM users");
         final DBDataObject actual = metaDataReader.getDBDataObject(m_executionMonitor, query);

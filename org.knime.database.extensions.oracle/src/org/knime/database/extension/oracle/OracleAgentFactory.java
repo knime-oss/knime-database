@@ -45,7 +45,7 @@ public class OracleAgentFactory implements DBAgentFactory {
      */
     @Override
     public Version getSupportedDBVersion() {
-        return new Version(12, 1, 0);
+        return new Version("12.1.0");
     }
 
     /**

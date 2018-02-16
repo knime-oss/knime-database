@@ -139,10 +139,7 @@ public class DBDataPortObject extends DBSessionPortObject {
         }
     }
 
-    /**
-     *
-     */
-    protected final DBDataObject m_data;
+    private final DBDataObject m_data;
 
     /**
      * @param sessionID {@link DBSessionID}

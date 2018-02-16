@@ -32,18 +32,19 @@ import org.knime.database.model.DBSchema;
 import org.knime.database.model.impl.DefaultDBSchema;
 
 /**
+ * A SQL meta-data class for the SQLite database.
  *
  * @author Mor Kalla, KNIME.com
  */
 public class SQLiteDBMetadata extends DefaultDBMetadata {
 
     /**
-     * Constructor for class SQLLiteDBMetadata.
-     * 
-     * @param metadataReader
-     * @param executionMonitor
-     * @throws SQLException
-     * @throws CanceledExecutionException
+     * Constructor.
+     *
+     * @param metadataReader the instance of {@linkplain DBMetaDataReader meta-data reader}.
+     * @param executionMonitor the {@linkplain ExecutionMonitor execution monitor}.
+     * @throws SQLException throws when SQL statement has been executed with an exception.
+     * @throws CanceledExecutionException throws when user asked to cancel a current operation.
      */
     public SQLiteDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
         throws SQLException, CanceledExecutionException {
@@ -51,7 +52,7 @@ public class SQLiteDBMetadata extends DefaultDBMetadata {
     }
 
     /**
-     * Get the schemas data with table and views includes and set the database name
+     * Get the schemas data with table and views includes and set the database name.
      *
      * @throws SQLException
      * @throws CanceledExecutionException
@@ -59,8 +60,8 @@ public class SQLiteDBMetadata extends DefaultDBMetadata {
     @Override
     protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException, CanceledExecutionException {
         try {
-            final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
-            m_databaseName = dbMetaData.getDatabaseProductName();
+            final DatabaseMetaData dbMetaData = getMetadataReader().readDatabaseMetaData(getExecutionMonitor());
+            setDatabaseName(dbMetaData.getDatabaseProductName());
             final List<DBColumnContainer> columnContainers = getTablesAndViewsFromCatalog(null, dbMetaData);
             return Arrays.asList(new DefaultDBSchema("default", columnContainers));
 

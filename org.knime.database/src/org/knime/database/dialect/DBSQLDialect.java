@@ -184,12 +184,12 @@ public interface DBSQLDialect {
     /**
      * The accompanying description for the {@linkplain #NAME_DEFAULT default} abstract dialect.
      */
-    public static final String DESCRIPTION_DEFAULT = "Find automatically";
+    String DESCRIPTION_DEFAULT = "Find automatically";
 
     /**
      * The name of the default abstract dialect.
      */
-    public static final String NAME_DEFAULT = "default";
+    String NAME_DEFAULT = "default";
 
     /**
      * Gets the full name of a {@link DBSchemaObject}.

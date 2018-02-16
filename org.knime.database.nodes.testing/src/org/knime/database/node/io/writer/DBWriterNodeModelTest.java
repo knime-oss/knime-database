@@ -198,7 +198,7 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
     }
 
     private BufferedDataTable getBufferedDataTable() {
-        return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), m_context).withRow(new IntCell(1), new StringCell("John"))
+        return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), getContext()).withRow(new IntCell(1), new StringCell("John"))
             .withRow(new IntCell(2), new StringCell("Anna")).build();
     }
 

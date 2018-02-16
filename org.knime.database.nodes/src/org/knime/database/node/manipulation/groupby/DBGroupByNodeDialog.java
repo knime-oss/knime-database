@@ -93,7 +93,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
  */
 final class DBGroupByNodeDialog extends NodeDialogPane {
 
-    final DBGroupByConfig m_config = new DBGroupByConfig();
+    private final DBGroupByConfig m_config = new DBGroupByConfig();
 
     private static final int DEFAULT_WIDTH = 680;
 
@@ -230,7 +230,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
     /**
      * Synchronizes the available aggregation column list and the selected group columns.
      */
-    private final void changeColumnsInAggregation() {
+    private void changeColumnsInAggregation() {
         excludeColumns(m_config.getGroupByCols().getIncludeList());
     }
 

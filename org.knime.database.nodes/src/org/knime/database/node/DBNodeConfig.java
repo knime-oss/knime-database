@@ -66,7 +66,7 @@ public interface DBNodeConfig {
      *
      * @param settings the {@link NodeSettings} object
      */
-    void saveSettingsTo(final NodeSettingsWO settings);
+    void saveSettingsTo(NodeSettingsWO settings);
 
     /**
      * Validate settings before loading from the {@link NodeSettings}.
@@ -74,7 +74,7 @@ public interface DBNodeConfig {
      * @param settings the {@link NodeSettings} object
      * @throws InvalidSettingsException throw the {@link InvalidSettingsException} exception for invalidate settings
      */
-    void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException;
+    void validateSettings(NodeSettingsRO settings) throws InvalidSettingsException;
 
     /**
      * Load validated settings from the {@link NodeSettings}.
@@ -82,6 +82,6 @@ public interface DBNodeConfig {
      * @param settings the {@link NodeSettings} object
      * @throws InvalidSettingsException throw the {@link InvalidSettingsException} exception for invalidate settings
      */
-    void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException;
+    void loadValidatedSettingsFrom(NodeSettingsRO settings) throws InvalidSettingsException;
 
 }

@@ -109,10 +109,10 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void dropTable(final ExecutionMonitor executionMonitor, final DropTableParameters parameters)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (final Connection connection = m_connectionProvider.getConnection();
-                final Statement statement = connection.createStatement();
-                final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-                final AutoRollback autoRollback = new AutoRollback(connection)) {
+        try (Connection connection = m_connectionProvider.getConnection();
+                Statement statement = connection.createStatement();
+                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                AutoRollback autoRollback = new AutoRollback(connection)) {
             final SQLQuery dropTableQuery = m_dialect.dataDefinition().getDropTableStatement(parameters.getTable(),
                 parameters.isCascade(), m_dialectParameters);
 
@@ -137,9 +137,9 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void createTable(final ExecutionMonitor executionMonitor, final CreateTableParameters parameters)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (final Connection connection = m_connectionProvider.getConnection();
-                final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-                final AutoRollback autoRollback = new AutoRollback(connection)) {
+        try (Connection connection = m_connectionProvider.getConnection();
+                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                AutoRollback autoRollback = new AutoRollback(connection)) {
 
             if (parameters.isIfNotExists() && !m_dialect.supportsIfNotExists()
                 && isTableExists(connection, parameters.getTableName())) {
@@ -147,7 +147,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
             }
 
             final SQLQuery query = m_dialect.dataDefinition().getCreateTableStatement(parameters, m_dialectParameters);
-            try (final Statement statement = connection.createStatement()) {
+            try (Statement statement = connection.createStatement()) {
                 LOGGER.debug("Executing SQL statement \"" + query.getQuery() + "\"");
                 statement.execute(query.getQuery());
             }
@@ -163,7 +163,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      * @return <code>true</code> if the table exists, <code>false</code> otherwise
      * @throws SQLException if an DB error occurs
      */
-    protected boolean isTableExists(final Connection connection, final DefaultDBTable table) throws SQLException {
+    private boolean isTableExists(final Connection connection, final DefaultDBTable table) throws SQLException {
         final NodeLogger logger = NodeLogger.getLogger(getClass());
         final String tableName = m_dialect.createFullName(table, m_dialectParameters);
         logger.debug("Checking if table " + tableName + " exists");
@@ -187,10 +187,10 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
         final SQLQuery sql) throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (final Connection connection = m_connectionProvider.getConnection();
-                final Statement statement = connection.createStatement();
-                final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-                final AutoRollback autoRollback = new AutoRollback(connection)) {
+        try (Connection connection = m_connectionProvider.getConnection();
+                Statement statement = connection.createStatement();
+                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                AutoRollback autoRollback = new AutoRollback(connection)) {
             final SQLQuery[] queries =
                 m_dialect.dataDefinition().getCreateTableAsSelectStatement(table, sql, m_dialectParameters);
             for (SQLQuery query : queries) {

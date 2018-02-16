@@ -63,7 +63,7 @@ import javax.swing.Timer;
  */
 public class DoubleOrSingleClickMouseAdapter extends MouseAdapter {
 
-    boolean m_isDoubleClick;
+    private boolean m_isDoubleClick;
 
     private final Predicate<MouseEvent> m_eventFilter;
 

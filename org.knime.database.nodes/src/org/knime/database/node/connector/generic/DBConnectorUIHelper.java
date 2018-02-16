@@ -66,7 +66,11 @@ import org.knime.database.node.connector.generic.domain.DBTypeUI;
  *
  * @author Viktor Buria, KNIME
  */
-public class DBConnectorUIHelper {
+public final class DBConnectorUIHelper {
+
+    private DBConnectorUIHelper() {
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * Find all available database types

@@ -57,7 +57,11 @@ import org.knime.base.util.WildcardMatcher;
  *
  * @author Budi Yanto, KNIME.com
  */
-class PatternUtil {
+final class PatternUtil {
+
+    private PatternUtil() {
+        throw new UnsupportedOperationException();
+    }
 
     static Pattern compile(final String stringPattern, final boolean isRegex, final int flags) {
         Pattern pattern = null;

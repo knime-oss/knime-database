@@ -68,12 +68,12 @@ public interface DB2KNIMETypeConverterFactory extends DBTypeConverterFactory {
      * @return the {@link DataType} the corresponding {@link DB2KNIMETypeConverter} returns when converting a database
      *         value
      */
-    public DataType getKNIMEType();
+    DataType getKNIMEType();
 
     /**
      * @return the {@link SQLType} this converter supports
      */
-    public SQLType getSupportedSQLType();
+    SQLType getSupportedSQLType();
 
     /**
      * @param properties {@link KNIMEDBProperties} that contains additional information about the db session the
@@ -84,6 +84,6 @@ public interface DB2KNIMETypeConverterFactory extends DBTypeConverterFactory {
      * @return the {@link DB2KNIMETypeConverter}
      * @throws SQLException if an exception occurs
      */
-    public DB2KNIMETypeConverter getConverter(KNIMEDBProperties properties, final BinaryObjectCellFactory cellFactory,
-        final ResultSetMetaData meta, final int colIdx) throws SQLException;
+    DB2KNIMETypeConverter getConverter(KNIMEDBProperties properties, BinaryObjectCellFactory cellFactory,
+        ResultSetMetaData meta, int colIdx) throws SQLException;
 }

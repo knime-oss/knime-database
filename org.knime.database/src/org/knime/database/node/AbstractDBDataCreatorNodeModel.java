@@ -115,7 +115,7 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
      * @return {@link DBDataObject} representing the result of the db query
      * @throws Exception if an exception occurs
      */
-    protected abstract DBDataObject execute(final ExecutionContext exec, DBSession session) throws Exception;
+    protected abstract DBDataObject execute(ExecutionContext exec, DBSession session) throws Exception;
 
     /**
      * {@inheritDoc}

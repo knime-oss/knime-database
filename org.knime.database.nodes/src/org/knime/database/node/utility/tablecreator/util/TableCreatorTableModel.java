@@ -270,7 +270,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
      * @param columnIndex column index of the cell
      * @return true if the cell at the specified row index and column index is editable, otherwise false
      */
-    protected abstract boolean isEditable(final int rowIndex, final int columnIndex);
+    protected abstract boolean isEditable(int rowIndex, int columnIndex);
 
     /**
      * Returns the value of the cell at the specified row index and column index
@@ -279,7 +279,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
      * @param columnIndex column index of the cell
      * @return the value of the cell at the specified row index and column index
      */
-    protected abstract Object getValueAtRow(final int rowIndex, final int columnIndex);
+    protected abstract Object getValueAtRow(int rowIndex, int columnIndex);
 
     /**
      * Sets the value of the cell at the specified row index and column index
@@ -288,6 +288,6 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
      * @param rowIndex row index of the cell
      * @param columnIndex column index of the cell
      */
-    protected abstract void setValue(final Object value, final int rowIndex, final int columnIndex);
+    protected abstract void setValue(Object value, int rowIndex, int columnIndex);
 
 }

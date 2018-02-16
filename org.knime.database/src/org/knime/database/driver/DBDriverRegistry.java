@@ -70,7 +70,7 @@ public interface DBDriverRegistry {
      * @param driverName The name of registered driver
      * @return a registered {@link DBDriverWrapper} instance or null otherwise
      */
-    DBDriverWrapper getDriver(final String driverName);
+    DBDriverWrapper getDriver(String driverName);
 
     /**
      * Searches for a driver following the rules of the driver lookup tree.

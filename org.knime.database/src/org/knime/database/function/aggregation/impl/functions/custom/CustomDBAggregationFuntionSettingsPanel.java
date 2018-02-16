@@ -71,6 +71,10 @@ public class CustomDBAggregationFuntionSettingsPanel extends JPanel {
 
     private static final long serialVersionUID = 1;
 
+    private static final int WIDTH_OF_FUNCTION_COMPONENT = 47;
+
+    private static final int WIDTH_OF_RESULT_COLUMN_COMPONENT = 40;
+
     private final DialogComponentColumnNameSelection m_secondColumnComponent;
 
     private DialogComponentString m_resultColComponent;
@@ -91,7 +95,7 @@ public class CustomDBAggregationFuntionSettingsPanel extends JPanel {
         //        c.weightx = 1;
         //        c.fill = GridBagConstraints.HORIZONTAL;
         final SettingsModelString functionModel = settings.getFunctionModel();
-        m_functionComponent = new DialogComponentString(functionModel, "Function: ", true, 47);
+        m_functionComponent = new DialogComponentString(functionModel, "Function: ", true, WIDTH_OF_FUNCTION_COMPONENT);
         m_functionComponent.setToolTipText("The place holder '" + CustomDBAggregationFuntionSettings.COLUMN_NAME
             + "' is replaced by the actual column name if present.");
         add(m_functionComponent.getComponentPanel(), c);
@@ -110,8 +114,8 @@ public class CustomDBAggregationFuntionSettingsPanel extends JPanel {
         c.gridy++;
         c.gridx = 0;
         c.gridwidth = 2;
-        m_resultColComponent =
-            new DialogComponentString(settings.getResultColumnNameModel(), "Result column name: ", true, 40);
+        m_resultColComponent = new DialogComponentString(settings.getResultColumnNameModel(), "Result column name: ",
+            true, WIDTH_OF_RESULT_COLUMN_COMPONENT);
         add(m_resultColComponent.getComponentPanel(), c);
         c.gridwidth = 1;
         c.gridx = 0;

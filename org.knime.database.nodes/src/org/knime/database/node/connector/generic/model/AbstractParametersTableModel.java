@@ -220,7 +220,7 @@ public abstract class AbstractParametersTableModel extends AbstractTableModel im
          * @param name
          * @param value
          */
-        public TableRowData(final String name, final String value) {
+        TableRowData(final String name, final String value) {
             this.m_name = name;
             this.m_value = value;
         }

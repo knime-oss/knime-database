@@ -48,24 +48,23 @@
 
 package org.knime.database.node.manipulation;
 
-
 /**
- *  This enum defines the different aggregation column name versions.
+ * This enum defines the different aggregation column name versions.
  *
  * @author Tobias Koetter, University of Konstanz
  */
 public enum ColumnNamePolicy {
 
-    /**Keeps the original column name.*/
-    KEEP_ORIGINAL_NAME("Keep original name(s)"),
-    /**Combines the aggregation method with the column name e.g. Avg(col1).*/
-    AGGREGATION_METHOD_COLUMN_NAME("Aggregation method (column name)"),
-    /**Combines the column name with the aggregation method e.g. col1(Avg).*/
-    COLUMN_NAME_AGGREGATION_METHOD("Column name (aggregation method)");
+        /** Keeps the original column name. */
+        KEEP_ORIGINAL_NAME("Keep original name(s)"),
+        /** Combines the aggregation method with the column name e.g. Avg(col1). */
+        AGGREGATION_METHOD_COLUMN_NAME("Aggregation method (column name)"),
+        /** Combines the column name with the aggregation method e.g. col1(Avg). */
+        COLUMN_NAME_AGGREGATION_METHOD("Column name (aggregation method)");
 
     private final String m_label;
 
-    private ColumnNamePolicy(final String label) {
+    ColumnNamePolicy(final String label) {
         m_label = label;
     }
 

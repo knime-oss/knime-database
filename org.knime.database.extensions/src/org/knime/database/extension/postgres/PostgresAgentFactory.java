@@ -45,7 +45,7 @@ public class PostgresAgentFactory implements DBAgentFactory {
      */
     @Override
     public Version getSupportedDBVersion() {
-        return new Version(9, 4, 0);
+        return new Version("9.4.0");
     }
 
     /**

@@ -44,7 +44,7 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
 
     /**
      * Constructor for class DefaultMetadataProviderTest.
-     * 
+     *
      * @param testsetName
      * @param database
      */
@@ -56,7 +56,7 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
     @SuppressWarnings("boxing")
     public void canFetchMetadata() throws Exception {
 
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
             final DBMetadataProvider metadataProvider = session.getDBMetadataProvider();
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();

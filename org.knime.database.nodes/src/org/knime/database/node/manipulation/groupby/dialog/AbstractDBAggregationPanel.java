@@ -119,7 +119,7 @@ public abstract class AbstractDBAggregationPanel<F extends AggregationFunction,
      *
      * @param menu the menu to append the column selection section
      */
-    protected abstract void createColumnSelectionMenu(final JPopupMenu menu);
+    protected abstract void createColumnSelectionMenu(JPopupMenu menu);
 
     /**
      * @param menu

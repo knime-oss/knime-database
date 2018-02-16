@@ -52,7 +52,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 
 /**
  * A Cell Render for the "convert to type" column
- * 
+ *
  * @author Viktor Buria, KNIME
  */
 class ConvertToTypeCellRenderer<CT> extends DefaultTableCellRenderer {
@@ -64,7 +64,7 @@ class ConvertToTypeCellRenderer<CT> extends DefaultTableCellRenderer {
     /**
      * @param typeConverterHelper
      */
-    public ConvertToTypeCellRenderer(final TypeConverterHelper<?, CT> typeConverterHelper) {
+    ConvertToTypeCellRenderer(final TypeConverterHelper<?, CT> typeConverterHelper) {
         m_typeConverterHelper = typeConverterHelper;
     }
 

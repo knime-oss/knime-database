@@ -31,12 +31,12 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
     }
 
     private OracleDatabase(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, connection -> new OracleDBValidator(connection));
+        super(databaseVO, OracleDBValidator::new);
     }
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        try (final Statement statement = connection.createStatement()) {
+        try (Statement statement = connection.createStatement()) {
             statement.execute(PROPERTIES.get(SCRIPT_RESET_DB));
         }
     }
@@ -60,9 +60,9 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 
         @Override
         public OracleDatabase build() throws SQLException {
-            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
-            final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_sid;
-            return new OracleDatabase(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_initialScript));
+            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(getDbType());
+            final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_sid;
+            return new OracleDatabase(new DatabaseVO(getDbType(), driver, url, getJdbcProperties(), getInitialScript()));
         }
 
     }

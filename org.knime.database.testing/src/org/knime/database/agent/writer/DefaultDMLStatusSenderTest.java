@@ -60,7 +60,7 @@ public class DefaultDMLStatusSenderTest {
     private DMLStatusListener m_secondDMLStatusListener;
 
     @Test
-    public void givenZeroListener_canSendDMLStatus() {
+    public void canSendDMLStatus_whenNoListeners() {
         // given
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
 
@@ -69,7 +69,7 @@ public class DefaultDMLStatusSenderTest {
     }
 
     @Test
-    public void givenTwoListeners_canSendDMLStatus() {
+    public void canSendDMLStatus_whenListenersAreAvailable() {
         // given
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
         dmlStatusSender.addStatusListener(m_firstDMLStatusListener);
@@ -85,7 +85,7 @@ public class DefaultDMLStatusSenderTest {
     }
 
     @Test
-    public void givenTwoListeners_canSendDMLStatuses() {
+    public void canSendDMLStatuses_whenListenersAreAvailable() {
         // given
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
         dmlStatusSender.addStatusListener(m_firstDMLStatusListener);
@@ -101,12 +101,12 @@ public class DefaultDMLStatusSenderTest {
     }
 
     @Test
-    public void givenTwoWarningListeners_canSendDMLStatusesWithSameWarning_whenResultsIsNull() {
+    public void canSendDMLStatusesWithSameWarning_whenWarningListenersAreAvailable_andResultsIsNull() {
         // given
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
         dmlStatusSender.addStatusListener(m_firstDMLStatusListener);
         dmlStatusSender.addStatusListener(m_secondDMLStatusListener);
-        final List<DataRow> dataRows = Arrays.asList(new DataRow[]{m_dataRow, m_dataRow});
+        final List<DataRow> dataRows = Arrays.asList(m_dataRow, m_dataRow);
 
         final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
         final ArgumentCaptor<DMLStatus[]> dmlStatusSecondCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
@@ -129,11 +129,11 @@ public class DefaultDMLStatusSenderTest {
     }
 
     @Test
-    public void givenOneWarningListeners_canSendDMLStatusesWithSameWarning_whenResultsLenghtNotEqualsToDataRowsLenght() {
+    public void canSendDMLStatusesWithSameWarning_whenWarningListenerIsAvailable_andResultsLenghtNotEqualsToDataRowsLenght() {
         // given
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
         dmlStatusSender.addStatusListener(m_firstDMLStatusListener);
-        final List<DataRow> dataRows = Arrays.asList(new DataRow[]{m_dataRow, m_dataRow});
+        final List<DataRow> dataRows = Arrays.asList(m_dataRow, m_dataRow);
 
         final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
 
@@ -153,11 +153,11 @@ public class DefaultDMLStatusSenderTest {
     }
 
     @Test
-    public void givenOneWarningListeners_canSendDMLStatusesWithSameWarningForFailedRows_whenExceptionsArrayIsNull() {
+    public void canSendDMLStatusesWithSameWarningForFailedRows_whenWarningListenerIsAvailable_andExceptionsArrayIsNull() {
         // given
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
         dmlStatusSender.addStatusListener(m_firstDMLStatusListener);
-        final List<DataRow> dataRows = Arrays.asList(new DataRow[]{m_dataRow, m_dataRow});
+        final List<DataRow> dataRows = Arrays.asList(m_dataRow, m_dataRow);
         final int[] results = new int[]{1, -3};
 
         final ArgumentCaptor<DMLStatus[]> dmlStatusFirstCaptor = ArgumentCaptor.forClass(DMLStatus[].class);
@@ -174,11 +174,11 @@ public class DefaultDMLStatusSenderTest {
     }
 
     @Test
-    public void givenOneWarningListeners_canSendDMLStatusesWithValidWarnings() {
+    public void canSendDMLStatusesWithValidWarnings_whenWarningListenerIsAvailable() {
         // given
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
         dmlStatusSender.addStatusListener(m_firstDMLStatusListener);
-        final List<DataRow> dataRows = Arrays.asList(new DataRow[]{m_dataRow, m_dataRow, m_dataRow});
+        final List<DataRow> dataRows = Arrays.asList(m_dataRow, m_dataRow, m_dataRow);
         final int[] results = new int[]{1, -3, -3};
 
         final SQLException firstException = new SQLException("b");

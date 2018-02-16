@@ -30,14 +30,15 @@ import org.knime.database.driver.URLTemplates;
 import org.knime.database.extension.AbstractDriverLocator;
 
 /**
- * Class providing information about the MS SQL driver for fetching the driver over extension point
+ * This class contains a Microsoft SQL Server driver definition. The definition will be used by Eclipse extensions API
+ * to create a database driver instance.
  *
  * @author Viktor Buria, KNIME AG, Zurich, Switzerland
  */
 public class MSSQLServerDriverLocator extends AbstractDriverLocator {
 
     /**
-     * Default Constructor
+     * Default Constructor.
      */
     public MSSQLServerDriverLocator() {
         super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));

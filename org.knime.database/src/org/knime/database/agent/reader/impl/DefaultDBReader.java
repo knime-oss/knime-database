@@ -45,6 +45,8 @@ import org.knime.database.model.DBColumn;
  */
 public class DefaultDBReader implements DBReader {
 
+    private static final int DEFAULT_FETCH_SIZE = 10_000;
+
     private final ConnectionProvider m_connectionProvider;
 
     private final KNIMEDBProperties m_knimeDBProperties;
@@ -86,7 +88,7 @@ public class DefaultDBReader implements DBReader {
         throws CanceledExecutionException, SQLException, IOException {
 
         exec.checkCanceled();
-        rs.setFetchSize(10000);
+        rs.setFetchSize(DEFAULT_FETCH_SIZE);
         ResultSetMetaData resultSetMetaData = rs.getMetaData();
         DB2KNIMETypeConverter[] converterArray =
             getConvertersFromConverterFactories(converterFactories, blobFactory, resultSetMetaData);

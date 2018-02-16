@@ -97,13 +97,13 @@ abstract class RowElement {
      *
      * @param settings the NodeSettingsRO instance to load from
      */
-    protected abstract void loadSettingsFrom(final NodeSettingsRO settings);
+    protected abstract void loadSettingsFrom(NodeSettingsRO settings);
 
     /**
      * Save the properties of RowElement to the NodeSettingsWO instance
      *
      * @param settings the NodeSettingsWO instance to save to
      */
-    protected abstract void saveSettingsTo(final NodeSettingsWO settings);
+    protected abstract void saveSettingsTo(NodeSettingsWO settings);
 
 }

@@ -31,12 +31,12 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
     }
 
     private MSSQLServerDatabase(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, connection -> new DefaultDBValidator(connection));
+        super(databaseVO, DefaultDBValidator::new);
     }
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        try (final Statement statement = connection.createStatement()) {
+        try (Statement statement = connection.createStatement()) {
             statement.execute(PROPERTIES.get(SCRIPT_RESET_DB));
         }
     }
@@ -60,9 +60,9 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
         @Override
         public MSSQLServerDatabase build() throws SQLException {
-            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
-            final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;
-            return new MSSQLServerDatabase(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_initialScript));
+            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(getDbType());
+            final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
+            return new MSSQLServerDatabase(new DatabaseVO(getDbType(), driver, url, getJdbcProperties(), getInitialScript()));
         }
 
     }

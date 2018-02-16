@@ -49,11 +49,11 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
         return Arrays.asList(data);
     }
 
-    protected final Database<?> m_database;
+    private final Database<?> m_database;
 
-    protected final DBType m_type;
+    private final DBType m_type;
 
-    protected final DBValidator m_validator;
+    private final DBValidator m_validator;
 
     /**
      * Constructor for class AbstractParametrizedDBTest.
@@ -67,8 +67,29 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
         m_validator = m_database.getValidator();
     }
 
+    /**
+     * @return the database object
+     */
+    protected Database<?> getDatabase() {
+        return m_database;
+    }
+
+    /**
+     * @return the type of database
+     */
+    protected DBType getType() {
+        return m_type;
+    }
+
+    /**
+     * @return the database validator
+     */
+    protected DBValidator getValidator() {
+        return m_validator;
+    }
+
     @After
-    public void resetDatabses() throws SQLException {
+    public void resetDatabase() throws SQLException {
         if (m_database != null) {
             m_database.reset();
         }

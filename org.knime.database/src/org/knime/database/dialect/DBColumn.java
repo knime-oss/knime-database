@@ -48,6 +48,8 @@
  */
 package org.knime.database.dialect;
 
+import java.util.Objects;
+
 /**
  * Class to represent a column in database
  *
@@ -132,52 +134,19 @@ public class DBColumn {
         m_notNull = notNull;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
-        result = prime * result + (m_notNull ? 1231 : 1237);
-        result = prime * result + ((m_type == null) ? 0 : m_type.hashCode());
-        return result;
+    public boolean equals(final Object other) {
+        if (!(other instanceof DBColumn)) {
+            return false;
+        }
+        DBColumn castOther = (DBColumn)other;
+        return Objects.equals(m_name, castOther.m_name) && Objects.equals(m_type, castOther.m_type)
+            && Objects.equals(m_notNull, castOther.m_notNull);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (!(obj instanceof DBColumn)) {
-            return false;
-        }
-        DBColumn other = (DBColumn)obj;
-        if (m_name == null) {
-            if (other.m_name != null) {
-                return false;
-            }
-        } else if (!m_name.equals(other.m_name)) {
-            return false;
-        }
-        if (m_notNull != other.m_notNull) {
-            return false;
-        }
-        if (m_type == null) {
-            if (other.m_type != null) {
-                return false;
-            }
-        } else if (!m_type.equals(other.m_type)) {
-            return false;
-        }
-        return true;
+    public int hashCode() {
+        return Objects.hash(m_name, m_type, m_notNull);
     }
 
 }

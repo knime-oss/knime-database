@@ -24,13 +24,35 @@ import org.junit.After;
 
 public class AbstractDBTest extends AbstractTest {
 
-    protected Database<?> m_database;
+    private Database<?> m_database;
 
     @After
     public void disposeDatabase() throws SQLException {
         if (m_database != null) {
             m_database.dispose();
         }
+    }
+
+    /**
+     * @return the database object
+     */
+    protected Database<?> getDatabase() {
+        return m_database;
+    }
+
+    /**
+     * @param database the databse object to be set
+     */
+    protected void setDatabase(final Database<?> database) {
+        m_database = database;
+    }
+
+    /**
+     *
+     * @return
+     */
+    protected DBValidator getValidator() {
+        return m_database.getValidator();
     }
 
 }

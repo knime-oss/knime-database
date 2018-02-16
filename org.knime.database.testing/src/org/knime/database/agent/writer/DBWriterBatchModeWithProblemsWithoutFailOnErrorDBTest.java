@@ -84,7 +84,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
     @Test
     public void canInsertRowsToDatabase_whenThereIsPrimaryKeyDuplication() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -101,11 +101,11 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
             dbWriter.insert(executionMonitor, table, insertParameters);
 
             // then
-            final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
 
-            if (DBType.POSTGRES.equals(m_type)) {
+            if (DBType.POSTGRES.equals(getType())) {
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
-            } else if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
+            } else if (DBType.SQL_LITE.equals(getType()) || DBType.ORACLE.equals(getType())) {
                 Assert.assertThat(actualRowNumbers, Matchers.is(4));
             } else {
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
@@ -116,7 +116,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
     @Test
     public void canInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -133,7 +133,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
             dbWriter.insert(executionMonitor, table, insertParameters);
 
             // then
-            final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -141,7 +141,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
     @Test(expected = ExecutionException.class)
     public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -169,7 +169,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
                 dbWriter.delete(executionMonitor, table, deleteParameters);
             } catch (final ExecutionException e) {
                 // then
-                final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
                 throw e;
             }
@@ -179,7 +179,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
     @Test(expected = CanceledExecutionException.class)
     public void canUpdateDatabase_whenUserCancels() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -207,10 +207,10 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
                 dbWriter.update(m_executionMonitor, table, updateParameters);
             } catch (final CanceledExecutionException e) {
                 // then
-                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
                 throw e;
             }

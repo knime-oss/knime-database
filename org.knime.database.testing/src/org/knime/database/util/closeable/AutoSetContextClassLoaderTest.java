@@ -37,7 +37,7 @@ public class AutoSetContextClassLoaderTest extends AbstractTest {
         final ClassLoader newClassLoader = new URLClassLoader(new URL[0], originalClassLoader);
 
         // when
-        try (final AutoSetContextClassLoader auroSetclassLoader = new AutoSetContextClassLoader(newClassLoader)) {
+        try (AutoSetContextClassLoader autoSetclassLoader = new AutoSetContextClassLoader(newClassLoader)) {
 
             // then
             assertThat(Thread.currentThread().getContextClassLoader(), is(newClassLoader));

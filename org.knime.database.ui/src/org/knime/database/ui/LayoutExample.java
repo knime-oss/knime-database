@@ -13,7 +13,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
 
-public class LayoutExample {
+public final class LayoutExample {
     public static void main(final String[] args) {
         Display display = new Display();
         Shell shell = new Shell(display);
@@ -122,4 +122,9 @@ public class LayoutExample {
             }
         }
     }
+
+    private LayoutExample() {
+        throw new UnsupportedOperationException();
+    }
+
 }

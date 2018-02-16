@@ -124,7 +124,7 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
     @Override
     @SuppressWarnings("unchecked")
     protected SettingsModelDataToSQLTypeConverter createClone() {
-        return new SettingsModelDataToSQLTypeConverter(m_configName);
+        return new SettingsModelDataToSQLTypeConverter(getConfigName());
     }
 
     /**
@@ -153,11 +153,11 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
             //TODO: How to handle?
         }
 
-        if (m_rows.isEmpty()) {
+        if (getRows().isEmpty()) {
             loadData(tableSpec, typeConverterRegistry);
         }
 
-        m_tableModel.updateRows(m_rows);
+        getTableModel().updateRows(getRows());
     }
 
     /**
@@ -175,7 +175,7 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
             elements.add(createTableRow(name, dataType, defaultConverterId));
         }
 
-        m_rows = elements;
+        setRows(elements);
     }
 
     /**
@@ -189,7 +189,7 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
 
         List<String> columnsChanged = new ArrayList<>();
 
-        if (!m_rows.isEmpty()) {
+        if (!getRows().isEmpty()) {
 
             final List<TypeConverterTableRow<DataType>> elements = new ArrayList<>();
 
@@ -198,8 +198,8 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
 
                 TypeConverterTableRow<DataType> tableRow = createTableRow(columnSpec.getName(), dataType, null);
 
-                if (m_rows.contains(tableRow)) {
-                    tableRow = m_rows.get(m_rows.indexOf(tableRow));
+                if (getRows().contains(tableRow)) {
+                    tableRow = getRows().get(getRows().indexOf(tableRow));
 
                     Optional<KNIME2DBTypeConverterFactory> converter =
                         typeConverterRegistry.getKNIME2DBConverter(tableRow.getTypeConverterId());
@@ -219,7 +219,7 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
             List<String> removedColumns = createWarningMessageForDeletedRows(elements);
             columnsChanged.addAll(removedColumns);
 
-            m_rows = elements;
+            setRows(elements);
         }
 
         String warningMessage = checkWarningMessages(columnsChanged);
@@ -237,7 +237,7 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
 
     private List<String> createWarningMessageForDeletedRows(final List<TypeConverterTableRow<DataType>> elements) {
         List<String> removedColumns = new ArrayList<>();
-        for (TypeConverterTableRow<DataType> tableRow : m_rows) {
+        for (TypeConverterTableRow<DataType> tableRow : getRows()) {
             if (!elements.contains(tableRow)) {
                 removedColumns.add(tableRow.getName());
             }

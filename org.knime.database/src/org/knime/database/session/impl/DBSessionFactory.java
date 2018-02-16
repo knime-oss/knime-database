@@ -53,10 +53,14 @@ import org.knime.database.session.DBSessionInformation;
 
 /**
  * Factory class to create new {@link DBSession}s.
- * 
+ *
  * @author Tobias Koetter, KNIME
  */
-public class DBSessionFactory {
+public final class DBSessionFactory {
+
+    private DBSessionFactory() {
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * @param sessionInfo {@link DBSessionInformation}

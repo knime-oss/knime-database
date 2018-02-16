@@ -139,7 +139,7 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
     @Override
     @SuppressWarnings("unchecked")
     public SettingsModelSQLToDataTypeConverter createClone() {
-        return new SettingsModelSQLToDataTypeConverter(m_configName);
+        return new SettingsModelSQLToDataTypeConverter(getConfigName());
     }
 
     /**
@@ -165,11 +165,11 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
             //TODO: How to handle?
         }
 
-        if (m_rows.isEmpty()) {
+        if (getRows().isEmpty()) {
             loadData(dbDataObject, typeConverterRegistry);
         }
 
-        m_tableModel.updateRows(m_rows);
+        getTableModel().updateRows(getRows());
     }
 
     /**
@@ -188,7 +188,7 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
             elements.add(createTableRow(name, sqlType, defaultConverterId));
         }
 
-        m_rows = elements;
+        setRows(elements);
     }
 
     /**
@@ -200,9 +200,9 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
     public Optional<String> validateLoadedData(final DBDataObject dbDataObject,
         final DBTypeConverterRegistry dbTypeConverterRegistry) throws InvalidSettingsException {
 
-        List<String> columnsChanged = new ArrayList<>();
+        final List<String> columnsChanged = new ArrayList<>();
 
-        if (!m_rows.isEmpty()) {
+        if (!getRows().isEmpty()) {
 
             final List<TypeConverterTableRow<SQLType>> elements = new ArrayList<>();
             final DBColumn[] dbColumns = dbDataObject.getDBTableSpec().getColumns();
@@ -211,8 +211,8 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
                 SQLType sqlType = column.getColumnType();
                 TypeConverterTableRow<SQLType> tableRow = createTableRow(column.getName(), sqlType, null);
 
-                if (m_rows.contains(tableRow)) {
-                    tableRow = m_rows.get(m_rows.indexOf(tableRow));
+                if (getRows().contains(tableRow)) {
+                    tableRow = getRows().get(getRows().indexOf(tableRow));
 
                     Optional<DB2KNIMETypeConverterFactory> converter =
                         dbTypeConverterRegistry.getDB2KNIMEConverter(tableRow.getTypeConverterId());
@@ -232,7 +232,7 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
             List<String> removedColumns = createWarningMessageForDeletedRows(elements);
             columnsChanged.addAll(removedColumns);
 
-            m_rows = elements;
+            setRows(elements);
         }
 
         final String warningMessage = checkWarningMessages(columnsChanged);
@@ -250,7 +250,7 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
 
     private List<String> createWarningMessageForDeletedRows(final List<TypeConverterTableRow<SQLType>> elements) {
         List<String> removedColumns = new ArrayList<>();
-        for (TypeConverterTableRow<SQLType> tableRow : m_rows) {
+        for (TypeConverterTableRow<SQLType> tableRow : getRows()) {
             if (!elements.contains(tableRow)) {
                 removedColumns.add(tableRow.getName());
             }

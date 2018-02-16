@@ -24,8 +24,8 @@ import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -38,9 +38,13 @@ import org.mockito.Mockito;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class DBSessionTestHelper {
+public final class DBSessionTestHelper {
 
     private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();
+
+    private DBSessionTestHelper() {
+        throw new UnsupportedOperationException();
+    }
 
     public static CloseableDBSession createDBSession(final Database<?> database) throws Exception {
 

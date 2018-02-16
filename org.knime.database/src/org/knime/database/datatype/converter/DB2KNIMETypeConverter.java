@@ -59,7 +59,7 @@ import org.knime.core.data.MissingCell;
 /**
  * Interface that reads a value from a database and converts it into a KNIME {@link DataCell} of specific
  * {@link DataType}.
- * 
+ *
  * @noextend Pending API.
  * @noimplement Pending API.
  * @author Tobias Koetter, KNIME.com
@@ -69,7 +69,7 @@ public interface DB2KNIMETypeConverter {
     /**
      * @return the {@link DataType} this converter returns when converting a database value
      */
-    public DataType getKNIMEType();
+    DataType getKNIMEType();
 
     /**
      * @param rs the {@link ResultSet} to read from
@@ -81,5 +81,5 @@ public interface DB2KNIMETypeConverter {
      * @throws SQLException if an exception occurs while reading the value from the db
      * @throws IOException if an exception occurs while reading the value from the db
      */
-    public DataCell readValue(ResultSet rs, int idx) throws SQLException, IOException;
+    DataCell readValue(ResultSet rs, int idx) throws SQLException, IOException;
 }

@@ -68,7 +68,11 @@ import org.eclipse.swt.widgets.Text;
  *
  * @author Tamas_Pacsay
  */
-public class GuiHelper {
+public final class GuiHelper {
+
+    private GuiHelper() {
+        throw new UnsupportedOperationException();
+    }
 
     public static Group createControlGroup(final Composite parent, final String label, final int columns,
         final int layoutStyle, final int widthHint) {

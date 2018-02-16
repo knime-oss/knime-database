@@ -32,11 +32,11 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
 
     protected static final DBDriverRegistry DRIVER_REGISTRY = DefaultDBDriverRegistry.getInstance();
 
-    protected final DBType m_dbType;
+    private final DBType m_dbType;
 
-    protected final Properties m_jdbcProperties = new Properties();
+    private final Properties m_jdbcProperties = new Properties();
 
-    protected String m_initialScript;
+    private String m_initialScript;
 
     /**
      * Constructor for the {@link AbstractBuilder} class.
@@ -45,10 +45,31 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
      * @param user
      * @param password
      */
-    public AbstractBuilder(final DBType dbType, final String user, final String password) {
+    AbstractBuilder(final DBType dbType, final String user, final String password) {
         m_dbType = dbType;
         withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_USER, user);
         withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_PASSWORD, password);
+    }
+
+    /**
+     * @return the database type
+     */
+    protected DBType getDbType() {
+        return m_dbType;
+    }
+
+    /**
+     * @return the JDBC properties
+     */
+    protected Properties getJdbcProperties() {
+        return m_jdbcProperties;
+    }
+
+    /**
+     * @return the initial database script
+     */
+    protected String getInitialScript() {
+        return m_initialScript;
     }
 
     @Override

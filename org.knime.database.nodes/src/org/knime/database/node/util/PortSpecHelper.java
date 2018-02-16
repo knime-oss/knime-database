@@ -52,9 +52,13 @@ import org.knime.core.node.port.PortObjectSpec;
 
 /**
  *
- * @author Viktor_Buria
+ * @author Viktor Buria
  */
-public class PortSpecHelper {
+public final class PortSpecHelper {
+
+    private PortSpecHelper() {
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * Check a {@link PortObjectSpec} object to be instantiated from other class

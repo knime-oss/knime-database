@@ -133,7 +133,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
 
     private final ExecutionMonitor m_executionMonitor;
 
-    final DBMetadataTreeBrowserDialog m_parentDialog;
+    private final DBMetadataTreeBrowserDialog m_parentDialog;
 
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.

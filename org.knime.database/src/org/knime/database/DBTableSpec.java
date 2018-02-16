@@ -59,10 +59,10 @@ public interface DBTableSpec extends Iterable<DBColumn> {
     /**
      * @return array of all {@link DBColumn}s this {@link DBDataObject} represents
      */
-    public DBColumn[] getColumns();
+    DBColumn[] getColumns();
 
     /**
      * @return the number of {@link DBColumn}s
      */
-    public int getColumnCount();
+    int getColumnCount();
 }

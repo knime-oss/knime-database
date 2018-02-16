@@ -45,7 +45,7 @@ public class SQLiteAgentFactory implements DBAgentFactory {
      */
     @Override
     public Version getSupportedDBVersion() {
-        return new Version(3, 8, 0);
+        return new Version("3.8.0");
     }
 
     /**

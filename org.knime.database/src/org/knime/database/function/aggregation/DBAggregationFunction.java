@@ -68,7 +68,7 @@ public interface DBAggregationFunction extends AggregationFunction {
      * @param originalType Type of the column that will be aggregated
      * @return The type of the aggregated column
      */
-    DataType getType(final DataType originalType);
+    DataType getType(DataType originalType);
 
     /**
      * @param tableName the name of the table the column belongs to

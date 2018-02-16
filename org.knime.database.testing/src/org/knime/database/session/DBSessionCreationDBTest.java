@@ -40,7 +40,8 @@ public class DBSessionCreationDBTest extends AbstractParametrizedDBTest {
     @SuppressWarnings("boxing")
     @Test
     public void canCreateDBSession() throws Exception {
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        final Database<?> database = getDatabase();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database)) {
 
             // DBSessionInformation
 
@@ -48,19 +49,20 @@ public class DBSessionCreationDBTest extends AbstractParametrizedDBTest {
             assertThat(id.getID(), not(isEmptyOrNullString()));
 
             final DBType type = session.getDBType();
-            assertThat(type, is(m_database.getDbType()));
+            assertThat(type, is(getType()));
 
             final Version version = session.getDBVersion();
-            assertThat(version, is(m_database.getDriver().getDriverDefinition().getVersion()));
+
+            assertThat(version, is(database.getDriver().getDriverDefinition().getVersion()));
 
             final DBDriverDefinition driverDefinition = session.getDriverDefinition();
-            assertThat(driverDefinition, is(m_database.getDriver().getDriverDefinition()));
+            assertThat(driverDefinition, is(database.getDriver().getDriverDefinition()));
 
             final DBConnectionProperties connectionProperties = session.getConnectionParameter();
             assertThat(connectionProperties, notNullValue());
-            assertThat(connectionProperties.getJdbcUrl(), is(m_database.getUrl()));
-            assertThat(connectionProperties.getUserName(), is(m_database.getUser()));
-            assertThat(connectionProperties.getPassword(), is(m_database.getPassword()));
+            assertThat(connectionProperties.getJdbcUrl(), is(database.getUrl()));
+            assertThat(connectionProperties.getUserName(), is(database.getUser()));
+            assertThat(connectionProperties.getPassword(), is(database.getPassword()));
 
             final KNIMEDBProperties knimedbProperties = session.getKNIMEDBProperties();
             assertThat(knimedbProperties, notNullValue());
@@ -71,10 +73,10 @@ public class DBSessionCreationDBTest extends AbstractParametrizedDBTest {
 
             // DBConnectionManager
 
-            try (final Connection connection = session.getConnection()) {
+            try (Connection connection = session.getConnection()) {
                 assertThat(connection, notNullValue());
-                assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
-                try (final Statement statement = connection.createStatement()) {
+                assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
+                try (Statement statement = connection.createStatement()) {
                     assertThat(statement.execute(knimedbProperties.getValidateConnectionQuery().getQuery()), is(Boolean.TRUE));
                 }
             }

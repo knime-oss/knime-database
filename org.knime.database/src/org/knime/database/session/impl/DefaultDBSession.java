@@ -75,8 +75,8 @@ import org.knime.database.connection.transaction.impl.DefaultTransactionHandler;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
-import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.session.CloseableDBSession;
@@ -102,7 +102,7 @@ public class DefaultDBSession implements CloseableDBSession {
      * @param sessionInfo {@link DBSessionInformation}
      */
     DefaultDBSession(final DBSessionInformation sessionInfo) {
-        Objects.requireNonNull("sessionInfo must not be null");
+        Objects.requireNonNull(sessionInfo, "sessionInfo");
         m_sessionInfo = sessionInfo;
 
         final DBDriverWrapper driverWrapper =
@@ -289,9 +289,9 @@ public class DefaultDBSession implements CloseableDBSession {
     @Override
     public void validate() throws IllegalStateException {
         final String validationQuery = m_sessionInfo.getKNIMEDBProperties().getValidateConnectionQuery().getQuery();
-        try (final Connection connection = getConnection();
-                final Statement statement = connection.createStatement();
-                final ResultSet rs = statement.executeQuery(validationQuery)) {
+        try (Connection connection = getConnection();
+                Statement statement = connection.createStatement();
+                ResultSet rs = statement.executeQuery(validationQuery)) {
             rs.next();
         } catch (Exception e) {
             throw new IllegalStateException(String.format("DB Session %s is invalid. %s", getID(), e.getMessage()), e);

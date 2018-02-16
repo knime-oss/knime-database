@@ -44,7 +44,7 @@ public class Db2AgentFactory implements DBAgentFactory {
      */
     @Override
     public Version getSupportedDBVersion() {
-        return new Version(4, 19, 0);
+        return new Version("4.19.0");
     }
 
     /**

@@ -99,7 +99,13 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBGroupByNodeModel.class);
 
-    final DBGroupByConfig m_config = new DBGroupByConfig();
+    private static final double STAGE_RETRIEVING_METADATA = 0.6;
+
+    private static final double STAGE_CREATING_QUERY = 0.8;
+
+    private static final double STAGE_RETRIEVING_RESULT = 0.9;
+
+    private final DBGroupByConfig m_config = new DBGroupByConfig();
 
     private List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use;
 
@@ -161,9 +167,9 @@ final class DBGroupByNodeModel extends DBNodeModel {
      * {@inheritDoc}
      */
     @Override
-    protected final PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
+    protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
-        handleProgress(exec, 0.6, "Retrieving metadata from database.");
+        handleProgress(exec, STAGE_RETRIEVING_METADATA, "Retrieving metadata from database.");
         final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
         final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec, false);
         final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
@@ -191,11 +197,11 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBSession session = inSpec.getDBSession();
         final DBDataObject data = inSpec.getData();
 
-        handleProgress(exec, 0.8, "Creating query.");
+        handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
         final SQLQuery newQuery =
             createQuery(data.getQuery(), session.getDialect().dataManipulation(), session.getDialectParameters());
 
-        handleProgress(exec, 0.9, "Retrieving result specification.");
+        handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
         final DBDataObject newData = getDBDataObject(inSpec, newQuery, checkRetrieveMetadata, exec);
         return new DBDataPortObjectSpec(session.getID(), newData);
     }

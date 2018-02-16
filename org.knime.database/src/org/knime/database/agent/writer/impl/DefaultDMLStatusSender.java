@@ -36,7 +36,7 @@ import org.knime.database.agent.writer.impl.dml.DefaultDMLStatus;
  */
 public class DefaultDMLStatusSender {
 
-    final List<DMLStatusListener> m_dmlStatusListenerList = new ArrayList<>();
+    private final List<DMLStatusListener> m_dmlStatusListenerList = new ArrayList<>();
 
     /**
      * add a @{DMLStatusListener} to listeners

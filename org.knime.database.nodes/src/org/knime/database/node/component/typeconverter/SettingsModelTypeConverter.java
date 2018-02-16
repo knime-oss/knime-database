@@ -85,17 +85,17 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
     /**
      * The name of configuration
      */
-    protected final String m_configName;
+    private final String m_configName;
 
     /**
      * The table model
      */
-    protected final TypeConverterTableModel<T> m_tableModel;
+    private final TypeConverterTableModel<T> m_tableModel;
 
     /**
      * The table rows with a payload
      */
-    protected List<TypeConverterTableRow<T>> m_rows = new ArrayList<>();
+    private List<TypeConverterTableRow<T>> m_rows = new ArrayList<>();
 
     /**
      * Constructor
@@ -114,14 +114,14 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
      * @param tableRow the table row to store
      * @param settings the Node settings
      */
-    protected abstract void saveTableRowTo(final TypeConverterTableRow<T> tableRow, final NodeSettingsWO settings);
+    protected abstract void saveTableRowTo(TypeConverterTableRow<T> tableRow, NodeSettingsWO settings);
 
     /**
      * @param settings the Node settings
      * @return the restored table row from the Node settings
      * @throws InvalidSettingsException throw this exception if table row can't be restored
      */
-    protected abstract TypeConverterTableRow<T> loadTableRowFrom(final NodeSettingsRO settings)
+    protected abstract TypeConverterTableRow<T> loadTableRowFrom(NodeSettingsRO settings)
         throws InvalidSettingsException;
 
     /**
@@ -133,13 +133,12 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
      * @param typeConverterId the type converter's key
      * @return the new table row
      */
-    protected abstract TypeConverterTableRow<T> createTableRow(final String name, final T type,
-        final String typeConverterId);
+    protected abstract TypeConverterTableRow<T> createTableRow(String name, T type, String typeConverterId);
 
     /**
      * @return the table model
      */
-    public TypeConverterTableModel<T> getTableModel() {
+    protected TypeConverterTableModel<T> getTableModel() {
         return m_tableModel;
     }
 
@@ -148,6 +147,13 @@ public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
      */
     public List<TypeConverterTableRow<T>> getRows() {
         return Collections.unmodifiableList(m_rows);
+    }
+
+    /**
+     * @param rows the list of converter table rows to set.
+     */
+    protected void setRows(final List<TypeConverterTableRow<T>> rows) {
+        m_rows = rows;
     }
 
     /**

@@ -61,6 +61,6 @@ public interface InvalidAggregationFunction extends AggregationFunction {
     /**
      * @return the reason why the method is invalid
      */
-    public abstract String getErrorMessage();
+    String getErrorMessage();
 
 }

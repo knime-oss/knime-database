@@ -84,7 +84,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
     @Test
     public void canInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -101,9 +101,9 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
             dbWriter.insert(executionMonitor, table, insertParameters);
 
             // then
-            final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
 
-            if (DBType.SQL_LITE.equals(m_type)) {
+            if (DBType.SQL_LITE.equals(getType())) {
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
             } else {
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
@@ -115,7 +115,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
     @Test
     public void canInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -132,7 +132,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
             dbWriter.insert(executionMonitor, table, insertParameters);
 
             // then
-            final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -140,7 +140,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
     @Test(expected = ExecutionException.class)
     public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -168,7 +168,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
                 dbWriter.delete(executionMonitor, table, deleteParameters);
             } catch (final ExecutionException e) {
                 // then
-                final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(4));
                 throw e;
             }
@@ -178,7 +178,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
     @Test(expected = CanceledExecutionException.class)
     public void canUpdateDatabase_whenUserCancels() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -206,10 +206,10 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
                 dbWriter.update(m_executionMonitor, table, updateParameters);
             } catch (final CanceledExecutionException e) {
                 // then
-                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(2));
                 throw e;
             }
@@ -219,7 +219,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
     @Test
     public void canMergeDatabase_whenThereIsPrimatyKeyDuplication() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -244,17 +244,17 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
 
             // then
             // TODO check merge problems with SQLLite
-            if (DBType.SQL_LITE.equals(m_type)) {
-                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            if (DBType.SQL_LITE.equals(getType())) {
+                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Joe'");
+                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Joe'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(0));
             } else {
-                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Joe'");
+                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Joe'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
             }
 

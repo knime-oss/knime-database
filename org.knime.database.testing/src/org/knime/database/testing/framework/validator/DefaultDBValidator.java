@@ -8,7 +8,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.testing.framework.DBValidator;
@@ -22,8 +22,6 @@ public class DefaultDBValidator implements DBValidator {
     protected final Connection m_connection;
 
     protected final DatabaseMetaData m_metaData;
-
-    private final Random m_random = new Random();
 
     /**
      * Constructor for class DefaultDBValidator.
@@ -72,7 +70,7 @@ public class DefaultDBValidator implements DBValidator {
     }
 
     protected final String getTempTableName() {
-        return "tempTable_" + Math.abs(m_random.nextLong());
+        return "tempTable_" + ThreadLocalRandom.current().nextLong(Long.MAX_VALUE);
     }
 
     /**

@@ -79,8 +79,6 @@ public final class DataTableFromCSV {
                 dataTableFromCSV.addColumn(columnSpecArray[0], columnSpecArray[1]);
             }
 
-            final DataTableSpec databTableSpec = new DataTableSpec(dataTableFromCSV.getColumnNames(), dataTableFromCSV.getColumnTypes());
-
             final FromSimpleString[] cellFactories = dataTableFromCSV.getCellFactories();
 
             final List<DataRow> dataRowList = new ArrayList<>();

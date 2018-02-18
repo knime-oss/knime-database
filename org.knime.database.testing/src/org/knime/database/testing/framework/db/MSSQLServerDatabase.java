@@ -49,7 +49,7 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
         @SuppressWarnings("boxing")
         private MSSQLServerBuilder() {
-            super(DBType.MS_SQL_SERVER, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.valueOf(PROPERTIES.get(PORT)));
+            super(DBType.MS_SQL_SERVER, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
         }
 
         public MSSQLServerBuilder withDatabase(final String database) {

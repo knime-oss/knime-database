@@ -56,6 +56,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
@@ -199,7 +200,7 @@ public class SQL92DBSQLDialect
      */
     @Override
     public String getTempTableName(final DBSQLDialectParameters dialectParameters) {
-        return "tempTable_" + Math.abs(m_random.nextLong());
+        return "tempTable_" + ThreadLocalRandom.current().nextLong(Long.MAX_VALUE);
     }
 
     /**

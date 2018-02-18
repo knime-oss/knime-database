@@ -50,7 +50,7 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
         @SuppressWarnings("boxing")
         private MySqlBuilder() {
-            super(DBType.MY_SQL, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.valueOf(PROPERTIES.get(PORT)));
+            super(DBType.MY_SQL, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
             withJdbcProperty("useSSL", "false");
             withJdbcProperty("allowMultiQueries", "true");
         }

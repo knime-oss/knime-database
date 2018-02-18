@@ -49,7 +49,7 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 
         @SuppressWarnings("boxing")
         private OracleBuilder() {
-            super(DBType.ORACLE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.valueOf(PROPERTIES.get(PORT)));
+            super(DBType.ORACLE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
         }
 
         public OracleBuilder withSID(final String sid) {

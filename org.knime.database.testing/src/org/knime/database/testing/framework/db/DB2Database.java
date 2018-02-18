@@ -73,7 +73,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         private String m_database = PROPERTIES.get(DATABASE);
 
         private DB2Builder() {
-            super(DBType.IBM_DB2, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.valueOf(PROPERTIES.get(PORT)));
+            super(DBType.IBM_DB2, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
         }
 
         public DB2Builder withDatabase(final String database) {

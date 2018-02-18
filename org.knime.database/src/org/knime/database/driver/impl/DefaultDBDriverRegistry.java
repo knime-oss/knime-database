@@ -48,7 +48,6 @@
  */
 package org.knime.database.driver.impl;
 
-import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -133,13 +132,11 @@ public final class DefaultDBDriverRegistry implements DBDriverRegistry {
             for (String file : driverLocator.getDriverFiles()) {
                 urls.add(new URL("jar:file:" + file + "!/"));
             }
-            try (final URLClassLoader classLoader = URLClassLoader.newInstance(urls.toArray(new URL[urls.size()]))) {
-                final DBDriverWrapper driverWrapper = createDriverWrapper(driverLocator, classLoader);
-                m_dbDriverSearchTree.addDriver(driverWrapper);
-            } catch (IOException e) {
-                LOGGER.error("::problem while closing class loader " + driverLocator.getDriverName(), e);
-            }
+            @SuppressWarnings("resource") // ClassLoader should NOT be closed to use database driver properly.
+            final URLClassLoader classLoader = URLClassLoader.newInstance(urls.toArray(new URL[urls.size()]));
+            final DBDriverWrapper driverWrapper = createDriverWrapper(driverLocator, classLoader);
 
+            m_dbDriverSearchTree.addDriver(driverWrapper);
         } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | MalformedURLException e) {
             LOGGER.error("::registerDriver() unable to register " + driverLocator.getDriverName(), e);
         }

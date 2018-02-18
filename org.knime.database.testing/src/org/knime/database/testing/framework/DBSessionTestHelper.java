@@ -18,15 +18,6 @@
 
 package org.knime.database.testing.framework;
 
-import static org.knime.database.KNIMEDBProperties.DEFAULT_PROPERTIES;
-import static org.knime.database.KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
-import static org.knime.database.KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES;
-import static org.knime.database.KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Properties;
-
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
@@ -51,23 +42,9 @@ public class DBSessionTestHelper {
 
     private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();
 
-    private static final Map<DBType, KNIMEDBProperties> DB_TYPE_TO_PROPERTIES_MAP = new HashMap<>();
-    static {
-        DB_TYPE_TO_PROPERTIES_MAP.put(DBType.DEFAULT, DEFAULT_PROPERTIES);
-        DB_TYPE_TO_PROPERTIES_MAP.put(DBType.MY_SQL, MYSQL_DEFAULT_PROPERTIES);
-        DB_TYPE_TO_PROPERTIES_MAP.put(DBType.ORACLE, ORACLE_DEFAULT_PROPERTIES);
-        DB_TYPE_TO_PROPERTIES_MAP.put(DBType.IBM_DB2, IBM_DB2_DEFAULT_PROPERTIES);
-    }
-
-    public static KNIMEDBProperties getKNIMEPropertiesBy(final DBType dbType) {
-        return DB_TYPE_TO_PROPERTIES_MAP.getOrDefault(dbType, DEFAULT_PROPERTIES);
-    }
-
     public static CloseableDBSession createDBSession(final Database<?> database) throws Exception {
 
         final DBType dbType = database.getDbType();
-
-        final KNIMEDBProperties knimedbProperties = getKNIMEPropertiesBy(dbType);
 
         final DBDriverWrapper driver = database.getDriver();
 
@@ -77,7 +54,9 @@ public class DBSessionTestHelper {
 
         final DBConnectionProperties connProperties = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
 
-        final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
+        final KNIMEDBProperties knimedbProperties = driver.getKNIMEDBProperties();
+
+        final JdbcProperties jdbcProperties = driver.getJdbcProperties();
 
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, DBSQLDialect.NAME_DEFAULT, dbVersion,
             new DBSessionID(createSessionID(database)), driverDefinition, connProperties, knimedbProperties, jdbcProperties);

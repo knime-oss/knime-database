@@ -2,7 +2,11 @@ node {
     try {
         def mvnHome
 
-        def BUILD_FAILURE_EMAILS = "${env.BUILD_FAILURE_EMAILS}"
+        def BUILD_FAILURE_EMAILS = env.KNIME_BUILD_FAILURE_EMAILS
+        
+        def IN_MEMORY_ONLY = env.KNIME_IN_MEMORY_ONLY ?: "false"
+        def DB2_ENABLE = env.KNIME_DB2_ENABLE ?: 'true'
+        def DB2_DRIVER = env.KNIME_DB2_DRIVER ?: '/opt/db-drivers/db2/db2jcc4.jar'
 
         // Disable concurrent builds
         properties([disableConcurrentBuilds()])
@@ -30,19 +34,37 @@ node {
             // ** NOTE: This 'M3' Maven tool must be configured in the global configuration.           
             mvnHome = tool 'M3'
         }
+
+        stage('Compilation') {
+            // Run compilation and source code validation
+            if (isUnix()) {
+                sh "'${mvnHome}/bin/mvn' clean compile -Dcheckstyle.skip=false -Dspotbugs.skip=false"
+            } else {
+                bat(/"${mvnHome}\bin\mvn" clean compile -Dcheckstyle.skip=false -Dspotbugs.skip=false/)
+            }
+        }
+
        
-        stage('Build') {
-            // set environment
+        stage('Verification') {
+            // Set virtual display ID
             env.DISPLAY = ':1'
 
             try {
-                // Run the maven build
-                withEnv(['databases.in_memory_only=false']) {
+                // Set verification parameters
+                def testParams = [
+                    "databases.in_memory_only=${IN_MEMORY_ONLY}", 
+                    "db2.enable=${DB2_ENABLE}",
+                    "db2.driver.path=${DB2_DRIVER}"
+                ]
+                echo "Verification parameters: ${testParams}"
+
+                // Run verification
+                withEnv(testParams) {
                     if (isUnix()) {
-                        sh "'${mvnHome}/bin/mvn' -Ddatabases.in_memory_only=false clean verify"
+                        sh "'${mvnHome}/bin/mvn' --offline verify -Dcheckstyle.skip=true -Dspotbugs.skip=true"
                     } else {
-                        bat(/"${mvnHome}\bin\mvn" -Ddatabases.in_memory_only=false clean verify/)
-                    }       
+                        bat(/"${mvnHome}\bin\mvn" --offline verify -Dcheckstyle.skip=true -Dspotbugs.skip=true/)
+                    }
                 }
             } finally {
                 junit '**/target/surefire-reports/TEST-*.xml'
@@ -52,7 +74,7 @@ node {
     } catch (any) {
         currentBuild.result = 'FAILURE'
 
-        if ("${BUILD_FAILURE_EMAILS}"?.trim()) {
+        if (BUILD_FAILURE_EMAILS?.trim()) {
             emailext(
                 body: '${DEFAULT_CONTENT}',
                 mimeType: 'text/html',
@@ -62,8 +84,8 @@ node {
             )
         }
         
-        throw any //re throw exception to prevent the build from proceeding
+        throw any // Re-throw exception to prevent the build from proceeding
     } finally {
-        //Do nothing
+        // Do nothing
     }
 }

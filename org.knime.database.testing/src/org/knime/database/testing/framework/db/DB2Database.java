@@ -12,15 +12,17 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.Properties;
 
+import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverLocator;
-import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
 import org.knime.database.driver.impl.DefaultDBDriverRegistry;
@@ -34,6 +36,8 @@ import org.knime.database.testing.framework.validator.DB2Validator;
 @SuppressWarnings({"javadoc", "boxing"})
 public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DB2Database.class);
+
     private static final DBProperties PROPERTIES = new DBProperties(DBType.IBM_DB2);
 
     private static final DBDriverRegistry DRIVER_REGISTRY = DefaultDBDriverRegistry.getInstance();
@@ -42,6 +46,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         if (Boolean.valueOf(PROPERTIES.get(DBProperties.ENABLE))) {
             final String[] driverFiles = {PROPERTIES.get(DBProperties.DRIVER_PATH)};
             final DB2DriverLocator driverLocator = new DB2DriverLocator(driverFiles);
+            LOGGER.info("Registering " + driverLocator.getDriverName() + ": " + driverLocator.toString());
 
             DRIVER_REGISTRY.registerDriver(driverLocator);
         }
@@ -102,7 +107,10 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         public DB2DriverLocator(final String[] driverFiles) {
             m_driverFiles = driverFiles;
             m_knimedbProperties = KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
-            m_jdbcProperties = new JdbcProperties(new Properties());
+
+            final Properties jdbcProperties = new Properties();
+            jdbcProperties.put("retrieveMessagesFromServerOnGetMessage", "true");
+            m_jdbcProperties = new JdbcProperties(jdbcProperties);
         }
 
         @Override
@@ -122,7 +130,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
         @Override
         public String getDriverName() {
-            return "IBM DB2 driver";
+            return "IBM Db2 driver";
         }
 
         @Override
@@ -138,6 +146,15 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         @Override
         public URLTemplates getURLTemplates() {
             return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:db2://<host>:50000/<database_name>"));
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public String toString() {
+            return "DB2DriverLocator [getDBType()=" + getDBType() + ", getDriverName()=" + getDriverName() + ", getDriverFiles()="
+                + Arrays.toString(getDriverFiles()) + ", getDriverClassName()=" + getDriverClassName() + "]";
         }
 
     }

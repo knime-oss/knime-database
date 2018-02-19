@@ -48,21 +48,30 @@ package org.knime.database.node.io.delete;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.database.node.io.DBManipulationConfig;
+import org.knime.database.node.io.DBManipulationNodeDialog;
 
 /**
  * Factory class for the Database Delete node.
  *
- * @author Thomas Gabriel, KNIME.com AG, Zurich
- * @since 2.7
+ * @author Mor Kalla
  */
 public final class DBDeleteNodeFactory extends NodeFactory<DBDeleteNodeModel> {
+
+    private static final boolean CONTAINS_SET_COLUMNS = false;
+
+    private static final boolean CONTAINS_WHERE_COLUMNS = true;
+
+    private DBManipulationConfig createConfig() {
+        return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
+    }
 
     /**
      * {@inheritDoc}
      */
     @Override
     public DBDeleteNodeModel createNodeModel() {
-        return new DBDeleteNodeModel();
+        return new DBDeleteNodeModel(createConfig(), "Delete");
     }
 
     /**
@@ -94,6 +103,6 @@ public final class DBDeleteNodeFactory extends NodeFactory<DBDeleteNodeModel> {
      */
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBDeleteNodeDialog();
+        return new DBManipulationNodeDialog(createConfig(), "Append delete statuses");
     }
 }

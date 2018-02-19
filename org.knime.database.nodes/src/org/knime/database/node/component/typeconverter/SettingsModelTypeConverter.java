@@ -53,7 +53,6 @@ import java.util.Collections;
 import java.util.List;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
@@ -64,8 +63,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModel;
  * @param <T>
  */
 public abstract class SettingsModelTypeConverter<T> extends SettingsModel {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(SettingsModelTypeConverter.class);
 
     /**
      * Name of column

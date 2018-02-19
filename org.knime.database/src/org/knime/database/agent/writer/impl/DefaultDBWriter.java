@@ -201,11 +201,14 @@ public class DefaultDBWriter implements DBWriter {
             final FillProperties fillProperties = getFillProperties(rowInput, columns, converters);
 
             final DBSQLDialect.DataManipulationLanguage dmlDialect = m_dialect.dataManipulation();
-            final SQLQuery stmtUpdate =
-                dmlDialect.createUpdateStatement(table, setColumns, whereColumns, m_dialectParameters);
-            final SQLQuery stmtInsert = dmlDialect.createInsertStatement(table, m_dialectParameters, columns);
-            final ExecutionData executionData =
-                new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, stmtInsert);
+
+            final SQLQuery[] mergeQueries =
+                dmlDialect.createMergeStatement(table, setColumns, whereColumns, m_dialectParameters);
+
+            boolean multiStepMerge = mergeQueries.length > 1;
+
+            final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError,
+                mergeQueries[0], multiStepMerge ? mergeQueries[1] : null);
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));

@@ -114,7 +114,7 @@ public class DefaultDatabaseWriterExecutor {
 
         DataRow row;
         try (PreparedStatement ps = executionData.createPreparedStatementFromStatement();
-                PreparedStatement psMergeInsert = executionData.isMerge()
+                PreparedStatement psMergeInsert = executionData.isMultiStepMerge()
                     ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
 
             while ((row = rowInput.poll()) != null) {
@@ -123,7 +123,7 @@ public class DefaultDatabaseWriterExecutor {
                     fillValuesToPreparedStatementWithMapping(ps, row, fillProperties);
                     int result = ps.executeUpdate();
 
-                    if (executionData.isMerge() && result == 0 && psMergeInsert != null) {
+                    if (executionData.isMultiStepMerge() && result == 0 && psMergeInsert != null) {
                         fillValuesToPreparedStatementWithMapping(psMergeInsert, row, fillProperties);
                         result = psMergeInsert.executeUpdate();
                     }
@@ -173,7 +173,7 @@ public class DefaultDatabaseWriterExecutor {
         List<DataRow> cachedDataRows = new ArrayList<>();
         int count = 0;
         try (PreparedStatement ps = executionData.createPreparedStatementFromStatement();
-                PreparedStatement psMergeInsert = executionData.isMerge()
+                PreparedStatement psMergeInsert = executionData.isMultiStepMerge()
                     ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
 
             BatchStatements batchStatements = new BatchStatements(ps, psMergeInsert);
@@ -251,7 +251,7 @@ public class DefaultDatabaseWriterExecutor {
         try {
             results = ps.executeBatch();
 
-            if (batchStatements.isMerge()) {
+            if (batchStatements.isMultiStepMerge()) {
                 PreparedStatement psInsert = batchStatements.getInsertForMergePreparedStatement();
                 results = executeInsertForNonUpdatedRows(psInsert, fillProperties, cachedDataRows, results);
             }
@@ -448,9 +448,9 @@ public class DefaultDatabaseWriterExecutor {
         }
 
         /**
-         * @return the isMerge
+         * @return true if manual merge needed
          */
-        public boolean isMerge() {
+        public boolean isMultiStepMerge() {
             return m_insertMergeStatement != null;
         }
 

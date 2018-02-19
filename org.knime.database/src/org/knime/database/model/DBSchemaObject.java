@@ -49,7 +49,7 @@
 package org.knime.database.model;
 
 /**
- * Interface for DBSchemaObject.
+ * Interface for DBSchemaObject. It describes an object, e.g. table, view, that's within a schema.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */

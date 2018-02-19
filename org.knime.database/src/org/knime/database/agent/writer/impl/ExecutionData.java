@@ -28,7 +28,7 @@ import org.knime.database.SQLQuery;
 
 /**
  * This is a container for DBWriter execution.
- * 
+ *
  * @author Mor Kalla, KNIME.com
  */
 public class ExecutionData {
@@ -49,7 +49,7 @@ public class ExecutionData {
 
     /**
      * Constructor for class ExecutionData.
-     * 
+     *
      * @param connection
      * @param exec
      * @param batchSize
@@ -68,7 +68,7 @@ public class ExecutionData {
 
     /**
      * Constructor for class ExecutionData.
-     * 
+     *
      * @param connection
      * @param exec
      * @param batchSize
@@ -163,9 +163,9 @@ public class ExecutionData {
     }
 
     /**
-     * @return true if it's a merge
+     * @return true if manual merge needed
      */
-    public boolean isMerge() {
+    public boolean isMultiStepMerge() {
         return m_insertForMergeStatement != null;
     }
 

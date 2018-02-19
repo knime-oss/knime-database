@@ -58,6 +58,7 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.util.Pair;
@@ -594,6 +595,14 @@ public class SQL92DBSQLDialect
                 .append(Arrays.stream(whereColumns).map(column -> delimitIdentifier(column, dialectParameters) + " = ?")
                     .collect(Collectors.joining(" AND ")));
         return new SQLQuery(query.toString());
+    }
+
+    @Override
+    public SQLQuery[] createMergeStatement(final DBSchemaObject schemaObject, final String[] setColumns,
+        final String[] whereColumns, final DBSQLDialectParameters dialectParameters) {
+        final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
+        return new SQLQuery[]{createUpdateStatement(schemaObject, setColumns, whereColumns, dialectParameters),
+            createInsertStatement(schemaObject, dialectParameters, columns)};
     }
 
     /**

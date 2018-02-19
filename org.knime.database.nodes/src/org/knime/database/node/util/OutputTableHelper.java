@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.util;
 
+import java.util.List;
+
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataColumnSpecCreator;
@@ -79,7 +81,7 @@ public final class OutputTableHelper {
      * @return {@link ColumnRearranger} the additional status columns
      */
     public static ColumnRearranger addStatusAndWarningColumns(final DataTableSpec inSpec, final String statusColumn,
-        final Integer[] statuses, final String warningColumn, final String[] warningMessages) {
+        final List<Integer> statuses, final String warningColumn, final List<String> warningMessages) {
         final String uniqueStatusColumn = DataTableSpec.getUniqueColumnName(inSpec, statusColumn);
         DataColumnSpec cspec = new DataColumnSpecCreator(uniqueStatusColumn, IntCell.TYPE).createSpec();
         final ColumnRearranger columnRearranger = new ColumnRearranger(inSpec);
@@ -88,7 +90,7 @@ public final class OutputTableHelper {
 
             @Override
             public DataCell getCell(final DataRow row) {
-                return new IntCell(statuses[m_rowCount++]);
+                return new IntCell(statuses.get(m_rowCount++));
             }
         });
 
@@ -100,7 +102,7 @@ public final class OutputTableHelper {
 
             @Override
             public DataCell getCell(final DataRow row) {
-                String message = warningMessages[m_rowCount++];
+                String message = warningMessages.get(m_rowCount++);
                 return message == null ? new MissingCell(null) : new StringCell(message);
             }
         });

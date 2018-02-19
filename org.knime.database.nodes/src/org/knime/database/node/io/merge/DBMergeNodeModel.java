@@ -44,50 +44,54 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. febr. 15. (Mor_Kalla): created
+ *   2018. febr. 26. (Mor Kalla): created
  */
-package org.knime.database.node.io.update;
+package org.knime.database.node.io.merge;
 
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
-import org.knime.database.node.io.delete.DBDeleteConfig;
+import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.streamable.DataTableRowInput;
+import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.MergeParameters;
+import org.knime.database.agent.writer.dml.DMLResult;
+import org.knime.database.agent.writer.dml.DMLStatusListener;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
+import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.node.io.DBManipulationConfig;
+import org.knime.database.node.io.DBManipulationNodeModel;
 
 /**
+ *  Node model class for Database Merge node.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
-public class DBUpdateConfig extends DBDeleteConfig {
-
-    private final DataColumnSpecFilterConfiguration m_setColumns = new DataColumnSpecFilterConfiguration("setColumns");
+public class DBMergeNodeModel extends DBManipulationNodeModel<MergeParameters> {
 
     /**
-     * @return the setColumns
+     * @param config
+     * @param statusColumnPrefix
+     *
      */
-    public DataColumnSpecFilterConfiguration getSetColumns() {
-        return m_setColumns;
+    public DBMergeNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {
+        super(config, statusColumnPrefix);
     }
 
     /**
-     * @param settings
+     * {@inheritDoc}
      */
     @Override
-    public void saveSettingsTo(final NodeSettingsWO settings) {
-        super.saveSettingsTo(settings);
-        if (m_setColumns != null) {
-            m_setColumns.saveConfiguration(settings);
-        }
+    protected MergeParameters createParamaters(final int batchSize, final boolean failOnError,
+        final DataTableRowInput rowInput, final String[] setColumns, final String[] whereColumns,
+        final KNIME2DBTypeConverterFactory[] converters, final DMLStatusListener statusListener) {
+        return new MergeParameters(batchSize, failOnError, rowInput, setColumns, whereColumns, statusListener);
     }
 
     /**
-     * @param settings
-     * @throws InvalidSettingsException
+     * {@inheritDoc}
      */
     @Override
-    public void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.loadSettingsForModel(settings);
-        m_setColumns.loadConfigurationInModel(settings);
+    protected DMLResult executeWriter(final DBWriter writer, final MergeParameters params, final DefaultDBTable table,
+        final ExecutionContext exec) throws Exception {
+        return writer.merge(exec, table, params);
     }
 
 }

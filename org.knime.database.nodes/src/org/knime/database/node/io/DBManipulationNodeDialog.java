@@ -1,6 +1,6 @@
-
 /*
  * ------------------------------------------------------------------------
+ *
  *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
@@ -41,10 +41,12 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * -------------------------------------------------------------------
+ * ---------------------------------------------------------------------
  *
+ * History
+ *   2018. febr. 22. (Mor Kalla): created
  */
-package org.knime.database.node.io.update;
+package org.knime.database.node.io;
 
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
@@ -75,47 +77,48 @@ import org.knime.database.node.component.typeconverter.datatype.DataToSQLTypeCon
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
- * Dialog pane of the Database Update node.
+ * Dialog class for database manipulation nodes.
  *
- * @author Thomas Gabriel, KNIME.com AG, Zurich
- * @since 2.7
+ * @author Mor Kalla
  */
-final class DBUpdateNodeDialog extends NodeDialogPane {
+public class DBManipulationNodeDialog extends NodeDialogPane {
 
-    private DBUpdateConfig m_config = new DBUpdateConfig();
+    private final DBManipulationConfig m_config;
 
-    private final DataColumnSpecFilterPanel m_whereColumnsPanel = new DataColumnSpecFilterPanel();
+    private final DataColumnSpecFilterPanel m_whereColumnsPanel;
 
-    private final DataColumnSpecFilterPanel m_setColumnsPanel = new DataColumnSpecFilterPanel();
+    private DataColumnSpecFilterPanel m_setColumnsPanel;
 
-    private final DBTableSelectorDialogComponent m_tableSelector =
-        new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, true);
+    private final DBTableSelectorDialogComponent m_tableSelector;
 
-    private final DialogComponentNumber m_batchSize =
-        new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", 1);
+    private final DialogComponentNumber m_batchSize;
 
-    private final DialogComponentBoolean m_failOnError =
-        new DialogComponentBoolean(m_config.getFailOnError(), "Fail on error");
+    private final DialogComponentBoolean m_failOnError;
 
-    private final DialogComponentBoolean m_showStatuses =
-        new DialogComponentBoolean(m_config.getShowStatus(), "Show update statuses");
+    private final DialogComponentBoolean m_showStatuses;
 
     private final TypeConverterHelper<DataType, SQLType> m_typeSelectorHelper = new DataToSQLTypeConverterHelper();
 
-    private final TypeConverterDialogComponent<DataType, SQLType> m_typeSelector =
-        new TypeConverterDialogComponent<>(m_config.getTypeConverter(), m_typeSelectorHelper);
+    private final TypeConverterDialogComponent<DataType, SQLType> m_typeSelector;
 
-    /** Creates new dialog. */
-    DBUpdateNodeDialog() {
-        final JPanel whereColumnPanel = new JPanel(new GridLayout(1, 1));
-        m_whereColumnsPanel.setBorder(BorderFactory.createTitledBorder(" Select WHERE Columns "));
-        whereColumnPanel.add(m_whereColumnsPanel);
+    /**
+     * Creates new dialog.
+     *
+     * @param config the given {@link DBManipulationConfig} to help save load and validate data
+     * @param showStatusesCheckBoxLabel
+     *
+     */
+    public DBManipulationNodeDialog(final DBManipulationConfig config, final String showStatusesCheckBoxLabel) {
 
-        final JPanel setColumnPanel = new JPanel(new GridLayout(1, 1));
-        m_setColumnsPanel.setBorder(BorderFactory.createTitledBorder(" Select SET Columns "));
-        setColumnPanel.add(m_setColumnsPanel);
+        m_config = config;
+        m_whereColumnsPanel = new DataColumnSpecFilterPanel();
+        m_tableSelector = new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, true);
+        m_batchSize = new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", 1);
+        m_failOnError = new DialogComponentBoolean(m_config.getFailOnError(), "Fail on error");
+        m_showStatuses = new DialogComponentBoolean(m_config.getShowStatus(), showStatusesCheckBoxLabel);
+        m_typeSelector = new TypeConverterDialogComponent<>(m_config.getTypeConverter(), m_typeSelectorHelper);
 
-        final JPanel settingsPanel = new JPanel(new GridLayout(1, 2));
+        JPanel settingsPanel = new JPanel(new GridLayout(1, 2));
         settingsPanel.add(m_batchSize.getComponentPanel());
         settingsPanel.add(m_failOnError.getComponentPanel());
         settingsPanel.add(m_showStatuses.getComponentPanel());
@@ -132,11 +135,24 @@ final class DBUpdateNodeDialog extends NodeDialogPane {
         c.gridy++;
         panel.add(settingsPanel, c);
 
-        c.gridy++;
-        panel.add(setColumnPanel, c);
+        if (m_config.isSetColumnsAllowed()) {
+            m_setColumnsPanel = new DataColumnSpecFilterPanel();
+            final JPanel setColumnPanel = new JPanel(new GridLayout(1, 1));
+            m_setColumnsPanel.setBorder(BorderFactory.createTitledBorder(" Select SET Columns "));
+            setColumnPanel.add(m_setColumnsPanel);
 
-        c.gridy++;
-        panel.add(whereColumnPanel, c);
+            c.gridy++;
+            panel.add(setColumnPanel, c);
+        }
+
+        if (m_config.isWhereColumnsAllowed()) {
+            final JPanel whereColumnPanel = new JPanel(new GridLayout(1, 1));
+            m_whereColumnsPanel.setBorder(BorderFactory.createTitledBorder(" Select WHERE Columns "));
+            whereColumnPanel.add(m_whereColumnsPanel);
+
+            c.gridy++;
+            panel.add(whereColumnPanel, c);
+        }
 
         final JScrollPane scroll = new JScrollPane(panel);
         super.addTab("Settings", scroll);
@@ -157,6 +173,7 @@ final class DBUpdateNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
+
         if (isClassNotEqual(specs[0], DataTableSpec.class)
             || isClassNotEqual(specs[1], DBSessionPortObjectSpec.class)) {
             throw new NotConfigurableException("Wrong input port specifications");
@@ -172,10 +189,16 @@ final class DBUpdateNodeDialog extends NodeDialogPane {
         m_typeSelector.setDBTypeConverterRegistry(sessionSpec.getDBSession().getTypeConverterRegistry());
 
         m_tableSelector.loadSettingsFrom(settings, specs);
-        m_config.getWhereColumns().loadConfigurationInDialog(settings, tableSpec);
-        m_config.getSetColumns().loadConfigurationInDialog(settings, tableSpec);
-        m_whereColumnsPanel.loadConfiguration(m_config.getWhereColumns(), tableSpec);
-        m_setColumnsPanel.loadConfiguration(m_config.getSetColumns(), tableSpec);
+
+        if (m_config.isWhereColumnsAllowed()) {
+            m_config.getWhereColumns().loadConfigurationInDialog(settings, tableSpec);
+            m_whereColumnsPanel.loadConfiguration(m_config.getWhereColumns(), tableSpec);
+        }
+
+        if (m_config.isSetColumnsAllowed()) {
+            m_config.getSetColumns().loadConfigurationInDialog(settings, tableSpec);
+            m_setColumnsPanel.loadConfiguration(m_config.getSetColumns(), tableSpec);
+        }
         m_batchSize.loadSettingsFrom(settings, specs);
         m_failOnError.loadSettingsFrom(settings, specs);
         m_showStatuses.loadSettingsFrom(settings, specs);
@@ -188,10 +211,16 @@ final class DBUpdateNodeDialog extends NodeDialogPane {
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_tableSelector.saveSettingsTo(settings);
-        m_whereColumnsPanel.saveConfiguration(m_config.getWhereColumns());
-        m_setColumnsPanel.saveConfiguration(m_config.getSetColumns());
-        m_config.getWhereColumns().saveConfiguration(settings);
-        m_config.getSetColumns().saveConfiguration(settings);
+
+        if (m_config.isWhereColumnsAllowed()) {
+            m_whereColumnsPanel.saveConfiguration(m_config.getWhereColumns());
+            m_config.getWhereColumns().saveConfiguration(settings);
+        }
+
+        if (m_config.isSetColumnsAllowed()) {
+            m_setColumnsPanel.saveConfiguration(m_config.getSetColumns());
+            m_config.getSetColumns().saveConfiguration(settings);
+        }
         m_batchSize.saveSettingsTo(settings);
         m_failOnError.saveSettingsTo(settings);
         m_showStatuses.saveSettingsTo(settings);

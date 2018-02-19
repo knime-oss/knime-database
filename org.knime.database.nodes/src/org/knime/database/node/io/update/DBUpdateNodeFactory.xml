@@ -22,7 +22,7 @@
             column values
             are replaced by the input row values.
             <br />
-            The output table contains two additional columns if Show
+            The output table contains two additional columns if Append
             update statuses checkbox is checked.
             The first extra columns
             is the number of rows affected by the UPDATE
@@ -63,8 +63,8 @@
                 after an error.
             </option>
 
-            <option name="Show update statuses">
-                Enable this to add two additional
+            <option name="Append update statuses">
+                Enable this to append two additional
                 (status and warning) columns to output.
             </option>
             <option name="SET columns">
@@ -96,7 +96,8 @@
 
     <ports>
         <inPort index="0" name="Data to update row in Database">
-            Table with the data rows to be updated
+            Table with the data rows to be
+            updated
             in the database.
         </inPort>
         <inPort index="1" name="DB Connection">

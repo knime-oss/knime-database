@@ -82,7 +82,8 @@ public class InsertParameters extends WriterParameters {
      * @param listeners
      */
     public InsertParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final KNIME2DBTypeConverterFactory[] converterFactories,  final DMLStatusListener... listeners) {
-        super(batchSize, failOnError, rowInput, converterFactories, listeners);    }
+        final KNIME2DBTypeConverterFactory[] converterFactories, final DMLStatusListener... listeners) {
+        super(batchSize, failOnError, rowInput, converterFactories, listeners);
+    }
 
 }

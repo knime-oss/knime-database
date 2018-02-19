@@ -44,9 +44,9 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. febr. 13. (Mor_Kalla): created
+ *   2018. febr. 22. (Mor Kalla): created
  */
-package org.knime.database.node.io.delete;
+package org.knime.database.node.io;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
@@ -54,20 +54,29 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
+import org.knime.core.node.util.filter.NameFilterConfiguration.EnforceOption;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
+import org.knime.database.node.DBNodeConfig;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.component.typeconverter.datatype.SettingsModelDataToSQLTypeConverter;
 
 /**
+ * Configuration class for database manipulation nodes.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
-public class DBDeleteConfig {
+public class DBManipulationConfig implements DBNodeConfig {
+
+    private final boolean m_setColumnsAllowed;
+
+    private final boolean m_whereColumnsAllowed;
 
     private final SettingsModelDBMetadata m_tableSelectorModel = new SettingsModelDBMetadata("dbTable");
 
     private final DataColumnSpecFilterConfiguration m_whereColumns =
         new DataColumnSpecFilterConfiguration("whereColumns");
+
+    private final DataColumnSpecFilterConfiguration m_setColumns = new DataColumnSpecFilterConfiguration("setColumns");
 
     private final SettingsModelIntegerBounded m_batchSizeModel =
         new SettingsModelIntegerBounded("batchSize", 100, 1, Integer.MAX_VALUE);
@@ -80,6 +89,27 @@ public class DBDeleteConfig {
         new SettingsModelDataToSQLTypeConverter("converterElements");
 
     /**
+     * @param allowSetColumns
+     * @param allowWhereColumns
+     */
+    public DBManipulationConfig(final boolean allowSetColumns, final boolean allowWhereColumns) {
+        super();
+        m_setColumnsAllowed = allowSetColumns;
+        m_whereColumnsAllowed = allowWhereColumns;
+
+        if (allowWhereColumns) {
+            setEnforceInclusion(m_whereColumns);
+        }
+        if (allowSetColumns) {
+            setEnforceInclusion(m_setColumns);
+        }
+    }
+
+    private void setEnforceInclusion(final DataColumnSpecFilterConfiguration columnSpecConfig) {
+        columnSpecConfig.loadDefaults(new String[]{}, new String[]{}, EnforceOption.EnforceInclusion);
+    }
+
+    /**
      * @return the tableSelectorModel
      */
     public SettingsModelDBMetadata getTableSelector() {
@@ -90,7 +120,14 @@ public class DBDeleteConfig {
      * @return the whereColumns
      */
     public DataColumnSpecFilterConfiguration getWhereColumns() {
-        return m_whereColumns;
+        return m_whereColumnsAllowed ? m_whereColumns : null;
+    }
+
+    /**
+     * @return the setColumns
+     */
+    public DataColumnSpecFilterConfiguration getSetColumns() {
+        return m_setColumnsAllowed ? m_setColumns : null;
     }
 
     /**
@@ -122,25 +159,43 @@ public class DBDeleteConfig {
     }
 
     /**
-     * @param settings {@link NodeSettingsWO} to save into.
+     * @return the allowSetColumns
      */
+    public boolean isSetColumnsAllowed() {
+        return m_setColumnsAllowed;
+    }
+
+    /**
+     * @return the allowWhereColumns
+     */
+    public boolean isWhereColumnsAllowed() {
+        return m_whereColumnsAllowed;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_tableSelectorModel.saveSettingsTo(settings);
-        if (m_whereColumns != null) {
-            m_whereColumns.saveConfiguration(settings);
-        }
         m_failOnErrorModel.saveSettingsTo(settings);
         m_batchSizeModel.saveSettingsTo(settings);
         m_showStatusModel.saveSettingsTo(settings);
         m_typeConverterModel.saveSettingsTo(settings);
+
+        if (m_setColumnsAllowed) {
+            m_setColumns.saveConfiguration(settings);
+        }
+
+        if (m_whereColumnsAllowed) {
+            m_whereColumns.saveConfiguration(settings);
+        }
     }
 
     /**
-     * Validate settings before a loading.
-     *
-     * @param settings the {@link NodeSettingsRO} to validate.
-     * @throws InvalidSettingsException
+     * {@inheritDoc}
      */
+    @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_tableSelectorModel.validateSettings(settings);
 
@@ -157,16 +212,24 @@ public class DBDeleteConfig {
     }
 
     /**
-     * @param settings the {@link NodeSettingsRO} to load from.
-     * @throws InvalidSettingsException
+     * {@inheritDoc}
      */
-    public void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
+    @Override
+    public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_tableSelectorModel.loadSettingsFrom(settings);
-        m_whereColumns.loadConfigurationInModel(settings);
+        m_tableSelectorModel.loadSettingsFrom(settings);
         m_batchSizeModel.loadSettingsFrom(settings);
         m_failOnErrorModel.loadSettingsFrom(settings);
         m_showStatusModel.loadSettingsFrom(settings);
         m_typeConverterModel.loadSettingsFrom(settings);
+
+        if (m_setColumnsAllowed) {
+            m_setColumns.loadConfigurationInModel(settings);
+        }
+
+        if (m_whereColumnsAllowed) {
+            m_whereColumns.loadConfigurationInModel(settings);
+        }
     }
 
 }

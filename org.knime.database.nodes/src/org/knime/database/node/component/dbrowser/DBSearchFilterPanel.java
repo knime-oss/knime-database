@@ -92,37 +92,49 @@ public class DBSearchFilterPanel extends JPanel {
     /**
      * The constructor for the DB search filter panel.
      *
-     * @param panel the metadata tree browser
+     * @param metadataBrowser the metadata tree browser
      */
-    public DBSearchFilterPanel(final DBMetadataTreeBrowserPanel panel) {
-        JLabel label = new JLabel("Search: ");
+    public DBSearchFilterPanel(final DBMetadataBrowser metadataBrowser) {
+        this(metadataBrowser, "Search: ");
+    }
+
+    /**
+     * The constructor for the DB search filter panel.
+     *
+     * @param metadataBrowser the metadata tree browser
+     * @param labelText the search metadata label text. It will be shown from the left side near the searching field and
+     *            label will be ignored when text is null.
+     */
+    public DBSearchFilterPanel(final DBMetadataBrowser metadataBrowser, final String labelText) {
 
         m_dropDownList.setSelectedIndex(0);
         m_dropDownList.setToolTipText("Specify what to search");
 
         m_keyword.setToolTipText("Search using a keyword");
-        m_keyword.addActionListener(e -> doSearch(panel));
+        m_keyword.addActionListener(e -> doSearch(metadataBrowser));
 
-        JButton searchButton = createSearchButton(panel);
-        JButton resetButton = createResetButton(panel);
-        JPanel searchPanel = createSearchPanel(label, searchButton, resetButton);
+        JButton searchButton = createSearchButton(metadataBrowser);
+        JButton resetButton = createResetButton(metadataBrowser);
+
+        final JLabel searchLabel = (labelText != null) ? new JLabel(labelText) : null;
+        JPanel searchPanel = createSearchPanel(searchLabel, searchButton, resetButton);
 
         setLayout(new BorderLayout());
         add(searchPanel, BorderLayout.NORTH);
 
     }
 
-    private JButton createResetButton(final DBMetadataTreeBrowserPanel panel) {
+    private JButton createResetButton(final DBMetadataBrowser metadataBrowser) {
         JButton resetButton = new JButton("Reset");
         resetButton.setToolTipText("Reset search results");
-        resetButton.addActionListener(e -> doReset(panel));
+        resetButton.addActionListener(e -> doReset(metadataBrowser));
         return resetButton;
     }
 
-    private JButton createSearchButton(final DBMetadataTreeBrowserPanel panel) {
+    private JButton createSearchButton(final DBMetadataBrowser metadataBrowser) {
         JButton searchButton = new JButton("Search");
         searchButton.setToolTipText("Apply search");
-        searchButton.addActionListener(e -> doSearch(panel));
+        searchButton.addActionListener(e -> doSearch(metadataBrowser));
         return searchButton;
     }
 
@@ -133,9 +145,13 @@ public class DBSearchFilterPanel extends JPanel {
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(0, 3, 0, 3);
-        gbc.gridx = 0;
+        gbc.gridx = -1;
         gbc.gridy = 0;
-        panelForm.add(label, gbc);
+
+        if (label != null) {
+            gbc.gridx++;
+            panelForm.add(label, gbc);
+        }
 
         gbc.gridx++;
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -155,12 +171,12 @@ public class DBSearchFilterPanel extends JPanel {
         return panelForm;
     }
 
-    private void doReset(final DBMetadataTreeBrowserPanel panel) {
-        panel.updateTreeFilter(null);
+    private void doReset(final DBMetadataBrowser metadataBrowser) {
+        metadataBrowser.updateTreeFilter(null);
         m_keyword.setText("");
     }
 
-    private void doSearch(final DBMetadataTreeBrowserPanel panel) {
+    private void doSearch(final DBMetadataBrowser metadataBrowser) {
         if (!m_keyword.getText().isEmpty()) {
             SearchFilter filter = null;
             Pattern regex = Pattern.compile("^.*(" + Pattern.quote(m_keyword.getText()) + ").*$",
@@ -181,9 +197,9 @@ public class DBSearchFilterPanel extends JPanel {
                 default:
                     break;
             }
-            panel.updateTreeFilter(filter);
+            metadataBrowser.updateTreeFilter(filter);
         } else {
-            doReset(panel);
+            doReset(metadataBrowser);
         }
     }
 }

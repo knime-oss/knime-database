@@ -55,7 +55,9 @@ import java.sql.SQLType;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import javax.swing.JButton;
 import javax.swing.JPanel;
@@ -95,7 +97,7 @@ import org.knime.database.node.util.DoubleOrSingleClickMouseAdapter;
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
-public class DBMetadataTreeBrowserPanel extends JPanel {
+public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrowser {
 
     private static final boolean ALLOWS_CHILDREN = false;
 
@@ -115,7 +117,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
 
     private final DefaultMutableTreeNode m_root = new DefaultMutableTreeNode(createDBObject("ROOT"));
 
-    private final DBMetadataProvider m_dbmetaProvider;
+    private DBMetadataProvider m_metadataProvider;
 
     private final JTextArea m_infoMessage = initializeInfoMessage();
 
@@ -133,7 +135,9 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
 
     private final ExecutionMonitor m_executionMonitor;
 
-    private final DBMetadataTreeBrowserDialog m_parentDialog;
+    private final Consumer<DBObject> m_selectionHandler;
+
+    private Runnable m_refreshListener;
 
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
@@ -158,40 +162,51 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
     /**
      * Constructor for the metadata tree browser.
      *
-     * @param executionMonitor from node
-     * @param metadataProvider the metadata provider
+     * @param executionMonitor the execution monitor
+     * @param metadataProvider the metadata provider, could be null
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
-     * @param parentDialog the dialog that holds the panel
+     * @param selectionHandler the consumer function to handle a selected database object
      */
     public DBMetadataTreeBrowserPanel(final ExecutionMonitor executionMonitor,
         final DBMetadataProvider metadataProvider, final SelectionFilter selectionFilter,
-        final SelectedElementFilter selectedElementFilter, final DBMetadataTreeBrowserDialog parentDialog) {
+        final SelectedElementFilter selectedElementFilter, final Consumer<DBObject> selectionHandler) {
 
         super(new BorderLayout());
-        m_selectionFilter = selectionFilter;
-        m_selectedElementFilter = selectedElementFilter;
-        m_dbmetaProvider = metadataProvider;
-        m_executionMonitor = executionMonitor;
-        m_parentDialog = parentDialog;
+        m_executionMonitor = Objects.requireNonNull(executionMonitor, "executionMonitor");
+        m_selectionFilter = Objects.requireNonNull(selectionFilter, "selectionFilter");
+        m_selectedElementFilter = Objects.requireNonNull(selectedElementFilter, "selectedElementFilter");
+        m_selectionHandler = Objects.requireNonNull(selectionHandler, "selectionHandler");
+        m_metadataProvider = metadataProvider;
 
         m_tree = createTree();
 
-        if (m_dbmetaProvider.getMetadata().isPresent()) {
-            m_scrollPane.setViewportView(m_tree);
-            updateTreeFilter(null);
+        if (m_metadataProvider == null) {
+            metadataNotAvailable();
         } else {
-            m_infoMessage.setBackground(m_tree.getBackground());
-            m_scrollPane.setViewportView(m_infoMessage);
-            fetchMetadata();
+            if (m_metadataProvider.getMetadata().isPresent()) {
+                m_scrollPane.setViewportView(m_tree);
+                updateTreeFilter(null);
+            } else {
+                m_infoMessage.setBackground(m_tree.getBackground());
+                m_scrollPane.setViewportView(m_infoMessage);
+                refreshMetadata();
+            }
         }
 
-        m_refresh.addActionListener(e -> fetchMetadata());
+        m_refresh.addActionListener(e -> refreshMetadata());
 
         super.add(m_scrollPane, BorderLayout.CENTER);
         super.add(m_refresh, BorderLayout.SOUTH);
 
         super.setVisible(true);
+    }
+
+    private void metadataNotAvailable() {
+        m_refresh.setEnabled(false);
+
+        m_infoMessage.setText("Metadata is not available.\n\nPlease check the database connection configuration.");
+        m_scrollPane.setViewportView(m_infoMessage);
     }
 
     private JTree createTree() {
@@ -288,6 +303,9 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
                         ((DefaultTreeModel)m_tree.getModel()).reload(node);
                     });
                 }
+                if (m_refreshListener != null) {
+                    m_refreshListener.run();
+                }
                 return null;
             }
         };
@@ -295,22 +313,23 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
     }
 
     private void doubleClick() {
-        m_parentDialog.executeOkCommand();
+        m_selectionHandler.accept(getSelectedObject());
     }
 
-    /**
-     * Update this tree and metadata from database.
-     *
-     * @param filter the DB metadata where the elements will be fetched
-     */
+    @Override
     public final void updateTreeFilter(final SearchFilter filter) {
+        if (m_metadataProvider == null) {
+            metadataNotAvailable();
+            return;
+        }
+
         m_tree.collapsePath(new TreePath(m_root));
         m_root.removeAllChildren();
         m_dataTypeMapping.clear();
         m_dataTypeMapping.putAll(DefaultDBTypeConverterRegistry.getInstance().getSQLTypesMapWithDefaultDataTypes());
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
-        final Optional<DBMetadata> dbmetadata = m_dbmetaProvider.getMetadata();
+        final Optional<DBMetadata> dbmetadata = m_metadataProvider.getMetadata();
         if (dbmetadata.isPresent()) {
             DBMetadata metadata = dbmetadata.get();
             if (filter != null) {
@@ -398,7 +417,13 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
         }
     }
 
-    private void fetchMetadata() {
+    @Override
+    public void refreshMetadata() {
+        if (m_metadataProvider == null) {
+            metadataNotAvailable();
+            return;
+        }
+
         m_refreshWorker = new SwingWorkerWithContext<Void, Void>() {
 
             /** {@inheritDoc} */
@@ -410,7 +435,10 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
                         .setText("Fetching metadata...\n\nPlease note that this might take some time depending on "
                             + "the size of the database.");
                     m_scrollPane.setViewportView(m_infoMessage);
-                    m_dbmetaProvider.refresh(m_executionMonitor);
+                    m_metadataProvider.refresh(m_executionMonitor);
+                    if (m_refreshListener != null) {
+                        m_refreshListener.run();
+                    }
                     updateTreeFilter(null);
                 } catch (Exception ex) {
                     m_infoMessage.setText("Error during fetching metadata from database, reason: " + ex.getMessage());
@@ -531,8 +559,27 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
             m_tree.expandPath(selectedNodePath);
             m_tree.setSelectionPath(selectedNodePath);
         } else {
-            m_tree.clearSelection();
+            clearSelection();
         }
+    }
+
+    @Override
+    public void clearSelection() {
+        m_tree.clearSelection();
+    }
+
+    @Override
+    public void setMetadataProvider(final DBMetadataProvider metadataProvider) {
+        if (metadataProvider == null) {
+            metadataNotAvailable();
+        } else {
+            if (m_metadataProvider == null) {
+                m_infoMessage.setText("");
+                m_scrollPane.setViewportView(m_infoMessage);
+            }
+            m_refresh.setEnabled(true);
+        }
+        m_metadataProvider = metadataProvider;
     }
 
     /**
@@ -547,6 +594,14 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
         area.setEditable(false);
         area.setLineWrap(true);
         return area;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void registerRefreshListener(final Runnable refreshListener) {
+        m_refreshListener = refreshListener;
     }
 
 }

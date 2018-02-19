@@ -74,7 +74,7 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
 
     /**
      * Create a new DBMetadataProvider.
-     * 
+     *
      * @param metadataCreator
      */
     public DefaultDBMetadataProvider(final DBMetadataCreator metadataCreator) {
@@ -86,7 +86,7 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
 
     /**
      * {@inheritDoc}
-     * 
+     *
      * @throws CanceledExecutionException
      */
     @Override

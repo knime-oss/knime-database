@@ -143,4 +143,29 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
 
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws SQLException
+     */
+    @Override
+    public String[] getSQLKeywords() throws SQLException {
+        try (Connection connection = m_connectionProvider.getConnection()) {
+            return connection.getMetaData().getSQLKeywords().split(",");
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String[] getFunctions() throws SQLException {
+        try (Connection connection = m_connectionProvider.getConnection()) {
+            DatabaseMetaData metadata = connection.getMetaData();
+            return new StringBuilder(metadata.getNumericFunctions()).append(metadata.getStringFunctions())
+                .append(metadata.getSystemFunctions()).append(metadata.getTimeDateFunctions()).toString().split(",");
+
+        }
+    }
+
 }

@@ -88,8 +88,10 @@ public abstract class DBDataNodeModel extends DBNodeModel {
      * @param session {@link DBSession}
      * @param dbDataObject {@link DBDataObject}
      * @return result {@link DBDataObject}
+     * @throws InvalidSettingsException the {@link InvalidSettingsException}
      */
-    protected abstract DBDataObject configure(DBSession session, DBDataObject dbDataObject);
+    protected abstract DBDataObject configure(DBSession session, DBDataObject dbDataObject)
+        throws InvalidSettingsException;
 
     /**
      * {@inheritDoc}
@@ -107,6 +109,8 @@ public abstract class DBDataNodeModel extends DBNodeModel {
      * @param session teh {@link DBSession}
      * @param data the input {@link DBDataObject}
      * @return the output {@link DBDataObject}
+     * @throws Exception the {@link Exception}
      */
-    protected abstract DBDataObject execute(ExecutionContext exec, DBSession session, DBDataObject data);
+    protected abstract DBDataObject execute(ExecutionContext exec, DBSession session, DBDataObject data)
+        throws Exception;
 }

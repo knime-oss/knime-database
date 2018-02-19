@@ -14,5 +14,8 @@ Require-Bundle: org.knime.core;bundle-version="[3.0.0,4.0.0)",
  org.apache.commons.math3;bundle-version="3.4.1"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
-Import-Package: org.fife.ui.rsyntaxtextarea,
+Import-Package: org.fife.rsta.ui,
+ org.fife.rsta.ui.search,
+ org.fife.ui.autocomplete,
+ org.fife.ui.rsyntaxtextarea,
  org.fife.ui.rtextarea;version="2.5.8"

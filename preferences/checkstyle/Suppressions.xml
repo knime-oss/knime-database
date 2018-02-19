@@ -9,6 +9,7 @@
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/].+Test\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]port[\\/][a-zA-Z]+\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/].+(?:Dialog|Panel|Component)\.java$"/>
+    <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]query[\\/]panel[\\/].+\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]oracle[\\/]functions[\\/][a-zA-Z]+\.java$"/>
 
     <!-- Remove this suppression when we start working with the org.knime.database.ui -->

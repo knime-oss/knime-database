@@ -161,23 +161,22 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
     }
 
     /*Allows us to use the buffered byte array directly instead of copying it first.*/
-    class DBByteArrayOutStream extends ByteArrayOutputStream {
+    private static class DBByteArrayOutStream extends ByteArrayOutputStream {
         /**
          * @return {@link ByteArrayInputStream} that reads from the input buffer
          */
-        public ByteArrayInputStream getInputStream() {
-            final ByteArrayInputStream in = new ByteArrayInputStream(this.buf, 0, this.count);
-            return in;
+        ByteArrayInputStream getInputStream() {
+            return new ByteArrayInputStream(this.buf, 0, this.count);
         }
     }
 
     /*Copy of DataCellCloneObjectOutputStream of PortObjectRepository class.*/
-    class DBDataCellDataOutput extends ObjectOutputStream implements DataCellDataOutput {
+    private static class DBDataCellDataOutput extends ObjectOutputStream implements DataCellDataOutput {
         /**
          * @param output
          * @throws IOException
          */
-        public DBDataCellDataOutput(final OutputStream output) throws IOException {
+        DBDataCellDataOutput(final OutputStream output) throws IOException {
             super(output);
         }
 
@@ -198,7 +197,8 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
     }
 
     /* Copy of DataCellCloneObjectInputStream of PortObjectRepository class. */
-    class DBDataCellObjectInputStream extends GlobalObjectInputStream implements DataCellDataInput {
+    private static class DBDataCellObjectInputStream extends GlobalObjectInputStream
+        implements DataCellDataInput {
 
         private final ClassLoader m_loader;
 
@@ -234,9 +234,8 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
                 DataTypeRegistry.getInstance().getSerializer(cellClass);
             if (cellSerializer.isPresent()) {
                 return cellSerializer.get().deserialize(this);
-            } else {
-                return (DataCell)readObject();
             }
+            return (DataCell)readObject();
         }
 
         /** {@inheritDoc} */

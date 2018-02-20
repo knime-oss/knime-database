@@ -420,13 +420,9 @@ public class KeysPanel extends AbstractTablePanel {
                 JOptionPane.showMessageDialog(ColumnsDialog.this, "At least one column must be selected as key.",
                     "No Column Selected Error", JOptionPane.ERROR_MESSAGE);
             } else { // At least one column is selected
-                KeyElement elem = null;
                 if (m_rowIdx < 0) { // New key
-                    elem = new KeyElement(getNewIdentifierForColumn(KeyElement.KEY_NAME_IDX), selectedColumns);
-
-                    addRowElement(elem);
+                    addRowElement(new KeyElement(getNewIdentifierForColumn(KeyElement.KEY_NAME_IDX), selectedColumns));
                 } else { // Existing key, update the columns associated with that key
-                    elem = (KeyElement)getTableModel().getElement(m_rowIdx);
                     getTableModel().setValueAt(selectedColumns, m_rowIdx, KeyElement.KEY_COLUMNS_IDX);
                 }
 

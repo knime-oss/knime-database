@@ -54,7 +54,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
@@ -96,8 +95,6 @@ public class SQL92DBSQLDialect
     public static DBSQLDialect getInstance() {
         return INSTANCE;
     }
-
-    private final Random m_random = new Random();
 
     /**
      * Constructs a {@link SQL92DBSQLDialect} object.

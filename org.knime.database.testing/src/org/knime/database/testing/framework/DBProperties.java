@@ -68,7 +68,7 @@ public class DBProperties {
             defaultProperties.load(defaultInput);
             DB_PROPERTIES = new Properties(defaultProperties);
             DB_PROPERTIES.load(input);
-        } catch (final Exception e) {
+        } catch (final Throwable ignored) {
             throw new IllegalStateException("Could not find property file: " + DEFAULT_PROPERTIES_FILE);
         }
     }

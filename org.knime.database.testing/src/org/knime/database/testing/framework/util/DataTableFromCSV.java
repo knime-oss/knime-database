@@ -44,7 +44,7 @@ import au.com.bytecode.opencsv.CSVReader;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc", "boxing", "unused"})
+@SuppressWarnings({"javadoc", "boxing"})
 public final class DataTableFromCSV {
 
     private final List<String> m_columnNameList;

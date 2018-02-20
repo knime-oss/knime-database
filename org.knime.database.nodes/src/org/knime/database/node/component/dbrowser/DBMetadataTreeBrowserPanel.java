@@ -75,7 +75,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.agent.metadata.DBMetadataProvider;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
@@ -125,15 +125,13 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
 
     private final SelectionFilter m_selectionFilter;
 
-    private SwingWorker<Void, Void> m_refreshWorker;
+    private transient SwingWorker<Void, Void> m_refreshWorker;
 
-    private SwingWorker<Void, Void> m_columnFetchingWorker;
+    private transient SwingWorker<Void, Void> m_columnFetchingWorker;
 
     private SelectedElementFilter m_selectedElementFilter;
 
     private final ExecutionMonitor m_executionMonitor;
-
-    private final DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     final DBMetadataTreeBrowserDialog m_parentDialog;
 
@@ -164,20 +162,17 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
      * @param metadataProvider the metadata provider
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
-     * @param dbTypeConverterRegistry from database session data
      * @param parentDialog the dialog that holds the panel
      */
     public DBMetadataTreeBrowserPanel(final ExecutionMonitor executionMonitor,
         final DBMetadataProvider metadataProvider, final SelectionFilter selectionFilter,
-        final SelectedElementFilter selectedElementFilter, final DBTypeConverterRegistry dbTypeConverterRegistry,
-        final DBMetadataTreeBrowserDialog parentDialog) {
+        final SelectedElementFilter selectedElementFilter, final DBMetadataTreeBrowserDialog parentDialog) {
 
         super(new BorderLayout());
         m_selectionFilter = selectionFilter;
         m_selectedElementFilter = selectedElementFilter;
         m_dbmetaProvider = metadataProvider;
         m_executionMonitor = executionMonitor;
-        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
         m_parentDialog = parentDialog;
 
         m_tree = createTree();
@@ -259,8 +254,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
     }
 
     private void fetchColumnsAndUpdateNode(final DefaultMutableTreeNode node, final DefaultMutableTreeNode infoNode) {
-
-
         m_columnFetchingWorker = new SwingWorkerWithContext<Void, Void>() {
             /**
              * {@inheritDoc}
@@ -314,7 +307,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
         m_tree.collapsePath(new TreePath(m_root));
         m_root.removeAllChildren();
         m_dataTypeMapping.clear();
-        m_dataTypeMapping.putAll(createSQLTypeToDefaultDataTypeMap());
+        m_dataTypeMapping.putAll(DefaultDBTypeConverterRegistry.getInstance().getSQLTypesMapWithDefaultDataTypes());
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
         final Optional<DBMetadata> dbmetadata = m_dbmetaProvider.getMetadata();
@@ -373,10 +366,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel {
             schemaName.add(viewNode);
         }
         return schemaName;
-    }
-
-    private Map<SQLType, DataType> createSQLTypeToDefaultDataTypeMap() {
-        return m_dbTypeConverterRegistry.getSQLTypesMapWithDefaultDataTypes();
     }
 
     private DefaultMutableTreeNode createChildrenNodes(final DBObject parentNodeName,

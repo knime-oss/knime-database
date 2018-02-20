@@ -186,9 +186,9 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
     }
 
     private void createTableFromSQL(final Connection connection, final String sql) throws SQLException {
-        final Statement stmt = connection.createStatement();
-        stmt.executeUpdate(sql);
-        stmt.close();
+        try (Statement stmt = connection.createStatement()) {
+            stmt.executeUpdate(sql);
+        }
     }
 
 }

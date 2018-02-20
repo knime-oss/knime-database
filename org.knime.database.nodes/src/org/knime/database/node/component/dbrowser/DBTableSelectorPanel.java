@@ -64,7 +64,6 @@ import javax.swing.JTextField;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.DBMetadataProvider;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchemaObject;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
@@ -86,8 +85,6 @@ public class DBTableSelectorPanel extends JPanel {
     private final JButton m_showButton;
 
     private DBMetadataProvider m_dbMetadataProvider;
-
-    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     private final ExecutionMonitor m_executionMonitor;
 
@@ -157,7 +154,7 @@ public class DBTableSelectorPanel extends JPanel {
 
         if (m_dialog == null || m_metaDataProviderUpdated || !m_dbMetadataProvider.getMetadata().isPresent()) {
             m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, dialogTitle,
-                selectionFilter, selectedElementFilter, m_executionMonitor, m_dbTypeConverterRegistry);
+                selectionFilter, selectedElementFilter, m_executionMonitor);
             m_dialog.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowClosing(final WindowEvent windowEvent) {
@@ -225,11 +222,8 @@ public class DBTableSelectorPanel extends JPanel {
      * Update the metadata provider
      *
      * @param dbMetadataProvider
-     * @param dbTypeConverterRegistry
      */
-    public void updateMetadataProviderAndDBTypeConverterRegistry(final DBMetadataProvider dbMetadataProvider,
-        final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
+    public void updateMetadataProvider(final DBMetadataProvider dbMetadataProvider) {
         m_dbMetadataProvider = dbMetadataProvider;
         if (m_dbMetadataProvider == null) {
             disableShowButton();

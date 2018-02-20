@@ -323,7 +323,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         return new ExecuteParameters(rowInput);
     }
 
-    private class ExecuteParameters {
+    private static class ExecuteParameters {
 
         private final RowInput m_rowInput;
 
@@ -331,9 +331,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
          * Constructor for class ExecuteParameters.
          *
          * @param rowInput
-         * @param rowCount
          */
-        public ExecuteParameters(final RowInput rowInput) {
+        ExecuteParameters(final RowInput rowInput) {
             m_rowInput = rowInput;
         }
 

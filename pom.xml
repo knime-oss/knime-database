@@ -37,8 +37,9 @@
         <spotbugs.skip>true</spotbugs.skip>
         <spotbugs.effort>Max</spotbugs.effort>
         <spotbugs.threshold>Default</spotbugs.threshold>
-        <spotbugs.maxRank>15</spotbugs.maxRank>
+        <spotbugs.maxRank>20</spotbugs.maxRank>
         <spotbugs.xmlOutput>true</spotbugs.xmlOutput>
+        <spotbugs.config.directory>${parent.project.basedir}/preferences/spotbugs</spotbugs.config.directory>
     </properties>
 
     <dependencyManagement>
@@ -100,6 +101,10 @@
                     <groupId>com.github.spotbugs</groupId>
                     <artifactId>spotbugs-maven-plugin</artifactId>
                     <version>3.1.1</version>
+                    <configuration>
+                        <includeFilterFile>${spotbugs.config.directory}/spotbugs-include.xml</includeFilterFile>
+                        <excludeFilterFile>${spotbugs.config.directory}/spotbugs-exclude.xml</excludeFilterFile>
+                    </configuration>                    
                     <executions>
                         <execution>
                             <id>spotbugs</id>

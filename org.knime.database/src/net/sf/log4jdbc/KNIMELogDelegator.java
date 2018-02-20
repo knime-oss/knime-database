@@ -94,11 +94,6 @@ public class KNIMELogDelegator implements SpyLogDelegator {
     // admin/setup logging for log4jdbc.
 
     /**
-     * Logger just for debugging things within log4jdbc itself (admin, setup, etc.)
-     */
-    private final NodeLogger debugLogger = NodeLogger.getLogger("org.knime.database.log4jdbc_debug");
-
-    /**
      * Determine if any of the 5 log4jdbc spy loggers are turned on (jdbc.audit | jdbc.resultset | jdbc.sqlonly |
      * jdbc.sqltiming | jdbc.connection)
      *
@@ -396,59 +391,55 @@ public class KNIMELogDelegator implements SpyLogDelegator {
 
         StackTraceElement[] stackTrace = t.getStackTrace();
 
-        if (stackTrace != null) {
-            String className;
+        String className;
 
-            StringBuffer dump = new StringBuffer();
+        StringBuffer dump = new StringBuffer();
 
-            /**
-             * The DumpFullDebugStackTrace option is useful in some situations when we want to see the full stack trace
-             * in the debug info- watch out though as this will make the logs HUGE!
-             */
-            if (DriverSpy.DumpFullDebugStackTrace) {
-                boolean first = true;
-                for (int i = 0; i < stackTrace.length; i++) {
-                    className = stackTrace[i].getClassName();
-                    if (!className.startsWith("net.sf.log4jdbc")) {
-                        if (first) {
-                            first = false;
-                        } else {
-                            dump.append("  ");
-                        }
-                        dump.append("at ");
-                        dump.append(stackTrace[i]);
-                        dump.append(nl);
+        /**
+         * The DumpFullDebugStackTrace option is useful in some situations when we want to see the full stack trace in
+         * the debug info- watch out though as this will make the logs HUGE!
+         */
+        if (DriverSpy.DumpFullDebugStackTrace) {
+            boolean first = true;
+            for (int i = 0; i < stackTrace.length; i++) {
+                className = stackTrace[i].getClassName();
+                if (!className.startsWith("net.sf.log4jdbc")) {
+                    if (first) {
+                        first = false;
+                    } else {
+                        dump.append("  ");
                     }
+                    dump.append("at ");
+                    dump.append(stackTrace[i]);
+                    dump.append(nl);
                 }
-            } else {
-                dump.append(" ");
-                int firstLog4jdbcCall = 0;
-                int lastApplicationCall = 0;
+            }
+        } else {
+            dump.append(" ");
+            int firstLog4jdbcCall = 0;
+            int lastApplicationCall = 0;
 
-                for (int i = 0; i < stackTrace.length; i++) {
-                    className = stackTrace[i].getClassName();
-                    if (className.startsWith("net.sf.log4jdbc")) {
-                        firstLog4jdbcCall = i;
-                    } else if (DriverSpy.TraceFromApplication && className.startsWith(DriverSpy.DebugStackPrefix)) {
-                        lastApplicationCall = i;
-                        break;
-                    }
+            for (int i = 0; i < stackTrace.length; i++) {
+                className = stackTrace[i].getClassName();
+                if (className.startsWith("net.sf.log4jdbc")) {
+                    firstLog4jdbcCall = i;
+                } else if (DriverSpy.TraceFromApplication && className.startsWith(DriverSpy.DebugStackPrefix)) {
+                    lastApplicationCall = i;
+                    break;
                 }
-                int j = lastApplicationCall;
+            }
+            int j = lastApplicationCall;
 
-                if (j == 0) { // if app not found, then use whoever was the last guy that
-                              // called a log4jdbc class.
-                    j = 1 + firstLog4jdbcCall;
-                }
-
-                dump.append(stackTrace[j].getClassName()).append(".").append(stackTrace[j].getMethodName()).append("(")
-                    .append(stackTrace[j].getFileName()).append(":").append(stackTrace[j].getLineNumber()).append(")");
+            if (j == 0) { // if app not found, then use whoever was the last guy that
+                          // called a log4jdbc class.
+                j = 1 + firstLog4jdbcCall;
             }
 
-            return dump.toString();
-        } else {
-            return null;
+            dump.append(stackTrace[j].getClassName()).append(".").append(stackTrace[j].getMethodName()).append("(")
+                .append(stackTrace[j].getFileName()).append(":").append(stackTrace[j].getLineNumber()).append(")");
         }
+
+        return dump.toString();
     }
 
     /**

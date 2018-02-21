@@ -35,7 +35,7 @@ node {
             mvnHome = tool 'M3'
         }
 
-        stage('Compilation') {
+        stage('Validation & Compilation') {
             // Run compilation and source code validation
             if (isUnix()) {
                 sh "'${mvnHome}/bin/mvn' clean compile -Dcheckstyle.skip=false -Dspotbugs.skip=false"
@@ -45,7 +45,7 @@ node {
         }
 
        
-        stage('Verification') {
+        stage('Testing') {
             // Set virtual display ID
             env.DISPLAY = ':1'
 

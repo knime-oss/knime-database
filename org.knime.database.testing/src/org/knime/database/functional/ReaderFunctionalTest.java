@@ -20,10 +20,6 @@ package org.knime.database.functional;
 
 import java.sql.Connection;
 import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 import org.hamcrest.CoreMatchers;
 import org.junit.Assert;
@@ -82,12 +78,9 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-            final Map<Integer, List<String>> readDataMap = new HashMap<>();
-
             final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
 
             converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
-            readDataMap.put(0, new ArrayList<>());
 
             // when
             final String result = session.getDBReader().readTable(this::readTheFirstValue, executionMonitor, sqlQuery, blobFactory, converterFactories);
@@ -121,12 +114,9 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-            final Map<Integer, List<String>> readDataMap = new HashMap<>();
-
             final SQLQuery sqlQuery = session.getDialect().dataManipulation().createSelectStatement(null, "users", session.getDialectParameters());
 
             converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
-            readDataMap.put(0, new ArrayList<>());
 
             // when
             final String result = session.getDBReader().readTable(this::readTheFirstValue, executionMonitor, sqlQuery, blobFactory, converterFactories);
@@ -159,12 +149,9 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-            final Map<Integer, List<String>> readDataMap = new HashMap<>();
-
             final SQLQuery sqlQuery = session.getDialect().dataManipulation().createSelectStatement(null, "USers", session.getDialectParameters());
 
             converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
-            readDataMap.put(0, new ArrayList<>());
 
             // when
             final String result = session.getDBReader().readTable(this::readTheFirstValue, executionMonitor, sqlQuery, blobFactory, converterFactories);

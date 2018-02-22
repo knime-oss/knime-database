@@ -49,6 +49,8 @@
 package org.knime.database.agent.writer;
 
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.agent.writer.dml.DMLStatusListener;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 
 /**
  * Container for information necessary to identify the rows to delete.
@@ -66,10 +68,28 @@ public class DeleteParameters extends WriterParameters {
      * @param failOnError
      * @param rowInput
      * @param whereColumns
+     * @param listeners
      */
     public DeleteParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final String[] whereColumns) {
-        super(batchSize, failOnError, rowInput);
+        final String[] whereColumns, final DMLStatusListener... listeners) {
+        super(batchSize, failOnError, rowInput, null, listeners);
+        m_whereColumns = whereColumns;
+    }
+
+    /**
+     * Constructor for class DeleteParameters.
+     *
+     * @param batchSize
+     * @param failOnError
+     * @param rowInput
+     * @param whereColumns
+     * @param converterFactories
+     * @param listeners
+     */
+    public DeleteParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
+        final String[] whereColumns, final KNIME2DBTypeConverterFactory[] converterFactories,
+        final DMLStatusListener... listeners) {
+        super(batchSize, failOnError, rowInput, converterFactories, listeners);
         m_whereColumns = whereColumns;
     }
 

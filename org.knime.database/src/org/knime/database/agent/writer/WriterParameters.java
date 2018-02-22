@@ -48,7 +48,12 @@
  */
 package org.knime.database.agent.writer;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.agent.writer.dml.DMLStatusListener;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 
 /**
  * Main container for all information to write and manipulate data in a DB.
@@ -63,17 +68,26 @@ public class WriterParameters {
 
     private final RowInput m_rowInput;
 
+    private final List<DMLStatusListener> m_listeners;
+
+    private final KNIME2DBTypeConverterFactory[] m_converterFactories;
+
     /**
      * Constructor for class WriterParameters.
      *
      * @param batchSize
      * @param failOnError
      * @param rowInput
+     * @param converterFactories
+     * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
-    public WriterParameters(final int batchSize, final boolean failOnError, final RowInput rowInput) {
+    public WriterParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
+        final KNIME2DBTypeConverterFactory[] converterFactories, final DMLStatusListener... listeners) {
         m_batchSize = batchSize;
         m_failOnError = failOnError;
         m_rowInput = rowInput;
+        m_converterFactories = converterFactories;
+        m_listeners = Arrays.asList(listeners);
     }
 
     /**
@@ -97,4 +111,19 @@ public class WriterParameters {
     public RowInput getRowInput() {
         return m_rowInput;
     }
+
+    /**
+     * @return the list of {@link DMLStatusListener}
+     */
+    public List<DMLStatusListener> getListeners() {
+        return m_listeners;
+    }
+
+    /**
+     * @return the array of {@link KNIME2DBTypeConverterFactory}
+     */
+    public KNIME2DBTypeConverterFactory[] getConverterFactories() {
+        return m_converterFactories;
+    }
+
 }

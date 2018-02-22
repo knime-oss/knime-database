@@ -125,7 +125,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
 
             // then
             Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
-            Mockito.verify(executionMonitor).setMessage(Matchers.contains("sucessful droped"));
+            Mockito.verify(executionMonitor).setMessage(Matchers.contains("successfully dropped"));
         }
     }
 
@@ -147,7 +147,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
             structureManipulator.dropTable(executionMonitor, parameters);
 
             // then
-            Mockito.verify(executionMonitor).setMessage(Matchers.contains("does not exist in db"));
+            Mockito.verify(executionMonitor).setMessage(Matchers.contains("does not exist in database"));
         }
     }
 

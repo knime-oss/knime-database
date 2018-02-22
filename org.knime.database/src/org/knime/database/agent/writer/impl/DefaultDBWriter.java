@@ -19,6 +19,7 @@ package org.knime.database.agent.writer.impl;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
@@ -37,7 +38,6 @@ import org.knime.database.agent.writer.MergeParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.agent.writer.dml.DMLWarningListener;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
@@ -64,8 +64,6 @@ public class DefaultDBWriter implements DBWriter {
 
     private final DefaultDatabaseWriterExecutor m_writerExecutor;
 
-    private final DefaultDMLStatusAndWarningSender m_dmlStatusAndWarningSender;
-
     /**
      * @param connectionProvider
      * @param knimedbProperties
@@ -78,7 +76,7 @@ public class DefaultDBWriter implements DBWriter {
         final DBSQLDialectParameters dialectParameters) {
 
         this(connectionProvider, knimedbProperties, typeConverterRegistry, dialect, dialectParameters,
-            new DefaultDatabaseWriterExecutor(), new DefaultDMLStatusAndWarningSender());
+            new DefaultDatabaseWriterExecutor());
     }
 
     /**
@@ -92,48 +90,12 @@ public class DefaultDBWriter implements DBWriter {
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
         final DBTypeConverterRegistry typeConverterRegistry, final DBSQLDialect dialect,
         final DBSQLDialectParameters dialectParameters, final DefaultDatabaseWriterExecutor writerExecutor) {
-
-        this(connectionProvider, knimedbProperties, typeConverterRegistry, dialect, dialectParameters, writerExecutor,
-            new DefaultDMLStatusAndWarningSender());
-    }
-
-    /**
-     * @param connectionProvider
-     * @param knimedbProperties
-     * @param typeConverterRegistry
-     * @param dialect the {@link DBSQLDialect} to use for statement creation.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
-     * @param dmlStatusAndWarningSender
-     */
-    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry typeConverterRegistry, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters,
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender) {
-
-        this(connectionProvider, knimedbProperties, typeConverterRegistry, dialect, dialectParameters,
-            new DefaultDatabaseWriterExecutor(), dmlStatusAndWarningSender);
-    }
-
-    /**
-     * @param connectionProvider
-     * @param knimedbProperties
-     * @param typeConverterRegistry
-     * @param dialect the {@link DBSQLDialect} to use for statement creation.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
-     * @param writerExecutor
-     * @param dmlStatusAndWarningSender
-     */
-    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry typeConverterRegistry, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters, final DefaultDatabaseWriterExecutor writerExecutor,
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender) {
         m_connectionProvider = connectionProvider;
         m_knimedbProps = knimedbProperties;
         m_typeConverterRegistry = typeConverterRegistry;
         m_dialect = Objects.requireNonNull(dialect, "dialect");
         m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
         m_writerExecutor = writerExecutor;
-        m_dmlStatusAndWarningSender = dmlStatusAndWarningSender;
     }
 
     /**
@@ -150,27 +112,13 @@ public class DefaultDBWriter implements DBWriter {
     /**
      * @param rowInput
      * @param columns only where columns, or set and where columns combined
+     * @param converterFactories
      * @return a new FillProperties
      */
-    protected FillProperties getFillProperties(final RowInput rowInput, final String[] columns) {
+    protected FillProperties getFillProperties(final RowInput rowInput, final String[] columns,
+        final KNIME2DBTypeConverterFactory[] converterFactories) {
         return new FillProperties(m_typeConverterRegistry, m_knimedbProps, rowInput, Optional.ofNullable(columns),
-            Optional.empty());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void addStatusListener(final DMLStatusListener listener) {
-        m_dmlStatusAndWarningSender.addStatusListener(listener);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void addWarningListener(final DMLWarningListener listener) {
-        m_dmlStatusAndWarningSender.addWarningListener(listener);
+            Optional.ofNullable(converterFactories));
     }
 
     /**
@@ -188,13 +136,14 @@ public class DefaultDBWriter implements DBWriter {
             final boolean failOnError = params.failOnError();
             final int batchSize = params.batchSize();
 
-            FillProperties fillProperties = getFillProperties(rowInput, params.getConverterFactories());
+            final FillProperties fillProperties = getFillProperties(rowInput, params.getConverterFactories());
 
             final SQLQuery insertStmt = m_dialect.dataManipulation().createInsertStatement(table, m_dialectParameters,
                 dataTableSpec.getColumnNames());
-            ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, insertStmt);
+            final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, insertStmt);
 
-            DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+            final DMLResult dmlResult =
+                m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
 
             return dmlResult;
         }
@@ -217,13 +166,15 @@ public class DefaultDBWriter implements DBWriter {
             final String[] setColumns = params.setColumns();
             final String[] whereColumns = params.whereColumns();
             final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-            FillProperties fillProperties = getFillProperties(rowInput, columns);
+            final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
+            final FillProperties fillProperties = getFillProperties(rowInput, columns, converters);
 
             final SQLQuery stmtUpdate = m_dialect.dataManipulation().createUpdateStatement(table, setColumns,
                 whereColumns, m_dialectParameters);
-            ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate);
+            final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate);
 
-            DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+            final DMLResult dmlResult =
+                m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
 
             return dmlResult;
         }
@@ -246,16 +197,18 @@ public class DefaultDBWriter implements DBWriter {
             final String[] setColumns = params.setColumns();
             final String[] whereColumns = params.whereColumns();
             final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-            FillProperties fillProperties = getFillProperties(rowInput, columns);
+            final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
+            final FillProperties fillProperties = getFillProperties(rowInput, columns, converters);
 
             final DBSQLDialect.DataManipulationLanguage dmlDialect = m_dialect.dataManipulation();
             final SQLQuery stmtUpdate =
                 dmlDialect.createUpdateStatement(table, setColumns, whereColumns, m_dialectParameters);
             final SQLQuery stmtInsert = dmlDialect.createInsertStatement(table, m_dialectParameters, columns);
-            ExecutionData executionData =
+            final ExecutionData executionData =
                 new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, stmtInsert);
 
-            DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+            final DMLResult dmlResult =
+                m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
 
             return dmlResult;
 
@@ -277,17 +230,29 @@ public class DefaultDBWriter implements DBWriter {
             final int batchSize = params.batchSize();
 
             final String[] whereColumns = params.whereColumns();
-            FillProperties fillProperties = getFillProperties(rowInput, whereColumns);
+            final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
+            final FillProperties fillProperties = getFillProperties(rowInput, whereColumns, converters);
 
             final SQLQuery deleteStmt =
                 m_dialect.dataManipulation().createDeleteStatement(table, m_dialectParameters, whereColumns);
-            ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt);
+            final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt);
 
-            DMLResult dmlResult = m_writerExecutor.execute(executionData, fillProperties, m_dmlStatusAndWarningSender);
+            final DMLResult dmlResult =
+                m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
 
             return dmlResult;
 
         }
+    }
+
+    /**
+     * @param statuses status listeners to add
+     * @return the status sender
+     */
+    public DefaultDMLStatusSender getStatusSender(final List<DMLStatusListener> statuses) {
+        final DefaultDMLStatusSender sender = new DefaultDMLStatusSender();
+        statuses.forEach(sender::addStatusListener);
+        return sender;
     }
 
 }

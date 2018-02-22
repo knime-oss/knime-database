@@ -54,8 +54,6 @@ import java.util.concurrent.ExecutionException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.writer.dml.DMLResult;
-import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.agent.writer.dml.DMLWarningListener;
 import org.knime.database.model.impl.DefaultDBTable;
 
 /**
@@ -66,18 +64,6 @@ import org.knime.database.model.impl.DefaultDBTable;
 public interface DBWriter {
 
     //constructor with DBConnection, TransactionHandler, KNIMEProperties
-
-    //DBWriter needs to support any number of DMLStatus and DMLWarningListener
-
-    /**
-     * @param listener {@link DMLStatusListener} that provides status information on a data manipulation operation
-     */
-    void addStatusListener(DMLStatusListener listener);
-
-    /**
-     * @param listener {@link DMLWarningListener} that provides warnings while the data is manipulated in the database
-     */
-    void addWarningListener(DMLWarningListener listener);
 
     /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation

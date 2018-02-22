@@ -49,6 +49,8 @@
 package org.knime.database.agent.writer;
 
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.agent.writer.dml.DMLStatusListener;
+import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 
 /**
  * Container for all information to merge data into a DB.
@@ -65,10 +67,28 @@ public class MergeParameters extends UpdateParameters {
      * @param rowInput
      * @param setColumns
      * @param whereColumns
+     * @param listeners
      */
     public MergeParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final String[] setColumns, final String[] whereColumns) {
-        super(batchSize, failOnError, rowInput, setColumns, whereColumns);
+        final String[] setColumns, final String[] whereColumns, final DMLStatusListener... listeners) {
+        super(batchSize, failOnError, rowInput, setColumns, whereColumns, listeners);
+    }
+
+    /**
+     * Constructor for class MergeParameters.
+     *
+     * @param batchSize
+     * @param failOnError
+     * @param rowInput
+     * @param setColumns
+     * @param whereColumns
+     * @param converterFactories
+     * @param listeners
+     */
+    public MergeParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
+        final String[] setColumns, final String[] whereColumns, final KNIME2DBTypeConverterFactory[] converterFactories,
+        final DMLStatusListener... listeners) {
+        super(batchSize, failOnError, rowInput, setColumns, whereColumns, converterFactories, listeners);
     }
 
 }

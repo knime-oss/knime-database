@@ -69,21 +69,33 @@ public class DBHelper {
         }
     }
 
-    public static synchronized Object[][] executeQuery(final String sql) throws SQLException {
+    public static synchronized <R> R executeQuery(final String sql, final ResultSetFunction<R> function) throws SQLException {
         Objects.requireNonNull(sql, "sql string must not be empty");
-        final List<Object[]> result = new ArrayList<>();
         try (final Statement statement = getConnection().createStatement(); final ResultSet rs = statement.executeQuery(sql)) {
+            return function.apply(rs);
+        }
+    }
+
+    public static synchronized Object[][] executeQuery(final String sql) throws SQLException {
+        final List<Object[]> result = executeQuery(sql, rs -> {
+            final List<Object[]> rows = new ArrayList<>();
             final int columnCount = rs.getMetaData().getColumnCount();
             while (rs.next()) {
                 final Object[] row = new Object[columnCount];
                 for (int i = 0; i < columnCount; i++) {
                     row[i] = rs.getObject(i + 1);
                 }
-                result.add(row);
+                rows.add(row);
             }
-        }
-
+            return rows;
+        });
         return result.toArray(new Object[result.size()][]);
+    }
+
+    public static synchronized Boolean hasDbTable(final String name) throws SQLException {
+        return executeQuery(String.format("SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE UPPER(TABLE_NAME) like '%s'", name.toUpperCase()), rs -> {
+            return Boolean.valueOf(rs.next());
+        });
     }
 
     /**
@@ -114,6 +126,12 @@ public class DBHelper {
         }
         DBSessionCache.getInstance().destroy(SESSION_ID);
         connection = null;
+    }
+
+    @FunctionalInterface
+    public interface ResultSetFunction<R> {
+
+        R apply(ResultSet t) throws SQLException;
     }
 
     /************************** private methods **************************/

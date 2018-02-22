@@ -1,6 +1,5 @@
 /*
  * ------------------------------------------------------------------------
- *
  *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
@@ -41,30 +40,60 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * ---------------------------------------------------------------------
+ * -------------------------------------------------------------------
  *
- * History
- *   Sep 22, 2017 (Tobias): created
  */
-package org.knime.database.agent.writer.dml;
+package org.knime.database.node.io.delete;
 
-import java.sql.SQLException;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeView;
 
 /**
- * Container for a DB warning
- * 
- * @author Tobias Koetter, KNIME
+ * Factory class for the Database Delete node.
+ *
+ * @author Thomas Gabriel, KNIME.com AG, Zurich
+ * @since 2.7
  */
-public interface DMLWarning {
+public final class DBDeleteNodeFactory extends NodeFactory<DBDeleteNodeModel> {
 
     /**
-     * @return the warning
+     * {@inheritDoc}
      */
-    String getWarning();
+    @Override
+    public DBDeleteNodeModel createNodeModel() {
+        return new DBDeleteNodeModel();
+    }
 
     /**
-     * @return the cause
+     * {@inheritDoc}
      */
-    SQLException getCause();
+    @Override
+    public int getNrNodeViews() {
+        return 0;
+    }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NodeView<DBDeleteNodeModel> createNodeView(final int viewIndex, final DBDeleteNodeModel nodeModel) {
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean hasDialog() {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NodeDialogPane createNodeDialogPane() {
+        return new DBDeleteNodeDialog();
+    }
 }

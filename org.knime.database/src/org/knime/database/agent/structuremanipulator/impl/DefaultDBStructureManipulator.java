@@ -118,9 +118,11 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
             if (parameters.isFailIfNotExists() || isTableExists(connection, parameters.getTable())) {
                 statement.execute(dropTableQuery.getQuery());
-                executionMonitor.setMessage(String.format("Table %s sucessful droped", parameters.getTable()));
+                executionMonitor
+                    .setMessage(String.format("Table %s has been successfully dropped.", parameters.getTable()));
             } else {
-                executionMonitor.setMessage(String.format("Table %s  does not exist in db", parameters.getTable()));
+                executionMonitor
+                    .setMessage(String.format("Table %s does not exist in database.", parameters.getTable()));
             }
 
             autoRollback.commit();

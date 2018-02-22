@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.depricated;
+package org.knime.database.deprecated;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
@@ -43,8 +43,7 @@ import org.knime.core.data.def.StringCell;
 import org.knime.database.DBType;
 import org.knime.database.agent.writer.dml.DMLStatus;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.agent.writer.dml.DMLWarningListener;
-import org.knime.database.agent.writer.impl.DefaultDMLStatusAndWarningSender;
+import org.knime.database.agent.writer.impl.DefaultDMLStatusSender;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -58,11 +57,10 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla, KNIME.com
  */
-@Deprecated
-@SuppressWarnings("javadoc")
-public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractParametrizedDBTest {
+@SuppressWarnings({"javadoc", "resource"})
+public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDBTest {
 
-    public DefaultDMLStatusAndWarningSenderFunctionalTest(final String testsetName, final Database<?> database) {
+    public DefaultDMLStatusSenderFunctionalTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }
 
@@ -78,12 +76,6 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
     @Mock
     private DMLStatusListener m_secondDMLStatusListener;
 
-    @Mock
-    private DMLWarningListener m_firstDMLWarningListener;
-
-    @Mock
-    private DMLWarningListener m_secondDMLWarningListener;
-
     @Test
     public void test() {
         assertTrue(true);
@@ -98,8 +90,8 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
                 final PreparedStatement ps1 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");
                 final PreparedStatement ps2 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");) {
 
-            final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
-            dmlStatusAndWarningSender.addStatusListener(m_firstDMLStatusListener);
+            final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
+            dmlStatusSender.addStatusListener(m_firstDMLStatusListener);
 
             createTableFromSQL(connection,
                 "CREATE TABLE user1" + "( " + "userid integer, " + "username VARCHAR(255), " + "CONSTRAINT PK_USERID PRIMARY KEY (userid), "
@@ -148,13 +140,13 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
                     results = ((BatchUpdateException)e).getUpdateCounts();
                 }
 
-                dmlStatusAndWarningSender.sendStatusesToListeners(dataRowsFirstBatch, results, e);
+                dmlStatusSender.sendStatusesToListeners(dataRowsFirstBatch, results, e);
             }
 
             verify(m_firstDMLStatusListener, times(1)).accept(dmlStatusFirstCaptor.capture());
             final List<DMLStatus[]> firstCapturedStatuses = dmlStatusFirstCaptor.getAllValues();
 
-            dmlStatusAndWarningSender.addStatusListener(m_secondDMLStatusListener);
+            dmlStatusSender.addStatusListener(m_secondDMLStatusListener);
 
             try {
                 results = ps2.executeBatch();
@@ -163,7 +155,7 @@ public class DefaultDMLStatusAndWarningSenderFunctionalTest extends AbstractPara
                     results = ((BatchUpdateException)e).getUpdateCounts();
                 }
 
-                dmlStatusAndWarningSender.sendStatusesToListeners(dataRowsSecondBatch, results, e);
+                dmlStatusSender.sendStatusesToListeners(dataRowsSecondBatch, results, e);
             }
 
             // then

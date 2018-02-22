@@ -1,0 +1,189 @@
+
+/*
+ * ------------------------------------------------------------------------
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * -------------------------------------------------------------------
+ *
+ */
+package org.knime.database.node.io.delete;
+
+import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
+
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.sql.SQLType;
+
+import javax.swing.BorderFactory;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DataType;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
+import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
+import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
+import org.knime.database.node.component.typeconverter.TypeConverterDialogComponent;
+import org.knime.database.node.component.typeconverter.TypeConverterHelper;
+import org.knime.database.node.component.typeconverter.datatype.DataToSQLTypeConverterHelper;
+import org.knime.database.port.DBSessionPortObjectSpec;
+
+/**
+ * Dialog pane of the Database Delete node.
+ *
+ * @author Thomas Gabriel, KNIME.com AG, Zurich
+ * @since 2.7
+ */
+final class DBDeleteNodeDialog extends NodeDialogPane {
+
+    private final DBDeleteConfig m_config = new DBDeleteConfig();
+
+    private final DataColumnSpecFilterPanel m_whereColumns = new DataColumnSpecFilterPanel();
+
+    private final DBTableSelectorDialogComponent m_tableSelector =
+        new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, true);
+
+    private final DialogComponentNumber m_batchSize =
+        new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", 1);
+
+    private final DialogComponentBoolean m_failOnError =
+        new DialogComponentBoolean(m_config.getFailOnError(), "Fail on error");
+
+    private final DialogComponentBoolean m_showStatuses =
+        new DialogComponentBoolean(m_config.getShowStatus(), "Show delete statuses");
+
+    private final TypeConverterHelper<DataType, SQLType> m_typeSelectorHelper = new DataToSQLTypeConverterHelper();
+
+    private final TypeConverterDialogComponent<DataType, SQLType> m_typeSelector =
+        new TypeConverterDialogComponent<>(m_config.getTypeConverter(), m_typeSelectorHelper);
+
+    /** Creates new dialog. */
+    DBDeleteNodeDialog() {
+        final JPanel columnPanel = new JPanel(new GridLayout(1, 1));
+        m_whereColumns.setBorder(BorderFactory.createTitledBorder(" Select WHERE Columns "));
+        columnPanel.add(m_whereColumns);
+
+        JPanel settingsPanel = new JPanel(new GridLayout(1, 2));
+        settingsPanel.add(m_batchSize.getComponentPanel());
+        settingsPanel.add(m_failOnError.getComponentPanel());
+        settingsPanel.add(m_showStatuses.getComponentPanel());
+
+        final JPanel panel = new JPanel(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.gridy = 0;
+        c.anchor = GridBagConstraints.NORTH;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.weightx = 1;
+        panel.add(m_tableSelector.getComponentPanel(), c);
+
+        c.gridy++;
+        panel.add(settingsPanel, c);
+
+        c.gridy++;
+        panel.add(columnPanel, c);
+
+        final JScrollPane scroll = new JScrollPane(panel);
+        super.addTab("Settings", scroll);
+
+        final JPanel converterPanel = new JPanel(new GridBagLayout());
+        c.gridx = 0;
+        c.gridy = 0;
+        c.anchor = GridBagConstraints.NORTH;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        converterPanel.add(m_typeSelector.getComponentPanel(), c);
+
+        super.addTab("Converters", converterPanel);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
+        throws NotConfigurableException {
+
+        if (isClassNotEqual(specs[0], DataTableSpec.class)
+            || isClassNotEqual(specs[1], DBSessionPortObjectSpec.class)) {
+            throw new NotConfigurableException("Wrong input port specifications");
+        }
+
+        final DataTableSpec tableSpec = (DataTableSpec)specs[0];
+
+        if (tableSpec.getNumColumns() == 0) {
+            throw new NotConfigurableException("No input table or columns found");
+        }
+
+        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)specs[1];
+        m_typeSelector.setDBTypeConverterRegistry(sessionSpec.getDBSession().getTypeConverterRegistry());
+
+        m_tableSelector.loadSettingsFrom(settings, specs);
+        m_config.getWhereColumns().loadConfigurationInDialog(settings, tableSpec);
+        m_whereColumns.loadConfiguration(m_config.getWhereColumns(), tableSpec);
+        m_batchSize.loadSettingsFrom(settings, specs);
+        m_failOnError.loadSettingsFrom(settings, specs);
+        m_showStatuses.loadSettingsFrom(settings, specs);
+        m_typeSelector.loadSettingsFrom(settings, specs);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+        m_tableSelector.saveSettingsTo(settings);
+        m_whereColumns.saveConfiguration(m_config.getWhereColumns());
+        m_config.getWhereColumns().saveConfiguration(settings);
+        m_batchSize.saveSettingsTo(settings);
+        m_failOnError.saveSettingsTo(settings);
+        m_showStatuses.saveSettingsTo(settings);
+        m_typeSelector.saveSettingsTo(settings);
+    }
+
+}

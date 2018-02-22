@@ -27,25 +27,20 @@ import java.util.Stack;
 import org.knime.core.data.DataRow;
 import org.knime.database.agent.writer.dml.DMLStatus;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.agent.writer.dml.DMLWarning;
-import org.knime.database.agent.writer.dml.DMLWarningListener;
 import org.knime.database.agent.writer.impl.dml.DefaultDMLStatus;
-import org.knime.database.agent.writer.impl.dml.DefaultDMLWarning;
 
 /**
  * This is the default Status and Warning Sender implementation for DBWriter.
- * 
+ *
  * @author Mor Kalla, KNIME.com
  */
-public class DefaultDMLStatusAndWarningSender {
+public class DefaultDMLStatusSender {
 
     final List<DMLStatusListener> m_dmlStatusListenerList = new ArrayList<>();
 
-    final List<DMLWarningListener> m_dmlWarningListenerList = new ArrayList<>();
-
     /**
      * add a @{DMLStatusListener} to listeners
-     * 
+     *
      * @param statusListener
      */
     public void addStatusListener(final DMLStatusListener statusListener) {
@@ -54,17 +49,8 @@ public class DefaultDMLStatusAndWarningSender {
     }
 
     /**
-     * add a @{DMLWarningListener} to listeners
-     * 
-     * @param warningListener
-     */
-    public void addWarningListener(final DMLWarningListener warningListener) {
-        m_dmlWarningListenerList.add(warningListener);
-    }
-
-    /**
      * send a single status to listeners
-     * 
+     *
      * @param dataRow - current data row
      * @param result - result for data row
      */
@@ -75,7 +61,7 @@ public class DefaultDMLStatusAndWarningSender {
 
     /**
      * send a single status to listeners
-     * 
+     *
      * @param dataRow - current data row
      * @param result - result for data row
      * @param warning - @{SQLException} exception from database
@@ -87,7 +73,7 @@ public class DefaultDMLStatusAndWarningSender {
 
     /**
      * send statuses to listeners based on results and exception
-     * 
+     *
      * @param dataRows - data rows that was executed by batch
      * @param results - result array from database
      * @param sqlException - original exception from database
@@ -108,7 +94,7 @@ public class DefaultDMLStatusAndWarningSender {
 
     /**
      * iterate through sql exceptions and make a stack
-     * 
+     *
      * @param sqlException - original exception from database
      * @return stack of @{SQLException}
      */
@@ -150,7 +136,7 @@ public class DefaultDMLStatusAndWarningSender {
 
     /**
      * create @{DMLStatus} for the current row, based on sql exceptions
-     * 
+     *
      * @param row - current data row
      * @param sqlExceptions - sql exception stack from the original sql exception
      * @return @{DMLStatus} for current row
@@ -187,24 +173,6 @@ public class DefaultDMLStatusAndWarningSender {
     public void sendStatusesToListeners(final DMLStatus[] dmlStatuses) {
         for (DMLStatusListener listener : m_dmlStatusListenerList) {
             listener.accept(dmlStatuses);
-        }
-    }
-
-    /**
-     * @param warning
-     * @param cause - @{SQLException} from database
-     */
-    public void sendWarningToListeners(final String warning, final SQLException cause) {
-        DMLWarning dmlWarning = new DefaultDMLWarning(warning, cause);
-        sendWarningToListeners(dmlWarning);
-    }
-
-    /**
-     * @param dmlWarning - @{DMLWarning} warning
-     */
-    public void sendWarningToListeners(final DMLWarning dmlWarning) {
-        for (DMLWarningListener listener : m_dmlWarningListenerList) {
-            listener.accept(dmlWarning);
         }
     }
 

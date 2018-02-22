@@ -49,6 +49,7 @@
 package org.knime.database.agent.writer;
 
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 
 /**
@@ -58,17 +59,17 @@ import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
  */
 public class InsertParameters extends WriterParameters {
 
-    private KNIME2DBTypeConverterFactory[] m_converterFactories;
-
     /**
      * Constructor for class InsertParameters.
      *
      * @param batchSize
      * @param failOnError
      * @param rowInput
+     * @param listeners
      */
-    public InsertParameters(final int batchSize, final boolean failOnError, final RowInput rowInput) {
-        this(batchSize, failOnError, rowInput, null);
+    public InsertParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
+        final DMLStatusListener... listeners) {
+        this(batchSize, failOnError, rowInput, null, listeners);
     }
 
     /**
@@ -78,18 +79,10 @@ public class InsertParameters extends WriterParameters {
      * @param failOnError
      * @param rowInput
      * @param converterFactories
+     * @param listeners
      */
     public InsertParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final KNIME2DBTypeConverterFactory[] converterFactories) {
-        super(batchSize, failOnError, rowInput);
-        m_converterFactories = converterFactories;
-    }
-
-    /**
-     * @return the array of {@link KNIME2DBTypeConverterFactory}
-     */
-    public KNIME2DBTypeConverterFactory[] getConverterFactories() {
-        return m_converterFactories;
-    }
+        final KNIME2DBTypeConverterFactory[] converterFactories,  final DMLStatusListener... listeners) {
+        super(batchSize, failOnError, rowInput, converterFactories, listeners);    }
 
 }

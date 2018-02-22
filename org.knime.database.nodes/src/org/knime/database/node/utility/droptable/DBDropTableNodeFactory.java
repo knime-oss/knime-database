@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,18 +44,58 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 22, 2017 (Tobias): created
+ *   26.09.2014 (koetter): created
  */
-package org.knime.database.agent.writer.dml;
+package org.knime.database.node.utility.droptable;
 
-import java.util.function.Consumer;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeView;
 
 /**
- * Listener that consumes {@link DMLWarning}s.
+ * Factory class.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  */
-@Deprecated
-public interface DMLWarningListener extends Consumer<DMLWarning> {
+public class DBDropTableNodeFactory extends NodeFactory<DBDropTableNodeModel> {
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBDropTableNodeModel createNodeModel() {
+        return new DBDropTableNodeModel();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected int getNrNodeViews() {
+        return 0;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NodeView<DBDropTableNodeModel> createNodeView(final int viewIndex, final DBDropTableNodeModel nodeModel) {
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean hasDialog() {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected NodeDialogPane createNodeDialogPane() {
+        return new DBDropTableNodeDialog();
+    }
 }

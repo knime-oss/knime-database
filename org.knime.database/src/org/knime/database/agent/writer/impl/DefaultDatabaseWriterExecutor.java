@@ -53,7 +53,7 @@ public class DefaultDatabaseWriterExecutor {
      *
      * @param executionData - properties of execution
      * @param fillProperties - properties of prepared statement filling
-     * @param dmlStatusAndWarningSender - status and warning sender
+     * @param dmlStatusSender - status and warning sender
      * @return DMLResult - result of execution
      * @throws SQLException - database error
      * @throws CanceledExecutionException - if the user is cancelled the execution
@@ -61,7 +61,7 @@ public class DefaultDatabaseWriterExecutor {
      */
     @SuppressWarnings("resource") // closed in DefaultDBWriter
     public DMLResult execute(final ExecutionData executionData, final FillProperties fillProperties,
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
+        final DefaultDMLStatusSender dmlStatusSender)
         throws SQLException, CanceledExecutionException, ExecutionException {
         Connection connection = executionData.getConnection();
 
@@ -69,26 +69,26 @@ public class DefaultDatabaseWriterExecutor {
 
             DMLResult dmlResult;
             if (executionData.isBatchMode()) {
-                dmlResult = executeInBatchMode(executionData, fillProperties, dmlStatusAndWarningSender);
+                dmlResult = executeInBatchMode(executionData, fillProperties, dmlStatusSender);
             } else {
-                dmlResult = executeInSingleMode(executionData, fillProperties, dmlStatusAndWarningSender);
+                dmlResult = executeInSingleMode(executionData, fillProperties, dmlStatusSender);
             }
 
             connection.commit();
 
             return dmlResult;
         } catch (SQLException e) {
-            return processErrorWhilePreparation(executionData, dmlStatusAndWarningSender, e);
+            return processErrorWhilePreparation(executionData, dmlStatusSender, e);
         }
     }
 
     private DMLResult processErrorWhilePreparation(final ExecutionData executionData,
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final SQLException e) throws SQLException {
+        final DefaultDMLStatusSender dmlStatusSender, final SQLException e) throws SQLException {
         if (executionData.isFailOnError()) {
             throw e;
         } else {
             DefaultDMLResult dmlResult = new DefaultDMLResult();
-            logErrorSendWarningAndAddToResult(e, "Error while preparation", dmlStatusAndWarningSender, dmlResult);
+            showAndStoreWarning("Error while preparation", dmlResult);
             return dmlResult;
         }
     }
@@ -98,14 +98,14 @@ public class DefaultDatabaseWriterExecutor {
      *
      * @param executionData - properties of execution
      * @param fillProperties - properties of prepared statement filling
-     * @param dmlStatusAndWarningSender - status and warning sender
+     * @param dmlStatusSender - status sender
      * @return result of execution
      * @throws SQLException - database error
      * @throws CanceledExecutionException - if the user is cancelled the execution
      * @throws ExecutionException - if something else happen during execution
      */
     protected DMLResult executeInSingleMode(final ExecutionData executionData, final FillProperties fillProperties,
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
+        final DefaultDMLStatusSender dmlStatusSender)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
         DefaultDMLResult dmlResult = new DefaultDMLResult();
@@ -128,7 +128,7 @@ public class DefaultDatabaseWriterExecutor {
                         result = psMergeInsert.executeUpdate();
                     }
 
-                    dmlStatusAndWarningSender.sendStatusToListeners(row, result);
+                    dmlStatusSender.sendStatusToListeners(row, result);
                     if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
                         commitIfNotFailOnError(executionData);
                     }
@@ -136,8 +136,9 @@ public class DefaultDatabaseWriterExecutor {
                     rollBackOrCommitBasedOnFailOnError(executionData);
                     throw e;
                 } catch (SQLException e) {
+                    dmlStatusSender.sendStatusToListeners(row, 0, e);
                     String errorMsg = "Error while adding row #(" + row.getKey() + "), reason: " + e.getMessage();
-                    errorHandlingWithDMLWarningSend(executionData, e, errorMsg, dmlStatusAndWarningSender, dmlResult);
+                    errorHandling(executionData, e, errorMsg, dmlResult);
                 }
             }
         } catch (InterruptedException e) {
@@ -152,14 +153,14 @@ public class DefaultDatabaseWriterExecutor {
      *
      * @param executionData - properties of execution
      * @param fillProperties - properties of prepared statement filling
-     * @param dmlStatusAndWarningSender - status and warning sender
+     * @param dmlStatusSender - status sender
      * @return result of execution
      * @throws SQLException - database error
      * @throws CanceledExecutionException - if the user is cancelled the execution
      * @throws ExecutionException - if something else happen during execution
      */
     protected DMLResult executeInBatchMode(final ExecutionData executionData, final FillProperties fillProperties,
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender)
+        final DefaultDMLStatusSender dmlStatusSender)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
         DefaultDMLResult dmlResult = new DefaultDMLResult();
@@ -188,7 +189,7 @@ public class DefaultDatabaseWriterExecutor {
                     if (batchSize == count) {
                         try {
                             executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows,
-                                dmlStatusAndWarningSender);
+                                dmlStatusSender);
                             if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
                                 commitIfNotFailOnError(executionData);
                             }
@@ -204,12 +205,12 @@ public class DefaultDatabaseWriterExecutor {
                 } catch (SQLException e) {
                     String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) + " - #"
                         + count + ", reason: " + e.getMessage();
-                    errorHandlingWithDMLWarningSend(executionData, e, errorMsg, dmlStatusAndWarningSender, dmlResult);
+                    errorHandling(executionData, e, errorMsg, dmlResult);
                 }
             }
 
-            executeLeftOverRows(executionData, batchStatements, fillProperties, cachedDataRows,
-                dmlStatusAndWarningSender, dmlResult);
+            executeLeftOverRows(executionData, batchStatements, fillProperties, cachedDataRows, dmlStatusSender,
+                dmlResult);
 
         } catch (InterruptedException e) {
             rollBackOrCommitBasedOnFailOnError(executionData);
@@ -237,13 +238,13 @@ public class DefaultDatabaseWriterExecutor {
      * @param batchStatements - properties of execution
      * @param fillProperties - properties of prepared statement filling
      * @param cachedDataRows - rows to execute in batch mode
-     * @param dmlStatusAndWarningSender
+     * @param dmlStatusSender
      * @throws SQLException - database error
      */
     @SuppressWarnings("resource") // resources are in BatchStatements and closed in the execute method
     protected void executeBatchAndSendStatuses(final BatchStatements batchStatements,
         final FillProperties fillProperties, final List<DataRow> cachedDataRows,
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender) throws SQLException {
+        final DefaultDMLStatusSender dmlStatusSender) throws SQLException {
 
         int[] results = null;
         PreparedStatement ps = batchStatements.getPreparedStatement();
@@ -255,12 +256,12 @@ public class DefaultDatabaseWriterExecutor {
                 results = executeInsertForNonUpdatedRows(psInsert, fillProperties, cachedDataRows, results);
             }
 
-            dmlStatusAndWarningSender.sendStatusesToListeners(cachedDataRows, results, null);
+            dmlStatusSender.sendStatusesToListeners(cachedDataRows, results, null);
         } catch (SQLException e) {
             if (e instanceof BatchUpdateException) {
                 results = ((BatchUpdateException)e).getUpdateCounts();
             }
-            dmlStatusAndWarningSender.sendStatusesToListeners(cachedDataRows, results, e);
+            dmlStatusSender.sendStatusesToListeners(cachedDataRows, results, e);
             throw e;
         }
 
@@ -313,29 +314,28 @@ public class DefaultDatabaseWriterExecutor {
      * @param batchStatements
      * @param fillProperties - properties of prepared statement filling
      * @param cachedDataRows - rows that havent's executed yet
-     * @param dmlStatusAndWarningSender
+     * @param dmlStatusSender
      * @param dmlResult - result of execution
      * @throws SQLException - database error
      * @throws CanceledExecutionException - if the user is cancelled the execution
      */
     protected void executeLeftOverRows(final ExecutionData executionData, final BatchStatements batchStatements,
         final FillProperties fillProperties, final List<DataRow> cachedDataRows,
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final DefaultDMLResult dmlResult)
+        final DefaultDMLStatusSender dmlStatusSender, final DefaultDMLResult dmlResult)
         throws SQLException, CanceledExecutionException {
 
         int count = cachedDataRows.size();
         try {
             executionData.getExecutionMonitor().checkCanceled();
             if (count != 0) {
-                executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows, dmlStatusAndWarningSender);
+                executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows, dmlStatusSender);
             }
         } catch (CanceledExecutionException e) {
             throw e;
         } catch (SQLException sqlException) {
             String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) + " - #" + count
                 + ", reason: " + sqlException.getMessage();
-            errorHandlingWithDMLWarningSend(executionData, sqlException, errorMsg, dmlStatusAndWarningSender,
-                dmlResult);
+            errorHandling(executionData, sqlException, errorMsg, dmlResult);
         }
     }
 
@@ -394,15 +394,13 @@ public class DefaultDatabaseWriterExecutor {
      * @param executionData - properties of execution
      * @param exception - the SQLException that threw
      * @param errorMsg - the error message to log and add to result
-     * @param dmlStatusAndWarningSender - status and warning sender
-     * @param dmlResult - the result of execution
+     * @param dmlResult - the result of execution, add the warnings to it
      * @throws SQLException - database error
      */
-    protected void errorHandlingWithDMLWarningSend(final ExecutionData executionData, final SQLException exception,
-        final String errorMsg, final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender,
-        final DefaultDMLResult dmlResult) throws SQLException {
+    protected void errorHandling(final ExecutionData executionData, final SQLException exception,
+        final String errorMsg, final DefaultDMLResult dmlResult) throws SQLException {
 
-        logErrorSendWarningAndAddToResult(exception, errorMsg, dmlStatusAndWarningSender, dmlResult);
+        showAndStoreWarning(errorMsg, dmlResult);
 
         if (executionData.isFailOnError()) {
             rollBack(executionData);
@@ -412,10 +410,8 @@ public class DefaultDatabaseWriterExecutor {
         }
     }
 
-    private void logErrorSendWarningAndAddToResult(final SQLException exception, final String errorMsg,
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender, final DefaultDMLResult dmlResult) {
+    private void showAndStoreWarning(final String errorMsg, final DefaultDMLResult dmlResult) {
         LOGGER.info(errorMsg);
-        dmlStatusAndWarningSender.sendWarningToListeners(errorMsg, exception);
         dmlResult.addWarning(errorMsg);
     }
 

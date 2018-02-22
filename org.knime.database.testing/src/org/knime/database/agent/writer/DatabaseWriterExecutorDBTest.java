@@ -38,7 +38,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.writer.impl.DefaultDMLStatusAndWarningSender;
+import org.knime.database.agent.writer.impl.DefaultDMLStatusSender;
 import org.knime.database.agent.writer.impl.DefaultDatabaseWriterExecutor;
 import org.knime.database.agent.writer.impl.ExecutionData;
 import org.knime.database.agent.writer.impl.FillProperties;
@@ -106,10 +106,10 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
 
         // when
-        databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
+        databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusSender);
 
         // then
         final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
@@ -133,11 +133,11 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
 
         // when
         try {
-            databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
+            databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusSender);
         } catch (final SQLException e) {
             // then
             final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
@@ -165,10 +165,10 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
-        final DefaultDMLStatusAndWarningSender dmlStatusAndWarningSender = new DefaultDMLStatusAndWarningSender();
+        final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
 
         // when
-        databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusAndWarningSender);
+        databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusSender);
 
     }
 

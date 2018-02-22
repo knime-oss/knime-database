@@ -45,6 +45,7 @@
  */
 package org.knime.database.node.manipulation.groupby.dialog.type;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -60,11 +61,14 @@ import org.knime.base.data.aggregation.dialogutil.AggregationFunctionAndRowTable
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
 import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
+import org.knime.core.data.DataCell;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataTypeRegistry;
 import org.knime.core.data.collection.CollectionCellFactory;
+import org.knime.core.data.collection.ListCell;
+import org.knime.core.data.collection.SetCell;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -236,10 +240,14 @@ public class DBDataTypeAggregationFunctionPanel extends
      */
     private List<DataType> getTypeList(final DataTableSpec spec) {
 
-        final Collection<DataType> types = DataTypeRegistry.getInstance().availableDataTypes();
+        final Collection<DataType> types = new ArrayList<>(DataTypeRegistry.getInstance().availableDataTypes());
         if (spec != null) {
             spec.stream().map(DataColumnSpec::getType).filter(t -> !types.contains(t)).forEach(types::add);
         }
+        final DataType generalType = DataType.getType(DataCell.class);
+        types.add(generalType);
+        types.add(ListCell.getCollectionType(generalType));
+        types.add(SetCell.getCollectionType(generalType));
         return types.stream().sorted(DataTypeNameSorter.getInstance()).collect(Collectors.toList());
     }
 

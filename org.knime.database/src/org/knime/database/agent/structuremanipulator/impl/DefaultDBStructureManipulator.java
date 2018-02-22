@@ -170,7 +170,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         final SQLQuery ifExistsQuery = m_dialect.dataManipulation().getTableExistsStatement(table, m_dialectParameters);
         final String query = ifExistsQuery.getQuery();
         logger.debug("Execute query: " + query);
-        try (ResultSet rs = connection.createStatement().executeQuery(query)) {
+        try (Statement statement = connection.createStatement(); ResultSet rs = statement.executeQuery(query)) {
             logger.debug("Table " + tableName + " exists");
             return true;
         } catch (SQLException ex) {

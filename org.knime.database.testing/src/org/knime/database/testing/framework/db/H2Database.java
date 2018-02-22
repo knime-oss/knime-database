@@ -73,7 +73,7 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
         }
 
         private String escapeSpecialChars(final String absolutePath) {
-            return absolutePath.replaceAll("\\", "/");
+            return absolutePath.replace("\\", "/");
         }
 
         public H2Builder withSchema(final String schema) {

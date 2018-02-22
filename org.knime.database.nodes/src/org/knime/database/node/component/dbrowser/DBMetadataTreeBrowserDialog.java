@@ -60,7 +60,6 @@ import javax.swing.JPanel;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.DBMetadataProvider;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.model.DBObject;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
@@ -97,11 +96,10 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      * @param executionMonitor from the node
-     * @param dbTypeConverterRegistry from database session data
      */
     public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetadataProvider,
         final String label, final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
-        final ExecutionMonitor executionMonitor, final DBTypeConverterRegistry dbTypeConverterRegistry) {
+        final ExecutionMonitor executionMonitor) {
         super(frame, MODAL_WINDOW);
         m_selectionFilter = selectionFilter;
 
@@ -111,7 +109,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         m_executionMonitor = executionMonitor;
 
         m_panel = new DBMetadataTreeBrowserPanel(executionMonitor, dbmetadataProvider, selectionFilter,
-            selectedElementFilter, dbTypeConverterRegistry, this);
+            selectedElementFilter, this);
 
         final DBSearchFilterPanel searchFilterPanel = new DBSearchFilterPanel(m_panel);
 

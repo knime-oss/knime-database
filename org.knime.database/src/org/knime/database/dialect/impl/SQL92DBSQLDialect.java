@@ -54,8 +54,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
@@ -95,8 +95,6 @@ public class SQL92DBSQLDialect
     public static DBSQLDialect getInstance() {
         return INSTANCE;
     }
-
-    private final Random m_random = new Random();
 
     /**
      * Constructs a {@link SQL92DBSQLDialect} object.
@@ -199,7 +197,7 @@ public class SQL92DBSQLDialect
      */
     @Override
     public String getTempTableName(final DBSQLDialectParameters dialectParameters) {
-        return "tempTable_" + Math.abs(m_random.nextLong());
+        return "tempTable_" + ThreadLocalRandom.current().nextLong(Long.MAX_VALUE);
     }
 
     /**

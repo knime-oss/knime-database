@@ -48,7 +48,6 @@
  */
 package org.knime.database.driver.impl;
 
-import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -89,18 +88,18 @@ public final class DefaultDBDriverRegistry implements DBDriverRegistry {
     /**
      * The name of the extension point that is used to read available database drivers.
      */
-    public static final String EXTENSION_POINT_NAME = "org.knime.database.Driver";
+    private static final String EXTENSION_POINT_NAME = "org.knime.database.Driver";
 
     /**
      * The name of the executable extension (the interface implementation that delivers driver information).
      */
-    public static final String EXECUTABLE_EXTENSION_NAME = "locator";
+    private static final String EXECUTABLE_EXTENSION_NAME = "locator";
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBDriverRegistry.class);
 
     private final DBDriverSearchTree m_dbDriverSearchTree;
 
-    private static DefaultDBDriverRegistry defaultDriverRegistry;
+    private static final DefaultDBDriverRegistry INSTANCE = new DefaultDBDriverRegistry();
 
     /**
      * For testability reasons IExtensionRegistry registry <- Platform.getExtensionRegistry(); On the other hand after
@@ -114,16 +113,12 @@ public final class DefaultDBDriverRegistry implements DBDriverRegistry {
     }
 
     /**
-     * Use this function to get the single instance of the {@DefaultDBDriverRegistry}
+     * Use this function to get the single instance of the {@link DefaultDBDriverRegistry}
      *
      * @return the single instance available
      */
     public static DefaultDBDriverRegistry getInstance() {
-        if (defaultDriverRegistry == null) {
-            defaultDriverRegistry = new DefaultDBDriverRegistry();
-        }
-
-        return defaultDriverRegistry;
+        return INSTANCE;
     }
 
     /**
@@ -137,13 +132,11 @@ public final class DefaultDBDriverRegistry implements DBDriverRegistry {
             for (String file : driverLocator.getDriverFiles()) {
                 urls.add(new URL("jar:file:" + file + "!/"));
             }
-            try (final URLClassLoader classLoader = URLClassLoader.newInstance(urls.toArray(new URL[urls.size()]))) {
-                final DBDriverWrapper driverWrapper = createDriverWrapper(driverLocator, classLoader);
-                m_dbDriverSearchTree.addDriver(driverWrapper);
-            } catch (IOException e) {
-                LOGGER.error("::problem while closing class loader " + driverLocator.getDriverName(), e);
-            }
+            @SuppressWarnings("resource") // ClassLoader should NOT be closed to use database driver properly.
+            final URLClassLoader classLoader = URLClassLoader.newInstance(urls.toArray(new URL[urls.size()]));
+            final DBDriverWrapper driverWrapper = createDriverWrapper(driverLocator, classLoader);
 
+            m_dbDriverSearchTree.addDriver(driverWrapper);
         } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | MalformedURLException e) {
             LOGGER.error("::registerDriver() unable to register " + driverLocator.getDriverName(), e);
         }
@@ -163,9 +156,7 @@ public final class DefaultDBDriverRegistry implements DBDriverRegistry {
         Version version = new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0);
 
         DBDriverDefinition driverDefinition = new DBDriverDefinition(name, version, driverClassName, dbType, "");
-        DBDriverWrapper dBDriverWrapper =
-            new DBDriverWrapper(driverDefinition, driver, knimedbProperties, jdbcProperties, urlTemplates);
-        return dBDriverWrapper;
+        return new DBDriverWrapper(driverDefinition, driver, knimedbProperties, jdbcProperties, urlTemplates);
     }
 
     /**
@@ -256,8 +247,7 @@ public final class DefaultDBDriverRegistry implements DBDriverRegistry {
 
     private Bundle findBundle(final IConfigurationElement configurationElement) {
         final String bundleId = configurationElement.getDeclaringExtension().getNamespaceIdentifier();
-        final Bundle bundle = Platform.getBundle(bundleId);
-        return bundle;
+        return Platform.getBundle(bundleId);
     }
 
     @SuppressWarnings("resource")
@@ -276,7 +266,7 @@ public final class DefaultDBDriverRegistry implements DBDriverRegistry {
             return new URL[0];
         } else {
             return Arrays.stream(driverFiles).map(path -> FileLocator.find(bundle, new Path(path), null))
-                .toArray(size -> new URL[size]);
+                .toArray(URL[]::new);
         }
     }
 

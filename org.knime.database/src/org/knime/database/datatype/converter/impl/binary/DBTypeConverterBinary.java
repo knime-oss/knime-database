@@ -50,6 +50,7 @@ package org.knime.database.datatype.converter.impl.binary;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.sql.JDBCType;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -133,7 +134,7 @@ public class DBTypeConverterBinary
         if (rs.wasNull() || stringVal == null) {
             return DataType.getMissingCell();
         }
-        return m_cellFactory.create(stringVal.getBytes());
+        return m_cellFactory.create(stringVal.getBytes(StandardCharsets.UTF_8));
     }
 
     /**

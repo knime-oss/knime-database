@@ -21,16 +21,11 @@ package org.knime.database.agent.writer;
 import static org.knime.database.TestResources.DB_WRITER_BATCH_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
-import java.io.IOException;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutionException;
-import java.util.stream.Collectors;
 
 import org.hamcrest.Matchers;
 import org.junit.Assert;
@@ -39,21 +34,12 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.DBDataObject;
 import org.knime.database.DBType;
-import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.DBMetaDataReader;
-import org.knime.database.agent.reader.DBReader;
-import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
-import org.knime.database.datatype.converter.impl.character.DBTypeConverterString;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -96,8 +82,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
     }
 
     @Test
-    @SuppressWarnings("unused")
-    public void canInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
+    public void canInsertRowsToDatabase_whenThereIsPrimaryKeyDuplication() throws Exception {
         // given
         try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
 
@@ -118,10 +103,6 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
             // then
             final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
 
-            final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"users\"");
-            final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
-            final List<String> userNameColumnData = readedData.get(1);
-
             if (DBType.POSTGRES.equals(m_type)) {
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
             } else if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
@@ -129,63 +110,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
             } else {
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
             }
-
         }
-    }
-
-    private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt)
-        throws CanceledExecutionException, SQLException, IOException {
-
-        final DBReader dbReader = session.getDBReader();
-
-        final String correctedStmt = DBType.MY_SQL.equals(m_type) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
-
-        final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
-        final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
-
-        final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
-        final DBDataObject dbDataOBject = metaDataReader.getDBDataObject(executionMonitor, sqlQuery);
-
-        final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
-        final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
-
-        final Map<Integer, List<String>> readDataMap = new HashMap<>();
-
-        // TODO
-
-        // final DBColumn[] columns = dbDataOBject.getDBTableSpec().getColumns();
-        // final DBTypeConverterRegistry typeConverterRegistry =
-        // session.getTypeConverterRegistry();
-
-        // now these tests are running with fixed converters, it was an oracle problem
-        // with default numeric,
-        // need to change back when the database specific converters are ready
-
-        // original:
-        // for (int i=0;i < columnCount; i++) {
-        // //TODO decide if we using only the default
-        // converterFactories[i] =
-        // typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
-        // readDataMap.put(i, new ArrayList<>());
-        // }
-
-        converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
-        converterFactories[1] = new DBTypeConverterString.Factory().getDB2KnimeFactory().get();
-
-        readDataMap.put(0, new ArrayList<>());
-        readDataMap.put(1, new ArrayList<>());
-
-        final ReaderFunction<Map<Integer, List<String>>> function = dbRowOutput -> {
-            while (dbRowOutput.hasNext()) {
-                final DataRow dataRow = dbRowOutput.next();
-                for (int i = 0; i < columnCount; i++) {
-                    readDataMap.get(i).add(dataRow.getCell(i).toString());
-                }
-            }
-            return readDataMap;
-        };
-
-        return dbReader.readTable(function, executionMonitor, sqlQuery, blobFactory, converterFactories);
     }
 
     @Test

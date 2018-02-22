@@ -9,7 +9,6 @@ import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
-import java.util.Properties;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -17,7 +16,6 @@ import org.junit.runners.Parameterized;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.impl.DefaultDBConnectionManager;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
-import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
 
 /**
@@ -36,8 +34,8 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
     public void canCreateDatabaseConnection() throws Exception {
         // given
         final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
-        final KNIMEDBProperties knimedbProps = DBSessionTestHelper.getKNIMEPropertiesBy(m_database.getDbType());
-        final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
+        final KNIMEDBProperties knimedbProps = m_database.getDriver().getKNIMEDBProperties();
+        final JdbcProperties jdbcProps = m_database.getDriver().getJdbcProperties();
 
         // when
         try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver());
@@ -52,8 +50,8 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
     public void connectionShouldByProxied_WhenGetConnectionFromResultSet() throws Exception {
         // given
         final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
-        final KNIMEDBProperties knimedbProps = DBSessionTestHelper.getKNIMEPropertiesBy(m_database.getDbType());
-        final JdbcProperties jdbcProps = new JdbcProperties(new Properties());
+        final KNIMEDBProperties knimedbProps = m_database.getDriver().getKNIMEDBProperties();
+        final JdbcProperties jdbcProps = m_database.getDriver().getJdbcProperties();
 
         try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver());
                 final Connection connection = connectionManager.getConnection();

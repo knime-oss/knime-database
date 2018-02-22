@@ -59,7 +59,6 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.metadata.DBMetadataProvider;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableFilter;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -144,11 +143,9 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
             final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)spec;
             final DBSession dbSession = dbSpec.getDBSession();
             final DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
-            final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
-
-            updateMetadataProviderAndTypeConverterUtil(metadataProvider, dbTypeConverterRegistry);
+            updateMetadataProviderAndTypeConverterUtil(metadataProvider);
         } else {
-            updateMetadataProviderAndTypeConverterUtil(null, null);
+            updateMetadataProviderAndTypeConverterUtil(null);
         }
 
         final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
@@ -199,11 +196,9 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * Update metadata provider
      *
      * @param dbMetadata the metadata provider to be updated
-     * @param dbTypeConverterRegistry from database session data
      */
-    public void updateMetadataProviderAndTypeConverterUtil(final DBMetadataProvider dbMetadata,
-        final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        m_panel.updateMetadataProviderAndDBTypeConverterRegistry(dbMetadata, dbTypeConverterRegistry);
+    public void updateMetadataProviderAndTypeConverterUtil(final DBMetadataProvider dbMetadata) {
+        m_panel.updateMetadataProvider(dbMetadata);
     }
 
 }

@@ -18,8 +18,14 @@
 
 package org.knime.database.extension.db2.dialect;
 
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
+import org.knime.database.dialect.CreateTableParameters;
+import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
@@ -27,7 +33,7 @@ import org.knime.database.model.DBSchemaObject;
 
 /**
  * {@link DBSQLDialect} for DB2 databases.
- * 
+ *
  * @author Noemi Balassa, KNIME.com
  */
 public class Db2DBSQLDialect extends SQL92DBSQLDialect {
@@ -57,6 +63,47 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         return databaseType.getName().startsWith("db2");
     }
 
+    @Override
+    protected void appendTableDefinitionStart(final StringBuilder statement, final CreateTableParameters parameters,
+        final DBSQLDialectParameters dialectParameters) {
+        final DBSchemaObject schemaObject = parameters.getTableName();
+        final String tableName;
+        if (parameters.isTemporary()) {
+            statement.append("DECLARE ");
+            statement.append(temporary()).append(' ');
+            tableName = enrichTempTableName(schemaObject.getName(), dialectParameters);
+        } else {
+            statement.append("CREATE ");
+            tableName = schemaObject.getName();
+        }
+        statement.append("TABLE ");
+        statement.append(createFullName(schemaObject.getSchemaName(), tableName, dialectParameters));
+    }
+
+    @Override
+    protected void appendColumnDefinitions(final StringBuilder statement, final CreateTableParameters parameters,
+        final DBSQLDialectParameters dialectParameters) {
+
+        final Set<String> constrainedColumns = Stream.of(parameters.getUniqueConstraints())
+            .flatMap(c -> c.getColumns().stream()).map(DBColumn::getName).collect(Collectors.toSet());
+
+        boolean separate = false;
+        for (final DBColumn column : parameters.getColumns()) {
+            if (separate) {
+                statement.append(", ");
+            } else {
+                separate = true;
+            }
+            statement.append(delimitIdentifier(column.getName(), dialectParameters)).append(' ')
+                .append(column.getType());
+            // Append the "NOT NULL" modifier for columns used in unique constraints.
+            // https://www.ibm.com/support/knowledgecenter/en/SSEPEK_10.0.0/codes/src/tpc/n542.html
+            if (column.isNotNull() || constrainedColumns.contains(column.getName())) {
+                statement.append(" NOT NULL");
+            }
+        }
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -83,24 +130,8 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
      * {@inheritDoc}
      */
     @Override
-    public String ifNotExists() {
-        return "IF NOT EXISTS";
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean supportsIfNotExists() {
-        return true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public String temporary() {
-        return "USER TEMPORARY";
+        return "GLOBAL TEMPORARY";
     }
 
 }

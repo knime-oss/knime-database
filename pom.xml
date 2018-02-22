@@ -27,11 +27,19 @@
     <!-- Support for non Eclipse IDEs -->
 
     <properties>
+        <parent.project.basedir>${project.basedir}</parent.project.basedir>
+
         <checkstyle.config.location>${parent.project.basedir}/preferences/checkstyle/Checkstyle.xml</checkstyle.config.location>
         <checkstyle.console>true</checkstyle.console>
         <checkstyle.consoleOutput>true</checkstyle.consoleOutput>
         <checkstyle.includes>*.xml,src/**/*.java,src/**/*.properties,src/**/*.txt,src/**/*.xml</checkstyle.includes>
-        <parent.project.basedir>${project.basedir}</parent.project.basedir>
+
+        <spotbugs.skip>true</spotbugs.skip>
+        <spotbugs.effort>Max</spotbugs.effort>
+        <spotbugs.threshold>Default</spotbugs.threshold>
+        <spotbugs.maxRank>20</spotbugs.maxRank>
+        <spotbugs.xmlOutput>true</spotbugs.xmlOutput>
+        <spotbugs.config.directory>${parent.project.basedir}/preferences/spotbugs</spotbugs.config.directory>
     </properties>
 
     <dependencyManagement>
@@ -82,6 +90,25 @@
                         <execution>
                             <id>validate</id>
                             <phase>validate</phase>
+                            <goals>
+                                <goal>check</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+
+                <plugin>
+                    <groupId>com.github.spotbugs</groupId>
+                    <artifactId>spotbugs-maven-plugin</artifactId>
+                    <version>3.1.1</version>
+                    <configuration>
+                        <includeFilterFile>${spotbugs.config.directory}/spotbugs-include.xml</includeFilterFile>
+                        <excludeFilterFile>${spotbugs.config.directory}/spotbugs-exclude.xml</excludeFilterFile>
+                    </configuration>                    
+                    <executions>
+                        <execution>
+                            <id>spotbugs</id>
+                            <phase>compile</phase>
                             <goals>
                                 <goal>check</goal>
                             </goals>

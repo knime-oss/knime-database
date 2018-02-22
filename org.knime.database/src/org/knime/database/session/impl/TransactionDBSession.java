@@ -73,7 +73,6 @@ public abstract class TransactionDBSession implements CloseableDBSession {
     public TransactionDBSession(final DBSession session) throws SQLException {
         m_session = session;
         m_transactionalConnection = new TransactionalConnection(m_session.getConnection());
-        m_transactionalConnection = null;
     }
 
     /**

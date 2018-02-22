@@ -64,7 +64,7 @@ import org.knime.database.node.component.typeconverter.datatype.SettingsModelDat
  *
  * @author Mor_Kalla
  */
-public class DBWriterConfig implements Cloneable {
+public class DBWriterConfig {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBWriterConfig.class);
 

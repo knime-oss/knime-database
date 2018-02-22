@@ -228,7 +228,7 @@ final class DBDeleteNodeModel extends DBNodeModel {
         final DataManipulationLanguage dialect = session.getDialect().dataManipulation();
         final SQLQuery query =
             dialect.createSelectStatement(table.getSchemaName(), table.getName(), session.getDialectParameters());
-        final DBDataObject data = session.getDBMetaDataReader().getDBDataObject(new ExecutionMonitor(), query);
+        final DBDataObject data = session.getDBMetaDataReader().getDBDataObject(exec, query);
 
         return new PortObject[]{outTable, new DBDataPortObject(session.getID(), data)};
 

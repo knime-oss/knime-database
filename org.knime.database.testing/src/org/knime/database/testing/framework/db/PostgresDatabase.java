@@ -49,7 +49,7 @@ public final class PostgresDatabase extends AbstractDatabase<DefaultDBValidator>
 
         @SuppressWarnings("boxing")
         private PostgresBuilder() {
-            super(DBType.POSTGRES, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.valueOf(PROPERTIES.get(PORT)));
+            super(DBType.POSTGRES, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
         }
 
         public PostgresBuilder withDatabase(final String database) {

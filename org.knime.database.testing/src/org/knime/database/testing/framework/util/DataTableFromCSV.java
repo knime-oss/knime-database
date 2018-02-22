@@ -44,7 +44,7 @@ import au.com.bytecode.opencsv.CSVReader;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc", "boxing", "unused"})
+@SuppressWarnings({"javadoc", "boxing"})
 public final class DataTableFromCSV {
 
     private final List<String> m_columnNameList;
@@ -78,8 +78,6 @@ public final class DataTableFromCSV {
                 final String[] columnSpecArray = columnNameAndType.split(":");
                 dataTableFromCSV.addColumn(columnSpecArray[0], columnSpecArray[1]);
             }
-
-            final DataTableSpec databTableSpec = new DataTableSpec(dataTableFromCSV.getColumnNames(), dataTableFromCSV.getColumnTypes());
 
             final FromSimpleString[] cellFactories = dataTableFromCSV.getCellFactories();
 

@@ -178,7 +178,7 @@ public class KNIMEDBProperties {
      * @return the size of the connection pool
      */
     public int getConnectionPoolSize() {
-        return Integer.valueOf(m_properties.get(KEY_CONNECTION_POOL_SIZE));
+        return Integer.parseInt(m_properties.get(KEY_CONNECTION_POOL_SIZE));
     }
 
     /**

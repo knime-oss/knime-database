@@ -137,8 +137,8 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         //TODO: How to handle all different KNIME types in one converterDataType knimeType
 
         //load data type converters from the extension point
-        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
-            DataConverterFactory.class, this::handleExtension);
+        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE, DataConverterFactory.class,
+            this::handleExtension);
 
         add((KNIME2DBTypeConverterFactory[])GenericKNIMEDBTypeConverter.getDefaultConverter());
         add((DB2KNIMETypeConverterFactory[])GenericKNIMEDBTypeConverter.getDefaultConverter());
@@ -325,20 +325,16 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
      */
     @Override
     public Map<DataType, List<SQLType>> getSqlTypesMap() {
-
-        Map<DataType, List<SQLType>> sqlTypesMap = new HashMap<>();
-        for (DataType type : m_knime.keySet()) {
-            List<SQLType> sqlTypes = new ArrayList<>();
-            for (KNIME2DBTypeConverterFactory converterFactory : m_knime.get(type)) {
-                sqlTypes.add(converterFactory.getSQLType());
+        final Map<DataType, List<SQLType>> sqlTypesMap = new HashMap<>();
+        m_knime.forEach((type, factories) -> {
+            final List<SQLType> sqlTypes = new ArrayList<>(factories.size() + 1);
+            for (KNIME2DBTypeConverterFactory factory : factories) {
+                sqlTypes.add(factory.getSQLType());
             }
             sqlTypes.add(m_defaultKnime2Db.getSQLType());
             sqlTypesMap.put(type, sqlTypes);
-        }
-
-        sqlTypesMap = addDefaultSqlTypeToMap(sqlTypesMap);
-
-        return sqlTypesMap;
+        });
+        return addDefaultSqlTypeToMap(sqlTypesMap);
     }
 
     private Map<DataType, List<SQLType>> addDefaultSqlTypeToMap(final Map<DataType, List<SQLType>> sqlTypesMap) {

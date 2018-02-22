@@ -53,6 +53,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import javax.swing.table.AbstractTableModel;
@@ -246,6 +247,46 @@ public abstract class AbstractParametersTableModel extends AbstractTableModel im
         @Override
         public int compareTo(final TableRowData otherData) {
             return m_name.compareTo(otherData.getName());
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public int hashCode() {
+            return Objects.hash(m_name, m_value);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null) {
+                return false;
+            }
+            if (getClass() != obj.getClass()) {
+                return false;
+            }
+            TableRowData other = (TableRowData)obj;
+            if (m_name == null) {
+                if (other.m_name != null) {
+                    return false;
+                }
+            } else if (!m_name.equals(other.m_name)) {
+                return false;
+            }
+            if (m_value == null) {
+                if (other.m_value != null) {
+                    return false;
+                }
+            } else if (!m_value.equals(other.m_value)) {
+                return false;
+            }
+            return true;
         }
 
         @Override

@@ -7,7 +7,6 @@ import org.knime.base.node.io.database.DBNodeModel;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -105,7 +104,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             .withIfNotExists(m_config.ifNotExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())
             .withTemporary(m_config.isTempTable()).build();
 
-        structureManipulator.createTable(new ExecutionMonitor(), tableParameters);
+        structureManipulator.createTable(exec, tableParameters);
         pushFlowVariables(tableName.getSchemaName(), tableName.getName());
         return new PortObject[]{dbSpec};
     }

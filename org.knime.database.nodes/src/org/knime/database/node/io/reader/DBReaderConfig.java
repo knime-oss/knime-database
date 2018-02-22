@@ -59,7 +59,7 @@ import org.knime.database.node.component.typeconverter.sqltype.SettingsModelSQLT
  *
  * @author Viktor Buria, KNIME
  */
-public class DBReaderConfig implements Cloneable {
+public class DBReaderConfig {
 
     private final SettingsModelSQLToDataTypeConverter m_typeConverterModel =
         new SettingsModelSQLToDataTypeConverter("DBReaderRowElements");

@@ -41,14 +41,13 @@ import org.mockito.Mockito;
  */
 public abstract class NodeModelTest<M extends NodeModel> {
 
-
     private final NodeFactory<M> m_nodeFactory = createNodeFactory();
 
     private NodeModelInvoker m_nodeModelInvoker;
 
-    protected M m_nodeModel;
+    private M m_nodeModel;
 
-    protected ExecutionContext m_context;
+    private ExecutionContext m_context;
 
     protected abstract NodeFactory<M> createNodeFactory();
 
@@ -57,6 +56,13 @@ public abstract class NodeModelTest<M extends NodeModel> {
         if (m_nodeModelInvoker != null) {
             m_nodeModelInvoker.onDispose();
         }
+    }
+
+    /**
+     * @return the execution context
+     */
+    protected ExecutionContext getContext() {
+        return m_context;
     }
 
     /*************************** DSL ***************************/

@@ -45,7 +45,7 @@ public class MySQLAgentFactory implements DBAgentFactory {
      */
     @Override
     public Version getSupportedDBVersion() {
-        return new Version(5, 1, 0);
+        return new Version("5.1.0");
     }
 
     /**

@@ -76,7 +76,7 @@ class TypeConverterTableMouseListener<T, CT> extends MouseAdapter {
      *
      * @param typeConverterHelper a helper interface to provide an implementation of type specific operations
      */
-    public TypeConverterTableMouseListener(final TypeConverterHelper<T, CT> typeConverterHelper) {
+    TypeConverterTableMouseListener(final TypeConverterHelper<T, CT> typeConverterHelper) {
         m_typeConverterHelper = typeConverterHelper;
     }
 

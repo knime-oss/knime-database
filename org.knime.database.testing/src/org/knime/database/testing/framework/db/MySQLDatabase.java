@@ -32,12 +32,12 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
     }
 
     private MySQLDatabase(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, connection -> new MySQLDBValidator(connection));
+        super(databaseVO, MySQLDBValidator::new);
     }
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        try (final Statement statement = connection.createStatement()) {
+        try (Statement statement = connection.createStatement()) {
             statement.execute(PROPERTIES.get(SCRIPT_RESET_DB));
         }
     }
@@ -63,9 +63,9 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
         @Override
         public MySQLDatabase build() throws SQLException {
-            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
-            final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;
-            return new MySQLDatabase(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_initialScript));
+            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(getDbType());
+            final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
+            return new MySQLDatabase(new DatabaseVO(getDbType(), driver, url, getJdbcProperties(), getInitialScript()));
         }
 
     }

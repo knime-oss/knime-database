@@ -65,6 +65,10 @@ import org.knime.core.node.NodeLogger;
 public final class ExtensionPoints {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ExtensionPoints.class);
 
+    private ExtensionPoints() {
+        throw new UnsupportedOperationException();
+    }
+
     /**
      * This method can iterate over the provided extension point and handle result by means of provided lambda function
      *

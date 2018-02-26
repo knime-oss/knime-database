@@ -57,14 +57,14 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
     }
 
     private DB2Database(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, connection -> new DB2Validator(connection));
+        super(databaseVO, DB2Validator::new);
     }
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        try (final Statement statement = connection.createStatement();
-                final ResultSet rs = statement.executeQuery(String.format(PROPERTIES.get(SCRIPT_RESET_DB), getUser()));
-                final Statement cleanStatement = connection.createStatement()) {
+        try (Statement statement = connection.createStatement();
+                ResultSet rs = statement.executeQuery(String.format(PROPERTIES.get(SCRIPT_RESET_DB), getUser()));
+                Statement cleanStatement = connection.createStatement()) {
             while (rs.next()) {
                 cleanStatement.execute(rs.getString(1));
             }
@@ -89,9 +89,9 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
         @Override
         public DB2Database build() throws SQLException {
-            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
-            final String url = DB_URL_PREFIX + m_host + ":" + m_port + "/" + m_database;
-            return new DB2Database(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_initialScript));
+            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(getDbType());
+            final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
+            return new DB2Database(new DatabaseVO(getDbType(), driver, url, getJdbcProperties(), getInitialScript()));
         }
 
     }
@@ -104,7 +104,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
         private final JdbcProperties m_jdbcProperties;
 
-        public DB2DriverLocator(final String[] driverFiles) {
+        DB2DriverLocator(final String[] driverFiles) {
             m_driverFiles = driverFiles;
             m_knimedbProperties = KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
 

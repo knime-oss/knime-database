@@ -143,7 +143,6 @@ public abstract class AbstractKNIME2DBTypeConverter<V extends DataValue> extends
      * @param value the {@link DataValue} to write
      * @throws SQLException if an exception occurs
      */
-    protected abstract void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final V value)
-        throws SQLException;
+    protected abstract void writeNonNullValue(PreparedStatement stmt, int parameterIndex, V value) throws SQLException;
 
 }

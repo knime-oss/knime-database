@@ -32,7 +32,14 @@ public abstract class AbstractTest {
         NodeLogger.setAppenderLevelRange(NodeLogger.STDERR_APPENDER, LEVEL.WARN, LEVEL.FATAL);
     }
 
-    protected final NodeLogger m_logger = NodeLogger.getLogger(this.getClass());
+    private final NodeLogger m_logger = NodeLogger.getLogger(this.getClass());
+
+    /**
+     * @return the Node logger
+     */
+    protected NodeLogger getLogger() {
+        return m_logger;
+    }
 
     @Rule
     public final TestRule m_testWatcher = new TestWatcher() {

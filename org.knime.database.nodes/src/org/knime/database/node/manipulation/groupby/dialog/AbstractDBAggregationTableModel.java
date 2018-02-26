@@ -122,6 +122,6 @@ public abstract class AbstractDBAggregationTableModel<F extends AggregationFunct
      * @param type the type to check for compatibility
      * @return <code>true</code> if the row contains a numerical column
      */
-    protected abstract boolean isCompatible(final int row, final DataType type);
+    protected abstract boolean isCompatible(int row, DataType type);
 
 }

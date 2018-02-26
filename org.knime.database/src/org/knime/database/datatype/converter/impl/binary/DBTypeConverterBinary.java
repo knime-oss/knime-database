@@ -113,7 +113,7 @@ public class DBTypeConverterBinary
     @Override
     public DataCell readValue(final ResultSet rs, final int idx) throws SQLException, IOException {
         if (!m_readString) {
-            try (final InputStream o = readObject(rs, idx)) {
+            try (InputStream o = readObject(rs, idx)) {
                 if (rs.wasNull() || o == null) {
                     return DataType.getMissingCell();
                 }

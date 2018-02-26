@@ -50,7 +50,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canDropTable() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
@@ -61,14 +61,14 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
 
             structureManipulator.createTable(executionMonitor, tableParameters);
 
-            Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(TRUE));
 
             // when
             final DropTableParameters parameters = new DropTableParameters(table, false, false);
             structureManipulator.dropTable(executionMonitor, parameters);
 
             // then
-            Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
         }
     }
 
@@ -81,7 +81,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canDropTableWithCascade() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
@@ -92,21 +92,21 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
 
             structureManipulator.createTable(executionMonitor, tableParameters);
 
-            Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(TRUE));
 
             // when
             final DropTableParameters parameters = new DropTableParameters(table, true, false);
             structureManipulator.dropTable(executionMonitor, parameters);
 
             // then
-            Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
         }
     }
 
     @Test
     public void canDropTableWithFailIfNotExists() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
@@ -117,14 +117,14 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
 
             structureManipulator.createTable(executionMonitor, tableParameters);
 
-            Assert.assertThat(m_validator.hasTable(userTable), is(TRUE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(TRUE));
 
             // when
             final DropTableParameters parameters = new DropTableParameters(table, false, true);
             structureManipulator.dropTable(executionMonitor, parameters);
 
             // then
-            Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
             Mockito.verify(executionMonitor).setMessage(Matchers.contains("successfully dropped"));
         }
     }
@@ -132,7 +132,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canDropTable_whenTableNotExists() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
@@ -140,7 +140,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
             final ExecutionMonitor executionMonitor = Mockito.spy(new ExecutionMonitor());
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
 
-            Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
 
             // when
             final DropTableParameters parameters = new DropTableParameters(table, false, false);
@@ -154,7 +154,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test(expected = SQLException.class)
     public void shouldThrowException_whenDropTableWithFailIfNotExists_andTableNotExists() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
@@ -162,7 +162,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
             final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
-            Assert.assertThat(m_validator.hasTable(userTable), is(FALSE));
+            Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
 
             // when
             final DropTableParameters parameters = new DropTableParameters(table, false, true);

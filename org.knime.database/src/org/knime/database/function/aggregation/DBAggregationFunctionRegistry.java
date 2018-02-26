@@ -33,6 +33,6 @@ public interface DBAggregationFunctionRegistry {
      * @return the {@link DBAggregationFunctionSet} of all supported {@link DBAggregationFunction}s
      * @since 2.11
      */
-    public DBAggregationFunctionSet getAggregationFunctions(final DBType dbType);
+    DBAggregationFunctionSet getAggregationFunctions(DBType dbType);
 
 }

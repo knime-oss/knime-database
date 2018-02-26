@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   17 окт. 2017 г. (viktor): created
+ *   17 пїЅпїЅпїЅ. 2017 пїЅ. (viktor): created
  */
 package org.knime.database.util.logger;
 
@@ -59,6 +59,7 @@ import net.sf.log4jdbc.ConnectionSpy;
 public final class DBLoggerHelper {
 
     private DBLoggerHelper() {
+        throw new UnsupportedOperationException();
     }
 
     public static Connection wrapToConnectionSpy(final Connection connection) {

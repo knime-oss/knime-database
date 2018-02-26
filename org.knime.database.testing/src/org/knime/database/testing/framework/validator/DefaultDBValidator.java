@@ -19,9 +19,9 @@ import org.knime.database.testing.framework.DBValidator;
  */
 public class DefaultDBValidator implements DBValidator {
 
-    protected final Connection m_connection;
+    private final Connection m_connection;
 
-    protected final DatabaseMetaData m_metaData;
+    private final DatabaseMetaData m_metaData;
 
     /**
      * Constructor for class DefaultDBValidator.
@@ -32,6 +32,13 @@ public class DefaultDBValidator implements DBValidator {
     public DefaultDBValidator(final Connection connection) throws SQLException {
         m_connection = connection;
         m_metaData = m_connection.getMetaData();
+    }
+
+    /**
+     * @return the validator's database connection.
+     */
+    protected Connection getConnection() {
+        return m_connection;
     }
 
     @Override

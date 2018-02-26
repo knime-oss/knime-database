@@ -67,6 +67,16 @@ import org.knime.database.util.logger.DBLoggerHelper;
  */
 public class DefaultDBConnectionManager implements DBConnectionManager {
 
+    private static final int DEFAULT_VALIDATION_INTERVAL = 30_000;
+
+    private static final int DEFAULT_MAX_WAIT = 10_000;
+
+    private static final int DEFAULT_MIN_EVICTABLE_IDLE_TIME = 30_000;
+
+    private static final int DEFAULT_TIME_BETWEEN_EVICTION_RUNS = 30_000;
+
+    private static final int DEFAULT_REMOVE_ABANDONED_TIMEOUT_IN_SEC = 60;
+
     private final DBConnectionProperties m_connectionProps;
 
     private final KNIMEDBProperties m_knimeProps;
@@ -83,7 +93,7 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
         m_knimeProps = knimeProps;
         m_jdbcProps = jdbcProps;
         m_driverWrapper = driverWrapper;
-        try (final AutoSetContextClassLoader setContextClassLoader =
+        try (AutoSetContextClassLoader setContextClassLoader =
             new AutoSetContextClassLoader(driverWrapper.getClassLoader())) {
             final PoolProperties properties = createPoolProperties();
             m_dataSource = new DataSource(properties);
@@ -103,14 +113,14 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
         properties.setValidationQuery(m_knimeProps.getValidateConnectionQuery().getQuery());
         //orElseGet( "SELECT 1")
         properties.setTestOnReturn(false);
-        properties.setValidationInterval(30000);
-        properties.setTimeBetweenEvictionRunsMillis(30000);
+        properties.setValidationInterval(DEFAULT_VALIDATION_INTERVAL);
+        properties.setTimeBetweenEvictionRunsMillis(DEFAULT_TIME_BETWEEN_EVICTION_RUNS);
         properties.setMaxActive(m_knimeProps.getConnectionPoolSize());
         properties.setMaxIdle(m_knimeProps.getConnectionPoolSize());
         properties.setInitialSize(1);
-        properties.setMaxWait(10000);
-        properties.setRemoveAbandonedTimeout(60);
-        properties.setMinEvictableIdleTimeMillis(30000);
+        properties.setMaxWait(DEFAULT_MAX_WAIT);
+        properties.setRemoveAbandonedTimeout(DEFAULT_REMOVE_ABANDONED_TIMEOUT_IN_SEC);
+        properties.setMinEvictableIdleTimeMillis(DEFAULT_MIN_EVICTABLE_IDLE_TIME);
         properties.setMinIdle(1);
         properties.setLogAbandoned(true);
         properties.setRemoveAbandoned(true);
@@ -129,7 +139,7 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
      */
     @Override
     public Connection getConnection() throws SQLException {
-        try (final AutoSetContextClassLoader setContextClassLoader =
+        try (AutoSetContextClassLoader setContextClassLoader =
             new AutoSetContextClassLoader(m_driverWrapper.getClassLoader())) {
             return DBLoggerHelper.wrapToConnectionSpy(m_dataSource.getConnection());
         }

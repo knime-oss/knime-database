@@ -51,7 +51,7 @@ import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
 
 /**
- * 
+ *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
 @SuppressWarnings({"javadoc", "boxing"})
@@ -59,7 +59,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
     /**
      * Constructor for class PivotStatementGeneratorTest.
-     * 
+     *
      * @param testsetName
      * @param database
      */
@@ -68,11 +68,11 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void failToGenerateDistinctStatement_WithoutColumn() throws Exception {
+    public void failToGenerateDistinctStatement_withoutColumn() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            SQLQuery query = new SQLQuery("SELECT * FROM users");
+            final SQLQuery query = new SQLQuery("SELECT * FROM users");
 
             // when
             session.getDialect().dataManipulation().createDistinctSelectFromQuery(query, session.getDialectParameters());
@@ -80,18 +80,18 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     }
 
     @Test
-    public void canGenerateDistinctStatement_WithOneColumn() throws Exception {
+    public void canGenerateDistinctStatement_withOneColumn() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             createTableAndInsertValues(session);
 
             final DBSQLDialect dialect = session.getDialect();
             final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("users", dialectParameters));
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("users", dialectParameters));
 
             // when
-            SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, dialectParameters, "name");
+            final SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, dialectParameters, "name");
 
             // then
             assertSelectCount(session, distinctQuery, 2);
@@ -99,18 +99,18 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     }
 
     @Test
-    public void canGenerateDistinctStatement_WithMoreThanOneColumns() throws Exception {
+    public void canGenerateDistinctStatement_withMoreThanOneColumns() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             createTableAndInsertValues(session);
 
             final DBSQLDialect dialect = session.getDialect();
             final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("users", dialectParameters));
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("users", dialectParameters));
 
             // when
-            SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, dialectParameters, "name", "age");
+            final SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, dialectParameters, "name", "age");
 
             // then
             assertSelectCount(session, distinctQuery, 4);
@@ -130,15 +130,15 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
         final DBWriter dbWriter = session.getDBWriter();
         dbWriter.insert(executionMonitor, table, insertParameters);
-        int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+        final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
         Assert.assertThat(actualRowNumbers, Matchers.is(5));
     }
 
     private void assertSelectCount(final CloseableDBSession session, final SQLQuery distinctQuery, final int expectedCount) throws SQLException {
-        String countQuery = String.format("SELECT COUNT(*) FROM ( %s ) T", distinctQuery.getQuery());
+        final String countQuery = String.format("SELECT COUNT(*) FROM ( %s ) T", distinctQuery.getQuery());
         try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement(); ResultSet rs = stmt.executeQuery(countQuery);) {
             rs.next();
-            int count = rs.getInt(1);
+            final int count = rs.getInt(1);
             Assert.assertThat(count, Matchers.is(expectedCount));
         }
     }

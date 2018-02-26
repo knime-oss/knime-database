@@ -427,7 +427,7 @@ public class DefaultDatabaseWriterExecutor {
          * @param preparedStatement
          * @param insertMergeStatement
          */
-        public BatchStatements(final PreparedStatement preparedStatement,
+        BatchStatements(final PreparedStatement preparedStatement,
             final PreparedStatement insertMergeStatement) {
             m_preparedStatement = preparedStatement;
             m_insertMergeStatement = insertMergeStatement;

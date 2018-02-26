@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suppressions PUBLIC "-//Puppy Crawl//DTD Suppressions 1.0//EN" "http://www.puppycrawl.com/dtds/suppressions_1_0.dtd">
-<suppressions>
+<suppressions>    
     <suppress checks=".*" files=".+\.(?:png|svg)$"/>
-    <suppress checks="MemberName" files="KNIMELogDelegator\.java$"/>
-    <suppress checks="FinalClass" files="SpyLogFactory\.java$"/>
-    <suppress checks="FinalParameters" files="KNIMELogDelegator\.java$"/>
-    <suppress checks="ConstantName" files="SpyLogFactory\.java$"/>
+    <suppress checks=".*" files="src[\\/]net[\\/]sf[\\/]log4jdbc[\\/].*"/>
+
+    <suppress checks="ParameterNumber" files="[\\/]DefaultDBAgent\.java$"/>
+
+    <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/].+Test\.java$"/>
+    <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]port[\\/][a-zA-Z]+\.java$"/>
+    <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/].+(?:Dialog|Panel|Component)\.java$"/>
+    <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]oracle[\\/]functions[\\/][a-zA-Z]+\.java$"/>
+
+    <!-- Remove this suppression when we start working with the org.knime.database.ui -->
+    <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/].+\.java$"/>
+
 </suppressions>

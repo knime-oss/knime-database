@@ -127,7 +127,7 @@ public abstract class DBNodeModel extends NodeModel {
 
     /**
      * To reset internal saved resources.
-     * 
+     *
      * @see #reset()
      */
     protected void resetInternal() {
@@ -146,7 +146,7 @@ public abstract class DBNodeModel extends NodeModel {
      * @param settings {@link NodeSettingsWO} to write to
      * @see #saveSettingsTo(NodeSettingsWO)
      */
-    protected abstract void saveSettingsToInternal(final NodeSettingsWO settings);
+    protected abstract void saveSettingsToInternal(NodeSettingsWO settings);
 
     /**
      * {@inheritDoc}
@@ -161,7 +161,7 @@ public abstract class DBNodeModel extends NodeModel {
      * @throws InvalidSettingsException if the settings are invalid
      * @see #validateSettings(NodeSettingsRO)
      */
-    protected abstract void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException;
+    protected abstract void validateSettingsInternal(NodeSettingsRO settings) throws InvalidSettingsException;
 
     /**
      * {@inheritDoc}
@@ -176,7 +176,6 @@ public abstract class DBNodeModel extends NodeModel {
      * @throws InvalidSettingsException if the settings are invalid
      * @see #loadValidatedSettingsFrom(NodeSettingsRO)
      */
-    protected abstract void loadValidatedSettingsFromInternal(final NodeSettingsRO settings)
-        throws InvalidSettingsException;
+    protected abstract void loadValidatedSettingsFromInternal(NodeSettingsRO settings) throws InvalidSettingsException;
 
 }

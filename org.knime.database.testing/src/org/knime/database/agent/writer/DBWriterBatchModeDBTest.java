@@ -81,7 +81,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canInsertRowsToDatabase() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -98,10 +98,10 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.insert(executionMonitor, table, insertParameters);
 
             // then
-            int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='Steve'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\"='Steve'");
             Assert.assertThat(actualRowNumbers, Matchers.is(1));
         }
     }
@@ -109,7 +109,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDeleteFromDatabase_whenRowCountIsGreaterThanBatchSize() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -132,10 +132,10 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.delete(executionMonitor, table, deleteParameters);
 
             // then
-            int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(3));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='John' or \"username\"='Tiffany'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\"='John' or \"username\"='Tiffany'");
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -143,7 +143,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDeleteFromDatabase_whenRowCountIsLessThanBatchSize() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -166,10 +166,10 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.delete(executionMonitor, table, deleteParameters);
 
             // then
-            int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='John'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\"='John'");
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -177,7 +177,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test(expected = ExecutionException.class)
     public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -205,7 +205,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
                 dbWriter.delete(executionMonitor, table, deleteParameters);
             } catch (final ExecutionException e) {
                 // then
-                final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
                 throw e;
             }
@@ -215,7 +215,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canUpdateDatabase_whenRowCountIsGreaterThanBatchSize() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -240,16 +240,16 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.update(executionMonitor, table, updateParameters);
 
             // then
-            int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
             Assert.assertThat(actualRowNumbers, Matchers.is(2));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'William'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'William'");
             Assert.assertThat(actualRowNumbers, Matchers.is(1));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Emma'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Emma'");
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -257,7 +257,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canUpdateDatabase_whenRowCountIsLessThanBatchSize() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -282,13 +282,13 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.update(executionMonitor, table, updateParameters);
 
             // then
-            int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
             Assert.assertThat(actualRowNumbers, Matchers.is(2));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Tiffany'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Tiffany'");
             Assert.assertThat(actualRowNumbers, Matchers.is(1));
         }
     }
@@ -296,7 +296,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canMergeDatabase() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -321,26 +321,26 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.merge(executionMonitor, table, mergeParameters);
 
             // then
-            if (DBType.ORACLE.equals(m_type)) {
-                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            if (DBType.ORACLE.equals(getType())) {
+                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(2));
             } else {
-                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(3));
             }
         }
     }
 
     @Test
-    public void canMergeDatabase_WithPrimaryKeyProblemsInTheSameBatch() throws Exception {
+    public void canMergeDatabase_withPrimaryKeyProblemsInTheSameBatch() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -365,17 +365,17 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.merge(executionMonitor, table, mergeParameters);
 
             // then
-            if (DBType.ORACLE.equals(m_type)) {
-                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            if (DBType.ORACLE.equals(getType())) {
+                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
             } else {
-                int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-                actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(2));
             }
         }

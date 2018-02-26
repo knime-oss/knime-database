@@ -78,8 +78,8 @@ public interface DBReader {
      * @throws SQLException
      * @throws IOException
      */
-    <R> R readTable(final ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
-        final BinaryObjectCellFactory blobFactory, DB2KNIMETypeConverterFactory... converterFactories)
+    <R> R readTable(ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
+        BinaryObjectCellFactory blobFactory, DB2KNIMETypeConverterFactory... converterFactories)
         throws CanceledExecutionException, SQLException, IOException;
 
     //maybe only protected
@@ -93,7 +93,7 @@ public interface DBReader {
      * @throws SQLException
      * @throws IOException
      */
-    DBRowOutput readResult(ExecutionMonitor exec, ResultSet rs, final BinaryObjectCellFactory blobFactory,
+    DBRowOutput readResult(ExecutionMonitor exec, ResultSet rs, BinaryObjectCellFactory blobFactory,
         DB2KNIMETypeConverterFactory[] converterFactories) throws CanceledExecutionException, SQLException, IOException;
 
     //    RowOutput readBatchTable(ExecutionMonitor exec, SQLQuery queryWithWildcard, RowInput input,

@@ -12,14 +12,15 @@ import org.knime.database.driver.URLTemplates;
 import org.knime.database.extension.AbstractDriverLocator;
 
 /**
- * Class providing information about the Postgres driver for fetching the driver over extension point
+ * This class contains a PostgreSQL driver definition. The definition will be used by Eclipse extensions API to create a
+ * database driver instance.
  *
  * @author Viktor Buria, KNIME AG, Zurich, Switzerland
  */
 public class PostgresDriverLocator extends AbstractDriverLocator {
 
     /**
-     * Default Constructor
+     * Default Constructor.
      */
     public PostgresDriverLocator() {
         super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));

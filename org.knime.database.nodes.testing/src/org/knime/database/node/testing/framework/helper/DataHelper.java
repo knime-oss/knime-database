@@ -37,7 +37,11 @@ import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
 
-public class DataHelper {
+public final class DataHelper {
+
+    private DataHelper() {
+        throw new UnsupportedOperationException();
+    }
 
     /***************************** DataTableSpec *****************************/
 

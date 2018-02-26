@@ -59,6 +59,7 @@ import org.knime.core.data.DataType;
 public final class DBTypeConverterUtils {
 
     private DBTypeConverterUtils() {
+        throw new UnsupportedOperationException();
     }
 
     /**

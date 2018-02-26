@@ -63,6 +63,6 @@ public interface SearchFilter {
      * @param object the DBobject to be filtered
      * @return false if the object should be filtered out, true otherwise
      */
-    public boolean filter(DBObject object);
+    boolean filter(DBObject object);
 
 }

@@ -29,7 +29,7 @@ import org.knime.database.model.DBSchemaObject;
 
 /**
  * {@link DBSQLDialect} for Microsoft SQL Server databases.
- * 
+ *
  * @author Noemi Balassa, KNIME.com
  */
 public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
@@ -66,8 +66,10 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     public String enrichTempTableName(final String tempTable, final DBSQLDialectParameters dialectParameters) {
         final String trimmedTempTable = Objects.requireNonNull(tempTable, "tempTable").trim();
         if (trimmedTempTable.isEmpty()) {
-            throw new IllegalArgumentException(
-                "tempTable must not " + (tempTable.isEmpty() ? "be empty." : "contain whitespace only."));
+            if (tempTable.isEmpty()) {
+                throw new IllegalArgumentException("tempTable must not be empty.");
+            }
+            throw new IllegalArgumentException("tempTable must not contain whitespace only.");
         }
         final String result;
         if (trimmedTempTable.startsWith("#")) {

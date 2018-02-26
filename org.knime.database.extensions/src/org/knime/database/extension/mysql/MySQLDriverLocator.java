@@ -30,14 +30,15 @@ import org.knime.database.driver.URLTemplates;
 import org.knime.database.extension.AbstractDriverLocator;
 
 /**
- * Class providing information about the MySQL driver for fetching the driver over extension point
+ * This class contains a MySQL driver definition. The definition will be used by Eclipse extensions API to create a
+ * database driver instance.
  *
  * @author Viktor Buria, KNIME AG, Zurich, Switzerland
  */
 public class MySQLDriverLocator extends AbstractDriverLocator {
 
     /**
-     * Default Constructor
+     * Default Constructor.
      */
     public MySQLDriverLocator() {
         super(KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));

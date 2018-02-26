@@ -75,7 +75,7 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canInsertRowsToDatabase() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -92,10 +92,10 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.insert(executionMonitor, table, insertParameters);
 
             // then
-            int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='Steve'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\"='Steve'");
             Assert.assertThat(actualRowNumbers, Matchers.is(1));
         }
     }
@@ -103,7 +103,7 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDeleteFromDatabase() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -126,10 +126,10 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.delete(executionMonitor, table, deleteParameters);
 
             // then
-            int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\"='John'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\"='John'");
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -137,7 +137,7 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canUpdateDatabase() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -162,10 +162,10 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.update(executionMonitor, table, updateParameters);
 
             // then
-            int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
             Assert.assertThat(actualRowNumbers, Matchers.is(2));
         }
     }
@@ -173,7 +173,7 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canMergeDatabase() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -198,10 +198,10 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.merge(executionMonitor, table, mergeParameters);
 
             // then
-            int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-            actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
             Assert.assertThat(actualRowNumbers, Matchers.is(3));
         }
     }

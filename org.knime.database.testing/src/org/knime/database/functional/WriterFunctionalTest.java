@@ -64,7 +64,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     public void canInsertToDatabase() throws Exception {
 
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -92,12 +92,12 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
-            if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
+            if (DBType.SQL_LITE.equals(getType()) || DBType.ORACLE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
                 Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Monica", "Sarah"));
 
-            } else if (DBType.POSTGRES.equals(m_type)) {
+            } else if (DBType.POSTGRES.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
                 Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Monica", "Sarah"));
@@ -116,7 +116,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     public void canUpdateDatabase() throws Exception {
 
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -149,12 +149,12 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
-            if (DBType.SQL_LITE.equals(m_type) || DBType.ORACLE.equals(m_type)) {
+            if (DBType.SQL_LITE.equals(getType()) || DBType.ORACLE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
                 Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Emma", "Mia"));
 
-            } else if (DBType.POSTGRES.equals(m_type)) {
+            } else if (DBType.POSTGRES.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
                 Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Emma", "Mia"));
@@ -173,7 +173,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     public void canDeleteFromDatabase() throws Exception {
 
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -217,7 +217,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     public void canMergeInDatabase() throws Exception {
 
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -248,7 +248,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             // then
             final Map<Integer, List<String>> readedData;
-            if (DBType.POSTGRES.equals(m_type)) {
+            if (DBType.POSTGRES.equals(getType())) {
                 readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\" ORDER BY \"userid\"");
             } else {
                 readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
@@ -267,7 +267,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
         final DBReader dbReader = session.getDBReader();
 
-        final String correctedStmt = DBType.MY_SQL.equals(m_type) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
+        final String correctedStmt = DBType.MY_SQL.equals(getType()) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
 
         final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
         final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();

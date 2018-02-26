@@ -218,7 +218,6 @@ public abstract class AbstractBidirectionalDBTypeConverter<V extends DataValue, 
      * @param value the {@link DataValue} to write
      * @throws SQLException if an exception occurs
      */
-    protected abstract void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final V value)
-        throws SQLException;
+    protected abstract void writeNonNullValue(PreparedStatement stmt, int parameterIndex, V value) throws SQLException;
 
 }

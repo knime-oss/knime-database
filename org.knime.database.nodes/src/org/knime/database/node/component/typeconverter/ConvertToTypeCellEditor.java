@@ -76,7 +76,7 @@ class ConvertToTypeCellEditor<CT> extends DefaultCellEditor {
      *
      * @param typeSelectorHelper
      */
-    public ConvertToTypeCellEditor(final TypeConverterHelper<?, CT> typeSelectorHelper) {
+    ConvertToTypeCellEditor(final TypeConverterHelper<?, CT> typeSelectorHelper) {
         super(new JComboBox<String>());
         getComponent().setRenderer(new ConverterTableListCellRenderer());
         m_typeSelectorHelper = typeSelectorHelper;

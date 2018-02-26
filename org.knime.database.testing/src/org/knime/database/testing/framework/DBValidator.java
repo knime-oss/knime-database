@@ -55,7 +55,7 @@ public interface DBValidator {
         void verify(DatabaseMetaData metaData) throws SQLException;
     }
 
-    void verifyMetadata(final MetadataConsumer consumer) throws Exception;
+    void verifyMetadata(MetadataConsumer consumer) throws Exception;
 
     String getValidationQuery();
 

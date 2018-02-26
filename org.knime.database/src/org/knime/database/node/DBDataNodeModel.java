@@ -108,6 +108,5 @@ public abstract class DBDataNodeModel extends DBNodeModel {
      * @param data the input {@link DBDataObject}
      * @return the output {@link DBDataObject}
      */
-    protected abstract DBDataObject execute(final ExecutionContext exec, final DBSession session,
-        final DBDataObject data);
+    protected abstract DBDataObject execute(ExecutionContext exec, DBSession session, DBDataObject data);
 }

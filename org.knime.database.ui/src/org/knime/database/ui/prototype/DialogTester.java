@@ -64,7 +64,7 @@ import org.knime.database.connection.JdbcProperties;
 import org.knime.database.ui.DriverEditorDialog;
 import org.knime.database.ui.data.SettableDriverLocator;
 
-public class DialogTester {
+public final class DialogTester {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DialogTester.class);
 
@@ -109,4 +109,9 @@ public class DialogTester {
             }
         }
     }
+
+    private DialogTester() {
+        throw new UnsupportedOperationException();
+    }
+
 }

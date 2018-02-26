@@ -419,7 +419,7 @@ abstract class AbstractTablePanel extends JPanel {
      *
      * @param columnModel the column model to adapt
      */
-    protected abstract void adaptTableColumnModel(final TableColumnModel columnModel);
+    protected abstract void adaptTableColumnModel(TableColumnModel columnModel);
 
     /**
      * Creates a new row element
@@ -442,14 +442,14 @@ abstract class AbstractTablePanel extends JPanel {
      *
      * @param menu the pop up menu to be created
      */
-    protected abstract void createTablePopupMenu(final JPopupMenu menu);
+    protected abstract void createTablePopupMenu(JPopupMenu menu);
 
     /**
      * Creates menu items for the given pop up menu if no row is selected.
      *
      * @param menu the pop up menu to attach the menu items
      */
-    protected abstract void createNoRowSelectedMenu(final JPopupMenu menu);
+    protected abstract void createNoRowSelectedMenu(JPopupMenu menu);
 
     /**
      * Actions invoked during load

@@ -27,13 +27,12 @@ public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
     }
 
     private SQLiteDatabase(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, connection -> new DefaultDBValidator(connection));
+        super(databaseVO, DefaultDBValidator::new);
     }
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        try (final Statement statement = connection.createStatement();
-                final ResultSet rs = statement.executeQuery(PROPERTIES.get(DBProperties.SCRIPT_RESET_DB));) {
+        try (Statement statement = connection.createStatement(); ResultSet rs = statement.executeQuery(PROPERTIES.get(DBProperties.SCRIPT_RESET_DB));) {
             while (rs.next()) {
                 statement.execute(rs.getString(1));
             }
@@ -50,9 +49,8 @@ public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 
         @Override
         public SQLiteDatabase build() throws SQLException {
-            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
-            final String url = DB_URL_PREFIX;
-            return new SQLiteDatabase(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_initialScript));
+            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(getDbType());
+            return new SQLiteDatabase(new DatabaseVO(getDbType(), driver, DB_URL_PREFIX, getJdbcProperties(), getInitialScript()));
         }
 
     }

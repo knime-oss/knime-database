@@ -43,13 +43,13 @@ public class DBReaderDBTest extends AbstractDBTest {
     private ExecutionMonitor m_executionMonitor;
 
     @Mock
-    DB2KNIMETypeConverterFactory m_db2KNIMETypeConverterFactory;
+    private DB2KNIMETypeConverterFactory m_db2KNIMETypeConverterFactory;
 
     @Mock
-    DB2KNIMETypeConverter m_db2KNIMETypeConverter;
+    private DB2KNIMETypeConverter m_db2KNIMETypeConverter;
 
     @Mock
-    Connection m_connection;
+    private Connection m_connection;
 
     @Mock
     private DBConnectionManager m_dbConnectionManager;
@@ -57,7 +57,7 @@ public class DBReaderDBTest extends AbstractDBTest {
     @Before
     public void setUp() throws SQLException {
         MockitoAnnotations.initMocks(this);
-        m_database = H2Database.builder().build();
+        setDatabase(H2Database.builder().build());
     }
 
     @Test
@@ -80,9 +80,9 @@ public class DBReaderDBTest extends AbstractDBTest {
 
         final String initScript =
             "CREATE TABLE USER(username VARCHAR (256)); " + "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
-        m_database = H2Database.builder().withInitialScript(initScript).build();
+        setDatabase(H2Database.builder().withInitialScript(initScript).build());
 
-        Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(m_database.connect());
+        Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(getDatabase().connect());
 
         Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(m_dbConnectionManager, knimeDBProperties));
 

@@ -41,8 +41,8 @@ import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
@@ -254,15 +254,9 @@ public class DefaultDBAgent implements DBAgent {
      */
     public static class Builder {
 
-        /**
-         * Database type
-         */
-        protected final DBType m_dbType;
+        private final DBType m_dbType;
 
-        /**
-         * Database version
-         */
-        protected final Version m_supportedDBVersion;
+        private final Version m_supportedDBVersion;
 
         private final DBAgentParameters m_agentParameters;
 

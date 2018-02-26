@@ -32,34 +32,36 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
 
     @Test
     public void canCreateDatabaseConnection() throws Exception {
+        final Database<?> database = getDatabase();
         // given
-        final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
-        final KNIMEDBProperties knimedbProps = m_database.getDriver().getKNIMEDBProperties();
-        final JdbcProperties jdbcProps = m_database.getDriver().getJdbcProperties();
+        final DBConnectionProperties connectionProps = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
+        final KNIMEDBProperties knimedbProps = database.getDriver().getKNIMEDBProperties();
+        final JdbcProperties jdbcProps = database.getDriver().getJdbcProperties();
 
         // when
-        try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver());
+        try (DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, database.getDriver());
                 // then
-                final Connection connection = connectionManager.getConnection()) {
-            assertThat(connection.getMetaData().getDatabaseProductName(), is(m_validator.getDatabaseProductName()));
+                Connection connection = connectionManager.getConnection()) {
+            assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
         }
     }
 
     @Test
     @SuppressWarnings("boxing")
-    public void connectionShouldByProxied_WhenGetConnectionFromResultSet() throws Exception {
+    public void connectionShouldByProxied_whenGetConnectionFromResultSet() throws Exception {
+        final Database<?> database = getDatabase();
         // given
-        final DBConnectionProperties connectionProps = new DBConnectionProperties(m_database.getUrl(), m_database.getUser(), m_database.getPassword());
-        final KNIMEDBProperties knimedbProps = m_database.getDriver().getKNIMEDBProperties();
-        final JdbcProperties jdbcProps = m_database.getDriver().getJdbcProperties();
+        final DBConnectionProperties connectionProps = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
+        final KNIMEDBProperties knimedbProps = database.getDriver().getKNIMEDBProperties();
+        final JdbcProperties jdbcProps = database.getDriver().getJdbcProperties();
 
-        try (final DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, m_database.getDriver());
-                final Connection connection = connectionManager.getConnection();
-                final Statement statement = connection.createStatement();
-                final ResultSet resultSet = statement.executeQuery(m_validator.getValidationQuery());
+        try (DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, database.getDriver());
+                Connection connection = connectionManager.getConnection();
+                Statement statement = connection.createStatement();
+                ResultSet resultSet = statement.executeQuery(getValidator().getValidationQuery());
 
                 // when
-                final Connection connectionUnderTest = resultSet.getStatement().getConnection()) {
+                Connection connectionUnderTest = resultSet.getStatement().getConnection()) {
 
             // then
             assertThat(Proxy.isProxyClass(connectionUnderTest.getClass()), equalTo(TRUE));

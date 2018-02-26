@@ -44,7 +44,7 @@ public class MSSQLServerAgentFactory implements DBAgentFactory {
      */
     @Override
     public Version getSupportedDBVersion() {
-        return new Version(1, 3, 0);
+        return new Version("1.3.0");
     }
 
     /**

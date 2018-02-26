@@ -31,17 +31,17 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
     }
 
     private H2Database(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, connection -> new DefaultDBValidator(connection));
+        super(databaseVO, DefaultDBValidator::new);
     }
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        try (final Statement statement = connection.createStatement()) {
+        try (Statement statement = connection.createStatement()) {
             statement.execute(PROPERTIES.get(SCRIPT_RESET_DB));
         }
     }
 
-    public static enum Mode {
+    public enum Mode {
             REGULAR, DB2, Derby, HSQLDB, MSSQLServer, MySQL, Oracle, PostgreSQL;
     }
 
@@ -55,7 +55,7 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
         private String m_schema = PROPERTIES.get(DATABASE);
 
-        protected final Map<String, String> m_properties = new LinkedHashMap<>();
+        private final Map<String, String> m_properties = new LinkedHashMap<>();
 
         private H2Builder() {
             super(DBType.H2, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD));
@@ -96,15 +96,15 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
         @Override
         public H2Database build() throws SQLException {
-            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(m_dbType);
+            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(getDbType());
             final String url = DB_URL_PREFIX + m_schema;
             final String initialUrl = createInitialUrl(m_schema, m_properties);
-            return new H2Database(new DatabaseVO(m_dbType, driver, url, m_jdbcProperties, m_initialScript).withInitialUrl(initialUrl));
+            return new H2Database(new DatabaseVO(getDbType(), driver, url, getJdbcProperties(), getInitialScript()).withInitialUrl(initialUrl));
         }
 
         private String createInitialUrl(final String name, final Map<String, String> properties) {
             Objects.requireNonNull(name);
-            return new StringBuilder(DB_URL_PREFIX).append(name).append(createInitialUrlParameterString(properties)).toString();
+            return DB_URL_PREFIX + name + createInitialUrlParameterString(properties);
         }
 
         private String createInitialUrlParameterString(final Map<String, String> properties) {

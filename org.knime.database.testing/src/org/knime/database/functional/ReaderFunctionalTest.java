@@ -64,7 +64,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     public void canReadFromManuallyInsertedTableWithManuallyGivenSelect() throws Exception {
 
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
                 stmt.execute("CREATE TABLE users (userid INTEGER )");
@@ -95,10 +95,10 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     public void canReadFromManuallyInsertedTableWithSELECTFromAPI() throws Exception {
 
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
-                if (DBType.MY_SQL.equals(m_type)) {
+                if (DBType.MY_SQL.equals(getType())) {
                     stmt.execute("CREATE TABLE `users` (userid INTEGER )");
                     stmt.execute("INSERT INTO `users` VALUES(1)");
                 } else {
@@ -130,10 +130,10 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     public void canReadFromManuallyInsertedTableWithUpperAndLowerCase() throws Exception {
 
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
-                if (DBType.MY_SQL.equals(m_type)) {
+                if (DBType.MY_SQL.equals(getType())) {
                     stmt.execute("CREATE TABLE `USers` (userid INTEGER )");
                     stmt.execute("INSERT INTO `USers` VALUES(1)");
                 } else {

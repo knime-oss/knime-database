@@ -90,8 +90,8 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
         final SQLQuery forMetadataOnly = m_dialect.dataManipulation().forMetadataOnly(query, m_dialectParameters);
         exec.checkCanceled();
         try (Connection connection = m_connectionProvider.getConnection();
-                final Statement stmt = connection.createStatement();
-                final ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
+                Statement stmt = connection.createStatement();
+                ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
             exec.checkCanceled();
             final Pair<DBColumn[], DataTableSpec> specs = getDBAndKNIMETableSpec(rs, null);
             exec.checkCanceled();

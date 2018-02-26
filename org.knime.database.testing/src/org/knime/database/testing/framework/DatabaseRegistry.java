@@ -38,6 +38,7 @@ public final class DatabaseRegistry {
     private static Database<?>[] supportedDatabases;
 
     private DatabaseRegistry() {
+        throw new UnsupportedOperationException();
     }
 
     @SuppressWarnings("boxing")

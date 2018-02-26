@@ -70,7 +70,7 @@ public interface DBSchema extends DBObject {
      *
      * @return the tables
      */
-    public default Iterable<DBTable> getTables() {
+    default Iterable<DBTable> getTables() {
         return StreamSupport.stream(getColumnContainers().spliterator(), false).filter(c -> c instanceof DBTable)
             .map(c -> (DBTable)c).collect(Collectors.toList());
     }
@@ -80,7 +80,7 @@ public interface DBSchema extends DBObject {
      *
      * @return the views
      */
-    public default Iterable<DBView> getViews() {
+    default Iterable<DBView> getViews() {
         return StreamSupport.stream(getColumnContainers().spliterator(), false).filter(c -> c instanceof DBView)
             .map(c -> (DBView)c).collect(Collectors.toList());
     }

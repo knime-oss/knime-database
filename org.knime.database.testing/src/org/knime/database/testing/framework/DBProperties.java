@@ -62,8 +62,8 @@ public class DBProperties {
 
     private static final Properties DB_PROPERTIES;
     static {
-        try (final InputStream defaultInput = DBProperties.class.getResourceAsStream(DEFAULT_PROPERTIES_FILE);
-                final InputStream input = DBProperties.class.getResourceAsStream(PROPERTIES_FILE)) {
+        try (InputStream defaultInput = DBProperties.class.getResourceAsStream(DEFAULT_PROPERTIES_FILE);
+                InputStream input = DBProperties.class.getResourceAsStream(PROPERTIES_FILE)) {
             final Properties defaultProperties = new Properties();
             defaultProperties.load(defaultInput);
             DB_PROPERTIES = new Properties(defaultProperties);

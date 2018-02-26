@@ -19,11 +19,11 @@
 package org.knime.database;
 
 /**
- * 
+ *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
 @SuppressWarnings("javadoc")
-public class TestResources {
+public final class TestResources {
 
     private static final String CSV_DIR = "src/csv/";
 
@@ -40,5 +40,9 @@ public class TestResources {
     public static final String DB_WRITER_EXECUTOR_CSV_PATH = CSV_DIR + "database_writer_executor/";
 
     public static final String DB_STATEMENT_GENERATION_CSV_PATH = CSV_DIR + "statement_generation/";
+
+    private TestResources() {
+        throw new UnsupportedOperationException();
+    }
 
 }

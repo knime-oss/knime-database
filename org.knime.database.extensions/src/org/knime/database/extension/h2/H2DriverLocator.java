@@ -12,14 +12,15 @@ import org.knime.database.driver.URLTemplates;
 import org.knime.database.extension.AbstractDriverLocator;
 
 /**
- * Class providing information about the H2 driver for fetching the driver over extension point
+ * This class contains a H2 driver definition. The definition will be used by Eclipse extensions API to create a
+ * database driver instance.
  *
  * @author Viktor Buria, KNIME
  */
 public class H2DriverLocator extends AbstractDriverLocator {
 
     /**
-     * Default Constructor
+     * Default Constructor.
      */
     public H2DriverLocator() {
         super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));

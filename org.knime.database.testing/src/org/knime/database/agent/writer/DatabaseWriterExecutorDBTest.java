@@ -94,8 +94,9 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
         // given
         final String script = "CREATE TABLE \"users\" (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
-        m_database = H2Database.builder().withInitialScript(script).build();
-        m_connection = m_database.connect();
+        setDatabase(H2Database.builder().withInitialScript(script).build());
+
+        m_connection = getDatabase().connect();
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
         m_executionData =
@@ -112,7 +113,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusSender);
 
         // then
-        final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+        final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
         Assert.assertThat(actualRowNumbers, Matchers.is(2));
     }
 
@@ -122,8 +123,9 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
         // given
         final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
-        m_database = H2Database.builder().withInitialScript(script).build();
-        m_connection = m_database.connect();
+        setDatabase(H2Database.builder().withInitialScript(script).build());
+
+        m_connection = getDatabase().connect();
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
@@ -140,7 +142,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
             databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusSender);
         } catch (final SQLException e) {
             // then
-            final int actualRowNumbers = m_database.getValidator().queryRowNumbers("users", "");
+            final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
 
             throw e;
@@ -154,8 +156,9 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
         // given
         final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
-        m_database = H2Database.builder().withInitialScript(script).build();
-        m_connection = m_database.connect();
+        setDatabase(H2Database.builder().withInitialScript(script).build());
+
+        m_connection = getDatabase().connect();
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));

@@ -83,12 +83,12 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
 
     @Test
     @Ignore
-    public void givenOneWarningListeners_canSendDMLStatusesWithValidWarnings() throws Exception {
+    public void canSendDMLStatusesWithValidWarnings_whenWarningListenerIsAvailable() throws Exception {
         // given
-        try (final CloseableDBSession session = DBSessionTestHelper.createDBSession(m_database);
-                final Connection connection = session.getConnection();
-                final PreparedStatement ps1 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");
-                final PreparedStatement ps2 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase());
+                Connection connection = session.getConnection();
+                PreparedStatement ps1 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");
+                PreparedStatement ps2 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");) {
 
             final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
             dmlStatusSender.addStatusListener(m_firstDMLStatusListener);
@@ -103,7 +103,7 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
             ps1.addBatch();
 
             int secondId = 6;
-            if (DBType.MY_SQL.equals(m_type)) {
+            if (DBType.MY_SQL.equals(getType())) {
                 secondId = 1;
             }
 
@@ -160,7 +160,7 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
 
             // then
 
-            if (DBType.H2.equals(m_type) || DBType.MS_SQL_SERVER.equals(m_type)) {
+            if (DBType.H2.equals(getType()) || DBType.MS_SQL_SERVER.equals(getType())) {
                 assertEquals(1L, firstCapturedStatuses.get(0)[0].getNoOfRowsAffected());
                 assertThat(firstCapturedStatuses.get(0)[1].getWarning().getMessage(), Matchers.containsString("CHK_USERID"));
             } else {
@@ -171,7 +171,7 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
             verify(m_secondDMLStatusListener, times(1)).accept(dmlStatusSecondCaptor.capture());
             final List<DMLStatus[]> secondCapturedStatuses = dmlStatusSecondCaptor.getAllValues();
 
-            if (DBType.H2.equals(m_type) || DBType.MS_SQL_SERVER.equals(m_type)) {
+            if (DBType.H2.equals(getType()) || DBType.MS_SQL_SERVER.equals(getType())) {
                 assertThat(secondCapturedStatuses.get(0)[0].getWarning().getMessage(), Matchers.containsString("CHK_USERID"));
                 assertThat(secondCapturedStatuses.get(0)[1].getWarning().getMessage(), Matchers.containsString("CHK_USERNAME"));
             } else {

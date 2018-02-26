@@ -5,7 +5,7 @@ package org.knime.database.ui.eclipse.preferences;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBPreferenceConstants {
+public final class DBPreferenceConstants {
 
     public static final String P_PATH = "pathPreference";
 
@@ -14,5 +14,9 @@ public class DBPreferenceConstants {
     public static final String P_CHOICE = "choicePreference";
 
     public static final String P_STRING = "stringPreference";
+
+    private DBPreferenceConstants() {
+        throw new UnsupportedOperationException();
+    }
 
 }

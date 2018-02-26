@@ -63,7 +63,11 @@ import org.knime.database.model.impl.DefaultDBColumn;
  *
  * @author Tobias
  */
-public class DBMetaDataHelper {
+public final class DBMetaDataHelper {
+
+    private DBMetaDataHelper() {
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * @param rs

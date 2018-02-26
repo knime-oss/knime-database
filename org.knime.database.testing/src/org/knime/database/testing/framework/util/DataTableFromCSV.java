@@ -69,7 +69,7 @@ public final class DataTableFromCSV {
 
     public static DataTableFromCSV createDataTableMockFromCSV(final String fileName) throws IOException {
 
-        try (final CSVReader reader = new CSVReader(new FileReader(fileName), ',')) {
+        try (CSVReader reader = new CSVReader(new FileReader(fileName), ',')) {
             final DataTableFromCSV dataTableFromCSV = new DataTableFromCSV();
 
             final String[] columnSpecifications = reader.readNext();

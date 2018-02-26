@@ -24,14 +24,14 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
- * 
+ *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
 public class MySQLDBValidator extends DefaultDBValidator {
 
     /**
      * Constructor for class MySQLDBValidator.
-     * 
+     *
      * @param connection
      * @throws SQLException
      */
@@ -45,10 +45,10 @@ public class MySQLDBValidator extends DefaultDBValidator {
     @Override
     public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
 
-        String mySQLWhereClause = whereClause.replace("\"", "`");
-        String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), mySQLWhereClause);
+        final String mySQLWhereClause = whereClause.replace("\"", "`");
+        final String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), mySQLWhereClause);
 
-        try (Statement stmt = m_connection.createStatement(); ResultSet rs = stmt.executeQuery(query)) {
+        try (Statement stmt = getConnection().createStatement(); ResultSet rs = stmt.executeQuery(query)) {
             int count = 0;
             while (rs.next()) {
                 count++;

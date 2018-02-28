@@ -172,7 +172,7 @@ public class DBDataPortObject extends DBSessionPortObject {
      * {@inheritDoc}
      */
     @Override
-    public PortObjectSpec getSpec() {
+    public DBDataPortObjectSpec getSpec() {
         return new DBDataPortObjectSpec(getSessionID(), getData());
     }
 

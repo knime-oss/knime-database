@@ -127,7 +127,7 @@ public class DBSessionPortObject extends AbstractDBSessionPortObject implements 
      * {@inheritDoc}
      */
     @Override
-    public PortObjectSpec getSpec() {
+    public DBSessionPortObjectSpec getSpec() {
         return new DBSessionPortObjectSpec(getSessionID());
     }
 

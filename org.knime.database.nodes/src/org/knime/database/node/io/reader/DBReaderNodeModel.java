@@ -58,15 +58,22 @@ import java.util.stream.Collectors;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
-import org.knime.core.node.BufferedDataContainer;
 import org.knime.core.node.BufferedDataTable;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
+import org.knime.core.node.streamable.BufferedDataTableRowOutput;
+import org.knime.core.node.streamable.PartitionInfo;
+import org.knime.core.node.streamable.PortInput;
+import org.knime.core.node.streamable.PortOutput;
+import org.knime.core.node.streamable.RowOutput;
+import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
 import org.knime.database.agent.reader.ReaderFunction;
@@ -84,6 +91,8 @@ import org.knime.database.session.DBSession;
  * @author Tobias Koetter, KNIME
  */
 public class DBReaderNodeModel extends DBNodeModel {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBReaderNodeModel.class);
 
     private final DBReaderConfig m_config = new DBReaderConfig();
 
@@ -151,6 +160,64 @@ public class DBReaderNodeModel extends DBNodeModel {
         return dataTableSpec;
     }
 
+    @Override
+    public StreamableOperator createStreamableOperator(final PartitionInfo partitionInfo,
+            final PortObjectSpec[] inSpecs)
+    throws InvalidSettingsException {
+        return createOperator((DBDataPortObjectSpec)inSpecs[0]);
+    }
+
+    private StreamableOperator createOperator(final DBDataPortObjectSpec sessionSpec) {
+
+        return new StreamableOperator() {
+            @Override
+            public void runFinal(final PortInput[] inputs, final PortOutput[] outputs, final ExecutionContext exec)
+                    throws Exception {
+                assert inputs.length == 0;
+                final DBDataObject dbDataObject = sessionSpec.getData();
+                final DBSession dbSession = sessionSpec.getDBSession();
+                final DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
+                LOGGER.debug("Preparing to read from database");
+
+                final List<String> knimeTypeConverterIds = m_config.getTypeConverterModel().getRows().stream()
+                    .map(row -> row.getTypeConverterId()).collect(Collectors.toList());
+
+                final int knimeTypeConverterIdsSize = knimeTypeConverterIds.size();
+                final DB2KNIMETypeConverterFactory[] converters =
+                        new DB2KNIMETypeConverterFactory[knimeTypeConverterIdsSize];
+                for (int i = 0; i < knimeTypeConverterIdsSize; i++) {
+                    final Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
+                        typeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterIds.get(i));
+                    if (db2KnimeConverter.isPresent()) {
+                        converters[i] = db2KnimeConverter.get();
+                    } else {
+                        throw new IllegalStateException(
+                            "Converter with id '" + knimeTypeConverterIds.get(i) + "' doesn't exists");
+                    }
+                }
+
+                final RowOutput rowOutput = (RowOutput)outputs[0]; // data output port
+                exec.setMessage("Execute query...");
+                final ReaderFunction<RowOutput> function = output -> {
+                    exec.setMessage("Reading rows from db...");
+                    try {
+                        long counter = 0;
+                        while (output.hasNext()) {
+                            rowOutput.push(output.next());
+                            exec.setMessage(++counter + " rows read from db");
+                        }
+                        return rowOutput;
+                    } catch (InterruptedException e) {
+                        throw new CanceledExecutionException();
+                    }
+                };
+                dbSession.getDBReader().readTable(function, exec, dbDataObject.getQuery(),
+                    new BinaryObjectCellFactory(exec), converters);
+                rowOutput.close();
+            }
+        };
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -158,46 +225,12 @@ public class DBReaderNodeModel extends DBNodeModel {
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final DBDataPortObject dbObject = (DBDataPortObject)inObjects[0];
         final DBSession dbSession = dbObject.getDBSession();
-        final DBDataObject data = dbObject.getData();
-
         DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
-
-        final List<String> knimeTypeConverterIds = m_config.getTypeConverterModel().getRows().stream()
-            .map(row -> row.getTypeConverterId()).collect(Collectors.toList());
-
-        int knimeTypeConverterIdsSize = knimeTypeConverterIds.size();
-        DB2KNIMETypeConverterFactory[] converters = new DB2KNIMETypeConverterFactory[knimeTypeConverterIdsSize];
-
-        for (int i = 0; i < knimeTypeConverterIdsSize; i++) {
-
-            Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
-                typeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterIds.get(i));
-
-            if (db2KnimeConverter.isPresent()) {
-                converters[i] = db2KnimeConverter.get();
-            } else {
-                throw new Exception("Converter doesn't exists");
-            }
-        }
-
-        final ReaderFunction<BufferedDataTable> function = rowOutput -> {
-            exec.setMessage("Reading rows from db...");
-            final BufferedDataContainer container = exec.createDataContainer(rowOutput.getKNIMETableSpec());
-            long counter = 0;
-            while (rowOutput.hasNext()) {
-                container.addRowToTable(rowOutput.next());
-                exec.setMessage(++counter + " rows read from db");
-            }
-            container.close();
-            return container.getTable();
-        };
-
-        exec.setMessage("Execute query...");
-
-        final BufferedDataTable table = dbSession.getDBReader().readTable(function, exec, data.getQuery(),
-            new BinaryObjectCellFactory(exec), converters);
-
-        return new PortObject[]{table};
+        DataTableSpec spec = createDataTableSpecFromConfigRows(typeConverterRegistry);
+        BufferedDataTableRowOutput output = new BufferedDataTableRowOutput(exec.createDataContainer(spec));
+        createOperator(dbObject.getSpec()).runFinal(new PortInput[0],
+            new PortOutput[] {output}, exec);
+        return new BufferedDataTable[] {output.getDataTable()};
     }
 
     /**

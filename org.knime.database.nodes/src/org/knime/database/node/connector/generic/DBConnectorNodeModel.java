@@ -59,7 +59,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
@@ -86,8 +85,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     public static final String CONFIG_AUTHENTICATION = "authentication";
 
-    private final SettingsModelAuthentication m_modelAuthentication =
-        new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.NONE);
+    private final SettingsModelAuthentication m_modelAuthentication = new SettingsModelAuthentication(
+        CONFIG_AUTHENTICATION, AuthenticationType.NONE);
 
     private final DBSessionSettings m_sessionSettings = new DBSessionSettings();
 
@@ -130,13 +129,11 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         }
 
         final DBConnectionProperties connectionProperties = new DBConnectionProperties(m_sessionSettings.getDBUrl(),
-            m_modelAuthentication.getUserName(getCredentialsProvider()),
-            m_modelAuthentication.getPassword(getCredentialsProvider()));
+            m_modelAuthentication.getUserName(getCredentialsProvider()), m_modelAuthentication.getPassword(
+                getCredentialsProvider()));
         final JdbcProperties jdbcProperties = new JdbcProperties(m_sessionSettings.getJdbcProperties());
-        final KNIMEDBProperties knimeProperties = new KNIMEDBProperties(m_sessionSettings.getAdvancedProperties());
-        return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionID,
-            driver.getDriverDefinition(), connectionProperties, knimeProperties, jdbcProperties,
-            m_sessionSettings.getAttributeValues());
+        return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionID, driver
+            .getDriverDefinition(), connectionProperties, jdbcProperties, m_sessionSettings.getAttributeValues());
     }
 
     /**

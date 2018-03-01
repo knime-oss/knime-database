@@ -18,9 +18,12 @@ import java.util.Properties;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.JdbcProperties;
-import org.knime.database.driver.DBDriverLocator;
+import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.URLTemplate;
@@ -96,36 +99,33 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
     }
 
-    private static class DB2DriverLocator implements DBDriverLocator {
+    public static class DB2DriverLocator extends AbstractDriverLocator {
+        public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
+
+        private static final AttributeCollection ATTRIBUTES;
+
+        static {
+            final AttributeCollection.Builder builder = AttributeCollection.builder(DBConnectionManager.getAttributes());
+            ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "VALUES 0");
+            ATTRIBUTES = builder.build();
+        }
+
+        private static JdbcProperties prepareJdbcProperties() {
+            final Properties properties = new Properties();
+            properties.put("retrieveMessagesFromServerOnGetMessage", "true");
+            return new JdbcProperties(properties);
+        }
 
         private final String[] m_driverFiles;
 
-        private final KNIMEDBProperties m_knimedbProperties;
-
-        private final JdbcProperties m_jdbcProperties;
-
         DB2DriverLocator(final String[] driverFiles) {
+            super(ATTRIBUTES, prepareJdbcProperties());
             m_driverFiles = driverFiles;
-            m_knimedbProperties = KNIMEDBProperties.IBM_DB2_DEFAULT_PROPERTIES;
-
-            final Properties jdbcProperties = new Properties();
-            jdbcProperties.put("retrieveMessagesFromServerOnGetMessage", "true");
-            m_jdbcProperties = new JdbcProperties(jdbcProperties);
         }
 
         @Override
         public DBType getDBType() {
             return DBType.IBM_DB2;
-        }
-
-        @Override
-        public KNIMEDBProperties getKNIMEDBProperties() {
-            return m_knimedbProperties;
-        }
-
-        @Override
-        public JdbcProperties getJdbcProperties() {
-            return m_jdbcProperties;
         }
 
         @Override
@@ -148,15 +148,10 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
             return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:db2://<host>:50000/<database_name>"));
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String toString() {
             return "DB2DriverLocator [getDBType()=" + getDBType() + ", getDriverName()=" + getDriverName() + ", getDriverFiles()="
                 + Arrays.toString(getDriverFiles()) + ", getDriverClassName()=" + getDriverClassName() + "]";
         }
-
     }
-
 }

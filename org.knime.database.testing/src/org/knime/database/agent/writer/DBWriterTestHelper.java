@@ -68,7 +68,7 @@ public final class DBWriterTestHelper {
             .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
             .build();
 
-        final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+        final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
         structureManipulator.createTable(executionMonitor, tableParameters);
     }
 

@@ -78,11 +78,13 @@ import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.pivot.PivotParameters;
@@ -136,7 +138,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         throws CanceledExecutionException, Exception {
         handleProgress(exec, STAGE_RETRIEVING_METADATA, "Retrieving metadata from database.");
         final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
-        final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec);
+        final DBDataPortObjectSpec spec = createDbOutSpec(dbObject.getSpec(), exec);
         final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
         return new PortObject[]{outObject};
     }
@@ -151,11 +153,11 @@ final class DBPivotNodeModel extends DBNodeModel {
         final DataTableSpec tableSpec = dbSpec.getData().getKNIMETableSpec();
         final DBSession dbSession = dbSpec.getDBSession();
 
-        final DBAggregationFunctionProvider functionProvider =
-            new DBAggregationFunctionProvider(dbSession.getAggregationFunctions());
+        final DBAggregationFunctionProvider functionProvider = new DBAggregationFunctionProvider(dbSession.getAgent()
+            .getAggregationFunctions());
 
-        final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
-            .loadFunctions(m_settings, DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
+        final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow.loadFunctions(
+            m_settings, DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS, functionProvider, tableSpec);
         final ArrayList<DBColumnAggregationFunctionRow> invalidColAggrs = new ArrayList<>(1);
 
         m_aggregationFunction2Use.clear();
@@ -232,7 +234,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
             handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
 
-            final DBMetaDataReader dbmetaDataReader = dbSession.getDBMetaDataReader();
+            final DBMetaDataReader dbmetaDataReader = dbSession.getAgent().getDBMetaDataReader();
             final DBDataObject newData = dbmetaDataReader.getDBDataObject(exec, newQuery);
 
             return new DBDataPortObjectSpec(dbSession.getID(), newData);
@@ -251,14 +253,15 @@ final class DBPivotNodeModel extends DBNodeModel {
         final List<String> groupByColumns = m_config.getGroupByCols().getIncludeList();
         final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
 
-        final ColumnNamePolicy columnNamePolicy =
-            ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
-        PivotParameters pivotParameters =
-            new PivotParameters(sqlQuery, groupByColumns, pivotElements, aggregationValues, (columnName, function,
-                pivotValues) -> createColumnName(columnName, function, pivotValues, columnNamePolicy));
+        final ColumnNamePolicy columnNamePolicy = ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy()
+            .getStringValue());
+        PivotParameters pivotParameters = new PivotParameters(sqlQuery, groupByColumns, pivotElements,
+            aggregationValues, (columnName, function, pivotValues) -> createColumnName(columnName, function,
+                pivotValues, columnNamePolicy));
 
-        return dbSession.getDialect().dataManipulation().createPivotStatement(pivotParameters,
-            dbSession.getDialectParameters());
+        final DBAgent agent = dbSession.getAgent();
+        return agent.getDialect().dataManipulation().createPivotStatement(pivotParameters, agent
+            .getDialectParameters());
     }
 
     private void handleProgress(final ExecutionMonitor exec, final double progress, final String message)
@@ -273,27 +276,28 @@ final class DBPivotNodeModel extends DBNodeModel {
         final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
         final DBTableSpec dbTableSpec = data.getDBTableSpec();
         final SQLQuery sqlQuery = data.getQuery();
-        final DBReader dbReader = dbSession.getDBReader();
+        final DBAgent agent = dbSession.getAgent();
+        final DBReader dbReader = agent.getDBReader();
 
         final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
         final ExecutionMonitor subExec = exec.createSubProgress(0.7);
         final List<String> pivotColumns = m_config.getPivotCols().getIncludeList();
         int counter = 1;
         int listSize = pivotColumns.size();
-        final DBSQLDialect.DataManipulationLanguage dmlDialect = dbSession.getDialect().dataManipulation();
-        final DBSQLDialectParameters dialectParameters = dbSession.getDialectParameters();
+        final DBSQLDialect.DataManipulationLanguage dmlDialect = agent.getDialect().dataManipulation();
+        final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
         for (String pivotColumn : pivotColumns) {
             subExec.setProgress(counter / (double)listSize, "Fetching unique values for column " + pivotColumn
                 + ". There are " + (listSize - counter) + " columns left.");
 
-            final SQLQuery valueQuery =
-                dmlDialect.createDistinctSelectFromQuery(sqlQuery, dialectParameters, pivotColumn);
+            final SQLQuery valueQuery = dmlDialect.createDistinctSelectFromQuery(sqlQuery, dialectParameters,
+                pivotColumn);
 
-            final DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
+            final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
 
-            final DB2KNIMETypeConverterFactory db2KnimeConverter = Arrays.stream(dbTableSpec.getColumns())
-                .filter(c -> pivotColumn.equals(c.getName())).map(DBColumn::getColumnType)
-                .map(typeConverterRegistry::getDB2KnimeDefaultConverter).findFirst().get();
+            final DB2KNIMETypeConverterFactory db2KnimeConverter = Arrays.stream(dbTableSpec.getColumns()).filter(
+                c -> pivotColumn.equals(c.getName())).map(DBColumn::getColumnType).map(
+                    typeConverterRegistry::getDB2KnimeDefaultConverter).findFirst().get();
 
             DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
 

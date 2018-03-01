@@ -142,7 +142,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
         if (spec instanceof DBSessionPortObjectSpec) {
             final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)spec;
             final DBSession dbSession = dbSpec.getDBSession();
-            final DBMetadataProvider metadataProvider = dbSession.getDBMetadataProvider();
+            final DBMetadataProvider metadataProvider = dbSession.getAgent().getDBMetadataProvider();
             updateMetadataProviderAndTypeConverterUtil(metadataProvider);
         } else {
             updateMetadataProviderAndTypeConverterUtil(null);

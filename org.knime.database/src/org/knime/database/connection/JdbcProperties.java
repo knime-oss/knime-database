@@ -91,8 +91,8 @@ public class JdbcProperties {
     }
 
     /**
-     * Get JDBC properties as {@link Map}<String, String>
-     * 
+     * Get JDBC properties as {@link Map Map&lt;String, String&gt;}
+     *
      * @return {@link Map} representation of JDBC {@link Properties}
      */
     @SuppressWarnings({"unchecked", "rawtypes"})

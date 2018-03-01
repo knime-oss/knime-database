@@ -34,8 +34,8 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.JdbcProperties;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.impl.DBDriverSearchTree;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -117,7 +117,7 @@ public class DBDriverSearchTreeTest {
 
     private DBDriverWrapper createDriverWrapper(final String name, final Version version, final String driverClass, final DBType dbType) {
         final JdbcProperties jdbcProperties = new JdbcProperties(new Properties());
-        return new DBDriverWrapper(new DBDriverDefinition(name, version, driverClass, dbType, ""), m_dummyDriverMock, KNIMEDBProperties.DEFAULT_PROPERTIES,
+        return new DBDriverWrapper(new DBDriverDefinition(name, version, driverClass, dbType, ""), m_dummyDriverMock, DBConnectionManager.getAttributes(),
             jdbcProperties, new URLTemplates());
     }
 

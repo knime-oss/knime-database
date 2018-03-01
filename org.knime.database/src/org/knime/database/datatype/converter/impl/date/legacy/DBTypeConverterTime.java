@@ -60,7 +60,7 @@ import java.util.TimeZone;
 
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.date.DateAndTimeCell;
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.DataConverterFactory;
@@ -77,7 +77,7 @@ public final class DBTypeConverterTime
     /** Factory for the parent class. */
     public static final class Factory implements DataConverterFactory {
 
-    /** Default instance. */
+        /** Default instance. */
         private static final DBTypeConverterTime INSTANCE = new DBTypeConverterTime(TimeZone.getDefault());
 
         @Override
@@ -105,7 +105,7 @@ public final class DBTypeConverterTime
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties,
+    public DB2KNIMETypeConverter getConverter(final AttributeValueRepository attributeValues,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
         //FIXME
         // return new DBTypeConverterTime(properties.getTimeZone());

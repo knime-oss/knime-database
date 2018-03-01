@@ -53,7 +53,6 @@ import java.util.Map;
 
 import org.knime.core.util.Version;
 import org.knime.database.DBTypeProvider;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionProperties;
@@ -92,11 +91,6 @@ public interface DBSessionInformation extends DBTypeProvider {
      * @return the {@link DBConnectionProperties}
      */
     DBConnectionProperties getConnectionParameter();
-
-    /**
-     * @return the {@link KNIMEDBProperties}
-     */
-    KNIMEDBProperties getKNIMEDBProperties();
 
     /**
      * @return the {@link JdbcProperties}

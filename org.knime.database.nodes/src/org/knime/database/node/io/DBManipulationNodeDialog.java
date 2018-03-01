@@ -70,6 +70,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
 import org.knime.database.node.component.typeconverter.TypeConverterDialogComponent;
 import org.knime.database.node.component.typeconverter.TypeConverterHelper;
@@ -174,8 +175,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
-        if (isClassNotEqual(specs[0], DataTableSpec.class)
-            || isClassNotEqual(specs[1], DBSessionPortObjectSpec.class)) {
+        if (isClassNotEqual(specs[0], DataTableSpec.class) || isClassNotEqual(specs[1],
+            DBSessionPortObjectSpec.class)) {
             throw new NotConfigurableException("Wrong input port specifications");
         }
 
@@ -185,9 +186,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
             throw new NotConfigurableException("No input table or columns found");
         }
 
-        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)specs[1];
-        m_typeSelector.setDBTypeConverterRegistry(sessionSpec.getDBSession().getTypeConverterRegistry());
-
+        m_typeSelector.setDBTypeConverterRegistry(DefaultDBTypeConverterRegistry.getInstance());
         m_tableSelector.loadSettingsFrom(settings, specs);
 
         if (m_config.isWhereColumnsAllowed()) {

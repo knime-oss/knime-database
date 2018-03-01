@@ -48,7 +48,8 @@
  */
 package org.knime.database.driver;
 
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.connection.JdbcProperties;
 
 /**
@@ -58,10 +59,11 @@ import org.knime.database.connection.JdbcProperties;
 public interface DBDriverProperties {
 
     /**
+     * Gets the {@linkplain Attribute attributes} of this driver.
      *
-     * @return {@link KNIMEDBProperties} the KNIME specific properties
+     * @return an {@link AttributeCollection} with this driver's {@linkplain Attribute attributes}.
      */
-    KNIMEDBProperties getKNIMEDBProperties();
+    AttributeCollection getAttributes();
 
     /**
      *

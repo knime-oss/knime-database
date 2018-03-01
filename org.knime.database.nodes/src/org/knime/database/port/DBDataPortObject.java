@@ -81,10 +81,12 @@ import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 
@@ -278,8 +280,9 @@ public class DBDataPortObject extends DBSessionPortObject {
      */
     private DataTable getDataTable(final int cacheNoRows) {
         try {
-            final DBReader reader = getDBSession().getDBReader();
-            final DBTypeConverterRegistry typeConverterRegistry = getDBSession().getTypeConverterRegistry();
+            final DBAgent agent = getDBSession().getAgent();
+            final DBReader reader = agent.getDBReader();
+            final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
             final DBTableSpec dbTableSpec = getData().getDBTableSpec();
 
             final DB2KNIMETypeConverterFactory[] converterFactories = Arrays.stream(dbTableSpec.getColumns())

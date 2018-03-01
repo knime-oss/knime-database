@@ -55,7 +55,7 @@ package org.knime.database.agent;
 public interface DBAgentFactory extends DBAgentID {
 
     /**
-     * Factory method for the {@link: DBAgent} instantiating
+     * Factory method for the {@link DBAgent} instantiating
      *
      * @param agentParameters {@link DBAgentParameters}.
      * @return {@link DBAgent} instance.

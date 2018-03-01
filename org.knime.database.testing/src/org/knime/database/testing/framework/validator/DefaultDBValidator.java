@@ -16,7 +16,7 @@ import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.knime.core.node.NodeLogger;
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.testing.framework.DBValidator;
 
 /**
@@ -59,7 +59,7 @@ public class DefaultDBValidator implements DBValidator {
      */
     @Override
     public String getValidationQuery() {
-        return KNIMEDBProperties.DEFAULT_PROPERTIES.getValidateConnectionQuery().getQuery();
+        return DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
     }
 
     /**

@@ -60,7 +60,7 @@ public final class DBTestHelper {
     public static void createTable(final DBSession session, final DefaultDBTable table, final DBColumn... columns)
         throws CanceledExecutionException, SQLException {
         final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
-        session.getDBStructureManipulator().createTable(EXECUTION_MONITOR, tableParams);
+        session.getAgent().getDBStructureManipulator().createTable(EXECUTION_MONITOR, tableParams);
     }
 
     /**
@@ -78,7 +78,7 @@ public final class DBTestHelper {
         throws SQLException, CanceledExecutionException, ExecutionException {
         final InsertParameters insertParameters = new InsertParameters(10, true, rowInput, setColumns);
 
-        final DBWriter dbWriter = session.getDBWriter();
+        final DBWriter dbWriter = session.getAgent().getDBWriter();
         dbWriter.insert(EXECUTION_MONITOR, table, insertParameters);
     }
 

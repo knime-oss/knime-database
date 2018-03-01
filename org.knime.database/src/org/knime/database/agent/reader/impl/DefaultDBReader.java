@@ -29,10 +29,10 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
@@ -47,17 +47,18 @@ public class DefaultDBReader implements DBReader {
 
     private static final int DEFAULT_FETCH_SIZE = 10_000;
 
+    private final AttributeValueRepository m_attributeValues;
+
     private final ConnectionProvider m_connectionProvider;
 
-    private final KNIMEDBProperties m_knimeDBProperties;
-
     /**
-     * @param knimeDBProperties
      * @param connectionProvider
+     * @param attributeValues
      */
-    public DefaultDBReader(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimeDBProperties) {
+    public DefaultDBReader(final ConnectionProvider connectionProvider,
+        final AttributeValueRepository attributeValues) {
         m_connectionProvider = connectionProvider;
-        m_knimeDBProperties = knimeDBProperties;
+        m_attributeValues = attributeValues;
     }
 
     /**
@@ -108,7 +109,7 @@ public class DefaultDBReader implements DBReader {
 
         for (int i = 0; i < converterArrayLength; i++) {
             converterArray[i] =
-                converterFactories[i].getConverter(m_knimeDBProperties, blobFactory, resultSetMetaData, i + 1);
+                converterFactories[i].getConverter(m_attributeValues, blobFactory, resultSetMetaData, i + 1);
         }
 
         return converterArray;

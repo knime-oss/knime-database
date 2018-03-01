@@ -27,6 +27,7 @@ import org.knime.core.node.streamable.RowInput;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
@@ -78,13 +79,14 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final CreateTableParameters tableParameters = CreateTableParameters
                 .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
                 .build();
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            final DBAgent agent = session.getAgent();
+            final DBStructureManipulator structureManipulator = agent.getDBStructureManipulator();
             structureManipulator.createTable(executionMonitor, tableParameters);
 
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
             final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput(), new String[]{"userid", "username"});
 
-            final DBWriter dbWriter = session.getDBWriter();
+            final DBWriter dbWriter = agent.getDBWriter();
 
             // when
             dbWriter.insert(executionMonitor, table, insertParameters);
@@ -124,7 +126,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("user1", "");
             createTableAndInsertData(session, executionMonitor, table);
 
-            final DBWriter dbWriter = session.getDBWriter();
+            final DBWriter dbWriter = session.getAgent().getDBWriter();
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "update.csv");
             final UpdateParameters updateParameters =
                 new UpdateParameters(3, false, executeParameters.getRowInput(), new String[]{"username"}, new String[]{"userid"});
@@ -166,13 +168,14 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         final CreateTableParameters tableParameters = CreateTableParameters
             .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
             .build();
-        final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+        final DBAgent agent = session.getAgent();
+        final DBStructureManipulator structureManipulator = agent.getDBStructureManipulator();
         structureManipulator.createTable(executionMonitor, tableParameters);
 
         final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
         final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput(), new String[]{"userid", "username"});
 
-        final DBWriter dbWriter = session.getDBWriter();
+        final DBWriter dbWriter = agent.getDBWriter();
         dbWriter.insert(executionMonitor, table, insertParameters);
     }
 
@@ -186,7 +189,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             final DefaultDBTable table = new DefaultDBTable("user1", "");
             createTableAndInsertData(session, executionMonitor, table);
-            final DBWriter dbWriter = session.getDBWriter();
+            final DBWriter dbWriter = session.getAgent().getDBWriter();
 
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "delete.csv");
             final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowInput(), new String[]{"username", "userid"});
@@ -216,7 +219,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             final DefaultDBTable table = new DefaultDBTable("user1", "");
             createTableAndInsertData(session, executionMonitor, table);
-            final DBWriter dbWriter = session.getDBWriter();
+            final DBWriter dbWriter = session.getAgent().getDBWriter();
 
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "merge.csv");
             final MergeParameters mergeParameters =
@@ -244,14 +247,15 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt)
         throws CanceledExecutionException, SQLException, IOException {
 
-        final DBReader dbReader = session.getDBReader();
+        final DBAgent agent = session.getAgent();
+        final DBReader dbReader = agent.getDBReader();
 
         final String correctedStmt = DBType.MY_SQL.equals(getType()) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
 
         final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
         final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
-        final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
+        final DBMetaDataReader metaDataReader = agent.getDBMetaDataReader();
         final DBDataObject dbDataOBject = metaDataReader.getDBDataObject(executionMonitor, sqlQuery);
 
         final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();

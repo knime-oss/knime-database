@@ -64,7 +64,7 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.blob.BinaryObjectDataValue;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
 import org.knime.database.datatype.converter.impl.helper.AbstractBidirectionalDBTypeConverter;
 
@@ -93,7 +93,7 @@ public class DBTypeConverterBinary
      * {@inheritDoc}
      */
     @Override
-    public DB2KNIMETypeConverter getConverter(final KNIMEDBProperties properties,
+    public DB2KNIMETypeConverter getConverter(final AttributeValueRepository attributeValues,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
         return new DBTypeConverterBinary(cellFactory);
     }

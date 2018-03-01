@@ -24,10 +24,11 @@ import java.util.stream.IntStream;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverter;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 
 /**
  * This is a container for filling statements DBWriter.
@@ -36,9 +37,7 @@ import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
  */
 public class FillProperties {
 
-    private final DBTypeConverterRegistry m_typeConverterRegistry;
-
-    private final KNIMEDBProperties m_knimeDbProps;
+    private final AttributeValueRepository m_attributeValues;
 
     private final int[] m_columnMapping;
 
@@ -49,30 +48,24 @@ public class FillProperties {
     /**
      * Default Constructor for class ConverterProperties
      *
-     * @param typeConverterRegistry
-     * @param knimeDbProps
+     * @param attributeValues
      * @param rowInput
      */
-    public FillProperties(final DBTypeConverterRegistry typeConverterRegistry, final KNIMEDBProperties knimeDbProps,
-        final RowInput rowInput) {
-        this(typeConverterRegistry, knimeDbProps, rowInput, Optional.empty(), Optional.empty());
+    public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput) {
+        this(attributeValues, rowInput, Optional.empty(), Optional.empty());
     }
 
     /**
      * Constructor for class ConverterProperties.
      *
-     * @param typeConverterRegistry
-     * @param knimeDbProps
+     * @param attributeValues
      * @param rowInput
      * @param columns
      * @param converterFactories
      */
-    public FillProperties(final DBTypeConverterRegistry typeConverterRegistry, final KNIMEDBProperties knimeDbProps,
-        final RowInput rowInput, final Optional<String[]> columns,
-        final Optional<KNIME2DBTypeConverterFactory[]> converterFactories) {
-
-        m_typeConverterRegistry = typeConverterRegistry;
-        m_knimeDbProps = knimeDbProps;
+    public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput,
+        final Optional<String[]> columns, final Optional<KNIME2DBTypeConverterFactory[]> converterFactories) {
+        m_attributeValues = attributeValues;
         m_rowInput = rowInput;
         DataTableSpec dataTableSpec = m_rowInput.getDataTableSpec();
         m_columnMapping = columns.isPresent() ? getColumnsDataSpecMapping(columns.get(), dataTableSpec)
@@ -130,7 +123,7 @@ public class FillProperties {
         KNIME2DBTypeConverter[] converters = new KNIME2DBTypeConverter[columnLength];
         for (int i = 0; i < columnLength; i++) {
             final DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
-            converters[i] = converterFactories[i].getConverter(m_knimeDbProps, cspec.getType());
+            converters[i] = converterFactories[i].getConverter(m_attributeValues, cspec.getType());
         }
         return converters;
     }
@@ -140,9 +133,10 @@ public class FillProperties {
 
         int columnMappingLength = columnMapping.length;
         KNIME2DBTypeConverterFactory[] converterFactories = new KNIME2DBTypeConverterFactory[columnMappingLength];
+        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         for (int i = 0; i < columnMappingLength; i++) {
             DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
-            converterFactories[i] = m_typeConverterRegistry.getConverters(cspec.getType())[0];
+            converterFactories[i] = typeConverterRegistry.getConverters(cspec.getType())[0];
         }
         return converterFactories;
     }

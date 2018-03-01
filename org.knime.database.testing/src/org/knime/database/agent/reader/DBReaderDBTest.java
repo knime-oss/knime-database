@@ -16,10 +16,11 @@ import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
-import org.knime.database.connection.DBConnectionManager;
+import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.session.DBSession;
@@ -38,6 +39,9 @@ public class DBReaderDBTest extends AbstractDBTest {
 
     @Mock
     private DBSession m_dbSession;
+
+    @Mock
+    private DBAgent m_agent;
 
     @Mock
     private ExecutionMonitor m_executionMonitor;
@@ -76,7 +80,7 @@ public class DBReaderDBTest extends AbstractDBTest {
 
         Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn, stringCellSarah);
 
-        final KNIMEDBProperties knimeDBProperties = new KNIMEDBProperties(10, "\"", new SQLQuery("SELECT 1"));
+        final AttributeValueRepository attributeValues = AttributeValueRepository.builder().build();
 
         final String initScript =
             "CREATE TABLE USER(username VARCHAR (256)); " + "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
@@ -84,13 +88,15 @@ public class DBReaderDBTest extends AbstractDBTest {
 
         Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(getDatabase().connect());
 
-        Mockito.when(m_dbSession.getDBReader()).thenReturn(new DefaultDBReader(m_dbConnectionManager, knimeDBProperties));
+        Mockito.when(m_dbSession.getAgent()).thenReturn(m_agent);
+
+        Mockito.when(m_agent.getDBReader()).thenReturn(new DefaultDBReader(m_dbConnectionManager, attributeValues));
 
         final SQLType sqlType = JDBCType.VARCHAR;
         Mockito.when(m_db2KNIMETypeConverterFactory.getSupportedSQLType()).thenReturn(sqlType);
 
         final DB2KNIMETypeConverterFactory[] db2KNIMETypeConverterFactories = {m_db2KNIMETypeConverterFactory};
-        final DBReader dbReader = m_dbSession.getDBReader();
+        final DBReader dbReader = m_agent.getDBReader();
         final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
         final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 

@@ -10,18 +10,17 @@ import static org.mockito.Mockito.when;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Collections;
 
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.structuremanipulator.DropTableParameters;
 import org.knime.database.agent.structuremanipulator.impl.DefaultDBStructureManipulator;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.dialect.CreateTableParameters;
@@ -59,9 +58,6 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     private TransactionHandler m_transactionHandler;
 
     @Mock
-    private KNIMEDBProperties m_knimedbProperties;
-
-    @Mock
     private ExecutionMonitor m_executionMonitor;
 
     @Mock
@@ -93,7 +89,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
         when(m_dialect.dataManipulation()).thenReturn(m_dmlDialect);
         m_parameters = new DropTableParameters(new DefaultDBTable("myTable"), false);
         final DBAgentParameters sessionParameters =
-            new DBAgentParameters(Collections.emptyMap(), m_connectionProvider, DBSQLDialect.NAME_DEFAULT, m_knimedbProperties, m_transactionHandler);
+            new DBAgentParameters(AttributeValueRepository.builder(), m_connectionProvider, DBSQLDialect.NAME_DEFAULT, m_transactionHandler);
         m_structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_dialect, m_dialectParameters);
     }
 

@@ -29,8 +29,6 @@ import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
 import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -57,8 +55,6 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 
     private DBSQLDialectParameters m_dialectParameters;
 
-    private DBTypeConverterRegistry m_typeRegistry;
-
     @Test
     public void canGetDBDataObject() throws Exception {
 
@@ -68,10 +64,9 @@ public class DefaultMetaDataReaderDBTest extends AbstractDBTest {
 
         m_dialect = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
         m_dialectParameters = new DBSQLDialectParameters(AttributeValueRepository.builder().withAttributeCollections(m_dialect.getAttributes()).build());
-        m_typeRegistry = DefaultDBTypeConverterRegistry.getInstance();
 
         // when
-        final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(getDatabase().connectionProvider(), m_dialect, m_dialectParameters, m_typeRegistry);
+        final DBMetaDataReader metaDataReader = new DefaultDBMetaDataReader(getDatabase().connectionProvider(), m_dialect, m_dialectParameters);
 
         final SQLQuery query = new SQLQuery("SELECT * FROM users");
         final DBDataObject actual = metaDataReader.getDBDataObject(m_executionMonitor, query);

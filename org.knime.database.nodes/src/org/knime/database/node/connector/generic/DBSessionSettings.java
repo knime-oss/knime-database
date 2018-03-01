@@ -80,8 +80,6 @@ public class DBSessionSettings {
 
     private static final String CONFIG_JDBC_PARAMETERS = "jdbc_parameters";
 
-    private static final String CONFIG_ADVANCED_PARAMETERS = "advanced_parameters";
-
     private static final String CONFIG_ATTRIBUTES = "attributes";
 
     private static final String KEY_DB_TYPE = "db_type";
@@ -101,8 +99,6 @@ public class DBSessionSettings {
     private String m_dbUrl;
 
     private final Map<String, String> m_jdbcProperties = new HashMap<>();
-
-    private final Map<String, String> m_advancedProperties = new HashMap<>();
 
     private final Map<String, Serializable> m_attributeValues = new HashMap<>();
 
@@ -207,25 +203,6 @@ public class DBSessionSettings {
     }
 
     /**
-     * Get advanced properties
-     *
-     * @return advanced properties as Map
-     */
-    public Map<String, String> getAdvancedProperties() {
-        return Collections.unmodifiableMap(m_advancedProperties);
-    }
-
-    /**
-     * Set advanced properties
-     *
-     * @param advancedProperties advanced properties as Map
-     */
-    public void setAdvancedProperties(final Map<String, String> advancedProperties) {
-        m_advancedProperties.clear();
-        m_advancedProperties.putAll(advancedProperties);
-    }
-
-    /**
      * Gets the stored {@linkplain Attribute attribute} values.
      *
      * @return an unmodifiable {@linkplain Map mapping} of {@linkplain Attribute attribute}
@@ -272,9 +249,6 @@ public class DBSessionSettings {
         final ConfigWO jdbcConfig = sessionInfoConfig.addConfig(CONFIG_JDBC_PARAMETERS);
         saveParameters(m_jdbcProperties, jdbcConfig);
 
-        final ConfigWO advancedConfig = sessionInfoConfig.addConfig(CONFIG_ADVANCED_PARAMETERS);
-        saveParameters(m_advancedProperties, advancedConfig);
-
         Attributes.saveAttributeValues(m_attributeValues, sessionInfoConfig.addConfig(CONFIG_ATTRIBUTES));
     }
 
@@ -299,12 +273,7 @@ public class DBSessionSettings {
         final ConfigRO jdbcConfig = sessionInfoConfig.getConfig(CONFIG_JDBC_PARAMETERS);
         final Map<String, String> jdbcProperties = new HashMap<>();
         loadParameters(jdbcProperties, jdbcConfig);
-        sessionSettings.setAdvancedProperties(jdbcProperties);
-
-        final ConfigRO advanvedConfig = sessionInfoConfig.getConfig(CONFIG_ADVANCED_PARAMETERS);
-        final Map<String, String> advancedProperties = new HashMap<>();
-        loadParameters(advancedProperties, advanvedConfig);
-        sessionSettings.setAdvancedProperties(advancedProperties);
+        sessionSettings.setJdbcProperties(jdbcProperties);
 
         sessionSettings.validate();
     }
@@ -334,10 +303,6 @@ public class DBSessionSettings {
         if (StringUtils.isBlank(dbUrl) || !isValidateUrl(dbUrl)) {
             throw new InvalidSettingsException("Please enter a valid URL.");
         }
-
-        if (m_advancedProperties.isEmpty()) {
-            throw new InvalidSettingsException("Please enter valid advanced properties.");
-        }
     }
 
     private boolean isValidateUrl(final String dbUrl) {
@@ -359,9 +324,6 @@ public class DBSessionSettings {
 
         final ConfigRO jdbcConfig = sessionInfoConfig.getConfig(CONFIG_JDBC_PARAMETERS);
         loadParameters(m_jdbcProperties, jdbcConfig);
-
-        final ConfigRO advancedConfig = sessionInfoConfig.getConfig(CONFIG_ADVANCED_PARAMETERS);
-        loadParameters(m_advancedProperties, advancedConfig);
 
         if (sessionInfoConfig.containsKey(CONFIG_ATTRIBUTES)) {
             Attributes.loadAttributeValues(m_attributeValues, sessionInfoConfig.getConfig(CONFIG_ATTRIBUTES));

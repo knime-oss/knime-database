@@ -48,11 +48,9 @@
  */
 package org.knime.database.agent;
 
-import java.io.Serializable;
-import java.util.Map;
 import java.util.Objects;
 
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.transaction.TransactionHandler;
 
@@ -62,38 +60,35 @@ import org.knime.database.connection.transaction.TransactionHandler;
  */
 public class DBAgentParameters {
 
-    private final Map<String, ? extends Serializable> m_attributeValues;
+    private final AttributeValueRepository.Builder m_attributeValueRepositoryBuilder;
 
     private final ConnectionProvider m_connectionProvider;
 
     private final String m_dialectName;
 
-    private final KNIMEDBProperties m_knimedbProperties;
-
     private final TransactionHandler m_transactionHandler;
 
     /**
-     * @param attributeValues {@link Map}
+     * @param attributeValueRepositoryBuilder {@link AttributeValueRepository.Builder}
      * @param connectionProvider {@link ConnectionProvider}
      * @param dialectName {@link String}
-     * @param knimedbProperties {@link KNIMEDBProperties}
      * @param transactionHandler {@link TransactionHandler}
      */
-    public DBAgentParameters(final Map<String, ? extends Serializable> attributeValues,
+    public DBAgentParameters(final AttributeValueRepository.Builder attributeValueRepositoryBuilder,
         final ConnectionProvider connectionProvider, final String dialectName,
-        final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler) {
-        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+        final TransactionHandler transactionHandler) {
+        m_attributeValueRepositoryBuilder =
+            Objects.requireNonNull(attributeValueRepositoryBuilder, "attributeValueRepositoryBuilder");
         m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
         m_dialectName = Objects.requireNonNull(dialectName, "dialectName");
-        m_knimedbProperties = Objects.requireNonNull(knimedbProperties, "knimedbProperties");
         m_transactionHandler = Objects.requireNonNull(transactionHandler, "transactionHandler");
     }
 
     /**
-     * @return the attribute values.
+     * @return the attribute value repository builder.
      */
-    public Map<String, ? extends Serializable> getAttributeValues() {
-        return m_attributeValues;
+    public AttributeValueRepository.Builder getAttributeValueRepositoryBuilder() {
+        return m_attributeValueRepositoryBuilder;
     }
 
     /**
@@ -108,13 +103,6 @@ public class DBAgentParameters {
      */
     public String getDialectName() {
         return m_dialectName;
-    }
-
-    /**
-     * @return the KNIME database properties.
-     */
-    public KNIMEDBProperties getKnimedbProperties() {
-        return m_knimedbProperties;
     }
 
     /**

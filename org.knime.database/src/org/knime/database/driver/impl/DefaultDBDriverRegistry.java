@@ -67,7 +67,7 @@ import org.eclipse.core.runtime.Platform;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverLocator;
@@ -147,7 +147,7 @@ public final class DefaultDBDriverRegistry implements DBDriverRegistry {
         final String name = driverLocator.getDriverName();
         final String driverClassName = driverLocator.getDriverClassName();
         final DBType dbType = driverLocator.getDBType();
-        final KNIMEDBProperties knimedbProperties = driverLocator.getKNIMEDBProperties();
+        final AttributeCollection attributes = driverLocator.getAttributes();
         final JdbcProperties jdbcProperties = driverLocator.getJdbcProperties();
         final URLTemplates urlTemplates = driverLocator.getURLTemplates();
 
@@ -156,7 +156,7 @@ public final class DefaultDBDriverRegistry implements DBDriverRegistry {
         Version version = new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0);
 
         DBDriverDefinition driverDefinition = new DBDriverDefinition(name, version, driverClassName, dbType, "");
-        return new DBDriverWrapper(driverDefinition, driver, knimedbProperties, jdbcProperties, urlTemplates);
+        return new DBDriverWrapper(driverDefinition, driver, attributes, jdbcProperties, urlTemplates);
     }
 
     /**

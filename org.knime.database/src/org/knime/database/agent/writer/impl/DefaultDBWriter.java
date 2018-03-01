@@ -28,7 +28,6 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DeleteParameters;
@@ -37,9 +36,9 @@ import org.knime.database.agent.writer.MergeParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -57,41 +56,34 @@ public class DefaultDBWriter implements DBWriter {
 
     private final DBSQLDialectParameters m_dialectParameters;
 
-    private final DBTypeConverterRegistry m_typeConverterRegistry;
-
-    private final KNIMEDBProperties m_knimedbProps;
+    private final AttributeValueRepository m_attributeValues;
 
     private final DefaultDatabaseWriterExecutor m_writerExecutor;
 
     /**
      * @param connectionProvider
-     * @param knimedbProperties
-     * @param typeConverterRegistry
+     * @param attributeValues
      * @param dialect the {@link DBSQLDialect} to use for statement creation.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry typeConverterRegistry, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters) {
+    public DefaultDBWriter(final ConnectionProvider connectionProvider, final AttributeValueRepository attributeValues,
+        final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters) {
 
-        this(connectionProvider, knimedbProperties, typeConverterRegistry, dialect, dialectParameters,
-            new DefaultDatabaseWriterExecutor());
+        this(connectionProvider, attributeValues, dialect, dialectParameters, new DefaultDatabaseWriterExecutor());
     }
 
     /**
      * @param connectionProvider
-     * @param knimedbProperties
-     * @param typeConverterRegistry
+     * @param attributeValues
      * @param dialect the {@link DBSQLDialect} to use for statement creation.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param writerExecutor
      */
-    public DefaultDBWriter(final ConnectionProvider connectionProvider, final KNIMEDBProperties knimedbProperties,
-        final DBTypeConverterRegistry typeConverterRegistry, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters, final DefaultDatabaseWriterExecutor writerExecutor) {
+    public DefaultDBWriter(final ConnectionProvider connectionProvider, final AttributeValueRepository attributeValues,
+        final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters,
+        final DefaultDatabaseWriterExecutor writerExecutor) {
         m_connectionProvider = connectionProvider;
-        m_knimedbProps = knimedbProperties;
-        m_typeConverterRegistry = typeConverterRegistry;
+        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
         m_dialect = Objects.requireNonNull(dialect, "dialect");
         m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
         m_writerExecutor = writerExecutor;
@@ -104,7 +96,7 @@ public class DefaultDBWriter implements DBWriter {
      */
     protected FillProperties getFillProperties(final RowInput rowInput,
         final KNIME2DBTypeConverterFactory[] converterFactories) {
-        return new FillProperties(m_typeConverterRegistry, m_knimedbProps, rowInput, Optional.empty(),
+        return new FillProperties(m_attributeValues, rowInput, Optional.empty(),
             Optional.ofNullable(converterFactories));
     }
 
@@ -116,7 +108,7 @@ public class DefaultDBWriter implements DBWriter {
      */
     protected FillProperties getFillProperties(final RowInput rowInput, final String[] columns,
         final KNIME2DBTypeConverterFactory[] converterFactories) {
-        return new FillProperties(m_typeConverterRegistry, m_knimedbProps, rowInput, Optional.ofNullable(columns),
+        return new FillProperties(m_attributeValues, rowInput, Optional.ofNullable(columns),
             Optional.ofNullable(converterFactories));
     }
 

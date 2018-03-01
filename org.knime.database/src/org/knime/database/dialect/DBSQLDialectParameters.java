@@ -72,7 +72,7 @@ public class DBSQLDialectParameters {
     /**
      * Constructs a {@link DBSQLDialectParameters} object.
      *
-     * @param attributeValues the settings {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
+     * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
      *            values}.
      * @throws NullPointerException if {@code properties} is {@code null}.
      */

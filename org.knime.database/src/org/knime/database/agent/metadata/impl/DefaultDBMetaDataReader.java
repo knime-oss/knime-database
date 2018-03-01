@@ -39,6 +39,7 @@ import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.DBColumn;
@@ -56,20 +57,16 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
 
     private final DBSQLDialectParameters m_dialectParameters;
 
-    private final DBTypeConverterRegistry m_typeConverter;
-
     /**
      * @param connectionProvider
      * @param dialect the {@link DBSQLDialect} to use for statement creation.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
-     * @param typeConverter
      */
     public DefaultDBMetaDataReader(final ConnectionProvider connectionProvider, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters, final DBTypeConverterRegistry typeConverter) {
+        final DBSQLDialectParameters dialectParameters) {
         m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
         m_dialect = Objects.requireNonNull(dialect, "dialect");
         m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
-        m_typeConverter = Objects.requireNonNull(typeConverter, "typeConverter");
     }
 
     @Override
@@ -105,6 +102,7 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
         final int columnCount = metaData.getColumnCount();
         final DBColumn[] dbCols = new DBColumn[columnCount];
         DataTableSpec spec = null;
+        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         for (int i = 0; i < columnCount; i++) {
             final int dbColIdx = i + 1;
             final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
@@ -113,7 +111,7 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
             final DB2KNIMETypeConverterFactory converter;
             if (converterFactories == null) {
                 //TODO decide if we using only the default
-                converter = m_typeConverter.getConverters(sqlType)[0];
+                converter = typeConverterRegistry.getConverters(sqlType)[0];
             } else {
                 converter = converterFactories[i];
             }

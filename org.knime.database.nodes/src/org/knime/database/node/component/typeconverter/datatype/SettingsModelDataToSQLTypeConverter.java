@@ -66,6 +66,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.node.component.typeconverter.SettingsModelTypeConverter;
 import org.knime.database.node.component.typeconverter.TypeConverterTableModel;
 import org.knime.database.node.component.typeconverter.TypeConverterTableRow;
@@ -142,10 +143,8 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
         }
 
         final DataTableSpec tableSpec = (DataTableSpec)specs[0];
-        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)specs[1];
-        final DBSession dbSession = sessionSpec.getDBSession();
 
-        DBTypeConverterRegistry typeConverterRegistry = dbSession.getTypeConverterRegistry();
+        DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         try {
             loadSettingsForModel(settings);
             validateLoadedData(tableSpec, typeConverterRegistry);

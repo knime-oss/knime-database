@@ -13,8 +13,8 @@ import java.sql.Statement;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.knime.database.KNIMEDBProperties;
-import org.knime.database.connection.impl.DefaultDBConnectionManager;
+import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.Database;
 
@@ -35,11 +35,12 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
         final Database<?> database = getDatabase();
         // given
         final DBConnectionProperties connectionProps = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
-        final KNIMEDBProperties knimedbProps = database.getDriver().getKNIMEDBProperties();
+        final AttributeValueRepository attributeValues =
+            AttributeValueRepository.builder().withAttributeCollections(database.getDriver().getAttributes()).build();
         final JdbcProperties jdbcProps = database.getDriver().getJdbcProperties();
 
         // when
-        try (DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, database.getDriver());
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionProps, attributeValues, jdbcProps, database.getDriver());
                 // then
                 Connection connection = connectionManager.getConnection()) {
             assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
@@ -52,10 +53,11 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
         final Database<?> database = getDatabase();
         // given
         final DBConnectionProperties connectionProps = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
-        final KNIMEDBProperties knimedbProps = database.getDriver().getKNIMEDBProperties();
+        final AttributeValueRepository attributeValues =
+            AttributeValueRepository.builder().withAttributeCollections(database.getDriver().getAttributes()).build();
         final JdbcProperties jdbcProps = database.getDriver().getJdbcProperties();
 
-        try (DBConnectionManager connectionManager = new DefaultDBConnectionManager(connectionProps, knimedbProps, jdbcProps, database.getDriver());
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionProps, attributeValues, jdbcProps, database.getDriver());
                 Connection connection = connectionManager.getConnection();
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery(getValidator().getValidationQuery());

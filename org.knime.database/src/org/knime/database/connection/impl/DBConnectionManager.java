@@ -50,11 +50,16 @@ package org.knime.database.connection.impl;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Objects;
+import java.util.Properties;
 
 import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
-import org.knime.database.KNIMEDBProperties;
-import org.knime.database.connection.DBConnectionManager;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
@@ -65,7 +70,34 @@ import org.knime.database.util.logger.DBLoggerHelper;
  *
  * @author Viktor Buria, KNIME.com
  */
-public class DefaultDBConnectionManager implements DBConnectionManager {
+public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
+    /**
+     * Attribute that contains the connection pool size.
+     */
+    public static final Attribute<Integer> ATTRIBUTE_POOL_SIZE;
+
+    /**
+     * Attribute that contains the query for validating that a connection is usable.
+     */
+    public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
+
+    /**
+     * The {@link AttributeCollection} {@linkplain #getAttributes() of} {@link DBConnectionManager}.
+     */
+    private static final AttributeCollection ATTRIBUTES;
+
+    private static final int DEFAULT_POOL_SIZE = 10;
+
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder();
+        ATTRIBUTE_POOL_SIZE = builder.add(Accessibility.EDITABLE, "knime.db.connection.pool_size", DEFAULT_POOL_SIZE,
+            "Connection pool size", "The size of the connection pool. [1,)");
+        ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, "knime.db.connection.validation_query",
+            "SELECT 0", "Connection validation query",
+            "The query to be executed for validating that a connection is ready for use."
+                + " Only errors are checked, not result is required.");
+        ATTRIBUTES = builder.build();
+    }
 
     private static final int DEFAULT_VALIDATION_INTERVAL = 30_000;
 
@@ -77,9 +109,18 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
 
     private static final int DEFAULT_REMOVE_ABANDONED_TIMEOUT_IN_SEC = 60;
 
+    /**
+     * Gets the {@linkplain Attribute attributes} of {@link DBConnectionManager}.
+     *
+     * @return an {@link AttributeCollection} with the {@linkplain Attribute attributes} of {@link DBConnectionManager}.
+     */
+    public static AttributeCollection getAttributes() {
+        return ATTRIBUTES;
+    }
+
     private final DBConnectionProperties m_connectionProps;
 
-    private final KNIMEDBProperties m_knimeProps;
+    private final AttributeValueRepository m_attributeValues;
 
     private final JdbcProperties m_jdbcProps;
 
@@ -87,11 +128,22 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
 
     private final DataSource m_dataSource;
 
-    public DefaultDBConnectionManager(final DBConnectionProperties connectionProps, final KNIMEDBProperties knimeProps,
-        final JdbcProperties jdbcProps, final DBDriverWrapper driverWrapper) {
-        m_connectionProps = connectionProps;
-        m_knimeProps = knimeProps;
-        m_jdbcProps = jdbcProps;
+    /**
+     * Constructs a {@link DBConnectionManager} object.
+     *
+     * @param connectionProperties the {@linkplain Properties properties} that describe the crucial connection
+     *            parameters.
+     * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
+     *            values}.
+     * @param jdbcProperties the JDBC-specific properties.
+     * @param driverWrapper
+     */
+    public DBConnectionManager(final DBConnectionProperties connectionProperties,
+        final AttributeValueRepository attributeValues, final JdbcProperties jdbcProperties,
+        final DBDriverWrapper driverWrapper) {
+        m_connectionProps = connectionProperties;
+        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+        m_jdbcProps = jdbcProperties;
         m_driverWrapper = driverWrapper;
         try (AutoSetContextClassLoader setContextClassLoader =
             new AutoSetContextClassLoader(driverWrapper.getClassLoader())) {
@@ -110,13 +162,13 @@ public class DefaultDBConnectionManager implements DBConnectionManager {
         properties.setJmxEnabled(false);
         properties.setTestWhileIdle(false);
         properties.setTestOnBorrow(true);
-        properties.setValidationQuery(m_knimeProps.getValidateConnectionQuery().getQuery());
+        properties.setValidationQuery(m_attributeValues.get(ATTRIBUTE_VALIDATION_QUERY));
         //orElseGet( "SELECT 1")
         properties.setTestOnReturn(false);
         properties.setValidationInterval(DEFAULT_VALIDATION_INTERVAL);
         properties.setTimeBetweenEvictionRunsMillis(DEFAULT_TIME_BETWEEN_EVICTION_RUNS);
-        properties.setMaxActive(m_knimeProps.getConnectionPoolSize());
-        properties.setMaxIdle(m_knimeProps.getConnectionPoolSize());
+        properties.setMaxActive(m_attributeValues.get(ATTRIBUTE_POOL_SIZE));
+        properties.setMaxIdle(m_attributeValues.get(ATTRIBUTE_POOL_SIZE));
         properties.setInitialSize(1);
         properties.setMaxWait(DEFAULT_MAX_WAIT);
         properties.setRemoveAbandonedTimeout(DEFAULT_REMOVE_ABANDONED_TIMEOUT_IN_SEC);

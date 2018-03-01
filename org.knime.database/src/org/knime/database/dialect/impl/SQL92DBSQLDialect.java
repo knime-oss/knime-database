@@ -88,11 +88,6 @@ import org.knime.database.util.TriFunction;
 public class SQL92DBSQLDialect
     implements DBSQLDialect, DBSQLDialect.DataDefinitionLanguage, DBSQLDialect.DataManipulationLanguage {
     /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
-     */
-    public static final AttributeCollection ATTRIBUTES;
-
-    /**
      * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
      * {@code CREATE TABLE} statements.
      */
@@ -146,6 +141,11 @@ public class SQL92DBSQLDialect
      * table reference expressions.
      */
     public static final Attribute<String> ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD;
+
+    /**
+     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     */
+    public static final AttributeCollection ATTRIBUTES;
 
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder();

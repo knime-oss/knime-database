@@ -23,11 +23,11 @@ import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 import java.util.Properties;
 
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.connection.JdbcProperties;
+import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
-import org.knime.database.extension.AbstractDriverLocator;
 
 /**
  * This class contains a MySQL driver definition. The definition will be used by Eclipse extensions API to create a
@@ -41,7 +41,7 @@ public class MySQLDriverLocator extends AbstractDriverLocator {
      * Default Constructor.
      */
     public MySQLDriverLocator() {
-        super(KNIMEDBProperties.MYSQL_DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
+        super(DBConnectionManager.getAttributes(), new JdbcProperties(new Properties()));
     }
 
     @Override

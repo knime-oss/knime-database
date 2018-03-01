@@ -3,7 +3,7 @@ package org.knime.database.testing.framework.validator;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.extension.oracle.driver.AbstractOracleDriverLocator;
 
 /**
  *
@@ -26,7 +26,7 @@ public class OracleDBValidator extends DefaultDBValidator {
      */
     @Override
     public String getValidationQuery() {
-        return KNIMEDBProperties.ORACLE_DEFAULT_PROPERTIES.getValidateConnectionQuery().getQuery();
+        return AbstractOracleDriverLocator.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
     }
 
 }

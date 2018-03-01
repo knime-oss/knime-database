@@ -70,8 +70,10 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.groupby.GroupByParameters;
@@ -129,7 +131,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBSession session = dbSpec.getDBSession();
 
         final DBAggregationFunctionProvider functionProvider =
-            new DBAggregationFunctionProvider(session.getAggregationFunctions());
+            new DBAggregationFunctionProvider(session.getAgent().getAggregationFunctions());
 
         final List<String> includedGroupByCols = m_config.getGroupByCols().getIncludeList();
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
@@ -171,7 +173,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         throws CanceledExecutionException, Exception {
         handleProgress(exec, STAGE_RETRIEVING_METADATA, "Retrieving metadata from database.");
         final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
-        final DBDataPortObjectSpec spec = createDbOutSpec((DBDataPortObjectSpec)dbObject.getSpec(), exec, false);
+        final DBDataPortObjectSpec spec = createDbOutSpec(dbObject.getSpec(), exec, false);
         final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
         return new PortObject[]{outObject};
     }
@@ -198,8 +200,9 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBDataObject data = inSpec.getData();
 
         handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
+        final DBAgent agent = session.getAgent();
         final SQLQuery newQuery =
-            createQuery(data.getQuery(), session.getDialect().dataManipulation(), session.getDialectParameters());
+            createQuery(data.getQuery(), agent.getDialect().dataManipulation(), agent.getDialectParameters());
 
         handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
         final DBDataObject newData = getDBDataObject(inSpec, newQuery, checkRetrieveMetadata, exec);
@@ -241,7 +244,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         DBDataObject dbDataObject;
 
         try {
-            dbDataObject = session.getDBMetaDataReader().getDBDataObject(exec, query);
+            dbDataObject = session.getAgent().getDBMetaDataReader().getDBDataObject(exec, query);
         } catch (SQLException e) {
             if (!ignoreExceptions) {
                 throw new InvalidSettingsException("Error in automatically build sql statement: " + e.getMessage());
@@ -314,7 +317,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
     private DBDataObject createDBDataObject(final DBSession session, final DataTableSpec dataTableSpec,
         final SQLQuery query) {
 
-        final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
+        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         final DBColumn[] dbCols =
             dataTableSpec.stream().map(c -> getDBColumn(c, typeConverterRegistry)).toArray(DBColumn[]::new);
 

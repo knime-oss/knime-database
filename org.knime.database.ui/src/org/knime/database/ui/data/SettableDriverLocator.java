@@ -25,6 +25,7 @@ import java.util.Set;
 
 import org.knime.database.DBType;
 import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverLocator;
 import org.knime.database.driver.URLTemplates;
@@ -148,6 +149,10 @@ public class SettableDriverLocator implements DBDriverLocator {
     }
 
     @Override
+    public AttributeCollection getAttributes() {
+        return null;
+    }
+
     public KNIMEDBProperties getKNIMEDBProperties() {
         return m_knimedbProperties;
     }

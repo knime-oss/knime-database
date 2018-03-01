@@ -53,10 +53,9 @@ public class PostgresAgentFactory implements DBAgentFactory {
      */
     @Override
     public DBAgent createAgent(final DBAgentParameters agentParameters) {
-        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters)
-            .withWriter(arguments -> new DefaultDBWriter(arguments.getConnectionProvider(),
-                arguments.getKnimedbProperties(), arguments.getTypeConverterRegistry(), arguments.getDialect(),
-                arguments.getDialectParameters(), new PostgresDatabaseWriterExecutor()))
+        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters).withWriter(
+            arguments -> new DefaultDBWriter(arguments.getConnectionProvider(), arguments.getAttributeValues(),
+                arguments.getDialect(), arguments.getDialectParameters(), new PostgresDatabaseWriterExecutor()))
             .build();
     }
 

@@ -13,14 +13,15 @@ import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.JdbcProperties;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -64,8 +65,8 @@ public class DBSessionCreationDBTest extends AbstractParametrizedDBTest {
             assertThat(connectionProperties.getUserName(), is(database.getUser()));
             assertThat(connectionProperties.getPassword(), is(database.getPassword()));
 
-            final KNIMEDBProperties knimedbProperties = session.getKNIMEDBProperties();
-            assertThat(knimedbProperties, notNullValue());
+            final AttributeValueRepository attributeValues = session.getAgent().getAttributeValues();
+            assertThat(attributeValues, notNullValue());
 
             final JdbcProperties jdbcProperties = session.getJDBCProperties();
             assertThat(jdbcProperties, notNullValue());
@@ -77,30 +78,29 @@ public class DBSessionCreationDBTest extends AbstractParametrizedDBTest {
                 assertThat(connection, notNullValue());
                 assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
                 try (Statement statement = connection.createStatement()) {
-                    assertThat(statement.execute(knimedbProperties.getValidateConnectionQuery().getQuery()), is(Boolean.TRUE));
+                    assertThat(statement.execute(attributeValues.get(DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY)), is(Boolean.TRUE));
                 }
             }
 
             // DBAgent
 
-            final DBReader reader = session.getDBReader();
+            final DBAgent agent = session.getAgent();
+
+            final DBReader reader = agent.getDBReader();
             assertThat(reader, notNullValue());
 
-            final DBMetaDataReader metaDataReader = session.getDBMetaDataReader();
+            final DBMetaDataReader metaDataReader = agent.getDBMetaDataReader();
             assertThat(metaDataReader, Matchers.notNullValue());
 
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = agent.getDBStructureManipulator();
             assertThat(structureManipulator, Matchers.notNullValue());
 
-            final DBWriter writer = session.getDBWriter();
+            final DBWriter writer = agent.getDBWriter();
             assertThat(writer, Matchers.notNullValue());
 
-            assertThat(session.getDialect(), Matchers.notNullValue());
+            assertThat(agent.getDialect(), Matchers.notNullValue());
 
-            assertThat(session.getDialectParameters(), Matchers.notNullValue());
-
-            final DBTypeConverterRegistry typeConverterRegistry = session.getTypeConverterRegistry();
-            assertThat(typeConverterRegistry, Matchers.notNullValue());
+            assertThat(agent.getDialectParameters(), Matchers.notNullValue());
         }
     }
 

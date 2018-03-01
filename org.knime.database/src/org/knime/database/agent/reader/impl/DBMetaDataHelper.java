@@ -72,7 +72,7 @@ public final class DBMetaDataHelper {
     /**
      * @param rs
      * @param converterFactories
-     * @return @{link DataTableSpec}
+     * @return {@link DataTableSpec}
      * @throws SQLException
      */
     public static DataTableSpec createKNIMETableSpec(final ResultSetMetaData rs,

@@ -86,6 +86,8 @@ public interface DBSQLDialect {
             DBSQLDialectParameters dialectParameters);
 
         /**
+         * Creates a DROP TABLE statement.
+         *
          * @param schemaObject the {@link DBSchemaObject} that describes the table that should be deleted.
          * @param cascade <code>true</code> if the cascade option should be used
          * @param dialectParameters the dialect-specific parameters controlling statement creation.

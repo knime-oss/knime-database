@@ -23,6 +23,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.node.utility.tablecreator.util.AdditionalSQLStatementPanel;
 import org.knime.database.node.utility.tablecreator.util.ColumnsPanel;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
@@ -278,7 +279,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
 
         final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)specs[0];
         final DBSession dbSession = dbSpec.getDBSession();
-        final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
+        final DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         String dbType = dbSession.getDBType().getName();
 
         m_config.setDBTypeConverterRegistry(dbTypeConverterRegistry);

@@ -8,7 +8,6 @@ import static org.junit.Assert.assertThat;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
 
 import org.junit.Before;
@@ -17,7 +16,6 @@ import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
@@ -54,9 +52,6 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
     @Mock
-    private KNIMEDBProperties m_knimedbProperties;
-
-    @Mock
     private TransactionHandler m_transactionHandler;
 
     @Mock
@@ -69,13 +64,12 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Before
     public void setUp() {
         m_dialect = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
-        m_dialectParameters =
-            new DBSQLDialectParameters(AttributeValueRepository.builder().withAttributeCollections(m_dialect.getAttributes()).build());
+        m_dialectParameters = new DBSQLDialectParameters(AttributeValueRepository.builder().withAttributeCollections(m_dialect.getAttributes()).build());
     }
 
     private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
         final DBAgentParameters agentParameters =
-            new DBAgentParameters(Collections.emptyMap(), connectionProvider, DBSQLDialect.NAME_DEFAULT, m_knimedbProperties, m_transactionHandler);
+            new DBAgentParameters(AttributeValueRepository.builder(), connectionProvider, DBSQLDialect.NAME_DEFAULT, m_transactionHandler);
         return new DefaultDBStructureManipulator(agentParameters, m_dialect, m_dialectParameters);
     }
 

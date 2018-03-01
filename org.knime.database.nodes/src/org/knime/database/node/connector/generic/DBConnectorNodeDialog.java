@@ -91,13 +91,13 @@ import org.knime.core.node.util.StringHistory;
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.attribute.AttributeTablePanel;
 import org.knime.database.node.attribute.DisplayedAttributeRepository;
 import org.knime.database.node.attribute.DisplayedAttributeRepository.AttributeCollectionBinding;
 import org.knime.database.node.connector.generic.domain.DBDialectUI;
 import org.knime.database.node.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connector.generic.domain.DBTypeUI;
-import org.knime.database.node.connector.generic.model.AdvancedParametersTableModel;
 import org.knime.database.node.connector.generic.model.JdbcParametersTableModel;
 import org.knime.database.node.connector.generic.model.ParametersTableModel;
 
@@ -113,8 +113,6 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
     private static final String TAB_JDBC_PARAMETERS = "JDBC Parameters";
 
     private static final String TAB_ADVANCED = "Advanced";
-
-    private static final String TAB_ATTRIBUTES = "Attributes";
 
     private static final Insets PANEL_INSET = new Insets(0, 0, 4, 0);
 
@@ -148,10 +146,6 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     private final JButton m_removeButton = new JButton("Remove");
 
-    private final ParametersTableModel m_advancedParametersModel = new AdvancedParametersTableModel();
-
-    private final JTable m_advancedParametersTable = new JTable(m_advancedParametersModel);
-
     private final AttributeTablePanel m_attributesPanel;
 
     private final DBSessionSettings m_sessionSettings = new DBSessionSettings();
@@ -160,6 +154,8 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     private final AttributeCollectionBinding<DBSQLDialect> m_dialectAttributesBinding;
 
+    private final AttributeCollectionBinding<DBDriverWrapper> m_driverAttributesBinding;
+
     /**
      * Default Constructor
      */
@@ -167,12 +163,13 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         m_driver.setRenderer(new DriverComboBoxToolTipRenderer());
 
         addTab(TAB_CONNECTION_SETTINGS, createConnectionSettingsTab());
-        addTab(TAB_JDBC_PARAMETERS, createJDBCParametersTab());
-        addTab(TAB_ADVANCED, createAdvancedTab());
+        m_driverAttributesBinding = m_attributeRepository.bind(this::getSelectedDriver, driver -> driver == null ? null
+            : driver.getAttributes());
         m_dialectAttributesBinding = m_attributeRepository.bind(this::getSelectedDialect, dialect -> dialect == null
             ? null : dialect.getAttributes());
+        addTab(TAB_JDBC_PARAMETERS, createJDBCParametersTab());
         m_attributesPanel = createAttributesPanel();
-        addTab(TAB_ATTRIBUTES, m_attributesPanel);
+        addTab(TAB_ADVANCED, m_attributesPanel);
         registerActionListeners();
     }
 
@@ -287,27 +284,18 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     //********************** Advanced Tab **********************
 
-    private JPanel createAdvancedTab() {
-        final JPanel panel = new JPanel(new BorderLayout());
-
-        m_advancedParametersTable.setPreferredScrollableViewportSize(new Dimension(300, 200));
-        m_advancedParametersTable.setFillsViewportHeight(true);
-
-        final JScrollPane scrollPane = new JScrollPane(m_advancedParametersTable);
-        panel.add(scrollPane);
-
-        return panel;
+    private AttributeTablePanel createAttributesPanel() {
+        return new AttributeTablePanel(m_dialectAttributesBinding, m_driverAttributesBinding);
     }
 
-    // Attributes Tab
-
-    private AttributeTablePanel createAttributesPanel() {
-        return new AttributeTablePanel(m_dialectAttributesBinding);
+    private DBDriverWrapper getSelectedDriver() {
+        final DBDriverUI driverUI = (DBDriverUI)m_driver.getSelectedItem();
+        return driverUI == null ? null : driverUI.getDriver();
     }
 
     private DBSQLDialect getSelectedDialect() {
-        final DBDialectUI dbDialectUI = (DBDialectUI)m_dialect.getSelectedItem();
-        return dbDialectUI == null ? null : dbDialectUI.getDialect();
+        final DBDialectUI dialectUI = (DBDialectUI)m_dialect.getSelectedItem();
+        return dialectUI == null ? null : dialectUI.getDialect();
     }
 
     //********************** Action Listeners **********************
@@ -331,7 +319,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
             m_driver.setToolTipText(driverUI.getToolTip());
             refreshDBUrls(driverUI);
             refreshJdbcParametersTable(driverUI);
-            refreshAdvancedParametersTable(driverUI);
+            m_driverAttributesBinding.update();
         });
     }
 
@@ -397,10 +385,6 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         m_jdbcParametersModel.setData(driverUI.getJdbcParameters());
     }
 
-    private void refreshAdvancedParametersTable(final DBDriverUI driverUI) {
-        m_advancedParametersModel.setData(driverUI.getAdvancedParameters());
-    }
-
     //********************** Save / Load Settings **********************
 
     /**
@@ -423,9 +407,6 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
         stopTableCellEditing(m_jdbcParametersTable);
         m_sessionSettings.setJdbcProperties(validateTableValues(m_jdbcParametersModel.getData(), TAB_JDBC_PARAMETERS));
-
-        stopTableCellEditing(m_advancedParametersTable);
-        m_sessionSettings.setAdvancedProperties(validateTableValues(m_advancedParametersModel.getData(), TAB_ADVANCED));
 
         if (!m_attributesPanel.stopTableCellEditing()) {
             throw new InvalidSettingsException("Not all attribute values are valid.");
@@ -510,12 +491,6 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
             final Map<String, String> jdbcParameters = m_sessionSettings.getJdbcProperties();
             if (!jdbcParameters.isEmpty()) {
                 m_jdbcParametersModel.setData(jdbcParameters);
-            }
-
-            // Advanced Properties
-            final Map<String, String> advancedParameters = m_sessionSettings.getAdvancedProperties();
-            if (!advancedParameters.isEmpty()) {
-                m_advancedParametersModel.setData(advancedParameters);
             }
 
             // Attributes

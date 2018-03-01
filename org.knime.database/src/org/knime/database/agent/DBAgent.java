@@ -53,7 +53,8 @@ import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
@@ -64,7 +65,6 @@ import org.knime.database.function.aggregation.DBAggregationFunctionSet;
  * @author Tobias Koetter, KNIME
  */
 public interface DBAgent extends DBAgentID {
-
     /**
      * @return the {@link DBMetaDataReader} that provides methods to retrieve database and query meta data from the DB
      */
@@ -104,13 +104,14 @@ public interface DBAgent extends DBAgentID {
     DBSQLDialectParameters getDialectParameters();
 
     /**
-     * @return the {@link DBTypeConverterRegistry} which provides converters to convert between DB and KNIME data types
-     */
-    DBTypeConverterRegistry getTypeConverterRegistry();
-
-    /**
      * @return the {@link DBAggregationFunctionSet} for the database.
      */
     DBAggregationFunctionSet getAggregationFunctions();
 
+    /**
+     * Gets the settings {@linkplain Attribute attribute} {@linkplain AttributeValueRepository values}.
+     *
+     * @return a {@linkplain AttributeValueRepository repository} of {@linkplain Attribute attribute} values.
+     */
+    AttributeValueRepository getAttributeValues();
 }

@@ -36,14 +36,12 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.writer.impl.DefaultDMLStatusSender;
 import org.knime.database.agent.writer.impl.DefaultDatabaseWriterExecutor;
 import org.knime.database.agent.writer.impl.ExecutionData;
 import org.knime.database.agent.writer.impl.FillProperties;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
@@ -71,7 +69,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
     private FillProperties m_fillProperties;
 
-    private KNIMEDBProperties m_knimeDbProps;
+    private AttributeValueRepository m_attributeValues;
 
     private ExecutionMonitor m_executionMonitor;
 
@@ -84,7 +82,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
         Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
 
-        m_knimeDbProps = new KNIMEDBProperties(1, "", new SQLQuery("SELECT"));
+        m_attributeValues = AttributeValueRepository.builder().build();
         m_executionMonitor = new ExecutionMonitor();
     }
 
@@ -102,8 +100,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         m_executionData =
             new ExecutionData(m_connection, m_executionMonitor, 1, false, new SQLQuery("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"));
 
-        final DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
+        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput);
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
@@ -130,8 +127,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         initCommonParameters(dataTableFromCSV);
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-        final DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
+        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput);
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
@@ -163,8 +159,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         initCommonParameters(dataTableFromCSV);
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
 
-        final DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        m_fillProperties = new FillProperties(dbTypeConverterRegistry, m_knimeDbProps, m_rowInput);
+        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput);
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 

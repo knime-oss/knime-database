@@ -675,7 +675,7 @@ public class SQL92DBSQLDialect
             final String identifier = delimitIdentifier("P_" + idx, dialectParameters);
 
             innerStatement.append("(SELECT ").append(columnsGroupBy).append(aggregationValueBuilder).append(" FROM (")
-                .append(query).append(") A WHERE ").append(pivotData.getQuery());
+                .append(query).append(") A WHERE ").append(pivotData.getWhereClauseCondition());
 
             if (columnsGroupByOperator.length() > 0) {
                 innerStatement.append(" GROUP BY ").append(columnsGroupByOperator);
@@ -719,8 +719,9 @@ public class SQL92DBSQLDialect
                 } else {
                     separate = true;
                 }
-                caseStatement.append(aggMethod.getSQLFragment4SubQuery("T", "CASE WHEN " + pivotData.getQuery()
-                    + " THEN " + delimitIdentifier(columnName, dialectParameters) + " END", this, dialectParameters));
+                caseStatement.append(
+                    aggMethod.getSQLFragment4SubQuery("T", "CASE WHEN " + pivotData.getWhereClauseCondition() + " THEN "
+                        + delimitIdentifier(columnName, dialectParameters) + " END", this, dialectParameters));
                 caseStatement.append(" ");
                 caseStatement.append(delimitIdentifier(
                     columnNameCreator.apply(columnName, aggMethod, pivotData.getValues()), dialectParameters));

@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,25 +44,61 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Nov 14, 2017 (Viktor_Buria): created
+ *   Mar 6, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.connector.generic.model;
+package org.knime.database.node.component.attribute;
+
+import java.util.Objects;
+import java.util.Properties;
+
+import org.knime.database.attribute.Attribute;
+import org.knime.database.node.component.PropertiesTablePanel;
 
 /**
- * Table Model for the JDBC parameters tab
+ * Panel for displaying the {@link Properties} data of an {@link Attribute} and, if editable, for allowing the addition
+ * and removal or rows.
  *
- * @author Viktor Buria, KNIME
+ * @author Noemi Balassa
  */
-public class JdbcParametersTableModel extends AbstractParametersTableModel {
+public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
+    private static final long serialVersionUID = 2640051004116730787L;
 
-    private static final long serialVersionUID = -3559788508352972648L;
+    private final Attribute<Properties> m_attribute;
 
     /**
-     * {@inheritDoc}
+     * Constructs a {@link PropertiesAttributeTablePanel}.
+     *
+     * @param attribute the {@link Attribute} object whose {@link Properties} data to display in the panel.
      */
-    @Override
-    public boolean isCellEditable(final int row, final int column) {
-        return true;
+    public PropertiesAttributeTablePanel(final Attribute<Properties> attribute) {
+        m_attribute = Objects.requireNonNull(attribute, "attribute");
+        restoreAttributeData();
     }
 
+    /**
+     * Constructs a {@link PropertiesAttributeTablePanel}.
+     *
+     * @param attribute the {@link Attribute} object whose {@link Properties} data to display in the panel.
+     * @param layout the {@linkplain Layout layout} of the panel.
+     */
+    public PropertiesAttributeTablePanel(final Attribute<Properties> attribute, final Layout layout) {
+        super(layout);
+        m_attribute = Objects.requireNonNull(attribute, "attribute");
+        restoreAttributeData();
+    }
+
+    @Override
+    public boolean stopTableCellEditing() {
+        return super.stopTableCellEditing() && (!m_attribute.isEditable() || updateAttributeData());
+    }
+
+    void restoreAttributeData() {
+        getTableModel().setProperties(m_attribute.getValue());
+    }
+
+    private boolean updateAttributeData() {
+        // TODO: Validate the data.
+        m_attribute.setValue(getTableModel().getProperties(), Attribute.InvalidValueAction.THROW_EXCEPTION);
+        return true;
+    }
 }

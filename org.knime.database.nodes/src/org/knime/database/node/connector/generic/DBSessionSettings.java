@@ -67,7 +67,7 @@ import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.impl.DefaultDBDriverRegistry;
-import org.knime.database.node.attribute.Attributes;
+import org.knime.database.node.component.attribute.Attributes;
 
 /**
  * Data Transfer Object to exchange settings between the DB Connector's dialog and the model entities
@@ -77,8 +77,6 @@ import org.knime.database.node.attribute.Attributes;
 public class DBSessionSettings {
 
     private static final String CONFIG_SESSION_INFO = "session_info";
-
-    private static final String CONFIG_JDBC_PARAMETERS = "jdbc_parameters";
 
     private static final String CONFIG_ATTRIBUTES = "attributes";
 
@@ -97,8 +95,6 @@ public class DBSessionSettings {
     private String m_driver;
 
     private String m_dbUrl;
-
-    private final Map<String, String> m_jdbcProperties = new HashMap<>();
 
     private final Map<String, Serializable> m_attributeValues = new HashMap<>();
 
@@ -184,25 +180,6 @@ public class DBSessionSettings {
     }
 
     /**
-     * Get JDBC driver properties
-     *
-     * @return JDBC driver properties as Map
-     */
-    public Map<String, String> getJdbcProperties() {
-        return Collections.unmodifiableMap(m_jdbcProperties);
-    }
-
-    /**
-     * Set JDBC driver properties
-     *
-     * @param jdbcProperties JDBC driver properties as Map
-     */
-    public void setJdbcProperties(final Map<String, String> jdbcProperties) {
-        m_jdbcProperties.clear();
-        m_jdbcProperties.putAll(jdbcProperties);
-    }
-
-    /**
      * Gets the stored {@linkplain Attribute attribute} values.
      *
      * @return an unmodifiable {@linkplain Map mapping} of {@linkplain Attribute attribute}
@@ -245,15 +222,7 @@ public class DBSessionSettings {
         sessionInfoConfig.addString(KEY_DB_DIALECT, m_dialect);
         sessionInfoConfig.addString(KEY_DB_DRIVER, m_driver);
         sessionInfoConfig.addString(KEY_DB_URL, m_dbUrl);
-
-        final ConfigWO jdbcConfig = sessionInfoConfig.addConfig(CONFIG_JDBC_PARAMETERS);
-        saveParameters(m_jdbcProperties, jdbcConfig);
-
         Attributes.saveAttributeValues(m_attributeValues, sessionInfoConfig.addConfig(CONFIG_ATTRIBUTES));
-    }
-
-    private void saveParameters(final Map<String, String> parameters, final ConfigWO config) {
-        parameters.forEach(config::addString);
     }
 
     /**
@@ -269,12 +238,6 @@ public class DBSessionSettings {
         sessionSettings.setDialect(sessionInfoConfig.getString(KEY_DB_DIALECT));
         sessionSettings.setDriver(sessionInfoConfig.getString(KEY_DB_DRIVER));
         sessionSettings.setDBUrl(sessionInfoConfig.getString(KEY_DB_URL));
-
-        final ConfigRO jdbcConfig = sessionInfoConfig.getConfig(CONFIG_JDBC_PARAMETERS);
-        final Map<String, String> jdbcProperties = new HashMap<>();
-        loadParameters(jdbcProperties, jdbcConfig);
-        sessionSettings.setJdbcProperties(jdbcProperties);
-
         sessionSettings.validate();
     }
 
@@ -303,6 +266,7 @@ public class DBSessionSettings {
         if (StringUtils.isBlank(dbUrl) || !isValidateUrl(dbUrl)) {
             throw new InvalidSettingsException("Please enter a valid URL.");
         }
+        // TODO: Validate attributes.
     }
 
     private boolean isValidateUrl(final String dbUrl) {
@@ -321,21 +285,8 @@ public class DBSessionSettings {
         m_dialect = sessionInfoConfig.getString(KEY_DB_DIALECT);
         m_driver = sessionInfoConfig.getString(KEY_DB_DRIVER);
         m_dbUrl = sessionInfoConfig.getString(KEY_DB_URL);
-
-        final ConfigRO jdbcConfig = sessionInfoConfig.getConfig(CONFIG_JDBC_PARAMETERS);
-        loadParameters(m_jdbcProperties, jdbcConfig);
-
         if (sessionInfoConfig.containsKey(CONFIG_ATTRIBUTES)) {
             Attributes.loadAttributeValues(m_attributeValues, sessionInfoConfig.getConfig(CONFIG_ATTRIBUTES));
         }
     }
-
-    private void loadParameters(final Map<String, String> parameters, final ConfigRO config)
-        throws InvalidSettingsException {
-        parameters.clear();
-        for (String key : config.keySet()) {
-            parameters.put(key, config.getString(key));
-        }
-    }
-
 }

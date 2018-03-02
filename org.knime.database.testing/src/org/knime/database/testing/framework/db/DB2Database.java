@@ -100,12 +100,17 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
     }
 
     public static class DB2DriverLocator extends AbstractDriverLocator {
+        public static final Attribute<Properties> ATTRIBUTE_JDBC_PROPERTIES;
+
         public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
 
         private static final AttributeCollection ATTRIBUTES;
 
         static {
             final AttributeCollection.Builder builder = AttributeCollection.builder(DBConnectionManager.getAttributes());
+            final Properties properties = new Properties();
+            properties.put("retrieveMessagesFromServerOnGetMessage", "true");
+            ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_JDBC_PROPERTIES, properties);
             ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "VALUES 0");
             ATTRIBUTES = builder.build();
         }

@@ -32,7 +32,6 @@ import java.util.Properties;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverWrapper;
@@ -107,9 +106,8 @@ public final class DBHelper {
     public static synchronized void registerDefaultDBSession() {
         final DBDriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
         final DBConnectionProperties connProperties = new DBConnectionProperties(DBHelper.JDBC_URL, "", "");
-        final JdbcProperties jdbcProperties = new JdbcProperties(Collections.emptyMap());
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new Version(1, 0, 0), SESSION_ID,
-            driverDefinition, connProperties, jdbcProperties, Collections.emptyMap());
+            driverDefinition, connProperties, Collections.emptyMap());
 
         DBSessionCache.getInstance().getOrCreate(sessionInfo);
     }

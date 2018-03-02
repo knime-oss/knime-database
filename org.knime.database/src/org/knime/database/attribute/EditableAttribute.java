@@ -55,7 +55,7 @@ import java.util.Optional;
 /**
  * Generic attribute that contains an immutable default and a mutable actual value.
  *
- * @author Noemi_Balassa
+ * @author Noemi Balassa
  * @param <T> the type of the attribute's immutable default and mutable value.
  */
 public class EditableAttribute<T extends Serializable> implements Attribute<T> {
@@ -212,6 +212,8 @@ public class EditableAttribute<T extends Serializable> implements Attribute<T> {
                 case SET_NON_NULL_TYPE_DEFAULT:
                     validValue = getNullReplacementValue();
                     break;
+                case THROW_EXCEPTION:
+                    throw new IllegalArgumentException("value is invalid.");
                 default:
                     throw new IllegalArgumentException("invalidValueAction = " + invalidValueAction);
             }

@@ -46,7 +46,7 @@
  * History
  *   Feb 14, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.attribute;
+package org.knime.database.node.component.attribute;
 
 import java.io.Serializable;
 import java.util.ArrayList;

@@ -61,7 +61,6 @@ import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverWrapper;
@@ -131,9 +130,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         final DBConnectionProperties connectionProperties = new DBConnectionProperties(m_sessionSettings.getDBUrl(),
             m_modelAuthentication.getUserName(getCredentialsProvider()), m_modelAuthentication.getPassword(
                 getCredentialsProvider()));
-        final JdbcProperties jdbcProperties = new JdbcProperties(m_sessionSettings.getJdbcProperties());
         return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionID, driver
-            .getDriverDefinition(), connectionProperties, jdbcProperties, m_sessionSettings.getAttributeValues());
+            .getDriverDefinition(), connectionProperties, m_sessionSettings.getAttributeValues());
     }
 
     /**

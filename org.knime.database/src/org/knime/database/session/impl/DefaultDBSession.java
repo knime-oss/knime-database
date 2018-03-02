@@ -103,7 +103,7 @@ public class DefaultDBSession implements CloseableDBSession {
         final AttributeValueRepository.Builder attributeValueRepositoryBuilder = AttributeValueRepository.builder()
             .withAttributeCollections(driverWrapper.getAttributes()).withMappings(sessionInfo.getAttributeValues());
         m_connectionManager = new DBConnectionManager(m_sessionInfo.getConnectionParameter(),
-            attributeValueRepositoryBuilder.build(), m_sessionInfo.getJDBCProperties(), driverWrapper);
+            attributeValueRepositoryBuilder.build(), driverWrapper);
 
         final TransactionHandler transactionHandler = new DefaultTransactionHandler();
 

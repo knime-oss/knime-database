@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,52 +44,72 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   17 но€б. 2017 г. (viktor): created
+ *   Mar 5, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.connector.generic.model;
+package org.knime.database.node.component;
 
-import java.util.Map;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.LayoutManager;
 
-import javax.swing.table.TableModel;
+import javax.swing.JPanel;
 
 /**
- * Provide an unified interface for the JDBC and the Advanced parameters tabs
+ * {@link JPanel} whose maximum height is always its preferred height.
  *
- * @author Viktor Buria, KNIME
+ * @author Noemi Balassa
  */
-public interface ParametersTableModel extends TableModel {
+public class PreferredHeightPanel extends JPanel {
+    private static final long serialVersionUID = -2919813576872234978L;
 
     /**
-     * Get TableModel data as Map
+     * Constructs a {@link PreferredHeightPanel} with a double buffer and {@link FlowLayout}.
+     */
+    public PreferredHeightPanel() {
+
+    }
+
+    /**
+     * Constructs a {@link PreferredHeightPanel} with a double buffer and the specified layout.
      *
-     * @return Map of TableModel data
+     * @param layout the {@link LayoutManager} to use.
      */
-    Map<String, String> getData();
+    public PreferredHeightPanel(final LayoutManager layout) {
+        super(layout);
+    }
 
     /**
-     * Override TableModel data with a new one
+     * Constructs a {@link PreferredHeightPanel} with {@link FlowLayout} and the specified buffering strategy.
      *
-     * @param parameters data to load
+     * @param isDoubleBuffered a {@code boolean} value that indicates whether double-buffering is to be used or not.
      */
-    void setData(Map<String, String> parameters);
+    public PreferredHeightPanel(final boolean isDoubleBuffered) {
+        super(isDoubleBuffered);
+    }
 
     /**
-     * Remove selected rows
+     * Constructs a {@link PreferredHeightPanel} with the specified layout and buffering strategy.
      *
-     * @param selectedRows indexes of selected rows to remove
+     * @param layout the {@link LayoutManager} to use.
+     * @param isDoubleBuffered a {@code boolean} value that indicates whether double-buffering is to be used or not.
      */
-    void removeRows(int[] selectedRows);
+    public PreferredHeightPanel(final LayoutManager layout, final boolean isDoubleBuffered) {
+        super(layout, isDoubleBuffered);
+    }
+
+    @Override
+    public Dimension getMaximumSize() {
+        final Dimension maximumSize = super.getMaximumSize();
+        final Dimension preferredSize = getPreferredSize();
+        return new Dimension(maximumSize.width, preferredSize.height);
+    }
 
     /**
-     * Add empty row to the parameters
-     */
-    void appendEmptyRow();
-
-    /**
-     * Get index of last row from the registered parameters
+     * Gets the maximum size according to {@link JPanel#getMaximumSize()}.
      *
-     * @return last row index
+     * @return the value of the {@link JPanel}'s {@code maximumSize} property.
      */
-    int getLastRowIndex();
-
+    protected Dimension getJPanelMaximumSize() {
+        return super.getMaximumSize();
+    }
 }

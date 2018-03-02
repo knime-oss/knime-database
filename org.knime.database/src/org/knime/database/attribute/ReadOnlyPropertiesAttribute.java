@@ -57,7 +57,7 @@ import java.util.Properties;
 
 /**
  *
- * @author Noemi_Balassa
+ * @author Noemi Balassa
  */
 public class ReadOnlyPropertiesAttribute extends ReadOnlyAttribute<Properties, ReadOnlyPropertiesAttribute> {
     private static final long serialVersionUID = -5856941340386134621L;

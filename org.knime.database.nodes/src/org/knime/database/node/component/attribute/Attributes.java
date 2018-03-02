@@ -46,7 +46,7 @@
  * History
  *   Feb 15, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.attribute;
+package org.knime.database.node.component.attribute;
 
 import java.io.Serializable;
 import java.util.Arrays;
@@ -54,6 +54,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Properties;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
@@ -86,8 +87,8 @@ public final class Attributes {
         TypeCodingDefinition(final String prefix, final Class<T> type,
             final TriConsumer<ConfigWO, String, ? super T> saveMethod, final ConfigROFunction<? extends T> loadMethod) {
             if (StringUtils.isBlank(Objects.requireNonNull(prefix, "prefix"))) {
-                throw new IllegalArgumentException(
-                    "prefix must not be " + (prefix.isEmpty() ? "empty." : "whitespace only."));
+                throw new IllegalArgumentException("prefix must not be " + (prefix.isEmpty() ? "empty."
+                    : "whitespace only."));
             }
             m_prefix = prefix;
             m_type = Objects.requireNonNull(type, "type");
@@ -112,10 +113,11 @@ public final class Attributes {
         }
     }
 
-    private static final List<TypeCodingDefinition<?>> TYPE_CODING_DEFINITIONS =
-        Arrays.asList(new TypeCodingDefinition<>("s_", String.class, ConfigWO::addString, ConfigRO::getString),
-            new TypeCodingDefinition<>("b_", Boolean.class, ConfigWO::addBoolean, ConfigRO::getBoolean),
-            new TypeCodingDefinition<>("i_", Integer.class, ConfigWO::addInt, ConfigRO::getInt));
+    private static final List<TypeCodingDefinition<?>> TYPE_CODING_DEFINITIONS = Arrays.asList(
+        new TypeCodingDefinition<>("s_", String.class, ConfigWO::addString, ConfigRO::getString),
+        new TypeCodingDefinition<>("b_", Boolean.class, ConfigWO::addBoolean, ConfigRO::getBoolean),
+        new TypeCodingDefinition<>("i_", Integer.class, ConfigWO::addInt, ConfigRO::getInt),
+        new TypeCodingDefinition<>("p_", Properties.class, Attributes::addProperties, Attributes::getProperties));
 
     /**
      * Extracts the non-default values of the argument {@linkplain Attribute attributes} into a map.
@@ -145,8 +147,8 @@ public final class Attributes {
      * @param attributeValues the {@link Map} of values to inject.
      * @param attributes the {@linkplain Attribute attributes} to inject values into.
      */
-    public static <T extends Collection<Attribute<?>>> void
-        injectEditableValues(final Map<String, Serializable> attributeValues, final T attributes) {
+    public static <T extends Collection<Attribute<?>>> void injectEditableValues(
+        final Map<String, Serializable> attributeValues, final T attributes) {
         Objects.requireNonNull(attributeValues, "attributeValues");
         Objects.requireNonNull(attributes, "attributes");
         if (!attributes.isEmpty()) {
@@ -174,8 +176,8 @@ public final class Attributes {
                     return;
                 }
             }
-            throw new IllegalArgumentException(
-                "Unhandled attribute value type: " + (value == null ? null : value.getClass().getTypeName()));
+            throw new IllegalArgumentException("Unhandled attribute value type: " + (value == null ? null : value
+                .getClass().getTypeName()));
         });
     }
 
@@ -187,8 +189,8 @@ public final class Attributes {
      * @throws NullPointerException if {@code attributeValues} or {@code config} is {@code null}.
      * @throws InvalidSettingsException if value for a key is not available.
      */
-    public static void loadAttributeValues(final Map<String, Serializable> attributeValues,
-        final ConfigRO config) throws InvalidSettingsException {
+    public static void loadAttributeValues(final Map<String, Serializable> attributeValues, final ConfigRO config)
+        throws InvalidSettingsException {
         Objects.requireNonNull(attributeValues, "attributeValues");
         Objects.requireNonNull(config, "config");
         attributeValues.clear();
@@ -201,6 +203,21 @@ public final class Attributes {
                 }
             }
         }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"}) // The Properties argument is know to be Map<String, String>.
+    private static void addProperties(final ConfigWO config, final String key, final Properties value) {
+        final ConfigWO propertiesConfig = config.addConfig(key);
+        ((Map<String, String>)(Map)value).forEach(propertiesConfig::addString);
+    }
+
+    private static Properties getProperties(final ConfigRO config, final String key) throws InvalidSettingsException {
+        final ConfigRO propertiesConfig = config.getConfig(key);
+        final Properties properties = new Properties();
+        for (final String propertyKey : propertiesConfig.keySet()) {
+            properties.setProperty(propertyKey, propertiesConfig.getString(propertyKey));
+        }
+        return properties;
     }
 
     private static <T extends Serializable> void injectEditableValue(final Attribute<T> attribute,

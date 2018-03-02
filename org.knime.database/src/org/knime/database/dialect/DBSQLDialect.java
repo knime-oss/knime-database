@@ -65,7 +65,7 @@ public interface DBSQLDialect {
     /**
      * Methods for creating DDL (Data Definition Language) statements.
      *
-     * @author Noemi_Balassa
+     * @author Noemi Balassa
      */
     interface DataDefinitionLanguage {
         /**

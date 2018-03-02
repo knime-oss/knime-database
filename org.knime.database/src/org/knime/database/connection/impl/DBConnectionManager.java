@@ -61,7 +61,6 @@ import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.util.closeable.AutoSetContextClassLoader;
 import org.knime.database.util.logger.DBLoggerHelper;
@@ -71,6 +70,11 @@ import org.knime.database.util.logger.DBLoggerHelper;
  * @author Viktor Buria, KNIME.com
  */
 public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
+    /**
+     * Attribute that contains the JDBC properties.
+     */
+    public static final Attribute<Properties> ATTRIBUTE_JDBC_PROPERTIES;
+
     /**
      * Attribute that contains the connection pool size.
      */
@@ -90,6 +94,8 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
 
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder();
+        ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE, "knime.db.connection.jdbc.properties",
+            new Properties(), "JDBC properties", null);
         ATTRIBUTE_POOL_SIZE = builder.add(Accessibility.EDITABLE, "knime.db.connection.pool_size", DEFAULT_POOL_SIZE,
             "Connection pool size", "The size of the connection pool. [1,)");
         ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, "knime.db.connection.validation_query",
@@ -122,8 +128,6 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
 
     private final AttributeValueRepository m_attributeValues;
 
-    private final JdbcProperties m_jdbcProps;
-
     private final DBDriverWrapper m_driverWrapper;
 
     private final DataSource m_dataSource;
@@ -135,15 +139,12 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
      *            parameters.
      * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
      *            values}.
-     * @param jdbcProperties the JDBC-specific properties.
      * @param driverWrapper
      */
     public DBConnectionManager(final DBConnectionProperties connectionProperties,
-        final AttributeValueRepository attributeValues, final JdbcProperties jdbcProperties,
-        final DBDriverWrapper driverWrapper) {
+        final AttributeValueRepository attributeValues, final DBDriverWrapper driverWrapper) {
         m_connectionProps = connectionProperties;
         m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
-        m_jdbcProps = jdbcProperties;
         m_driverWrapper = driverWrapper;
         try (AutoSetContextClassLoader setContextClassLoader =
             new AutoSetContextClassLoader(driverWrapper.getClassLoader())) {
@@ -154,7 +155,7 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
 
     private PoolProperties createPoolProperties() {
         final PoolProperties properties = new PoolProperties();
-        properties.setDbProperties(m_jdbcProps.getProperties());
+        properties.setDbProperties(m_attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES));
         properties.setDriverClassName(m_driverWrapper.getDriverDefinition().getDriverClass());
         properties.setUrl(m_connectionProps.getJdbcUrl());
         properties.setUsername(m_connectionProps.getUserName());

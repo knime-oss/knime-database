@@ -30,7 +30,6 @@ import org.knime.database.connection.JdbcProperties;
  * @author Viktor Buria, KNIME
  */
 public abstract class AbstractDriverLocator implements DBDriverLocator {
-
     private final AttributeCollection m_attributes;
 
     private final JdbcProperties m_jdbcProperties;
@@ -55,5 +54,4 @@ public abstract class AbstractDriverLocator implements DBDriverLocator {
     public JdbcProperties getJdbcProperties() {
         return m_jdbcProperties;
     }
-
 }

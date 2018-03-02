@@ -73,7 +73,7 @@ public interface Attribute<T extends Serializable> extends Serializable {
      * The possible actions to take when the value is {@linkplain Attribute#setValue(Serializable, InvalidValueAction)
      * set} or {@linkplain Attribute#setValueFromString(String, InvalidValueAction) set from string} is not valid.
      *
-     * @author Noemi_Balassa
+     * @author Noemi Balassa
      */
     enum InvalidValueAction {
             /**
@@ -89,6 +89,10 @@ public interface Attribute<T extends Serializable> extends Serializable {
              * {@linkplain Attribute#getValueType() value type}.
              */
             SET_NON_NULL_TYPE_DEFAULT,
+            /**
+             * Throw an {@link IllegalArgumentException}.
+             */
+            THROW_EXCEPTION,
     }
 
     /**

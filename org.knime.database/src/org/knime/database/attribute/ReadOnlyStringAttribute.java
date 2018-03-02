@@ -117,6 +117,7 @@ public class ReadOnlyStringAttribute extends ReadOnlyAttribute<String, ReadOnlyS
      */
     @Override
     protected boolean validate(final String value) {
+        // Non-null is not a requirement because it gets handled automatically in EditableAttribute::setValue.
         return true;
     }
 }

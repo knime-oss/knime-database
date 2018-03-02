@@ -58,7 +58,7 @@ public class DefaultDBAgent implements DBAgent {
      * TODO: To be removed after attributes get added. The only need for this is to pass a single flag.
      * </p>
      *
-     * @author Noemi_Balassa
+     * @author Noemi Balassa
      */
     public static class DBWriterConstructorArguments {
         private final ConnectionProvider m_connectionProvider;

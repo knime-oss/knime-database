@@ -38,7 +38,6 @@ import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.session.DBSessionID;
@@ -100,9 +99,8 @@ public class DBSessionInternalsSerializerTest {
         final DBDriverDefinition driverDefinition =
             new DBDriverDefinition("test driver", new Version(2, 0, 0), "driver.class", DBType.H2, "driver description");
         final DBConnectionProperties connProperties = new DBConnectionProperties("url", "user", "password");
-        final JdbcProperties jdbcProperties = new JdbcProperties(Collections.singletonMap("key", "value"));
         return new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new Version(1, 0, 0), new DBSessionID("session_id"), driverDefinition,
-            connProperties, jdbcProperties, Collections.emptyMap());
+            connProperties, Collections.emptyMap());
     }
 
 }

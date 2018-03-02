@@ -65,9 +65,8 @@ import org.knime.core.node.config.ConfigWO;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.driver.DBDriverDefinition;
-import org.knime.database.node.attribute.Attributes;
+import org.knime.database.node.component.attribute.Attributes;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
@@ -199,25 +198,14 @@ public class DBSessionInternalsSerializer {
             final DBDriverDefinition driverDefinition = new DBDriverDefinition(driverName, driverVersion, driverClass,
                 dbType, driverDescription);
 
-            final ConfigRO jdbcConfig = settings.getConfig(CONFIG_JDBC_PROPERTIES);
-            final JdbcProperties jdbcProperties = new JdbcProperties(loadFromConfig(jdbcConfig));
-
             final Map<String, Serializable> attributeValues = new HashMap<>();
             Attributes.loadAttributeValues(attributeValues, settings.getConfig(CONFIG_ATTRIBUTES));
 
             return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionId, driverDefinition,
-                connProperties, jdbcProperties, attributeValues);
+                connProperties, attributeValues);
         } catch (InvalidSettingsException e) {
             throw new IOException(e);
         }
-    }
-
-    private Map<String, String> loadFromConfig(final ConfigRO settings) throws InvalidSettingsException {
-        final Map<String, String> properties = new HashMap<>();
-        for (String key : settings.keySet()) {
-            properties.put(key, settings.getString(key));
-        }
-        return properties;
     }
 
 }

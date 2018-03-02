@@ -93,15 +93,13 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * @param dbVersion {@link Version} of the {@link DBAgent} to use
      * @param driverDefinition {@link DBDriverDefinition}
      * @param connProperties {@link DBConnectionProperties}
-     * @param jdbcProperties {@link JdbcProperties}
      * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      *
      */
     public DefaultDBSessionInformation(final DBType type, final String dialectName, final Version dbVersion,
         final DBDriverDefinition driverDefinition, final DBConnectionProperties connProperties,
-        final JdbcProperties jdbcProperties, final Map<String, ? extends Serializable> attributeValues) {
-        this(type, dialectName, dbVersion, new DBSessionID(), driverDefinition, connProperties, jdbcProperties,
-            attributeValues);
+        final Map<String, ? extends Serializable> attributeValues) {
+        this(type, dialectName, dbVersion, new DBSessionID(), driverDefinition, connProperties, attributeValues);
     }
 
     /**
@@ -111,19 +109,18 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * @param id the unique id of this session
      * @param driverDefinition {@link DBDriverDefinition}
      * @param connProperties {@link DBConnectionProperties}
-     * @param jdbcProperties {@link JdbcProperties}
      * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      */
     public DefaultDBSessionInformation(final DBType type, final String dialectName, final Version dbVersion,
         final DBSessionID id, final DBDriverDefinition driverDefinition, final DBConnectionProperties connProperties,
-        final JdbcProperties jdbcProperties, final Map<String, ? extends Serializable> attributeValues) {
+        final Map<String, ? extends Serializable> attributeValues) {
         m_type = Objects.requireNonNull(type, "type");
         m_dialectName = Objects.requireNonNull(dialectName, "dialectName");
         m_dbVersion = Objects.requireNonNull(dbVersion, "dbVersion");
         m_id = Objects.requireNonNull(id, "id");
         m_driverDefinition = Objects.requireNonNull(driverDefinition, "driverDefinition");
         m_connProperties = Objects.requireNonNull(connProperties, "connProperties");
-        m_jdbcProperties = Objects.requireNonNull(jdbcProperties, "jdbcProperties");
+        m_jdbcProperties = Objects.requireNonNull(new JdbcProperties(Collections.emptyMap()), "jdbcProperties");
         m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues").isEmpty()
             ? Collections.emptyMap() : Collections.unmodifiableMap(new HashMap<>(attributeValues));
     }

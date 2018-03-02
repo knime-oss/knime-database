@@ -37,10 +37,8 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
         final DBConnectionProperties connectionProps = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
         final AttributeValueRepository attributeValues =
             AttributeValueRepository.builder().withAttributeCollections(database.getDriver().getAttributes()).build();
-        final JdbcProperties jdbcProps = database.getDriver().getJdbcProperties();
-
         // when
-        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionProps, attributeValues, jdbcProps, database.getDriver());
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionProps, attributeValues, database.getDriver());
                 // then
                 Connection connection = connectionManager.getConnection()) {
             assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
@@ -55,9 +53,7 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
         final DBConnectionProperties connectionProps = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
         final AttributeValueRepository attributeValues =
             AttributeValueRepository.builder().withAttributeCollections(database.getDriver().getAttributes()).build();
-        final JdbcProperties jdbcProps = database.getDriver().getJdbcProperties();
-
-        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionProps, attributeValues, jdbcProps, database.getDriver());
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionProps, attributeValues, database.getDriver());
                 Connection connection = connectionManager.getConnection();
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery(getValidator().getValidationQuery());

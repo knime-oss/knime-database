@@ -56,7 +56,7 @@ import org.apache.commons.lang3.StringUtils;
 /**
  * Immutable titled group of {@link Attribute} instances.
  *
- * @author Noemi_Balassa
+ * @author Noemi Balassa
  */
 public class AttributeGroup implements Serializable {
     private static final long serialVersionUID = 7447124015514565421L;

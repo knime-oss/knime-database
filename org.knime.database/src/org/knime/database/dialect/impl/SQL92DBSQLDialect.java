@@ -150,7 +150,7 @@ public class SQL92DBSQLDialect
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder();
         // Capabilities
-        ATTRIBUTE_GROUP_CAPABILITIES = builder.setGroup("knime.db.dialect.capabilities", "Capabilities");
+        ATTRIBUTE_GROUP_CAPABILITIES = builder.setGroup("knime.db.dialect.capabilities", "Dialect capabilities");
         ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.EDITABLE,
             "knime.db.dialect.sql.create_table.define_constraint_name", true, "CREATE TABLE CONSTRAINT name",
             "Whether names can be defined for CONSTRAINT definitions in CREATE TABLE statements.");

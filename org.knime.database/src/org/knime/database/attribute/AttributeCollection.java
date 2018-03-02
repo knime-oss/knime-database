@@ -57,6 +57,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -69,7 +70,7 @@ public class AttributeCollection implements Serializable {
     /**
      * Accessibility levels at which to add {@link Attribute} objects to a {@link Builder}.
      *
-     * @author Noemi_Balassa
+     * @author Noemi Balassa
      */
     public enum Accessibility {
             /**
@@ -90,7 +91,7 @@ public class AttributeCollection implements Serializable {
     /**
      * Builder for constructing {@link AttributeCollection} objects.
      *
-     * @author Noemi_Balassa
+     * @author Noemi Balassa
      */
     public static class Builder {
         private Map<Accessibility, Map<String, ReadOnlyAttribute<?, ?>>> m_attributesByAccessibility;
@@ -124,7 +125,7 @@ public class AttributeCollection implements Serializable {
          * @return the read-only {@link Attribute}.
          * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains
          *             any non-whitespace character.
-         * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code valueType} is {@code null}.
+         * @throws NullPointerException if {@code accessibility} or {@code id} is {@code null}.
          */
         public Attribute<Boolean> add(final Accessibility accessibility, final String id, final boolean defaultValue,
             final String label, final String description) {
@@ -143,11 +144,30 @@ public class AttributeCollection implements Serializable {
          * @return the read-only {@link Attribute}.
          * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains
          *             any non-whitespace character.
-         * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code valueType} is {@code null}.
+         * @throws NullPointerException if {@code accessibility} or {@code id} is {@code null}.
          */
         public Attribute<Integer> add(final Accessibility accessibility, final String id, final int defaultValue,
             final String label, final String description) {
             return add(accessibility, new ReadOnlyIntegerAttribute(m_group, id, defaultValue, label, description));
+        }
+
+        /**
+         * Adds a read-only {@link Properties} attribute to this builder.
+         *
+         * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being
+         *            built.
+         * @param id the unique ID of the {@link Attribute}.
+         * @param defaultValue the default value of the {@link Attribute}.
+         * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
+         * @param description the description of the {@link Attribute}. (Optional, may be null.)
+         * @return the read-only {@link Attribute}.
+         * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains
+         *             any non-whitespace character.
+         * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code defaultValue} is {@code null}.
+         */
+        public Attribute<Properties> add(final Accessibility accessibility, final String id,
+            final Properties defaultValue, final String label, final String description) {
+            return add(accessibility, new ReadOnlyPropertiesAttribute(m_group, id, defaultValue, label, description));
         }
 
         /**
@@ -162,7 +182,7 @@ public class AttributeCollection implements Serializable {
          * @return the read-only {@link Attribute}.
          * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains
          *             any non-whitespace character.
-         * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code valueType} is {@code null}.
+         * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code defaultValue} is {@code null}.
          */
         public Attribute<String> add(final Accessibility accessibility, final String id, final String defaultValue,
             final String label, final String description) {

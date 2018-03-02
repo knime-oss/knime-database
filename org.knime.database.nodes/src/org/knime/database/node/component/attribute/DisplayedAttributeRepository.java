@@ -46,7 +46,7 @@
  * History
  *   Feb 20, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.attribute;
+package org.knime.database.node.component.attribute;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -54,9 +54,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -167,7 +165,7 @@ public class DisplayedAttributeRepository implements Serializable {
 
     private final Lock m_allAttributesLock = new ReentrantLock();
 
-    private transient Map<AttributeCollectionBinding<?>, Collection<Attribute<?>>> m_boundAttributes = new HashMap<>();
+    private transient Collection<AttributeCollectionBinding<?>> m_bindings = new ArrayList<>();
 
     /**
      * Creates a {@linkplain AttributeCollectionBinding binding} between this {@link AttributeValueRepository} and a
@@ -184,7 +182,9 @@ public class DisplayedAttributeRepository implements Serializable {
         try {
             final AttributeCollectionBinding<T> binding = new AttributeCollectionBinding<>(valueSupplier,
                 attributeCollectionFunction);
+            binding.addInvalidationObserver(this::invalidateAttributes);
             binding.update();
+            m_bindings.add(binding);
             return binding;
         } finally {
             m_allAttributesLock.unlock();
@@ -203,8 +203,9 @@ public class DisplayedAttributeRepository implements Serializable {
             try {
                 allAttributes = m_allAttributes;
                 if (allAttributes == null) {
-                    allAttributes = Collections.unmodifiableCollection(m_boundAttributes.values().stream().flatMap(
-                        Collection::stream).collect(Collectors.toSet()));
+                    allAttributes = Collections.unmodifiableCollection(m_bindings.stream().map(
+                        AttributeCollectionBinding::getAttributes).flatMap(Collection::stream).collect(Collectors
+                            .toSet()));
                     m_allAttributes = allAttributes;
                 }
             } finally {
@@ -221,14 +222,18 @@ public class DisplayedAttributeRepository implements Serializable {
     public void updateBindings() {
         m_allAttributesLock.lock();
         try {
-            m_boundAttributes.keySet().forEach(AttributeCollectionBinding::update);
+            m_bindings.forEach(AttributeCollectionBinding::update);
         } finally {
             m_allAttributesLock.unlock();
         }
     }
 
+    private void invalidateAttributes(final AttributeCollectionBinding<?> binding) {
+        m_allAttributes = null;
+    }
+
     private void readObject(final ObjectInputStream stream) throws IOException, ClassNotFoundException {
         stream.defaultReadObject();
-        m_boundAttributes = new HashMap<>();
+        m_bindings = new ArrayList<>();
     }
 }

@@ -21,8 +21,6 @@ package org.knime.database.node.connector.generic;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
 
-import java.util.Collections;
-
 import org.junit.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
@@ -49,7 +47,6 @@ public class DBSessionSettingsTest {
         assertThat(actualSessionSettings.getDialect(), is(sessionSettings.getDialect()));
         assertThat(actualSessionSettings.getDriver(), is(sessionSettings.getDriver()));
         assertThat(actualSessionSettings.getDBUrl(), is(sessionSettings.getDBUrl()));
-        assertThat(actualSessionSettings.getJdbcProperties(), is(sessionSettings.getJdbcProperties()));
     }
 
     @Test
@@ -108,7 +105,7 @@ public class DBSessionSettingsTest {
         sessionSettings.setDialect(SQL92DBSQLDialect.getInstance().getName());
         sessionSettings.setDriver("H2 driver");
         sessionSettings.setDBUrl("jdbc:h2:mem:test");
-        sessionSettings.setJdbcProperties(Collections.singletonMap("jdbc_key", "jdbc_value"));
+        // TODO: Test attributes.
         return sessionSettings;
     }
 

@@ -51,26 +51,37 @@ package org.knime.database.node.io.writer;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.database.node.io.DBManipulationConfig;
+import org.knime.database.node.io.DBManipulationNodeDialog;
 
 /**
+ * Factory class for the Database Writer node.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public class DBWriterNodeFactory extends NodeFactory<DBWriterNodeModel> {
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBWriterNodeModel createNodeModel() {
-        return new DBWriterNodeModel();
+    private static final boolean CONTAINS_SET_COLUMNS = true;
+
+    private static final boolean CONTAINS_WHERE_COLUMNS = false;
+
+    private DBManipulationConfig createConfig() {
+        return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected int getNrNodeViews() {
+    public DBWriterNodeModel createNodeModel() {
+        return new DBWriterNodeModel(createConfig(), "Insert");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int getNrNodeViews() {
         return 0;
     }
 
@@ -86,7 +97,7 @@ public class DBWriterNodeFactory extends NodeFactory<DBWriterNodeModel> {
      * {@inheritDoc}
      */
     @Override
-    protected boolean hasDialog() {
+    public boolean hasDialog() {
         return true;
     }
 
@@ -94,7 +105,7 @@ public class DBWriterNodeFactory extends NodeFactory<DBWriterNodeModel> {
      * {@inheritDoc}
      */
     @Override
-    protected NodeDialogPane createNodeDialogPane() {
-        return new DBWriterNodeDialog();
+    public NodeDialogPane createNodeDialogPane() {
+        return new DBManipulationNodeDialog(createConfig(), "Append insert statuses");
     }
 }

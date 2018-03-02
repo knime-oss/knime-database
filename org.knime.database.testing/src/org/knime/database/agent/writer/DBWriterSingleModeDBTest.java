@@ -21,25 +21,16 @@ package org.knime.database.agent.writer;
 import static org.knime.database.TestResources.DB_WRITER_SINGLE_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
-import java.sql.SQLException;
-import java.util.Arrays;
-import java.util.HashSet;
-
 import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
-import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
-import org.knime.database.dialect.CreateTableParameters;
-import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
-import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
@@ -80,11 +71,11 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, executionMonitor, table);
 
             final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insert.csv");
             final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-            final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
+            final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[]{"userid", "username"});
 
             final DBWriter dbWriter = session.getDBWriter();
 
@@ -108,18 +99,12 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            createTable(session, executionMonitor, table);
-
-            DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insert.csv");
-            DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-            final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
-
+            DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getDBWriter();
+            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, DB_WRITER_SINGLE_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
 
-            dbWriter.insert(executionMonitor, table, insertParameters);
-
-            dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "delete.csv");
-            rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "delete.csv");
+            final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
             final DeleteParameters deleteParameters = new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[]{"userid", "username"});
 
             // when
@@ -142,18 +127,12 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            createTable(session, executionMonitor, table);
-
-            DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insert.csv");
-            DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-            final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
-
+            DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getDBWriter();
+            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, DB_WRITER_SINGLE_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
 
-            dbWriter.insert(executionMonitor, table, insertParameters);
-
-            dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "update.csv");
-            rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "update.csv");
+            final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 
             final UpdateParameters updateParameters =
                 new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[]{"username"}, new String[]{"userid"});
@@ -178,19 +157,12 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-
-            createTable(session, executionMonitor, table);
-
-            DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insert.csv");
-            DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-            final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput);
-
+            DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getDBWriter();
+            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, DB_WRITER_SINGLE_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
 
-            dbWriter.insert(executionMonitor, table, insertParameters);
-
-            dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "merge.csv");
-            rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "merge.csv");
+            final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
 
             final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[]{"username"}, new String[]{"userid"});
 
@@ -204,22 +176,6 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
             Assert.assertThat(actualRowNumbers, Matchers.is(3));
         }
-    }
-
-    private void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DefaultDBTable table)
-        throws CanceledExecutionException, SQLException {
-
-        final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
-        final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
-        final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
-
-        final CreateTableParameters tableParameters = CreateTableParameters
-            .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
-            .build();
-
-        final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-        structureManipulator.createTable(executionMonitor, tableParameters);
-
     }
 
 }

@@ -43,6 +43,7 @@ import org.knime.database.DBDataObject;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
+import org.knime.database.node.testing.framework.helper.SettingsHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -126,6 +127,7 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
         // given
         registerDBSession();
         createNodeWithInputPorts();
+        DBHelper.execute("CREATE TABLE USER_TABLE (userid INTEGER, username varchar(20))");
         try {
             connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
         } catch (final InvalidSettingsException e) {
@@ -140,7 +142,7 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
         final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
 
         // then
-        assertThat(portObjectSpec, arrayWithSize(0));
+        assertThat(portObjectSpec, arrayWithSize(2));
     }
 
     private void updateDialogSettings(final NodeSettings settings) {
@@ -153,7 +155,7 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
         settings.addBoolean("failOnError", true);
 
         // Type Converter table...
-        final Config elements = settings.addConfig("DBWriterRowElements");
+        final Config elements = settings.addConfig("converterElements");
 
         // USERID
         final Config row0 = elements.addConfig("row_0");
@@ -166,6 +168,8 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
         row1.addString(KEY_NAME, "USERNAME");
         StringCell.TYPE.save(row1.addConfig(KEY_TYPE));
         row1.addString(KEY_TYPE_CONVERT_ID, "stringConverter");
+
+        SettingsHelper.addConfigForColumnSelection(settings, "setColumns", new String[]{"USERNAME", "USERID"}, new String[]{});
     }
 
     @Test
@@ -174,13 +178,11 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
         // given
         canConfigureNode();
 
-        DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20))");
-
         // when
         final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(SESSION_ID)});
 
         // then
-        assertThat(portObjects, arrayWithSize(0));
+        assertThat(portObjects, arrayWithSize(2));
         final Object[][] dbResult = DBHelper.executeQuery("SELECT USERID, USERNAME FROM PUBLIC.USER_TABLE order by USERID");
         assertThat(dbResult, arrayWithSize(2));
         assertThat(dbResult[0][0], equalTo(1));

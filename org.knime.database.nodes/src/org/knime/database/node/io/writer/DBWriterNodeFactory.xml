@@ -5,27 +5,100 @@
     icon="./db_writer.png">
     <name>DB Writer</name>
     <shortDescription>
-        Opens a database access connection to which the entire input table is
-        written to.
+        Inserts the selected rows in the database based on
+        the selected columns from the input table.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            Establishes and opens a database access connection to which the
-            entire input table is written to.
+            Inserts data rows to the database based on the selected
+            columns from the input table.
+            All selected column names need
+            to exactly match the column names inside
+            the database.
             <br />
-            <br />
-            Make sure you have your vendor-specific database driver registered in
-            the KNIME preference page (section Database Driver).
+            The output table contains two additional columns if Append
+            insert statuses checkbox is checked.
+            The first extra columns
+            is the number of rows affected by the INSERT
+            statement.
+            A
+            number greater than or equal to zero -- indicates that the
+            command
+            was processed successfully and is
+            an insert count
+            giving the number of rows in the database that were
+            affected
+            by the command's execution
+            A value of -2 -- indicates that
+            the command was processed successfully
+            but that the number of
+            rows affected
+            is unknown. The second shows a warning message,
+            if any.
         </intro>
+
+        <tab name="Settings">
+
+            <option name="Database metadata browser">
+                Click Show Browser and select a table in
+                the pop up dialog, or enter a valid Schema and Table
+                name
+                to inputs.
+            </option>
+
+            <option name="Batch size">
+                Enter a number greater than 0 for the
+                number of rows deleted in one batch
+                job; 1 means on row
+                at a time.
+            </option>
+
+            <option name="Fail on error">
+                Disable this if you want to continue
+                after an error.
+            </option>
+
+            <option name="Append insert statuses">
+                Enable this to append two additional
+                (status and warning) columns to output.
+            </option>
+            <option name="SET columns">
+                Select all columns used for the INSERT
+                statement,
+                those column values need
+                to match the corresponding
+                value in the database
+                in order
+                to run the insert.
+            </option>
+
+        </tab>
+        <tab name="Converters">
+            <option name="">
+                Select an SQL type for the given data
+                types.
+            </option>
+        </tab>
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="KNIME table">
-            KNIME data table to write into database
+        <inPort index="0" name="Data to insert to Database">
+            Table with the data rows to be
+            inserted
+            in the database.
         </inPort>
-        <inPort index="1" name="Database Connection">
-            Database connection
+        <inPort index="1" name="DB Connection">
+            DB Connection
         </inPort>
+        <outPort index="0" name="Input Data with Insert Status">
+            Input table with additional
+            column providing number of affected rows in the database and
+            warnings, if checked in the dialog.
+        </outPort>
+        <outPort index="1" name="DB Data">
+            DB Data referencing the selected
+            table.
+        </outPort>
     </ports>
 </knimeNode>

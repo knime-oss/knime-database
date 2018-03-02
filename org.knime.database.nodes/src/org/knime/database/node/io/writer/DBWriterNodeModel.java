@@ -48,123 +48,50 @@
  */
 package org.knime.database.node.io.writer;
 
-import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
-
-import org.apache.commons.lang3.StringUtils;
-import org.knime.core.data.DataTableSpec;
-import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.port.PortObject;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.PortType;
 import org.knime.core.node.streamable.DataTableRowInput;
+import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
+import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.model.impl.DefaultDBTable;
-import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.util.ConverterUIHelper;
-import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.port.DBSessionPortObjectSpec;
-import org.knime.database.session.DBSession;
+import org.knime.database.node.io.DBManipulationConfig;
+import org.knime.database.node.io.DBManipulationNodeModel;
 
 /**
+ * Node model class for Database Writer node.
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBWriterNodeModel extends DBNodeModel {
-
-    private final DBWriterConfig m_config = new DBWriterConfig();
+public class DBWriterNodeModel extends DBManipulationNodeModel<InsertParameters> {
 
     /**
-     * Default Constructor.
+     * @param config
+     * @param statusColumnPrefix
+     *
      */
-    protected DBWriterNodeModel() {
-        super(new PortType[]{BufferedDataTable.TYPE, DBSessionPortObject.TYPE}, new PortType[]{});
+    public DBWriterNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {
+        super(config, statusColumnPrefix);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        // checking type of  input ports
-        if (isClassNotEqual(inSpecs[0], DataTableSpec.class)
-            || isClassNotEqual(inSpecs[1], DBSessionPortObjectSpec.class)) {
-            throw new IllegalArgumentException("Wrong input port specifications");
-        }
-
-        // DB Session should be present
-        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)inSpecs[1];
-        if (!sessionSpec.isSessionExists()) {
-            throw new InvalidSettingsException("No valid database session provided via second input port");
-        }
-
-        // check output table name
-        final String table = m_config.getTableSelector().getTable();
-        if (StringUtils.isBlank(table)) {
-            throw new InvalidSettingsException("Configure node and enter a valid table name.");
-        }
-
-        return null;
+    protected InsertParameters createParamaters(final int batchSize, final boolean failOnError,
+        final DataTableRowInput rowInput, final String[] setColumns, final String[] whereColumns,
+        final KNIME2DBTypeConverterFactory[] converters, final DMLStatusListener statusListener) {
+        return new InsertParameters(batchSize, failOnError, rowInput, setColumns, converters, statusListener);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        final BufferedDataTable dataTable = (BufferedDataTable)inObjects[0];
-        final DBSessionPortObject sessionPort = (DBSessionPortObject)inObjects[1];
-
-        final DBSession dbSession = sessionPort.getDBSession();
-        final DefaultDBTable tableName =
-            new DefaultDBTable(m_config.getTableSelector().getTable(), m_config.getTableSelector().getSchema());
-        final int batchSize = m_config.getBatchSize().getIntValue();
-        final boolean failOnError = m_config.getFailOnError().getBooleanValue();
-
-        final DataTableRowInput rowInput = new DataTableRowInput(dataTable);
-
-        final KNIME2DBTypeConverterFactory[] converters =
-            ConverterUIHelper.getConverters(m_config.getTypeConverter(), dbSession.getTypeConverterRegistry());
-        final InsertParameters insertParameters = new InsertParameters(batchSize, failOnError, rowInput, converters);
-
-        exec.setMessage("Writing data...");
-        final DMLResult result = dbSession.getDBWriter().insert(exec, tableName, insertParameters);
-        if (result.hasWarnings()) {
-            //TODO: Could be more then one warning. How to show it?
-            super.setWarningMessage(result.getWarnings()[0]);
-        }
-
-        //TODO: What should be returned (new BufferedDataTable[0] or null)?
-        return null;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_config.saveSettingsTo(settings);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.validateSettings(settings);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadSettingsForModel(settings);
+    protected DMLResult executeWriter(final DBWriter writer, final InsertParameters params, final DefaultDBTable table,
+        final ExecutionContext exec) throws Exception {
+        return writer.insert(exec, table, params);
     }
 
 }

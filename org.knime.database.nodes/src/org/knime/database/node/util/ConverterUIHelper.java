@@ -56,6 +56,7 @@ import java.util.Optional;
 
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.node.component.typeconverter.TypeConverterTableRow;
@@ -67,6 +68,8 @@ import org.knime.database.node.component.typeconverter.datatype.SettingsModelDat
  * @author Mor_Kalla
  */
 public final class ConverterUIHelper {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(ConverterUIHelper.class);
 
     private ConverterUIHelper() {
         throw new UnsupportedOperationException();
@@ -91,7 +94,8 @@ public final class ConverterUIHelper {
                 dbTypeConverterRegistry.getKNIME2DBConverter(converterId);
 
             if (!converter.isPresent()) {
-                throw new InvalidSettingsException(String.format("Converter [%s] doesn't exists", converterId));
+                LOGGER.warn(String.format("Converter [%s] doesn't exists. It's replaced with default one.", converter));
+                converters.add(dbTypeConverterRegistry.getKnime2DBDefaultConverter(row.getType().getRawValue()));
             } else {
                 converters.add(converter.get());
             }
@@ -113,7 +117,9 @@ public final class ConverterUIHelper {
                 dbTypeConverterRegistry.getKNIME2DBConverter(converterId);
 
             if (!converter.isPresent()) {
-                throw new InvalidSettingsException(String.format("Converter [%s] doesn't exists", converterId));
+                LOGGER.warn(String.format("Converter [%s] doesn't exists. It's replaced with default one.", converter));
+                converters.put(columnName,
+                    dbTypeConverterRegistry.getKnime2DBDefaultConverter(row.getType().getRawValue()));
             } else {
                 converters.put(columnName, converter.get());
             }

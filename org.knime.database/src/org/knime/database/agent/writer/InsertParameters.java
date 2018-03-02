@@ -59,17 +59,21 @@ import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
  */
 public class InsertParameters extends WriterParameters {
 
+    private String[] m_setColumns;
+
     /**
      * Constructor for class InsertParameters.
      *
      * @param batchSize
      * @param failOnError
      * @param rowInput
+     * @param setColumns
      * @param listeners
      */
     public InsertParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final DMLStatusListener... listeners) {
-        this(batchSize, failOnError, rowInput, null, listeners);
+        final String[] setColumns, final DMLStatusListener... listeners) {
+        super(batchSize, failOnError, rowInput, null, listeners);
+        m_setColumns = setColumns;
     }
 
     /**
@@ -78,12 +82,24 @@ public class InsertParameters extends WriterParameters {
      * @param batchSize
      * @param failOnError
      * @param rowInput
+     * @param setColumns
      * @param converterFactories
      * @param listeners
      */
     public InsertParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final KNIME2DBTypeConverterFactory[] converterFactories, final DMLStatusListener... listeners) {
+        final String[] setColumns, final KNIME2DBTypeConverterFactory[] converterFactories,
+        final DMLStatusListener... listeners) {
         super(batchSize, failOnError, rowInput, converterFactories, listeners);
+        m_setColumns = setColumns;
+    }
+
+    /**
+     * @return the name of the columns that should be used in the SET part of the statement e.g. to identify the rows to
+     *         update
+     * @see #getRowInput()
+     */
+    public String[] setColumns() {
+        return m_setColumns;
     }
 
 }

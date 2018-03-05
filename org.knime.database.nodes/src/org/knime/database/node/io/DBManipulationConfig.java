@@ -89,8 +89,10 @@ public class DBManipulationConfig implements DBNodeConfig {
         new SettingsModelDataToSQLTypeConverter("converterElements");
 
     /**
-     * @param allowSetColumns
-     * @param allowWhereColumns
+     * Constructor for DBManipulationConfig.
+     *
+     * @param allowSetColumns <code>true</code> if node contains set columns
+     * @param allowWhereColumns <code>true</code> if node contains where columns
      */
     public DBManipulationConfig(final boolean allowSetColumns, final boolean allowWhereColumns) {
         super();

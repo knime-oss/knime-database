@@ -67,8 +67,10 @@ import org.knime.database.node.io.DBManipulationNodeModel;
 public class DBWriterNodeModel extends DBManipulationNodeModel<InsertParameters> {
 
     /**
-     * @param config
-     * @param statusColumnPrefix
+     * Constructor for DBWriterNodeModel.
+     *
+     * @param config the {@link DBManipulationConfig} validation, save and load logic
+     * @param statusColumnPrefix represent a prefix for status column's title
      *
      */
     public DBWriterNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {

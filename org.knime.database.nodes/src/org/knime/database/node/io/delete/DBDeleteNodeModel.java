@@ -67,8 +67,10 @@ import org.knime.database.node.io.DBManipulationNodeModel;
 public class DBDeleteNodeModel extends DBManipulationNodeModel<DeleteParameters> {
 
     /**
-     * @param config
-     * @param statusColumnPrefix
+     * Constructor for DBDeleteNodeModel.
+     *
+     * @param config the {@link DBManipulationConfig} validation, save and load logic
+     * @param statusColumnPrefix represent a prefix for status column's title
      *
      */
     public DBDeleteNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {

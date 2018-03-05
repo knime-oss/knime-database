@@ -108,6 +108,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
     private final String m_statusColumnPrefix;
 
     /**
+     * Creates parameters for {@link DBWriter}.
+     *
      * @param batchSize setting from UI
      * @param failOnError setting from UI
      * @param rowInput {@link DataTableRowInput}
@@ -122,6 +124,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         DMLStatusListener statusListener);
 
     /**
+     * Executes {@link DBWriter} with the specific method.
+     *
      * @param writer {@link DBWriter} from the database session
      * @param params {@link WriterParameters} for writer execution
      * @param table {@link DefaultDBTable} a valid table name from database
@@ -213,22 +217,22 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         final FilterResult setFilters =
             m_config.isSetColumnsAllowed() ? m_config.getSetColumns().applyTo(tableSpec) : null;
-        final List<String> setIncludes =
-            setFilters != null ? Arrays.asList(setFilters.getIncludes()) : Collections.emptyList();
 
         final FilterResult whereFilters =
             m_config.isWhereColumnsAllowed() ? m_config.getWhereColumns().applyTo(tableSpec) : null;
-        final List<String> whereIncludes =
-            whereFilters != null ? Arrays.asList(whereFilters.getIncludes()) : Collections.emptyList();
 
         if (hasInvalidIncludedColumn(setFilters, whereFilters)) {
             throw new InvalidSettingsException("Included column list contains invalid column(s)!");
         }
 
+        final List<String> setIncludes =
+            setFilters != null ? Arrays.asList(setFilters.getIncludes()) : Collections.emptyList();
         if (setFilters != null && setIncludes.isEmpty()) {
             throw new InvalidSettingsException("No SET column selected!");
         }
 
+        final List<String> whereIncludes =
+            whereFilters != null ? Arrays.asList(whereFilters.getIncludes()) : Collections.emptyList();
         if (whereFilters != null && whereIncludes.isEmpty()) {
             throw new InvalidSettingsException("No WHERE column selected!");
         }
@@ -353,6 +357,12 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         m_config.loadValidatedSettingsFrom(settings);
     }
 
+    /**
+     * This class describe the behavior of {@link DMLStatusListener} for execution. It also contains the results after
+     * execution.
+     *
+     * @author Mor Kalla
+     */
     private static class StatusListener implements DMLStatusListener {
 
         private final List<Integer> m_statuses = new ArrayList<>();
@@ -360,14 +370,14 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         private final List<String> m_warnings = new ArrayList<>();
 
         /**
-         * @return the statuses
+         * @return the list of values to status column
          */
         public List<Integer> getStatuses() {
             return m_statuses;
         }
 
         /**
-         * @return the warnings
+         * @return the list of values to warning column
          */
         public List<String> getWarnings() {
             return m_warnings;

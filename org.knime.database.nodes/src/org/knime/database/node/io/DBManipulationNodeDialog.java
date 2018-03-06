@@ -85,7 +85,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
 
     private final DBManipulationConfig m_config;
 
-    private final DataColumnSpecFilterPanel m_whereColumnsPanel;
+    private DataColumnSpecFilterPanel m_whereColumnsPanel;
 
     private DataColumnSpecFilterPanel m_setColumnsPanel;
 
@@ -111,7 +111,6 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
     public DBManipulationNodeDialog(final DBManipulationConfig config, final String showStatusesCheckBoxLabel) {
 
         m_config = config;
-        m_whereColumnsPanel = new DataColumnSpecFilterPanel();
         m_tableSelector = new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, true);
         m_batchSize = new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", 1);
         m_failOnError = new DialogComponentBoolean(m_config.getFailOnError(), "Fail on error");
@@ -146,6 +145,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         }
 
         if (m_config.isWhereColumnsAllowed()) {
+            m_whereColumnsPanel = new DataColumnSpecFilterPanel();
             final JPanel whereColumnPanel = new JPanel(new GridLayout(1, 1));
             m_whereColumnsPanel.setBorder(BorderFactory.createTitledBorder(" Select WHERE Columns "));
             whereColumnPanel.add(m_whereColumnsPanel);

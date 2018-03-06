@@ -79,7 +79,7 @@ public class DBDeleteNodeModel extends DBManipulationNodeModel<DeleteParameters>
      * {@inheritDoc}
      */
     @Override
-    protected DeleteParameters createParamaters(final int batchSize, final boolean failOnError,
+    protected DeleteParameters createParameters(final int batchSize, final boolean failOnError,
         final DataTableRowInput rowInput, final String[] setColumns, final String[] whereColumns,
         final KNIME2DBTypeConverterFactory[] converters, final DMLStatusListener statusListener) {
         return new DeleteParameters(batchSize, failOnError, rowInput, whereColumns, statusListener);

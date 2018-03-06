@@ -79,7 +79,7 @@ public class DBMergeNodeModel extends DBManipulationNodeModel<MergeParameters> {
      * {@inheritDoc}
      */
     @Override
-    protected MergeParameters createParamaters(final int batchSize, final boolean failOnError,
+    protected MergeParameters createParameters(final int batchSize, final boolean failOnError,
         final DataTableRowInput rowInput, final String[] setColumns, final String[] whereColumns,
         final KNIME2DBTypeConverterFactory[] converters, final DMLStatusListener statusListener) {
         return new MergeParameters(batchSize, failOnError, rowInput, setColumns, whereColumns, statusListener);

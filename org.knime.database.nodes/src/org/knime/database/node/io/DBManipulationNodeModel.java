@@ -117,7 +117,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
      * @param statusListener
      * @return the created {@link WriterParameters} to work with {@link DBWriter}
      */
-    protected abstract P createParamaters(int batchSize, boolean failOnError, DataTableRowInput rowInput,
+    protected abstract P createParameters(int batchSize, boolean failOnError, DataTableRowInput rowInput,
         String[] setColumns, String[] whereColumns, KNIME2DBTypeConverterFactory[] converters,
         DMLStatusListener statusListener);
 
@@ -275,7 +275,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
             m_config.getTypeConverter(), DefaultDBTypeConverterRegistry.getInstance(), columns);
 
         final P params =
-            createParamaters(batchSize, failOnError, rowInput, setIncludes, whereIncludes, converters, statusListener);
+            createParameters(batchSize, failOnError, rowInput, setIncludes, whereIncludes, converters, statusListener);
 
         final DMLResult result = executeWriter(session.getDBWriter(), params, table, exec);
 

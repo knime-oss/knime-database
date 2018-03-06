@@ -79,7 +79,7 @@ public class DBUpdateNodeModel extends DBManipulationNodeModel<UpdateParameters>
      * {@inheritDoc}
      */
     @Override
-    protected UpdateParameters createParamaters(final int batchSize, final boolean failOnError,
+    protected UpdateParameters createParameters(final int batchSize, final boolean failOnError,
         final DataTableRowInput rowInput, final String[] setColumns, final String[] whereColumns,
         final KNIME2DBTypeConverterFactory[] converters, final DMLStatusListener statusListener) {
         return new UpdateParameters(batchSize, failOnError, rowInput, setColumns, whereColumns, statusListener);

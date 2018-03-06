@@ -60,6 +60,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -72,6 +73,7 @@ import org.knime.database.session.impl.DBSessionCache;
  */
 public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
 
+    private static final DBSessionID DUMMY_SESSION_ID = new DBSessionID();
     private static final DBSessionInternalsSerializer DB_SESSION_SERIALIZER = new DBSessionInternalsSerializer();
 
     private DBSessionInformation m_sessionInfo;
@@ -94,10 +96,7 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        //        m_sessionInfo = configure();
-        //        cacheSession();
-        //        return new PortObjectSpec[] {new DBSessionPortObjectSpec(m_sessionInfo.getID())};
-        return null;
+        return new PortObjectSpec[] {new DBSessionPortObjectSpec(DUMMY_SESSION_ID)};
     }
 
     //    /**

@@ -20,7 +20,7 @@ package org.knime.database.node.connector.generic;
 
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
 
 import java.util.Optional;
@@ -62,11 +62,11 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
 
         // then
         assertThat(configuredPrtSpecs, arrayWithSize(1));
-        assertThat(configuredPrtSpecs[0], nullValue());
+        assertThat(configuredPrtSpecs[0], notNullValue());
     }
 
     @Test(expected = InvalidSettingsException.class)
-    public void shouldThrowExeption_whenExecuteNodeBeforeConfig() throws Throwable {
+    public void shouldThrowException_whenExecuteNodeBeforeConfig() throws Throwable {
         // given
         createNodeNoInputPorts();
 
@@ -87,7 +87,7 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
 
         // then
         assertThat(actualPortSpec, arrayWithSize(1));
-        assertThat(actualPortSpec[0], nullValue());
+        assertThat(actualPortSpec[0], notNullValue());
     }
 
     private void updateDialogSettings(final NodeSettingsWO settings) {

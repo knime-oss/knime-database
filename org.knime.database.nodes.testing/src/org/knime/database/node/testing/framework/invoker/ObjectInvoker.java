@@ -25,11 +25,11 @@ import java.util.Objects;
 import org.knime.core.node.NodeModel;
 
 /**
- *
+ * This is a helper class to access hidden methods from the provided object and call them using Reflection API.
  *
  * @author Viktor Buria, KNIME
+ * @param <T> the type of object for invoking
  */
-@SuppressWarnings("javadoc")
 public abstract class ObjectInvoker<T> {
 
     protected static final Object[] NO_PARAMETERS = new Object[0];
@@ -48,10 +48,11 @@ public abstract class ObjectInvoker<T> {
         m_object = object;
     }
 
-    protected Object invokeMethod(final String methodName, final Class<?>[] parameterTypes, final Object[] parameters) throws Throwable {
+    @SuppressWarnings("unchecked")
+    protected <R> R invokeMethod(final String methodName, final Class<?>[] parameterTypes, final Object[] parameters) throws Throwable {
         final Method method = findMethod(m_object.getClass(), c -> c.getDeclaredMethod(methodName, parameterTypes));
         try {
-            return method.invoke(m_object, parameters);
+            return (R)method.invoke(m_object, parameters);
         } catch (final InvocationTargetException ite) {
             throw ite.getTargetException();
         }

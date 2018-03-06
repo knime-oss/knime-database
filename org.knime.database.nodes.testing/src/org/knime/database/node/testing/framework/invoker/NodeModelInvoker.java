@@ -19,6 +19,7 @@
 package org.knime.database.node.testing.framework.invoker;
 
 import java.io.File;
+import java.util.Objects;
 
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -36,6 +37,10 @@ import org.knime.core.node.workflow.ExecutionEnvironment;
  */
 @SuppressWarnings("javadoc")
 public class NodeModelInvoker extends ObjectInvoker<NodeModel> {
+
+    private static final String METHOD_CONFIGURE_MODEL = "configureModel";
+
+    private static final String METHOD_EXECUTE_MODEL = "executeModel";
 
     /**
      * Constructor
@@ -67,12 +72,14 @@ public class NodeModelInvoker extends ObjectInvoker<NodeModel> {
     }
 
     public PortObjectSpec[] configureModel(final PortObjectSpec[] inSpecs) throws Throwable {
-        return (PortObjectSpec[])invokeMethod("configureModel", new Class[]{PortObjectSpec[].class}, new Object[]{inSpecs});
+        return requireNonNullElements(invokeMethod(METHOD_CONFIGURE_MODEL, new Class[]{PortObjectSpec[].class}, new Object[]{inSpecs}),
+                METHOD_CONFIGURE_MODEL);
     }
 
     public PortObject[] executeModel(final PortObject[] rawData, final ExecutionContext exec) throws Throwable {
-        return (PortObject[])invokeMethod("executeModel", new Class[]{PortObject[].class, ExecutionEnvironment.class, ExecutionContext.class},
-            new Object[]{rawData, ExecutionEnvironment.DEFAULT, exec});
+        return requireNonNullElements(invokeMethod(METHOD_EXECUTE_MODEL,
+            new Class[]{PortObject[].class, ExecutionEnvironment.class, ExecutionContext.class}, new Object[]{rawData, ExecutionEnvironment.DEFAULT, exec}),
+                METHOD_EXECUTE_MODEL);
     }
 
     public void resetModel() throws Throwable {
@@ -84,7 +91,14 @@ public class NodeModelInvoker extends ObjectInvoker<NodeModel> {
     }
 
     public String getWarningMessage() throws Throwable {
-        return (String)invokeMethod("getWarningMessage", NO_PARAMETER_TYPES, NO_PARAMETERS);
+        return invokeMethod("getWarningMessage", NO_PARAMETER_TYPES, NO_PARAMETERS);
+    }
+
+    private <T> T[] requireNonNullElements(final T[] elements, final String methodName) {
+        for (final T element : elements) {
+            Objects.requireNonNull(element, "A result of the " + methodName + " method must not contains NULL elements!");
+        }
+        return elements;
     }
 
 }

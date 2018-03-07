@@ -53,7 +53,6 @@ import java.util.Objects;
 
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.connection.JdbcProperties;
 
 /**
  * The class that associates driver information with the driver class.
@@ -68,8 +67,6 @@ public class DBDriverWrapper implements DBDriverProperties {
 
     private final Driver m_driver;
 
-    private final JdbcProperties m_jdbcProperties;
-
     private final URLTemplates m_urlTemplates;
 
     /**
@@ -77,27 +74,22 @@ public class DBDriverWrapper implements DBDriverProperties {
      * @param driverDefinition - the description of the driver
      * @param driver the driver object itself
      * @param attributes the {@linkplain Attribute attributes} to be overridden by the instance.
-     * @param jdbcProperties - the JDBC properties
      * @param urlTemplates
      */
     public DBDriverWrapper(final DBDriverDefinition driverDefinition, final Driver driver,
-        final AttributeCollection attributes, final JdbcProperties jdbcProperties,
-        final URLTemplates urlTemplates) {
-        validateInputParameters(driverDefinition, driver, attributes, jdbcProperties, urlTemplates);
+        final AttributeCollection attributes, final URLTemplates urlTemplates) {
+        validateInputParameters(driverDefinition, driver, attributes, urlTemplates);
         m_driverDefinition = driverDefinition;
         m_driver = driver;
         m_attributes = attributes;
-        m_jdbcProperties = jdbcProperties;
         m_urlTemplates = urlTemplates;
     }
 
     private void validateInputParameters(final DBDriverDefinition driverDefinition, final Driver driver,
-        final AttributeCollection attributes, final JdbcProperties jdbcProperties,
-        final URLTemplates urlTemplates) {
+        final AttributeCollection attributes, final URLTemplates urlTemplates) {
         Objects.requireNonNull(driverDefinition, "driverDefinition");
         Objects.requireNonNull(driver, "driver");
         Objects.requireNonNull(attributes, "attributes");
-        Objects.requireNonNull(jdbcProperties, "jdbcProperties");
         Objects.requireNonNull(urlTemplates, "urlTemplates");
     }
 
@@ -125,14 +117,6 @@ public class DBDriverWrapper implements DBDriverProperties {
     @Override
     public AttributeCollection getAttributes() {
         return m_attributes;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public JdbcProperties getJdbcProperties() {
-        return m_jdbcProperties;
     }
 
     /**

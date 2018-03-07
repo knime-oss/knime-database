@@ -21,13 +21,10 @@ package org.knime.database.extension.oracle.driver;
 import static org.knime.database.driver.URLTemplate.NAME_SERVICE;
 import static org.knime.database.driver.URLTemplate.NAME_SID;
 
-import java.util.Properties;
-
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.URLTemplate;
@@ -55,7 +52,7 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
      * Default Constructor
      */
     public AbstractOracleDriverLocator() {
-        super(ATTRIBUTES, new JdbcProperties(new Properties()));
+        super(ATTRIBUTES);
     }
 
     @Override

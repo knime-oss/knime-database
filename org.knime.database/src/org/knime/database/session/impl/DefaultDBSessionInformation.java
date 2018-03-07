@@ -59,7 +59,6 @@ import org.knime.database.DBType;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.session.DBSessionID;
@@ -82,8 +81,6 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     private final DBDriverDefinition m_driverDefinition;
 
     private final DBConnectionProperties m_connProperties;
-
-    private final JdbcProperties m_jdbcProperties;
 
     private final Map<String, ? extends Serializable> m_attributeValues;
 
@@ -120,7 +117,6 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
         m_id = Objects.requireNonNull(id, "id");
         m_driverDefinition = Objects.requireNonNull(driverDefinition, "driverDefinition");
         m_connProperties = Objects.requireNonNull(connProperties, "connProperties");
-        m_jdbcProperties = Objects.requireNonNull(new JdbcProperties(Collections.emptyMap()), "jdbcProperties");
         m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues").isEmpty()
             ? Collections.emptyMap() : Collections.unmodifiableMap(new HashMap<>(attributeValues));
     }
@@ -171,14 +167,6 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     @Override
     public DBConnectionProperties getConnectionParameter() {
         return m_connProperties;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public JdbcProperties getJDBCProperties() {
-        return m_jdbcProperties;
     }
 
     /**

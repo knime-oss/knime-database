@@ -157,7 +157,6 @@ public class SettableDriverLocator implements DBDriverLocator {
         return m_knimedbProperties;
     }
 
-    @Override
     public JdbcProperties getJdbcProperties() {
         return m_jdbcProperties;
     }

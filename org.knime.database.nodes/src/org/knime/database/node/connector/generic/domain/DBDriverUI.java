@@ -50,7 +50,6 @@ package org.knime.database.node.connector.generic.domain;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -133,15 +132,6 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
      */
     public List<String> getUrlTemplates() {
         return m_urlTemplates;
-    }
-
-    /**
-     * Get JDBC driver properties as Map
-     *
-     * @return JDBC driver properties
-     */
-    public Map<String, String> getJdbcParameters() {
-        return m_driver.getJdbcProperties().asMap();
     }
 
     @Override

@@ -22,7 +22,6 @@ import java.util.Objects;
 
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.connection.JdbcProperties;
 
 /**
  * Abstract class for database driver locators.
@@ -32,26 +31,17 @@ import org.knime.database.connection.JdbcProperties;
 public abstract class AbstractDriverLocator implements DBDriverLocator {
     private final AttributeCollection m_attributes;
 
-    private final JdbcProperties m_jdbcProperties;
-
     /**
      * Constructs an {@link AbstractDriverLocator} object.
      *
      * @param attributes the {@linkplain Attribute attributes} to be overridden by the instance.
-     * @param jdbcProperties the JDBC driver properties
      */
-    public AbstractDriverLocator(final AttributeCollection attributes, final JdbcProperties jdbcProperties) {
+    public AbstractDriverLocator(final AttributeCollection attributes) {
         m_attributes = Objects.requireNonNull(attributes, "attributes");
-        m_jdbcProperties = Objects.requireNonNull(jdbcProperties, "jdbcProperties");
     }
 
     @Override
     public AttributeCollection getAttributes() {
         return m_attributes;
-    }
-
-    @Override
-    public JdbcProperties getJdbcProperties() {
-        return m_jdbcProperties;
     }
 }

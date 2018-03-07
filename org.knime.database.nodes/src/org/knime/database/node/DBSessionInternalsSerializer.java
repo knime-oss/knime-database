@@ -85,8 +85,6 @@ public class DBSessionInternalsSerializer {
 
     private static final String CONFIG_DRIVER_DEFINITION = "Driver Definition";
 
-    private static final String CONFIG_JDBC_PROPERTIES = "JDBC Properties";
-
     private static final String CONFIG_ATTRIBUTES = "Attributes";
 
     private static final String KEY_SESSION_ID = "sessionID";
@@ -147,20 +145,11 @@ public class DBSessionInternalsSerializer {
         driverConfig.addString(KEY_DRIVER_CLASS, driverDefinition.getDriverClass());
         driverConfig.addString(KEY_DRIVER_DESCRIPTION, driverDefinition.getDescription());
 
-        final ConfigWO jdbcConfig = settings.addConfig(CONFIG_JDBC_PROPERTIES);
-        saveToConfig(jdbcConfig, dbSessionInfo.getJDBCProperties().asMap());
-
         Attributes.saveAttributeValues(dbSessionInfo.getAttributeValues(), settings.addConfig(CONFIG_ATTRIBUTES));
 
         final File sessionFile = new File(nodeInternDir, FILE_DB_SESSION);
         try (OutputStream outStream = Files.newOutputStream(sessionFile.toPath())) {
             settings.saveToXML(outStream);
-        }
-    }
-
-    private void saveToConfig(final ConfigWO settings, final Map<String, String> properties) {
-        for (Map.Entry<String, String> entry : properties.entrySet()) {
-            settings.addString(entry.getKey(), entry.getValue());
         }
     }
 

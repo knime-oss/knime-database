@@ -64,7 +64,6 @@ import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.connection.transaction.impl.DefaultTransactionHandler;
@@ -169,14 +168,6 @@ public class DefaultDBSession implements CloseableDBSession {
     @Override
     public DBConnectionProperties getConnectionParameter() {
         return m_sessionInfo.getConnectionParameter();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public JdbcProperties getJDBCProperties() {
-        return m_sessionInfo.getJDBCProperties();
     }
 
     /**

@@ -20,7 +20,6 @@ import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -67,10 +66,6 @@ public class DBSessionCreationDBTest extends AbstractParametrizedDBTest {
 
             final AttributeValueRepository attributeValues = session.getAgent().getAttributeValues();
             assertThat(attributeValues, notNullValue());
-
-            final JdbcProperties jdbcProperties = session.getJDBCProperties();
-            assertThat(jdbcProperties, notNullValue());
-            assertThat(jdbcProperties.getProperties(), notNullValue());
 
             // DBConnectionManager
 

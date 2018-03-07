@@ -21,7 +21,6 @@ import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.DBDriverRegistry;
@@ -115,16 +114,10 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
             ATTRIBUTES = builder.build();
         }
 
-        private static JdbcProperties prepareJdbcProperties() {
-            final Properties properties = new Properties();
-            properties.put("retrieveMessagesFromServerOnGetMessage", "true");
-            return new JdbcProperties(properties);
-        }
-
         private final String[] m_driverFiles;
 
         DB2DriverLocator(final String[] driverFiles) {
-            super(ATTRIBUTES, prepareJdbcProperties());
+            super(ATTRIBUTES);
             m_driverFiles = driverFiles;
         }
 

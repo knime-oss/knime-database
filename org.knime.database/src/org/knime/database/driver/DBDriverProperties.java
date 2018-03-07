@@ -50,7 +50,6 @@ package org.knime.database.driver;
 
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.connection.JdbcProperties;
 
 /**
  *
@@ -64,12 +63,6 @@ public interface DBDriverProperties {
      * @return an {@link AttributeCollection} with this driver's {@linkplain Attribute attributes}.
      */
     AttributeCollection getAttributes();
-
-    /**
-     *
-     * @return {@link JdbcProperties} the JDBC properties
-     */
-    JdbcProperties getJdbcProperties();
 
     /**
      * @return URL Templates definition for the given Driver

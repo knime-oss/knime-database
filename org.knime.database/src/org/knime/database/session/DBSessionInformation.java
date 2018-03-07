@@ -56,7 +56,6 @@ import org.knime.database.DBTypeProvider;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 
@@ -91,11 +90,6 @@ public interface DBSessionInformation extends DBTypeProvider {
      * @return the {@link DBConnectionProperties}
      */
     DBConnectionProperties getConnectionParameter();
-
-    /**
-     * @return the {@link JdbcProperties}
-     */
-    JdbcProperties getJDBCProperties();
 
     /**
      * @return the unmodifiable {@linkplain Map mapping} of {@linkplain Attribute attribute} values.

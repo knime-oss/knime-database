@@ -20,10 +20,7 @@ package org.knime.database.extension.mysql;
 
 import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 
-import java.util.Properties;
-
 import org.knime.database.DBType;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.URLTemplate;
@@ -41,7 +38,7 @@ public class MySQLDriverLocator extends AbstractDriverLocator {
      * Default Constructor.
      */
     public MySQLDriverLocator() {
-        super(DBConnectionManager.getAttributes(), new JdbcProperties(new Properties()));
+        super(DBConnectionManager.getAttributes());
     }
 
     @Override

@@ -91,7 +91,6 @@ public class DBSessionInternalsSerializerTest {
         assertThat(sessionInfo.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
         assertThat(sessionInfo.getDialectName(), samePropertyValuesAs(expectedSession.getDialectName()));
         assertThat(sessionInfo.getConnectionParameter(), samePropertyValuesAs(expectedSession.getConnectionParameter()));
-        assertThat(sessionInfo.getJDBCProperties().getProperties(), is(equalTo(expectedSession.getJDBCProperties().getProperties())));
         assertThat(sessionInfo.getAttributeValues(), is(equalTo(expectedSession.getAttributeValues())));
     }
 

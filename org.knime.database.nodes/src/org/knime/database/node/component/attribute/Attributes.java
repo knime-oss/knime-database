@@ -58,6 +58,7 @@ import java.util.Properties;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.attribute.Attribute;
@@ -113,11 +114,13 @@ public final class Attributes {
         }
     }
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(Attributes.class);
+
     private static final List<TypeCodingDefinition<?>> TYPE_CODING_DEFINITIONS = Arrays.asList(
         new TypeCodingDefinition<>("s_", String.class, ConfigWO::addString, ConfigRO::getString),
         new TypeCodingDefinition<>("b_", Boolean.class, ConfigWO::addBoolean, ConfigRO::getBoolean),
-        new TypeCodingDefinition<>("i_", Integer.class, ConfigWO::addInt, ConfigRO::getInt),
-        new TypeCodingDefinition<>("p_", Properties.class, Attributes::addProperties, Attributes::getProperties));
+        new TypeCodingDefinition<>("i_", Integer.class, ConfigWO::addInt, ConfigRO::getInt), new TypeCodingDefinition<>(
+            "p_", Properties.class, Attributes::addProperties, Attributes::getProperties));
 
     /**
      * Extracts the non-default values of the argument {@linkplain Attribute attributes} into a map.
@@ -233,7 +236,11 @@ public final class Attributes {
                 } else if (value instanceof String) {
                     attribute.setValueFromString((String)value, InvalidValueAction.SET_DEFAULT);
                     hasBeenSet = true;
-                } // TODO: Warn about unsuccessful injection?
+                } else if (LOGGER.isDebugEnabled()) {
+                    LOGGER.debug("Could not inject the value of attribute " + attribute.getId() + " of type "
+                        + attribute.getValueType().getTypeName() + ". Received value type: " + value.getClass()
+                            .getTypeName());
+                }
             }
             if (!hasBeenSet) {
                 attribute.setValue(attribute.getDefaultValue(), InvalidValueAction.SET_DEFAULT);

@@ -133,12 +133,16 @@ public class DisplayedAttributeRepository implements Serializable {
          * previously known and no update is performed if they are the same.
          */
         public synchronized void update() {
+            update(false);
+        }
+
+        synchronized void update(final boolean ignoreKeyValue) {
             // This method must not be called during observer notification.
             if (!m_inNotificationLoop) {
                 m_inNotificationLoop = true;
                 try {
                     final K keyValue = m_keySupplier.get();
-                    if (keyValue != m_keyValue) {
+                    if (ignoreKeyValue || keyValue != m_keyValue) {
                         final AttributeCollection attributeCollection = m_keyToAttributeCollectionFunction.apply(
                             keyValue);
                         final Collection<Attribute<?>> oldAttributes = m_attributes;
@@ -213,6 +217,22 @@ public class DisplayedAttributeRepository implements Serializable {
             }
         }
         return allAttributes;
+    }
+
+    /**
+     * Refreshes every {@link AttributeCollectionBinding} of this {@link AttributeValueRepository}. The
+     * {@link AttributeCollectionBinding bindings} reload their attributes even if their bound values have not changed
+     * since the last update.
+     */
+    public void refreshBindings() {
+        m_allAttributesLock.lock();
+        try {
+            for (AttributeCollectionBinding<?> binding : m_bindings) {
+                binding.update(true);
+            }
+        } finally {
+            m_allAttributesLock.unlock();
+        }
     }
 
     /**

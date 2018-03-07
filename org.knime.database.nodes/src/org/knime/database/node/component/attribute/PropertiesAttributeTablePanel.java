@@ -48,9 +48,11 @@
  */
 package org.knime.database.node.component.attribute;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.node.component.PropertiesTablePanel;
 
@@ -96,9 +98,67 @@ public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
         getTableModel().setProperties(m_attribute.getValue());
     }
 
+    void validateProperties() throws InvalidSettingsException {
+        final Properties properties;
+        try {
+            properties = getTableModel().getProperties();
+        } catch (IllegalStateException exception) {
+            throw new InvalidSettingsException(exception.getMessage());
+        }
+        for (Map.Entry<Object, Object> entry : properties.entrySet()) {
+            final Object keyObject = entry.getKey();
+            if (!(keyObject instanceof String)) {
+                throw new InvalidSettingsException(m_attribute.getLabel().concat(" must contain only string keys."));
+            }
+            final String key = (String)keyObject;
+            if (key.isEmpty()) {
+                throw new InvalidSettingsException(m_attribute.getLabel().concat(" must not contain any empty keys."));
+            }
+            final Object valueObject = entry.getValue();
+            if (!(valueObject instanceof String)) {
+                throw new InvalidSettingsException(m_attribute.getLabel().concat(" must contain only string values."));
+            }
+            final String value = (String)valueObject;
+            if (value.isEmpty()) {
+                throw new InvalidSettingsException(m_attribute.getLabel().concat(
+                    " must not contain any empty values."));
+            }
+        }
+    }
+
     private boolean updateAttributeData() {
-        // TODO: Validate the data.
-        m_attribute.setValue(getTableModel().getProperties(), Attribute.InvalidValueAction.THROW_EXCEPTION);
+        final Properties properties;
+        try {
+            properties = getTableModel().getProperties();
+        } catch (IllegalStateException exception) {
+            return false;
+        }
+        final boolean valid = arePropertiesValid(properties);
+        if (valid) {
+            m_attribute.setValue(getTableModel().getProperties(), Attribute.InvalidValueAction.THROW_EXCEPTION);
+        }
+        return valid;
+    }
+
+    private boolean arePropertiesValid(final Properties properties) {
+        for (Map.Entry<Object, Object> entry : properties.entrySet()) {
+            final Object keyObject = entry.getKey();
+            if (!(keyObject instanceof String)) {
+                return false;
+            }
+            final String key = (String)keyObject;
+            if (key.isEmpty()) {
+                return false;
+            }
+            final Object valueObject = entry.getValue();
+            if (!(valueObject instanceof String)) {
+                return false;
+            }
+            final String value = (String)valueObject;
+            if (value.isEmpty()) {
+                return false;
+            }
+        }
         return true;
     }
 }

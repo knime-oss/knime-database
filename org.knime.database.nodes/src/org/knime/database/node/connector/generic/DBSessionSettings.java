@@ -266,7 +266,6 @@ public class DBSessionSettings {
         if (StringUtils.isBlank(dbUrl) || !isValidateUrl(dbUrl)) {
             throw new InvalidSettingsException("Please enter a valid URL.");
         }
-        // TODO: Validate attributes.
     }
 
     private boolean isValidateUrl(final String dbUrl) {

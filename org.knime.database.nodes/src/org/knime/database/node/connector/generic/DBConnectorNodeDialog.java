@@ -58,7 +58,6 @@ import java.awt.Insets;
 import java.util.Collection;
 import java.util.List;
 import java.util.ListIterator;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -355,25 +354,15 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
         // Non-short-circuiting.
         if (!m_jdbcParametersPanel.stopTableCellEditing() | !m_advancedPanel.stopTableCellEditing()) {
+            // The panels may throw a more specific exception.
+            m_jdbcParametersPanel.validateValues();
+            m_advancedPanel.validateValues();
             throw new InvalidSettingsException("Not all attribute values are valid.");
         }
         m_sessionSettings.transferAttributeValuesIn(m_attributeRepository.getAllAttributes());
 
         m_sessionSettings.saveSettingsTo(settings);
         m_componentAuthentication.saveSettingsTo(settings);
-    }
-
-    private Map<String, String> validateTableValues(final Map<String, String> readData, final String tableName)
-        throws InvalidSettingsException {
-        for (Map.Entry<String, String> entry : readData.entrySet()) {
-            if (StringUtils.isBlank(entry.getKey())) {
-                throw new InvalidSettingsException(String.format("%s must not contains blank key(s)", tableName));
-            }
-            if (StringUtils.isEmpty(entry.getValue())) {
-                throw new InvalidSettingsException(String.format("%s must not contains empty value(s)", tableName));
-            }
-        }
-        return readData;
     }
 
     /**
@@ -428,7 +417,7 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
             }
 
             // Attributes
-            m_attributeRepository.updateBindings();
+            m_attributeRepository.refreshBindings();
             final Collection<Attribute<?>> attributes = m_attributeRepository.getAllAttributes();
             if (!attributes.isEmpty()) {
                 m_sessionSettings.transferAttributeValuesOut(attributes);

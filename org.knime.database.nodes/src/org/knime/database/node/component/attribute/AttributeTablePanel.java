@@ -76,12 +76,12 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeGroup;
 import org.knime.database.node.component.PreferredHeightPanel;
-import org.knime.database.node.component.PropertiesTablePanel;
 import org.knime.database.node.component.PropertiesTablePanel.Layout;
 import org.knime.database.node.component.attribute.DisplayedAttributeRepository.AttributeCollectionBinding;
 
@@ -156,12 +156,17 @@ public class AttributeTablePanel extends JPanel {
         private Component buildMainComponent() {
             final Collection<Attribute<?>> attributes = m_boundAttributes.values().stream().flatMap(Collection::stream)
                 .filter(m_attributePredicate).collect(Collectors.toSet());
+            m_attributeTables.clear();
+            m_propertiesTablePanels.clear();
             if (attributes.size() == 1) {
                 final Attribute<?> attribute = attributes.iterator().next();
                 if (Properties.class.isAssignableFrom(attribute.getValueType())) {
                     @SuppressWarnings("unchecked") // Checked at runtime.
                     final Attribute<Properties> propertiesAttribute = (Attribute<Properties>)attribute;
-                    return new PropertiesAttributeTablePanel(propertiesAttribute, Layout.STANDALONE);
+                    final PropertiesAttributeTablePanel panel = new PropertiesAttributeTablePanel(propertiesAttribute,
+                        Layout.STANDALONE);
+                    m_propertiesTablePanels.add(panel);
+                    return panel;
                 }
             }
             return buildTablePanels(attributes);
@@ -186,8 +191,6 @@ public class AttributeTablePanel extends JPanel {
 
         private Component buildTablePanels(final Collection<Attribute<?>> attributes) {
             final Map<AttributeGroup, Collection<Attribute<?>>> groupedAttributes = groupAndSortAttributes(attributes);
-            m_attributeTables.clear();
-            m_propertiesTablePanels.clear();
             final JPanel panel = new JPanel();
             m_panel = panel;
             panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
@@ -293,13 +296,34 @@ public class AttributeTablePanel extends JPanel {
      * @return {@code true} iff editing was stopped.
      */
     public boolean stopTableCellEditing() {
-        boolean result = true;
-        for (final AttributeTable table : m_attributeTables) {
-            result &= !table.isEditing() || table.getCellEditor().stopCellEditing();
+        m_structureLock.lock();
+        try {
+            boolean result = true;
+            for (final AttributeTable table : m_attributeTables) {
+                result &= !table.isEditing() || table.getCellEditor().stopCellEditing();
+            }
+            for (final PropertiesAttributeTablePanel tablePanel : m_propertiesTablePanels) {
+                result &= tablePanel.stopTableCellEditing();
+            }
+            return result;
+        } finally {
+            m_structureLock.unlock();
         }
-        for (final PropertiesTablePanel tablePanel : m_propertiesTablePanels) {
-            result &= tablePanel.stopTableCellEditing();
+    }
+
+    /**
+     * Validates the attribute values on this panel.
+     *
+     * @throws InvalidSettingsException if there is an invalid value on this panel.
+     */
+    public void validateValues() throws InvalidSettingsException {
+        m_structureLock.lock();
+        try {
+            for (final PropertiesAttributeTablePanel tablePanel : m_propertiesTablePanels) {
+                tablePanel.validateProperties();
+            }
+        } finally {
+            m_structureLock.unlock();
         }
-        return result;
     }
 }

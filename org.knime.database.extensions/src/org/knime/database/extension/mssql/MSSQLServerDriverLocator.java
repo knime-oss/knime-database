@@ -63,7 +63,7 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
 
     @Override
     public URLTemplates getURLTemplates() {
-        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:jtds:sqlserver://<host>:50000/<database_name>"));
+        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:jtds:sqlserver://<host>:1433/<database_name>"));
     }
 
 }

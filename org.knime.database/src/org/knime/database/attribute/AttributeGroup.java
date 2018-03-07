@@ -85,7 +85,6 @@ public class AttributeGroup implements Serializable {
      * @throws NullPointerException if {@code id} or {@code title} is {@code null}.
      */
     public AttributeGroup(final String id, final String title) {
-        // TODO: We may need to have a singleton group for not grouped attributes.
         if (StringUtils.isBlank(Objects.requireNonNull(id, "id"))) {
             throw new IllegalArgumentException("id must not be " + (id.isEmpty() ? "empty." : "whitespace only."));
         }

@@ -95,7 +95,7 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder();
         ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE, "knime.db.connection.jdbc.properties",
-            new Properties(), "JDBC properties", null);
+            new Properties(), "JDBC Parameters", null);
         ATTRIBUTE_POOL_SIZE = builder.add(Accessibility.EDITABLE, "knime.db.connection.pool_size", DEFAULT_POOL_SIZE,
             "Connection pool size", "The size of the connection pool. [1,)");
         ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, "knime.db.connection.validation_query",

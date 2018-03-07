@@ -205,7 +205,7 @@ public class PropertiesTableModel extends AbstractTableModel {
     public Map<String, String> getMap() {
         return m_rows.stream().collect(Collectors.toMap(TableRowData::getName, TableRowData::getValue, (oldValue,
             newValue) -> {
-            throw new IllegalStateException(String.format("Multiple values are present for the same key"));
+            throw new IllegalStateException("Multiple values are present for the same key.");
         }));
     }
 
@@ -220,7 +220,7 @@ public class PropertiesTableModel extends AbstractTableModel {
             final String key = row.getName();
             if (properties.setProperty(key, row.getValue()) != null) {
                 // The values are omitted to avoid leaking confidential information.
-                throw new IllegalStateException(String.format("Multiple values are present for key %s.", key));
+                throw new IllegalStateException(String.format("Multiple values are present for key \"%s\".", key));
             }
         }
         return properties;

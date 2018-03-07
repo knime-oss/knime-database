@@ -177,10 +177,13 @@ public interface Attribute<T extends Serializable> extends Serializable {
 
     /**
      * Gets the unique ID of this {@link Attribute}.
+     * <p>
+     * If the IDs of multiple attributes collide, the behavior is not defined. In most cases the last one encountered
+     * with the same ID will be used but that will most likely still lead to exceptions or subtle bugs.
+     * </p>
      *
      * @return the unique identifier of this {@link Attribute}.
      */
-    // TODO: If the IDs of multiple attributes collide, the behavior is not yet defined.
     String getId();
 
     /**
@@ -257,7 +260,7 @@ public interface Attribute<T extends Serializable> extends Serializable {
      * </p>
      *
      * @param value the new value of this {@link Attribute}.
-     * @param invalidValueAction the action to take when {@code value} is not valid.
+     * @param invalidValueAction the {@linkplain InvalidValueAction action} to take when {@code value} is not valid.
      * @throws NullPointerException if {@code invalidValueAction} is {@code null}.
      * @throws UnsupportedOperationException if this {@link Attribute} is immutable.
      */

@@ -48,14 +48,26 @@
  */
 package org.knime.database.node.component.attribute;
 
+import java.awt.Component;
+import java.awt.Font;
 import java.util.Collection;
 import java.util.Objects;
 
+import javax.swing.JCheckBox;
+import javax.swing.JComponent;
 import javax.swing.JTable;
+import javax.swing.SwingConstants;
+import javax.swing.UIDefaults;
+import javax.swing.UIManager;
+import javax.swing.border.Border;
+import javax.swing.border.EmptyBorder;
+import javax.swing.plaf.UIResource;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableModel;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.attribute.Attribute;
 
 /**
@@ -64,7 +76,97 @@ import org.knime.database.attribute.Attribute;
  * @author Noemi Balassa
  */
 public class AttributeTable extends JTable {
+    private static class AttributeRenderer extends DefaultTableCellRenderer.UIResource {
+        private static final long serialVersionUID = -2936783149367602241L;
+
+        AttributeRenderer() {
+            // Visibility.
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(final JTable table, final Object value, final boolean isSelected,
+            final boolean hasFocus, final int row, final int column) {
+            // The component is this object, but better be safe than sorry. It should at least always be JComponent.
+            final JComponent component = (JComponent)super.getTableCellRendererComponent(table, value, isSelected,
+                hasFocus, row, column);
+            final AttributeTableModel model = (AttributeTableModel)table.getModel();
+            final Attribute<?> attribute = model.getAttribute(row);
+            AttributeTable.setToolTipText(component, attribute, column);
+            if (attribute.isDefaultValueDifferent()) {
+                component.setFont(component.getFont().deriveFont(Font.BOLD));
+            }
+            return component;
+        }
+    }
+
+    static class BooleanAttributeRenderer extends JCheckBox implements TableCellRenderer, UIResource {
+        private static final long serialVersionUID = 8999215986302095021L;
+
+        private static final Border BORDER_NO_FOCUS = new EmptyBorder(1, 1, 1, 1);
+
+        BooleanAttributeRenderer() {
+            super();
+            setHorizontalAlignment(SwingConstants.CENTER);
+            setBorderPainted(true);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(final JTable table, final Object value, final boolean selected,
+            final boolean hasFocus, final int row, final int column) {
+            if (selected) {
+                setForeground(table.getSelectionForeground());
+                super.setBackground(table.getSelectionBackground());
+            } else {
+                setForeground(table.getForeground());
+                setBackground(table.getBackground());
+            }
+            setSelected(value != null && (Boolean)value);
+
+            if (hasFocus) {
+                setBorder(UIManager.getBorder("Table.focusCellHighlightBorder"));
+            } else {
+                setBorder(BORDER_NO_FOCUS);
+            }
+
+            final AttributeTableModel tableModel = (AttributeTableModel)table.getModel();
+            final Attribute<?> attribute = tableModel.getAttribute(row);
+            AttributeTable.setToolTipText(this, attribute, column);
+            return this;
+        }
+    }
+
+    private static class NumberAttributeRenderer extends AttributeRenderer {
+        private static final long serialVersionUID = 455501721393233471L;
+
+        NumberAttributeRenderer() {
+            setHorizontalAlignment(SwingConstants.RIGHT);
+        }
+    }
+
     private static final long serialVersionUID = 3612568624126694760L;
+
+    private static final UIDefaults.LazyValue LAZY_ATTRIBUTE_RENDERER = t -> new AttributeRenderer();
+
+    private static final UIDefaults.LazyValue LAZY_BOOLEAN_ATTRIBUTE_RENDERER = t -> new BooleanAttributeRenderer();
+
+    private static final UIDefaults.LazyValue LAZY_NUMBER_ATTRIBUTE_RENDERER = t -> new NumberAttributeRenderer();
+
+    static void setToolTipText(final JComponent component, final Attribute<?> attribute, final int column) {
+        final String toolTipText;
+        switch (column) {
+            case 0:
+                toolTipText = attribute.getId();
+                break;
+            case 1:
+                toolTipText = attribute.getDescription().orElse(null);
+                break;
+            default:
+                toolTipText = null;
+        }
+        if (!StringUtils.isBlank(toolTipText)) {
+            component.setToolTipText(toolTipText);
+        }
+    }
 
     private AttributeTableModel m_dataModel;
 
@@ -75,6 +177,15 @@ public class AttributeTable extends JTable {
      */
     public AttributeTable(final Collection<Attribute<?>> attributes) {
         super(new AttributeTableModel(attributes));
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    protected void createDefaultRenderers() {
+        super.createDefaultRenderers();
+        defaultRenderersByColumnClass.put(Object.class, LAZY_ATTRIBUTE_RENDERER);
+        defaultRenderersByColumnClass.put(Boolean.class, LAZY_BOOLEAN_ATTRIBUTE_RENDERER);
+        defaultRenderersByColumnClass.put(Number.class, LAZY_NUMBER_ATTRIBUTE_RENDERER);
     }
 
     /**

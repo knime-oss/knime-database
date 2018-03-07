@@ -101,7 +101,7 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
         ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, "knime.db.connection.validation_query",
             "SELECT 0", "Connection validation query",
             "The query to be executed for validating that a connection is ready for use."
-                + " Only errors are checked, not result is required.");
+                + " Only errors are checked, no result is required.");
         ATTRIBUTES = builder.build();
     }
 

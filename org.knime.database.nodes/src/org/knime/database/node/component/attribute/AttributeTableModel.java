@@ -77,6 +77,10 @@ public class AttributeTableModel extends AbstractTableModel {
             m_attribute = Objects.requireNonNull(attribute, "attribute");
         }
 
+        Attribute<T> getAttribute() {
+            return m_attribute;
+        }
+
         Object getValueAt(final int columnIndex) {
             final Object result;
             switch (columnIndex) {
@@ -159,6 +163,16 @@ public class AttributeTableModel extends AbstractTableModel {
         }
         m_rows = rows.isEmpty() ? rows : Collections.unmodifiableList(rows);
         m_rowCount = rows.size();
+    }
+
+    /**
+     * Gets the {@link Attribute} object of a row.
+     *
+     * @param row the index of the row.
+     * @return the {@link Attribute} object of the row at the index.
+     */
+    public Attribute<?> getAttribute(final int row) {
+        return m_rows.get(row).getAttribute();
     }
 
     /**

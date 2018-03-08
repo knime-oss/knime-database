@@ -76,7 +76,8 @@ public final class Attributes {
         T apply(ConfigRO config, String key) throws InvalidSettingsException;
     }
 
-    private static class TypeCodingDefinition<T extends Serializable> {
+    // Definition of the coding (save) and decoding (load) methods for a Java type stored in configurations.
+    private static class TypeCodecDefinition<T extends Serializable> {
         private final String m_prefix;
 
         private final Class<T> m_type;
@@ -85,11 +86,11 @@ public final class Attributes {
 
         private final ConfigROFunction<? extends T> m_loadMethod;
 
-        TypeCodingDefinition(final String prefix, final Class<T> type,
+        TypeCodecDefinition(final String prefix, final Class<T> type,
             final TriConsumer<ConfigWO, String, ? super T> saveMethod, final ConfigROFunction<? extends T> loadMethod) {
             if (StringUtils.isBlank(Objects.requireNonNull(prefix, "prefix"))) {
-                throw new IllegalArgumentException("prefix must not be " + (prefix.isEmpty() ? "empty."
-                    : "whitespace only."));
+                throw new IllegalArgumentException(
+                    "prefix must not be " + (prefix.isEmpty() ? "empty." : "whitespace only."));
             }
             m_prefix = prefix;
             m_type = Objects.requireNonNull(type, "type");
@@ -116,11 +117,11 @@ public final class Attributes {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(Attributes.class);
 
-    private static final List<TypeCodingDefinition<?>> TYPE_CODING_DEFINITIONS = Arrays.asList(
-        new TypeCodingDefinition<>("s_", String.class, ConfigWO::addString, ConfigRO::getString),
-        new TypeCodingDefinition<>("b_", Boolean.class, ConfigWO::addBoolean, ConfigRO::getBoolean),
-        new TypeCodingDefinition<>("i_", Integer.class, ConfigWO::addInt, ConfigRO::getInt), new TypeCodingDefinition<>(
-            "p_", Properties.class, Attributes::addProperties, Attributes::getProperties));
+    private static final List<TypeCodecDefinition<?>> TYPE_CODECS =
+        Arrays.asList(new TypeCodecDefinition<>("s_", String.class, ConfigWO::addString, ConfigRO::getString),
+            new TypeCodecDefinition<>("b_", Boolean.class, ConfigWO::addBoolean, ConfigRO::getBoolean),
+            new TypeCodecDefinition<>("i_", Integer.class, ConfigWO::addInt, ConfigRO::getInt),
+            new TypeCodecDefinition<>("p_", Properties.class, Attributes::addProperties, Attributes::getProperties));
 
     /**
      * Extracts the non-default values of the argument {@linkplain Attribute attributes} into a map.
@@ -150,8 +151,8 @@ public final class Attributes {
      * @param attributeValues the {@link Map} of values to inject.
      * @param attributes the {@linkplain Attribute attributes} to inject values into.
      */
-    public static <T extends Collection<Attribute<?>>> void injectEditableValues(
-        final Map<String, Serializable> attributeValues, final T attributes) {
+    public static <T extends Collection<Attribute<?>>> void
+        injectEditableValues(final Map<String, Serializable> attributeValues, final T attributes) {
         Objects.requireNonNull(attributeValues, "attributeValues");
         Objects.requireNonNull(attributes, "attributes");
         if (!attributes.isEmpty()) {
@@ -173,14 +174,14 @@ public final class Attributes {
         Objects.requireNonNull(attributeValues, "attributeValues");
         Objects.requireNonNull(config, "config");
         attributeValues.forEach((id, value) -> {
-            for (final TypeCodingDefinition<?> codingDefinition : TYPE_CODING_DEFINITIONS) {
-                if (codingDefinition.getType().isInstance(value)) {
-                    codingDefinition.save(config, codingDefinition.getPrefix().concat(id), value);
+            for (final TypeCodecDefinition<?> typeCodec : TYPE_CODECS) {
+                if (typeCodec.getType().isInstance(value)) {
+                    typeCodec.save(config, typeCodec.getPrefix().concat(id), value);
                     return;
                 }
             }
-            throw new IllegalArgumentException("Unhandled attribute value type: " + (value == null ? null : value
-                .getClass().getTypeName()));
+            throw new IllegalArgumentException(
+                "Unhandled attribute value type: " + (value == null ? null : value.getClass().getTypeName()));
         });
     }
 
@@ -198,11 +199,11 @@ public final class Attributes {
         Objects.requireNonNull(config, "config");
         attributeValues.clear();
         for (final String prefixedId : config) {
-            for (final TypeCodingDefinition<?> codingDefinition : TYPE_CODING_DEFINITIONS) {
-                final String prefix = codingDefinition.getPrefix();
+            for (final TypeCodecDefinition<?> typeCodec : TYPE_CODECS) {
+                final String prefix = typeCodec.getPrefix();
                 if (prefixedId.startsWith(prefix)) {
                     final String id = prefixedId.substring(prefix.length());
-                    attributeValues.put(id, codingDefinition.load(config, prefixedId));
+                    attributeValues.put(id, typeCodec.load(config, prefixedId));
                 }
             }
         }
@@ -238,8 +239,8 @@ public final class Attributes {
                     hasBeenSet = true;
                 } else if (LOGGER.isDebugEnabled()) {
                     LOGGER.debug("Could not inject the value of attribute " + attribute.getId() + " of type "
-                        + attribute.getValueType().getTypeName() + ". Received value type: " + value.getClass()
-                            .getTypeName());
+                        + attribute.getValueType().getTypeName() + ". Received value type: "
+                        + value.getClass().getTypeName());
                 }
             }
             if (!hasBeenSet) {

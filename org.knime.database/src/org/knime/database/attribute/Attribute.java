@@ -51,6 +51,7 @@ package org.knime.database.attribute;
 import java.io.Serializable;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.function.Predicate;
 
 /**
  * Uniquely identified generic attribute that contains an optionally editable value and an immutable default value.
@@ -201,6 +202,13 @@ public interface Attribute<T extends Serializable> extends Serializable {
      *         {@link #setValue(Serializable, InvalidValueAction)} is {@code null}.
      */
     T getNullReplacementValue();
+
+    /**
+     * Gets the {@link Predicate} supplied for value validation.
+     *
+     * @return a non-{@code null} {@link Predicate}.
+     */
+    Predicate<T> getValidationPredicate();
 
     /**
      * Gets the value type of this {@link Attribute}.

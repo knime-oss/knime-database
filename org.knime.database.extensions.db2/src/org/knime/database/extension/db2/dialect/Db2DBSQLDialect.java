@@ -39,20 +39,57 @@ import org.knime.database.model.DBSchemaObject;
  *
  * @author Noemi Balassa, KNIME.com
  */
+@SuppressWarnings("boxing")
 public class Db2DBSQLDialect extends SQL92DBSQLDialect {
-    public static final AttributeCollection ATTRIBUTES;
-
+    /**
+     * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
+     * {@code CREATE TABLE} statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
 
+    /**
+     * Attribute that indicates the capability to drop tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
 
+    /**
+     * Attribute that indicates the capability of table references being derived tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
+    /**
+     * Attribute that indicates {@code CASE} expression capability.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
+    /**
+     * Attribute that contains the literal syntax for the {@code IF NOT EXISTS} condition for {@code CREATE TABLE}
+     * statements. {@linkplain String#isEmpty() Empty} if the condition is not supported.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS
+     */
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
 
+    /**
+     * Attribute that contains the literal keyword or keyword for {@code CREATE [ { GLOBAL | LOCAL } TEMPORARY ] TABLE}
+     * statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY
+     */
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
+
+    /**
+     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     */
+    public static final AttributeCollection ATTRIBUTES;
 
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(SQL92DBSQLDialect.ATTRIBUTES);
@@ -60,16 +97,16 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         builder.setGroup(SQL92DBSQLDialect.ATTRIBUTE_GROUP_CAPABILITIES);
         ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.READ_ONLY,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
-        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+        ATTRIBUTE_CAPABILITY_DROP_TABLE =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
         ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.READ_ONLY,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
-        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE = builder.add(Accessibility.READ_ONLY,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
         // Etc.
         builder.setGroup(null);
-        ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS);
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.HIDDEN,
             SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "DECLARE GLOBAL TEMPORARY");
         ATTRIBUTES = builder.build();
@@ -105,8 +142,8 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         final DBSchemaObject schemaObject = parameters.getTableName();
         final String tableName;
         if (parameters.isTemporary()) {
-            final String temporary = dialectParameters.getAttributeValues().get(
-                ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY);
+            final String temporary =
+                dialectParameters.getAttributeValues().get(ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY);
             if (!temporary.isEmpty()) {
                 statement.append(temporary).append(' ');
             }
@@ -123,8 +160,8 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     protected void appendColumnDefinitions(final StringBuilder statement, final CreateTableParameters parameters,
         final DBSQLDialectParameters dialectParameters) {
 
-        final Set<String> constrainedColumns = Stream.of(parameters.getUniqueConstraints()).flatMap(c -> c.getColumns()
-            .stream()).map(DBColumn::getName).collect(Collectors.toSet());
+        final Set<String> constrainedColumns = Stream.of(parameters.getUniqueConstraints())
+            .flatMap(c -> c.getColumns().stream()).map(DBColumn::getName).collect(Collectors.toSet());
 
         boolean separate = false;
         for (final DBColumn column : parameters.getColumns()) {
@@ -157,8 +194,9 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
         final DBSQLDialectParameters dialectParameters) {
         final String fullSchemaObjectName = createFullName(schemaObject, dialectParameters);
-        return new SQLQuery[]{new SQLQuery("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery()
-            + ") WITH NO DATA"), new SQLQuery("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + ')')};
+        return new SQLQuery[]{
+            new SQLQuery("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery() + ") WITH NO DATA"),
+            new SQLQuery("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + ')')};
     }
 
     /**

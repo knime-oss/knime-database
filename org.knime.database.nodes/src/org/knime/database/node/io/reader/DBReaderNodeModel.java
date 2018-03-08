@@ -109,7 +109,6 @@ public class DBReaderNodeModel extends DBNodeModel {
      */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-
         if (isClassNotEqual(inSpecs[0], DBDataPortObjectSpec.class)) {
             throw new InvalidSettingsException("Wrong input parameter.");
         }
@@ -117,12 +116,12 @@ public class DBReaderNodeModel extends DBNodeModel {
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
 
         DBDataObject dbDataObject = sessionSpec.getData();
-        DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
 
         SettingsModelSQLToDataTypeConverter model = m_config.getTypeConverterModel();
 
         SettingsModelSQLToDataTypeConverter clonedModel = model.cloneObject();
 
+        DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         Optional<String> warningMessage = clonedModel.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
 
         if (warningMessage.isPresent()) {
@@ -146,12 +145,11 @@ public class DBReaderNodeModel extends DBNodeModel {
         for (int i = 0; i < rows.size(); i++) {
             TypeConverterTableRow<SQLType> row = rows.get(i);
             String knimeTypeConverterId = row.getTypeConverterId();
-            Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter = dbTypeConverterRegistry.getDB2KNIMEConverter(
-                knimeTypeConverterId);
-
+            Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
+                dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId);
             if (!db2KnimeConverter.isPresent()) {
-                throw new InvalidSettingsException(String.format("Converter [%s] doesn't exists",
-                    knimeTypeConverterId));
+                throw new InvalidSettingsException(
+                    String.format("Converter [%s] doesn't exist.", knimeTypeConverterId));
             }
             final DataType type = db2KnimeConverter.get().getKNIMEType();
             dataTableSpec = DefaultDBMetaDataReader.addNewColumnToTableSpec(dataTableSpec, row.getName(), type);
@@ -168,7 +166,6 @@ public class DBReaderNodeModel extends DBNodeModel {
     }
 
     private StreamableOperator createOperator(final DBDataPortObjectSpec sessionSpec) {
-
         return new StreamableOperator() {
             @Override
             public void runFinal(final PortInput[] inputs, final PortOutput[] outputs, final ExecutionContext exec)
@@ -178,33 +175,33 @@ public class DBReaderNodeModel extends DBNodeModel {
                 final DBSession dbSession = sessionSpec.getDBSession();
                 LOGGER.debug("Preparing to read from database");
 
-                final List<String> knimeTypeConverterIds = m_config.getTypeConverterModel().getRows().stream().map(
-                    row -> row.getTypeConverterId()).collect(Collectors.toList());
+                final List<String> knimeTypeConverterIds = m_config.getTypeConverterModel().getRows().stream()
+                    .map(row -> row.getTypeConverterId()).collect(Collectors.toList());
 
                 final int knimeTypeConverterIdsSize = knimeTypeConverterIds.size();
                 final DB2KNIMETypeConverterFactory[] converters =
                     new DB2KNIMETypeConverterFactory[knimeTypeConverterIdsSize];
                 final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
                 for (int i = 0; i < knimeTypeConverterIdsSize; i++) {
-                    final Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter = typeConverterRegistry
-                        .getDB2KNIMEConverter(knimeTypeConverterIds.get(i));
+                    final Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
+                        typeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterIds.get(i));
                     if (db2KnimeConverter.isPresent()) {
                         converters[i] = db2KnimeConverter.get();
                     } else {
-                        throw new IllegalStateException("Converter with id '" + knimeTypeConverterIds.get(i)
-                            + "' doesn't exists");
+                        throw new IllegalStateException(
+                            "Converter with id '" + knimeTypeConverterIds.get(i) + "' doesn't exist.");
                     }
                 }
 
                 final RowOutput rowOutput = (RowOutput)outputs[0]; // data output port
                 exec.setMessage("Execute query...");
                 final ReaderFunction<RowOutput> function = output -> {
-                    exec.setMessage("Reading rows from db...");
+                    exec.setMessage("Reading rows from database...");
                     try {
                         long counter = 0;
                         while (output.hasNext()) {
                             rowOutput.push(output.next());
-                            exec.setMessage(++counter + " rows read from db");
+                            exec.setMessage(++counter + " row(s) have been read from the database.");
                         }
                         return rowOutput;
                     } catch (InterruptedException e) {

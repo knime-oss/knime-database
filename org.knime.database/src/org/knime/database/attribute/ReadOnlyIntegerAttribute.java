@@ -48,6 +48,8 @@
  */
 package org.knime.database.attribute;
 
+import java.util.function.Predicate;
+
 /**
  * Immutable {@link Integer} attribute that contains a default value.
  *
@@ -66,18 +68,21 @@ public class ReadOnlyIntegerAttribute extends ReadOnlyAttribute<Integer, ReadOnl
      * @param label the label of the {@link ReadOnlyIntegerAttribute}. If {@code null} then {@code id} will take its
      *            place.
      * @param description the description of the {@link ReadOnlyIntegerAttribute}. (Optional, may be null.)
-     * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains any
-     *             non-whitespace character.
-     * @throws NullPointerException if {@code id} or {@code defaultValue} is {@code null}.
+     * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+     * @throws IllegalArgumentException if
+     *             <ul>
+     *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+     *             character,</li>
+     *             <li>or {@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
+     *             </ul>
+     * @throws NullPointerException if {@code group}, {@code id} {@code defaultValue}, or {@code validationPredicate} is
+     *             {@code null}.
      */
     public ReadOnlyIntegerAttribute(final AttributeGroup group, final String id, final Integer defaultValue,
-        final String label, final String description) {
-        super(group, id, Integer.class, defaultValue, label, description);
+        final String label, final String description, final Predicate<Integer> validationPredicate) {
+        super(group, id, Integer.class, defaultValue, label, description, validationPredicate);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Integer convertFromString(final String value) {
         try {
@@ -87,28 +92,20 @@ public class ReadOnlyIntegerAttribute extends ReadOnlyAttribute<Integer, ReadOnl
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String convertToString(final Integer value) {
         return value == null ? null : value.toString();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
+    @SuppressWarnings("boxing")
     public Integer getNullReplacementValue() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected ReadOnlyIntegerAttribute copy(final AttributeGroup group, final Integer defaultValue, final String label,
-        final String description) {
-        return new ReadOnlyIntegerAttribute(group, getId(), defaultValue, label, description);
+        final String description, final Predicate<Integer> validationPredicate) {
+        return new ReadOnlyIntegerAttribute(group, getId(), defaultValue, label, description, validationPredicate);
     }
 }

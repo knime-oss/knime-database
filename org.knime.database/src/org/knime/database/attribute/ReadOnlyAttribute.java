@@ -51,6 +51,7 @@ package org.knime.database.attribute;
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -84,6 +85,8 @@ public abstract class ReadOnlyAttribute<T extends Serializable, S extends ReadOn
 
     private final String m_label;
 
+    private final Predicate<T> m_validationPredicate;
+
     private final Class<T> m_valueType;
 
     /**
@@ -95,142 +98,111 @@ public abstract class ReadOnlyAttribute<T extends Serializable, S extends ReadOn
      * @param defaultValue the default value of the {@link ReadOnlyAttribute}.
      * @param label the label of the {@link ReadOnlyAttribute}. If {@code null} then {@code id} will take its place.
      * @param description the description of the {@link ReadOnlyAttribute}. (Optional, may be null.)
-     * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains any
-     *             non-whitespace character.
-     * @throws NullPointerException if {@code group}, {@code id}, {@code valueType}, or {@code defaultValue} is
-     *             {@code null}.
+     * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+     * @throws IllegalArgumentException if
+     *             <ul>
+     *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+     *             character,</li>
+     *             <li>or {@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
+     *             </ul>
+     * @throws NullPointerException if {@code group}, {@code id}, {@code valueType}, {@code defaultValue}, or
+     *             {@code validationPredicate} is {@code null}.
      */
-    ReadOnlyAttribute(final AttributeGroup group, final String id, final Class<T> valueType,
-        final T defaultValue, final String label, final String description) {
+    ReadOnlyAttribute(final AttributeGroup group, final String id, final Class<T> valueType, final T defaultValue,
+        final String label, final String description, final Predicate<T> validationPredicate) {
         Objects.requireNonNull(group, "group");
         if (StringUtils.isBlank(Objects.requireNonNull(id, "id"))) {
             throw new IllegalArgumentException("id must not be " + (id.isEmpty() ? "empty." : "whitespace only."));
         }
-        m_valueType = Objects.requireNonNull(valueType, "valueType");
-        m_label = requireNullOrNonEmpty(label, "label") == null ? id : label;
-        m_description = Optional.ofNullable(requireNullOrNonEmpty(description, "description"));
-        m_defaultValue = Objects.requireNonNull(defaultValue, "defaultValue");
-        m_defaultStringValue = convertToString(defaultValue);
         m_group = group;
         m_id = id;
+        m_valueType = Objects.requireNonNull(valueType, "valueType");
+        m_defaultValue = Objects.requireNonNull(defaultValue, "defaultValue");
+        m_label = requireNullOrNonEmpty(label, "label") == null ? id : label;
+        m_description = Optional.ofNullable(requireNullOrNonEmpty(description, "description"));
+        m_validationPredicate = Objects.requireNonNull(validationPredicate, "validationPredicate");
+        if (!validationPredicate.test(defaultValue)) {
+            throw new IllegalArgumentException("Invalid default value according to the validation predicate argument.");
+        }
+        m_defaultStringValue = convertToString(defaultValue);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object obj) {
         return obj instanceof ReadOnlyAttribute && m_id.equals(((ReadOnlyAttribute<?, ?>)obj).m_id);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T getDefaultValue() {
         return m_defaultValue;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDefaultValueAsString() {
         return m_defaultStringValue;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Optional<String> getDescription() {
         return m_description;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public AttributeGroup getGroup() {
         return m_group;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return m_id;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return m_label;
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    @Override
+    public Predicate<T> getValidationPredicate() {
+        return m_validationPredicate;
+    }
+
     @Override
     public Class<T> getValueType() {
         return m_valueType;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T getValue() {
         return m_defaultValue;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getValueAsString() {
         return m_defaultStringValue;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         return m_id.hashCode();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isDefaultValueDifferent() {
         return false;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEditable() {
         return false;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setValue(final T value, final InvalidValueAction invalidValueAction) {
         Objects.requireNonNull(invalidValueAction, "invalidValueAction");
         throw new UnsupportedOperationException("This attribute is immutable.");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setValueFromString(final String value, final InvalidValueAction invalidValueAction) {
         Objects.requireNonNull(invalidValueAction, "invalidValueAction");
@@ -245,20 +217,31 @@ public abstract class ReadOnlyAttribute<T extends Serializable, S extends ReadOn
      * @param defaultValue the default value of the {@link ReadOnlyAttribute}.
      * @param label the label of the {@link ReadOnlyAttribute}. If {@code null} then {@code id} will take its place.
      * @param description the description of the {@link ReadOnlyAttribute}. (Optional, may be null.)
-     * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains any
-     *             non-whitespace character.
-     * @throws NullPointerException if {@code defaultValue} is {@code null}.
+     * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
      * @return a copy of this {@link ReadOnlyAttribute} with its properties changed to the arguments.
+     * @throws IllegalArgumentException if
+     *             <ul>
+     *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+     *             character,</li>
+     *             <li>or {@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
+     *             </ul>
+     * @throws NullPointerException if {@code group}, {@code defaultValue}, or {@code validationPredicate} is
+     *             {@code null}.
      */
-    protected abstract S copy(AttributeGroup group, T defaultValue, String label, String description);
+    protected abstract S copy(AttributeGroup group, T defaultValue, String label, String description,
+        Predicate<T> validationPredicate);
 
     /**
-     * Validates the argument value.
+     * Validates the argument value before it is tested with the supplied validation predicate.
      *
      * @param value the value to validate.
      * @return {@code true} iff {@code value} is valid for this {@link ReadOnlyAttribute}.
      */
     protected boolean validate(final T value) {
         return value != null;
+    }
+
+    final boolean validateValue(final T value) {
+        return validate(value) && m_validationPredicate.test(value);
     }
 }

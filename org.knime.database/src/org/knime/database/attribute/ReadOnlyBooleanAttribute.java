@@ -48,6 +48,8 @@
  */
 package org.knime.database.attribute;
 
+import java.util.function.Predicate;
+
 /**
  * Immutable {@link Boolean} attribute that contains a default value.
  *
@@ -66,45 +68,39 @@ public class ReadOnlyBooleanAttribute extends ReadOnlyAttribute<Boolean, ReadOnl
      * @param label the label of the {@link ReadOnlyBooleanAttribute}. If {@code null} then {@code id} will take its
      *            place.
      * @param description the description of the {@link ReadOnlyBooleanAttribute}. (Optional, may be null.)
-     * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains any
-     *             non-whitespace character.
-     * @throws NullPointerException if {@code id} or {@code defaultValue} is {@code null}.
+     * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+     * @throws IllegalArgumentException if
+     *             <ul>
+     *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+     *             character,</li>
+     *             <li>or {@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
+     *             </ul>
+     * @throws NullPointerException if {@code group}, {@code id} {@code defaultValue}, or {@code validationPredicate} is
+     *             {@code null}.
      */
     public ReadOnlyBooleanAttribute(final AttributeGroup group, final String id, final Boolean defaultValue,
-        final String label, final String description) {
-        super(group, id, Boolean.class, defaultValue, label, description);
+        final String label, final String description, final Predicate<Boolean> validationPredicate) {
+        super(group, id, Boolean.class, defaultValue, label, description, validationPredicate);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Boolean convertFromString(final String value) {
         return value == null ? null : Boolean.valueOf(value);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String convertToString(final Boolean value) {
         return value == null ? null : value.toString();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Boolean getNullReplacementValue() {
         return Boolean.FALSE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected ReadOnlyBooleanAttribute copy(final AttributeGroup group, final Boolean defaultValue, final String label,
-        final String description) {
-        return new ReadOnlyBooleanAttribute(group, getId(), defaultValue, label, description);
+        final String description, final Predicate<Boolean> validationPredicate) {
+        return new ReadOnlyBooleanAttribute(group, getId(), defaultValue, label, description, validationPredicate);
     }
 }

@@ -37,18 +37,49 @@ import org.knime.database.model.DBSchemaObject;
  *
  * @author Noemi Balassa, KNIME.com
  */
+@SuppressWarnings("boxing")
 public class OracleDBSQLDialect extends SQL92DBSQLDialect {
-    public static final AttributeCollection ATTRIBUTES;
-
+    /**
+     * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
+     * {@code CREATE TABLE} statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
 
+    /**
+     * Attribute that indicates the capability to drop tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
 
+    /**
+     * Attribute that indicates the capability of table references being derived tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
+    /**
+     * Attribute that indicates {@code CASE} expression capability.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
+    /**
+     * Attribute that contains the keyword between the table/view name or derived table and the correlation name in
+     * table reference expressions.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD
+     */
     public static final Attribute<String> ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD;
+
+    /**
+     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     */
+    public static final AttributeCollection ATTRIBUTES;
 
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(SQL92DBSQLDialect.ATTRIBUTES);

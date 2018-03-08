@@ -85,6 +85,7 @@ import org.knime.database.util.TriFunction;
  *
  * @author Noemi Balassa
  */
+@SuppressWarnings("boxing")
 public class SQL92DBSQLDialect
     implements DBSQLDialect, DBSQLDialect.DataDefinitionLanguage, DBSQLDialect.DataManipulationLanguage {
     /**
@@ -171,8 +172,9 @@ public class SQL92DBSQLDialect
             "knime.db.dialect.sql.delimiter.identifier.opening", "\"", "Opening identifier delimiter", null);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.EDITABLE,
             "knime.db.dialect.sql.create_table.if_not_exists", "", "CREATE TABLE \"if not exists\" syntax",
-            "The syntax for table creation statement condition \"if not exists\"."
-                + " If empty, no such statement will be automatically created.");
+            "The syntax for the table creation statement condition \"if not exists\"."
+                + "<br>If empty, no such statement will automatically be created, though"
+                + "<br>the same behavior may still be non-atomically achieved by nodes.");
         ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD =
             builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.table_reference.keyword", "AS",
                 "Table reference keyword", "The keyword before correlation names in table references.");

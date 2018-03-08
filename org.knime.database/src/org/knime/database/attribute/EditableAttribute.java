@@ -51,6 +51,7 @@ package org.knime.database.attribute;
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * Generic attribute that contains an immutable default and a mutable actual value.
@@ -79,126 +80,86 @@ public class EditableAttribute<T extends Serializable> implements Attribute<T> {
         m_value = attribute.getDefaultValue();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T convertFromString(final String value) {
         return m_attribute.convertFromString(value);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String convertToString(final T value) {
         return m_attribute.convertToString(value);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T getDefaultValue() {
         return m_attribute.getDefaultValue();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDefaultValueAsString() {
         return m_attribute.getDefaultValueAsString();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Optional<String> getDescription() {
         return m_attribute.getDescription();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public AttributeGroup getGroup() {
         return m_attribute.getGroup();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return m_attribute.getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return m_attribute.getLabel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T getNullReplacementValue() {
         return m_attribute.getNullReplacementValue();
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    @Override
+    public Predicate<T> getValidationPredicate() {
+        return m_attribute.getValidationPredicate();
+    }
+
     @Override
     public Class<T> getValueType() {
         return m_attribute.getValueType();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T getValue() {
         return m_value;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getValueAsString() {
         return m_stringValue;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isDefaultValueDifferent() {
         return m_defaultValueDifferent;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEditable() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setValue(final T value, final InvalidValueAction invalidValueAction) {
         Objects.requireNonNull(invalidValueAction, "invalidValueAction");
         final T validValue;
-        if (m_attribute.validate(value)) {
+        if (m_attribute.validateValue(value)) {
             validValue = value;
         } else {
             // Invalid value.
@@ -223,9 +184,6 @@ public class EditableAttribute<T extends Serializable> implements Attribute<T> {
         m_defaultValueDifferent = !Objects.equals(m_attribute.getDefaultValue(), nonNullValue);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setValueFromString(final String value, final InvalidValueAction invalidValueAction) {
         Objects.requireNonNull(invalidValueAction, "invalidValueAction");

@@ -49,6 +49,7 @@
 package org.knime.database.attribute;
 
 import java.util.Objects;
+import java.util.function.Predicate;
 
 /**
  * Immutable {@link String} attribute that contains a default value.
@@ -69,52 +70,44 @@ public class ReadOnlyStringAttribute extends ReadOnlyAttribute<String, ReadOnlyS
      * @param label the label of the {@link ReadOnlyStringAttribute}. If {@code null} then {@code id} will take its
      *            place.
      * @param description the description of the {@link ReadOnlyStringAttribute}. (Optional, may be null.)
-     * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains any
-     *             non-whitespace character.
-     * @throws NullPointerException if {@code id} or {@code defaultValue} is {@code null}.
+     * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+     * @throws IllegalArgumentException if
+     *             <ul>
+     *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+     *             character,</li>
+     *             <li>or {@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
+     *             </ul>
+     * @throws NullPointerException if {@code group}, {@code id} {@code defaultValue}, or {@code validationPredicate} is
+     *             {@code null}.
      */
     public ReadOnlyStringAttribute(final AttributeGroup group, final String id, final String defaultValue,
-        final String label, final String description) {
-        super(group, id, String.class, Objects.requireNonNull(defaultValue, "defaultValue").trim(), label, description);
+        final String label, final String description, final Predicate<String> validationPredicate) {
+        super(group, id, String.class, Objects.requireNonNull(defaultValue, "defaultValue").trim(), label, description,
+            validationPredicate);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String convertFromString(final String value) {
         return value;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String convertToString(final String value) {
         return value;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getNullReplacementValue() {
         return "";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected ReadOnlyStringAttribute copy(final AttributeGroup group, final String defaultValue, final String label,
-        final String description) {
+        final String description, final Predicate<String> validationPredicate) {
         return new ReadOnlyStringAttribute(group, getId(), Objects.requireNonNull(defaultValue, "defaultValue").trim(),
-            label, description);
+            label, description, validationPredicate);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean validate(final String value) {
         // Non-null is not a requirement because it gets handled automatically in EditableAttribute::setValue.

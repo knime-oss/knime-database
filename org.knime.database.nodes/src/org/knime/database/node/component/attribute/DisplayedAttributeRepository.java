@@ -147,7 +147,7 @@ public class DisplayedAttributeRepository implements Serializable {
                             keyValue);
                         final Collection<Attribute<?>> oldAttributes = m_attributes;
                         m_attributes = attributeCollection == null ? Collections.emptySet() : attributeCollection
-                            .getReadOnlyAndEditableAttributes();
+                            .getEditableAttributes();
                         m_keyValue = keyValue;
                         for (final BiConsumer<AttributeCollectionBinding<K>, Collection<Attribute<?>>> changeObserver
                                 : m_changeObservers) {

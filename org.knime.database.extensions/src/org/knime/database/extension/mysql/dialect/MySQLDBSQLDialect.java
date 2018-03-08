@@ -33,24 +33,71 @@ import org.knime.database.model.DBSchemaObject;
  * 
  * @author Noemi Balassa, KNIME.com
  */
+@SuppressWarnings("boxing")
 public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
-    public static final AttributeCollection ATTRIBUTES;
-
+    /**
+     * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
+     * {@code CREATE TABLE} statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
 
+    /**
+     * Attribute that indicates the capability to drop tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
 
+    /**
+     * Attribute that indicates the capability of table references being derived tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
+    /**
+     * Attribute that indicates {@code CASE} expression capability.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
+    /**
+     * Attribute that contains the literal syntax for the {@code IF NOT EXISTS} condition for {@code CREATE TABLE}
+     * statements. {@linkplain String#isEmpty() Empty} if the condition is not supported.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS
+     */
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
 
+    /**
+     * Attribute that contains the literal keyword or keyword for {@code CREATE [ { GLOBAL | LOCAL } TEMPORARY ] TABLE}
+     * statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY
+     */
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
 
+    /**
+     * Attribute that contains the closing identifier delimiter, e.g.&nbsp;{@code "} or {@code ]}.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING
+     */
     public static final Attribute<String> ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING;
 
+    /**
+     * Attribute that contains the opening identifier delimiter, e.g.&nbsp;{@code "} or {@code [}.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING
+     */
     public static final Attribute<String> ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING;
+
+    /**
+     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     */
+    public static final AttributeCollection ATTRIBUTES;
 
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(SQL92DBSQLDialect.ATTRIBUTES);

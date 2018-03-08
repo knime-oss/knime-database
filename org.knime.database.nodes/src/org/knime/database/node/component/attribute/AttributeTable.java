@@ -67,6 +67,7 @@ import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableModel;
 
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.attribute.Attribute;
 
@@ -76,7 +77,11 @@ import org.knime.database.attribute.Attribute;
  * @author Noemi Balassa
  */
 public class AttributeTable extends JTable {
-    private static class AttributeRenderer extends DefaultTableCellRenderer.UIResource {
+    interface ValueFormatter {
+        String format(String value);
+    }
+
+    private static class AttributeRenderer extends DefaultTableCellRenderer.UIResource implements ValueFormatter {
         private static final long serialVersionUID = -2936783149367602241L;
 
         AttributeRenderer() {
@@ -84,14 +89,19 @@ public class AttributeTable extends JTable {
         }
 
         @Override
+        public String format(final String value) {
+            return '"' + value + '"';
+        }
+
+        @Override
         public Component getTableCellRendererComponent(final JTable table, final Object value, final boolean isSelected,
             final boolean hasFocus, final int row, final int column) {
             // The component is this object, but better be safe than sorry. It should at least always be JComponent.
-            final JComponent component = (JComponent)super.getTableCellRendererComponent(table, value, isSelected,
-                hasFocus, row, column);
+            final JComponent component =
+                (JComponent)super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
             final AttributeTableModel model = (AttributeTableModel)table.getModel();
             final Attribute<?> attribute = model.getAttribute(row);
-            AttributeTable.setToolTipText(component, attribute, column);
+            AttributeTable.setToolTipText(component, attribute, this, column);
             if (attribute.isDefaultValueDifferent()) {
                 component.setFont(component.getFont().deriveFont(Font.BOLD));
             }
@@ -99,7 +109,7 @@ public class AttributeTable extends JTable {
         }
     }
 
-    static class BooleanAttributeRenderer extends JCheckBox implements TableCellRenderer, UIResource {
+    static class BooleanAttributeRenderer extends JCheckBox implements TableCellRenderer, UIResource, ValueFormatter {
         private static final long serialVersionUID = 8999215986302095021L;
 
         private static final Border BORDER_NO_FOCUS = new EmptyBorder(1, 1, 1, 1);
@@ -108,6 +118,11 @@ public class AttributeTable extends JTable {
             super();
             setHorizontalAlignment(SwingConstants.CENTER);
             setBorderPainted(true);
+        }
+
+        @Override
+        public String format(final String value) {
+            return value;
         }
 
         @Override
@@ -130,7 +145,7 @@ public class AttributeTable extends JTable {
 
             final AttributeTableModel tableModel = (AttributeTableModel)table.getModel();
             final Attribute<?> attribute = tableModel.getAttribute(row);
-            AttributeTable.setToolTipText(this, attribute, column);
+            AttributeTable.setToolTipText(this, attribute, this, column);
             return this;
         }
     }
@@ -140,6 +155,11 @@ public class AttributeTable extends JTable {
 
         NumberAttributeRenderer() {
             setHorizontalAlignment(SwingConstants.RIGHT);
+        }
+
+        @Override
+        public String format(final String value) {
+            return value;
         }
     }
 
@@ -151,14 +171,15 @@ public class AttributeTable extends JTable {
 
     private static final UIDefaults.LazyValue LAZY_NUMBER_ATTRIBUTE_RENDERER = t -> new NumberAttributeRenderer();
 
-    static void setToolTipText(final JComponent component, final Attribute<?> attribute, final int column) {
+    static void setToolTipText(final JComponent component, final Attribute<?> attribute,
+        final ValueFormatter valueFormatter, final int column) {
         final String toolTipText;
         switch (column) {
             case 0:
                 toolTipText = attribute.getId();
                 break;
             case 1:
-                toolTipText = attribute.getDescription().orElse(null);
+                toolTipText = getValueDescriptionToolTipText(attribute, valueFormatter);
                 break;
             default:
                 toolTipText = null;
@@ -166,6 +187,15 @@ public class AttributeTable extends JTable {
         if (!StringUtils.isBlank(toolTipText)) {
             component.setToolTipText(toolTipText);
         }
+    }
+
+    private static String getValueDescriptionToolTipText(final Attribute<?> attribute,
+        final ValueFormatter valueFormatter) {
+        final String description = attribute.getDescription().orElse("").trim();
+        return new StringBuilder("<html>").append(description)
+            .append("<p><strong>Default:</strong> ")
+            .append(valueFormatter.format(StringEscapeUtils.escapeHtml4(attribute.getDefaultValueAsString())))
+            .append("</html>").toString();
     }
 
     private AttributeTableModel m_dataModel;

@@ -69,6 +69,7 @@ import org.knime.database.util.logger.DBLoggerHelper;
  *
  * @author Viktor Buria, KNIME.com
  */
+@SuppressWarnings("boxing")
 public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
     /**
      * Attribute that contains the JDBC properties.
@@ -97,11 +98,12 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
         ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE, "knime.db.connection.jdbc.properties",
             new Properties(), "JDBC Parameters", null);
         ATTRIBUTE_POOL_SIZE = builder.add(Accessibility.EDITABLE, "knime.db.connection.pool_size", DEFAULT_POOL_SIZE,
-            "Connection pool size", "The size of the connection pool. [1,)");
+            "Connection pool size", "The size of the connection pool.<p><strong>Valid range:</strong> [1,)</p>",
+            poolSize -> poolSize > 0);
         ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, "knime.db.connection.validation_query",
             "SELECT 0", "Connection validation query",
             "The query to be executed for validating that a connection is ready for use."
-                + " Only errors are checked, no result is required.");
+                + "<br>Only errors are checked, no result is required.");
         ATTRIBUTES = builder.build();
     }
 

@@ -35,18 +35,49 @@ import org.knime.database.model.DBSchemaObject;
  *
  * @author Noemi Balassa, KNIME.com
  */
+@SuppressWarnings("boxing")
 public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
-    public static final AttributeCollection ATTRIBUTES;
-
+    /**
+     * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
+     * {@code CREATE TABLE} statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
 
+    /**
+     * Attribute that indicates the capability to drop tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
 
+    /**
+     * Attribute that indicates the capability of table references being derived tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
+    /**
+     * Attribute that indicates {@code CASE} expression capability.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
+     */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
+    /**
+     * Attribute that contains the literal keyword or keyword for {@code CREATE [ { GLOBAL | LOCAL } TEMPORARY ] TABLE}
+     * statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY
+     */
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
+
+    /**
+     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     */
+    public static final AttributeCollection ATTRIBUTES;
 
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(SQL92DBSQLDialect.ATTRIBUTES);
@@ -54,16 +85,16 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
         builder.setGroup(SQL92DBSQLDialect.ATTRIBUTE_GROUP_CAPABILITIES);
         ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.READ_ONLY,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
-        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+        ATTRIBUTE_CAPABILITY_DROP_TABLE =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
         ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.READ_ONLY,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
-        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE = builder.add(Accessibility.READ_ONLY,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
         // Etc.
         builder.setGroup(null);
-        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "");
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "");
         ATTRIBUTES = builder.build();
     }
 
@@ -106,8 +137,8 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     public String enrichTempTableName(final String tempTable, final DBSQLDialectParameters dialectParameters) {
         final String trimmedTempTable = Objects.requireNonNull(tempTable, "tempTable").trim();
         if (trimmedTempTable.isEmpty()) {
-            throw new IllegalArgumentException("tempTable must not " + (tempTable.isEmpty() ? "be empty."
-                : "contain whitespace only."));
+            throw new IllegalArgumentException(
+                "tempTable must not " + (tempTable.isEmpty() ? "be empty." : "contain whitespace only."));
         }
         final String result;
         if (trimmedTempTable.startsWith("#")) {

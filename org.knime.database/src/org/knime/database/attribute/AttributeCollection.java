@@ -59,7 +59,10 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+
+import org.knime.database.util.Predicates;
 
 /**
  * Builder for constructing {@link Attribute} collections.
@@ -105,8 +108,7 @@ public class AttributeCollection implements Serializable {
                 if (attributesByAccessibility != null) {
                     m_attributesByAccessibility = new EnumMap<>(Accessibility.class);
                     for (final Entry<Accessibility, Map<String, ReadOnlyAttribute<?, ?>>> entry
-                            : attributesByAccessibility
-                        .entrySet()) {
+                            : attributesByAccessibility.entrySet()) {
                         m_attributesByAccessibility.put(entry.getKey(), new HashMap<>(entry.getValue()));
                     }
                 }
@@ -121,15 +123,47 @@ public class AttributeCollection implements Serializable {
          * @param id the unique ID of the {@link Attribute}.
          * @param defaultValue the default value of the {@link Attribute}.
          * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
-         * @param description the description of the {@link Attribute}. (Optional, may be null.)
+         * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
+         *            inserted into {@code <body>} elements. Optional, may be {@code null}.
          * @return the read-only {@link Attribute}.
-         * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains
+         * @throws IllegalArgumentException if {@code label} or {@code description} is neither {@code null} nor contains
          *             any non-whitespace character.
          * @throws NullPointerException if {@code accessibility} or {@code id} is {@code null}.
          */
+        @SuppressWarnings("boxing")
         public Attribute<Boolean> add(final Accessibility accessibility, final String id, final boolean defaultValue,
             final String label, final String description) {
-            return add(accessibility, new ReadOnlyBooleanAttribute(m_group, id, defaultValue, label, description));
+            return add(accessibility,
+                new ReadOnlyBooleanAttribute(m_group, id, defaultValue, label, description, Predicates.alwaysTrue()));
+        }
+
+        /**
+         * Adds a read-only {@link Boolean} attribute to this builder.
+         *
+         * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being
+         *            built.
+         * @param id the unique ID of the {@link Attribute}.
+         * @param defaultValue the default value of the {@link Attribute}.
+         * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
+         * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
+         *            inserted into {@code <body>} elements. Optional, may be {@code null}.
+         * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+         * @return the read-only {@link Attribute}.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character,</li>
+         *             <li>or {@code defaultValue} does not fulfill the requirements of
+         *             {@code validationPredicate}.</li>
+         *             </ul>
+         * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code validationPredicate} is
+         *             {@code null}.
+         */
+        @SuppressWarnings("boxing")
+        public Attribute<Boolean> add(final Accessibility accessibility, final String id, final boolean defaultValue,
+            final String label, final String description, final Predicate<Boolean> validationPredicate) {
+            return add(accessibility,
+                new ReadOnlyBooleanAttribute(m_group, id, defaultValue, label, description, validationPredicate));
         }
 
         /**
@@ -140,15 +174,47 @@ public class AttributeCollection implements Serializable {
          * @param id the unique ID of the {@link Attribute}.
          * @param defaultValue the default value of the {@link Attribute}.
          * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
-         * @param description the description of the {@link Attribute}. (Optional, may be null.)
+         * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
+         *            inserted into {@code <body>} elements. Optional, may be {@code null}.
          * @return the read-only {@link Attribute}.
-         * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains
+         * @throws IllegalArgumentException if {@code label} or {@code description} is neither {@code null} nor contains
          *             any non-whitespace character.
          * @throws NullPointerException if {@code accessibility} or {@code id} is {@code null}.
          */
+        @SuppressWarnings("boxing")
         public Attribute<Integer> add(final Accessibility accessibility, final String id, final int defaultValue,
             final String label, final String description) {
-            return add(accessibility, new ReadOnlyIntegerAttribute(m_group, id, defaultValue, label, description));
+            return add(accessibility,
+                new ReadOnlyIntegerAttribute(m_group, id, defaultValue, label, description, Predicates.alwaysTrue()));
+        }
+
+        /**
+         * Adds a read-only {@link Integer} attribute to this builder.
+         *
+         * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being
+         *            built.
+         * @param id the unique ID of the {@link Attribute}.
+         * @param defaultValue the default value of the {@link Attribute}.
+         * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
+         * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
+         *            inserted into {@code <body>} elements. Optional, may be {@code null}.
+         * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+         * @return the read-only {@link Attribute}.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character,</li>
+         *             <li>or {@code defaultValue} does not fulfill the requirements of
+         *             {@code validationPredicate}.</li>
+         *             </ul>
+         * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code validationPredicate} is
+         *             {@code null}.
+         */
+        @SuppressWarnings("boxing")
+        public Attribute<Integer> add(final Accessibility accessibility, final String id, final int defaultValue,
+            final String label, final String description, final Predicate<Integer> validationPredicate) {
+            return add(accessibility,
+                new ReadOnlyIntegerAttribute(m_group, id, defaultValue, label, description, validationPredicate));
         }
 
         /**
@@ -159,15 +225,46 @@ public class AttributeCollection implements Serializable {
          * @param id the unique ID of the {@link Attribute}.
          * @param defaultValue the default value of the {@link Attribute}.
          * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
-         * @param description the description of the {@link Attribute}. (Optional, may be null.)
+         * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
+         *            inserted into {@code <body>} elements. Optional, may be {@code null}.
          * @return the read-only {@link Attribute}.
-         * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains
+         * @throws IllegalArgumentException if {@code label} or {@code description} is neither {@code null} nor contains
          *             any non-whitespace character.
          * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code defaultValue} is {@code null}.
          */
         public Attribute<Properties> add(final Accessibility accessibility, final String id,
             final Properties defaultValue, final String label, final String description) {
-            return add(accessibility, new ReadOnlyPropertiesAttribute(m_group, id, defaultValue, label, description));
+            return add(accessibility, new ReadOnlyPropertiesAttribute(m_group, id, defaultValue, label, description,
+                Predicates.alwaysTrue()));
+        }
+
+        /**
+         * Adds a read-only {@link Properties} attribute to this builder.
+         *
+         * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being
+         *            built.
+         * @param id the unique ID of the {@link Attribute}.
+         * @param defaultValue the default value of the {@link Attribute}.
+         * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
+         * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
+         *            inserted into {@code <body>} elements. Optional, may be {@code null}.
+         * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+         * @return the read-only {@link Attribute}.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character,</li>
+         *             <li>or {@code defaultValue} does not fulfill the requirements of
+         *             {@code validationPredicate}.</li>
+         *             </ul>
+         * @throws NullPointerException if {@code accessibility}, {@code id}, {@code defaultValue}, or
+         *             {@code validationPredicate} is {@code null}.
+         */
+        public Attribute<Properties> add(final Accessibility accessibility, final String id,
+            final Properties defaultValue, final String label, final String description,
+            final Predicate<Properties> validationPredicate) {
+            return add(accessibility,
+                new ReadOnlyPropertiesAttribute(m_group, id, defaultValue, label, description, validationPredicate));
         }
 
         /**
@@ -178,33 +275,67 @@ public class AttributeCollection implements Serializable {
          * @param id the unique ID of the {@link Attribute}.
          * @param defaultValue the default value of the {@link Attribute}.
          * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
-         * @param description the description of the {@link Attribute}. (Optional, may be null.)
+         * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
+         *            inserted into {@code <body>} elements. Optional, may be {@code null}.
          * @return the read-only {@link Attribute}.
-         * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains
+         * @throws IllegalArgumentException if {@code label} or {@code description} is neither {@code null} nor contains
          *             any non-whitespace character.
          * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code defaultValue} is {@code null}.
          */
         public Attribute<String> add(final Accessibility accessibility, final String id, final String defaultValue,
             final String label, final String description) {
-            return add(accessibility, new ReadOnlyStringAttribute(m_group, id, defaultValue, label, description));
+            return add(accessibility,
+                new ReadOnlyStringAttribute(m_group, id, defaultValue, label, description, Predicates.alwaysTrue()));
+        }
+
+        /**
+         * Adds a read-only {@link String} attribute to this builder.
+         *
+         * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being
+         *            built.
+         * @param id the unique ID of the {@link Attribute}.
+         * @param defaultValue the default value of the {@link Attribute}.
+         * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
+         * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
+         *            inserted into {@code <body>} elements. Optional, may be {@code null}.
+         * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+         * @return the read-only {@link Attribute}.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character,</li>
+         *             <li>or {@code defaultValue} does not fulfill the requirements of
+         *             {@code validationPredicate}.</li>
+         *             </ul>
+         * @throws NullPointerException if {@code accessibility}, {@code id}, {@code defaultValue}, or
+         *             {@code validationPredicate} is {@code null}.
+         */
+        public Attribute<String> add(final Accessibility accessibility, final String id, final String defaultValue,
+            final String label, final String description, final Predicate<String> validationPredicate) {
+            return add(accessibility,
+                new ReadOnlyStringAttribute(m_group, id, defaultValue, label, description, validationPredicate));
         }
 
         /**
          * Adds a copy of a read-only attribute with a different {@linkplain Attribute#getDefaultValue() default value}
          * to this builder.
          *
+         * @param <T> the type of both the default and possibly editable value of {@code attribute}.
          * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being
          *            built.
          * @param attribute the {@linkplain ReadOnlyAttribute read-only attribute} to copy.
          * @param defaultValue the default value of the {@link Attribute}.
          * @return the {@code attribute}.
-         * @throws NullPointerException if {@code accessibility} or {@code attribute} is {@code null}.
+         * @throws IllegalArgumentException if {@code defaultValue} does not fulfill the requirements of the
+         *             {@link Attribute#getValidationPredicate() validation predicate} of {@code attribute}.
+         * @throws NullPointerException if {@code accessibility}, {@code attribute}, or {@code defaultValue} is
+         *             {@code null}.
          */
         @SuppressWarnings("unchecked")
         public <T extends Serializable> Attribute<T> add(final Accessibility accessibility,
             final Attribute<T> attribute, final T defaultValue) {
             return add(accessibility, ((ReadOnlyAttribute<T, ?>)attribute).copy(attribute.getGroup(), defaultValue,
-                attribute.getLabel(), attribute.getDescription().orElse(null)));
+                attribute.getLabel(), attribute.getDescription().orElse(null), attribute.getValidationPredicate()));
         }
 
         /**
@@ -318,7 +449,28 @@ public class AttributeCollection implements Serializable {
     }
 
     /**
-     * Gets a {@link Set} of the read-only and editable {@linkplain Attribute attributes} from this collection.
+     * Gets an unmodifiable {@link Set} of the editable {@linkplain Attribute attributes} of this
+     * {@linkplain AttributeCollection attribute collection}.
+     *
+     * @return a {@link Set} of {@link Attribute} objects.
+     */
+    public Set<Attribute<?>> getEditableAttributes() {
+        final Map<String, ReadOnlyAttribute<?, ?>> editableAttributes =
+            m_attributesByAccessibility.getOrDefault(Accessibility.EDITABLE, Collections.emptyMap());
+        final int size = editableAttributes.size();
+        if (size == 0) {
+            return Collections.emptySet();
+        }
+        final Set<Attribute<?>> result = new HashSet<>(size);
+        for (ReadOnlyAttribute<?, ?> readOnlyAttribute : editableAttributes.values()) {
+            result.add(new EditableAttribute<>(readOnlyAttribute));
+        }
+        return Collections.unmodifiableSet(result);
+    }
+
+    /**
+     * Gets an unmodifiable {@link Set} of the read-only and editable {@linkplain Attribute attributes} of this
+     * {@linkplain AttributeCollection attribute collection}.
      *
      * @return a {@link Set} of {@link Attribute} objects.
      */

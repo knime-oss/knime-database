@@ -54,8 +54,10 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
 import java.util.Properties;
+import java.util.function.Predicate;
 
 /**
+ * Immutable {@link Properties} attribute that contains a default value.
  *
  * @author Noemi Balassa
  */
@@ -73,19 +75,23 @@ public class ReadOnlyPropertiesAttribute extends ReadOnlyAttribute<Properties, R
      * @param defaultValue the default {@link String} value of the {@link ReadOnlyPropertiesAttribute}.
      * @param label the label of the {@link ReadOnlyPropertiesAttribute}. If {@code null} then {@code id} will take its
      *            place.
-     * @param description the description of the {@link ReadOnlyPropertiesAttribute}. (Optional, may be null.)
-     * @throws IllegalArgumentException if {@code label} or {@code description} neither is {@code null} nor contains any
-     *             non-whitespace character.
-     * @throws NullPointerException if {@code id} or {@code defaultValue} is {@code null}.
+     * @param description the description of the {@link ReadOnlyPropertiesAttribute}. It must be valid HTML syntax that
+     *            can be inserted into {@code <body>} elements. Optional, may be {@code null}.
+     * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+     * @throws IllegalArgumentException if
+     *             <ul>
+     *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+     *             character,</li>
+     *             <li>or {@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
+     *             </ul>
+     * @throws NullPointerException if {@code group}, {@code id} {@code defaultValue}, or {@code validationPredicate} is
+     *             {@code null}.
      */
     public ReadOnlyPropertiesAttribute(final AttributeGroup group, final String id, final Properties defaultValue,
-        final String label, final String description) {
-        super(group, id, Properties.class, defaultValue, label, description);
+        final String label, final String description, final Predicate<Properties> validationPredicate) {
+        super(group, id, Properties.class, defaultValue, label, description, validationPredicate);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Properties convertFromString(final String value) {
         if (value == null) {
@@ -100,9 +106,6 @@ public class ReadOnlyPropertiesAttribute extends ReadOnlyAttribute<Properties, R
         return properties;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String convertToString(final Properties value) {
         if (value == null) {
@@ -117,20 +120,14 @@ public class ReadOnlyPropertiesAttribute extends ReadOnlyAttribute<Properties, R
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Properties getNullReplacementValue() {
         return new Properties();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected ReadOnlyPropertiesAttribute copy(final AttributeGroup group, final Properties defaultValue,
-        final String label, final String description) {
-        return new ReadOnlyPropertiesAttribute(group, getId(), defaultValue, label, description);
+        final String label, final String description, final Predicate<Properties> validationPredicate) {
+        return new ReadOnlyPropertiesAttribute(group, getId(), defaultValue, label, description, validationPredicate);
     }
 }

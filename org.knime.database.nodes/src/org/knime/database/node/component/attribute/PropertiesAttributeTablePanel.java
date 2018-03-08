@@ -103,7 +103,7 @@ public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
         try {
             properties = getTableModel().getProperties();
         } catch (IllegalStateException exception) {
-            throw new InvalidSettingsException(exception.getMessage());
+            throw new InvalidSettingsException(exception.getMessage(), exception);
         }
         for (Map.Entry<Object, Object> entry : properties.entrySet()) {
             final Object keyObject = entry.getKey();

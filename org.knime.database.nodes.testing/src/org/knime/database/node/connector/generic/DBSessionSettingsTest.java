@@ -54,7 +54,7 @@ public class DBSessionSettingsTest {
         assertThat(actualSessionSettings.getDialect(), is(sessionSettings.getDialect()));
         assertThat(actualSessionSettings.getDriver(), is(sessionSettings.getDriver()));
         assertThat(actualSessionSettings.getDBUrl(), is(sessionSettings.getDBUrl()));
-        final Collection<Attribute<?>> attributes = SQL92DBSQLDialect.getInstance().getAttributes().getReadOnlyAndEditableAttributes();
+        final Collection<Attribute<?>> attributes = SQL92DBSQLDialect.getInstance().getAttributes().getEditableAttributes();
         actualSessionSettings.transferAttributeValuesOut(attributes);
         final Attribute<String> attribute = getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
         assertTrue(attribute.isDefaultValueDifferent());
@@ -118,7 +118,7 @@ public class DBSessionSettingsTest {
         sessionSettings.setDialect(dialect.getName());
         sessionSettings.setDriver("H2 driver");
         sessionSettings.setDBUrl("jdbc:h2:mem:test");
-        final Collection<Attribute<?>> attributes = dialect.getAttributes().getReadOnlyAndEditableAttributes();
+        final Collection<Attribute<?>> attributes = dialect.getAttributes().getEditableAttributes();
         final Attribute<String> attribute = getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
         attribute.setValue(TEST_ATTRIBUTE_VALUE, Attribute.InvalidValueAction.THROW_EXCEPTION);
         assert attribute.isDefaultValueDifferent() : "Unexpected default value.";

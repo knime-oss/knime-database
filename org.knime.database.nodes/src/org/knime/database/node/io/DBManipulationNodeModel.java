@@ -301,28 +301,24 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         final boolean showStatuses = m_config.getShowStatus().getBooleanValue();
 
-        final ColumnRearranger columnRearranger = getColumnRearranger(inTable, statuses, warnings, showStatuses);
-
-        final BufferedDataTable outTable =
-            exec.createColumnRearrangeTable(inTable, columnRearranger, exec.createSubProgress(1.0));
-        return outTable;
-    }
-
-    private ColumnRearranger getColumnRearranger(final BufferedDataTable inTable, final List<Integer> statuses,
-        final List<String> warnings, final boolean showStatuses) {
-
-        if (showStatuses) {
-            final int rowCount = (int)inTable.size();
-            if (rowCount != statuses.size() || rowCount != warnings.size()) {
-                LOGGER.warn(
-                    "Append status columns were skipped, because input size and status column's size is not the same!");
-            } else {
-                return OutputTableHelper.addStatusAndWarningColumns(inTable.getDataTableSpec(), getStatusColumnName(),
-                    statuses, getWarningColumnName(), warnings);
-            }
+        if (!showStatuses) {
+            return inTable;
         }
 
-        return new ColumnRearranger(inTable.getDataTableSpec());
+        final int rowCount = (int)inTable.size();
+        if (rowCount != statuses.size() || rowCount != warnings.size()) {
+            LOGGER.warn(
+                "Append status columns were skipped, because input size and status column's size is not the same!");
+            return inTable;
+
+        } else {
+            final ColumnRearranger columnRearranger = OutputTableHelper.addStatusAndWarningColumns(
+                inTable.getDataTableSpec(), getStatusColumnName(), statuses, getWarningColumnName(), warnings);
+
+            final BufferedDataTable outTable =
+                exec.createColumnRearrangeTable(inTable, columnRearranger, exec.createSubProgress(1.0));
+            return outTable;
+        }
 
     }
 

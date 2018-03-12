@@ -225,19 +225,19 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
             throw new InvalidSettingsException("Included column list contains invalid column(s)!");
         }
 
-        final List<String> setIncludes =
+        final List<String> includedSetColumns =
             setFilters != null ? Arrays.asList(setFilters.getIncludes()) : Collections.emptyList();
-        if (setFilters != null && setIncludes.isEmpty()) {
+        if (setFilters != null && includedSetColumns.isEmpty()) {
             throw new InvalidSettingsException("No SET column selected!");
         }
 
-        final List<String> whereIncludes =
+        final List<String> includedWhereColumns =
             whereFilters != null ? Arrays.asList(whereFilters.getIncludes()) : Collections.emptyList();
-        if (whereFilters != null && whereIncludes.isEmpty()) {
+        if (whereFilters != null && includedWhereColumns.isEmpty()) {
             throw new InvalidSettingsException("No WHERE column selected!");
         }
 
-        if (hasDuplicateColumns(setFilters, setIncludes, whereFilters, whereIncludes)) {
+        if (hasDuplicateColumns(setFilters, includedSetColumns, whereFilters, includedWhereColumns)) {
             throw new InvalidSettingsException("SET and WHERE column list contains duplicate columns!");
         }
     }
@@ -247,9 +247,10 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
             || (whereFilters != null && whereFilters.getRemovedFromIncludes().length != 0);
     }
 
-    private boolean hasDuplicateColumns(final FilterResult setFilters, final List<String> setIncludes,
-        final FilterResult whereFilters, final List<String> whereIncludes) {
-        return whereFilters != null && setFilters != null && !Collections.disjoint(setIncludes, whereIncludes);
+    private boolean hasDuplicateColumns(final FilterResult setFilters, final List<String> includedSetColumns,
+        final FilterResult whereFilters, final List<String> includedWhereColumns) {
+        return whereFilters != null && setFilters != null
+            && !Collections.disjoint(includedSetColumns, includedWhereColumns);
     }
 
     /**
@@ -269,17 +270,17 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         final StatusListener statusListener = new StatusListener();
 
-        final String[] whereIncludes =
+        final String[] includedwhereColumns =
             m_config.isWhereColumnsAllowed() ? m_config.getWhereColumns().applyTo(inSpec).getIncludes() : new String[0];
-        final String[] setIncludes =
+        final String[] includedSetColumns =
             m_config.isSetColumnsAllowed() ? m_config.getSetColumns().applyTo(inSpec).getIncludes() : new String[0];
-        final String[] columns = ArrayUtils.addAll(setIncludes, whereIncludes);
+        final String[] columns = ArrayUtils.addAll(includedSetColumns, includedwhereColumns);
 
         final KNIME2DBTypeConverterFactory[] converters = ConverterUIHelper.getConvertersForColumns(
             m_config.getTypeConverter(), DefaultDBTypeConverterRegistry.getInstance(), columns);
 
-        final P params =
-            createParameters(batchSize, failOnError, rowInput, setIncludes, whereIncludes, converters, statusListener);
+        final P params = createParameters(batchSize, failOnError, rowInput, includedSetColumns, includedwhereColumns,
+            converters, statusListener);
 
         final DMLResult result = executeWriter(session.getDBWriter(), params, table, exec);
 
@@ -358,7 +359,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
     }
 
     /**
-     * This class describe the behavior of {@link DMLStatusListener} for execution. It also contains the results after
+     * This class describes the behavior of {@link DMLStatusListener} for execution. It also contains the results after
      * execution.
      *
      * @author Mor Kalla

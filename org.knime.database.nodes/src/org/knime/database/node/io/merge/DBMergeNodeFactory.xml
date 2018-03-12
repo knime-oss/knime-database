@@ -51,15 +51,13 @@
             <option name="Database metadata browser">
                 Click Show Browser and select a table in
                 the pop up dialog, or enter a valid Schema and Table
-                name
-                to inputs.
+                name into the inputs.
             </option>
 
             <option name="Batch size">
                 Enter a number greater than 0 for the
                 number of rows updated in one batch
-                job; 1 means on row
-                at a time.
+                job; 1 means one row at a time.
             </option>
 
             <option name="Fail on error">
@@ -99,17 +97,17 @@
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="Data to update row in Database">
+        <inPort index="0" name="Data to be merged into the database">
             Table with the data rows to be
             merged
-            in the database.
+            into the database.
         </inPort>
         <inPort index="1" name="DB Connection">
             DB Connection
         </inPort>
-        <outPort index="0" name="Input Data with Merge Status">
-            Input table with additional
-            column providing number of affected rows in the database and
+        <outPort index="0" name="Output Data with Merge Status">
+            Output table with additional
+            columns providing the number of affected rows in the database and
             warnings, if checked in the dialog.
         </outPort>
         <outPort index="1" name="DB Data">

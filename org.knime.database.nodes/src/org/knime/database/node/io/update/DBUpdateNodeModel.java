@@ -70,7 +70,7 @@ public class DBUpdateNodeModel extends DBManipulationNodeModel<UpdateParameters>
      * Constructor for DBUpdateNodeModel.
      *
      * @param config the {@link DBManipulationConfig} validation, save and load logic
-     * @param statusColumnPrefix represent a prefix for status column's title
+     * @param statusColumnPrefix a prefix for status column's title
      *
      */
     public DBUpdateNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {

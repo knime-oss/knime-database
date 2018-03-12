@@ -70,7 +70,7 @@ public class DBDeleteNodeModel extends DBManipulationNodeModel<DeleteParameters>
      * Constructor for DBDeleteNodeModel.
      *
      * @param config the {@link DBManipulationConfig} validation, save and load logic
-     * @param statusColumnPrefix represent a prefix for status column's title
+     * @param statusColumnPrefix a prefix for status column's title
      *
      */
     public DBDeleteNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {

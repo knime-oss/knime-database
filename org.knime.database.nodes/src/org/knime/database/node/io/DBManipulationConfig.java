@@ -91,8 +91,8 @@ public class DBManipulationConfig implements DBNodeConfig {
     /**
      * Constructor for DBManipulationConfig.
      *
-     * @param allowSetColumns <code>true</code> if node contains set columns
-     * @param allowWhereColumns <code>true</code> if node contains where columns
+     * @param allowSetColumns {@code true} if node contains set columns
+     * @param allowWhereColumns {@code true} if node contains where columns
      */
     public DBManipulationConfig(final boolean allowSetColumns, final boolean allowWhereColumns) {
         super();

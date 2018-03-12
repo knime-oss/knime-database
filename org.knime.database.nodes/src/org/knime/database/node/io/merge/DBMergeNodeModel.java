@@ -70,7 +70,7 @@ public class DBMergeNodeModel extends DBManipulationNodeModel<MergeParameters> {
      * Constructor for DBMergeNodeModel.
      *
      * @param config the {@link DBManipulationConfig} validation, save and load logic
-     * @param statusColumnPrefix represent a prefix for status column's title
+     * @param statusColumnPrefix a prefix for status column's title
      *
      */
     public DBMergeNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {

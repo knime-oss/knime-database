@@ -6,10 +6,16 @@ import static java.lang.Boolean.TRUE;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.knime.core.node.NodeLogger;
 import org.knime.database.KNIMEDBProperties;
 import org.knime.database.testing.framework.DBValidator;
 
@@ -18,6 +24,8 @@ import org.knime.database.testing.framework.DBValidator;
  * @author Viktor Buria, KNIME.com
  */
 public class DefaultDBValidator implements DBValidator {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBValidator.class);
 
     private final Connection m_connection;
 
@@ -68,16 +76,13 @@ public class DefaultDBValidator implements DBValidator {
 
     }
 
+    private String forMetadataOnly(final String sql) {
+        final String tempTable = "tempTable_" + ThreadLocalRandom.current().nextLong(Long.MAX_VALUE);
+        return "SELECT * FROM (" + sql + ") " + tempTable + " WHERE (1 = 0)";
+    }
+
     protected String quoteIdentifier(final String identifier) {
         return "\"" + identifier + "\"";
-    }
-
-    protected String forMetadataOnly(final String sql) {
-        return "SELECT * FROM (" + sql + ") " + getTempTableName() + " WHERE (1 = 0)";
-    }
-
-    protected final String getTempTableName() {
-        return "tempTable_" + ThreadLocalRandom.current().nextLong(Long.MAX_VALUE);
     }
 
     /**
@@ -100,6 +105,66 @@ public class DefaultDBValidator implements DBValidator {
     @Override
     public String getDatabaseProductName() throws SQLException {
         return m_metaData.getDatabaseProductName();
+    }
+
+    @Override
+    public Object[][] executeQuery(final String query, final Comparator<Object[]> rowSorter, final String... returnColumns) throws SQLException {
+        final List<Object[]> result = executeQuery(query, rs -> {
+
+            final List<String> dbColumns = getResultSetColumns(rs);
+            final String[] columns = returnColumns.length == 0 ? dbColumns.toArray(new String[0]) : returnColumns;
+
+            final List<Object[]> rows = new ArrayList<>();
+            while (rs.next()) {
+                final Object[] row = new Object[columns.length];
+                for (int i = 0; i < columns.length; i++) {
+                    final String columnName = findColumn(dbColumns, columns[i]);
+                    row[i] = convertToProperType(rs.getObject(columnName));
+                }
+                rows.add(row);
+            }
+            return rows;
+        });
+
+        result.sort(rowSorter);
+        return result.toArray(new Object[result.size()][]);
+    }
+
+    private List<String> getResultSetColumns(final ResultSet rs) throws SQLException {
+        final ResultSetMetaData metaData = rs.getMetaData();
+        final List<String> dbColumns = new ArrayList<>();
+        for (int i = 1; i <= metaData.getColumnCount(); i++) {
+            dbColumns.add(metaData.getColumnLabel(i));
+        }
+        return dbColumns;
+    }
+
+    private Object convertToProperType(final Object value) {
+        Object result = value;
+        if (value instanceof Number) {
+            final Number number = Number.class.cast(value);
+            if (Double.compare(number.doubleValue(), number.intValue()) == 0) {
+                result = Integer.valueOf(number.intValue());
+            } else if (Double.compare(number.doubleValue(), number.longValue()) == 0) {
+                result = Long.valueOf(number.longValue());
+            }
+        }
+        return result;
+    }
+
+    private String findColumn(final List<String> dbColumns, final String column) {
+        final String targetColumn = column.toLowerCase();
+        return dbColumns.stream().filter(dbColumn -> dbColumn.toLowerCase().contains(targetColumn)).findFirst()
+            .orElseThrow(() -> new IllegalArgumentException(column));
+    }
+
+    @Override
+    public <R> R executeQuery(final String query, final ResultSetFunction<R> function) throws SQLException {
+        Objects.requireNonNull(query, "query");
+        LOGGER.info("Validation query: " + query);
+        try (Statement statement = getConnection().createStatement(); ResultSet rs = statement.executeQuery(query)) {
+            return function.apply(rs);
+        }
     }
 
 }

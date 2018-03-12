@@ -20,7 +20,11 @@ package org.knime.database.testing.framework;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Comparator;
+
+import org.knime.database.testing.framework.validator.DefaultDBValidator;
 
 /**
  *
@@ -71,5 +75,45 @@ public interface DBValidator {
     int queryRowNumbers(String tableName, String whereClause) throws SQLException;
 
     String getDatabaseProductName() throws SQLException;
+
+    /**
+     * Executes SQL query and return data as {@code Object} two-dimensional array.
+     *
+     * @param query the SQL query to be executed
+     * @param rowSorter the {@link Comparator} function reorder the output data
+     * @param columns the SELECT column names. All available columns will be used to produce an outcome in case of the empty
+     *            array.
+     * @return
+     * @throws SQLException if database throw an exception
+     */
+    Object[][] executeQuery(String query, Comparator<Object[]> rowSorter, String... columns) throws SQLException;
+
+    /**
+     * Executes SQL query and parse a result with the help of {@code ResultSetFunction}.
+     *
+     * @param query the SQL query to be executed
+     * @param resultParser the implementation of a result parser functional interface.
+     * @return
+     * @throws SQLException if database throw an exception
+     */
+    <R> R executeQuery(String query, DefaultDBValidator.ResultSetFunction<R> resultParser) throws SQLException;
+
+    /**
+     * Represents a functional interface to convert a <code>ResultSet</code> values into a proper format.
+     *
+     * @author Viktor Buria, KNIME
+     * @param <R> the type of a resulting data structure
+     */
+    @FunctionalInterface
+    interface ResultSetFunction<R> {
+        /**
+         * Apply this function to the {@link ResultSet} argument.
+         *
+         * @param rs the {@link ResultSet} for processing
+         * @return the produced object as a result of {@link ResultSet} transformation
+         * @throws SQLException if {@link ResultSet} has invalid data or data can not be retrieved.
+         */
+        R apply(ResultSet rs) throws SQLException;
+    }
 
 }

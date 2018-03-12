@@ -90,25 +90,27 @@ public class PivotColumnData {
     /**
      * @return String for pivot statement
      */
-    public String getQuery() {
-        StringBuilder buf = new StringBuilder();
+    public String getWhereClauseCondition() {
+        final StringBuilder condition = new StringBuilder();
         for (int i = 0; i < m_myCols.size(); i++) {
             if (i != 0) {
-                buf.append(" AND ");
+                condition.append(" AND ");
             }
-            final DataColumnSpec col = m_myCols.get(i);
-            buf.append(m_dialect.delimitIdentifier(col.getName(), m_dialectParameters));
-            buf.append("=");
-            final boolean quoteVal = !col.getType().isCompatible(DoubleValue.class);
-            if (quoteVal) {
-                buf.append("'");
+            final DataColumnSpec column = m_myCols.get(i);
+            final Object value = m_myVals.get(i);
+            final boolean nonNullValue = value != null;
+            condition.append(m_dialect.delimitIdentifier(column.getName(), m_dialectParameters))
+                .append(nonNullValue ? " = " : " IS ");
+            final boolean delimitValue = nonNullValue && !column.getType().isCompatible(DoubleValue.class);
+            if (delimitValue) {
+                condition.append('\'');
             }
-            buf.append(m_myVals.get(i));
-            if (quoteVal) {
-                buf.append("'");
+            condition.append(value);
+            if (delimitValue) {
+                condition.append('\'');
             }
         }
-        return buf.toString();
+        return condition.toString();
     }
 
     /**

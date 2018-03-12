@@ -18,6 +18,10 @@
 
 package org.knime.database.extension.oracle.dialect;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
+import org.apache.commons.lang3.ArrayUtils;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.dialect.DBSQLDialect;
@@ -27,7 +31,7 @@ import org.knime.database.model.DBSchemaObject;
 
 /**
  * {@link DBSQLDialect} for Oracle databases.
- * 
+ *
  * @author Noemi Balassa, KNIME.com
  */
 public class OracleDBSQLDialect extends SQL92DBSQLDialect {
@@ -65,6 +69,35 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
         final DBSQLDialectParameters dialectParameters) {
         return new SQLQuery[]{new SQLQuery(
             "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS (" + sql.getQuery() + ')')};
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery[] createMergeStatement(final DBSchemaObject schemaObject, final String[] setColumns,
+        final String[] whereColumns, final DBSQLDialectParameters dialectParameters) {
+
+        final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
+        final StringBuilder query = new StringBuilder("MERGE INTO ")
+            .append(createFullName(schemaObject, dialectParameters)).append(" d USING ( SELECT ")
+            .append(Arrays.stream(columns).map(column -> "? " + delimitIdentifier(column, dialectParameters))
+                .collect(Collectors.joining(",")))
+            .append(" FROM dual) t ON (")
+            .append(Arrays.stream(whereColumns).map(column -> delimitIdentifier(column, dialectParameters))
+                .map(column -> "d." + column + "= t." + column).collect(Collectors.joining(" AND ")))
+            .append(") WHEN MATCHED THEN UPDATE SET ")
+            .append(Arrays.stream(setColumns).map(column -> delimitIdentifier(column, dialectParameters))
+                .map(column -> "d." + column + "= t." + column).collect(Collectors.joining(",")))
+            .append("WHEN NOT MATCHED THEN INSERT (")
+            .append(Arrays.stream(columns).map(column -> delimitIdentifier(column, dialectParameters))
+                .collect(Collectors.joining(",")))
+            .append(") VALUES (")
+            .append(Arrays.stream(columns).map(column -> "t." + delimitIdentifier(column, dialectParameters))
+                .collect(Collectors.joining(",")))
+            .append(")");
+        return new SQLQuery[]{new SQLQuery(query.toString())};
+
     }
 
     /**

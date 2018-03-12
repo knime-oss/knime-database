@@ -37,7 +37,6 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.DBType;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.CreateTableParameters;
@@ -321,19 +320,11 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.merge(executionMonitor, table, mergeParameters);
 
             // then
-            if (DBType.ORACLE.equals(getType())) {
-                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(5));
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
-                Assert.assertThat(actualRowNumbers, Matchers.is(2));
-            } else {
-                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(6));
-
-                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
-                Assert.assertThat(actualRowNumbers, Matchers.is(3));
-            }
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            Assert.assertThat(actualRowNumbers, Matchers.is(3));
         }
     }
 
@@ -365,19 +356,11 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.merge(executionMonitor, table, mergeParameters);
 
             // then
-            if (DBType.ORACLE.equals(getType())) {
-                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(5));
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
-                Assert.assertThat(actualRowNumbers, Matchers.is(1));
-            } else {
-                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(6));
-
-                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
-                Assert.assertThat(actualRowNumbers, Matchers.is(2));
-            }
+            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            Assert.assertThat(actualRowNumbers, Matchers.is(2));
         }
     }
 

@@ -1,6 +1,5 @@
 /*
  * ------------------------------------------------------------------------
- *
  *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
@@ -41,53 +40,69 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * ---------------------------------------------------------------------
+ * -------------------------------------------------------------------
  *
- * History
- *   2018. febr. 15. (Mor_Kalla): created
  */
-package org.knime.database.node.io.update;
+package org.knime.database.node.io.merge;
 
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
-import org.knime.database.node.io.delete.DBDeleteConfig;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeView;
+import org.knime.database.node.io.DBManipulationConfig;
+import org.knime.database.node.io.DBManipulationNodeDialog;
 
 /**
+ * Factory class for the Database Update node.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
-public class DBUpdateConfig extends DBDeleteConfig {
+public final class DBMergeNodeFactory extends NodeFactory<DBMergeNodeModel> {
 
-    private final DataColumnSpecFilterConfiguration m_setColumns = new DataColumnSpecFilterConfiguration("setColumns");
+    private static final boolean CONTAINS_SET_COLUMNS = true;
 
-    /**
-     * @return the setColumns
-     */
-    public DataColumnSpecFilterConfiguration getSetColumns() {
-        return m_setColumns;
+    private static final boolean CONTAINS_WHERE_COLUMNS = true;
+
+    private DBManipulationConfig createConfig() {
+        return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
     }
 
     /**
-     * @param settings
-     */
-    @Override
-    public void saveSettingsTo(final NodeSettingsWO settings) {
-        super.saveSettingsTo(settings);
-        if (m_setColumns != null) {
-            m_setColumns.saveConfiguration(settings);
-        }
-    }
-
-    /**
-     * @param settings
-     * @throws InvalidSettingsException
+     * {@inheritDoc}
      */
     @Override
-    public void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.loadSettingsForModel(settings);
-        m_setColumns.loadConfigurationInModel(settings);
+    public DBMergeNodeModel createNodeModel() {
+        return new DBMergeNodeModel(createConfig(), "Merge");
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public int getNrNodeViews() {
+        return 0;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NodeView<DBMergeNodeModel> createNodeView(final int viewIndex, final DBMergeNodeModel nodeModel) {
+        return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean hasDialog() {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public NodeDialogPane createNodeDialogPane() {
+        return new DBManipulationNodeDialog(createConfig(), "Append merge statuses");
+    }
 }

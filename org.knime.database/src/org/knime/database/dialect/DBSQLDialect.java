@@ -161,6 +161,17 @@ public interface DBSQLDialect {
             DBSQLDialectParameters dialectParameters);
 
         /**
+         * @param schemaObject the schema object for which to create the statement.
+         * @param setColumns columns to set in merge statement
+         * @param whereColumns where columns in merge statement
+         * @param dialectParameters the dialect-specific parameters controlling statement creation.
+         * @return array of {@link SQLQuery}, where if only one element inside the array it's a valid merge statement,
+         *         if it's a second element there, it's an update and insert pair for default sql92
+         */
+        SQLQuery[] createMergeStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns,
+            DBSQLDialectParameters dialectParameters);
+
+        /**
          * Modifies the query so that it does not return any rows. This is usually used for just getting the result's
          * metadata from the database.
          *

@@ -19,7 +19,7 @@
             the values of the selected column will be
             deleted.
             <br />
-            The output table contains two additional columns if Show
+            The output table contains two additional columns if Append
             delete statuses checkbox is checked.
             The first extra columns
             is the number of rows affected by the DELETE
@@ -44,7 +44,8 @@
 
             <option name="Database metadata browser">
                 Click Show Browser and select a table in
-                the pop up dialog, or enter a valid Schema and Table name
+                the pop up dialog, or enter a valid Schema and Table
+                name
                 to inputs.
             </option>
 
@@ -56,11 +57,13 @@
             </option>
 
             <option name="Fail on error">
-                Disable this if you want to continue after an error.
+                Disable this if you want to continue
+                after an error.
             </option>
 
-            <option name="Show delete statuses">
-                Enable this to add two additional (status and warning) columns to output.
+            <option name="Append delete statuses">
+                Enable this to append two additional
+                (status and warning) columns to output.
             </option>
             <option name="WHERE columns">
                 Select all columns used for the WHERE
@@ -83,7 +86,8 @@
 
     <ports>
         <inPort index="0" name="Data to delete row in Database">
-            Table with the data rows to be deleted
+            Table with the data rows to be
+            deleted
             in the database.
         </inPort>
         <inPort index="1" name="DB Connection">

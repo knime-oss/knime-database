@@ -48,21 +48,30 @@ package org.knime.database.node.io.update;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.database.node.io.DBManipulationConfig;
+import org.knime.database.node.io.DBManipulationNodeDialog;
 
 /**
  * Factory class for the Database Update node.
  *
- * @author Thomas Gabriel, KNIME.com AG, Zurich
- * @since 2.7
+ * @author Mor Kalla
  */
 public final class DBUpdateNodeFactory extends NodeFactory<DBUpdateNodeModel> {
+
+    private static final boolean CONTAINS_SET_COLUMNS = true;
+
+    private static final boolean CONTAINS_WHERE_COLUMNS = true;
+
+    private DBManipulationConfig createConfig() {
+        return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
+    }
 
     /**
      * {@inheritDoc}
      */
     @Override
     public DBUpdateNodeModel createNodeModel() {
-        return new DBUpdateNodeModel();
+        return new DBUpdateNodeModel(createConfig(), "Update");
     }
 
     /**
@@ -77,8 +86,7 @@ public final class DBUpdateNodeFactory extends NodeFactory<DBUpdateNodeModel> {
      * {@inheritDoc}
      */
     @Override
-    public NodeView<DBUpdateNodeModel> createNodeView(final int viewIndex,
-            final DBUpdateNodeModel nodeModel) {
+    public NodeView<DBUpdateNodeModel> createNodeView(final int viewIndex, final DBUpdateNodeModel nodeModel) {
         return null;
     }
 
@@ -95,6 +103,7 @@ public final class DBUpdateNodeFactory extends NodeFactory<DBUpdateNodeModel> {
      */
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBUpdateNodeDialog();
+        return new DBManipulationNodeDialog(createConfig(), "Append update statuses");
     }
+
 }

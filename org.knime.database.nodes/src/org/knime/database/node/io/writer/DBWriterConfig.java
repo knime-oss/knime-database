@@ -50,7 +50,6 @@ package org.knime.database.node.io.writer;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -65,8 +64,6 @@ import org.knime.database.node.component.typeconverter.datatype.SettingsModelDat
  * @author Mor_Kalla
  */
 public class DBWriterConfig {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBWriterConfig.class);
 
     private final SettingsModelDBMetadata m_tableSelectorModel = new SettingsModelDBMetadata("dbTable");
 

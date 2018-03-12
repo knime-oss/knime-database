@@ -94,11 +94,13 @@ public class DeleteParameters extends WriterParameters {
     }
 
     /**
-     * @return the name of the columns that should be used in the where part of the statement e.g. to identify the rows
+     * @return the name of the columns that should be used in the WHERE part of the statement e.g. to identify the rows
      *         to delete
      * @see #getRowInput()
      */
     public String[] whereColumns() {
         return m_whereColumns;
     }
+
+
 }

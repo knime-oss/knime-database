@@ -244,7 +244,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 
             final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
             final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-            DBTestHelper.insertData(session, table, rowInput);
+            DBTestHelper.insertData(session, table, rowInput, new String[]{"vendorid", "incomeday", "incomeamount"});
 
             final int actualRowNumbers = getValidator().queryRowNumbers("dailyincome", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(28));
@@ -303,7 +303,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             tableBuilder.addRow("Steve", 1, "MON");
             tableBuilder.addRow("John", 2, "TUE");
             tableBuilder.addRow("Mark", 3, null);
-            DBTestHelper.insertData(session, table, tableBuilder.getRowInput());
+            DBTestHelper.insertData(session, table, tableBuilder.getRowInput(), new String[]{"vendorid", "incomeday", "incomeamount"});
 
             // prepare pivot query
             final DBSQLDialect dialect = session.getDialect();

@@ -81,7 +81,7 @@ public class DBWriterNodeModel extends DBManipulationNodeModel<InsertParameters>
      * {@inheritDoc}
      */
     @Override
-    protected InsertParameters createParamaters(final int batchSize, final boolean failOnError,
+    protected InsertParameters createParameters(final int batchSize, final boolean failOnError,
         final DataTableRowInput rowInput, final String[] setColumns, final String[] whereColumns,
         final KNIME2DBTypeConverterFactory[] converters, final DMLStatusListener statusListener) {
         return new InsertParameters(batchSize, failOnError, rowInput, setColumns, converters, statusListener);

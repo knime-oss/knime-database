@@ -94,7 +94,8 @@ public final class ConverterUIHelper {
                 dbTypeConverterRegistry.getKNIME2DBConverter(converterId);
 
             if (!converter.isPresent()) {
-                LOGGER.warn(String.format("Converter [%s] doesn't exists. It's replaced with default one.", converter));
+                LOGGER.warn(
+                    String.format("Converter [%s] doesn't exists. It's replaced with the default one.", converter));
                 converters.add(dbTypeConverterRegistry.getKnime2DBDefaultConverter(row.getType().getRawValue()));
             } else {
                 converters.add(converter.get());
@@ -117,7 +118,8 @@ public final class ConverterUIHelper {
                 dbTypeConverterRegistry.getKNIME2DBConverter(converterId);
 
             if (!converter.isPresent()) {
-                LOGGER.warn(String.format("Converter [%s] doesn't exists. It's replaced with default one.", converter));
+                LOGGER.warn(
+                    String.format("Converter [%s] doesn't exists. It's replaced with the default one.", converter));
                 converters.put(columnName,
                     dbTypeConverterRegistry.getKnime2DBDefaultConverter(row.getType().getRawValue()));
             } else {

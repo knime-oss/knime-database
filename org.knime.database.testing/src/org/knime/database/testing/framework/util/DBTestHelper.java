@@ -69,13 +69,14 @@ public final class DBTestHelper {
      * @param session the {@link DBSession} object
      * @param table the name of table
      * @param rowInput the {@link RowInput} container with data for insert operation
+     * @param setColumns columns to insert
      * @throws SQLException if exceptional cases happens on the database side
      * @throws CanceledExecutionException if operation has been canceled by user
      * @throws ExecutionException
      */
-    public static void insertData(final DBSession session, final DefaultDBTable table, final RowInput rowInput)
+    public static void insertData(final DBSession session, final DefaultDBTable table, final RowInput rowInput, final String[] setColumns)
         throws SQLException, CanceledExecutionException, ExecutionException {
-        final InsertParameters insertParameters = new InsertParameters(10, true, rowInput);
+        final InsertParameters insertParameters = new InsertParameters(10, true, rowInput, setColumns);
 
         final DBWriter dbWriter = session.getDBWriter();
         dbWriter.insert(EXECUTION_MONITOR, table, insertParameters);

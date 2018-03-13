@@ -64,6 +64,22 @@ import org.knime.database.SQLQuery;
 public interface DBMetaDataReader {
 
     /**
+     * Gets the SQL keywords from database.
+     *
+     * @return the array of SQL keywords
+     * @throws SQLException
+     */
+    String[] getSQLKeywords() throws SQLException;
+
+    /**
+     *  Gets all type of functions from database.
+     *
+     * @return the array of SQL functions
+     * @throws SQLException
+     */
+    String[] getFunctions() throws SQLException;
+
+    /**
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @return the {@link DatabaseMetaData}
      * @throws CanceledExecutionException if the user has canceled the operation

@@ -1,0 +1,117 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME AG, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.node.manipulation.query;
+
+import static org.hamcrest.Matchers.arrayWithSize;
+import static org.junit.Assert.assertThat;
+
+import java.sql.JDBCType;
+
+import org.hamcrest.Matchers;
+import org.junit.Test;
+import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.StringCell;
+import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeSettings;
+import org.knime.core.node.port.PortObject;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.DBDataObject;
+import org.knime.database.node.testing.framework.DBNodeModelTest;
+import org.knime.database.node.testing.framework.helper.DBHelper;
+import org.knime.database.node.testing.framework.helper.DataHelper;
+import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBDataPortObjectSpec;
+
+@SuppressWarnings("javadoc")
+public class DBQueryNodeModelTest extends DBNodeModelTest<DBQueryNodeModel> {
+
+    @Override
+    protected NodeFactory<DBQueryNodeModel> createNodeFactory() {
+        return new DBQueryNodeFactory();
+    }
+
+    @Test
+    public void canConnectToInPort() throws Throwable {
+        // given
+        registerDBSession();
+        createNodeWithInputPorts();
+
+        DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20))");
+
+        // when
+        final PortObjectSpec[] portObjectSpec = connectToInPorts(new PortObjectSpec[]{getDataPortObjectSpec()});
+
+        // then
+        assertThat(portObjectSpec, Matchers.arrayWithSize(1));
+        assertThat(portObjectSpec[0], Matchers.instanceOf(DBDataPortObjectSpec.class));
+    }
+
+    @Test
+    public void canConfigureNode() throws Throwable {
+        // given
+        canConnectToInPort();
+
+        final NodeSettings settings = new NodeSettings("node_settings");
+        openConfigureDialog(settings);
+
+        // when
+        updateDialogSettings(settings);
+        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+
+        // then
+        assertThat(portObjectSpec, arrayWithSize(1));
+        assertThat(portObjectSpec[0], Matchers.instanceOf(DBDataPortObjectSpec.class));
+        final DBDataPortObjectSpec dataPortSpec = DBDataPortObjectSpec.class.cast(portObjectSpec[0]);
+
+        final String query = dataPortSpec.getData().getQuery().getQuery();
+        assertThat(query, Matchers.equalTo("SELECT * FROM (SELECT * FROM PUBLIC.USER_TABLE)"));
+    }
+
+    private void updateDialogSettings(final NodeSettings settings) {
+        // TBD
+    }
+
+    @Test
+    public void canExecuteNode() throws Throwable {
+        // given
+        canConfigureNode();
+
+        // when
+        final PortObject[] portObjects = executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
+
+        // then
+        assertThat(portObjects, arrayWithSize(1));
+        assertThat(portObjects[0], Matchers.instanceOf(DBDataPortObject.class));
+        final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
+
+        final String query = dataPort.getData().getQuery().getQuery();
+        assertThat(query, Matchers.equalTo("SELECT * FROM (SELECT * FROM PUBLIC.USER_TABLE)"));
+
+    }
+
+    private DBDataPortObjectSpec getDataPortObjectSpec() {
+        return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
+    }
+
+    private DBDataObject getDBDataObject() {
+        return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE").with("USERID", IntCell.TYPE, JDBCType.INTEGER)
+            .with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
+    }
+
+}

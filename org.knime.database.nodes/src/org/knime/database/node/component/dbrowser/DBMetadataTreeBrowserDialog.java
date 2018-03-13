@@ -109,7 +109,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         m_executionMonitor = executionMonitor;
 
         m_panel = new DBMetadataTreeBrowserPanel(executionMonitor, dbmetadataProvider, selectionFilter,
-            selectedElementFilter, this);
+            selectedElementFilter, selectedObject -> executeOkCommand());
 
         final DBSearchFilterPanel searchFilterPanel = new DBSearchFilterPanel(m_panel);
 

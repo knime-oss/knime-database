@@ -58,6 +58,8 @@ import org.knime.database.node.io.DBManipulationNodeDialog;
  */
 public final class DBMergeNodeFactory extends NodeFactory<DBMergeNodeModel> {
 
+    private static final String TYPE = "Merge";
+
     private static final boolean CONTAINS_SET_COLUMNS = true;
 
     private static final boolean CONTAINS_WHERE_COLUMNS = true;
@@ -71,7 +73,7 @@ public final class DBMergeNodeFactory extends NodeFactory<DBMergeNodeModel> {
      */
     @Override
     public DBMergeNodeModel createNodeModel() {
-        return new DBMergeNodeModel(createConfig(), "Merge");
+        return new DBMergeNodeModel(createConfig(), TYPE);
     }
 
     /**
@@ -103,6 +105,6 @@ public final class DBMergeNodeFactory extends NodeFactory<DBMergeNodeModel> {
      */
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBManipulationNodeDialog(createConfig(), "Append merge statuses");
+        return new DBManipulationNodeDialog(createConfig(), TYPE);
     }
 }

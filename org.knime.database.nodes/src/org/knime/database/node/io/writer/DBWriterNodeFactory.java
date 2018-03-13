@@ -61,6 +61,8 @@ import org.knime.database.node.io.DBManipulationNodeDialog;
  */
 public class DBWriterNodeFactory extends NodeFactory<DBWriterNodeModel> {
 
+    private static final String TYPE = "Insert";
+
     private static final boolean CONTAINS_SET_COLUMNS = true;
 
     private static final boolean CONTAINS_WHERE_COLUMNS = false;
@@ -74,7 +76,7 @@ public class DBWriterNodeFactory extends NodeFactory<DBWriterNodeModel> {
      */
     @Override
     public DBWriterNodeModel createNodeModel() {
-        return new DBWriterNodeModel(createConfig(), "Insert");
+        return new DBWriterNodeModel(createConfig(), TYPE);
     }
 
     /**
@@ -106,6 +108,6 @@ public class DBWriterNodeFactory extends NodeFactory<DBWriterNodeModel> {
      */
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBManipulationNodeDialog(createConfig(), "Append insert statuses");
+        return new DBManipulationNodeDialog(createConfig(), TYPE);
     }
 }

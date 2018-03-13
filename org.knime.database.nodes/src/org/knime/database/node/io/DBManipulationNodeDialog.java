@@ -106,16 +106,18 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
      * Creates new dialog.
      *
      * @param config the given {@link DBManipulationConfig} to help save load and validate data
-     * @param showStatusesCheckBoxLabel the label value for show status checkbox on UI
+     * @param typeName the name of the manipulation type e.g. insert, update, merge or delete for labels in the dialog
      *
      */
-    public DBManipulationNodeDialog(final DBManipulationConfig config, final String showStatusesCheckBoxLabel) {
+    public DBManipulationNodeDialog(final DBManipulationConfig config, final String typeName) {
 
         m_config = config;
-        m_tableSelector = new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, true);
+        m_tableSelector = new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, false,
+            "Table to " + typeName.toLowerCase(), "Select a table", "Database Metadata Browser");
         m_batchSize = new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", 1);
         m_failOnError = new DialogComponentBoolean(m_config.getFailOnError(), "Fail on error");
-        m_showStatuses = new DialogComponentBoolean(m_config.getShowStatus(), showStatusesCheckBoxLabel);
+        m_showStatuses = new DialogComponentBoolean(m_config.getShowStatus(),
+            "Append " + typeName.toLowerCase() + " status columns");
         m_typeSelector = new TypeConverterDialogComponent<>(m_config.getTypeConverter(), m_typeSelectorHelper);
 
         JPanel settingsPanel = new JPanel(new GridLayout(1, 2));

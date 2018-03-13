@@ -58,6 +58,8 @@ import org.knime.database.node.io.DBManipulationNodeDialog;
  */
 public final class DBDeleteNodeFactory extends NodeFactory<DBDeleteNodeModel> {
 
+    private static final String TYPE = "Delete";
+
     private static final boolean CONTAINS_SET_COLUMNS = false;
 
     private static final boolean CONTAINS_WHERE_COLUMNS = true;
@@ -71,7 +73,7 @@ public final class DBDeleteNodeFactory extends NodeFactory<DBDeleteNodeModel> {
      */
     @Override
     public DBDeleteNodeModel createNodeModel() {
-        return new DBDeleteNodeModel(createConfig(), "Delete");
+        return new DBDeleteNodeModel(createConfig(), TYPE);
     }
 
     /**
@@ -103,6 +105,6 @@ public final class DBDeleteNodeFactory extends NodeFactory<DBDeleteNodeModel> {
      */
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBManipulationNodeDialog(createConfig(), "Append delete statuses");
+        return new DBManipulationNodeDialog(createConfig(), TYPE);
     }
 }

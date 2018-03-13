@@ -58,6 +58,8 @@ import org.knime.database.node.io.DBManipulationNodeDialog;
  */
 public final class DBUpdateNodeFactory extends NodeFactory<DBUpdateNodeModel> {
 
+    private static final String TYPE = "Update";
+
     private static final boolean CONTAINS_SET_COLUMNS = true;
 
     private static final boolean CONTAINS_WHERE_COLUMNS = true;
@@ -71,7 +73,7 @@ public final class DBUpdateNodeFactory extends NodeFactory<DBUpdateNodeModel> {
      */
     @Override
     public DBUpdateNodeModel createNodeModel() {
-        return new DBUpdateNodeModel(createConfig(), "Update");
+        return new DBUpdateNodeModel(createConfig(), TYPE);
     }
 
     /**
@@ -103,7 +105,7 @@ public final class DBUpdateNodeFactory extends NodeFactory<DBUpdateNodeModel> {
      */
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBManipulationNodeDialog(createConfig(), "Append update statuses");
+        return new DBManipulationNodeDialog(createConfig(), TYPE);
     }
 
 }

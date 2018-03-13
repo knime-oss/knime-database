@@ -106,7 +106,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
     private final DBManipulationConfig m_config;
 
-    private final String m_statusColumnPrefix;
+    private final String m_typeName;
 
     /**
      * Creates parameters for {@link DBWriter}.
@@ -147,15 +147,15 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         super(new PortType[]{BufferedDataTable.TYPE, DBSessionPortObject.TYPE},
             new PortType[]{BufferedDataTable.TYPE, DBDataPortObject.TYPE});
         m_config = config;
-        m_statusColumnPrefix = statusColumnPrefix;
+        m_typeName = statusColumnPrefix;
     }
 
     private String getStatusColumnName() {
-        return m_statusColumnPrefix + "Status";
+        return m_typeName + "Status";
     }
 
-    private String getWarningColumnName() {
-        return m_statusColumnPrefix + "Warning";
+    private String getErrorColumnName() {
+        return m_typeName + "Error";
     }
 
     /**
@@ -170,7 +170,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         if (m_config.getShowStatus().getBooleanValue()) {
             final ColumnRearranger columnRearranger = OutputTableHelper.addStatusAndWarningColumns(tableSpec,
-                getStatusColumnName(), Collections.emptyList(), getWarningColumnName(), Collections.emptyList());
+                getStatusColumnName(), Collections.emptyList(), getErrorColumnName(), Collections.emptyList());
             tableSpec = columnRearranger.createSpec();
         }
 
@@ -321,7 +321,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         } else {
             final ColumnRearranger columnRearranger = OutputTableHelper.addStatusAndWarningColumns(
-                inTable.getDataTableSpec(), getStatusColumnName(), statuses, getWarningColumnName(), warnings);
+                inTable.getDataTableSpec(), getStatusColumnName(), statuses, getErrorColumnName(), warnings);
 
             final BufferedDataTable outTable =
                 exec.createColumnRearrangeTable(inTable, columnRearranger, exec.createSubProgress(1.0));

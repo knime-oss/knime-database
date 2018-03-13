@@ -67,8 +67,10 @@ import org.knime.database.node.io.DBManipulationNodeModel;
 public class DBMergeNodeModel extends DBManipulationNodeModel<MergeParameters> {
 
     /**
-     * @param config
-     * @param statusColumnPrefix
+     * Constructor for DBMergeNodeModel.
+     *
+     * @param config the {@link DBManipulationConfig} validation, save and load logic
+     * @param statusColumnPrefix a prefix for status column's title
      *
      */
     public DBMergeNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {

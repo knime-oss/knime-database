@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 import org.hamcrest.Matchers;
@@ -40,6 +41,7 @@ import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.impl.character.DBTypeConverterString;
 import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger;
 import org.knime.database.dialect.CreateTableParameters;
+import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
@@ -69,9 +71,9 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("user1", "");
-            final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
-            final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
-            final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
+            final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
+            final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
+            final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
 
             final CreateTableParameters tableParameters = CreateTableParameters
                 .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
@@ -80,7 +82,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             structureManipulator.createTable(executionMonitor, tableParameters);
 
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
-            final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
+            final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput(), new String[]{"userid", "username"});
 
             final DBWriter dbWriter = session.getDBWriter();
 
@@ -119,25 +121,11 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
             final DefaultDBTable table = new DefaultDBTable("user1", "");
-            final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
-            final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
-            final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
-
-            final CreateTableParameters tableParameters = CreateTableParameters
-                .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
-                .build();
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-            structureManipulator.createTable(executionMonitor, tableParameters);
-
-            ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
-            final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
+            createTableAndInsertData(session, executionMonitor, table);
 
             final DBWriter dbWriter = session.getDBWriter();
-            dbWriter.insert(executionMonitor, table, insertParameters);
-
-            executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "update.csv");
+            final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "update.csv");
             final UpdateParameters updateParameters =
                 new UpdateParameters(3, false, executeParameters.getRowInput(), new String[]{"username"}, new String[]{"userid"});
 
@@ -169,6 +157,25 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         }
     }
 
+    private void createTableAndInsertData(final CloseableDBSession session, final ExecutionMonitor executionMonitor, final DefaultDBTable table)
+        throws CanceledExecutionException, SQLException, IOException, ExecutionException {
+        final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
+        final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
+        final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
+
+        final CreateTableParameters tableParameters = CreateTableParameters
+            .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
+            .build();
+        final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+        structureManipulator.createTable(executionMonitor, tableParameters);
+
+        final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
+        final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput(), new String[]{"userid", "username"});
+
+        final DBWriter dbWriter = session.getDBWriter();
+        dbWriter.insert(executionMonitor, table, insertParameters);
+    }
+
     @Test
     public void canDeleteFromDatabase() throws Exception {
 
@@ -178,24 +185,10 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("user1", "");
-            final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
-            final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
-            final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
-
-            final CreateTableParameters tableParameters = CreateTableParameters
-                .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
-                .build();
-
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-            structureManipulator.createTable(executionMonitor, tableParameters);
-
-            ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
-            final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
-
+            createTableAndInsertData(session, executionMonitor, table);
             final DBWriter dbWriter = session.getDBWriter();
-            dbWriter.insert(executionMonitor, table, insertParameters);
 
-            executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "delete.csv");
+            final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "delete.csv");
             final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowInput(), new String[]{"username", "userid"});
 
             // when
@@ -222,24 +215,10 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("user1", "");
-            final org.knime.database.dialect.DBColumn userIdColumn = new org.knime.database.dialect.DBColumn("userid", "INTEGER", false);
-            final org.knime.database.dialect.DBColumn userNameColumn = new org.knime.database.dialect.DBColumn("username", "varchar(20)", false);
-            final org.knime.database.dialect.DBColumn[] dbColumns = new org.knime.database.dialect.DBColumn[]{userIdColumn, userNameColumn};
-
-            final CreateTableParameters tableParameters = CreateTableParameters
-                .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
-                .build();
-
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
-            structureManipulator.createTable(executionMonitor, tableParameters);
-
-            ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
-            final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput());
-
+            createTableAndInsertData(session, executionMonitor, table);
             final DBWriter dbWriter = session.getDBWriter();
-            dbWriter.insert(executionMonitor, table, insertParameters);
 
-            executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "merge.csv");
+            final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "merge.csv");
             final MergeParameters mergeParameters =
                 new MergeParameters(2, false, executeParameters.getRowInput(), new String[]{"username"}, new String[]{"userid"});
 

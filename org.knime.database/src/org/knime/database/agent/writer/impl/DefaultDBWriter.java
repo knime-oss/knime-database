@@ -25,7 +25,6 @@ import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
 import org.apache.commons.lang3.ArrayUtils;
-import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
@@ -132,14 +131,14 @@ public class DefaultDBWriter implements DBWriter {
 
             exec.setMessage("Start writing rows in database...");
             final RowInput rowInput = params.getRowInput();
-            final DataTableSpec dataTableSpec = rowInput.getDataTableSpec();
             final boolean failOnError = params.failOnError();
             final int batchSize = params.batchSize();
+            final String[] columns = params.setColumns();
 
-            final FillProperties fillProperties = getFillProperties(rowInput, params.getConverterFactories());
+            final FillProperties fillProperties = getFillProperties(rowInput, columns, params.getConverterFactories());
 
-            final SQLQuery insertStmt = m_dialect.dataManipulation().createInsertStatement(table, m_dialectParameters,
-                dataTableSpec.getColumnNames());
+            final SQLQuery insertStmt =
+                m_dialect.dataManipulation().createInsertStatement(table, m_dialectParameters, columns);
             final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, insertStmt);
 
             final DMLResult dmlResult =

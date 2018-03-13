@@ -286,7 +286,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         throws IOException, SQLException, CanceledExecutionException, ExecutionException {
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
         final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-        final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
+        final InsertParameters insertParameters = new InsertParameters(3, false, rowInput, new String[]{"vendorid", "incomeday", "incomeamount"});
 
         final DBWriter dbWriter = session.getDBWriter();
         dbWriter.insert(executionMonitor, table, insertParameters);

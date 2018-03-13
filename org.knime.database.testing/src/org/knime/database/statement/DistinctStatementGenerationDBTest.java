@@ -126,7 +126,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "distinct.csv");
         final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-        final InsertParameters insertParameters = new InsertParameters(3, false, rowInput);
+        final InsertParameters insertParameters = new InsertParameters(3, false, rowInput, new String[]{"name", "age"});
 
         final DBWriter dbWriter = session.getDBWriter();
         dbWriter.insert(executionMonitor, table, insertParameters);

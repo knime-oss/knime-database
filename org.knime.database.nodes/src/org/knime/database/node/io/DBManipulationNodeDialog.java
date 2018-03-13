@@ -105,7 +105,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
      * Creates new dialog.
      *
      * @param config the given {@link DBManipulationConfig} to help save load and validate data
-     * @param showStatusesCheckBoxLabel
+     * @param showStatusesCheckBoxLabel the label value for show status checkbox on UI
      *
      */
     public DBManipulationNodeDialog(final DBManipulationConfig config, final String showStatusesCheckBoxLabel) {

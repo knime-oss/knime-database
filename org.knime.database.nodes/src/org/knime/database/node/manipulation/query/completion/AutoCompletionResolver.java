@@ -70,6 +70,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.impl.SQLKeywords;
@@ -130,8 +131,9 @@ public class AutoCompletionResolver {
      */
     public void refreshDBSessionVariables(final DBSession dbSession) {
         m_session = dbSession;
-        m_dialect = m_session == null ? null : dbSession.getDialect();
-        m_dialectParameters = m_session == null ? null : dbSession.getDialectParameters();
+        final DBAgent agent = m_session == null ? null : dbSession.getAgent();
+        m_dialect = agent == null ? null : agent.getDialect();
+        m_dialectParameters = agent == null ? null : agent.getDialectParameters();
     }
 
     //----------------------- Refresh auto-completions -----------------------//
@@ -184,8 +186,9 @@ public class AutoCompletionResolver {
 
         addFlowVariables(flowVariables);
         addInputColumns(dbSpec);
-        addSQLKeywords(m_session.getDBMetaDataReader());
-        addSQLFunctions(m_session.getDBMetaDataReader(), m_session.getAggregationFunctions());
+        final DBAgent agent = m_session.getAgent();
+        addSQLKeywords(agent.getDBMetaDataReader());
+        addSQLFunctions(agent.getDBMetaDataReader(), agent.getAggregationFunctions());
     }
 
     private void forEachCompletion(final Consumer<Completion> consumer) {
@@ -198,7 +201,7 @@ public class AutoCompletionResolver {
         m_completions.remove(CompletionType.VIEW);
         m_completions.remove(CompletionType.COLUMN);
 
-        addMetadataInformation(m_session.getDBMetadataProvider());
+        addMetadataInformation(m_session.getAgent().getDBMetadataProvider());
     }
 
     //----------------------- Add auto-completions -----------------------//
@@ -222,7 +225,7 @@ public class AutoCompletionResolver {
             m_completions.computeIfAbsent(CompletionType.INPUT_COLUMN, k -> new HashSet<>());
 
         for (DBColumn colSpec : dbSpec.getColumns()) {
-            final String replacement = m_dialect.delimitIdentifier(colSpec.getName(), m_dialectParameters);
+            final String replacement = m_dialect.delimit(colSpec.getName(), m_dialectParameters);
             final ShorthandCompletion completion =
                 new ShorthandCompletion(m_completionProvider, colSpec.getName(), replacement, "( from input port )");
             completion.setIcon(CompletionType.INPUT_COLUMN.getIcon());
@@ -279,7 +282,7 @@ public class AutoCompletionResolver {
 
                 String schemaName = schema.getName();
 
-                final String replacement = m_dialect.delimitIdentifier(schemaName, m_dialectParameters);
+                final String replacement = m_dialect.delimit(schemaName, m_dialectParameters);
                 ShorthandCompletion completion =
                     new ShorthandCompletion(m_completionProvider, schemaName, replacement, null);
                 completion.setIcon(CompletionType.SCHEMA.getIcon());
@@ -299,7 +302,7 @@ public class AutoCompletionResolver {
 
         for (DBTable table : tables) {
             final String tableName = table.getName();
-            final String replacement = m_dialect.delimitIdentifier(tableName, m_dialectParameters);
+            final String replacement = m_dialect.delimit(tableName, m_dialectParameters);
             final ShorthandCompletion completion =
                 new ShorthandCompletion(m_completionProvider, tableName, replacement, "( " + schemaName + " )");
             completion.setIcon(CompletionType.TABLE.getIcon());
@@ -316,7 +319,7 @@ public class AutoCompletionResolver {
 
         for (DBView view : views) {
             final String viewName = view.getName();
-            final String replacement = m_dialect.delimitIdentifier(viewName, m_dialectParameters);
+            final String replacement = m_dialect.delimit(viewName, m_dialectParameters);
             final ShorthandCompletion completion =
                 new ShorthandCompletion(m_completionProvider, viewName, replacement, "( " + schemaName + " )");
             completion.setIcon(CompletionType.VIEW.getIcon());
@@ -330,7 +333,7 @@ public class AutoCompletionResolver {
         final Set<Completion> completions = m_completions.computeIfAbsent(CompletionType.COLUMN, k -> new HashSet<>());
         if (columns != null) {
             for (DBColumn column : columns) {
-                final String replacement = m_dialect.delimitIdentifier(column.getName(), m_dialectParameters);
+                final String replacement = m_dialect.delimit(column.getName(), m_dialectParameters);
                 final ShorthandCompletion completion = new ShorthandCompletion(m_completionProvider, column.getName(),
                     replacement, "( " + parentName + " )");
                 completion.setIcon(CompletionType.COLUMN.getIcon());

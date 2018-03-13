@@ -105,7 +105,7 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data) throws CanceledExecutionException, SQLException {
         final SQLQuery newQuery = parseQuery(data.getQuery().getQuery());
-        return session.getDBMetaDataReader().getDBDataObject(exec, newQuery);
+        return session.getAgent().getDBMetaDataReader().getDBDataObject(exec, newQuery);
     }
 
     /**

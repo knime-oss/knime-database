@@ -249,7 +249,7 @@ public class ToolWindow {
         if (selected != null) {
             String name = selected.getName();
             if (m_dialect != null) {
-                name = m_dialect.delimitIdentifier(name, m_dialectParameters);
+                name = m_dialect.delimit(name, m_dialectParameters);
             }
 
             m_metadataBrowser.clearSelection();
@@ -298,7 +298,7 @@ public class ToolWindow {
         if (selected != null) {
             String name = selected.getName();
             if (m_dialect != null) {
-                name = m_dialect.delimitIdentifier(name, m_dialectParameters);
+                name = m_dialect.delimit(name, m_dialectParameters);
             }
 
             m_dbColumnsList.clearSelection();

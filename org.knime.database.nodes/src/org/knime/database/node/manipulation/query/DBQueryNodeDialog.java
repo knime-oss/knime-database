@@ -18,6 +18,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.node.manipulation.query.completion.AutoCompletionResolver;
 import org.knime.database.node.manipulation.query.panel.SQLTextEditor;
 import org.knime.database.node.manipulation.query.panel.ToolWindow;
@@ -85,10 +86,11 @@ public class DBQueryNodeDialog extends NodeDialogPane {
                 final DBTableSpec dbSpec = portObjectSpec.getData().getDBTableSpec();
                 final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
 
-                m_toolWindow.setSQLDialect(session.getDialect(), session.getDialectParameters());
+                final DBAgent agent = session.getAgent();
+                m_toolWindow.setSQLDialect(agent.getDialect(), agent.getDialectParameters());
                 m_toolWindow.updateDBColumns(dbSpec);
                 m_toolWindow.updateFlowVariables(flowVariables);
-                m_toolWindow.setMetadataProvider(session.getDBMetadataProvider());
+                m_toolWindow.setMetadataProvider(agent.getDBMetadataProvider());
 
                 m_completionResolver.refreshDBSessionVariables(session);
                 m_completionResolver.refreshCommonCompletions(dbSpec, flowVariables);

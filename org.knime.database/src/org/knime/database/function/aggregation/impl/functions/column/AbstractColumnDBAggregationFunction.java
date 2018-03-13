@@ -95,10 +95,10 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
     @Override
     public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
         final DBSQLDialectParameters dialectParameters) {
-        return getLabel() + "(" + dialect.delimitIdentifier(tableName, dialectParameters) + "."
-            + dialect.delimitIdentifier(columnName, dialectParameters) + ", "
-            + dialect.delimitIdentifier(tableName, dialectParameters) + "."
-            + dialect.delimitIdentifier(getSelectedColumnName(), dialectParameters) + getExtraFragment() + ")";
+        return getLabel() + "(" + dialect.delimit(tableName, dialectParameters) + "."
+            + dialect.delimit(columnName, dialectParameters) + ", "
+            + dialect.delimit(tableName, dialectParameters) + "."
+            + dialect.delimit(getSelectedColumnName(), dialectParameters) + getExtraFragment() + ")";
     }
 
     /**
@@ -109,8 +109,8 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
     @Override
     public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect,
         final DBSQLDialectParameters dialectParameters) {
-        return getLabel() + "((" + subQuery + "), " + dialect.delimitIdentifier(tableName, dialectParameters) + "."
-            + dialect.delimitIdentifier(getSelectedColumnName(), dialectParameters) + getExtraFragment() + ")";
+        return getLabel() + "((" + subQuery + "), " + dialect.delimit(tableName, dialectParameters) + "."
+            + dialect.delimit(getSelectedColumnName(), dialectParameters) + getExtraFragment() + ")";
     }
 
     /**

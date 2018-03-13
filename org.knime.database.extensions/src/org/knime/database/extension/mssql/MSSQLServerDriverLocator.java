@@ -20,14 +20,11 @@ package org.knime.database.extension.mssql;
 
 import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 
-import java.util.Properties;
-
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
-import org.knime.database.connection.JdbcProperties;
+import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
-import org.knime.database.extension.AbstractDriverLocator;
 
 /**
  * This class contains a Microsoft SQL Server driver definition. The definition will be used by Eclipse extensions API
@@ -41,7 +38,7 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
      * Default Constructor.
      */
     public MSSQLServerDriverLocator() {
-        super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
+        super(DBConnectionManager.getAttributes());
     }
 
     @Override
@@ -66,7 +63,7 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
 
     @Override
     public URLTemplates getURLTemplates() {
-        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:jtds:sqlserver://<host>:50000/<database_name>"));
+        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:jtds:sqlserver://<host>:1433/<database_name>"));
     }
 
 }

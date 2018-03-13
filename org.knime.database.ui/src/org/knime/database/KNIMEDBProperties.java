@@ -208,7 +208,7 @@ public class KNIMEDBProperties {
     }
 
     /**
-     * Get KNIME DB specific property as {@link Map}<String, String>
+     * Get KNIME DB specific property as {@link Map Map&lt;String, String&gt;}
      *
      * @return KNIME DB property
      */

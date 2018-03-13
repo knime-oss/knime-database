@@ -24,7 +24,6 @@ import java.util.function.Supplier;
 
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.metadata.DBMetaDataReader;
@@ -38,9 +37,8 @@ import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.structuremanipulator.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -60,14 +58,12 @@ public class DefaultDBAgent implements DBAgent {
      * TODO: To be removed after attributes get added. The only need for this is to pass a single flag.
      * </p>
      *
-     * @author Noemi_Balassa
+     * @author Noemi Balassa
      */
     public static class DBWriterConstructorArguments {
         private final ConnectionProvider m_connectionProvider;
 
-        private final KNIMEDBProperties m_knimedbProperties;
-
-        private final DBTypeConverterRegistry m_typeConverterRegistry;
+        private final AttributeValueRepository m_attributeValues;
 
         private final DBSQLDialect m_dialect;
 
@@ -77,17 +73,15 @@ public class DefaultDBAgent implements DBAgent {
          * Constructs a {@link DBWriterConstructorArguments} object.
          *
          * @param connectionProvider
-         * @param knimedbProperties
-         * @param typeConverterRegistry
+         * @param attributeValues
          * @param dialect
          * @param dialectParameters
          */
         protected DBWriterConstructorArguments(final ConnectionProvider connectionProvider,
-            final KNIMEDBProperties knimedbProperties, final DBTypeConverterRegistry typeConverterRegistry,
-            final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters) {
+            final AttributeValueRepository attributeValues, final DBSQLDialect dialect,
+            final DBSQLDialectParameters dialectParameters) {
             m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
-            m_knimedbProperties = Objects.requireNonNull(knimedbProperties, "knimedbProperties");
-            m_typeConverterRegistry = Objects.requireNonNull(typeConverterRegistry, "typeConverterRegistry");
+            m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
             m_dialect = Objects.requireNonNull(dialect, "dialect");
             m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
         }
@@ -100,17 +94,10 @@ public class DefaultDBAgent implements DBAgent {
         }
 
         /**
-         * @return the knimedbProperties
+         * @return the attributeValues
          */
-        public KNIMEDBProperties getKnimedbProperties() {
-            return m_knimedbProperties;
-        }
-
-        /**
-         * @return the typeConverterRegistry
-         */
-        public DBTypeConverterRegistry getTypeConverterRegistry() {
-            return m_typeConverterRegistry;
+        public AttributeValueRepository getAttributeValues() {
+            return m_attributeValues;
         }
 
         /**
@@ -146,9 +133,9 @@ public class DefaultDBAgent implements DBAgent {
 
     private final DBSQLDialectParameters m_dialectParameters;
 
-    private final DBTypeConverterRegistry m_typeConverterRegistry;
-
     private final DBAggregationFunctionSet m_aggregationFunctions;
+
+    private final AttributeValueRepository m_attributeValues;
 
     /**
      * Constructor for class DefaultDBAgent.
@@ -162,14 +149,14 @@ public class DefaultDBAgent implements DBAgent {
      * @param writer
      * @param dialect
      * @param dialectParameters
-     * @param typeConverterRegistry
      * @param aggregationFunctions
+     * @param attributeValues
      */
     protected DefaultDBAgent(final DBType dbType, final Version supportedDBVersion,
         final DBMetaDataReader metadataReader, final DBMetadataProvider metadataProvider, final DBReader reader,
         final DBStructureManipulator structureManipulator, final DBWriter writer, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters, final DBTypeConverterRegistry typeConverterRegistry,
-        final DBAggregationFunctionSet aggregationFunctions) {
+        final DBSQLDialectParameters dialectParameters, final DBAggregationFunctionSet aggregationFunctions,
+        final AttributeValueRepository attributeValues) {
         m_dbType = Objects.requireNonNull(dbType, "dbType");
         m_supportedDBVersion = Objects.requireNonNull(supportedDBVersion, "supportedDBVersion");
         m_metadataReader = Objects.requireNonNull(metadataReader, "metadataReader");
@@ -179,8 +166,8 @@ public class DefaultDBAgent implements DBAgent {
         m_writer = Objects.requireNonNull(writer, "writer");
         m_dialect = Objects.requireNonNull(dialect, "dialect");
         m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
-        m_typeConverterRegistry = Objects.requireNonNull(typeConverterRegistry, "typeConverterRegistry");
         m_aggregationFunctions = Objects.requireNonNull(aggregationFunctions, "aggregationFunctions");
+        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
     }
 
     @Override
@@ -229,13 +216,13 @@ public class DefaultDBAgent implements DBAgent {
     }
 
     @Override
-    public DBTypeConverterRegistry getTypeConverterRegistry() {
-        return m_typeConverterRegistry;
+    public DBAggregationFunctionSet getAggregationFunctions() {
+        return m_aggregationFunctions;
     }
 
     @Override
-    public DBAggregationFunctionSet getAggregationFunctions() {
-        return m_aggregationFunctions;
+    public AttributeValueRepository getAttributeValues() {
+        return m_attributeValues;
     }
 
     /**
@@ -279,8 +266,6 @@ public class DefaultDBAgent implements DBAgent {
         private DBSQLDialect m_dialect;
 
         private DBSQLDialectParameters m_dialectParameters;
-
-        private DBTypeConverterRegistry m_typeConverterRegistry;
 
         /**
          * Constructor
@@ -388,41 +373,33 @@ public class DefaultDBAgent implements DBAgent {
         }
 
         /**
-         * @param typeConverterRegistry
-         * @return this
-         */
-        public Builder withTypeConverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {
-            m_typeConverterRegistry = typeConverterRegistry;
-            return this;
-        }
-
-        /**
          * @return instance of {@link DBAgent}
          */
         public DBAgent build() {
+            final AttributeValueRepository.Builder attributeValueRepositoryBuilder =
+                m_agentParameters.getAttributeValueRepositoryBuilder();
             final ConnectionProvider connectionProvider = m_agentParameters.getConnectionProvider();
-            final KNIMEDBProperties knimedbProperties = m_agentParameters.getKnimedbProperties();
-
-            final DBReader reader =
-                getOrCompute(m_reader, () -> new DefaultDBReader(connectionProvider, knimedbProperties));
 
             final DBSQLDialect dialect = getOrCompute(m_dialect, this::findDialect);
 
-            final DBSQLDialectParameters dialectParameters =
-                getOrCompute(m_dialectParameters, () -> new DBSQLDialectParameters(m_dbType, knimedbProperties));
+            attributeValueRepositoryBuilder.withAttributeCollections(dialect.getAttributes());
+            // Converter attributes can be added here.
+            final AttributeValueRepository attributeValues = attributeValueRepositoryBuilder.build();
+
+            final DBSQLDialectParameters dialectParameters = getOrCompute(m_dialectParameters,
+                () -> new DBSQLDialectParameters(attributeValueRepositoryBuilder.build()));
+
+            final DBReader reader =
+                getOrCompute(m_reader, () -> new DefaultDBReader(connectionProvider, attributeValues));
 
             final DBStructureManipulator structureManipulator = getOrCompute(m_structureManipulator,
                 () -> new DefaultDBStructureManipulator(m_agentParameters, dialect, dialectParameters));
 
-            final DBTypeConverterRegistry typeConverterRegistry =
-                getOrCompute(m_typeConverterRegistry, () -> DefaultDBTypeConverterRegistry.getInstance());
-
             final DBAggregationFunctionSet aggregationFunctionSet = getOrCompute(m_aggregationFunctions,
                 () -> DefaultDBAggregationFunctionRegistry.getInstance().getAggregationFunctions(m_dbType));
 
-            final DBMetaDataReader metadataReader =
-                getOrCompute(m_metadataReader, () -> new DefaultDBMetaDataReader(connectionProvider, dialect,
-                    dialectParameters, typeConverterRegistry));
+            final DBMetaDataReader metadataReader = getOrCompute(m_metadataReader,
+                () -> new DefaultDBMetaDataReader(connectionProvider, dialect, dialectParameters));
 
             final DBMetadataProvider metaDataProvider =
                 getOrCompute(m_metadataProvider,
@@ -431,16 +408,14 @@ public class DefaultDBAgent implements DBAgent {
                             executionMonitor -> new DefaultDBMetadata(mdReader, executionMonitor)))
                                 .apply(metadataReader));
 
-            final DBWriterConstructorArguments writerConstructorArguments = new DBWriterConstructorArguments(
-                connectionProvider, knimedbProperties, typeConverterRegistry, dialect, dialectParameters);
-            final DBWriter writer = getOrCompute(m_writer,
-                () -> getOrCompute(m_writerSupplier, () -> arguments -> new DefaultDBWriter(connectionProvider,
-                    knimedbProperties, typeConverterRegistry, dialect, dialectParameters))
-                        .apply(writerConstructorArguments));
+            final DBWriterConstructorArguments writerConstructorArguments =
+                new DBWriterConstructorArguments(connectionProvider, attributeValues, dialect, dialectParameters);
+            final DBWriter writer = getOrCompute(m_writer, () -> getOrCompute(m_writerSupplier,
+                () -> arguments -> new DefaultDBWriter(connectionProvider, attributeValues, dialect, dialectParameters))
+                    .apply(writerConstructorArguments));
 
             return new DefaultDBAgent(m_dbType, m_supportedDBVersion, metadataReader, metaDataProvider, reader,
-                structureManipulator, writer, dialect, dialectParameters, typeConverterRegistry,
-                aggregationFunctionSet);
+                structureManipulator, writer, dialect, dialectParameters, aggregationFunctionSet, attributeValues);
         }
 
         /**

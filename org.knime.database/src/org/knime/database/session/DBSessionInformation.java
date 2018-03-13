@@ -48,12 +48,14 @@
  */
 package org.knime.database.session;
 
+import java.io.Serializable;
+import java.util.Map;
+
 import org.knime.core.util.Version;
 import org.knime.database.DBTypeProvider;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.DBAgent;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 
@@ -90,13 +92,8 @@ public interface DBSessionInformation extends DBTypeProvider {
     DBConnectionProperties getConnectionParameter();
 
     /**
-     * @return the {@link KNIMEDBProperties}
+     * @return the unmodifiable {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      */
-    KNIMEDBProperties getKNIMEDBProperties();
-
-    /**
-     * @return the {@link JdbcProperties}
-     */
-    JdbcProperties getJDBCProperties();
+    Map<String, ? extends Serializable> getAttributeValues();
 
 }

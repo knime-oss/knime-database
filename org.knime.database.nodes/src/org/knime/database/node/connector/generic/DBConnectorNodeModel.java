@@ -59,10 +59,8 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverWrapper;
@@ -86,8 +84,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     public static final String CONFIG_AUTHENTICATION = "authentication";
 
-    private final SettingsModelAuthentication m_modelAuthentication =
-        new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.NONE);
+    private final SettingsModelAuthentication m_modelAuthentication = new SettingsModelAuthentication(
+        CONFIG_AUTHENTICATION, AuthenticationType.NONE);
 
     private final DBSessionSettings m_sessionSettings = new DBSessionSettings();
 
@@ -96,12 +94,11 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     @Override
     protected DBSessionInformation createSessionInfo() throws InvalidSettingsException {
-        m_sessionSettings.validateSessionSettings(m_sessionSettings);
+        m_sessionSettings.validate();
 
         final DBSessionID sessionID = new DBSessionID();
         final Version sessionVersion = new Version(1, 0, 0);
         final DBType dbType = DBAgentRegistry.getInstance().getRegisteredDBType(m_sessionSettings.getDBType()).get();
-
         final String settingsDialect = m_sessionSettings.getDialect();
         final Optional<DBSQLDialect> dialect = DBSQLDialectRegistry.getInstance().getDialect(settingsDialect);
         final String dialectName;
@@ -109,7 +106,6 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
             dialectName = dialect.get().getName();
         } else {
             dialectName = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(dbType).getName();
-
             if (StringUtils.isNotEmpty(settingsDialect)) {
                 setWarningMessage("The selected SQL dialect could not be found and the default is used instead.");
                 LOGGER.warnWithFormat(
@@ -122,7 +118,6 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         DBDriverWrapper driver = DefaultDBDriverRegistry.getInstance().getDriver(sessionsDriver);
         if (driver == null) {
             driver = DefaultDBDriverRegistry.getInstance().getLatestDriver(dbType);
-
             if (StringUtils.isNotEmpty(sessionsDriver)) {
                 setWarningMessage("The selected driver could not be found and the latest "
                     + "for the chosen database type is used instead.");
@@ -133,13 +128,10 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         }
 
         final DBConnectionProperties connectionProperties = new DBConnectionProperties(m_sessionSettings.getDBUrl(),
-            m_modelAuthentication.getUserName(getCredentialsProvider()),
-            m_modelAuthentication.getPassword(getCredentialsProvider()));
-        final JdbcProperties jdbcProperties = new JdbcProperties(m_sessionSettings.getJdbcProperties());
-        final KNIMEDBProperties knimeProperties = new KNIMEDBProperties(m_sessionSettings.getAdvancedProperties());
-
-        return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionID,
-            driver.getDriverDefinition(), connectionProperties, knimeProperties, jdbcProperties);
+            m_modelAuthentication.getUserName(getCredentialsProvider()), m_modelAuthentication.getPassword(
+                getCredentialsProvider()));
+        return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionID, driver
+            .getDriverDefinition(), connectionProperties, m_sessionSettings.getAttributeValues());
     }
 
     /**

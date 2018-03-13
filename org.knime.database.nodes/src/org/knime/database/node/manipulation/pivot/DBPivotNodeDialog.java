@@ -230,7 +230,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
         try {
             final DBAggregationFunctionProvider functionProvider =
-                new DBAggregationFunctionProvider(dbSession.getAggregationFunctions());
+                new DBAggregationFunctionProvider(dbSession.getAgent().getAggregationFunctions());
 
             m_config.loadSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);

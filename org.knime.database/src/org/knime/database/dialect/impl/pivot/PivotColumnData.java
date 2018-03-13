@@ -99,7 +99,7 @@ public class PivotColumnData {
             final DataColumnSpec column = m_myCols.get(i);
             final Object value = m_myVals.get(i);
             final boolean nonNullValue = value != null;
-            condition.append(m_dialect.delimitIdentifier(column.getName(), m_dialectParameters))
+            condition.append(m_dialect.delimit(column.getName(), m_dialectParameters))
                 .append(nonNullValue ? " = " : " IS ");
             final boolean delimitValue = nonNullValue && !column.getType().isCompatible(DoubleValue.class);
             if (delimitValue) {

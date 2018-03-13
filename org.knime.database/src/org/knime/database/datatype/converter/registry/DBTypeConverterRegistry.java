@@ -149,7 +149,8 @@ public interface DBTypeConverterRegistry {
     List<DataType> getKNIMETypeList(DataTableSpec spec);
 
     /**
-     * @return @{Map<SQLType, DataType>} for every supported @{SQLType} with a default @{DataType}
+     * @return {@link Map Map&lt;SQLType, DataType&gt;} for every supported {@link SQLType} with a default
+     *         {@link DataType}.
      */
     Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes();
 

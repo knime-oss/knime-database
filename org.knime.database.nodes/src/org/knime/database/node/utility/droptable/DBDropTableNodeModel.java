@@ -104,7 +104,7 @@ public class DBDropTableNodeModel extends DBNodeModel {
 
         final DBSessionPortObject dbSpec = (DBSessionPortObject)inObjects[0];
         final DBSession dbSession = dbSpec.getDBSession();
-        final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
+        final DBStructureManipulator structureManipulator = dbSession.getAgent().getDBStructureManipulator();
 
         final DefaultDBTable tableName =
             new DefaultDBTable(m_config.getTableName().getTable(), m_config.getTableName().getSchema());

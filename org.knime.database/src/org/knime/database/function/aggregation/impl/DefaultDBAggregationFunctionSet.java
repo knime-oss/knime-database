@@ -59,7 +59,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 /**
  * Default implementation of {@link DBAggregationFunctionSet}.
  *
- * @author Noemi_Balassa
+ * @author Noemi Balassa
  */
 public class DefaultDBAggregationFunctionSet implements DBAggregationFunctionSet {
     private final Map<String, DBAggregationFunction> m_functions;

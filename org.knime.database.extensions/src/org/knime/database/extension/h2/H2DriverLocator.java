@@ -2,14 +2,11 @@ package org.knime.database.extension.h2;
 
 import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 
-import java.util.Properties;
-
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
-import org.knime.database.connection.JdbcProperties;
+import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
-import org.knime.database.extension.AbstractDriverLocator;
 
 /**
  * This class contains a H2 driver definition. The definition will be used by Eclipse extensions API to create a
@@ -23,7 +20,7 @@ public class H2DriverLocator extends AbstractDriverLocator {
      * Default Constructor.
      */
     public H2DriverLocator() {
-        super(KNIMEDBProperties.DEFAULT_PROPERTIES, new JdbcProperties(new Properties()));
+        super(DBConnectionManager.getAttributes());
     }
 
     @Override
@@ -48,8 +45,8 @@ public class H2DriverLocator extends AbstractDriverLocator {
 
     @Override
     public URLTemplates getURLTemplates() {
-        return new URLTemplates(new URLTemplate("Dev", "jdbc:h2:mem:test"),
-            new URLTemplate(NAME_DEFAULT, "jdbc:h2:tcp://<host>:9092/<database_name>"));
+        return new URLTemplates(new URLTemplate("Dev", "jdbc:h2:mem:test"), new URLTemplate(NAME_DEFAULT,
+            "jdbc:h2:tcp://<host>:9092/<database_name>"));
 
     }
 

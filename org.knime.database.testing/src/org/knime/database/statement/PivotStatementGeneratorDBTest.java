@@ -51,6 +51,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
@@ -97,15 +98,16 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
             createTable(session, table);
 
-            final DBSQLDialect dialect = session.getDialect();
-            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final DBAgent agent = session.getAgent();
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Collections.emptyList();
 
             final SQLQuery metadataQuery = new SQLQuery(
-                "SELECT " + dialect.delimitIdentifier("incomeday", dialectParameters) + " FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
-            final DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                "SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
@@ -145,15 +147,16 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
             createTable(session, table);
 
-            final DBSQLDialect dialect = session.getDialect();
-            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final DBAgent agent = session.getAgent();
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Collections.emptyList();
 
             final SQLQuery metadataQuery = new SQLQuery(
-                "SELECT " + dialect.delimitIdentifier("incomeday", dialectParameters) + " FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
-            final DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                "SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
@@ -194,15 +197,16 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 
             createTable(session, table);
 
-            final DBSQLDialect dialect = session.getDialect();
-            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final DBAgent agent = session.getAgent();
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
             final SQLQuery metadataQuery = new SQLQuery(
-                "SELECT " + dialect.delimitIdentifier("incomeday", dialectParameters) + " FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
-            final DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                "SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
@@ -249,15 +253,16 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final int actualRowNumbers = getValidator().queryRowNumbers("dailyincome", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(28));
 
-            final DBSQLDialect dialect = session.getDialect();
-            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final DBAgent agent = session.getAgent();
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
             final SQLQuery metadataQuery = new SQLQuery(
-                "SELECT " + dialect.delimitIdentifier("incomeday", dialectParameters) + " FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
-            final DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                "SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
@@ -305,16 +310,17 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             tableBuilder.addRow("Mark", 3, null);
             DBTestHelper.insertData(session, table, tableBuilder.getRowInput(), new String[]{"vendorid", "incomeday", "incomeamount"});
 
+            final DBAgent agent = session.getAgent();
             // prepare pivot query
-            final DBSQLDialect dialect = session.getDialect();
-            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
             final SQLQuery metadataQuery = new SQLQuery(
-                "SELECT " + dialect.delimitIdentifier("incomeday", dialectParameters) + " FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
-            final DBDataObject dbDataObject = session.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                "SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");

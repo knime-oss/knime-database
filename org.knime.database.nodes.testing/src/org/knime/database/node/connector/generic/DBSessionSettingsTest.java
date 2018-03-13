@@ -20,18 +20,22 @@ package org.knime.database.node.connector.generic;
 
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.assertTrue;
 
-import java.util.Collections;
+import java.io.Serializable;
+import java.util.Collection;
 
 import org.junit.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 
 @SuppressWarnings("javadoc")
 public class DBSessionSettingsTest {
+    private static final String TEST_ATTRIBUTE_VALUE = "dummy";
 
     @Test
     public void canSaveAndLoadSettings() throws InvalidSettingsException {
@@ -50,8 +54,11 @@ public class DBSessionSettingsTest {
         assertThat(actualSessionSettings.getDialect(), is(sessionSettings.getDialect()));
         assertThat(actualSessionSettings.getDriver(), is(sessionSettings.getDriver()));
         assertThat(actualSessionSettings.getDBUrl(), is(sessionSettings.getDBUrl()));
-        assertThat(actualSessionSettings.getJdbcProperties(), is(sessionSettings.getJdbcProperties()));
-        assertThat(actualSessionSettings.getAdvancedProperties(), is(sessionSettings.getAdvancedProperties()));
+        final Collection<Attribute<?>> attributes = SQL92DBSQLDialect.getInstance().getAttributes().getEditableAttributes();
+        actualSessionSettings.transferAttributeValuesOut(attributes);
+        final Attribute<String> attribute = getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
+        assertTrue(attribute.isDefaultValueDifferent());
+        assertThat(attribute.getValue(), is(TEST_ATTRIBUTE_VALUE));
     }
 
     @Test
@@ -104,28 +111,27 @@ public class DBSessionSettingsTest {
         sessionSettings.validateSettings(nodeSettings);
     }
 
-    @Test(expected = InvalidSettingsException.class)
-    public void shouldThrowException_whenAdvancedParametersAreInvalid() throws InvalidSettingsException {
-        // given
-        final DBSessionSettings sessionSettings = createValidSessionSettings();
-        sessionSettings.setAdvancedProperties(Collections.emptyMap());
-
-        final NodeSettings nodeSettings = new NodeSettings("node_settings");
-        sessionSettings.saveSettingsTo(nodeSettings);
-
-        // when
-        sessionSettings.validateSettings(nodeSettings);
-    }
-
     private DBSessionSettings createValidSessionSettings() {
+        final DBSQLDialect dialect = SQL92DBSQLDialect.getInstance();
         final DBSessionSettings sessionSettings = new DBSessionSettings();
         sessionSettings.setDBType(DBType.H2.getName());
-        sessionSettings.setDialect(SQL92DBSQLDialect.getInstance().getName());
+        sessionSettings.setDialect(dialect.getName());
         sessionSettings.setDriver("H2 driver");
         sessionSettings.setDBUrl("jdbc:h2:mem:test");
-        sessionSettings.setJdbcProperties(Collections.singletonMap("jdbc_key", "jdbc_value"));
-        sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.asMap());
+        final Collection<Attribute<?>> attributes = dialect.getAttributes().getEditableAttributes();
+        final Attribute<String> attribute = getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
+        attribute.setValue(TEST_ATTRIBUTE_VALUE, Attribute.InvalidValueAction.THROW_EXCEPTION);
+        assert attribute.isDefaultValueDifferent() : "Unexpected default value.";
+        sessionSettings.transferAttributeValuesIn(attributes);
         return sessionSettings;
+    }
+
+    private static <T extends Serializable> Attribute<T> getAttribute(final Attribute<T> attribute, final Collection<Attribute<?>> attributes) {
+        final String attributeId = attribute.getId();
+        final Attribute<?> found = attributes.stream().filter(a -> attributeId.equals(a.getId())).findFirst().orElse(null);
+        @SuppressWarnings("unchecked") // Checked at runtime before the cast.
+        final Attribute<T> result = found == null || attribute.getValueType() == found.getValueType() ? (Attribute<T>)found : null;
+        return result;
     }
 
 }

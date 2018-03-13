@@ -50,7 +50,7 @@ package org.knime.database.agent;
 
 import java.util.Objects;
 
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.transaction.TransactionHandler;
 
@@ -60,30 +60,39 @@ import org.knime.database.connection.transaction.TransactionHandler;
  */
 public class DBAgentParameters {
 
+    private final AttributeValueRepository.Builder m_attributeValueRepositoryBuilder;
+
     private final ConnectionProvider m_connectionProvider;
 
     private final String m_dialectName;
 
-    private final KNIMEDBProperties m_knimedbProperties;
-
     private final TransactionHandler m_transactionHandler;
 
     /**
+     * @param attributeValueRepositoryBuilder {@link AttributeValueRepository.Builder}
      * @param connectionProvider {@link ConnectionProvider}
      * @param dialectName {@link String}
-     * @param knimedbProperties {@link KNIMEDBProperties}
      * @param transactionHandler {@link TransactionHandler}
      */
-    public DBAgentParameters(final ConnectionProvider connectionProvider, final String dialectName,
-        final KNIMEDBProperties knimedbProperties, final TransactionHandler transactionHandler) {
+    public DBAgentParameters(final AttributeValueRepository.Builder attributeValueRepositoryBuilder,
+        final ConnectionProvider connectionProvider, final String dialectName,
+        final TransactionHandler transactionHandler) {
+        m_attributeValueRepositoryBuilder =
+            Objects.requireNonNull(attributeValueRepositoryBuilder, "attributeValueRepositoryBuilder");
         m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
         m_dialectName = Objects.requireNonNull(dialectName, "dialectName");
-        m_knimedbProperties = Objects.requireNonNull(knimedbProperties, "knimedbProperties");
         m_transactionHandler = Objects.requireNonNull(transactionHandler, "transactionHandler");
     }
 
     /**
-     * @return the connection provider
+     * @return the attribute value repository builder.
+     */
+    public AttributeValueRepository.Builder getAttributeValueRepositoryBuilder() {
+        return m_attributeValueRepositoryBuilder;
+    }
+
+    /**
+     * @return the connection provider.
      */
     public ConnectionProvider getConnectionProvider() {
         return m_connectionProvider;
@@ -97,14 +106,7 @@ public class DBAgentParameters {
     }
 
     /**
-     * @return the KNIME database properties
-     */
-    public KNIMEDBProperties getKnimedbProperties() {
-        return m_knimedbProperties;
-    }
-
-    /**
-     * @return the transaction handler
+     * @return the transaction handler.
      */
     public TransactionHandler getTransactionHandler() {
         return m_transactionHandler;

@@ -270,7 +270,7 @@ public class DefaultDatabaseWriterExecutor {
     /**
      * Inserts rows that hadn't been updated while batch execution in merge mode
      *
-     * @param psInsert - {@PreparedStatement} for merge insert
+     * @param psInsert - {@link PreparedStatement} for merge insert
      * @param fillProperties - properties of prepared statement filling
      * @param cachedDataRows - rows that was executed in batch mode
      * @param results - result array before database execution
@@ -340,7 +340,7 @@ public class DefaultDatabaseWriterExecutor {
     }
 
     /**
-     * Fill {@PreparedStatement} based on fillProperties from row
+     * Fill {@link PreparedStatement} based on fillProperties from row
      *
      * @param ps - the preparedStatement to fill
      * @param row - the DataRow that contains the data

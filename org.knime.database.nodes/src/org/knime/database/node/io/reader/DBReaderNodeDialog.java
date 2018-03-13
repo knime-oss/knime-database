@@ -59,6 +59,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.node.component.typeconverter.TypeConverterDialogComponent;
 import org.knime.database.node.component.typeconverter.TypeConverterHelper;
 import org.knime.database.node.component.typeconverter.sqltype.SQLToDataTypeConverterHelper;
@@ -96,9 +97,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
             throw new NotConfigurableException("Wrong input parameter.");
         }
 
-        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)specs[0];
-        m_typeConverterDialog.setDBTypeConverterRegistry(sessionSpec.getDBSession().getTypeConverterRegistry());
-
+        m_typeConverterDialog.setDBTypeConverterRegistry(DefaultDBTypeConverterRegistry.getInstance());
         m_config.loadSettingsForDialog(settings, specs);
     }
 

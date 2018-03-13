@@ -65,6 +65,36 @@
       </node>
    </extension>
    <extension
+         point="org.knime.core.PortType">
+      <portType
+            color="#ff4b4b"
+            hidden="false"
+            name="DB Session"
+            objectClass="org.knime.database.port.DBSessionPortObject"
+            objectSerializer="org.knime.database.port.DBSessionPortObject$Serializer"
+            specClass="org.knime.database.port.DBSessionPortObjectSpec"
+            specSerializer="org.knime.database.port.DBSessionPortObjectSpec$Serializer">
+      </portType>
+      <portType
+            color="#800000"
+            hidden="false"
+            name="DBData"
+            objectClass="org.knime.database.port.DBDataPortObject"
+            objectSerializer="org.knime.database.port.DBDataPortObject$Serializer"
+            specClass="org.knime.database.port.DBDataPortObjectSpec"
+            specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
+      </portType>
+      <portType
+            color="#800000"
+            hidden="false"
+            name="DBData with reading"
+            objectClass="org.knime.database.port.DBDataPortObject"
+            objectSerializer="org.knime.database.port.DBDataPortObject$Serializer"
+            specClass="org.knime.database.port.DBDataPortObjectSpec"
+            specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
+      </portType>
+   </extension>
+   <extension
          point="org.knime.workbench.repository.categories">
       <category
             description="New database nodes category"

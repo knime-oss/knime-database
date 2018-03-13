@@ -37,7 +37,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.Authe
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.node.testing.framework.NodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
@@ -96,7 +95,6 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         sessionSettings.setDialect("h2");
         sessionSettings.setDriver("H2 driver");
         sessionSettings.setDBUrl("jdbc:h2:mem:test");
-        sessionSettings.setAdvancedProperties(KNIMEDBProperties.DEFAULT_PROPERTIES.asMap());
         sessionSettings.saveSettingsTo(settings);
 
         applyAuthentication(settings);

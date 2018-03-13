@@ -48,14 +48,17 @@
  */
 package org.knime.database.session.impl;
 
+import java.io.Serializable;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.DBAgent;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.session.DBSessionID;
@@ -79,9 +82,7 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
 
     private final DBConnectionProperties m_connProperties;
 
-    private final KNIMEDBProperties m_knimeProperties;
-
-    private final JdbcProperties m_jdbcProperties;
+    private final Map<String, ? extends Serializable> m_attributeValues;
 
     /**
      * @param type {@link DBType}
@@ -89,15 +90,13 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * @param dbVersion {@link Version} of the {@link DBAgent} to use
      * @param driverDefinition {@link DBDriverDefinition}
      * @param connProperties {@link DBConnectionProperties}
-     * @param knimeProperties {@link KNIMEDBProperties}
-     * @param jdbcProperties {@link JdbcProperties}
+     * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      *
      */
     public DefaultDBSessionInformation(final DBType type, final String dialectName, final Version dbVersion,
         final DBDriverDefinition driverDefinition, final DBConnectionProperties connProperties,
-        final KNIMEDBProperties knimeProperties, final JdbcProperties jdbcProperties) {
-        this(type, dialectName, dbVersion, new DBSessionID(), driverDefinition, connProperties, knimeProperties,
-            jdbcProperties);
+        final Map<String, ? extends Serializable> attributeValues) {
+        this(type, dialectName, dbVersion, new DBSessionID(), driverDefinition, connProperties, attributeValues);
     }
 
     /**
@@ -107,21 +106,19 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * @param id the unique id of this session
      * @param driverDefinition {@link DBDriverDefinition}
      * @param connProperties {@link DBConnectionProperties}
-     * @param knimeProperties {@link KNIMEDBProperties}
-     * @param jdbcProperties {@link JdbcProperties}
-     *
+     * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      */
     public DefaultDBSessionInformation(final DBType type, final String dialectName, final Version dbVersion,
         final DBSessionID id, final DBDriverDefinition driverDefinition, final DBConnectionProperties connProperties,
-        final KNIMEDBProperties knimeProperties, final JdbcProperties jdbcProperties) {
+        final Map<String, ? extends Serializable> attributeValues) {
         m_type = Objects.requireNonNull(type, "type");
         m_dialectName = Objects.requireNonNull(dialectName, "dialectName");
         m_dbVersion = Objects.requireNonNull(dbVersion, "dbVersion");
         m_id = Objects.requireNonNull(id, "id");
         m_driverDefinition = Objects.requireNonNull(driverDefinition, "driverDefinition");
         m_connProperties = Objects.requireNonNull(connProperties, "connProperties");
-        m_knimeProperties = Objects.requireNonNull(knimeProperties, "knimeProperties");
-        m_jdbcProperties = Objects.requireNonNull(jdbcProperties, "jdbcProperties");
+        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues").isEmpty()
+            ? Collections.emptyMap() : Collections.unmodifiableMap(new HashMap<>(attributeValues));
     }
 
     /**
@@ -176,16 +173,7 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * {@inheritDoc}
      */
     @Override
-    public KNIMEDBProperties getKNIMEDBProperties() {
-        return m_knimeProperties;
+    public Map<String, ? extends Serializable> getAttributeValues() {
+        return m_attributeValues;
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public JdbcProperties getJDBCProperties() {
-        return m_jdbcProperties;
-    }
-
 }

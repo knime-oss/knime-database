@@ -24,6 +24,9 @@ import java.util.stream.Stream;
 
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
@@ -36,8 +39,78 @@ import org.knime.database.model.DBSchemaObject;
  *
  * @author Noemi Balassa, KNIME.com
  */
+@SuppressWarnings("boxing")
 public class Db2DBSQLDialect extends SQL92DBSQLDialect {
-    // TODO: This dialect always supports case.
+    /**
+     * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
+     * {@code CREATE TABLE} statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
+
+    /**
+     * Attribute that indicates the capability to drop tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
+
+    /**
+     * Attribute that indicates the capability of table references being derived tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
+
+    /**
+     * Attribute that indicates {@code CASE} expression capability.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
+
+    /**
+     * Attribute that contains the literal syntax for the {@code IF NOT EXISTS} condition for {@code CREATE TABLE}
+     * statements. {@linkplain String#isEmpty() Empty} if the condition is not supported.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS
+     */
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
+
+    /**
+     * Attribute that contains the literal keyword or keyword for {@code CREATE [ { GLOBAL | LOCAL } TEMPORARY ] TABLE}
+     * statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY
+     */
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
+
+    /**
+     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     */
+    public static final AttributeCollection ATTRIBUTES;
+
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder(SQL92DBSQLDialect.ATTRIBUTES);
+        // Capabilities
+        builder.setGroup(SQL92DBSQLDialect.ATTRIBUTE_GROUP_CAPABILITIES);
+        ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.READ_ONLY,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
+        ATTRIBUTE_CAPABILITY_DROP_TABLE =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+        ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.READ_ONLY,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        // Etc.
+        builder.setGroup(null);
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS);
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "DECLARE GLOBAL TEMPORARY");
+        ATTRIBUTES = builder.build();
+    }
 
     /**
      * {@inheritDoc}
@@ -69,8 +142,11 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         final DBSchemaObject schemaObject = parameters.getTableName();
         final String tableName;
         if (parameters.isTemporary()) {
-            statement.append("DECLARE ");
-            statement.append(temporary()).append(' ');
+            final String temporary =
+                dialectParameters.getAttributeValues().get(ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY);
+            if (!temporary.isEmpty()) {
+                statement.append(temporary).append(' ');
+            }
             tableName = enrichTempTableName(schemaObject.getName(), dialectParameters);
         } else {
             statement.append("CREATE ");
@@ -94,14 +170,21 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
             } else {
                 separate = true;
             }
-            statement.append(delimitIdentifier(column.getName(), dialectParameters)).append(' ')
-                .append(column.getType());
+            statement.append(delimit(column.getName(), dialectParameters)).append(' ').append(column.getType());
             // Append the "NOT NULL" modifier for columns used in unique constraints.
             // https://www.ibm.com/support/knowledgecenter/en/SSEPEK_10.0.0/codes/src/tpc/n542.html
             if (column.isNotNull() || constrainedColumns.contains(column.getName())) {
                 statement.append(" NOT NULL");
             }
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public AttributeCollection getAttributes() {
+        return ATTRIBUTES;
     }
 
     /**
@@ -125,13 +208,4 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         // Db2 does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false, dialectParameters);
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String temporary() {
-        return "GLOBAL TEMPORARY";
-    }
-
 }

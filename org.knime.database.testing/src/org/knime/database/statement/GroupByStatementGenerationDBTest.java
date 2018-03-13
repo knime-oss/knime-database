@@ -42,6 +42,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
@@ -94,11 +95,12 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-            session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+            final DBAgent agent = session.getAgent();
+            agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-            final DBSQLDialect dialect = session.getDialect();
-            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
@@ -137,11 +139,12 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-            session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+            final DBAgent agent = session.getAgent();
+            agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-            final DBSQLDialect dialect = session.getDialect();
-            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
@@ -180,13 +183,14 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-            session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+            final DBAgent agent = session.getAgent();
+            agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
             insertData(session, table, executionMonitor);
 
-            final DBSQLDialect dialect = session.getDialect();
-            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
@@ -237,13 +241,14 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-            session.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+            final DBAgent agent = session.getAgent();
+            agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
             insertData(session, table, executionMonitor);
 
-            final DBSQLDialect dialect = session.getDialect();
-            final DBSQLDialectParameters dialectParameters = session.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimitIdentifier("dailyincome", dialectParameters));
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
@@ -288,7 +293,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
         final InsertParameters insertParameters = new InsertParameters(3, false, rowInput, new String[]{"vendorid", "incomeday", "incomeamount"});
 
-        final DBWriter dbWriter = session.getDBWriter();
+        final DBWriter dbWriter = session.getAgent().getDBWriter();
         dbWriter.insert(executionMonitor, table, insertParameters);
         final int actualRowNumbers = getValidator().queryRowNumbers("dailyincome", "");
         Assert.assertThat(actualRowNumbers, Matchers.is(28));

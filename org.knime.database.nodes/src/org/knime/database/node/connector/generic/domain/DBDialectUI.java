@@ -59,21 +59,38 @@ import org.knime.database.dialect.DBSQLDialect;
  */
 public class DBDialectUI implements Comparable<DBDialectUI> {
 
+    private final DBSQLDialect m_dialect;
+
     private final String m_name;
 
     private final String m_description;
 
     /**
-     *  Constructor
+     * Constructor
      *
      * @param dialect the {@link DBSQLDialect} object
      */
     public DBDialectUI(final DBSQLDialect dialect) {
-        Objects.requireNonNull(dialect, "dialect");
+        m_dialect = Objects.requireNonNull(dialect, "dialect");
         m_name = Objects.requireNonNull(dialect.getName(), "dialect.name");
         m_description = Objects.requireNonNull(dialect.getDescription(), "dialect.description");
     }
 
+    /**
+     * Gets the {@link DBSQLDialect} this {@link DBDialectUI} represents.
+     *
+     * @return a {@link DBSQLDialect} object.
+     */
+    public DBSQLDialect getDialect() {
+        return m_dialect;
+    }
+
+    /**
+     * Gets the {@linkplain DBSQLDialect#getName() name} of the {@link DBSQLDialect} this {@link DBDialectUI}
+     * represents.
+     *
+     * @return the {@link DBSQLDialect} {@linkplain DBSQLDialect#getName() name}.
+     */
     public String getName() {
         return m_name;
     }
@@ -85,10 +102,7 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
 
     @Override
     public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
-        return result;
+        return Objects.hash(m_name);
     }
 
     @Override

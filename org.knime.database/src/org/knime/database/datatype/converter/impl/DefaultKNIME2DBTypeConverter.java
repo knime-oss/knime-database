@@ -55,7 +55,7 @@ import java.sql.SQLException;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
 import org.knime.core.data.DataValue;
-import org.knime.database.KNIMEDBProperties;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverter;
 import org.knime.database.datatype.converter.impl.helper.AbstractKNIME2DBTypeConverter;
 
@@ -80,8 +80,9 @@ public class DefaultKNIME2DBTypeConverter extends AbstractKNIME2DBTypeConverter<
      * {@inheritDoc}
      */
     @Override
-    public KNIME2DBTypeConverter getConverter(final KNIMEDBProperties properties, final DataType knimeType) {
-        return super.getConverter(properties, knimeType);
+    public KNIME2DBTypeConverter getConverter(final AttributeValueRepository attributeValues,
+        final DataType knimeType) {
+        return super.getConverter(attributeValues, knimeType);
     }
 
     /**

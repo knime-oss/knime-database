@@ -67,6 +67,7 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.util.closeable.AutoRollback;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
@@ -132,7 +133,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     /**
      * {@inheritDoc}
      */
-    @SuppressWarnings("deprecation")
     @Override
     public void createTable(final ExecutionMonitor executionMonitor, final CreateTableParameters parameters)
         throws CanceledExecutionException, SQLException {
@@ -141,7 +141,9 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 AutoRollback autoRollback = new AutoRollback(connection)) {
 
-            if (parameters.isIfNotExists() && !m_dialect.supportsIfNotExists()
+            if (parameters.isIfNotExists()
+                && m_dialectParameters.getAttributeValues()
+                    .get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS).isEmpty()
                 && isTableExists(connection, parameters.getTableName())) {
                 return;
             }

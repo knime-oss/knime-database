@@ -44,59 +44,31 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 21, 2017 (Tobias): created
+ *   Mar 8, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.connection;
+package org.knime.database.util;
 
-import java.util.Collections;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Properties;
+import java.util.function.Predicate;
 
 /**
- * Container for JDBC driver specific properties that should be passed on to the driver when creating the connection.
+ * Static utility methods to work with {@linkplain Predicate predicates}.
  *
- * @author Tobias Koetter, KNIME
+ * @author Noemi Balassa
  */
-public class JdbcProperties {
-
-    private final Properties m_properties;
+public final class Predicates {
+    private static final Predicate<?> ALWAYS_TRUE = t -> true;
 
     /**
-     * Constructor to create {@link JdbcProperties} from the provided {@link Properties}
+     * Returns a {@link Predicate} that always evaluates to {@code true}.
      *
-     * @param properties a JDBC {@link Properties}
+     * @return a {@link Predicate} always evaluating to {@code true}.
      */
-    public JdbcProperties(final Properties properties) {
-        Objects.requireNonNull(properties, "properties must not be null");
-        m_properties = properties;
+    @SuppressWarnings("unchecked") // The Object parameter is never used.
+    public static <T> Predicate<T> alwaysTrue() {
+        return (Predicate<T>)ALWAYS_TRUE;
     }
 
-    /**
-     * Constructor to create {@link JdbcProperties} from the key-value pairs of {@link String}
-     *
-     * @param properties
-     */
-    public JdbcProperties(final Map<String, String> properties) {
-        Objects.requireNonNull(properties, "properties must not be null");
-        m_properties = new Properties();
-        m_properties.putAll(properties);
-    }
-
-    /**
-     * @return {@link Properties} that should be passed on to the driver when the connection is created
-     */
-    public Properties getProperties() {
-        return m_properties;
-    }
-
-    /**
-     * Get JDBC properties as {@link Map}<String, String>
-     * 
-     * @return {@link Map} representation of JDBC {@link Properties}
-     */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public Map<String, String> asMap() {
-        return Collections.unmodifiableMap((Map)m_properties);
+    private Predicates() {
+        throw new UnsupportedOperationException();
     }
 }

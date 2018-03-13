@@ -53,10 +53,17 @@ import org.knime.database.connection.ConnectionProvider;
 
 /**
  * Main entry point to work with a DB. Bundles all interfaces that are necessary to work with the DB.
- * 
+ *
  * @author Tobias Koetter, KNIME
  */
-public interface DBSession extends DBAgent, DBSessionInformation, ConnectionProvider {
+public interface DBSession extends DBSessionInformation, ConnectionProvider {
+
+    /**
+     * Gets the {@linkplain DBAgent database agent}.
+     *
+     * @return the {@linkplain DBAgent database agent} implementation.
+     */
+    DBAgent getAgent();
 
     /**
      * Validate DB Session and throw the {@link IllegalStateException} when connection to database cann't be established

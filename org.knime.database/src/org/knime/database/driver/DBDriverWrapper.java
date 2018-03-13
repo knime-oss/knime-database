@@ -51,8 +51,8 @@ package org.knime.database.driver;
 import java.sql.Driver;
 import java.util.Objects;
 
-import org.knime.database.KNIMEDBProperties;
-import org.knime.database.connection.JdbcProperties;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
 
 /**
  * The class that associates driver information with the driver class.
@@ -61,13 +61,11 @@ import org.knime.database.connection.JdbcProperties;
  */
 public class DBDriverWrapper implements DBDriverProperties {
 
+    private final AttributeCollection m_attributes;
+
     private final DBDriverDefinition m_driverDefinition;
 
     private final Driver m_driver;
-
-    private final KNIMEDBProperties m_knimedbProperties;
-
-    private final JdbcProperties m_jdbcProperties;
 
     private final URLTemplates m_urlTemplates;
 
@@ -75,29 +73,24 @@ public class DBDriverWrapper implements DBDriverProperties {
      *
      * @param driverDefinition - the description of the driver
      * @param driver the driver object itself
-     * @param knimedbProperties - the KNIME specific properties
-     * @param jdbcProperties - the JDBC properties
+     * @param attributes the {@linkplain Attribute attributes} to be overridden by the instance.
      * @param urlTemplates
      */
     public DBDriverWrapper(final DBDriverDefinition driverDefinition, final Driver driver,
-        final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties,
-        final URLTemplates urlTemplates) {
-        validateInputParameters(driverDefinition, driver, knimedbProperties, jdbcProperties, urlTemplates);
+        final AttributeCollection attributes, final URLTemplates urlTemplates) {
+        validateInputParameters(driverDefinition, driver, attributes, urlTemplates);
         m_driverDefinition = driverDefinition;
         m_driver = driver;
-        m_knimedbProperties = knimedbProperties;
-        m_jdbcProperties = jdbcProperties;
+        m_attributes = attributes;
         m_urlTemplates = urlTemplates;
     }
 
     private void validateInputParameters(final DBDriverDefinition driverDefinition, final Driver driver,
-        final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties,
-        final URLTemplates urlTemplates) {
-        Objects.requireNonNull(driverDefinition);
-        Objects.requireNonNull(driver);
-        Objects.requireNonNull(knimedbProperties);
-        Objects.requireNonNull(jdbcProperties);
-        Objects.requireNonNull(urlTemplates);
+        final AttributeCollection attributes, final URLTemplates urlTemplates) {
+        Objects.requireNonNull(driverDefinition, "driverDefinition");
+        Objects.requireNonNull(driver, "driver");
+        Objects.requireNonNull(attributes, "attributes");
+        Objects.requireNonNull(urlTemplates, "urlTemplates");
     }
 
     /**
@@ -122,22 +115,14 @@ public class DBDriverWrapper implements DBDriverProperties {
      * {@inheritDoc}
      */
     @Override
-    public KNIMEDBProperties getKNIMEDBProperties() {
-        return m_knimedbProperties;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public JdbcProperties getJdbcProperties() {
-        return m_jdbcProperties;
+    public AttributeCollection getAttributes() {
+        return m_attributes;
     }
 
     /**
      * Gets the class loader associated with the driver member variable.
      *
-     * @return a driver {@ClassLoader}
+     * @return a driver {@link ClassLoader}
      */
     public ClassLoader getClassLoader() {
         return (m_driver != null) ? m_driver.getClass().getClassLoader() : null;

@@ -48,7 +48,9 @@
  */
 package org.knime.database.node.connector.generic;
 
+import java.io.Serializable;
 import java.net.URL;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -62,8 +64,10 @@ import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.DBType;
 import org.knime.database.agent.impl.DBAgentRegistry;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.impl.DefaultDBDriverRegistry;
+import org.knime.database.node.component.attribute.Attributes;
 
 /**
  * Data Transfer Object to exchange settings between the DB Connector's dialog and the model entities
@@ -74,9 +78,7 @@ public class DBSessionSettings {
 
     private static final String CONFIG_SESSION_INFO = "session_info";
 
-    private static final String CONFIG_JDBC_PARAMETERS = "jdbc_parameters";
-
-    private static final String CONFIG_ADVANCED_PARAMETERS = "advanced_parameters";
+    private static final String CONFIG_ATTRIBUTES = "attributes";
 
     private static final String KEY_DB_TYPE = "db_type";
 
@@ -94,9 +96,10 @@ public class DBSessionSettings {
 
     private String m_dbUrl;
 
-    private final Map<String, String> m_jdbcProperties = new HashMap<>();
+    private final Map<String, Serializable> m_attributeValues = new HashMap<>();
 
-    private final Map<String, String> m_advancedProperties = new HashMap<>();
+    private final Map<String, Serializable> m_unmodifiableAttributeValues =
+        Collections.unmodifiableMap(m_attributeValues);
 
     /**
      * Default Constructor
@@ -177,41 +180,33 @@ public class DBSessionSettings {
     }
 
     /**
-     * Get JDBC driver properties
+     * Gets the stored {@linkplain Attribute attribute} values.
      *
-     * @return JDBC driver properties as Map
+     * @return an unmodifiable {@linkplain Map mapping} of {@linkplain Attribute attribute}
+     *         {@linkplain Attribute#getId() IDs} to values.
      */
-    public Map<String, String> getJdbcProperties() {
-        return Collections.unmodifiableMap(m_jdbcProperties);
+    public Map<String, Serializable> getAttributeValues() {
+        return m_unmodifiableAttributeValues;
     }
 
     /**
-     * Set JDBC driver properties
+     * Transfers the {@linkplain Attribute attribute} values stored in this {@link DBSessionSettings} into the editable
+     * argument {@linkplain Attribute attributes}.
      *
-     * @param jdbcProperties JDBC driver properties as Map
+     * @param attributes the {@link Attribute} objects whose value is to be changed to what has been stored.
      */
-    public void setJdbcProperties(final Map<String, String> jdbcProperties) {
-        m_jdbcProperties.clear();
-        m_jdbcProperties.putAll(jdbcProperties);
+    public void transferAttributeValuesOut(final Collection<Attribute<?>> attributes) {
+        Attributes.injectEditableValues(m_attributeValues, attributes);
     }
 
     /**
-     * Get advanced properties
+     * Transfers the non-default {@linkplain Attribute attribute} values into this {@link DBSessionSettings}.
      *
-     * @return advanced properties as Map
+     * @param attributes the {@link Attribute} objects whose non-default values to store.
      */
-    public Map<String, String> getAdvancedProperties() {
-        return Collections.unmodifiableMap(m_advancedProperties);
-    }
-
-    /**
-     * Set advanced properties
-     *
-     * @param advancedProperties advanced properties as Map
-     */
-    public void setAdvancedProperties(final Map<String, String> advancedProperties) {
-        m_advancedProperties.clear();
-        m_advancedProperties.putAll(advancedProperties);
+    public void transferAttributeValuesIn(final Collection<Attribute<?>> attributes) {
+        m_attributeValues.clear();
+        Attributes.extractNonDefaultValues(attributes, m_attributeValues);
     }
 
     //************************* Save, Validate & Load Settings *************************
@@ -227,16 +222,7 @@ public class DBSessionSettings {
         sessionInfoConfig.addString(KEY_DB_DIALECT, m_dialect);
         sessionInfoConfig.addString(KEY_DB_DRIVER, m_driver);
         sessionInfoConfig.addString(KEY_DB_URL, m_dbUrl);
-
-        final ConfigWO jdbcConfig = sessionInfoConfig.addConfig(CONFIG_JDBC_PARAMETERS);
-        saveParameters(m_jdbcProperties, jdbcConfig);
-
-        final ConfigWO advanvedConfig = sessionInfoConfig.addConfig(CONFIG_ADVANCED_PARAMETERS);
-        saveParameters(m_advancedProperties, advanvedConfig);
-    }
-
-    private void saveParameters(final Map<String, String> parameters, final ConfigWO config) {
-        parameters.forEach(config::addString);
+        Attributes.saveAttributeValues(m_attributeValues, sessionInfoConfig.addConfig(CONFIG_ATTRIBUTES));
     }
 
     /**
@@ -252,51 +238,33 @@ public class DBSessionSettings {
         sessionSettings.setDialect(sessionInfoConfig.getString(KEY_DB_DIALECT));
         sessionSettings.setDriver(sessionInfoConfig.getString(KEY_DB_DRIVER));
         sessionSettings.setDBUrl(sessionInfoConfig.getString(KEY_DB_URL));
-
-        final ConfigRO jdbcConfig = sessionInfoConfig.getConfig(CONFIG_JDBC_PARAMETERS);
-        final Map<String, String> jdbcProperties = new HashMap<>();
-        loadParameters(jdbcProperties, jdbcConfig);
-        sessionSettings.setAdvancedProperties(jdbcProperties);
-
-        final ConfigRO advanvedConfig = sessionInfoConfig.getConfig(CONFIG_ADVANCED_PARAMETERS);
-        final Map<String, String> advancedProperties = new HashMap<>();
-        loadParameters(advancedProperties, advanvedConfig);
-        sessionSettings.setAdvancedProperties(advancedProperties);
-
-        validateSessionSettings(sessionSettings);
+        sessionSettings.validate();
     }
 
     /**
-     * Validate database session settings
+     * Validates these database session settings.
      *
-     * @param sessionSettings database session settings
-     * @throws InvalidSettingsException will be thrown for invalid settings
+     * @throws InvalidSettingsException if the settings are invalid.
      */
-    public void validateSessionSettings(final DBSessionSettings sessionSettings) throws InvalidSettingsException {
-        Objects.requireNonNull(sessionSettings, "sessionSettings");
-
-        final String dbType = sessionSettings.getDBType();
+    public void validate() throws InvalidSettingsException {
+        final String dbType = m_dbType;
         if (StringUtils.isBlank(dbType) || !DBAgentRegistry.getInstance().getRegisteredDBType(dbType).isPresent()) {
             throw new InvalidSettingsException("Please choose a valid database type.");
         }
 
-        final String dialect = sessionSettings.getDialect();
+        final String dialect = m_dialect;
         if (StringUtils.isBlank(dialect) || !DBSQLDialectRegistry.getInstance().getDialect(dialect).isPresent()) {
             throw new InvalidSettingsException("Please choose a valid SQL dialect.");
         }
 
-        final String driver = sessionSettings.getDriver();
+        final String driver = m_driver;
         if (StringUtils.isBlank(driver) || Objects.isNull(DefaultDBDriverRegistry.getInstance().getDriver(driver))) {
             throw new InvalidSettingsException("Please choose a valid driver name.");
         }
 
-        final String dbUrl = sessionSettings.getDBUrl();
+        final String dbUrl = m_dbUrl;
         if (StringUtils.isBlank(dbUrl) || !isValidateUrl(dbUrl)) {
             throw new InvalidSettingsException("Please enter a valid URL.");
-        }
-
-        if (sessionSettings.getAdvancedProperties().isEmpty()) {
-            throw new InvalidSettingsException("Please enter valid advanced properties.");
         }
     }
 
@@ -316,20 +284,8 @@ public class DBSessionSettings {
         m_dialect = sessionInfoConfig.getString(KEY_DB_DIALECT);
         m_driver = sessionInfoConfig.getString(KEY_DB_DRIVER);
         m_dbUrl = sessionInfoConfig.getString(KEY_DB_URL);
-
-        final ConfigRO jdbcConfig = sessionInfoConfig.getConfig(CONFIG_JDBC_PARAMETERS);
-        loadParameters(m_jdbcProperties, jdbcConfig);
-
-        final ConfigRO advancedConfig = sessionInfoConfig.getConfig(CONFIG_ADVANCED_PARAMETERS);
-        loadParameters(m_advancedProperties, advancedConfig);
-    }
-
-    private void loadParameters(final Map<String, String> parameters, final ConfigRO config)
-        throws InvalidSettingsException {
-        parameters.clear();
-        for (String key : config.keySet()) {
-            parameters.put(key, config.getString(key));
+        if (sessionInfoConfig.containsKey(CONFIG_ATTRIBUTES)) {
+            Attributes.loadAttributeValues(m_attributeValues, sessionInfoConfig.getConfig(CONFIG_ATTRIBUTES));
         }
     }
-
 }

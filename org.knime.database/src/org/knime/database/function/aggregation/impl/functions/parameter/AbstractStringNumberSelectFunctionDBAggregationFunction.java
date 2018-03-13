@@ -121,8 +121,8 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
     @Override
     public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
         final DBSQLDialectParameters dialectParameters) {
-        return getLabel() + "(" + dialect.delimitIdentifier(tableName, dialectParameters) + "."
-            + dialect.delimitIdentifier(columnName, dialectParameters) + ", '"
+        return getLabel() + "(" + dialect.delimit(tableName, dialectParameters) + "."
+            + dialect.delimit(columnName, dialectParameters) + ", '"
             + m_stringParameterSettings.getParameter() + "', " + m_numberParameterSettings.getParameter() + ", '"
             + m_selectFunctionSettings.getParameter() + "')";
     }

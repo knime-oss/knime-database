@@ -24,6 +24,7 @@ import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
@@ -57,7 +58,8 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
     public void canFetchMetadata() throws Exception {
 
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-            final DBMetadataProvider metadataProvider = session.getDBMetadataProvider();
+            final DBAgent agent = session.getAgent();
+            final DBMetadataProvider metadataProvider = agent.getDBMetadataProvider();
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
@@ -70,7 +72,7 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
                 .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
                 .build();
 
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = agent.getDBStructureManipulator();
             structureManipulator.createTable(executionMonitor, tableParameters);
 
             metadataProvider.refresh(executionMonitor);

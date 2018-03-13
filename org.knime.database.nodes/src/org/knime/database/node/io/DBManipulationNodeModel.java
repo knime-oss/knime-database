@@ -75,6 +75,7 @@ import org.knime.core.node.streamable.DataTableRowInput;
 import org.knime.core.node.util.filter.NameFilterConfiguration.FilterResult;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.WriterParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
@@ -177,10 +178,11 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final DBSession session = sessionPort.getDBSession();
 
         try {
-            final DataManipulationLanguage dialect = session.getDialect().dataManipulation();
+            final DBAgent agent = session.getAgent();
+            final DataManipulationLanguage dialect = agent.getDialect().dataManipulation();
             final SQLQuery query = dialect.createSelectStatement(m_config.getTableSelector().getSchema(),
-                m_config.getTableSelector().getTable(), session.getDialectParameters());
-            final DBDataObject data = session.getDBMetaDataReader().getDBDataObject(new ExecutionMonitor(), query);
+                m_config.getTableSelector().getTable(), agent.getDialectParameters());
+            final DBDataObject data = agent.getDBMetaDataReader().getDBDataObject(new ExecutionMonitor(), query);
             return new PortObjectSpec[]{tableSpec, new DBDataPortObjectSpec(session.getID(), data)};
         } catch (CanceledExecutionException | SQLException e) {
             throw new InvalidSettingsException(e);
@@ -282,7 +284,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final P params = createParameters(batchSize, failOnError, rowInput, includedSetColumns, includedwhereColumns,
             converters, statusListener);
 
-        final DMLResult result = executeWriter(session.getDBWriter(), params, table, exec);
+        final DMLResult result = executeWriter(session.getAgent().getDBWriter(), params, table, exec);
 
         addExistingWarningsToNode(result);
 
@@ -294,10 +296,11 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
     private DBDataObject getDBDataObject(final ExecutionContext exec, final DBSession session,
         final DefaultDBTable table) throws CanceledExecutionException, SQLException {
-        final DataManipulationLanguage dialect = session.getDialect().dataManipulation();
+        final DBAgent agent = session.getAgent();
+        final DataManipulationLanguage dialect = agent.getDialect().dataManipulation();
         final SQLQuery query =
-            dialect.createSelectStatement(table.getSchemaName(), table.getName(), session.getDialectParameters());
-        final DBDataObject data = session.getDBMetaDataReader().getDBDataObject(exec, query);
+            dialect.createSelectStatement(table.getSchemaName(), table.getName(), agent.getDialectParameters());
+        final DBDataObject data = agent.getDBMetaDataReader().getDBDataObject(exec, query);
         return data;
     }
 

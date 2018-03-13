@@ -57,7 +57,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
             final CreateTableParameters tableParameters = createTableParameters(table);
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
 
             structureManipulator.createTable(executionMonitor, tableParameters);
 
@@ -88,7 +88,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
             final CreateTableParameters tableParameters = createTableParameters(table);
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
 
             structureManipulator.createTable(executionMonitor, tableParameters);
 
@@ -113,7 +113,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
             final CreateTableParameters tableParameters = createTableParameters(table);
 
             final ExecutionMonitor executionMonitor = Mockito.spy(new ExecutionMonitor());
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
 
             structureManipulator.createTable(executionMonitor, tableParameters);
 
@@ -138,7 +138,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
 
             final ExecutionMonitor executionMonitor = Mockito.spy(new ExecutionMonitor());
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
 
             Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
 
@@ -159,7 +159,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
 
-            final DBStructureManipulator structureManipulator = session.getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));

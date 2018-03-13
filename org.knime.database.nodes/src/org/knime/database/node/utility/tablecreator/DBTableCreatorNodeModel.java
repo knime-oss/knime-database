@@ -14,7 +14,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -54,12 +54,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("No valid database connection available.");
         }
 
-        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)inSpecs[0];
-
-        DBSession dbSession = dbSpec.getDBSession();
-        final DBTypeConverterRegistry dbTypeConverterRegistry = dbSession.getTypeConverterRegistry();
-
-        m_config.setDBTypeConverterRegistry(dbTypeConverterRegistry);
+        m_config.setDBTypeConverterRegistry(DefaultDBTypeConverterRegistry.getInstance());
         m_config.setTableSpec((DataTableSpec)inSpecs[1]);
         final boolean isColumnsEmpty = m_config.getColumns().isEmpty();
 
@@ -92,7 +87,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         final DBSessionPortObject dbSpec = (DBSessionPortObject)inData[0];
 
         DBSession dbSession = dbSpec.getDBSession();
-        final DBStructureManipulator structureManipulator = dbSession.getDBStructureManipulator();
+        final DBStructureManipulator structureManipulator = dbSession.getAgent().getDBStructureManipulator();
 
         final DBColumn[] columns = m_config.getColumns().toArray(new DBColumn[0]);
         final List<DBUniqueConstraint> keys = m_config.getKeys();

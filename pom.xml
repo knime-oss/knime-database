@@ -88,15 +88,14 @@
                     </dependencies>
                     <executions>
                         <execution>
-                            <id>validate</id>
-                            <phase>validate</phase>
+                            <id>process-resources-check</id>
+                            <phase>process-resources</phase>
                             <goals>
                                 <goal>check</goal>
                             </goals>
                         </execution>
                     </executions>
                 </plugin>
-
                 <plugin>
                     <groupId>com.github.spotbugs</groupId>
                     <artifactId>spotbugs-maven-plugin</artifactId>
@@ -107,7 +106,7 @@
                     </configuration>                    
                     <executions>
                         <execution>
-                            <id>spotbugs</id>
+                            <id>compile-check</id>
                             <phase>compile</phase>
                             <goals>
                                 <goal>check</goal>
@@ -115,8 +114,44 @@
                         </execution>
                     </executions>
                 </plugin>
+                <plugin>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <version>3.0.0</version>
+                    <configuration>
+                        <additionalparam>-Xdoclint:none</additionalparam>
+                        <tags>
+                            <tag>
+                                <name>noextend</name>
+                                <placement>X</placement>
+                            </tag>
+                            <tag>
+                                <name>noimplement</name>
+                                <placement>X</placement>
+                            </tag>
+                        </tags>
+                    </configuration>
+                </plugin>
             </plugins>
         </pluginManagement>
     </build>
-
+    <profiles>
+        <profile>
+            <id>javadoc</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>default-jar</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

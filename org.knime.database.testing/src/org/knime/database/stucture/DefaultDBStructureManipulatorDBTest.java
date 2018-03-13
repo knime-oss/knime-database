@@ -4,7 +4,6 @@ import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.when;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -17,12 +16,12 @@ import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.structuremanipulator.DropTableParameters;
 import org.knime.database.agent.structuremanipulator.impl.DefaultDBStructureManipulator;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.dialect.CreateTableParameters;
@@ -53,9 +52,6 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
     @Mock
-    private KNIMEDBProperties m_knimedbProperties;
-
-    @Mock
     private TransactionHandler m_transactionHandler;
 
     @Mock
@@ -68,13 +64,12 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Before
     public void setUp() {
         m_dialect = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
-        when(m_knimedbProperties.getIdentifierQuoteString()).thenReturn(KNIMEDBProperties.DEFAULT_PROPERTIES.getIdentifierQuoteString());
-        m_dialectParameters = new DBSQLDialectParameters(DBType.H2, m_knimedbProperties);
+        m_dialectParameters = new DBSQLDialectParameters(AttributeValueRepository.builder().withAttributeCollections(m_dialect.getAttributes()).build());
     }
 
     private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
         final DBAgentParameters agentParameters =
-            new DBAgentParameters(connectionProvider, DBSQLDialect.NAME_DEFAULT, m_knimedbProperties, m_transactionHandler);
+            new DBAgentParameters(AttributeValueRepository.builder(), connectionProvider, DBSQLDialect.NAME_DEFAULT, m_transactionHandler);
         return new DefaultDBStructureManipulator(agentParameters, m_dialect, m_dialectParameters);
     }
 

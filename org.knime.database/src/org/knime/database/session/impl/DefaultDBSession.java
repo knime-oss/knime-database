@@ -48,37 +48,28 @@
  */
 package org.knime.database.session.impl;
 
+import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Map;
 import java.util.Objects;
 
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.impl.DBAgentRegistry;
-import org.knime.database.agent.metadata.DBMetaDataReader;
-import org.knime.database.agent.metadata.DBMetadataProvider;
-import org.knime.database.agent.reader.DBReader;
-import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
-import org.knime.database.agent.writer.DBWriter;
-import org.knime.database.connection.DBConnectionManager;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.connection.JdbcProperties;
-import org.knime.database.connection.impl.DefaultDBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.connection.transaction.impl.DefaultTransactionHandler;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.impl.DefaultDBDriverRegistry;
-import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
@@ -96,7 +87,7 @@ public class DefaultDBSession implements CloseableDBSession {
 
     private final DBConnectionManager m_connectionManager;
 
-    private final DBAgent m_dbAgent;
+    private final DBAgent m_agent;
 
     /**
      * @param sessionInfo {@link DBSessionInformation}
@@ -108,81 +99,27 @@ public class DefaultDBSession implements CloseableDBSession {
         final DBDriverWrapper driverWrapper =
             DefaultDBDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
 
-        m_connectionManager = new DefaultDBConnectionManager(m_sessionInfo.getConnectionParameter(),
-            m_sessionInfo.getKNIMEDBProperties(), m_sessionInfo.getJDBCProperties(), driverWrapper);
+        final AttributeValueRepository.Builder attributeValueRepositoryBuilder = AttributeValueRepository.builder()
+            .withAttributeCollections(driverWrapper.getAttributes()).withMappings(sessionInfo.getAttributeValues());
+        m_connectionManager = new DBConnectionManager(m_sessionInfo.getConnectionParameter(),
+            attributeValueRepositoryBuilder.build(), driverWrapper);
 
         final TransactionHandler transactionHandler = new DefaultTransactionHandler();
 
-        final DBAgentParameters agentParameters = new DBAgentParameters(m_connectionManager,
-            sessionInfo.getDialectName(), sessionInfo.getKNIMEDBProperties(), transactionHandler);
+        final DBAgentParameters agentParameters = new DBAgentParameters(attributeValueRepositoryBuilder,
+            m_connectionManager, sessionInfo.getDialectName(), transactionHandler);
 
         final DBAgentFactory providerFactory =
             DBAgentRegistry.getInstance().getProvider(sessionInfo.getDBType(), sessionInfo.getDBVersion());
-        m_dbAgent = providerFactory.createAgent(agentParameters);
+        m_agent = providerFactory.createAgent(agentParameters);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public Version getSupportedDBVersion() {
-        return m_sessionInfo.getDBVersion();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBMetaDataReader getDBMetaDataReader() {
-        return m_dbAgent.getDBMetaDataReader();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBMetadataProvider getDBMetadataProvider() {
-        return m_dbAgent.getDBMetadataProvider();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBReader getDBReader() {
-        return m_dbAgent.getDBReader();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBStructureManipulator getDBStructureManipulator() {
-        return m_dbAgent.getDBStructureManipulator();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBWriter getDBWriter() {
-        return m_dbAgent.getDBWriter();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBSQLDialect getDialect() {
-        return m_dbAgent.getDialect();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBSQLDialectParameters getDialectParameters() {
-        return m_dbAgent.getDialectParameters();
+    public DBAgent getAgent() {
+        return m_agent;
     }
 
     /**
@@ -191,22 +128,6 @@ public class DefaultDBSession implements CloseableDBSession {
     @Override
     public String getDialectName() {
         return m_sessionInfo.getDialectName();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBTypeConverterRegistry getTypeConverterRegistry() {
-        return m_dbAgent.getTypeConverterRegistry();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBAggregationFunctionSet getAggregationFunctions() {
-        return m_dbAgent.getAggregationFunctions();
     }
 
     /**
@@ -230,7 +151,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public Version getDBVersion() {
-        return m_dbAgent.getSupportedDBVersion();
+        return m_agent.getSupportedDBVersion();
     }
 
     /**
@@ -253,24 +174,16 @@ public class DefaultDBSession implements CloseableDBSession {
      * {@inheritDoc}
      */
     @Override
-    public KNIMEDBProperties getKNIMEDBProperties() {
-        return m_sessionInfo.getKNIMEDBProperties();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public JdbcProperties getJDBCProperties() {
-        return m_sessionInfo.getJDBCProperties();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public Connection getConnection() throws SQLException {
         return m_connectionManager.getConnection();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<String, ? extends Serializable> getAttributeValues() {
+        return m_sessionInfo.getAttributeValues();
     }
 
     /**
@@ -288,7 +201,7 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     @Override
     public void validate() throws IllegalStateException {
-        final String validationQuery = m_sessionInfo.getKNIMEDBProperties().getValidateConnectionQuery().getQuery();
+        final String validationQuery = m_agent.getAttributeValues().get(DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY);
         try (Connection connection = getConnection();
                 Statement statement = connection.createStatement();
                 ResultSet rs = statement.executeQuery(validationQuery)) {

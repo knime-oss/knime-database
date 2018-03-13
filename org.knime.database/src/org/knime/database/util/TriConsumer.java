@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,52 +44,46 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   17 но€б. 2017 г. (viktor): created
+ *   Feb 15, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.connector.generic.model;
+package org.knime.database.util;
 
-import java.util.Map;
-
-import javax.swing.table.TableModel;
+import java.util.Objects;
 
 /**
- * Provide an unified interface for the JDBC and the Advanced parameters tabs
+ * Represents an operation that accepts three input arguments and returns no result.
  *
- * @author Viktor Buria, KNIME
+ * @param <T> the type of the first input argument.
+ * @param <U> the type of the second input argument.
+ * @param <V> the type of the third input argument.
+ *
+ * @author Noemi Balassa
  */
-public interface ParametersTableModel extends TableModel {
-
+@FunctionalInterface
+public interface TriConsumer<T, U, V> {
     /**
-     * Get TableModel data as Map
+     * Performs this operation on the given arguments.
      *
-     * @return Map of TableModel data
+     * @param t the first input argument.
+     * @param u the second input argument.
+     * @param v the third input argument.
      */
-    Map<String, String> getData();
+    void accept(T t, U u, V v);
 
     /**
-     * Override TableModel data with a new one
+     * Returns a composed {@link TriConsumer} that performs, in sequence, this operation followed by the {@code after}
+     * operation.
      *
-     * @param parameters data to load
+     * @param after the operation to perform after this operation.
+     * @return a composed {@link TriConsumer} that performs, in sequence, this operation followed by the {@code after}
+     * operation.
+     * @throws NullPointerException if {@code after} is {@code null}.
      */
-    void setData(Map<String, String> parameters);
-
-    /**
-     * Remove selected rows
-     *
-     * @param selectedRows indexes of selected rows to remove
-     */
-    void removeRows(int[] selectedRows);
-
-    /**
-     * Add empty row to the parameters
-     */
-    void appendEmptyRow();
-
-    /**
-     * Get index of last row from the registered parameters
-     *
-     * @return last row index
-     */
-    int getLastRowIndex();
-
+    default TriConsumer<T, U, V> andThen(final TriConsumer<? super T, ? super U, ? super V> after) {
+        Objects.requireNonNull(after, "after");
+        return (l, m, r) -> {
+            accept(l, m, r);
+            after.accept(l, m, r);
+        };
+    }
 }

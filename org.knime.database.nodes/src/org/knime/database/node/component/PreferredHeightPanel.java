@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,25 +44,72 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Nov 14, 2017 (Viktor_Buria): created
+ *   Mar 5, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.connector.generic.model;
+package org.knime.database.node.component;
+
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.LayoutManager;
+
+import javax.swing.JPanel;
 
 /**
- * Table Model for the JDBC parameters tab
+ * {@link JPanel} whose maximum height is always its preferred height.
  *
- * @author Viktor Buria, KNIME
+ * @author Noemi Balassa
  */
-public class JdbcParametersTableModel extends AbstractParametersTableModel {
-
-    private static final long serialVersionUID = -3559788508352972648L;
+public class PreferredHeightPanel extends JPanel {
+    private static final long serialVersionUID = -2919813576872234978L;
 
     /**
-     * {@inheritDoc}
+     * Constructs a {@link PreferredHeightPanel} with a double buffer and {@link FlowLayout}.
      */
-    @Override
-    public boolean isCellEditable(final int row, final int column) {
-        return true;
+    public PreferredHeightPanel() {
+
     }
 
+    /**
+     * Constructs a {@link PreferredHeightPanel} with a double buffer and the specified layout.
+     *
+     * @param layout the {@link LayoutManager} to use.
+     */
+    public PreferredHeightPanel(final LayoutManager layout) {
+        super(layout);
+    }
+
+    /**
+     * Constructs a {@link PreferredHeightPanel} with {@link FlowLayout} and the specified buffering strategy.
+     *
+     * @param isDoubleBuffered a {@code boolean} value that indicates whether double-buffering is to be used or not.
+     */
+    public PreferredHeightPanel(final boolean isDoubleBuffered) {
+        super(isDoubleBuffered);
+    }
+
+    /**
+     * Constructs a {@link PreferredHeightPanel} with the specified layout and buffering strategy.
+     *
+     * @param layout the {@link LayoutManager} to use.
+     * @param isDoubleBuffered a {@code boolean} value that indicates whether double-buffering is to be used or not.
+     */
+    public PreferredHeightPanel(final LayoutManager layout, final boolean isDoubleBuffered) {
+        super(layout, isDoubleBuffered);
+    }
+
+    @Override
+    public Dimension getMaximumSize() {
+        final Dimension maximumSize = super.getMaximumSize();
+        final Dimension preferredSize = getPreferredSize();
+        return new Dimension(maximumSize.width, preferredSize.height);
+    }
+
+    /**
+     * Gets the maximum size according to {@link JPanel#getMaximumSize()}.
+     *
+     * @return the value of the {@link JPanel}'s {@code maximumSize} property.
+     */
+    protected Dimension getJPanelMaximumSize() {
+        return super.getMaximumSize();
+    }
 }

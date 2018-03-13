@@ -116,7 +116,7 @@ public class DefaultDMLStatusSender {
      * @param dataRows - data rows that was executed by batch
      * @param results - result array from database
      * @param sqlExceptions - sql exception stack from the original sql exception
-     * @return @{DMLStatus} array to send
+     * @return {@link DMLStatus} array to send
      */
     protected DMLStatus[] makeStatusForEveryRow(final List<DataRow> dataRows, final int[] results,
         final Stack<SQLException> sqlExceptions) {
@@ -139,7 +139,7 @@ public class DefaultDMLStatusSender {
      *
      * @param row - current data row
      * @param sqlExceptions - sql exception stack from the original sql exception
-     * @return @{DMLStatus} for current row
+     * @return {@link DMLStatus} for current row
      */
     protected DMLStatus makeStatusWithRealOrFakeWarning(final DataRow row, final Stack<SQLException> sqlExceptions) {
         DMLStatus dmlStatus;
@@ -154,7 +154,7 @@ public class DefaultDMLStatusSender {
 
     /**
      * @param dataRows - data rows that was executed by batch
-     * @return @{DMLStatus} array to send
+     * @return {@link DMLStatus} array to send
      */
     protected DMLStatus[] makeDMLStatusesWithTheSameWarning(final List<DataRow> dataRows) {
         DMLStatus[] dmlStatuses = new DefaultDMLStatus[dataRows.size()];

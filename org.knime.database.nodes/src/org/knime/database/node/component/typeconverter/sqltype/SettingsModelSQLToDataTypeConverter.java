@@ -66,6 +66,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBDataObject;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.model.DBColumn;
 import org.knime.database.node.component.typeconverter.SettingsModelTypeConverter;
 import org.knime.database.node.component.typeconverter.TypeConverterTableModel;
@@ -103,8 +104,8 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
      * @param config
      */
     public SettingsModelSQLToDataTypeConverter(final String config) {
-        super(config,
-            new TypeConverterTableModel<>(new String[]{"Database Column Name", "Database Type", "KNIME Type"}));
+        super(config, new TypeConverterTableModel<>(new String[]{"Database Column Name", "Database Type",
+            "KNIME Type"}));
     }
 
     /**
@@ -123,8 +124,8 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
     @Override
     protected TypeConverterTableRow<SQLType> loadTableRowFrom(final NodeSettingsRO settings)
         throws InvalidSettingsException {
-        return new TypeConverterTableRow<>(settings.getString(KEY_NAME),
-            new SQLTypeUI(JDBCType.valueOf(settings.getString(KEY_TYPE))), settings.getString(KEY_TYPE_CONVERT_ID));
+        return new TypeConverterTableRow<>(settings.getString(KEY_NAME), new SQLTypeUI(JDBCType.valueOf(settings
+            .getString(KEY_TYPE))), settings.getString(KEY_TYPE_CONVERT_ID));
     }
 
     @Override
@@ -156,7 +157,7 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
         }
 
         final DBDataPortObjectSpec dataPortSpec = ((DBDataPortObjectSpec)specs[0]);
-        final DBTypeConverterRegistry typeConverterRegistry = dataPortSpec.getDBSession().getTypeConverterRegistry();
+        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         final DBDataObject dbDataObject = dataPortSpec.getData();
         try {
             loadSettingsForModel(settings);
@@ -214,8 +215,8 @@ public class SettingsModelSQLToDataTypeConverter extends SettingsModelTypeConver
                 if (getRows().contains(tableRow)) {
                     tableRow = getRows().get(getRows().indexOf(tableRow));
 
-                    Optional<DB2KNIMETypeConverterFactory> converter =
-                        dbTypeConverterRegistry.getDB2KNIMEConverter(tableRow.getTypeConverterId());
+                    Optional<DB2KNIMETypeConverterFactory> converter = dbTypeConverterRegistry.getDB2KNIMEConverter(
+                        tableRow.getTypeConverterId());
                     if (!converter.isPresent()) {
                         resetConverterIdForTableRow(tableRow);
                     }

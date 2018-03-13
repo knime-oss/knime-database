@@ -50,13 +50,12 @@ package org.knime.database.node.connector.generic.domain;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.URLTemplate;
 
 /**
@@ -100,6 +99,15 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
     }
 
     /**
+     * Gets the {@link DBDriverWrapper} this {@link DBDriverUI} represents.
+     *
+     * @return a {@link DBDriverWrapper} object.
+     */
+    public DBDriverWrapper getDriver() {
+        return m_driver;
+    }
+
+    /**
      * Get driver name
      *
      * @return driver name
@@ -124,24 +132,6 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
      */
     public List<String> getUrlTemplates() {
         return m_urlTemplates;
-    }
-
-    /**
-     * Get JDBC driver properties as Map
-     *
-     * @return JDBC driver properties
-     */
-    public Map<String, String> getJdbcParameters() {
-        return m_driver.getJdbcProperties().asMap();
-    }
-
-    /**
-     * Get KNIME Database Framework's properties as Map
-     *
-     * @return KNIME Database Framework's properties
-     */
-    public Map<String, String> getAdvancedParameters() {
-        return m_driver.getKNIMEDBProperties().asMap();
     }
 
     @Override

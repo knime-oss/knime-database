@@ -44,14 +44,78 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 21, 2017 (Tobias): created
+ *   Jan 23, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.connection;
+package org.knime.database.attribute;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+import org.apache.commons.lang3.StringUtils;
 
 /**
- * Manages the existing connections which could be a connection pool or a single connection.
+ * Immutable titled group of {@link Attribute} instances.
  *
- * @author Tobias Koetter, KNIME
+ * @author Noemi Balassa
  */
-public interface DBConnectionManager extends ConnectionProvider, AutoCloseable {
+public class AttributeGroup implements Serializable {
+    private static final long serialVersionUID = 7447124015514565421L;
+
+    private static final AttributeGroup NO_GROUP = new AttributeGroup();
+
+    /**
+     * Gets the singleton {@link AttributeGroup} object signifying that an {@link Attribute} is not in a group.
+     *
+     * @return the <em>none</em> {@link AttributeGroup} instance.
+     */
+    public static AttributeGroup getNoGroup() {
+        return NO_GROUP;
+    }
+
+    private final String m_id;
+
+    private final String m_title;
+
+    /**
+     * Constructs an {@link AttributeGroup} object.
+     *
+     * @param id the descriptive but short title of the group.
+     * @param title the (as unique as possible) ID of the group.
+     * @throws IllegalArgumentException if {@code id} or {@code title} is empty or whitespace only.
+     * @throws NullPointerException if {@code id} or {@code title} is {@code null}.
+     */
+    public AttributeGroup(final String id, final String title) {
+        if (StringUtils.isBlank(Objects.requireNonNull(id, "id"))) {
+            throw new IllegalArgumentException("id must not be " + (id.isEmpty() ? "empty." : "whitespace only."));
+        }
+        if (StringUtils.isBlank(Objects.requireNonNull(title, "title"))) {
+            throw new IllegalArgumentException(
+                "title must not be " + (title.isEmpty() ? "empty." : "whitespace only."));
+        }
+        this.m_id = id;
+        this.m_title = title;
+    }
+
+    private AttributeGroup() {
+        this.m_id = null;
+        this.m_title = null;
+    }
+
+    /**
+     * Gets the ID of this {@link AttributeGroup}.
+     *
+     * @return the (as unique as possible) ID of this {@link AttributeGroup}.
+     */
+    public String getId() {
+        return m_id;
+    }
+
+    /**
+     * Gets the title of this {@link AttributeGroup}.
+     *
+     * @return the descriptive but short title of this {@link AttributeGroup}.
+     */
+    public String getTitle() {
+        return m_title;
+    }
 }

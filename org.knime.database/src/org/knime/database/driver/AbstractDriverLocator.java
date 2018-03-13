@@ -16,11 +16,12 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension;
+package org.knime.database.driver;
 
-import org.knime.database.KNIMEDBProperties;
-import org.knime.database.connection.JdbcProperties;
-import org.knime.database.driver.DBDriverLocator;
+import java.util.Objects;
+
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
 
 /**
  * Abstract class for database driver locators.
@@ -28,30 +29,19 @@ import org.knime.database.driver.DBDriverLocator;
  * @author Viktor Buria, KNIME
  */
 public abstract class AbstractDriverLocator implements DBDriverLocator {
-
-    private final KNIMEDBProperties m_knimedbProperties;
-
-    private final JdbcProperties m_jdbcProperties;
+    private final AttributeCollection m_attributes;
 
     /**
-     * Constructor.
+     * Constructs an {@link AbstractDriverLocator} object.
      *
-     * @param knimedbProperties the KNIME database framework properties
-     * @param jdbcProperties the JDBC driver properties
+     * @param attributes the {@linkplain Attribute attributes} to be overridden by the instance.
      */
-    public AbstractDriverLocator(final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
-        m_knimedbProperties = knimedbProperties;
-        m_jdbcProperties = jdbcProperties;
+    public AbstractDriverLocator(final AttributeCollection attributes) {
+        m_attributes = Objects.requireNonNull(attributes, "attributes");
     }
 
     @Override
-    public KNIMEDBProperties getKNIMEDBProperties() {
-        return m_knimedbProperties;
+    public AttributeCollection getAttributes() {
+        return m_attributes;
     }
-
-    @Override
-    public JdbcProperties getJdbcProperties() {
-        return m_jdbcProperties;
-    }
-
 }

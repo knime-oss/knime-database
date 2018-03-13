@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,25 +44,29 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Nov 14, 2017 (Viktor_Buria): created
+ *   Feb 21, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.connector.generic.model;
+package org.knime.database.node.util;
+
+import java.awt.event.ActionListener;
 
 /**
- * Table Model for the Advanced parameters tab
+ * Static utility methods for working with Swing.
  *
- * @author Viktor Buria, KNIME
+ * @author Noemi Balassa
  */
-public class AdvancedParametersTableModel extends AbstractParametersTableModel {
-
-    private static final long serialVersionUID = -207487995058010286L;
-
+public final class SwingHelper {
     /**
-     * {@inheritDoc}
+     * Creates an {@link ActionListener} that executes a method without any parameters.
+     *
+     * @param method the method to execute when an event is received.
+     * @return an {@link ActionListener}.
      */
-    @Override
-    public boolean isCellEditable(final int row, final int column) {
-        return column != 0;
+    public static ActionListener actionListener(final Runnable method) {
+        return event -> method.run();
     }
 
+    private SwingHelper() {
+        throw new UnsupportedOperationException();
+    }
 }

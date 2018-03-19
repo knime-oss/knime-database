@@ -46,11 +46,8 @@ package org.knime.database.connectors.mysql;
 
 import java.io.File;
 import java.io.IOException;
-import java.security.InvalidKeyException;
+import java.sql.Connection;
 import java.sql.SQLException;
-
-import javax.crypto.BadPaddingException;
-import javax.crypto.IllegalBlockSizeException;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.knime.base.node.io.database.connection.util.DefaultDatabaseConnectionSettings;
@@ -67,6 +64,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.database.DatabaseConnectionPortObject;
 import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
+import org.knime.core.node.port.database.ExecuteStatement;
 import org.knime.database.connectors.mysql.utility.MySQLUtility;
 
 /**
@@ -126,9 +124,11 @@ class MySQLConnectorNodeModel extends NodeModel {
         DatabaseConnectionPortObjectSpec spec = createSpec();
 
         try {
-            spec.getConnectionSettings(getCredentialsProvider()).createConnection(getCredentialsProvider());
-        } catch (InvalidKeyException | BadPaddingException | IllegalBlockSizeException | InvalidSettingsException
-                | SQLException | IOException ex) {
+            spec.getConnectionSettings(getCredentialsProvider()).execute(getCredentialsProvider(),  new ExecuteStatement<Boolean>() {
+                @Override
+                public Boolean apply(final Connection conn) throws Exception {
+                    return conn != null;}});
+        } catch (SQLException ex) {
             Throwable cause = ExceptionUtils.getRootCause(ex);
             if (cause == null) {
                 cause = ex;

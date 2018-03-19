@@ -54,11 +54,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLDecoder;
-import java.security.InvalidKeyException;
+import java.sql.Connection;
 import java.sql.SQLException;
-
-import javax.crypto.BadPaddingException;
-import javax.crypto.IllegalBlockSizeException;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.knime.core.node.CanceledExecutionException;
@@ -75,6 +72,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.database.DatabaseConnectionPortObject;
 import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
+import org.knime.core.node.port.database.ExecuteStatement;
 import org.knime.core.util.pathresolve.ResolverUtil;
 import org.knime.database.connectors.h2.utility.H2Utility;
 
@@ -162,9 +160,11 @@ class H2ConnectorNodeModel extends NodeModel {
         DatabaseConnectionPortObjectSpec spec = createSpec();
 
         try {
-            spec.getConnectionSettings(getCredentialsProvider()).createConnection(getCredentialsProvider());
-        } catch (InvalidKeyException | BadPaddingException | IllegalBlockSizeException | InvalidSettingsException
-                | SQLException | IOException ex) {
+            spec.getConnectionSettings(getCredentialsProvider()).execute(getCredentialsProvider(),  new ExecuteStatement<Boolean>() {
+                @Override
+                public Boolean apply(final Connection conn) throws Exception {
+                    return conn != null;}});
+        } catch (SQLException ex) {
             Throwable cause = ExceptionUtils.getRootCause(ex);
             if (cause == null) {
                 cause = ex;

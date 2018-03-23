@@ -67,6 +67,13 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
+     * Attribute that indicates the capability of database random function.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
+
+    /**
      * Attribute that contains the literal keyword or keyword for {@code CREATE [ { GLOBAL | LOCAL } TEMPORARY ] TABLE}
      * statements.
      *
@@ -91,6 +98,8 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_RANDOM =
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY =
@@ -170,4 +179,23 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
         // MS SQL Server does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false, dialectParameters);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery limitRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+        return new SQLQuery(
+            "SELECT TOP " + count + " * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+        return new SQLQuery("SELECT TOP " + count + " * FROM (" + query.getQuery() + ") "
+            + getTempTableName(dialectParameters) + " ORDER BY NEWID()");
+    }
+
 }

@@ -71,6 +71,13 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
+     * Attribute that indicates the capability of database random function.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
+
+    /**
      * Attribute that contains the literal syntax for the {@code IF NOT EXISTS} condition for {@code CREATE TABLE}
      * statements. {@linkplain String#isEmpty() Empty} if the condition is not supported.
      *
@@ -103,6 +110,8 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_RANDOM =
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS =
@@ -208,4 +217,21 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         // Db2 does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false, dialectParameters);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery limitRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+        return new SQLQuery(query.getQuery() + "FETCH FIRST " + count + " ROWS ONLY");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+        return new SQLQuery(query.getQuery() + " ORDER BY rand() FETCH FIRST " + count + " ROWS ONLY");
+    }
+
 }

@@ -18,6 +18,9 @@
 
 package org.knime.database.extension.mysql.dialect;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
@@ -30,7 +33,7 @@ import org.knime.database.model.DBSchemaObject;
 
 /**
  * {@link DBSQLDialect} for MySQL databases.
- * 
+ *
  * @author Noemi Balassa, KNIME.com
  */
 @SuppressWarnings("boxing")
@@ -63,6 +66,13 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
      */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
+
+    /**
+     * Attribute that indicates the capability of database random function.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
 
     /**
      * Attribute that contains the literal syntax for the {@code IF NOT EXISTS} condition for {@code CREATE TABLE}
@@ -105,22 +115,24 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
         builder.setGroup(SQL92DBSQLDialect.ATTRIBUTE_GROUP_CAPABILITIES);
         ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.READ_ONLY,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
-        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+        ATTRIBUTE_CAPABILITY_DROP_TABLE =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
         ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.READ_ONLY,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
-        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE = builder.add(Accessibility.READ_ONLY,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_RANDOM =
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.EDITABLE,
             SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS, "IF NOT EXISTS");
-        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.EDITABLE,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "TEMPORARY");
-        ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING = builder.add(Accessibility.EDITABLE,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING, "`");
-        ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING = builder.add(Accessibility.EDITABLE,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING, "`");
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY =
+            builder.add(Accessibility.EDITABLE, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "TEMPORARY");
+        ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING =
+            builder.add(Accessibility.EDITABLE, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING, "`");
+        ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING =
+            builder.add(Accessibility.EDITABLE, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING, "`");
         ATTRIBUTES = builder.build();
     }
 
@@ -162,7 +174,31 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
     @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
         final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery[]{new SQLQuery("CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS ("
-            + sql.getQuery() + ')')};
+        return new SQLQuery[]{new SQLQuery(
+            "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS (" + sql.getQuery() + ')')};
     }
+
+    // pattern that matches all(?) SQL queries for which we must NOT append a LIMIT without wrapping the query first
+    private static final Pattern PATTERN_UNSAVE_LIMIT = Pattern
+        .compile("(?i)(?:LIMIT\\s+\\d+|PROCEDURE\\s+\\S+|INTO\\s+\\S+|FOR\\s+UPDATE|LOCK\\s+IN\\s+SHARE\\s+MODE)");
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery limitRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+        final String sql = query.getQuery();
+        final Matcher m = PATTERN_UNSAVE_LIMIT.matcher(sql);
+        return m.find() ? super.limitRows(query, count, dialectParameters) : new SQLQuery(sql + " LIMIT 0");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+        return new SQLQuery("SELECT * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters)
+            + " ORDER BY RAND() LIMIT " + count);
+    }
+
 }

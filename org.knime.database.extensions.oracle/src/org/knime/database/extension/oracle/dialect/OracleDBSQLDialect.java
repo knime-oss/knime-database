@@ -69,6 +69,13 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
+     * Attribute that indicates the capability of database random function.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
+
+    /**
      * Attribute that contains the keyword between the table/view name or derived table and the correlation name in
      * table reference expressions.
      *
@@ -87,16 +94,18 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
         builder.setGroup(SQL92DBSQLDialect.ATTRIBUTE_GROUP_CAPABILITIES);
         ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.READ_ONLY,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
-        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+        ATTRIBUTE_CAPABILITY_DROP_TABLE =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
         ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.READ_ONLY,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
-        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE = builder.add(Accessibility.READ_ONLY,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_RANDOM =
+                builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
         // Etc.
         builder.setGroup(null);
-        ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD = builder.add(Accessibility.EDITABLE,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD, "");
+        ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD =
+            builder.add(Accessibility.EDITABLE, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD, "");
         ATTRIBUTES = builder.build();
     }
 
@@ -138,8 +147,8 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
     @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
         final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery[]{new SQLQuery("CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS ("
-            + sql.getQuery() + ')')};
+        return new SQLQuery[]{new SQLQuery(
+            "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS (" + sql.getQuery() + ')')};
     }
 
     /**
@@ -163,8 +172,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
             .append("WHEN NOT MATCHED THEN INSERT (")
             .append(Arrays.stream(columns).map(column -> delimit(column, dialectParameters))
                 .collect(Collectors.joining(",")))
-            .append(") VALUES (")
-            .append(Arrays.stream(columns).map(column -> "t." + delimit(column, dialectParameters))
+            .append(") VALUES (").append(Arrays.stream(columns).map(column -> "t." + delimit(column, dialectParameters))
                 .collect(Collectors.joining(",")))
             .append(")");
         return new SQLQuery[]{new SQLQuery(query.toString())};
@@ -177,11 +185,31 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
     @Override
     public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
         final DBSQLDialectParameters dialectParameters) {
-        final StringBuilder statement = new StringBuilder("DROP TABLE ").append(createFullName(schemaObject,
-            dialectParameters));
+        final StringBuilder statement =
+            new StringBuilder("DROP TABLE ").append(createFullName(schemaObject, dialectParameters));
         if (cascade) {
             statement.append(" CASCADE CONSTRAINTS");
         }
         return new SQLQuery(statement.toString());
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery limitRows(final SQLQuery query, final long count,
+        final DBSQLDialectParameters dialectParameters) {
+        return new SQLQuery("SELECT * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters)
+            + " WHERE rownum <= " + count);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery randomRows(final SQLQuery query, final long count,
+        final DBSQLDialectParameters dialectParameters) {
+        return limitRows(new SQLQuery(query.getQuery() + " ORDER BY dbms_random.value"), count, dialectParameters);
+    }
+
 }

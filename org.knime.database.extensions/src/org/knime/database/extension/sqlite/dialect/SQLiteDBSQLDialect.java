@@ -30,7 +30,7 @@ import org.knime.database.model.DBSchemaObject;
 
 /**
  * {@link DBSQLDialect} for SQLite databases.
- * 
+ *
  * @author Noemi Balassa, KNIME.com
  */
 public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
@@ -44,6 +44,8 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
 
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
+
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
 
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
@@ -54,18 +56,20 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
         builder.setGroup(SQL92DBSQLDialect.ATTRIBUTE_GROUP_CAPABILITIES);
         ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.READ_ONLY,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
-        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+        ATTRIBUTE_CAPABILITY_DROP_TABLE =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
         ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.READ_ONLY,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
-        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE = builder.add(Accessibility.READ_ONLY,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, false);
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, false);
+        ATTRIBUTE_CAPABILITY_RANDOM =
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.EDITABLE,
             SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS, "IF NOT EXISTS");
-        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.EDITABLE,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "TEMPORARY");
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY =
+            builder.add(Accessibility.EDITABLE, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "TEMPORARY");
         ATTRIBUTES = builder.build();
     }
 
@@ -107,8 +111,8 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
     @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
         final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery[]{new SQLQuery("CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS "
-            + sql.getQuery())};
+        return new SQLQuery[]{
+            new SQLQuery("CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS " + sql.getQuery())};
     }
 
     /**
@@ -120,4 +124,14 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
         // SQLite does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false, dialectParameters);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+        return new SQLQuery("SELECT * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters)
+            + " ORDER BY RANDOM() LIMIT " + count);
+    }
+
 }

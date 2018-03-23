@@ -85,7 +85,6 @@ import org.knime.database.util.TriFunction;
  *
  * @author Noemi Balassa
  */
-@SuppressWarnings("boxing")
 public class SQL92DBSQLDialect
     implements DBSQLDialect, DBSQLDialect.DataDefinitionLanguage, DBSQLDialect.DataManipulationLanguage {
     /**
@@ -108,6 +107,11 @@ public class SQL92DBSQLDialect
      * Attribute that indicates {@code CASE} expression capability.
      */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
+
+    /**
+     * Attribute that indicates the capability of database random function.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
 
     /**
      * The {@linkplain AttributeGroup attribute group} {@linkplain AttributeGroup#getTitle() titled}
@@ -155,15 +159,16 @@ public class SQL92DBSQLDialect
         ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.EDITABLE,
             "knime.db.dialect.sql.create_table.define_constraint_name", true, "CREATE TABLE CONSTRAINT name",
             "Whether names can be defined for CONSTRAINT definitions in CREATE TABLE statements.");
-        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.EDITABLE,
-            "knime.db.dialect.sql.drop_table", false, "DROP TABLE statement",
-                "Whether DROP TABLE statements are part of the language.");
+        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.drop_table", false,
+            "DROP TABLE statement", "Whether DROP TABLE statements are part of the language.");
         ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE =
             builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.table_reference.derived_table", true,
                 "Derived table reference", "Whether table references can be derived tables.");
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.capability.expression.case", false,
                 "CASE expressions", "Whether CASE expressions are allowed in generated statements.");
+        ATTRIBUTE_CAPABILITY_RANDOM = builder.add(Accessibility.READ_ONLY, "knime.db.dialect.sql.capability.random",
+            false, "Supports random", "Whether RANDOM sampling are allowed in generated statements.");
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING = builder.add(Accessibility.EDITABLE,
@@ -548,6 +553,81 @@ public class SQL92DBSQLDialect
                 .collect(Collectors.joining(" AND "));
         query.append(whereColumnString);
         return new SQLQuery(query.toString());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery createCountFromQuery(final SQLQuery query, final DBSQLDialectParameters dialectParameters) {
+        return new SQLQuery("SELECT COUNT(1) FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery createStratifiedCountQuery(final SQLQuery query, final String column,
+        final DBSQLDialectParameters dialectParameters) {
+
+        final String quatedClassName = delimit(column, dialectParameters);
+        final String tableName = getTempTableName(dialectParameters);
+        return new SQLQuery("SELECT " + tableName + "." + quatedClassName + ", COUNT(1) FROM (" + query.getQuery()
+            + ") " + tableName + " GROUP BY " + tableName + "." + quatedClassName);
+
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery createStratifiedQuery(final SQLQuery query, final String column, final boolean useRandomSampling,
+        final Map<Object, Long> classValuesAndLimits, final DBSQLDialectParameters dialectParameters) {
+
+        final String tableName = getTempTableName(dialectParameters);
+        final String delimitedColumn = delimit(column, dialectParameters);
+
+        final StringBuilder resultQuery = new StringBuilder("SELECT * FROM (");
+        int counter = 0;
+        for (Map.Entry<Object, Long> classes : classValuesAndLimits.entrySet()) {
+            final Object className = classes.getKey();
+            final long valueToLimit = classes.getValue().longValue();
+
+            final String valueEqulation = className == null ? " is null" : "='" + className + "'";
+
+            final SQLQuery sql = new SQLQuery("SELECT * FROM (" + query + ") " + tableName + " WHERE " + tableName + "."
+                + delimitedColumn + valueEqulation);
+
+            SQLQuery limitQuery = useRandomSampling ? randomRows(sql, valueToLimit, dialectParameters)
+                : limitRows(sql, valueToLimit, dialectParameters);
+
+            resultQuery.append(limitQuery);
+
+            if (counter < classValuesAndLimits.size() - 1) {
+                resultQuery.append(") A \n UNION ALL SELECT * FROM (");
+            } else {
+                resultQuery.append(") A");
+            }
+            counter++;
+        }
+        return new SQLQuery(resultQuery.toString());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery limitRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+        return new SQLQuery(
+            "SELECT * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters) + " LIMIT " + count);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+        return limitRows(query, count, dialectParameters);
     }
 
     /**
@@ -1027,4 +1107,5 @@ public class SQL92DBSQLDialect
         }
         return result;
     }
+
 }

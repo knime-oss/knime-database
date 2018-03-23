@@ -48,6 +48,8 @@
  */
 package org.knime.database.dialect;
 
+import java.util.Map;
+
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
@@ -113,6 +115,38 @@ public interface DBSQLDialect {
             String... whereColumns);
 
         /**
+         * Creates a count query from original one.
+         *
+         * @param query the original query
+         * @param dialectParameters the dialect-specific parameters controlling statement creation.
+         * @return select with a count query
+         */
+        SQLQuery createCountFromQuery(SQLQuery query, DBSQLDialectParameters dialectParameters);
+
+        /**
+         * Returns a query with distinct values and occurrences from a column in the original query.
+         *
+         * @param query the original query
+         * @param column the name of the stratified column
+         * @param dialectParameters the dialect-specific parameters controlling statement creation.
+         * @return select with a stratified count query
+         */
+        SQLQuery createStratifiedCountQuery(SQLQuery query, String column, DBSQLDialectParameters dialectParameters);
+
+        /**
+         * Creates stratified query.
+         *
+         * @param query the original query
+         * @param column the name of the stratified column
+         * @param useRandomSampling if sampling is random
+         * @param classValuesAndLimits the distinct values from column with occurrences
+         * @param dialectParameters the dialect-specific parameters controlling statement creation.
+         * @return with a stratified query
+         */
+        SQLQuery createStratifiedQuery(SQLQuery query, String column, boolean useRandomSampling,
+            Map<Object, Long> classValuesAndLimits, DBSQLDialectParameters dialectParameters);
+
+        /**
          * @param query
          * @param dialectParameters the dialect-specific parameters controlling statement creation.
          * @param columns
@@ -120,6 +154,26 @@ public interface DBSQLDialect {
          */
         SQLQuery createDistinctSelectFromQuery(SQLQuery query, DBSQLDialectParameters dialectParameters,
             String... columns);
+
+        /**
+         * Limit rows in the original query.
+         *
+         * @param query the original query to limit
+         * @param count the limit value
+         * @param dialectParameters the dialect-specific parameters controlling statement creation
+         * @return a select with limited rows
+         */
+        SQLQuery limitRows(SQLQuery query, long count, DBSQLDialectParameters dialectParameters);
+
+        /**
+         * Limit rows with a random ordering if supported by the database.
+         *
+         * @param query the original query to limit
+         * @param count the limit value
+         * @param dialectParameters the dialect-specific parameters controlling statement creation
+         * @return a select with random and limited rows
+         */
+        SQLQuery randomRows(SQLQuery query, long count, DBSQLDialectParameters dialectParameters);
 
         /**
          * @param groupByParameters - all parameters that need to create the group by statement

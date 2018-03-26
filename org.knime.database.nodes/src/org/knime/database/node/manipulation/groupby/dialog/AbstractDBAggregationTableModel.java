@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. jan. 18. (Mor_Kalla): created
+ *   2018. jan. 18. (Mor Kalla): created
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
@@ -60,8 +60,9 @@ import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
 
 /**
+ * Abstract class for UI aggregation table models.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  * @param <F> the {@link AggregationFunction} implementation that aggregation panel use
  * @param <R> the {@link AggregationFunctionRow} implementation this {@link TableModel} operates with
  */
@@ -73,41 +74,29 @@ public abstract class AbstractDBAggregationTableModel<F extends AggregationFunct
     private static final long serialVersionUID = -2911426793618564643L;
 
     /**
-     * @param colNames
-     * @param colClasses
-     * @param appendMissingCol
-     * @param provider
+     * Constructor for AbstractDBAggregationTableModel.
+     *
+     * @param colNames the column names in the table
+     * @param colClasses the column types in the table
+     * @param appendMissingCol <code>true</code> if a column to change the data
+     * @param provider {@link AggregationFunctionProvider}
      */
     public AbstractDBAggregationTableModel(final String[] colNames, final Class<?>[] colClasses,
         final boolean appendMissingCol, final AggregationFunctionProvider<F> provider) {
         super(colNames, colClasses, appendMissingCol, provider);
     }
 
-    /**
-     * @param type the type to check for compatibility
-     * @return indices of all rows that are compatible with the given type or an empty collection if none is compatible
-     */
     @Override
     public Collection<Integer> getCompatibleRowIndices(final DataType type) {
         return getRowIndices(true, type);
     }
 
-    /**
-     * @param type the type to check for compatibility
-     * @return indices of all rows that are not compatible with the given type or an empty collection if all are
-     *         compatible
-     */
     @Override
     public Collection<Integer> getNotCompatibleRowIndices(final DataType type) {
         return getRowIndices(false, type);
     }
 
-    /**
-     * @param requireCompatibility whether check for compatible or not compatible rows
-     * @param type the type to compatible or not compatible with
-     * @return the row indexes
-     */
-    protected Collection<Integer> getRowIndices(final boolean requireCompatibility, final DataType type) {
+    private Collection<Integer> getRowIndices(final boolean requireCompatibility, final DataType type) {
         final Collection<Integer> result = new LinkedList<>();
         for (int i = 0, length = getRowCount(); i < length; i++) {
             if ((requireCompatibility && isCompatible(i, type)) || (!requireCompatibility && !isCompatible(i, type))) {
@@ -118,6 +107,8 @@ public abstract class AbstractDBAggregationTableModel<F extends AggregationFunct
     }
 
     /**
+     *  Checks if the given {@link DataType} compatible with the given rows {@link DataType}.
+     *
      * @param row the index of the row to check
      * @param type the type to check for compatibility
      * @return <code>true</code> if the row contains a numerical column

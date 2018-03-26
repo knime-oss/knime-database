@@ -79,47 +79,40 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  * This class creates the aggregation column panel that allows the user to define the aggregation columns and their
  * aggregation method.
  *
- * @author Tobias Koetter, University of Konstanz
+ * @author Mor Kalla
  */
 public class DBColumnAggregationFunctionPanel extends
     AbstractDBAggregationPanel<DBAggregationFunction, DBColumnAggregationFunctionTableModel,
     DBColumnAggregationFunctionRow, DataColumnSpec> {
 
-    /** This field holds all columns of the input table. */
+    /**
+     * This field holds all columns of the input table.
+     */
     private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
 
     private final String m_key;
 
     private DBColumnAggregationFunctionRowTableCellEditor m_aggregationFunctionCellEditor;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createColumnSelectionMenu(final JPopupMenu menu) {
         createSelectColumnsBasedOnType(menu);
         addSelectAllMenuItem(menu);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Collection<DataType> getAllPresentTypes() {
         final List<DBColumnAggregationFunctionRow> rows = getTableModel().getRows();
         return rows.stream().map(r -> r.getColumnSpec().getType()).collect(Collectors.toSet());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected List<DBAggregationFunction> getAggregationFunctionsForPopUpMenu() {
         return getMethodsForSelectedItems();
     }
 
     /**
-     * Constructor for class AggregationColumnPanel.
+     * Constructor for DBColumnAggregationFunctionPanel.
      *
      * @param key the unique settings key
      *
@@ -129,6 +122,8 @@ public class DBColumnAggregationFunctionPanel extends
     }
 
     /**
+     * Constructor for DBColumnAggregationFunctionPanel.
+     *
      * @param title the title of the border or <code>null</code> for no border
      * @param key the unique settings key
      */
@@ -143,6 +138,8 @@ public class DBColumnAggregationFunctionPanel extends
     }
 
     /**
+     * Sets the aggregation function provider to the panel.
+     *
      * @param provider the {@link AggregationFunctionProvider}
      */
     public void setAggregationFunctionProvider(final AggregationFunctionProvider<DBAggregationFunction> provider) {
@@ -150,9 +147,6 @@ public class DBColumnAggregationFunctionPanel extends
         m_aggregationFunctionCellEditor.setAggregationFunctionProvider(provider);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
         columnModel.getColumn(0).setCellRenderer(
@@ -183,6 +177,8 @@ public class DBColumnAggregationFunctionPanel extends
     }
 
     /**
+     * Synchronizes the available aggregation column list and the selected columns.
+     *
      * @param excludeColNames the name of all columns that should be excluded from the aggregation panel
      */
     public void excludeColsChange(final Collection<String> excludeColNames) {
@@ -205,15 +201,19 @@ public class DBColumnAggregationFunctionPanel extends
     }
 
     /**
-     * @param settings the settings object to write to
+     * Saves the settings.
+     *
+     * @param settings the {@link NodeSettingsWO} object to write to
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
         DBColumnAggregationFunctionRow.saveFunctions(settings, m_key, getTableModel().getRows());
     }
 
     /**
-     * @param settings the settings to read from
-     * @param functionProvider
+     *  Loads the settings.
+     *
+     * @param settings the {@link NodeSettingsRO} to read from
+     * @param functionProvider the {@link DBAggregationFunctionProvider} to get aggregation function
      * @param spec initializes the component
      * @throws InvalidSettingsException if the settings are invalid
      */
@@ -223,9 +223,6 @@ public class DBColumnAggregationFunctionPanel extends
         initialize(spec, DBColumnAggregationFunctionRow.loadFunctions(settings, m_key, functionProvider, spec));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() throws InvalidSettingsException {
         final List<DBColumnAggregationFunctionRow> rows = getTableModel().getRows();
@@ -275,6 +272,8 @@ public class DBColumnAggregationFunctionPanel extends
     }
 
     /**
+     *  Returns the aggregation function list for pop up menu based on selected items.
+     *
      * @return a label list of all supported methods for the currently selected rows
      */
     protected List<DBAggregationFunction> getMethodsForSelectedItems() {
@@ -290,9 +289,6 @@ public class DBColumnAggregationFunctionPanel extends
         return list;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DBColumnAggregationFunctionRow createRow(final DataColumnSpec colSpec) {
         AggregationFunctionProvider<DBAggregationFunction> provider = getTableModel().getAggregationFunctionProvider();

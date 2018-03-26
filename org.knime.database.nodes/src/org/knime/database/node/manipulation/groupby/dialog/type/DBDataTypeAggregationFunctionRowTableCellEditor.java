@@ -58,8 +58,7 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 /**
  * Extends the {@link DefaultCellEditor} class to provide the cell editor.
  *
- * @author Tobias Koetter, University of Konstanz
- * @since 2.11
+ * @author Mor Kalla
  */
 public class DBDataTypeAggregationFunctionRowTableCellEditor
     extends AbstractAggregationFunctionTableCellEditor<DBAggregationFunction, DBDataTypeAggregationFunctionRow> {
@@ -67,6 +66,8 @@ public class DBDataTypeAggregationFunctionRowTableCellEditor
     private static final long serialVersionUID = 1L;
 
     /**
+     * Constructor for DBDataTypeAggregationFunctionRowTableCellEditor.
+     *
      * @param provider might be <code>null</code>
      */
     public DBDataTypeAggregationFunctionRowTableCellEditor(
@@ -74,18 +75,12 @@ public class DBDataTypeAggregationFunctionRowTableCellEditor
         super(provider);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected AggregationFunction getSelectedAggregationMethod(final JTable table,
         final DBDataTypeAggregationFunctionRow row, final boolean isSelected, final int rowIdx, final int column) {
         return row.getFunction();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DataType getDataType(final JTable table, final DBDataTypeAggregationFunctionRow row,
         final boolean isSelected, final int rowIdx, final int column) {

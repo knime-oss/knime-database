@@ -44,22 +44,25 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. jan. 3. (Mor_Kalla): created
+ *   2018. jan. 3. (Mor Kalla): created
  */
 package org.knime.database.node.manipulation.pivot;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
+import org.knime.database.node.DBNodeConfig;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
 
 /**
+ * Configuration class for database pivot node.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
-public class DBPivotConfig {
+public class DBPivotConfig implements DBNodeConfig {
 
     private final SettingsModelFilterString m_groupByCols = new SettingsModelFilterString("groupByColumns");
 
@@ -89,44 +92,40 @@ public class DBPivotConfig {
         return m_columnNamePolicy;
     }
 
-    /**
-     * @param settings
-     * @throws InvalidSettingsException
-     */
-    public void loadSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+    @Override
+    public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_groupByCols.loadSettingsFrom(settings);
         m_pivotCols.loadSettingsFrom(settings);
-        loadSettingsForDialog(settings);
+        loadValidatedSettingsForDialog(settings);
     }
 
     /**
-     * @param settings
-     * @throws InvalidSettingsException
+     * Loads validated settings from {@link NodeSettingsRO} for dialog.
+     *
+     * @param settings the {@link NodeSettings} object
+     * @throws InvalidSettingsException if the settings are invalid
      */
-    public void loadSettingsForDialog(final NodeSettingsRO settings) throws InvalidSettingsException {
+    public void loadValidatedSettingsForDialog(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_columnNamePolicy.loadSettingsFrom(settings);
     }
 
-    /**
-     * @param settings
-     */
-    public void saveSettings(final NodeSettingsWO settings) {
+    @Override
+    public void saveSettingsTo(final NodeSettingsWO settings) {
         m_groupByCols.saveSettingsTo(settings);
         m_pivotCols.saveSettingsTo(settings);
         saveSettingsForDialog(settings);
     }
 
     /**
-     * @param settings
+     * Saves settings into the {@link NodeSettingsWO} for the dialog.
+     *
+     * @param settings the {@link NodeSettingsWO} object
      */
     public void saveSettingsForDialog(final NodeSettingsWO settings) {
         m_columnNamePolicy.saveSettingsTo(settings);
     }
 
-    /**
-     * @param settings
-     * @throws InvalidSettingsException
-     */
+    @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_groupByCols.validateSettings(settings);
         m_pivotCols.validateSettings(settings);

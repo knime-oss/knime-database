@@ -50,48 +50,32 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
 
 /**
- * The node factory of the database pivot node
+ * Factory class for the database pivot node.
  *
- * @author Lara Gorini
- * @since 2.11
+ * @author Mor Kalla
  */
 public final class DBPivotNodeFactory extends NodeFactory<DBPivotNodeModel> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBPivotNodeModel createNodeModel() {
         return new DBPivotNodeModel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBPivotNodeModel> createNodeView(final int viewIndex, final DBPivotNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeDialogPane createNodeDialogPane() {
         return new DBPivotNodeDialog();

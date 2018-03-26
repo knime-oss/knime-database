@@ -62,23 +62,19 @@ import org.knime.core.data.DataType;
  * {@link DataTypeAggregator} table cell editor class that allows the user to choose from the supported
  * {@link AggregationMethod}s for {@link DataType} of the current {@link DataTypeAggregator}.
  *
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
+ * @author Mor Kalla
  */
 public class DBPatternTableCellEditor extends DefaultCellEditor {
 
     private static final long serialVersionUID = 1;
 
     /**
-     * Constructor for class AggregationMethodTableCellEditor.
+     * Constructor for class DBPatternTableCellEditor.
      */
     public DBPatternTableCellEditor() {
         super(new JTextField());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean isSelected,
         final int row, final int column) {

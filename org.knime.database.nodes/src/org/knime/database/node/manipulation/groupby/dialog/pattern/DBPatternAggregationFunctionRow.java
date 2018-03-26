@@ -42,9 +42,6 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
- *
- * History
- *   20.08.2014 (koetter): created
  */
 package org.knime.database.node.manipulation.groupby.dialog.pattern;
 
@@ -65,8 +62,9 @@ import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregation
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
+ * This class represents a row from the pattern based panel.
  *
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
+ * @author Mor Kalla
  */
 public class DBPatternAggregationFunctionRow extends AbstractDBAggregationFunctionRow<DBAggregationFunction> {
 
@@ -81,6 +79,8 @@ public class DBPatternAggregationFunctionRow extends AbstractDBAggregationFuncti
     private final Pattern m_pattern;
 
     /**
+     * Constructor for DBPatternAggregationFunctionRow.
+     *
      * @param pattern the input pattern entered by the user
      * @param isRegex <code>true</code> if the pattern is a regular expression otherwise it is interpreted as a string
      *            with wildcards.
@@ -126,6 +126,8 @@ public class DBPatternAggregationFunctionRow extends AbstractDBAggregationFuncti
     }
 
     /**
+     * Gets the entered input pattern.
+     *
      * @return the search pattern the user has entered
      */
     public String getInputPattern() {
@@ -133,7 +135,9 @@ public class DBPatternAggregationFunctionRow extends AbstractDBAggregationFuncti
     }
 
     /**
-     * @param settings {@link NodeSettingsWO}
+     * Saves the aggregation functions.
+     *
+     * @param settings {@link NodeSettingsWO} to save into
      * @param key the config key
      * @param rows the {@link DBPatternAggregationFunctionRow}s to save
      */
@@ -164,9 +168,9 @@ public class DBPatternAggregationFunctionRow extends AbstractDBAggregationFuncti
     /**
      * Loads the functions and handles invalid aggregation functions graceful.
      *
-     * @param settings {@link NodeSettingsRO}
+     * @param settings the {@link NodeSettingsRO} for loading
      * @param key the config key
-     * @param functionProvider the {@link DBAggregationFunctionProvider}
+     * @param functionProvider the {@link DBAggregationFunctionProvider} to get aggregation function
      * @param tableSpec the input {@link DataTableSpec}
      * @return {@link List} of {@link DBPatternAggregationFunctionRow}s
      * @throws InvalidSettingsException if the settings are invalid

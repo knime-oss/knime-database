@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   20.08.2014 (koetter): created
  */
 package org.knime.database.node.manipulation.groupby.dialog.column;
 
@@ -65,8 +63,9 @@ import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregation
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
+ * This class represent a row from the column based panel.
  *
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
+ * @author Mor Kalla
  */
 public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctionRow<DBAggregationFunction> {
 
@@ -77,6 +76,8 @@ public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctio
     private final DataColumnSpec m_col;
 
     /**
+     * Constructor for DBColumnAggregationFunctionRow.
+     *
      * @param col the {@link DataColumnSpec} of the column to aggregate
      * @param function the {@link DBAggregationFunction} to use
      *
@@ -87,6 +88,8 @@ public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctio
     }
 
     /**
+     * Gets the data column specification.
+     *
      * @return the {@link DataColumnSpec} of the column to aggregate
      */
     public DataColumnSpec getColumnSpec() {
@@ -94,7 +97,9 @@ public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctio
     }
 
     /**
-     * @param settings {@link NodeSettingsWO}
+     * Saves the aggregation functions.
+     *
+     * @param settings the {@link NodeSettingsWO} to save into
      * @param key the config key
      * @param rows the {@link DBColumnAggregationFunctionRow}s to save
      */
@@ -123,9 +128,9 @@ public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctio
     /**
      * Loads the functions and handles invalid aggregation functions graceful.
      *
-     * @param settings {@link NodeSettingsRO}
+     * @param settings the {@link NodeSettingsRO} for loading
      * @param key the config key
-     * @param functionProvider
+     * @param functionProvider the {@link DBAggregationFunctionProvider} to get aggregation function
      * @param tableSpec the input {@link DataTableSpec}
      * @return {@link List} of {@link DBColumnAggregationFunctionRow}s
      * @throws InvalidSettingsException if the settings are invalid

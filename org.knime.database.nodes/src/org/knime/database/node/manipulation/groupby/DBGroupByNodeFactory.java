@@ -50,46 +50,32 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
 
 /**
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
+ * Factory class for the database group by node.
+ *
+ * @author Mor Kalla
  */
 public final class DBGroupByNodeFactory extends NodeFactory<DBGroupByNodeModel> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBGroupByNodeModel createNodeModel() {
         return new DBGroupByNodeModel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBGroupByNodeModel> createNodeView(final int viewIndex, final DBGroupByNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeDialogPane createNodeDialogPane() {
         return new DBGroupByNodeDialog();

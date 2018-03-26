@@ -100,9 +100,9 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
- * The node model of the database pivot node
+ * Node model class for database pivot node.
  *
- * @author Lara Gorini
+ * @author Mor Kalla
  */
 final class DBPivotNodeModel extends DBNodeModel {
 
@@ -124,15 +124,12 @@ final class DBPivotNodeModel extends DBNodeModel {
     private NodeSettings m_settings = null;
 
     /**
-     * Creates a new database pivot node.
+     * Constructor for class DBPivotNodeModel.
      */
     protected DBPivotNodeModel() {
         super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
@@ -143,9 +140,6 @@ final class DBPivotNodeModel extends DBNodeModel {
         return new PortObject[]{outObject};
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
@@ -341,32 +335,23 @@ final class DBPivotNodeModel extends DBNodeModel {
         return aggValues;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         if (m_settings != null) {
             m_settings.copyTo(settings);
         } else {
-            m_config.saveSettings(settings);
+            m_config.saveSettingsTo(settings);
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadSettings(settings);
+        m_config.loadValidatedSettingsFrom(settings);
         m_settings = new NodeSettings("copy");
         settings.copyTo(m_settings);
     }

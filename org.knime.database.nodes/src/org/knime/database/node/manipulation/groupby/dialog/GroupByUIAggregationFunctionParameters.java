@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. jan. 16. (Mor_Kalla): created
+ *   2018. jan. 16. (Mor Kalla): created
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
@@ -55,8 +55,9 @@ import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggr
 import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionRow;
 
 /**
+ * Container class for group by UI parameters.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class GroupByUIAggregationFunctionParameters {
 
@@ -71,6 +72,8 @@ public class GroupByUIAggregationFunctionParameters {
     private final boolean m_addCountStar;
 
     /**
+     * Constructor for GroupByUIAggregationFunctionParameters.
+     *
      * @param groupByCols columns to group by
      * @param columnFunctions list of aggregation to functions by column name
      * @param patternFunctions list of aggregation to functions by pattern
@@ -123,9 +126,6 @@ public class GroupByUIAggregationFunctionParameters {
         return m_addCountStar;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return "GroupByUISettings [m_groupByCols=" + m_groupByCols + ", m_columnFunctions="

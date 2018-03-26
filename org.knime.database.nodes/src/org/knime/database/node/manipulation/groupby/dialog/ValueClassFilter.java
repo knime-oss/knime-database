@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. jan. 8. (Mor_Kalla): created
+ *   2018. jan. 8. (Mor Kalla): created
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
@@ -57,8 +57,9 @@ import org.knime.core.data.DataValue;
 import org.knime.core.node.util.ColumnFilter;
 
 /**
+ * A column filter class for group by node UI.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class ValueClassFilter implements ColumnFilter {
 
@@ -68,7 +69,7 @@ public class ValueClassFilter implements ColumnFilter {
     private final Class<? extends DataValue>[] m_filterClasses;
 
     /**
-     * Creates a new value class filter.
+     * Constructor for ValueClassFilter.
      *
      * @param filterValueClasses all classes that are compatible with the type allowed in
      *            {@link #includeColumn(DataColumnSpec)}
@@ -107,7 +108,6 @@ public class ValueClassFilter implements ColumnFilter {
         return false;
     }
 
-    /** {@inheritDoc} */
     @Override
     public String allFilteredMsg() {
         return "No column is compatible with the specified column type(s).";

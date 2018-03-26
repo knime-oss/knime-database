@@ -30,6 +30,7 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -93,7 +94,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
-            final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
+            final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             final DBAgent agent = session.getAgent();
             agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
@@ -116,7 +117,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             // then
             try (Connection connection = session.getConnection();
                     Statement stmt = connection.createStatement();
-                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
+                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
                 final ResultSetMetaData metadata = rs.getMetaData();
 
@@ -137,7 +138,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
-            final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
+            final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             final DBAgent agent = session.getAgent();
             agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
@@ -160,7 +161,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             // then
             try (Connection connection = session.getConnection();
                     Statement stmt = connection.createStatement();
-                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
+                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
                 final ResultSetMetaData metadata = rs.getMetaData();
 
@@ -181,12 +182,12 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
-            final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
+            final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             final DBAgent agent = session.getAgent();
             agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-            insertData(session, table, executionMonitor);
+            insertData(session, table, executionMonitor, DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
 
             final DBSQLDialect dialect = agent.getDialect();
             final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
@@ -209,7 +210,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             // then
             try (Connection connection = session.getConnection();
                     Statement stmt = connection.createStatement();
-                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
+                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
                 final ResultSetMetaData metadata = rs.getMetaData();
 
@@ -219,12 +220,65 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 assertThat(metadata.getColumnName(2), CoreMatchers.containsString("countStarColumnName"));
                 assertThat(metadata.getColumnName(4), CoreMatchers.containsString("incomeamount"));
 
-                final Object[][] values = readDataWithNameReordering(rs, columnCount);
+                final Object[][] values = readDataWithNameReordering(rs, columnCount, Arrays.asList("JOHNS", "SPIKE", "FREDS"));
 
                 assertThat(values[1][0], CoreMatchers.is("SPIKE"));
                 assertThat(values[0][1], CoreMatchers.is(7));
                 assertThat(values[2][2], CoreMatchers.is(900));
                 assertThat(values[1][3], CoreMatchers.is(315));
+
+            }
+        }
+    }
+
+    @Test
+    public void canGenerateGroupByStatement_withValuesInDB_withoutGroupByColumn() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DefaultDBTable table = new DefaultDBTable("dailyincome");
+
+            final DBColumn[] columns =
+                {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
+            final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final DBAgent agent = session.getAgent();
+            agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+
+            insertData(session, table, executionMonitor, DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
+
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
+
+            final List<String> groupByColumns = Collections.emptyList();
+
+            final DBAggregationFunctionFactory maxFunction = new MaxDBAggregationFunction.Factory();
+
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
+            aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
+
+            final GroupByParameters groupByParameters = new GroupByParameters(query, table, groupByColumns, false, "countStarColumnName", aggregationValues,
+                GroupByStatementGenerationDBTest::createAggregationMethodColumnName);
+
+            // when
+            final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters, dialectParameters);
+
+            // then
+            try (Connection connection = session.getConnection();
+                    Statement stmt = connection.createStatement();
+                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
+
+                final ResultSetMetaData metadata = rs.getMetaData();
+
+                final int columnCount = metadata.getColumnCount();
+
+                assertThat(columnCount, CoreMatchers.is(2));
+                assertThat(metadata.getColumnName(2), CoreMatchers.containsString("incomeamount"));
+
+                rs.next();
+                assertThat(rs.getInt(1), CoreMatchers.is(900));
 
             }
         }
@@ -239,12 +293,12 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final DBColumn[] columns =
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
-            final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
+            final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             final DBAgent agent = session.getAgent();
             agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
 
-            insertData(session, table, executionMonitor);
+            insertData(session, table, executionMonitor, DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
 
             final DBSQLDialect dialect = agent.getDialect();
             final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
@@ -267,7 +321,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             // then
             try (Connection connection = session.getConnection();
                     Statement stmt = connection.createStatement();
-                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery());) {
+                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
                 final ResultSetMetaData metadata = rs.getMetaData();
 
@@ -277,7 +331,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 assertFalse(metadata.getColumnName(2).contains("countStarColumnName"));
                 assertThat(metadata.getColumnName(3), CoreMatchers.containsString("incomeamount"));
 
-                final Object[][] values = readDataWithNameReordering(rs, columnCount);
+                final Object[][] values = readDataWithNameReordering(rs, columnCount, Arrays.asList("JOHNS", "SPIKE", "FREDS"));
 
                 assertThat(values[1][0], CoreMatchers.is("SPIKE"));
                 assertThat(values[2][1], CoreMatchers.is(900));
@@ -287,9 +341,66 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         }
     }
 
-    private void insertData(final CloseableDBSession session, final DefaultDBTable table, final ExecutionMonitor executionMonitor)
+    @Test
+    public void canGenerateGroupByStatement_withValuesInDB_withoutCountStar_withNullValues() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DefaultDBTable table = new DefaultDBTable("dailyincome");
+
+            final DBColumn[] columns = {new DBColumn("vendorid", "varchar(10)", false), new DBColumn("incomeday", "varchar(10)", false),
+                new DBColumn("incomeamount", "INTEGER", false)};
+            final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final DBAgent agent = session.getAgent();
+            agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+
+            insertData(session, table, executionMonitor, DB_STATEMENT_GENERATION_CSV_PATH + "daily_income_null.csv");
+
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
+
+            final List<String> groupByColumns = Arrays.asList("vendorid");
+
+            final DBAggregationFunctionFactory maxFunction = new MaxDBAggregationFunction.Factory();
+
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
+            aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
+
+            final GroupByParameters groupByParameters = new GroupByParameters(query, table, groupByColumns, false, "countStarColumnName", aggregationValues,
+                GroupByStatementGenerationDBTest::createAggregationMethodColumnName);
+
+            // when
+            final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters, dialectParameters);
+
+            // then
+            try (Connection connection = session.getConnection();
+                    Statement stmt = connection.createStatement();
+                    ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
+
+                final ResultSetMetaData metadata = rs.getMetaData();
+
+                final int columnCount = metadata.getColumnCount();
+
+                assertThat(columnCount, CoreMatchers.is(3));
+                assertFalse(metadata.getColumnName(2).contains("countStarColumnName"));
+                assertThat(metadata.getColumnName(3), CoreMatchers.containsString("incomeamount"));
+
+                final Object[][] values = readDataWithNameReordering(rs, columnCount, Arrays.asList(null, "JOHNS", "SPIKE", "FREDS"));
+
+                assertThat(values[2][0], CoreMatchers.is("SPIKE"));
+                assertThat(values[1][2], CoreMatchers.is(640));
+                assertThat(values[3][1], CoreMatchers.is(900));
+
+            }
+        }
+    }
+
+    private void insertData(final CloseableDBSession session, final DefaultDBTable table, final ExecutionMonitor executionMonitor, final String path)
         throws IOException, SQLException, CanceledExecutionException, ExecutionException {
-        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
+        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(path);
         final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
         final InsertParameters insertParameters = new InsertParameters(3, false, rowInput, new String[]{"vendorid", "incomeday", "incomeamount"});
 
@@ -299,11 +410,9 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         Assert.assertThat(actualRowNumbers, Matchers.is(28));
     }
 
-    private Object[][] readDataWithNameReordering(final ResultSet rs, final int columnCount) throws SQLException {
+    private Object[][] readDataWithNameReordering(final ResultSet rs, final int columnCount, final List<String> nameOrders) throws SQLException {
 
-        final Object[][] values = new Object[3][columnCount];
-
-        final List<String> nameOrders = Arrays.asList("JOHNS", "SPIKE", "FREDS");
+        final Object[][] values = new Object[nameOrders.size()][columnCount];
 
         while (rs.next()) {
 

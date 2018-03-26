@@ -62,25 +62,25 @@ import org.knime.core.node.NodeSettingsWO;
 public interface DBNodeConfig {
 
     /**
-     * Save settings to the {@link NodeSettings}.
+     * Saves settings into the {@link NodeSettings}.
      *
      * @param settings the {@link NodeSettings} object
      */
     void saveSettingsTo(NodeSettingsWO settings);
 
     /**
-     * Validate settings before loading from the {@link NodeSettings}.
+     * Validates settings before loading from the {@link NodeSettings}.
      *
      * @param settings the {@link NodeSettings} object
-     * @throws InvalidSettingsException throw the {@link InvalidSettingsException} exception for invalidate settings
+     * @throws InvalidSettingsException if the settings are invalid
      */
     void validateSettings(NodeSettingsRO settings) throws InvalidSettingsException;
 
     /**
-     * Load validated settings from the {@link NodeSettings}.
+     * Loads validated settings from the {@link NodeSettings}.
      *
      * @param settings the {@link NodeSettings} object
-     * @throws InvalidSettingsException throw the {@link InvalidSettingsException} exception for invalidate settings
+     * @throws InvalidSettingsException if the settings are invalid
      */
     void loadValidatedSettingsFrom(NodeSettingsRO settings) throws InvalidSettingsException;
 

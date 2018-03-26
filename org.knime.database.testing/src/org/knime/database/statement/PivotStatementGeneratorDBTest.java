@@ -18,6 +18,7 @@
 
 package org.knime.database.statement;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.Assert.assertThat;
 import static org.knime.database.TestResources.DB_STATEMENT_GENERATION_CSV_PATH;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
@@ -105,8 +106,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 
             final List<String> groupByColumns = Collections.emptyList();
 
-            final SQLQuery metadataQuery = new SQLQuery(
-                "SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final SQLQuery metadataQuery =
+                new SQLQuery("SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
             final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
@@ -154,8 +155,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 
             final List<String> groupByColumns = Collections.emptyList();
 
-            final SQLQuery metadataQuery = new SQLQuery(
-                "SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final SQLQuery metadataQuery =
+                new SQLQuery("SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
             final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
@@ -204,8 +205,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
-            final SQLQuery metadataQuery = new SQLQuery(
-                "SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final SQLQuery metadataQuery =
+                new SQLQuery("SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
             final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
@@ -260,8 +261,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
-            final SQLQuery metadataQuery = new SQLQuery(
-                "SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final SQLQuery metadataQuery =
+                new SQLQuery("SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
             final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
@@ -292,6 +293,72 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
     }
 
     @Test
+    public void canGenerateTheRightPivotStatement_withNullValues() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DefaultDBTable table = new DefaultDBTable("dailyincome");
+            final DBColumn[] columns = {new DBColumn("vendorid", "varchar(10)", false), new DBColumn("incomeday", "varchar(10)", false),
+                new DBColumn("incomeamount", "INTEGER", false)};
+            DBTestHelper.createTable(session, table, columns);
+
+            final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "daily_income_null.csv");
+            final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            DBTestHelper.insertData(session, table, rowInput, new String[]{"vendorid", "incomeday", "incomeamount"});
+
+            final int actualRowNumbers = getValidator().queryRowNumbers("dailyincome", "");
+            Assert.assertThat(actualRowNumbers, Matchers.is(28));
+
+            final DBAgent agent = session.getAgent();
+            final DBSQLDialect dialect = agent.getDialect();
+            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
+
+            final List<String> groupByColumns = Arrays.asList("vendorid");
+
+            final SQLQuery metadataQuery =
+                new SQLQuery("SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+
+            final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
+            final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
+
+            final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
+            pivotElements.put(columnSpec, new HashSet<>(Arrays.asList("THU", "TUE", "WED", "SAT", "FRI", "SUN", "MON", null)));
+
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues.add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+
+            final PivotParameters pivotParameters =
+                new PivotParameters(query, groupByColumns, pivotElements, aggregationValues, PivotStatementGeneratorDBTest::createAggregationMethodColumnName);
+
+            final Comparator<Object[]> comparator = (o1, o2) -> {
+                if (o1[0] == null) {
+                    o1[0] = "";
+                }
+                if (o2[0] == null) {
+                    o2[0] = "";
+                }
+
+                return o1[0].toString().compareTo(o2[0].toString());
+            };
+
+            // when
+            final SQLQuery pivotQuery = dialect.dataManipulation().createPivotStatement(pivotParameters, dialectParameters);
+
+            // then
+            final Object[][] values = getValidator().executeQuery(pivotQuery.getQuery(), comparator, "vendorid", "?+AVG(incomeamount)", "THU+AVG(incomeamount)",
+                "TUE+AVG(incomeamount)", "WED+AVG(incomeamount)", "SAT+AVG(incomeamount)", "FRI+AVG(incomeamount)", "SUN+AVG(incomeamount)",
+                "MON+AVG(incomeamount)");
+
+            assertThat(values[2][0], CoreMatchers.is("JOHNS"));
+            assertThat(values[0][2], CoreMatchers.is(nullValue()));
+            assertThat(values[1][4], CoreMatchers.is(500));
+            assertThat(values[3][8], CoreMatchers.is(300));
+        }
+    }
+
+    @Test
     public void canHandleMissingPivotValue() throws Exception {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
@@ -318,8 +385,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
-            final SQLQuery metadataQuery = new SQLQuery(
-                "SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final SQLQuery metadataQuery =
+                new SQLQuery("SELECT " + dialect.delimit("incomeday", dialectParameters) + " FROM " + dialect.delimit("dailyincome", dialectParameters));
             final DBDataObject dbDataObject = agent.getDBMetaDataReader().getDBDataObject(EXECUTION_MONITOR, metadataQuery);
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();

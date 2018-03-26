@@ -79,9 +79,9 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
- * The node dialog of the database pivot node.
+ * Dialog class for database pivot node.
  *
- * @author Lara Gorini
+ * @author Mor Kalla
  */
 final class DBPivotNodeDialog extends NodeDialogPane {
 
@@ -215,9 +215,6 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         m_aggregationPanel.excludeColsChange(colToExludeAggregation);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -232,7 +229,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
             final DBAggregationFunctionProvider functionProvider =
                 new DBAggregationFunctionProvider(dbSession.getAgent().getAggregationFunctions());
 
-            m_config.loadSettingsForDialog(settings);
+            m_config.loadValidatedSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
 
             m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
@@ -255,9 +252,6 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         m_descriptionTab.add(functionProvider.getDescriptionPane(), c);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         validateSettings(settings);

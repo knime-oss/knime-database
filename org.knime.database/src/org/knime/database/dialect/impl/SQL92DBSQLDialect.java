@@ -57,6 +57,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -694,18 +695,11 @@ public class SQL92DBSQLDialect
         final String aggregationColumns = aggValues.stream().map(p -> createGroupByAggregationColumnName(tableName,
             p.getFirst(), p.getSecond(), groupByParameters, dialectParameters)).collect(Collectors.joining(", "));
 
-        StringBuilder columnBuilder = new StringBuilder(groupByColumnString);
-
-        if (!countStarColumnString.isEmpty()) {
-            columnBuilder.append(", ").append(countStarColumnString);
-        }
-
-        if (!aggregationColumns.isEmpty()) {
-            columnBuilder.append(", ").append(aggregationColumns);
-        }
+        String columns = Stream.of(groupByColumnString, countStarColumnString, aggregationColumns)
+            .filter(s -> !s.isEmpty()).collect(Collectors.joining(", "));
 
         StringBuilder builder =
-            new StringBuilder("SELECT ").append(columnBuilder.toString()).append(" FROM (").append(query).append(')');
+            new StringBuilder("SELECT ").append(columns).append(" FROM (").append(query).append(')');
         asTable(builder, null, tableName, dialectParameters);
         if (!groupByColumns.isEmpty()) {
             builder.append(" GROUP BY ");

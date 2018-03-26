@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. jan. 18. (Mor_Kalla): created
+ *   2018. jan. 18. (Mor Kalla): created
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
@@ -60,8 +60,9 @@ import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider
 import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
+ * Basic interface for UI aggregation table models.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  * @param <F> the {@link AggregationFunction} implementation that aggregation panel use
  * @param <R> the {@link AggregationFunctionRow} implementation this {@link TableModel} operates with
  */
@@ -69,12 +70,16 @@ public interface DBAggregationTableModel<F extends AggregationFunction, R extend
     extends AggregationTableModel<R> {
 
     /**
+     * Gets row indexes which are compatible with the given {@link DataType}.
+     *
      * @param type the type to check for compatibility
      * @return indices of all rows that are compatible with the given type or an empty collection if none is compatible
      */
     Collection<Integer> getCompatibleRowIndices(DataType type);
 
     /**
+     *  Gets row indexes which are not compatible with the given {@link DataType}.
+     *
      * @param type the type to check for compatibility
      * @return indices of all rows that are not compatible with the given type or an empty collection if all are
      *         compatible
@@ -82,15 +87,18 @@ public interface DBAggregationTableModel<F extends AggregationFunction, R extend
     Collection<Integer> getNotCompatibleRowIndices(DataType type);
 
     /**
+     * Gets the aggregation function.
+     *
      * @return the {@link AggregationFunctionProvider} might be <code>null</code>
-     * @since 2.11
      */
     AggregationFunctionProvider<F> getAggregationFunctionProvider();
 
     /**
+     * Sets the aggregation function.
+     *
      * @param selectedRows the rows to update
-     * @param method the {@link DBAggregationFunction} to use
+     * @param function the {@link DBAggregationFunction} to use
      */
-    void setAggregationFunction(int[] selectedRows, F method);
+    void setAggregationFunction(int[] selectedRows, F function);
 
 }

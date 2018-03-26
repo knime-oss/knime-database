@@ -48,7 +48,6 @@ package org.knime.database.node.manipulation.groupby.dialog.type;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -83,7 +82,7 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  * This class creates the aggregation column panel that allows the user to define the aggregation columns and their
  * aggregation method.
  *
- * @author Tobias Koetter, University of Konstanz
+ * @author Mor Kalla
  */
 public class DBDataTypeAggregationFunctionPanel extends
       AbstractDBAggregationPanel<DBAggregationFunction,
@@ -91,25 +90,16 @@ public class DBDataTypeAggregationFunctionPanel extends
       DBDataTypeAggregationFunctionRow,
       DataType> {
 
-    /** This field holds all columns of the input table. */
-    private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
-
     private final String m_key;
 
     private DBDataTypeAggregationFunctionRowTableCellEditor m_aggregationFunctionCellEditor;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createColumnSelectionMenu(final JPopupMenu menu) {
         createSelectColumnsBasedOnType(menu);
         addSelectAllMenuItem(menu);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Collection<DataType> getAllPresentTypes() {
         final List<DBDataTypeAggregationFunctionRow> rows = getTableModel().getRows();
@@ -117,16 +107,13 @@ public class DBDataTypeAggregationFunctionPanel extends
         return rows.stream().map(r -> r.getDataType()).collect(Collectors.toSet());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected List<DBAggregationFunction> getAggregationFunctionsForPopUpMenu() {
         return getMethodsForSelectedItems();
     }
 
     /**
-     * Constructor for class AggregationColumnPanel.
+     * Constructor for DBDataTypeAggregationFunctionPanel.
      *
      * @param key the unique settings key
      *
@@ -136,11 +123,13 @@ public class DBDataTypeAggregationFunctionPanel extends
     }
 
     /**
+     * Constructor for DBDataTypeAggregationFunctionPanel.
+     *
      * @param title the title of the border or <code>null</code> for no border
      * @param key the unique settings key
      */
     public DBDataTypeAggregationFunctionPanel(final String title, final String key) {
-        super(title, " Available data type ", new DataTypeListCellRenderer(),
+        super(title, " Available data types", new DataTypeListCellRenderer(),
             " To change multiple columns use right mouse click for context menu. ",
             new DBDataTypeAggregationFunctionTableModel());
         if (key == null) {
@@ -150,6 +139,8 @@ public class DBDataTypeAggregationFunctionPanel extends
     }
 
     /**
+     * Sets the {@link AggregationFunctionProvider} to the panel.
+     *
      * @param provider the {@link AggregationFunctionProvider}
      */
     public void setAggregationFunctionProvider(final AggregationFunctionProvider<DBAggregationFunction> provider) {
@@ -157,9 +148,6 @@ public class DBDataTypeAggregationFunctionPanel extends
         m_aggregationFunctionCellEditor.setAggregationFunctionProvider(provider);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
         columnModel.getColumn(0).setCellRenderer(
@@ -182,15 +170,19 @@ public class DBDataTypeAggregationFunctionPanel extends
     }
 
     /**
-     * @param settings the settings object to write to
+     * Saves the settings.
+     *
+     * @param settings the {@link NodeSettingsWO} object to write to
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
         DBDataTypeAggregationFunctionRow.saveFunctions(settings, m_key, getTableModel().getRows());
     }
 
     /**
-     * @param settings the settings to read from
-     * @param functionProvider
+     * Loads the settings.
+     *
+     * @param settings the {@link NodeSettingsRO} to read from
+     * @param functionProvider the {@link DBAggregationFunctionProvider} to get aggregation function
      * @param spec initializes the component
      * @throws InvalidSettingsException if the settings are invalid
      */
@@ -200,9 +192,6 @@ public class DBDataTypeAggregationFunctionPanel extends
         initialize(spec, DBDataTypeAggregationFunctionRow.loadFunctions(settings, m_key, functionProvider, spec));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() throws InvalidSettingsException {
         final List<DBDataTypeAggregationFunctionRow> rows = getTableModel().getRows();
@@ -228,14 +217,12 @@ public class DBDataTypeAggregationFunctionPanel extends
      * @param colAggrs the {@link List} of {@link DBDataTypeAggregationFunctionRow}s that are initially used
      */
     public void initialize(final DataTableSpec spec, final List<DBDataTypeAggregationFunctionRow> colAggrs) {
-        m_avAggrColSpecs.clear();
-
         final List<DataType> listElements = getTypeList(spec);
         initialize(listElements, colAggrs, spec);
     }
 
     /**
-     * @param spec
+     * @param spec the {@link DataTableSpec} that contains columns
      * @return the {@link List} of {@link DataType}s the user can choose from
      */
     private List<DataType> getTypeList(final DataTableSpec spec) {
@@ -267,9 +254,6 @@ public class DBDataTypeAggregationFunctionPanel extends
         return list;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DBDataTypeAggregationFunctionRow createRow(final DataType type) {
         AggregationFunctionProvider<DBAggregationFunction> provider = getTableModel().getAggregationFunctionProvider();

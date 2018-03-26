@@ -42,9 +42,6 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
- *
- * History
- *   20.08.2014 (koetter): created
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
@@ -60,8 +57,9 @@ import org.knime.database.function.aggregation.InvalidAggregationFunction;
 import org.knime.database.function.aggregation.impl.InvalidDBAggregationFunction;
 
 /**
+ * Abstract class for UI rows.
  *
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
+ * @author Mor Kalla
  * @param <F> the {@link DBAggregationFunction}
  */
 public abstract class AbstractDBAggregationFunctionRow<F extends DBAggregationFunction>
@@ -76,6 +74,8 @@ public abstract class AbstractDBAggregationFunctionRow<F extends DBAggregationFu
     private boolean m_valid = true;
 
     /**
+     * Constructor for AbstractDBAggregationFunctionRow.
+     *
      * @param function the {@link DBAggregationFunction} to use
      *
      */
@@ -83,63 +83,47 @@ public abstract class AbstractDBAggregationFunctionRow<F extends DBAggregationFu
         m_function = function;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public F getFunction() {
         return m_function;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isValid() {
         return m_valid;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setValid(final boolean valid) {
         m_valid = valid;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean supportsMissingValueOption() {
         return false;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean inclMissingCells() {
         return false;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setInclMissingCells(final boolean inclMissingCells) {
         // nothing to do
     }
 
     /**
-     * @param cfg {@link NodeSettingsWO} to write to
+     * Saves the given function to the given settings.
+     *
+     * @param settings {@link NodeSettingsWO} to write to
      * @param function the {@link AggregationFunction} to save
      */
-    public static void saveFunction(final NodeSettingsWO cfg, final AggregationFunction function) {
-        cfg.addString(CNFG_AGGR_COL_SECTION, function.getId());
+    public static void saveFunction(final NodeSettingsWO settings, final AggregationFunction function) {
+        settings.addString(CNFG_AGGR_COL_SECTION, function.getId());
         if (function.hasOptionalSettings()) {
             try {
-                final NodeSettingsWO subConfig = cfg.addNodeSettings("functionSettings");
+                final NodeSettingsWO subConfig = settings.addNodeSettings("functionSettings");
                 function.saveSettingsTo(subConfig);
             } catch (Exception e) {
                 LOGGER.error("Exception while saving settings for aggreation function '" + function.getId()
@@ -149,16 +133,18 @@ public abstract class AbstractDBAggregationFunctionRow<F extends DBAggregationFu
     }
 
     /**
-     * @param tableSpec optional input {@link DataTableSpec}
-     * @param functionProvider the {@link DBAggregationFunctionProvider}
-     * @param cfg {@link NodeSettingsRO} to read from
-     * @return the {@link DBAggregationFunction}
+     *  Loads the function based on the given settings.
+     *
+     * @param tableSpec the optional input {@link DataTableSpec}
+     * @param functionProvider the {@link DBAggregationFunctionProvider} to get aggregation function
+     * @param settings the {@link NodeSettingsRO} to read from
+     * @return the {@link DBAggregationFunction} from settings
      * @throws InvalidSettingsException if the settings of the function are invalid
      */
     public static DBAggregationFunction loadFunction(final DataTableSpec tableSpec,
-        final DBAggregationFunctionProvider functionProvider, final NodeSettingsRO cfg)
+        final DBAggregationFunctionProvider functionProvider, final NodeSettingsRO settings)
         throws InvalidSettingsException {
-        final String functionId = cfg.getString(CNFG_AGGR_COL_SECTION);
+        final String functionId = settings.getString(CNFG_AGGR_COL_SECTION);
         DBAggregationFunction function = functionProvider.getFunction(functionId);
         if (function instanceof InvalidAggregationFunction) {
             final String errMsg = "Exception while loading database aggregation functions. "
@@ -167,7 +153,7 @@ public abstract class AbstractDBAggregationFunctionRow<F extends DBAggregationFu
         } else {
             if (function.hasOptionalSettings()) {
                 try {
-                    final NodeSettingsRO subSettings = cfg.getNodeSettings("functionSettings");
+                    final NodeSettingsRO subSettings = settings.getNodeSettings("functionSettings");
                     if (tableSpec != null) {
                         //this method is called from the dialog
                         function.loadSettingsFrom(subSettings, tableSpec);

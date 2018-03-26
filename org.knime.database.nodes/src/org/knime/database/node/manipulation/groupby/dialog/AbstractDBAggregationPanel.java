@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. jan. 17. (Mor_Kalla): created
+ *   2018. jan. 17. (Mor Kalla): created
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
@@ -69,8 +69,9 @@ import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider
 import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
+ * Abstract class for UI aggregation panels.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  * @param <F> the {@link AggregationFunction} the row contains
  * @param <T> the {@link AggregationTableModel} implementation to work with
  * @param <R> the {@link AggregationFunctionRow} implementation to work with
@@ -85,20 +86,19 @@ public abstract class AbstractDBAggregationPanel<F extends AggregationFunction,
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBAggregationPanel.class);
 
     /**
-     * @param title
-     * @param listTitle
-     * @param cellRenderer
-     * @param tableTitle
-     * @param tableModel
+     * Constructor for AbstractDBAggregationPanel.
+     *
+     * @param title the title for the panel
+     * @param listTitle the title for list from which the user can choose
+     * @param cellRenderer the {@link ListCellRenderer}
+     * @param tableTitle the title of the table
+     * @param tableModel the table model that extends {@link DBAggregationTableModel}
      */
     protected AbstractDBAggregationPanel(final String title, final String listTitle,
         final ListCellRenderer<? super L> cellRenderer, final String tableTitle, final T tableModel) {
         super(title, listTitle, cellRenderer, tableTitle, tableModel);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected JPopupMenu createTablePopupMenu() {
         final JPopupMenu menu = new JPopupMenu();
@@ -114,15 +114,18 @@ public abstract class AbstractDBAggregationPanel<F extends AggregationFunction,
     }
 
     /**
-     * Adds the column selection section to the given menu. This section allows the user to select all rows that are
-     * compatible to the chosen data type at once.
+     * Defines what should be in the given menu.
      *
-     * @param menu the menu to append the column selection section
+     * @param menu the {@link JPopupMenu} to append the column selection section
      */
     protected abstract void createColumnSelectionMenu(JPopupMenu menu);
 
     /**
-     * @param menu
+     * Adds the type selection to the given menu.
+     * <p>
+     * This section allows the user to select all rows that are compatible to the chosen data type at once.
+     *
+     * @param menu the {@link JPopupMenu} to append sub menus
      */
     protected void createSelectColumnsBasedOnType(final JPopupMenu menu) {
         final Collection<DataType> existingTypes = getAllPresentTypes();
@@ -186,7 +189,9 @@ public abstract class AbstractDBAggregationPanel<F extends AggregationFunction,
     }
 
     /**
-     * @param menu where to add menu item
+     * Adds select all menu item to the given menu.
+     *
+     * @param menu the {@link JPopupMenu} to add select all menu item
      */
     protected void addSelectAllMenuItem(final JPopupMenu menu) {
         final JMenuItem selectAll = new JMenuItem("Select all columns");
@@ -195,15 +200,18 @@ public abstract class AbstractDBAggregationPanel<F extends AggregationFunction,
     }
 
     /**
+     * Gets all data types with at least one row in the table.
+     *
      * @return all {@link DataType}s with at least one row in the table
      */
     protected abstract Collection<DataType> getAllPresentTypes();
 
     /**
-     * Adds the aggregation method section to the given menu. This section allows the user to set an aggregation method
-     * for all selected columns.
+     * Adds the aggregation method section to the given menu.
+     * <p>
+     * This section allows the user to set an aggregation method for all selected columns.
      *
-     * @param menu the menu to append the aggregation section
+     * @param menu the {@link JPopupMenu} to append the aggregation section
      */
     protected void createAggregationSection(final JPopupMenu menu) {
         if (getSelectedRows().length <= 0) {
@@ -224,6 +232,8 @@ public abstract class AbstractDBAggregationPanel<F extends AggregationFunction,
     }
 
     /**
+     * Gets the aggregation function list.
+     *
      * @return the aggregation function list for pop up menu
      */
     protected abstract List<DBAggregationFunction> getAggregationFunctionsForPopUpMenu();
@@ -250,9 +260,9 @@ public abstract class AbstractDBAggregationPanel<F extends AggregationFunction,
     }
 
     /**
-     * Selects all rows that are compatible with the given type.
+     * Selects all rows that are compatible with the given data type.
      *
-     * @param type the type to check for compatibility
+     * @param type the {@link DataType} to check for compatibility
      */
     protected void selectCompatibleRows(final DataType type) {
         final Collection<Integer> idxs = getTableModel().getCompatibleRowIndices(type);

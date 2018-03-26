@@ -68,7 +68,6 @@ import org.knime.base.data.aggregation.dialogutil.AggregationFunctionAndRowTable
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer;
 import org.knime.base.data.aggregation.dialogutil.AggregationFunctionRowTableCellRenderer.ValueRenderer;
 import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
-import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.StringCell;
@@ -82,58 +81,40 @@ import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregation
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
- * This class creates the aggregation column panel that allows the user to define the aggregation columns and their
- * aggregation method.
+ * This class creates the pattern based aggregation column panel that allows the user to define the aggregation columns
+ * and their aggregation method.
  *
- * @author Tobias Koetter, University of Konstanz
+ * @author Mor Kalla
  */
 public class DBPatternAggregationFunctionPanel extends
     AbstractDBAggregationPanel<DBAggregationFunction,
     DBPatternAggregationFunctionTableModel,
     DBPatternAggregationFunctionRow, String> {
 
-    /** This field holds all columns of the input table. */
-    private final List<DataColumnSpec> m_avAggrColSpecs = new LinkedList<>();
-
     private final String m_key;
 
     private DBPatternAggregationFunctionRowTableCellEditor m_aggregationFunctionCellEditor;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createColumnSelectionMenu(final JPopupMenu menu) {
         addSelectAllMenuItem(menu);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Collection<DataType> getAllPresentTypes() {
         throw new UnsupportedOperationException();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected List<DBAggregationFunction> getAggregationFunctionsForPopUpMenu() {
         return getTableModel().getAggregationFunctionProvider().getFunctions(true);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Component createListComponent(final String title) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Component createButtonComponent() {
         final JButton addRegexButton = new JButton("Add");
@@ -196,16 +177,17 @@ public class DBPatternAggregationFunctionPanel extends
     }
 
     /**
-     * Constructor for class AggregationColumnPanel.
+     * Constructor for DBPatternAggregationFunctionPanel.
      *
      * @param key the unique settings key
-     *
      */
     public DBPatternAggregationFunctionPanel(final String key) {
         this(" Aggregation settings ", key);
     }
 
     /**
+     * Constructor for DBPatternAggregationFunctionPanel.
+     *
      * @param title the title of the border or <code>null</code> for no border
      * @param key the unique settings key
      */
@@ -221,6 +203,8 @@ public class DBPatternAggregationFunctionPanel extends
     }
 
     /**
+     * Sets the {@link AggregationFunctionProvider} to the panel.
+     *
      * @param provider the {@link AggregationFunctionProvider}
      */
     public void setAggregationFunctionProvider(final AggregationFunctionProvider<DBAggregationFunction> provider) {
@@ -228,9 +212,6 @@ public class DBPatternAggregationFunctionPanel extends
         m_aggregationFunctionCellEditor.setAggregationFunctionProvider(provider);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
         columnModel.getColumn(0).setCellRenderer(
@@ -265,15 +246,19 @@ public class DBPatternAggregationFunctionPanel extends
     }
 
     /**
-     * @param settings the settings object to write to
+     * Saves the settings.
+     *
+     * @param settings the {@link NodeSettingsWO} object to write to
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
         DBPatternAggregationFunctionRow.saveFunctions(settings, m_key, getTableModel().getRows());
     }
 
     /**
-     * @param settings the settings to read from
-     * @param functionProvider
+     *  Loads the settings.
+     *
+     * @param settings the {@link NodeSettingsRO} to read from
+     * @param functionProvider the {@link DBAggregationFunctionProvider} to get aggregation function
      * @param spec initializes the component
      * @throws InvalidSettingsException if the settings are invalid
      */
@@ -283,9 +268,6 @@ public class DBPatternAggregationFunctionPanel extends
         initialize(spec, DBPatternAggregationFunctionRow.loadFunctions(settings, m_key, functionProvider, spec));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() throws InvalidSettingsException {
         final List<DBPatternAggregationFunctionRow> rows = getTableModel().getRows();
@@ -311,7 +293,6 @@ public class DBPatternAggregationFunctionPanel extends
      * @param colAggrs the {@link List} of {@link DBPatternAggregationFunctionRow}s that are initially used
      */
     public void initialize(final DataTableSpec spec, final List<DBPatternAggregationFunctionRow> colAggrs) {
-        m_avAggrColSpecs.clear();
         //remove all invalid column aggregator
         final List<DBPatternAggregationFunctionRow> colAggrs2Use = new ArrayList<>(colAggrs.size());
         for (final DBPatternAggregationFunctionRow colAggr : colAggrs) {
@@ -322,9 +303,6 @@ public class DBPatternAggregationFunctionPanel extends
         initialize(Collections.emptyList(), colAggrs2Use, spec);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DBPatternAggregationFunctionRow createRow(final String pattern) {
         final AggregationFunctionProvider<DBAggregationFunction> provider =

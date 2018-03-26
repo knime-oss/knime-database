@@ -42,9 +42,6 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
- *
- * History
- *   22.08.2014 (koetter): created
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
@@ -61,33 +58,32 @@ import javax.swing.ScrollPaneConstants;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
+import org.knime.database.agent.DBAgent;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.function.aggregation.impl.DBAggregationFunctionLabelComparator;
 
 /**
+ * Class for connect {@link DBAggregationFunctionSet} and UI panels.
  *
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
+ * @author Mor Kalla
  */
 public class DBAggregationFunctionProvider implements AggregationFunctionProvider<DBAggregationFunction> {
 
     private final DBAggregationFunctionSet m_aggregationFunctions;
 
     /**
-     * @param aggregationFunctions
+     * Constructor for DBAggregationFunctionProvider.
+     *
+     * @param aggregationFunctions the {@link DBAggregationFunctionSet} from {@link DBAgent}.
      */
     public DBAggregationFunctionProvider(final DBAggregationFunctionSet aggregationFunctions) {
         m_aggregationFunctions = aggregationFunctions;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<DBAggregationFunction> getCompatibleFunctions(final DataType type, final boolean sorted) {
-        final Collection<DBAggregationFunction> aggregationFunctions =
-            m_aggregationFunctions.getFunctions();
+        final Collection<DBAggregationFunction> aggregationFunctions = m_aggregationFunctions.getFunctions();
         final List<DBAggregationFunction> compatible = new ArrayList<>(aggregationFunctions.size());
         for (DBAggregationFunction function : aggregationFunctions) {
             if (type == null || function.isCompatible(type)) {
@@ -108,9 +104,6 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
         return m_aggregationFunctions.getFunction(id);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBAggregationFunction getDefaultFunction(final DataType type) {
         for (DBAggregationFunction function : m_aggregationFunctions.getFunctions()) {
@@ -121,17 +114,11 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<DBAggregationFunction> getFunctions(final boolean sorted) {
         return getCompatibleFunctions(null, sorted);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public JComponent getDescriptionPane() {
         final StringBuilder buf = getHTMLDescription();

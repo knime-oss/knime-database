@@ -95,7 +95,9 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
+ * Node model class for database group by node.
+ *
+ * @author Mor Kalla
  */
 final class DBGroupByNodeModel extends DBNodeModel {
 
@@ -114,15 +116,12 @@ final class DBGroupByNodeModel extends DBNodeModel {
     private NodeSettings m_settings = null;
 
     /**
-     * Creates a new database group by.
+     * Constructor for DBGroupByNodeModel.
      */
     DBGroupByNodeModel() {
         super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
@@ -165,9 +164,6 @@ final class DBGroupByNodeModel extends DBNodeModel {
         return new PortObjectSpec[]{resultSpec};
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
@@ -285,7 +281,9 @@ final class DBGroupByNodeModel extends DBNodeModel {
             validateRow(dataTableSpec, row, columnName);
             final DataType type = row.getFunction().getType(dataTableSpec.getColumnSpec(columnName).getType());
             columnName = createGroupByColumnName(row.getColumnSpec().getName(), row.getFunction(), columnNamePolicy);
-            columnName = DataTableSpec.getUniqueColumnName(spec, columnName);
+            if (spec != null) {
+                columnName = DataTableSpec.getUniqueColumnName(spec, columnName);
+            }
             spec = addNewColumnToTableSpec(spec, columnName, type);
         }
 
@@ -332,32 +330,23 @@ final class DBGroupByNodeModel extends DBNodeModel {
         return new DefaultDBColumn(columnName, sqlType, sqlType.toString());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         if (m_settings != null) {
             m_settings.copyTo(settings);
         } else {
-            m_config.saveSettings(settings);
+            m_config.saveSettingsTo(settings);
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadSettings(settings);
+        m_config.loadValidatedSettingsFrom(settings);
         m_settings = new NodeSettings("copy");
         settings.copyTo(m_settings);
     }

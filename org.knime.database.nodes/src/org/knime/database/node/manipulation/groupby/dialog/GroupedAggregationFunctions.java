@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. jan. 16. (Mor_Kalla): created
+ *   2018. jan. 16. (Mor Kalla): created
  */
 package org.knime.database.node.manipulation.groupby.dialog;
 
@@ -66,19 +66,15 @@ import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggr
 import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionRow;
 
 /**
+ * This class gets aggregation functions for group by node based on {@link GroupByUIAggregationFunctionParameters}.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class GroupedAggregationFunctions {
 
     /**
+     *  Gets the {@link GroupedAggregationFunctionsResult} based on {@link GroupByUIAggregationFunctionParameters}.
      *
-     */
-    public GroupedAggregationFunctions() {
-
-    }
-
-    /**
      * @param tableSpec
      * @param settings based on parameters from group by node UI
      * @return the different aggregation functions
@@ -209,9 +205,9 @@ public class GroupedAggregationFunctions {
     }
 
     /**
-     * container class for result
+     * Container class for result.
      *
-     * @author Mor_Kalla
+     * @author Mor Kalla
      */
     public static class GroupedAggregationFunctionsResult {
 

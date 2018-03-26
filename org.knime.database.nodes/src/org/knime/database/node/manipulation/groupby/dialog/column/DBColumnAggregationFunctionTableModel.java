@@ -58,7 +58,7 @@ import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregation
 /**
  * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.
  *
- * @author Tobias Koetter, University of Konstanz
+ * @author Mor Kalla
  */
 public class DBColumnAggregationFunctionTableModel
     extends AbstractDBAggregationTableModel<DBAggregationFunction, DBColumnAggregationFunctionRow> {
@@ -66,14 +66,14 @@ public class DBColumnAggregationFunctionTableModel
     private static final long serialVersionUID = 1L;
 
     /**
-     * Constructor.
+     * Constructor for DBColumnAggregationFunctionTableModel.
      */
     public DBColumnAggregationFunctionTableModel() {
         this(null);
     }
 
     /**
-     * Constructor for class AggregationColumnTableModel.
+     * Constructor for DBColumnAggregationFunctionTableModel.
      *
      * @param provider {@link AggregationFunctionProvider}
      */
@@ -83,18 +83,12 @@ public class DBColumnAggregationFunctionTableModel
             provider);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean isCompatible(final int row, final DataType type) {
         final DBColumnAggregationFunctionRow colAggr = getRow(row);
         return type.isASuperTypeOf(colAggr.getColumnSpec().getType());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setValue(final Object aValue, final int rowIdx, final int columnIdx) {
         if (aValue == null) {
@@ -107,26 +101,22 @@ public class DBColumnAggregationFunctionTableModel
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Object getValueAtRow(final int row, final int columnIndex) {
         return getRow(row);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void setAggregationFunction(final int[] selectedRows, final DBAggregationFunction method) {
+    public void setAggregationFunction(final int[] selectedRows, final DBAggregationFunction function) {
         for (final int row : selectedRows) {
-            updateFunction(row, method);
+            updateFunction(row, function);
         }
     }
 
     /**
-     * @param row the row to update
+     * Sets the given aggregation function row to a selected row.
+     *
+     * @param row the row's index to update
      * @param function the {@link DBColumnAggregationFunctionRow} to use
      */
     private void updateFunction(final int row, final AggregationFunction function) {
@@ -144,31 +134,17 @@ public class DBColumnAggregationFunctionTableModel
         updateRow(row, newRow);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean isEditable(final int row, final int columnIdx) {
-        switch (columnIdx) {
-            case 1:
-                return true;
-            default:
-                return false;
-        }
+        return columnIdx == 1;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void toggleMissingCellOption(final int row) {
         final AggregationFunctionRow<DBAggregationFunction> funcRow = getRow(row);
         funcRow.setInclMissingCells(!funcRow.inclMissingCells());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void updateInclMissing(final int row, final boolean inclMissingVals) {
         final AggregationFunctionRow<DBAggregationFunction> funcRow = getRow(row);

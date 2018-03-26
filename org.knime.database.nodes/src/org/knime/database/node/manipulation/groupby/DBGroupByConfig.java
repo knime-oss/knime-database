@@ -44,23 +44,26 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. jan. 3. (Mor_Kalla): created
+ *   2018. jan. 3. (Mor Kalla): created
  */
 package org.knime.database.node.manipulation.groupby;
 
 import org.knime.base.node.preproc.groupby.ColumnNamePolicy;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
+import org.knime.database.node.DBNodeConfig;
 
 /**
+ * Configuration class for database group by node.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
-public class DBGroupByConfig {
+public class DBGroupByConfig implements DBNodeConfig {
 
     /**
      * Config key for the add count star option.
@@ -138,10 +141,7 @@ public class DBGroupByConfig {
         return m_countStarColName;
     }
 
-    /**
-     * @param settings
-     * @throws InvalidSettingsException
-     */
+    @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_groupByCols.validateSettings(settings);
         final boolean addCountStar =
@@ -159,8 +159,10 @@ public class DBGroupByConfig {
     }
 
     /**
-     * @param settings
-     * @throws InvalidSettingsException
+     * Validates settings before loading from the {@link NodeSettingsWO} for the dialog.
+     *
+     * @param settings the {@link NodeSettingsWO} object
+     * @throws InvalidSettingsException if the settings are invalid
      */
     public void validateSettingsForDialog(final NodeSettingsWO settings) throws InvalidSettingsException {
         final ColumnNamePolicy columnNamePolicy = ColumnNamePolicy.getPolicy4Label(m_columnNamePolicy.getStringValue());
@@ -169,16 +171,16 @@ public class DBGroupByConfig {
         }
     }
 
-    /**
-     * @param settings
-     */
-    public void saveSettings(final NodeSettingsWO settings) {
+    @Override
+    public void saveSettingsTo(final NodeSettingsWO settings) {
         m_groupByCols.saveSettingsTo(settings);
         saveSettingsForDialog(settings);
     }
 
     /**
-     * @param settings
+     * Saves settings into the {@link NodeSettingsWO} for the dialog.
+     *
+     * @param settings the {@link NodeSettingsWO} object
      */
     public void saveSettingsForDialog(final NodeSettingsWO settings) {
         m_columnNamePolicy.saveSettingsTo(settings);
@@ -186,20 +188,19 @@ public class DBGroupByConfig {
         m_countStarColName.saveSettingsTo(settings);
     }
 
-    /**
-     * @param settings
-     * @throws InvalidSettingsException
-     */
-    public void loadSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+    @Override
+    public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_groupByCols.loadSettingsFrom(settings);
-        loadSettingsForDialog(settings);
+        loadValidatedSettingsForDialog(settings);
     }
 
     /**
-     * @param settings
-     * @throws InvalidSettingsException
+     * Loads validated settings from {@link NodeSettingsRO} for the dialog.
+     *
+     * @param settings the {@link NodeSettings} object
+     * @throws InvalidSettingsException if the settings are invalid
      */
-    public void loadSettingsForDialog(final NodeSettingsRO settings) throws InvalidSettingsException {
+    public void loadValidatedSettingsForDialog(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_addCountStar.loadSettingsFrom(settings);
         m_countStarColName.loadSettingsFrom(settings);
         m_columnNamePolicy.loadSettingsFrom(settings);

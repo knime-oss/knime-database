@@ -49,7 +49,6 @@ import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
-import java.util.List;
 import java.util.Set;
 
 import javax.swing.BorderFactory;
@@ -87,9 +86,9 @@ import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggreg
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
- * The node dialog of the group by node.
+ * Dialog class for database group by node.
  *
- * @author Tobias Koetter, University of Konstanz
+ * @author Mor Kalla
  */
 final class DBGroupByNodeDialog extends NodeDialogPane {
 
@@ -115,7 +114,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
     private final JPanel m_descriptionTab = new JPanel(new GridBagLayout());
 
     /**
-     * Constructor for class GroupByNodeDialog.
+     * Constructor for class DBGroupByNodeDialog.
      */
     DBGroupByNodeDialog() {
 
@@ -190,12 +189,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         m_groupCol.setExcludeTitle(" Available column(s) ");
         //we are only interested in showing the invalid include columns
         m_groupCol.setShowInvalidIncludeColumns(true);
-        groupByCols.addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(final ChangeEvent e) {
-                changeColumnsInAggregation();
-            }
-        });
+        groupByCols.addChangeListener(e -> changeColumnsInAggregation());
         final JPanel groupColPanel = m_groupCol.getComponentPanel();
         groupColPanel.setLayout(new GridLayout(1, 1));
         groupColPanel
@@ -231,21 +225,9 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
      * Synchronizes the available aggregation column list and the selected group columns.
      */
     private void changeColumnsInAggregation() {
-        excludeColumns(m_config.getGroupByCols().getIncludeList());
+        m_aggregationPanel.excludeColsChange(m_config.getGroupByCols().getIncludeList());
     }
 
-    /**
-     * Synchronizes the available aggregation column list and the selected columns.
-     *
-     * @param columns the column that are changed and need to be excluded from the aggregation list
-     */
-    private void excludeColumns(final List<String> columns) {
-        m_aggregationPanel.excludeColsChange(columns);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -259,7 +241,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
             final DBAggregationFunctionProvider functionProvider =
                 new DBAggregationFunctionProvider(dbspec.getDBSession().getAgent().getAggregationFunctions());
 
-            m_config.loadSettingsForDialog(settings);
+            m_config.loadValidatedSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
             m_patternPanel.loadSettingsFrom(settings, functionProvider, spec);
             m_typePanel.loadSettingsFrom(settings, functionProvider, spec);
@@ -282,9 +264,6 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         m_descriptionTab.add(functionProvider.getDescriptionPane(), c);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         validateSettings(settings);

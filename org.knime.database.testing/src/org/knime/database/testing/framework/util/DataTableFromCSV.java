@@ -28,6 +28,7 @@ import org.knime.core.data.DataCellFactory.FromSimpleString;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.data.MissingCell;
 import org.knime.core.data.def.BooleanCell;
 import org.knime.core.data.def.BooleanCell.BooleanCellFactory;
 import org.knime.core.data.def.DefaultRow;
@@ -88,7 +89,7 @@ public final class DataTableFromCSV {
             while ((data = reader.readNext()) != null) {
                 final DataCell[] dataCells = new DataCell[data.length];
                 for (int i = 0; i < data.length; i++) {
-                    dataCells[i] = cellFactories[i].createCell(data[i]);
+                    dataCells[i] = "null".equals(data[i]) ? new MissingCell(null) : cellFactories[i].createCell(data[i]);
                 }
                 dataRowList.add(new DefaultRow(cnt.toString(), dataCells));
                 cnt++;

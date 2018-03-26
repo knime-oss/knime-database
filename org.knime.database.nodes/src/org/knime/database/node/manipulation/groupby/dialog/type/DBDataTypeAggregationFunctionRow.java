@@ -42,9 +42,6 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
- *
- * History
- *   20.08.2014 (koetter): created
  */
 package org.knime.database.node.manipulation.groupby.dialog.type;
 
@@ -63,8 +60,9 @@ import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregation
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 
 /**
+ * This class represent a row from the type based panel.
  *
- * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
+ * @author Mor Kalla
  */
 public class DBDataTypeAggregationFunctionRow extends AbstractDBAggregationFunctionRow<DBAggregationFunction> {
 
@@ -73,9 +71,10 @@ public class DBDataTypeAggregationFunctionRow extends AbstractDBAggregationFunct
     private final DataType m_type;
 
     /**
+     * Constructor for DBDataTypeAggregationFunctionRow.
+     *
      * @param type the {@link DataType} of the column to aggregate
      * @param function the {@link DBAggregationFunction} to use
-     *
      */
     public DBDataTypeAggregationFunctionRow(final DataType type, final DBAggregationFunction function) {
         super(function);
@@ -90,6 +89,8 @@ public class DBDataTypeAggregationFunctionRow extends AbstractDBAggregationFunct
     }
 
     /**
+     *  Checks if the given {@link DataType} is compatible with the type inside the row.
+     *
      * @param dataType {@link DataType} to check
      * @return <code>true</code> if the given {@link DataType} is compatible to the user selected {@link DataType} of
      *         this aggregator
@@ -99,6 +100,8 @@ public class DBDataTypeAggregationFunctionRow extends AbstractDBAggregationFunct
     }
 
     /**
+     * Saves the aggregation functions.
+     *
      * @param settings {@link NodeSettingsWO}
      * @param key the config key
      * @param rows the {@link DBDataTypeAggregationFunctionRow}s to save
@@ -128,7 +131,7 @@ public class DBDataTypeAggregationFunctionRow extends AbstractDBAggregationFunct
      *
      * @param settings {@link NodeSettingsRO}
      * @param key the config key
-     * @param functionProvider the {@link DBAggregationFunctionProvider}
+     * @param functionProvider the {@link DBAggregationFunctionProvider} to get aggregation function
      * @param tableSpec the input {@link DataTableSpec}
      * @return {@link List} of {@link DBDataTypeAggregationFunctionRow}s
      * @throws InvalidSettingsException if the settings are invalid

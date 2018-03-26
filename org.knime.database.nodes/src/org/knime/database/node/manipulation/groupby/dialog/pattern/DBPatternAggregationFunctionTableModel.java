@@ -65,7 +65,7 @@ import org.knime.database.node.manipulation.groupby.dialog.AbstractDBAggregation
 /**
  * This {@link DefaultTableModel} holds all aggregation columns and their aggregation method.
  *
- * @author Tobias Koetter, University of Konstanz
+ * @author Mor Kalla
  */
 public class DBPatternAggregationFunctionTableModel
     extends AbstractDBAggregationTableModel<DBAggregationFunction, DBPatternAggregationFunctionRow> {
@@ -82,7 +82,7 @@ public class DBPatternAggregationFunctionTableModel
     }
 
     /**
-     * Constructor for class AggregationColumnTableModel.
+     * Constructor for DBPatternAggregationFunctionTableModel.
      *
      * @param provider {@link AggregationFunctionProvider}
      */
@@ -92,18 +92,12 @@ public class DBPatternAggregationFunctionTableModel
             false, provider);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean isCompatible(final int row, final DataType type) {
         final AggregationFunctionRow<?> colAggr = getRow(row);
         return colAggr.getFunction().isCompatible(type);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setValue(final Object aValue, final int rowIdx, final int columnIdx) {
         if (aValue == null) {
@@ -122,33 +116,21 @@ public class DBPatternAggregationFunctionTableModel
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Object getValueAtRow(final int rowIdx, final int columnIndex) {
         final DBPatternAggregationFunctionRow row = getRow(rowIdx);
-        switch (columnIndex) {
-            case 0:
-                return row;
-            case 1:
-                return Boolean.valueOf(row.isRegex());
-            case 2:
-                return row;
-
-            default:
-                break;
+        if (columnIndex == 0 || columnIndex == 2) {
+            return row;
+        } else if (columnIndex == 1) {
+            return row.isRegex();
         }
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void setAggregationFunction(final int[] selectedRows, final DBAggregationFunction method) {
+    public void setAggregationFunction(final int[] selectedRows, final DBAggregationFunction function) {
         for (final int row : selectedRows) {
-            updateFunction(row, method);
+            updateFunction(row, function);
         }
     }
 
@@ -201,9 +183,6 @@ public class DBPatternAggregationFunctionTableModel
         updateRow(row, regexAggregator);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCellEditable(final int row, final int columnIdx) {
         final DBPatternAggregationFunctionRow operator = getRow(row);
@@ -214,35 +193,17 @@ public class DBPatternAggregationFunctionTableModel
         return super.isCellEditable(row, columnIdx);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean isEditable(final int row, final int columnIdx) {
-        switch (columnIdx) {
-            case 0:
-                return true;
-            case 1:
-                return true;
-            case 2:
-                return true;
-            default:
-                return false;
-        }
+        return columnIdx <= 2;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void toggleMissingCellOption(final int row) {
         final AggregationFunctionRow<DBAggregationFunction> funcRow = getRow(row);
         funcRow.setInclMissingCells(!funcRow.inclMissingCells());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void updateInclMissing(final int row, final boolean inclMissingVals) {
         final AggregationFunctionRow<DBAggregationFunction> funcRow = getRow(row);
@@ -250,6 +211,8 @@ public class DBPatternAggregationFunctionTableModel
     }
 
     /**
+     * Sets the root panel.
+     *
      * @param panel the {@link JPanel} this model is used in
      */
     public void setRootPanel(final JPanel panel) {

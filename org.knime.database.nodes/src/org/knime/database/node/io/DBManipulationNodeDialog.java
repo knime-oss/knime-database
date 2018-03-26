@@ -140,7 +140,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         if (m_config.isSetColumnsAllowed()) {
             m_setColumnsPanel = new DataColumnSpecFilterPanel();
             final JPanel setColumnPanel = new JPanel(new GridLayout(1, 1));
-            m_setColumnsPanel.setBorder(BorderFactory.createTitledBorder(" Select SET Columns "));
+            m_setColumnsPanel.setBorder(BorderFactory.createTitledBorder(
+                " Select the columns to " + typeName.toLowerCase() + " (SET in SQL) "));
             setColumnPanel.add(m_setColumnsPanel);
 
             c.gridy++;
@@ -150,7 +151,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         if (m_config.isWhereColumnsAllowed()) {
             m_whereColumnsPanel = new DataColumnSpecFilterPanel();
             final JPanel whereColumnPanel = new JPanel(new GridLayout(1, 1));
-            m_whereColumnsPanel.setBorder(BorderFactory.createTitledBorder(" Select WHERE Columns "));
+            m_whereColumnsPanel.setBorder(BorderFactory.createTitledBorder(
+                " Select identification columns (WHERE in SQL) "));
             whereColumnPanel.add(m_whereColumnsPanel);
 
             c.gridy++;

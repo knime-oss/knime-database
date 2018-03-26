@@ -11,47 +11,28 @@
 
     <fullDescription>
         <intro>
-            Merges the data rows in the database with the data values
+            <a href="https://en.wikipedia.org/wiki/Merge_(SQL)">Merges</a> the data rows in the database with the data values
             from the input tables.
-            All selected column names need to
-            exactly match the column names from
-            the database.
-            The WHERE
-            column values need to match the row to merge; whereas the
-            SET
-            column values
+            All selected column names need to exactly match the column names from the database.
+            The WHERE column values need to match the row to merge; whereas the SET column values
             are replaced by the input row values.
-            If no
-            rows was updated, for insert the node will use all SET and
-            WHERE columns.
+            If no matching rows are found, the node performs an insert.
             <br />
             The output table contains two additional columns if Append
-            merge statuses checkbox is checked.
-            The first extra columns
-            is the number of rows affected by the MERGE
-            statement.
-            A
-            number greater than or equal to zero -- indicates that the
-            command
-            was processed successfully and is
-            an update count
-            giving the number of rows in the database that were
-            affected
-            by the command's execution
-            A value of -2 -- indicates that
-            the command was processed successfully
-            but that the number of
-            rows affected
-            is unknown. The second column shows a warning
-            message,
-            if any.
+            merge statuses checkbox is checked. The first extra columns
+            is the number of rows affected by the MERGE statement.
+            A number greater than or equal to zero -- indicates that the command
+            was processed successfully and is an update count giving the number of rows in the database that were
+            affected by the command's execution A value of -2 -- indicates that the command was processed successfully
+            but that the number of rows affected is unknown. 
+            The second column shows a warning message, if any.
         </intro>
 
         <tab name="Settings">
-            <option name="Database metadata browser">
-                Click Show Browser and select a table in
+            <option name="Table to merge">
+                Click <i>Select a table</i> to select the table to merge in
                 the pop up dialog, or enter a valid Schema and Table
-                name into the inputs.
+                name into the input fields.
             </option>
 
             <option name="Batch size">
@@ -65,27 +46,22 @@
                 after an error.
             </option>
 
-            <option name="Append merge statuses">
+            <option name="Append merge status columns">
                 Enable this to append two additional
-                (status and warning) columns to output.
+                (status and warning) columns to the output table.
             </option>
-            <option name="SET columns">
-                Select all columns used for the SET
-                clause of the MERGE statement;
-                those column values need
-                to match the corresponding
-                value in the database
-                in order
-                to run the update.
+            <option name="Select the columns to merge (SET in SQL)">
+                Select the columns which should be merged in the database e.g. if a matching row exists the values
+                of the selected columns are updated otherwise a new row is created and the values of the selected
+                columns are inserted in to the corresponding database columns.
+                The column names in the KNIME input table need to match the column names in corresponding database table.
+                In SQL this is equivalent to the <i>SET</i> columns.
             </option>
-            <option name="WHERE columns">
-                Select all columns used for the WHERE
-                clause of the MERGE statement;
-                those column values need
-                to match the corresponding
-                value in the database
-                in order
-                to run the update.
+            <option name="Select identification columns (WHERE in SQL)">
+                Select all columns used to identify the records in the database that should be merged.
+                Only records in the database that match the values from the input table are merged.
+                The column names in the KNIME input table need to match the column names in corresponding database table.
+                In SQL this is equivalent to the <a href="https://en.wikipedia.org/wiki/Where_(SQL)">WHERE columns</a>.
             </option>
         </tab>
         <tab name="Converters">
@@ -105,14 +81,13 @@
         <inPort index="1" name="DB Connection">
             DB Connection
         </inPort>
-        <outPort index="0" name="Output Data with Merge Status">
-            Output table with additional
+        <outPort index="0" name="Input Data with Merge Status">
+            Input table with additional
             columns providing the number of affected rows in the database and
             warnings, if checked in the dialog.
         </outPort>
         <outPort index="1" name="DB Data">
-            DB Data referencing the selected
-            table.
+            DB Data referencing the selected table.
         </outPort>
     </ports>
 </knimeNode>

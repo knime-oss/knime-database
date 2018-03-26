@@ -11,7 +11,7 @@
 
     <fullDescription>
         <intro>
-            Updates the data rows in the database with the data values
+            <a href="https://en.wikipedia.org/wiki/Update_(SQL)">Updates</a> the data rows in the database with the data values
             from the input tables.
             All selected column names need to
             exactly match the column names from
@@ -44,10 +44,10 @@
         </intro>
 
         <tab name="Settings">
-            <option name="Database metadata browser">
-                Click Show Browser and select a table in
+            <option name="Table to udpate">
+                Click <i>Select a table</i> to select the table to update in
                 the pop up dialog, or enter a valid Schema and Table
-                name into the inputs.
+                name into the input fields.
             </option>
 
             <option name="Batch size">
@@ -61,27 +61,20 @@
                 after an error.
             </option>
 
-            <option name="Append update statuses">
+            <option name="Append update status columns">
                 Enable this to append two additional
-                (status and warning) columns to output.
+                (status and warning) columns to the output table.
             </option>
-            <option name="SET columns">
-                Select all columns used for the SET
-                clause of the UPDATE statement;
-                those column values need
-                to match the corresponding
-                value in the database
-                in order
-                to run the update.
+            <option name="Select the columns to update (SET in SQL)">
+                Select the columns which should be updated in the database. 
+                The column names in the KNIME input table need to match the column names in corresponding database table.
+                In SQL this is equivalent to the <i>SET</i> columns.
             </option>
-            <option name="WHERE columns">
-                Select all columns used for the WHERE
-                clause of the UPDATE statement;
-                those column values need
-                to match the corresponding
-                value in the database
-                in order
-                to run the update.
+            <option name="Select identification columns (WHERE in SQL)">
+                Select all columns used to identify the records in the database that should be updated.
+                Only records in the database that match the values from the input table are merged.
+                The column names in the KNIME input table need to match the column names in corresponding database table.
+                In SQL this is equivalent to the <a href="https://en.wikipedia.org/wiki/Where_(SQL)">WHERE columns</a>.
             </option>
         </tab>
         <tab name="Converters">
@@ -101,14 +94,13 @@
         <inPort index="1" name="DB Connection">
             DB Connection
         </inPort>
-        <outPort index="0" name="Output Data with Update Status">
-            Output table with additional
+        <outPort index="0" name="Input Data with Update Status">
+            Input table with additional
             columns providing the number of affected rows in the database and
             warnings, if checked in the dialog.
         </outPort>
         <outPort index="1" name="DB Data">
-            DB Data referencing the selected
-            table.
+            DB Data referencing the selected table.
         </outPort>
     </ports>
 </knimeNode>

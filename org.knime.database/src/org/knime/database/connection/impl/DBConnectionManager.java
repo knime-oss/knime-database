@@ -53,6 +53,7 @@ import java.sql.SQLException;
 import java.util.Objects;
 import java.util.Properties;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
 import org.knime.database.attribute.Attribute;
@@ -63,7 +64,6 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.util.closeable.AutoSetContextClassLoader;
-import org.knime.database.util.logger.DBLoggerHelper;
 
 /**
  *
@@ -165,7 +165,13 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
         properties.setJmxEnabled(false);
         properties.setTestWhileIdle(false);
         properties.setTestOnBorrow(true);
-        properties.setValidationQuery(m_attributeValues.get(ATTRIBUTE_VALIDATION_QUERY));
+        final String validationQuery = m_attributeValues.get(ATTRIBUTE_VALIDATION_QUERY);
+        if (StringUtils.isEmpty(validationQuery)) {
+            //explicitly set the validation query to null in order to use the driver provided isValid() method
+            properties.setValidationQuery(null);
+        } else {
+            properties.setValidationQuery(validationQuery);
+        }
         //orElseGet( "SELECT 1")
         properties.setTestOnReturn(false);
         properties.setValidationInterval(DEFAULT_VALIDATION_INTERVAL);
@@ -196,7 +202,8 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
     public Connection getConnection() throws SQLException {
         try (AutoSetContextClassLoader setContextClassLoader =
             new AutoSetContextClassLoader(m_driverWrapper.getClassLoader())) {
-            return DBLoggerHelper.wrapToConnectionSpy(m_dataSource.getConnection());
+//            return DBLoggerHelper.wrapToConnectionSpy(m_dataSource.getConnection());
+            return m_dataSource.getConnection();
         }
     }
 

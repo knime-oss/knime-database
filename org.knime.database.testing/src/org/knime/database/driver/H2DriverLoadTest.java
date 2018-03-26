@@ -29,18 +29,19 @@ import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
+import org.knime.database.testing.framework.AbstractTest;
 
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
 @SuppressWarnings("javadoc")
-public class H2DriverLoadTest extends AbstractDriverLoadTest {
+public class H2DriverLoadTest extends AbstractTest {
 
     @Test
     public void canLoadH2Driver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.H2);
+        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(DBType.H2);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));

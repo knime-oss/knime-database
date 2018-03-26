@@ -51,6 +51,7 @@ package org.knime.database.node.component.attribute;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -78,13 +79,15 @@ public final class Attributes {
 
     // Definition of the coding (save) and decoding (load) methods for a Java type stored in configurations.
     private static class TypeCodecDefinition<T extends Serializable> {
-        private final String m_prefix;
+        private final ConfigROFunction<? extends T> m_loadMethod;
 
-        private final Class<T> m_type;
+        private final String m_prefix;
 
         private final TriConsumer<ConfigWO, String, ? super T> m_saveMethod;
 
-        private final ConfigROFunction<? extends T> m_loadMethod;
+        private final Class<T> m_type;
+
+        private final String m_typeName;
 
         TypeCodecDefinition(final String prefix, final Class<T> type,
             final TriConsumer<ConfigWO, String, ? super T> saveMethod, final ConfigROFunction<? extends T> loadMethod) {
@@ -94,6 +97,7 @@ public final class Attributes {
             }
             m_prefix = prefix;
             m_type = Objects.requireNonNull(type, "type");
+            m_typeName = type.getTypeName();
             m_saveMethod = Objects.requireNonNull(saveMethod, "saveMethod");
             m_loadMethod = Objects.requireNonNull(loadMethod, "loadMethod");
         }
@@ -110,8 +114,12 @@ public final class Attributes {
             m_saveMethod.accept(config, key, m_type.cast(value));
         }
 
-        public Class<T> getType() {
+        Class<T> getType() {
             return m_type;
+        }
+
+        String getTypeName() {
+            return m_typeName;
         }
     }
 
@@ -173,10 +181,13 @@ public final class Attributes {
         final ConfigWO config) {
         Objects.requireNonNull(attributeValues, "attributeValues");
         Objects.requireNonNull(config, "config");
+        final Map<String, ConfigWO> typedConfigs = new HashMap<>(TYPE_CODECS.size());
         attributeValues.forEach((id, value) -> {
             for (final TypeCodecDefinition<?> typeCodec : TYPE_CODECS) {
                 if (typeCodec.getType().isInstance(value)) {
-                    typeCodec.save(config, typeCodec.getPrefix().concat(id), value);
+                    final String typeName = typeCodec.getTypeName();
+                    final ConfigWO typedConfig = typedConfigs.computeIfAbsent(typeName, config::addConfig);
+                    typeCodec.save(typedConfig, id, value);
                     return;
                 }
             }
@@ -198,12 +209,19 @@ public final class Attributes {
         Objects.requireNonNull(attributeValues, "attributeValues");
         Objects.requireNonNull(config, "config");
         attributeValues.clear();
-        for (final String prefixedId : config) {
+        for (final String key : config) {
             for (final TypeCodecDefinition<?> typeCodec : TYPE_CODECS) {
-                final String prefix = typeCodec.getPrefix();
-                if (prefixedId.startsWith(prefix)) {
-                    final String id = prefixedId.substring(prefix.length());
-                    attributeValues.put(id, typeCodec.load(config, prefixedId));
+                if (typeCodec.getTypeName().equals(key)) {
+                    final ConfigRO typedConfig = config.getConfig(key);
+                    for (final String attributeId : typedConfig) {
+                        attributeValues.put(attributeId, typeCodec.load(typedConfig, attributeId));
+                    }
+                } else {
+                    final String prefix = typeCodec.getPrefix();
+                    if (key.startsWith(prefix)) {
+                        final String attributeId = key.substring(prefix.length());
+                        attributeValues.put(attributeId, typeCodec.load(config, key));
+                    }
                 }
             }
         }

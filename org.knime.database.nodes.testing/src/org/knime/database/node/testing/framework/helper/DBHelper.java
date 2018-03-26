@@ -34,8 +34,8 @@ import org.knime.database.DBType;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -56,7 +56,7 @@ public final class DBHelper {
 
     private static final String JDBC_URL = "jdbc:h2:mem:test";
 
-    private static final DBDriverWrapper DRIVER = DefaultDBDriverRegistry.getInstance().getDriver("H2 driver");
+    private static final DBDriverWrapper DRIVER = DBDriverRegistry.getInstance().getDriver("H2 driver").get();
 
     private static Connection connection;
 

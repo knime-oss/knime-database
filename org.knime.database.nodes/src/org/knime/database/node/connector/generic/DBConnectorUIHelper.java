@@ -55,8 +55,8 @@ import org.knime.database.DBType;
 import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.node.connector.generic.domain.DBDialectUI;
 import org.knime.database.node.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connector.generic.domain.DBTypeUI;
@@ -114,7 +114,7 @@ public final class DBConnectorUIHelper {
      * @return database drivers
      */
     public static DBDriverUI[] getDBDrivers(final DBTypeUI dbTypeUI) {
-        final List<DBDriverWrapper> drivers = DefaultDBDriverRegistry.getInstance().getDrivers(dbTypeUI.getDbType());
+        final List<DBDriverWrapper> drivers = DBDriverRegistry.getInstance().getDrivers(dbTypeUI.getDbType());
         return drivers.stream().map(DBDriverUI::new).sorted().toArray(DBDriverUI[]::new);
     }
 

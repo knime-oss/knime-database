@@ -29,14 +29,15 @@ import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
+import org.knime.database.testing.framework.AbstractTest;
 
 @SuppressWarnings("javadoc")
-public class MSSQLDriverLoadTest extends AbstractDriverLoadTest {
+public class MSSQLDriverLoadTest extends AbstractTest {
 
     @Test
     public void canLoadMySQLDriver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.MS_SQL_SERVER);
+        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(DBType.MS_SQL_SERVER);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));

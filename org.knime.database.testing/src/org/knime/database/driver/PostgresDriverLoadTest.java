@@ -29,18 +29,19 @@ import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
+import org.knime.database.testing.framework.AbstractTest;
 
 /**
  *
  * @author Viktor Buria, KNIME.com
  */
 @SuppressWarnings("javadoc")
-public class PostgresDriverLoadTest extends AbstractDriverLoadTest {
+public class PostgresDriverLoadTest extends AbstractTest {
 
     @Test
     public void canLoadPostgresDriver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.POSTGRES);
+        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(DBType.POSTGRES);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));

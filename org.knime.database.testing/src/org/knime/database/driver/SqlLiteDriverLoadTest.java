@@ -29,14 +29,15 @@ import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
+import org.knime.database.testing.framework.AbstractTest;
 
 @SuppressWarnings("javadoc")
-public class SqlLiteDriverLoadTest extends AbstractDriverLoadTest {
+public class SqlLiteDriverLoadTest extends AbstractTest {
 
     @Test
     public void canLoadSqlLiteDriver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DRIVER_REGISTRY.getDrivers(DBType.SQL_LITE);
+        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(DBType.SQL_LITE);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));

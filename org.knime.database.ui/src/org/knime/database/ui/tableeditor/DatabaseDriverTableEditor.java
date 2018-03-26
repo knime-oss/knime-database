@@ -52,22 +52,24 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Properties;
-import java.util.stream.Stream;
+import java.util.Set;
+import java.util.TreeMap;
 
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
+import org.eclipse.core.runtime.preferences.IEclipsePreferences;
+import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.preference.FieldEditorPreferencePage;
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.DisposeEvent;
-import org.eclipse.swt.events.DisposeListener;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
-import org.eclipse.swt.events.SelectionListener;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
@@ -75,18 +77,20 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.DirectoryDialog;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.FileDialog;
-import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
+import org.eclipse.ui.preferences.ScopedPreferenceStore;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.DatabaseDriverLoader;
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
-import org.knime.database.SQLQuery;
 import org.knime.database.connection.JdbcProperties;
+import org.knime.database.ui.DatabaseUIPlugin;
 import org.knime.database.ui.DriverEditorDialog;
-import org.knime.database.ui.data.SettableDriverLocator;
+import org.knime.database.ui.data.MutableDriverLocator;
+import org.knime.workbench.core.KNIMECorePlugin;
+import org.osgi.service.prefs.BackingStoreException;
+import org.osgi.service.prefs.Preferences;
 
 /**
  *
@@ -95,45 +99,43 @@ import org.knime.database.ui.data.SettableDriverLocator;
 public class DatabaseDriverTableEditor extends TableEditor {
 
     /**
-     * The m_width of columns in the table.
-     */
-    private static final int TABLE_COLUMN_WIDTH = 70;
-
-    private static final String[][] DUMMY_RESULT = {{"Name 1", "DB Type 1", "Version 1"},
-        {"Name 2", "DB Type 2", "Version 2"}, {"Name 3", "DB Type 3", "Version 3"}};
-
-    private final Map<String, SettableDriverLocator> m_registeredDriverMap;
-
-    /**
      * Enum to reference columns + some column specific data in drivers' table
      *
      * Could be read later from properties as well.
      *
      * @author Tamas_Pacsay
      */
-    public enum Columns {
+    public enum Column {
             /**
              * Title and m_index of the first column
              */
-            NAME("Name", 0, TABLE_COLUMN_WIDTH),
+            NAME("Name", TABLE_COLUMN_WIDTH),
             /**
              * Title and m_index of the second column
              */
-            DBTYPE("DB Type", 1, TABLE_COLUMN_WIDTH),
+            DBTYPE("DB Type", TABLE_COLUMN_WIDTH),
             /**
              * Title and m_index of the third column
              */
-            VERSION("Version", 2, TABLE_COLUMN_WIDTH);
+            VERSION("Version", TABLE_COLUMN_WIDTH);
+
+        private static final int COUNT = values().length;
+
+        /**
+         * Gets the total number of clumns.
+         *
+         * @return the column count.
+         */
+        public static int getCount() {
+            return COUNT;
+        }
 
         private String m_title;
 
-        private int m_index;
-
         private int m_width;
 
-        Columns(final String newTitle, final int newIndex, final int newWidth) {
+        Column(final String newTitle, final int newWidth) {
             m_title = newTitle;
-            m_index = newIndex;
             m_width = newWidth;
         }
 
@@ -145,13 +147,6 @@ public class DatabaseDriverTableEditor extends TableEditor {
         }
 
         /**
-         * @return the order of the column
-         */
-        public int getIndex() {
-            return m_index;
-        }
-
-        /**
          * @return the preferred m_width of the column
          */
         public int getWidth() {
@@ -159,16 +154,99 @@ public class DatabaseDriverTableEditor extends TableEditor {
         }
     }
 
+    private class EditListener extends SelectionAdapter {
+        EditListener() {
+            // Visibility.
+        }
+
+        @Override
+        public void widgetSelected(final SelectionEvent event) {
+            TableItem[] selection = getTable().getSelection();
+            if (selection != null && selection.length == 1) {
+                MutableDriverLocator driverLocator =
+                    m_driverLocators.computeIfAbsent(selection[0].getText(Column.NAME.ordinal()), driverName -> {
+                        final IEclipsePreferences driverNode =
+                            InstanceScope.INSTANCE.getNode(getDriverNodeQualifierPrefix().concat(driverName));
+                        final MutableDriverLocator locator =
+                            new MutableDriverLocator(driverName, driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, ""),
+                                new DBType(driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, "")),
+                                driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""),
+                                driverNode.get(PREFERENCE_KEY_URL_TEMPLATE, ""), null);
+                        try {
+                            if (driverNode.nodeExists("paths")) {
+                                final Preferences driverPathsNode = driverNode.node("paths");
+                                final String[] keys = driverPathsNode.keys();
+                                if (keys.length > 0) {
+                                    final Map<Integer, String> paths = new TreeMap<>();
+                                    for (final String key : keys) {
+                                        final Integer index;
+                                        try {
+                                            index = Integer.valueOf(key);
+                                        } catch (final NumberFormatException exception) {
+                                            LOGGER.error("Invalid driver path key.", exception);
+                                            continue;
+                                        }
+                                        final String path = driverPathsNode.get(key, "");
+                                        if (!path.isEmpty()) {
+                                            if (null != paths.putIfAbsent(index, path)) {
+                                                LOGGER.error("Multiple values for the same database driver path index."
+                                                    + " The first value is retained.");
+                                            }
+                                        }
+                                    }
+                                    locator.setDriverPaths(paths.values());
+                                }
+                            }
+                        } catch (final BackingStoreException exception) {
+                            LOGGER.error("Database driver paths for driver \"" + driverName + "\" could not be loaded.",
+                                exception);
+                        }
+                        return locator;
+                    });
+                DriverEditorDialog driverEditorDialog =
+                    new DriverEditorDialog(Display.getDefault().getActiveShell(), driverLocator, false);
+                int buttonPressed = driverEditorDialog.open();
+                if (buttonPressed == Window.OK) {
+                    selection[0].setText(Column.DBTYPE.ordinal(), driverLocator.getDBType().getName());
+                    // TODO: This should come from JDBC after the driver is loaded.
+                    selection[0].setText(Column.VERSION.ordinal(), "");
+                }
+            }
+        }
+    }
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseDriverTableEditor.class);
+
+    private static final String PREFERENCE_KEY_DATABASE_TYPE = "database_type";
+
+    private static final String PREFERENCE_KEY_DESCRIPTION = "description";
+
+    private static final String PREFERENCE_KEY_DRIVER_CLASS = "driver_class";
+
+    private static final String PREFERENCE_KEY_URL_TEMPLATE = "url_template";
+
+    private static final String PREFERENCE_KEY_VERSION = "version";
+
+    private static final String PREFERENCE_NODE_QUALIFIER_SUFFIX_DATABASE = "/database";
+
+    private static final String PREFERENCE_NODE_QUALIFIER_SUFFIX_DATABASE_DRIVERS =
+        PREFERENCE_NODE_QUALIFIER_SUFFIX_DATABASE + "/drivers";
+
+    /**
+     * The width of the {@linkplain Column columns} in the table.
+     */
+    private static final int TABLE_COLUMN_WIDTH = 70;
+
+    private static final String LABEL_EDIT = "Edit";
 
     private static final String SELECT_DIRECTORY_WITH_JDBC_DRIVER_FILES_TITLE =
         "Select directory with JDBC driver files";
 
-    private static final String EDIT_LABEL = "Edit";
-
-    private static final String VALUE_SPLIT = ";";
-
     private final FieldEditorPreferencePage m_page;
+
+    private final Set<String> m_removedDriverNames = new HashSet<>();
+
+    private final Map<String, MutableDriverLocator> m_driverLocators = new HashMap<>();
 
     /**
      * The last path, or <code>null</code> if none.
@@ -186,9 +264,6 @@ public class DatabaseDriverTableEditor extends TableEditor {
     public DatabaseDriverTableEditor(final String name, final String labelText, final Composite parent,
         final FieldEditorPreferencePage page) {
         super(name, labelText, parent);
-
-        m_registeredDriverMap = new HashMap<>();
-
         m_page = page;
     }
 
@@ -204,29 +279,17 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     @Override
     public Composite getButtonComposite(final Composite parent) {
-
-        LOGGER.debug("getButtonBoxControl()");
-
         Composite buttonComposite = new Composite(parent, SWT.NULL);
         GridLayout layout = new GridLayout();
         layout.marginWidth = 0;
         buttonComposite.setLayout(layout);
-
         if (m_editButton == null) {
-            m_editButton = createPushButton(buttonComposite, EDIT_LABEL);
+            m_editButton = createPushButton(buttonComposite, LABEL_EDIT);
             m_editButton.setEnabled(true);
-
-            SelectionListener editFileLsnr = new EditListener();
-
-            m_editButton.addSelectionListener(editFileLsnr);
-
+            m_editButton.addSelectionListener(new EditListener());
             Composite buttonBoxControl = super.getButtonComposite(buttonComposite);
-
-            buttonBoxControl.addDisposeListener(new DisposeListener() {
-                @Override
-                public void widgetDisposed(final DisposeEvent event) {
-                    m_editButton = null;
-                }
+            buttonBoxControl.addDisposeListener(event -> {
+                m_editButton = null;
             });
         }
 
@@ -301,61 +364,19 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     @Override
     public Table getTableControl(final Composite parent) {
-        LOGGER.debug("getTableControl()");
-
         final Table tableControl = super.getTableControl(parent);
-
         if (tableControl != null) {
-            LOGGER.debug("getTableControl() : tableControl != null -> createHeader()");
-
             createHeader(tableControl);
         }
-
         return tableControl;
     }
 
     private void createHeader(final Table tableControl) {
-        LOGGER.debug("createHeader() :");
-
-        Arrays.stream(Columns.values()).forEach(col -> {
+        Arrays.stream(Column.values()).forEach(col -> {
             TableColumn tc = new TableColumn(tableControl, SWT.LEFT);
             tc.setText(col.getTitle());
             tc.setWidth(col.getWidth());
-            LOGGER.debug("createHeader() :" + col.getTitle());
         });
-    }
-
-    @Override
-    protected String createString(final String[][] string) {
-        StringBuilder res = new StringBuilder();
-        for (int i = 0; i < string.length; i++) {
-            if (i > 0) {
-                res.append(VALUE_SPLIT);
-            }
-            res.append(string[i]);
-        }
-        return res.toString();
-    }
-
-    @Override
-    public String[][] parseString(final String string) {
-        LOGGER.debug("parseString() - dummy returned");
-
-        Properties dbSpecificProperties = new Properties();
-        dbSpecificProperties.put("propertyKey1", "propertyValue1");
-        dbSpecificProperties.put("propertyKey2", "propertyValue2");
-        dbSpecificProperties.put("propertyKey3", "propertyValue3");
-        KNIMEDBProperties knimedbProperties =
-            new KNIMEDBProperties(1, "identifierQuoteString", new SQLQuery("Some dummy query"), dbSpecificProperties);
-        JdbcProperties jdbcProperties = new JdbcProperties(dbSpecificProperties);
-
-        Stream.of(DUMMY_RESULT)
-            .forEach(drvEntry -> m_registeredDriverMap.put(drvEntry[0],
-                new SettableDriverLocator(drvEntry[0], new String[]{"File 1", "File 2"}, "XXXX",
-                    new DBType(drvEntry[1]), "Description", "jdbc:oracle:<drivertype>:@<database>", "1502",
-                    knimedbProperties, jdbcProperties)));
-
-        return DUMMY_RESULT;
     }
 
     // ------------------------------------------------------------------------------------------------------
@@ -363,33 +384,28 @@ public class DatabaseDriverTableEditor extends TableEditor {
     // ------------------------------------------------------------------------------------------------------
 
     @Override
-    protected void addPressed() {
-        LOGGER.debug("addPressed()");
-        // --------------------------------------------------------------------------------------------------
-        LOGGER.debug("NewListener::widgetSelected() : " + EDIT_LABEL);
+    protected void copyTableItem(final TableItem oldItem, final TableItem newItem) {
+        for (int count = Column.getCount(), i = 0; i < count; i++) {
+            newItem.setText(i, oldItem.getText(i));
+        }
+    }
 
+    @Override
+    protected void add() {
         // TODO : properties must be set with some reasonable data (from extension point ?).
-        Properties emptyroperties = new Properties();
-        KNIMEDBProperties knimedbProperties =
-            new KNIMEDBProperties(0, "", new SQLQuery("Some dummy query"), emptyroperties);
-        JdbcProperties jdbcProperties = new JdbcProperties(emptyroperties);
-
-        SettableDriverLocator newSettableDriverLocator = new SettableDriverLocator("", new String[0], "",
-            DBType.DEFAULT, "", "", "", knimedbProperties, jdbcProperties);
-
-        Shell someShell = Display.getDefault().getActiveShell();
-        DriverEditorDialog driverEditorDialog = new DriverEditorDialog(someShell, newSettableDriverLocator, true);
-
+        // (Answer: From the connection manager and from programmatically added drivers.)
+        DriverEditorDialog driverEditorDialog = new DriverEditorDialog(Display.getDefault().getActiveShell(),
+            new MutableDriverLocator("", "", DBType.DEFAULT, "", "", new JdbcProperties(new Properties())), true);
         int buttonPressed = driverEditorDialog.open();
-
-        if (m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
+        // FIXME: This does not work. It needs to be checked on the dialog, not here.
+        if (m_driverLocators.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
             while (buttonPressed == Window.OK
-                && m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
+                && m_driverLocators.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
                 if (driverEditorDialog.getShell() != null && !driverEditorDialog.getShell().isDisposed()) {
                     driverEditorDialog.getShell().setVisible(true);
                 }
 
-                if (m_registeredDriverMap.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
+                if (m_driverLocators.containsKey(driverEditorDialog.getSettableDriverLocator().getDriverName())) {
                     Status status = new Status(IStatus.ERROR, "Error", 0, "Driver with name "
                         + driverEditorDialog.getSettableDriverLocator().getDriverName() + " already exists.", null);
                     ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error",
@@ -400,120 +416,119 @@ public class DatabaseDriverTableEditor extends TableEditor {
         }
 
         if (buttonPressed == Window.OK) {
-            SettableDriverLocator editedSettableDriverLocator = driverEditorDialog.getSettableDriverLocator();
-
-            LOGGER.debug(
-                "NewListener::widgetSelected() : new driver added = " + editedSettableDriverLocator.getDriverName());
-
-            if (!m_registeredDriverMap.containsKey(editedSettableDriverLocator.getDriverName())) {
-                m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(), editedSettableDriverLocator);
-
-                Table table = getTable();
-
-                TableItem tableItem = new TableItem(table, SWT.NONE);
-                tableItem.setText(new String[]{editedSettableDriverLocator.getDriverName(), "???",
-                    editedSettableDriverLocator.getDBType().getDescription()});
-            }
+            final MutableDriverLocator driverLocator = driverEditorDialog.getSettableDriverLocator();
+            final String driverName = driverLocator.getDriverName();
+            m_driverLocators.put(driverName, driverLocator);
+            m_removedDriverNames.remove(driverName);
+            Table table = getTable();
+            TableItem tableItem = new TableItem(table, SWT.NONE);
+            tableItem.setText(new String[]{driverName, driverLocator.getDBType().getName(),
+                driverLocator.getDBType().getDescription()});
         }
 
         selectionChanged();
     }
 
     @Override
-    protected void removePressed() {
-        LOGGER.debug("removePressed()");
-
-        super.removePressed();
-    }
-
-    @Override
     protected void doLoad() {
-        LOGGER.debug("doLoad() : ");
         final Table table = super.getTable();
-
         if (table != null) {
-            LOGGER.debug("doLoad() : table != null");
-            addDummyContent(table);
-        }
-    }
-
-    private void addDummyContent(final Table table) {
-        LOGGER.debug("addDummyContent() : ");
-
-        for (String[] oneEntry : DUMMY_RESULT) {
-            TableItem itemName = new TableItem(table, SWT.NONE);
-            itemName.setText(new String[]{oneEntry[0], oneEntry[1], oneEntry[2]});
+            final IEclipsePreferences driversNode = InstanceScope.INSTANCE.getNode(getDriversNodeQualifier());
+            try {
+                for (final String driverNodeName : driversNode.childrenNames()) {
+                    final Preferences driverNode = driversNode.node(driverNodeName);
+                    // It would be an overkill creating the full objects here.
+                    // If needed, invalid elements could be filtered.
+                    new TableItem(table, SWT.NONE).setText(new String[]{driverNodeName,
+                        driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""), driverNode.get(PREFERENCE_KEY_VERSION, "")});
+                }
+            } catch (final BackingStoreException exception) {
+                // TODO: Pop-up?
+                LOGGER.error(exception.getMessage(), exception);
+            }
         }
     }
 
     @Override
     protected void doLoadDefault() {
-        LOGGER.debug("doLoadDefault() : ");
         final Table table = super.getTable();
-
         if (table != null) {
-            LOGGER.debug("doLoadDefault() : m_commandTableControl != null");
             table.removeAll();
             addDummyDefaultContent(table);
         }
     }
 
-    private void addDummyDefaultContent(final Table table) {
-        LOGGER.debug("addDummyDefaultContent() : ");
-        for (int i = 0; i < 5; i++) {
-            TableItem itemName = new TableItem(table, SWT.NONE);
-            itemName.setText(new String[]{"Default " + Columns.NAME.getTitle() + i,
-                "Default " + Columns.DBTYPE.getTitle() + i, "Default " + Columns.VERSION.getTitle() + i});
+    @Override
+    protected void doStore() {
+        boolean changed = false;
+        if (!m_removedDriverNames.isEmpty()) {
+            final IEclipsePreferences driversNode = InstanceScope.INSTANCE.getNode(getDriversNodeQualifier());
+            for (final Iterator<String> iterator = m_removedDriverNames.iterator(); iterator.hasNext();) {
+                try {
+                    driversNode.node(iterator.next()).removeNode();
+                    iterator.remove();
+                } catch (final BackingStoreException exception) {
+                    LOGGER.error(exception.getMessage(), exception);
+                }
+            }
+            changed = true;
         }
+        if (!m_driverLocators.isEmpty()) {
+            final String driverNodeQualifierPrefix = getDriverNodeQualifierPrefix();
+            for (final MutableDriverLocator driverLocator : m_driverLocators.values()) {
+                final String driverNodeQualifier = driverNodeQualifierPrefix.concat(driverLocator.getDriverName());
+                final ScopedPreferenceStore driverPreferenceStore =
+                    new ScopedPreferenceStore(InstanceScope.INSTANCE, driverNodeQualifier);
+                driverPreferenceStore.setValue(PREFERENCE_KEY_DATABASE_TYPE, driverLocator.getDBType().getName());
+                driverPreferenceStore.setValue(PREFERENCE_KEY_DESCRIPTION, driverLocator.getDriverDescription());
+                driverPreferenceStore.setValue(PREFERENCE_KEY_URL_TEMPLATE, driverLocator.getUrlTemplate());
+                driverPreferenceStore.setValue(PREFERENCE_KEY_DRIVER_CLASS, driverLocator.getDriverClassName());
+                final Set<String> driverPaths = driverLocator.getDriverPaths();
+                final String driverPathsNodeQualifier = driverNodeQualifier.concat("/paths");
+                if (driverPaths.isEmpty()) {
+                    try {
+                        InstanceScope.INSTANCE.getNode(driverPathsNodeQualifier).removeNode();
+                    } catch (BackingStoreException exception) {
+                        LOGGER.error(exception.getMessage(), exception);
+                    }
+                } else {
+                    final ScopedPreferenceStore driverPathsPreferenceStore =
+                        new ScopedPreferenceStore(InstanceScope.INSTANCE, driverPathsNodeQualifier);
+                    int index = 0;
+                    for (final String driverPath : driverPaths) {
+                        driverPathsPreferenceStore.setValue(String.valueOf(index++), driverPath);
+                    }
+                }
+            }
+            changed = true;
+        }
+        DatabaseUIPlugin.getDefault().registerDrivers();
     }
 
     @Override
-    protected void doStore() {
-        LOGGER.debug("doStore() : -> super.getTable()");
-        final Table table = super.getTable();
+    protected void remove() {
+        final Table table = getTable();
+        final TableItem selectedItem = getTable().getItem(table.getSelectionIndex());
+        final String driverName = selectedItem.getText(Column.NAME.ordinal());
+        m_driverLocators.remove(driverName);
+        m_removedDriverNames.add(driverName);
+        super.remove();
+    }
 
-        if (table != null) {
-            LOGGER.debug("doStore() : table != null");
-            for (TableItem item : table.getItems()) {
-                LOGGER.debug("doStore() : " + item.getText());
-            }
+    private void addDummyDefaultContent(final Table table) {
+        for (int i = 0; i < 5; i++) {
+            TableItem itemName = new TableItem(table, SWT.NONE);
+            itemName.setText(new String[]{"Default " + Column.NAME.getTitle() + i,
+                "Default " + Column.DBTYPE.getTitle() + i, "Default " + Column.VERSION.getTitle() + i});
         }
     }
 
-    class EditListener extends SelectionAdapter {
+    private String getDriverNodeQualifierPrefix() {
+        return getDriversNodeQualifier() + '/';
+    }
 
-        @Override
-        public void widgetSelected(final SelectionEvent e) {
-            LOGGER.debug("EditListener::widgetSelected() : " + EDIT_LABEL);
-
-            TableItem[] selection = getTable().getSelection();
-
-            if (selection != null && selection.length == 1) {
-                String driverName = selection[0].getText(Columns.NAME.getIndex());
-                LOGGER.debug("EditListener::widgetSelected() : driverName=" + driverName);
-
-                SettableDriverLocator selectedSettableDriverLocator = m_registeredDriverMap.get(driverName);
-
-                Shell someShell = Display.getDefault().getActiveShell();
-                DriverEditorDialog driverEditorDialog =
-                    new DriverEditorDialog(someShell, selectedSettableDriverLocator, false);
-
-                int buttonPressed = driverEditorDialog.open();
-
-                if (buttonPressed == Window.OK) {
-                    SettableDriverLocator editedSettableDriverLocator = driverEditorDialog.getSettableDriverLocator();
-
-                    LOGGER.debug("EditListener::widgetSelected() : editedSettableDriverLocator = "
-                        + editedSettableDriverLocator);
-
-                    m_registeredDriverMap.remove(driverName);
-                    m_registeredDriverMap.put(editedSettableDriverLocator.getDriverName(), editedSettableDriverLocator);
-
-                    selection[0].setText(Columns.VERSION.getIndex(), "???");
-                    selection[0].setText(Columns.DBTYPE.getIndex(),
-                        editedSettableDriverLocator.getDBType().getDescription());
-                }
-            }
-        }
+    private String getDriversNodeQualifier() {
+        return KNIMECorePlugin.getDefault().getBundle().getSymbolicName()
+            .concat(PREFERENCE_NODE_QUALIFIER_SUFFIX_DATABASE_DRIVERS);
     }
 }

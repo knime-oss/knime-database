@@ -194,7 +194,8 @@ public class DBDriverSearchTree {
         final boolean typeIsDefault = DBType.DEFAULT.equals(type);
         return type == null ? Collections.emptyList()
             : m_driverMap.entrySet().stream().filter(entry -> typeIsDefault || entry.getKey().getDBType().equals(type))
-                .map(Map.Entry::getValue).collect(Collectors.toList());
+                .sorted((e1, e2) -> e1.getKey().compareTo(e2.getKey())).map(Map.Entry::getValue)
+                .collect(Collectors.toList());
     }
 
     private static final Comparator<DBDriverWrapper> LATEST_VERSION_FIRST_COMPARATOR =

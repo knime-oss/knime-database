@@ -65,10 +65,6 @@ import org.knime.core.node.NodeLogger;
 public final class ExtensionPoints {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ExtensionPoints.class);
 
-    private ExtensionPoints() {
-        throw new UnsupportedOperationException();
-    }
-
     /**
      * This method can iterate over the provided extension point and handle result by means of provided lambda function
      *
@@ -100,7 +96,7 @@ public final class ExtensionPoints {
                         LOGGER.debugWithFormat("Executable is instance of %s", extensionClassName);
                         handler.accept(extensionClass.cast(extension), configuration);
                     } else {
-                        LOGGER.warnWithFormat("Extension isn't instance of %s", extensionClassName);
+                        LOGGER.warnWithFormat("Extension is not instance of %s", extensionClassName);
                     }
                 } else {
                     LOGGER.warnWithFormat("Executable extension %s could not be created", executableAttribute);
@@ -109,5 +105,9 @@ public final class ExtensionPoints {
                 LOGGER.error(coreException);
             }
         }
+    }
+
+    private ExtensionPoints() {
+        throw new UnsupportedOperationException();
     }
 }

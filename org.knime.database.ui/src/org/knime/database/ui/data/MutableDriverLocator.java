@@ -19,15 +19,19 @@
 package org.knime.database.ui.data;
 
 import java.util.Arrays;
-import java.util.HashSet;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 
 import org.knime.database.DBType;
-import org.knime.database.KNIMEDBProperties;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.connection.JdbcProperties;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.DBDriverLocator;
+import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
 
 /**
@@ -36,11 +40,14 @@ import org.knime.database.driver.URLTemplates;
  *
  * @author Tamas_Pacsay
  */
-public class SettableDriverLocator implements DBDriverLocator {
+public class MutableDriverLocator implements DBDriverLocator {
+    private static final URLTemplates NO_URL_TEMPLATES = new URLTemplates();
 
     private String m_driverName;
 
-    private final Set<String> m_driverFiles;
+    private final Set<String> m_driverFiles = new LinkedHashSet<>();
+
+    private final Set<String> m_unmodifiableDriverFiles = Collections.unmodifiableSet(m_driverFiles);
 
     private String m_driverClassName;
 
@@ -50,38 +57,25 @@ public class SettableDriverLocator implements DBDriverLocator {
 
     private String m_urlTemplate;
 
-    private String m_driverDefaultPort;
-
-    private KNIMEDBProperties m_knimedbProperties;
-
     private JdbcProperties m_jdbcProperties;
 
     /**
-     * Constructor for class SettableDriverLocator.
+     * Constructor for class MutableDriverLocator.
      *
      * @param driverName
-     * @param driverFiles
      * @param driverClassName
      * @param dBType
      * @param driverDescription
      * @param urlTemplate
-     * @param driverDefaultPort
-     * @param knimedbProperties
      * @param jdbcProperties
      */
-    public SettableDriverLocator(final String driverName, final String[] driverFiles, final String driverClassName,
-        final DBType dBType, final String driverDescription, final String urlTemplate, final String driverDefaultPort,
-        final KNIMEDBProperties knimedbProperties, final JdbcProperties jdbcProperties) {
+    public MutableDriverLocator(final String driverName, final String driverClassName, final DBType dBType,
+        final String driverDescription, final String urlTemplate, final JdbcProperties jdbcProperties) {
         m_driverName = driverName;
-        m_driverFiles = new HashSet<>();
-        m_driverFiles.addAll(Arrays.asList(driverFiles));
         m_driverClassName = driverClassName;
         m_dBType = dBType;
         m_driverDescription = driverDescription;
         m_urlTemplate = urlTemplate;
-        m_driverDefaultPort = driverDefaultPort;
-        m_knimedbProperties = new KNIMEDBProperties(knimedbProperties);
-
         if (jdbcProperties != null) {
             m_jdbcProperties = new JdbcProperties(jdbcProperties.getProperties());
         } else {
@@ -89,38 +83,30 @@ public class SettableDriverLocator implements DBDriverLocator {
         }
     }
 
-    /**
-     * Copy constructor.
-     *
-     * @param otherSettableDriverLocator the object that will be copied
-     */
-    public SettableDriverLocator(final SettableDriverLocator otherSettableDriverLocator) {
-        m_driverFiles = new HashSet<>();
-
-        if (otherSettableDriverLocator != null) {
-            m_driverName = otherSettableDriverLocator.getDriverName();
-            m_driverFiles.addAll(Arrays.asList(otherSettableDriverLocator.getDriverFiles()));
-
-            m_driverClassName = otherSettableDriverLocator.getDriverClassName();
-            m_dBType = otherSettableDriverLocator.getDBType();
-            m_driverDescription = otherSettableDriverLocator.getDriverDescription();
-            m_urlTemplate = otherSettableDriverLocator.getUrlTemplate();
-            m_driverDefaultPort = otherSettableDriverLocator.getDriverDefaultPort();
-            m_knimedbProperties = new KNIMEDBProperties(otherSettableDriverLocator.getKNIMEDBProperties());
-
-            Properties copiedProperties = new Properties();
-            if (otherSettableDriverLocator.getJdbcProperties() != null) {
-                otherSettableDriverLocator.getJdbcProperties().getProperties().forEach((key, value) -> {
-                    copiedProperties.setProperty((String)key, (String)value);
-                });
-                m_jdbcProperties = new JdbcProperties(copiedProperties);
-            }
-        }
-    }
-
     @Override
     public String getDriverName() {
         return m_driverName;
+    }
+
+    /**
+     * Gets the {@link Set} of driver path strings.
+     *
+     * @return an unmodifiable {@link Set} containing the absolute paths of the files and directories of files that
+     *         contain driver classes.
+     */
+    public Set<String> getDriverPaths() {
+        return m_unmodifiableDriverFiles;
+    }
+
+    /**
+     * Sets the driver path strings.
+     *
+     * @param driverPaths the {@link Collection} of driver path strings to set.
+     */
+    public void setDriverPaths(final Collection<String> driverPaths) {
+        Objects.requireNonNull(driverPaths, "driverPaths");
+        m_driverFiles.clear();
+        m_driverFiles.addAll(driverPaths);
     }
 
     @Override
@@ -138,29 +124,29 @@ public class SettableDriverLocator implements DBDriverLocator {
         return m_dBType;
     }
 
-    // @Override
+    /**
+     * Gets the description of this driver locator.
+     *
+     * @return the description of this driver locator.
+     */
     public String getDriverDescription() {
         return m_driverDescription;
     }
 
-    // @Override
-    public String getDriverDefaultPort() {
-        return m_driverDefaultPort;
-    }
-
     @Override
     public AttributeCollection getAttributes() {
-        return null;
-    }
-
-    public KNIMEDBProperties getKNIMEDBProperties() {
-        return m_knimedbProperties;
+        return DBConnectionManager.getAttributes();
     }
 
     public JdbcProperties getJdbcProperties() {
         return m_jdbcProperties;
     }
 
+    /**
+     * Sets the name of the database driver.
+     *
+     * @param driverName the new name of the driver.
+     */
     public void setDriverName(final String driverName) {
         m_driverName = driverName;
     }
@@ -180,14 +166,6 @@ public class SettableDriverLocator implements DBDriverLocator {
 
     public void setDriverDescription(final String driverDescription) {
         m_driverDescription = driverDescription;
-    }
-
-    public void setDriverDefaultPort(final String driverDefaultPort) {
-        m_driverDefaultPort = driverDefaultPort;
-    }
-
-    public void setKnimedbProperties(final KNIMEDBProperties knimedbProperties) {
-        m_knimedbProperties = knimedbProperties;
     }
 
     public void setJdbcProperties(final JdbcProperties jdbcProperties) {
@@ -210,10 +188,6 @@ public class SettableDriverLocator implements DBDriverLocator {
         return m_dBType;
     }
 
-    public KNIMEDBProperties getKnimedbProperties() {
-        return m_knimedbProperties;
-    }
-
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -233,7 +207,7 @@ public class SettableDriverLocator implements DBDriverLocator {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        SettableDriverLocator other = (SettableDriverLocator)obj;
+        MutableDriverLocator other = (MutableDriverLocator)obj;
         if (m_driverName == null) {
             if (other.m_driverName != null) {
                 return false;
@@ -244,13 +218,9 @@ public class SettableDriverLocator implements DBDriverLocator {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public URLTemplates getURLTemplates() {
-        //TODO: FIX ME
-        return null;
+        return m_urlTemplate == null || m_urlTemplate.isEmpty() ? NO_URL_TEMPLATES
+            : new URLTemplates(new URLTemplate(URLTemplate.NAME_DEFAULT, m_urlTemplate));
     }
-
 }

@@ -54,7 +54,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
@@ -66,7 +65,7 @@ import org.knime.database.DBType;
 import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialectRegistry;
-import org.knime.database.driver.impl.DefaultDBDriverRegistry;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.node.component.attribute.Attributes;
 
 /**
@@ -258,7 +257,7 @@ public class DBSessionSettings {
         }
 
         final String driver = m_driver;
-        if (StringUtils.isBlank(driver) || Objects.isNull(DefaultDBDriverRegistry.getInstance().getDriver(driver))) {
+        if (StringUtils.isBlank(driver) || !DBDriverRegistry.getInstance().getDriver(driver).isPresent()) {
             throw new InvalidSettingsException("Please choose a valid driver name.");
         }
 

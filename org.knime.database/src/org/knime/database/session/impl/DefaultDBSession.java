@@ -68,8 +68,8 @@ import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.connection.transaction.impl.DefaultTransactionHandler;
 import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
@@ -97,7 +97,7 @@ public class DefaultDBSession implements CloseableDBSession {
         m_sessionInfo = sessionInfo;
 
         final DBDriverWrapper driverWrapper =
-            DefaultDBDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
+            DBDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
 
         final AttributeValueRepository.Builder attributeValueRepositoryBuilder = AttributeValueRepository.builder()
             .withAttributeCollections(driverWrapper.getAttributes()).withMappings(sessionInfo.getAttributeValues());

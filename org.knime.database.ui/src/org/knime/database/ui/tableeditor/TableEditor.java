@@ -62,6 +62,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
+import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Widget;
 import org.eclipse.ui.PlatformUI;
 import org.knime.core.node.NodeLogger;
@@ -151,10 +152,8 @@ public abstract class TableEditor extends FieldEditor {
     /**
      * Notifies that the Add button has been pressed.
      */
-    protected void addPressed() {
-        LOGGER.debug("addPressed()");
+    protected void add() {
         setPresentsDefaultValue(false);
-
         selectionChanged();
     }
 
@@ -205,13 +204,13 @@ public abstract class TableEditor extends FieldEditor {
             public void widgetSelected(final SelectionEvent event) {
                 Widget widget = event.widget;
                 if (widget == m_addButton) {
-                    addPressed();
+                    add();
                 } else if (widget == m_removeButton) {
-                    removePressed();
+                    remove();
                 } else if (widget == m_upButton) {
-                    upPressed();
+                    moveUp();
                 } else if (widget == m_downButton) {
-                    downPressed();
+                    moveDown();
                 } else if (widget == m_table) {
                     selectionChanged();
                 }
@@ -237,14 +236,6 @@ public abstract class TableEditor extends FieldEditor {
         gd = new GridData();
         gd.verticalAlignment = GridData.BEGINNING;
         m_buttonComposite.setLayoutData(gd);
-    }
-
-    /**
-     * Notifies that the Down button has been pressed.
-     */
-    private void downPressed() {
-        LOGGER.debug("downPressed() : ");
-        swap(false);
     }
 
     /**
@@ -284,10 +275,7 @@ public abstract class TableEditor extends FieldEditor {
      * @return the m_table control
      */
     public Table getTableControl(final Composite parent) {
-        LOGGER.debug("getTableControl() : ");
-
         if (m_table == null) {
-            LOGGER.debug("getTableControl() : m_table == null -> new Table() ");
             m_table = new Table(parent, SWT.BORDER | SWT.SINGLE | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
             m_table.setHeaderVisible(true);
             m_table.setFont(parent.getFont());
@@ -295,12 +283,19 @@ public abstract class TableEditor extends FieldEditor {
             m_table.addDisposeListener(event -> m_table = null);
             m_table.setHeaderVisible(true);
         } else {
-            LOGGER.debug("getTableControl() : m_table != null -> checkParent() ");
             checkParent(m_table, parent);
         }
 
         return m_table;
     }
+
+    /**
+     * Copies the contents of one {@link TableItem} into another.
+     *
+     * @param oldItem the {@link TableItem} whose contents to copy.
+     * @param newItem the {@link TableItem} to copy the contents into.
+     */
+    protected abstract void copyTableItem(TableItem oldItem, TableItem newItem);
 
     /**
      * Creates and returns a new item for the m_table.
@@ -342,40 +337,12 @@ public abstract class TableEditor extends FieldEditor {
     }
 
     /**
-     * Splits the given string into a m_table of strings. This method is the converse of <code>createList</code>.
-     * <p>
-     * Subclasses must implement this method.
-     * </p>
-     *
-     * @param stringList the string
-     * @return an array of <code>String</code>
-     * @see #createString
-     */
-    protected abstract String[][] parseString(String stringList);
-
-    /**
-     * Combines the given m_table of items into a single string. This method is the converse of
-     * <code>parseString</code>.
-     * <p>
-     * Subclasses must implement this method.
-     * </p>
-     *
-     * @param items the m_table of items
-     * @return the combined string
-     * @see #parseString
-     */
-    protected abstract String createString(String[][] items);
-
-    /**
      * Notifies that the Remove button has been pressed.
      */
-    protected void removePressed() {
-        LOGGER.debug("removePressed()");
-
+    protected void remove() {
         setPresentsDefaultValue(false);
-
         int index = m_table.getSelectionIndex();
-        if (index >= 0) {
+        if (index != -1) {
             m_table.remove(index);
             m_table.select(index >= m_table.getItemCount() ? index - 1 : index);
             selectionChanged();
@@ -397,10 +364,8 @@ public abstract class TableEditor extends FieldEditor {
      *
      */
     protected void selectionChanged() {
-
-        int index = m_table.getSelectionIndex();
-        int size = m_table.getItemCount();
-        LOGGER.debug("selectionChanged() : index=" + index + " size=" + size);
+        final int index = m_table.getSelectionIndex();
+        final int size = m_table.getItemCount();
         m_removeButton.setEnabled(index >= 0);
         m_upButton.setEnabled(size > 1 && index > 0);
         m_downButton.setEnabled(size > 1 && index >= 0 && index < size - 1);
@@ -414,20 +379,44 @@ public abstract class TableEditor extends FieldEditor {
     }
 
     /**
-     * Moves the currently selected item up or down.
-     *
-     * @param up <code>true</code> if the item should move up, and <code>false</code> if it should move down
+     * Notifies that the Down button has been pressed.
      */
-    private void swap(final boolean up) {
-        LOGGER.debug("swap() : up=" + up + " NOT IMPLEMENTED ***********************");
+    private void moveDown() {
+        swap(false);
     }
 
     /**
      * Notifies that the Up button has been pressed.
      */
-    private void upPressed() {
-        LOGGER.debug("upPressed()");
+    private void moveUp() {
         swap(true);
+    }
+
+    /**
+     * Moves the currently selected item up or down.
+     *
+     * @param up <code>true</code> if the item should move up, and <code>false</code> if it should move down
+     */
+    private void swap(final boolean up) {
+        int oldIndex = m_table.getSelectionIndex();
+        if (oldIndex > -1) {
+            final TableItem oldItem = m_table.getItem(oldIndex);
+            int newIndex;
+            if (up) {
+                newIndex = oldIndex - 1;
+                ++oldIndex;
+            } else {
+                newIndex = oldIndex + 2;
+            }
+            final TableItem newItem = new TableItem(m_table, SWT.NONE, newIndex);
+            copyTableItem(oldItem, newItem);
+            m_table.remove(oldIndex);
+            if (!up) {
+                --newIndex;
+            }
+            m_table.setSelection(newIndex);
+            selectionChanged();
+        }
     }
 
     /*

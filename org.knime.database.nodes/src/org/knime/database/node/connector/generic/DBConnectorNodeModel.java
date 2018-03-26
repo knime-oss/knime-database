@@ -63,8 +63,8 @@ import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.node.AbstractDBConnectorNodeModel;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -84,8 +84,8 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
      */
     public static final String CONFIG_AUTHENTICATION = "authentication";
 
-    private final SettingsModelAuthentication m_modelAuthentication = new SettingsModelAuthentication(
-        CONFIG_AUTHENTICATION, AuthenticationType.NONE);
+    private final SettingsModelAuthentication m_modelAuthentication =
+        new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.NONE);
 
     private final DBSessionSettings m_sessionSettings = new DBSessionSettings();
 
@@ -115,23 +115,25 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         }
 
         final String sessionsDriver = m_sessionSettings.getDriver();
-        DBDriverWrapper driver = DefaultDBDriverRegistry.getInstance().getDriver(sessionsDriver);
-        if (driver == null) {
-            driver = DefaultDBDriverRegistry.getInstance().getLatestDriver(dbType);
+        final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
+        DBDriverWrapper driver = driverRegistry.getDriver(sessionsDriver).orElseGet(() -> {
+            final DBDriverWrapper substitute = driverRegistry.getLatestDriver(dbType);
             if (StringUtils.isNotEmpty(sessionsDriver)) {
                 setWarningMessage("The selected driver could not be found and the latest "
                     + "for the chosen database type is used instead.");
+                // TODO: There seems to be a logic error here. Is it not possible to have no driver at all, anymore?
                 LOGGER.warnWithFormat(
                     "The selected driver [%s] could not be found and the latest [%s] is used instead.", sessionsDriver,
-                    driver.getDriverDefinition().getName());
+                    substitute.getDriverDefinition().getName());
             }
-        }
+            return substitute;
+        });
 
         final DBConnectionProperties connectionProperties = new DBConnectionProperties(m_sessionSettings.getDBUrl(),
-            m_modelAuthentication.getUserName(getCredentialsProvider()), m_modelAuthentication.getPassword(
-                getCredentialsProvider()));
-        return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionID, driver
-            .getDriverDefinition(), connectionProperties, m_sessionSettings.getAttributeValues());
+            m_modelAuthentication.getUserName(getCredentialsProvider()),
+            m_modelAuthentication.getPassword(getCredentialsProvider()));
+        return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionID,
+            driver.getDriverDefinition(), connectionProperties, m_sessionSettings.getAttributeValues());
     }
 
     /**

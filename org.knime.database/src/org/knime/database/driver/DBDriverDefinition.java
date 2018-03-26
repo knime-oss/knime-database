@@ -61,7 +61,7 @@ import org.knime.database.DBTypeProvider;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBDriverDefinition implements DBTypeProvider {
+public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTypeProvider {
 
     private final String m_name;
 
@@ -92,6 +92,18 @@ public class DBDriverDefinition implements DBTypeProvider {
         m_driverClass = driverClass;
         m_dbType = dbType;
         m_description = description;
+    }
+
+    @Override
+    public int compareTo(final DBDriverDefinition other) {
+        int result = this.m_name.compareTo(other.m_name);
+        if (result == 0) {
+            result = this.m_driverClass.compareTo(other.m_driverClass);
+            if (result == 0) {
+                result = this.m_version.compareTo(other.m_version);
+            }
+        }
+        return result;
     }
 
     /**

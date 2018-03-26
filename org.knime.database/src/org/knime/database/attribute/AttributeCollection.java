@@ -108,7 +108,8 @@ public class AttributeCollection implements Serializable {
                 if (attributesByAccessibility != null) {
                     m_attributesByAccessibility = new EnumMap<>(Accessibility.class);
                     for (final Entry<Accessibility, Map<String, ReadOnlyAttribute<?, ?>>> entry
-                            : attributesByAccessibility.entrySet()) {
+                            : attributesByAccessibility
+                        .entrySet()) {
                         m_attributesByAccessibility.put(entry.getKey(), new HashMap<>(entry.getValue()));
                     }
                 }
@@ -126,8 +127,12 @@ public class AttributeCollection implements Serializable {
          * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
          *            inserted into {@code <body>} elements. Optional, may be {@code null}.
          * @return the read-only {@link Attribute}.
-         * @throws IllegalArgumentException if {@code label} or {@code description} is neither {@code null} nor contains
-         *             any non-whitespace character.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character.</li>
+         *             </ul>
          * @throws NullPointerException if {@code accessibility} or {@code id} is {@code null}.
          */
         @SuppressWarnings("boxing")
@@ -151,6 +156,7 @@ public class AttributeCollection implements Serializable {
          * @return the read-only {@link Attribute}.
          * @throws IllegalArgumentException if
          *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
          *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
          *             character,</li>
          *             <li>or {@code defaultValue} does not fulfill the requirements of
@@ -177,8 +183,12 @@ public class AttributeCollection implements Serializable {
          * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
          *            inserted into {@code <body>} elements. Optional, may be {@code null}.
          * @return the read-only {@link Attribute}.
-         * @throws IllegalArgumentException if {@code label} or {@code description} is neither {@code null} nor contains
-         *             any non-whitespace character.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character.</li>
+         *             </ul>
          * @throws NullPointerException if {@code accessibility} or {@code id} is {@code null}.
          */
         @SuppressWarnings("boxing")
@@ -202,6 +212,7 @@ public class AttributeCollection implements Serializable {
          * @return the read-only {@link Attribute}.
          * @throws IllegalArgumentException if
          *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
          *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
          *             character,</li>
          *             <li>or {@code defaultValue} does not fulfill the requirements of
@@ -228,8 +239,12 @@ public class AttributeCollection implements Serializable {
          * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
          *            inserted into {@code <body>} elements. Optional, may be {@code null}.
          * @return the read-only {@link Attribute}.
-         * @throws IllegalArgumentException if {@code label} or {@code description} is neither {@code null} nor contains
-         *             any non-whitespace character.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character.</li>
+         *             </ul>
          * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code defaultValue} is {@code null}.
          */
         public Attribute<Properties> add(final Accessibility accessibility, final String id,
@@ -252,6 +267,7 @@ public class AttributeCollection implements Serializable {
          * @return the read-only {@link Attribute}.
          * @throws IllegalArgumentException if
          *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
          *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
          *             character,</li>
          *             <li>or {@code defaultValue} does not fulfill the requirements of
@@ -278,8 +294,12 @@ public class AttributeCollection implements Serializable {
          * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
          *            inserted into {@code <body>} elements. Optional, may be {@code null}.
          * @return the read-only {@link Attribute}.
-         * @throws IllegalArgumentException if {@code label} or {@code description} is neither {@code null} nor contains
-         *             any non-whitespace character.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character.</li>
+         *             </ul>
          * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code defaultValue} is {@code null}.
          */
         public Attribute<String> add(final Accessibility accessibility, final String id, final String defaultValue,
@@ -302,6 +322,7 @@ public class AttributeCollection implements Serializable {
          * @return the read-only {@link Attribute}.
          * @throws IllegalArgumentException if
          *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
          *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
          *             character,</li>
          *             <li>or {@code defaultValue} does not fulfill the requirements of

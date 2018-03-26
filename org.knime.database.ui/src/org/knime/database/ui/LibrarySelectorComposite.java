@@ -48,7 +48,12 @@
  */
 package org.knime.database.ui;
 
-import java.io.File;
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.stream.Stream;
 
 import org.eclipse.core.runtime.Assert;
@@ -72,16 +77,16 @@ import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Widget;
+import org.knime.workbench.core.KNIMECorePlugin;
 
 /**
  *
  * @author Tamas_Pacsay
  */
 public class LibrarySelectorComposite extends Composite {
+    private static final String FILE_EXTENSION_JAR = ".jar";
 
-    private static final String JAR_EXTENSION = ".jar";
-
-    private static final String ZIP_EXTENSION = ".zip";
+    private static final String FILE_EXTENSION_ZIP = ".zip";
 
     private static final int NUMBER_OF_GRIDLAYOUT_COLUMNS = 4;
 
@@ -126,7 +131,7 @@ public class LibrarySelectorComposite extends Composite {
      */
     private SelectionListener m_selectionListener;
 
-    private String m_lastPath = ".";
+    private String m_lastDirectoryPath = ".";
 
     private boolean m_contentChanged = false;
 
@@ -156,12 +161,12 @@ public class LibrarySelectorComposite extends Composite {
 
     /**
      * @param parent - the parent composite
-     * @param numColumns - in how many columns shall created controls ordered
      */
     protected void createComposite(final Composite parent) {
-
         Label filesLabel = new Label(parent, SWT.NONE);
-        filesLabel.setText("Files");
+        filesLabel.setText("Classpath");
+        filesLabel
+            .setToolTipText(".jar or .zip archives and directories whose non-recursive child archives to include.");
 
         GridData filesLabelGridData = new GridData();
         filesLabelGridData.horizontalSpan = NUMBER_OF_GRIDLAYOUT_COLUMNS;
@@ -188,117 +193,96 @@ public class LibrarySelectorComposite extends Composite {
 
     private void init(final String[] driverFiles) {
         if (driverFiles != null && m_list != null) {
-            Stream.of(driverFiles).forEach(driverFile -> m_list.add(driverFile));
+            Stream.of(driverFiles).forEach(m_list::add);
         }
     }
 
     /**
      * Notifies that the Add button has been pressed.
      */
-    private void addDirectoryPressed() {
-
-        String newEntry = getNewInputObject();
-
-        addToLibraryList(newEntry);
+    private void addDirectory() {
+        addToLibrary(selectDirectory());
     }
 
-    private void addToLibraryList(final String newEntry) {
-        if (newEntry != null) {
-
-            if (m_list.indexOf(newEntry) != -1) {
+    private void addToLibrary(final String path) {
+        if (path != null) {
+            if (m_list.indexOf(path) == -1) {
                 int index = m_list.getSelectionIndex();
-
                 if (index >= 0) {
-                    m_list.add(newEntry, index + 1);
+                    m_list.add(path, index + 1);
                 } else {
-                    m_list.add(newEntry, 0);
+                    m_list.add(path, 0);
                 }
-
                 m_contentChanged = true;
-
                 selectionChanged();
             }
         }
     }
 
-    private String getNewInputObject() {
-        String newInputObject = null;
-
+    private String selectDirectory() {
         final DirectoryDialog dialog = new DirectoryDialog(getShell(), SWT.SHEET);
-
         dialog.setMessage("Select a directory with JDBC driver files");
-
-        if (m_lastPath != null) {
-            if (new File(m_lastPath).exists()) {
-                dialog.setFilterPath(m_lastPath);
+        if (m_lastDirectoryPath != null) {
+            if (Files.isDirectory(Paths.get(m_lastDirectoryPath), LinkOption.NOFOLLOW_LINKS)) {
+                dialog.setFilterPath(m_lastDirectoryPath);
             }
         }
-
-        String directoryName = dialog.open();
-
-        if (directoryName != null) {
-            directoryName = directoryName.trim();
-
-            if (!directoryName.isEmpty()) {
-                File directory = new File(directoryName);
-
-                if (directory.isDirectory()) {
-                    for (File file : directory.listFiles()) {
-                        final String fileName = file.getAbsolutePath();
-
-                        if (fileName.endsWith(JAR_EXTENSION) || fileName.endsWith(ZIP_EXTENSION)) {
-                            newInputObject = directoryName;
-                            m_lastPath = directoryName;
-                            break;
+        String selectedPath = dialog.open();
+        String result = null;
+        if (selectedPath != null) {
+            selectedPath = selectedPath.trim();
+            if (!selectedPath.isEmpty()) {
+                final Path directoryPath = Paths.get(selectedPath);
+                if (Files.isDirectory(directoryPath, LinkOption.NOFOLLOW_LINKS)) {
+                    try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(directoryPath)) {
+                        for (Path filePath : directoryStream) {
+                            final String fileName = filePath.toAbsolutePath().toString();
+                            if (fileName.endsWith(FILE_EXTENSION_JAR) || fileName.endsWith(FILE_EXTENSION_ZIP)) {
+                                result = selectedPath;
+                                m_lastDirectoryPath = selectedPath;
+                                break;
+                            }
                         }
+                    } catch (IOException | SecurityException exception) {
+                        final Status status =
+                            new Status(IStatus.ERROR, KNIMECorePlugin.getDefault().getBundle().getSymbolicName(), 0,
+                                "An error occurred.", exception);
+                        ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error",
+                            "Directory inspection failed.", status);
                     }
                 }
             }
 
-            if (newInputObject == null) {
+            if (result == null) {
                 Status status = new Status(IStatus.ERROR, "Error", 0,
-                    "Directory (" + directoryName + ") contained no JAR or ZIP file.", null);
+                    "The directory (" + selectedPath + ") contained no JAR or ZIP file.", null);
                 ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error", "The directory was not added.",
                     status);
             }
         }
-
-        return newInputObject;
+        return result;
     }
 
-    private void addFilePressed() {
-        String newEntry = getNewJarFile();
-
-        addToLibraryList(newEntry);
+    private void addFile() {
+        addToLibrary(selectArchive());
     }
 
-    private String getNewJarFile() {
+    private String selectArchive() {
         FileDialog dialog = new FileDialog(Display.getDefault().getActiveShell());
         dialog.setFilterExtensions(new String[]{"*.jar", "*.zip"});
-
-        if (m_lastPath != null) {
-            if (new File(m_lastPath).exists()) {
-                dialog.setFilterPath(m_lastPath);
+        if (m_lastDirectoryPath != null) {
+            if (Files.isDirectory(Paths.get(m_lastDirectoryPath), LinkOption.NOFOLLOW_LINKS)) {
+                dialog.setFilterPath(m_lastDirectoryPath);
             }
         }
-
-        String fileName = dialog.open();
-
-        m_lastPath = dialog.getFilterPath();
-
-        if (fileName != null && m_list.indexOf(fileName) != -1) {
-
-            Status status = new Status(IStatus.ERROR, "Error", 0, "File is already added.", null);
-            ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error", "File was not added.", status);
-
-            fileName = null;
-        } else {
-            if (fileName != null) {
-                m_list.add(fileName);
-            }
+        String selectedPath = dialog.open();
+        m_lastDirectoryPath = dialog.getFilterPath();
+        if (selectedPath != null && m_list.indexOf(selectedPath) != -1) {
+            Status status = new Status(IStatus.ERROR, "Error", 0, "The file has already been added.", null);
+            ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error", "The file was not added.", status);
+            selectedPath = null;
         }
-
-        return fileName;
+        return selectedPath;
     }
 
     private void popUpMultiStatusErrorDialog(final Throwable throwable) {
@@ -364,15 +348,15 @@ public class LibrarySelectorComposite extends Composite {
             public void widgetSelected(final SelectionEvent event) {
                 Widget widget = event.widget;
                 if (widget == m_addFileButton) {
-                    addFilePressed();
+                    addFile();
                 } else if (widget == m_addDirectoryButton) {
-                    addDirectoryPressed();
+                    addDirectory();
                 } else if (widget == m_removeButton) {
-                    removePressed();
+                    remove();
                 } else if (widget == m_upButton) {
-                    upPressed();
+                    moveUp();
                 } else if (widget == m_downButton) {
-                    downPressed();
+                    moveDown();
                 } else if (widget == m_list) {
                     selectionChanged();
                 }
@@ -383,7 +367,7 @@ public class LibrarySelectorComposite extends Composite {
     /**
      * Notifies that the Down button has been pressed.
      */
-    private void downPressed() {
+    private void moveDown() {
         swap(false);
     }
 
@@ -456,7 +440,7 @@ public class LibrarySelectorComposite extends Composite {
     /**
      * Notifies that the Remove button has been pressed.
      */
-    private void removePressed() {
+    private void remove() {
         int index = m_list.getSelectionIndex();
 
         if (index >= 0) {
@@ -484,10 +468,8 @@ public class LibrarySelectorComposite extends Composite {
      *
      */
     protected void selectionChanged() {
-
         int index = m_list.getSelectionIndex();
         int size = m_list.getItemCount();
-
         m_removeButton.setEnabled(index >= 0);
         m_upButton.setEnabled(size > 1 && index > 0);
         m_downButton.setEnabled(size > 1 && index >= 0 && index < size - 1);
@@ -509,24 +491,22 @@ public class LibrarySelectorComposite extends Composite {
      */
     private void swap(final boolean up) {
         int index = m_list.getSelectionIndex();
-        int target = up ? index - 1 : index + 1;
-
-        if (index >= 0) {
+        int target = index + (up ? -1 : 1);
+        if (index > -1) {
             String[] selection = m_list.getSelection();
             Assert.isTrue(selection.length == 1);
             m_list.remove(index);
             m_list.add(selection[0], target);
             m_list.setSelection(target);
-
             m_contentChanged = true;
+            selectionChanged();
         }
-        selectionChanged();
     }
 
     /**
      * Notifies that the Up button has been pressed.
      */
-    private void upPressed() {
+    private void moveUp() {
         swap(true);
     }
 

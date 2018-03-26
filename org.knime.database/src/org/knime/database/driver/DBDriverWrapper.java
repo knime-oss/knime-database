@@ -51,7 +51,7 @@ package org.knime.database.driver;
 import java.sql.Driver;
 import java.util.Objects;
 
-import org.knime.database.attribute.Attribute;
+import org.knime.core.util.Version;
 import org.knime.database.attribute.AttributeCollection;
 
 /**
@@ -70,27 +70,21 @@ public class DBDriverWrapper implements DBDriverProperties {
     private final URLTemplates m_urlTemplates;
 
     /**
+     * Constructs a new {@link DBDriverWrapper} object.
      *
-     * @param driverDefinition - the description of the driver
-     * @param driver the driver object itself
-     * @param attributes the {@linkplain Attribute attributes} to be overridden by the instance.
-     * @param urlTemplates
+     * @param locator the {@linkplain DBDriverLocator driver locator}.
+     * @param driver the instantiated {@link Driver}.
+     * @throws NullPointerException if {@code locator} or {@code driver} is {@code null}.
      */
-    public DBDriverWrapper(final DBDriverDefinition driverDefinition, final Driver driver,
-        final AttributeCollection attributes, final URLTemplates urlTemplates) {
-        validateInputParameters(driverDefinition, driver, attributes, urlTemplates);
-        m_driverDefinition = driverDefinition;
-        m_driver = driver;
-        m_attributes = attributes;
-        m_urlTemplates = urlTemplates;
-    }
-
-    private void validateInputParameters(final DBDriverDefinition driverDefinition, final Driver driver,
-        final AttributeCollection attributes, final URLTemplates urlTemplates) {
-        Objects.requireNonNull(driverDefinition, "driverDefinition");
+    public DBDriverWrapper(final DBDriverLocator locator, final Driver driver) {
+        Objects.requireNonNull(locator, "locator");
         Objects.requireNonNull(driver, "driver");
-        Objects.requireNonNull(attributes, "attributes");
-        Objects.requireNonNull(urlTemplates, "urlTemplates");
+        m_driverDefinition = new DBDriverDefinition(locator.getDriverName(),
+            new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0), locator.getDriverClassName(),
+            locator.getDBType(), "");
+        m_driver = driver;
+        m_attributes = locator.getAttributes();
+        m_urlTemplates = locator.getURLTemplates();
     }
 
     /**

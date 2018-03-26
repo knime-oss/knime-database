@@ -52,6 +52,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -89,11 +90,11 @@ public final class DBAgentRegistry {
             (factory, configuration) -> INSTANCE.registerFactory(factory));
     }
 
-    private final Map<DBType, SortedSet<DBAgentFactory>> m_factories = new HashMap<>();
+    private final Collection<String> m_dbTypeNames = new HashSet<>();
 
-    private DBAgentRegistry() {
-        // Avoid object creation.
-    }
+    private final Collection<String> m_unmodifiableDBTypeNames = Collections.unmodifiableCollection(m_dbTypeNames);
+
+    private final Map<DBType, SortedSet<DBAgentFactory>> m_factories = new HashMap<>();
 
     /**
      * Returns the only instance of this class.
@@ -102,6 +103,20 @@ public final class DBAgentRegistry {
      */
     public static DBAgentRegistry getInstance() {
         return INSTANCE;
+    }
+
+    private DBAgentRegistry() {
+        // Avoid object creation.
+    }
+
+    /**
+     * Gets the {@link DBType} {@linkplain DBType#getName() names} agents are registered for.
+     *
+     * @return a {@link Collection} of the registered agents' {@linkplain DBType database types'}
+     *         {@linkplain DBType#getName() names}.
+     */
+    public Collection<String> getDBTypeNames() {
+        return m_unmodifiableDBTypeNames;
     }
 
     /**
@@ -162,13 +177,14 @@ public final class DBAgentRegistry {
      *
      * @param factory the {@link DBAgentFactory} instance to register.
      */
-    protected void registerFactory(final DBAgentFactory factory) {
-        Objects.requireNonNull(factory, DBAgentFactory.class.getSimpleName() + " must not be null");
-        final SortedSet<DBAgentFactory> factories = m_factories.computeIfAbsent(factory.getDBType(),
-            (k) -> new TreeSet<>(Comparator.comparing(DBAgentFactory::getSupportedDBVersion)));
+    void registerFactory(final DBAgentFactory factory) {
+        Objects.requireNonNull(factory, "factory");
+        final SortedSet<DBAgentFactory> factories = m_factories.computeIfAbsent(factory.getDBType(), (dbType) -> {
+            m_dbTypeNames.add(dbType.getName());
+            return new TreeSet<>(Comparator.comparing(DBAgentFactory::getSupportedDBVersion));
+        });
         if (!factories.add(factory)) {
-            LOGGER
-                .warn("Duplicate agent factory found. Duplicate entry class: " + factory.getClass().getCanonicalName());
+            LOGGER.warn("Duplicate agent factory found. Duplicate entry class: " + factory.getClass().getTypeName());
         }
     }
 }

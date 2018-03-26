@@ -52,8 +52,7 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-
-import org.apache.commons.lang3.StringUtils;
+import java.util.regex.Pattern;
 
 /**
  * Immutable generic attribute that contains a default value.
@@ -65,6 +64,8 @@ import org.apache.commons.lang3.StringUtils;
 public abstract class ReadOnlyAttribute<T extends Serializable, S extends ReadOnlyAttribute<T, S>>
     implements Attribute<T> {
     private static final long serialVersionUID = 8829920403330281736L;
+
+    private static final Pattern PATTERN_ID = Pattern.compile("[a-z\\._]+");
 
     private static String requireNullOrNonEmpty(final String value, final String variableName) {
         if (value != null && value.trim().isEmpty()) {
@@ -101,6 +102,7 @@ public abstract class ReadOnlyAttribute<T extends Serializable, S extends ReadOn
      * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
      * @throws IllegalArgumentException if
      *             <ul>
+     *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
      *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
      *             character,</li>
      *             <li>or {@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
@@ -111,8 +113,8 @@ public abstract class ReadOnlyAttribute<T extends Serializable, S extends ReadOn
     ReadOnlyAttribute(final AttributeGroup group, final String id, final Class<T> valueType, final T defaultValue,
         final String label, final String description, final Predicate<T> validationPredicate) {
         Objects.requireNonNull(group, "group");
-        if (StringUtils.isBlank(Objects.requireNonNull(id, "id"))) {
-            throw new IllegalArgumentException("id must not be " + (id.isEmpty() ? "empty." : "whitespace only."));
+        if (!PATTERN_ID.matcher(Objects.requireNonNull(id, "id")).matches()) {
+            throw new IllegalArgumentException("id must match the \"" + PATTERN_ID.pattern() + "\" pattern.");
         }
         m_group = group;
         m_id = id;

@@ -80,6 +80,7 @@ public class ReadOnlyPropertiesAttribute extends ReadOnlyAttribute<Properties, R
      * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
      * @throws IllegalArgumentException if
      *             <ul>
+     *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
      *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
      *             character,</li>
      *             <li>or {@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>

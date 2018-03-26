@@ -13,6 +13,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Objects;
 import java.util.Properties;
 
@@ -27,7 +28,6 @@ import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
-import org.knime.database.driver.impl.DefaultDBDriverRegistry;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DB2Validator;
 
@@ -42,15 +42,13 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
     private static final DBProperties PROPERTIES = new DBProperties(DBType.IBM_DB2);
 
-    private static final DBDriverRegistry DRIVER_REGISTRY = DefaultDBDriverRegistry.getInstance();
     // Register IBM Db2 driver
     static {
         if (Boolean.valueOf(PROPERTIES.get(DBProperties.ENABLE))) {
             final String[] driverFiles = {PROPERTIES.get(DBProperties.DRIVER_PATH)};
             final DB2DriverLocator driverLocator = new DB2DriverLocator(driverFiles);
             LOGGER.info("Registering " + driverLocator.getDriverName() + ": " + driverLocator.toString());
-
-            DRIVER_REGISTRY.registerDriver(driverLocator);
+            DBDriverRegistry.getInstance().register(Collections.singleton(driverLocator));
         }
     }
 

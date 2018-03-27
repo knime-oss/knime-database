@@ -46,7 +46,6 @@ package org.knime.database.connectors.postgresql;
 
 import java.io.File;
 import java.io.IOException;
-import java.sql.Connection;
 import java.sql.SQLException;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -64,7 +63,6 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.database.DatabaseConnectionPortObject;
 import org.knime.core.node.port.database.DatabaseConnectionPortObjectSpec;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
-import org.knime.core.node.port.database.ExecuteStatement;
 import org.knime.database.connectors.postgresql.utility.PostgreSQLUtility;
 
 /**
@@ -128,10 +126,7 @@ class PostgreSQLConnectorNodeModel extends NodeModel {
         DatabaseConnectionPortObjectSpec spec = createSpec();
 
         try {
-            spec.getConnectionSettings(getCredentialsProvider()).execute(getCredentialsProvider(),  new ExecuteStatement<Boolean>() {
-                @Override
-                public Boolean apply(final Connection conn) throws Exception {
-                    return conn != null;}});
+            spec.getConnectionSettings(getCredentialsProvider()).execute(getCredentialsProvider(), conn -> conn != null);
         } catch (SQLException ex) {
             Throwable cause = ExceptionUtils.getRootCause(ex);
             if (cause == null) {

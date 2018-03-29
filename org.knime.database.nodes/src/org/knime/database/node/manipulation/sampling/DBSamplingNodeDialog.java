@@ -46,12 +46,15 @@ package org.knime.database.node.manipulation.sampling;
 
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
+import javax.swing.border.EmptyBorder;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataValue;
@@ -111,8 +114,8 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
 
         m_countComp = new DialogComponentButtonGroup(countMethod, null, true, CountMethod.values());
 
-        m_absoluteComp = new DialogComponentNumber(absoluteCount, "Absolute:     ", 50, 10);
-        m_relativeComp = new DialogComponentNumber(relativeFraction, "Relative[%]:", 10, 10);
+        m_absoluteComp = new DialogComponentNumber(absoluteCount, "", 50, 10);
+        m_relativeComp = new DialogComponentNumber(relativeFraction, "", 10, 10);
 
         m_samplingComp =
             new DialogComponentButtonGroup(m_config.getSamplingMethod(), null, true, SamplingMethod.values());
@@ -134,10 +137,15 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
 
         samplingPanel.add(m_countComp.getComponentPanel(), c);
 
-        c.gridy++;
-        samplingPanel.add(m_absoluteComp.getComponentPanel(), c);
-        c.gridy++;
-        samplingPanel.add(m_relativeComp.getComponentPanel(), c);
+        JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        rightPanel.setPreferredSize(new Dimension(150, m_countComp.getComponentPanel().getPreferredSize().height));
+        m_absoluteComp.getComponentPanel().setBorder(new EmptyBorder(1, 0, -4, 0));
+        rightPanel.add(m_absoluteComp.getComponentPanel());
+        m_relativeComp.getComponentPanel().setBorder(new EmptyBorder(-3, 0, 0, 0));
+        rightPanel.add(m_relativeComp.getComponentPanel());
+
+        c.gridx++;
+        samplingPanel.add(rightPanel, c);
 
         c.gridx = 0;
         c.gridy++;

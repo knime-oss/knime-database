@@ -66,6 +66,7 @@ import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.node.component.attribute.Attributes;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -185,7 +186,7 @@ public class DBSessionInternalsSerializer {
             final String driverClass = driverConfig.getString(KEY_DRIVER_CLASS);
             final String driverDescription = driverConfig.getString(KEY_DRIVER_DESCRIPTION);
             final DBDriverDefinition driverDefinition = new DBDriverDefinition(driverName, driverVersion, driverClass,
-                dbType, driverDescription);
+                dbType, driverDescription, Origin.CONFIG);
 
             final Map<String, Serializable> attributeValues = new HashMap<>();
             Attributes.loadAttributeValues(attributeValues, settings.getConfig(CONFIG_ATTRIBUTES));

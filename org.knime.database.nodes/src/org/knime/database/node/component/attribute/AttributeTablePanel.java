@@ -73,12 +73,12 @@ import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeGroup;
 import org.knime.database.node.component.PreferredHeightPanel;
@@ -92,7 +92,7 @@ import org.knime.database.node.component.attribute.DisplayedAttributeRepository.
  */
 public class AttributeTablePanel extends JPanel {
     // Inner class that mostly uses fields from AttributeTablePanel.
-    private class ModelAndContentBuildingWorker extends SwingWorkerWithContext<Void, Void> {
+    private class ModelAndContentBuildingWorker extends SwingWorker<Void, Void> {
         private final int m_changeCount;
 
         /**
@@ -105,7 +105,7 @@ public class AttributeTablePanel extends JPanel {
         }
 
         @Override
-        protected Void doInBackgroundWithContext() throws Exception {
+        protected Void doInBackground() throws Exception {
             final Lock structureLock = m_structureLock;
             structureLock.lock();
             try {

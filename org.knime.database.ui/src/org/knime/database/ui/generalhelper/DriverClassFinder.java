@@ -68,7 +68,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.TreeSet;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -77,6 +77,7 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.knime.core.node.NodeLogger;
+import org.knime.core.util.Version;
 import org.knime.database.util.ArchivePaths;
 
 /**
@@ -94,7 +95,7 @@ public class DriverClassFinder implements IRunnableWithProgress {
 
     private final List<String> m_origins;
 
-    private final Collection<String> m_driverClassNames = new TreeSet<>();
+    private final Map<String, String> m_driverClassVersions = new TreeMap<>();
 
     /**
      * Construct the class for a single time execution.
@@ -113,8 +114,8 @@ public class DriverClassFinder implements IRunnableWithProgress {
      *
      * @return a sorted {@link Collection} of driver class names.
      */
-    public Collection<String> getDriverClassNames() {
-        return m_driverClassNames;
+    public Map<String, String> getDriverClassVersions() {
+        return m_driverClassVersions;
     }
 
     /**
@@ -196,6 +197,12 @@ public class DriverClassFinder implements IRunnableWithProgress {
         return paths.isEmpty() ? Collections.emptyList() : paths;
     }
 
+    private <T extends Driver> String getDriverVersion(final Class<T> type)
+        throws IllegalAccessException, InstantiationException {
+        final T driver = type.newInstance();
+        return new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0).toString();
+    }
+
     /**
      * Loads <code>Driver</code> from the given file.
      *
@@ -205,7 +212,7 @@ public class DriverClassFinder implements IRunnableWithProgress {
     private void findDrivers(final Map<Path, List<Path>> archives, final IProgressMonitor progressMonitor)
         throws IOException {
         try (URLClassLoader classLoader = createClassLoader(archives)) {
-            final Collection<String> driverClassNames = m_driverClassNames;
+            final Map<String, String> driverClassVersions = m_driverClassVersions;
             for (final List<Path> paths : archives.values()) {
                 for (final Path path : paths) {
                     if (progressMonitor.isCanceled()) {
@@ -217,13 +224,17 @@ public class DriverClassFinder implements IRunnableWithProgress {
                                 String name = entry.getName();
                                 if (name.endsWith(CLASS_EXTENSION)) {
                                     try {
-                                        Class<?> driverClass = classLoader.loadClass(
+                                        Class<?> type = classLoader.loadClass(
                                             name.substring(0, name.indexOf(CLASS_EXTENSION)).replace('/', '.'));
-                                        if (Driver.class.isAssignableFrom(driverClass)
-                                            && (driverClass.getModifiers() & Modifier.ABSTRACT) == 0) {
-                                            driverClassNames.add(driverClass.getName());
+                                        if (Driver.class.isAssignableFrom(type)
+                                            && (type.getModifiers() & Modifier.ABSTRACT) == 0) {
+                                            @SuppressWarnings("unchecked") // Checked in the surrounding condition.
+                                            final Class<? extends Driver> driverClass = (Class<? extends Driver>)type;
+                                            driverClassVersions.put(driverClass.getName(),
+                                                getDriverVersion(driverClass));
                                         }
-                                    } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
+                                    } catch (ClassNotFoundException | IllegalAccessException | InstantiationException
+                                            | NoClassDefFoundError ignored) {
                                         // Ignored.
                                     }
                                 }

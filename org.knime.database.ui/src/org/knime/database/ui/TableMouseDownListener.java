@@ -73,7 +73,7 @@ public class TableMouseDownListener implements Listener {
 
     private final TableEditor m_editor;
 
-    private boolean m_contentChanged = false;
+    private boolean m_contentChanged;
 
     /**
      * @param table the table to work on
@@ -102,26 +102,24 @@ public class TableMouseDownListener implements Listener {
                 if (actualTableItemBounds.contains(pointClicked)) {
                     final int column = i;
                     final Text text = new Text(m_table, SWT.NONE);
-                    Listener textListener = (evt) -> {
-                        switch (evt.type) {
+                    final Listener textListener = e -> {
+                        switch (e.type) {
                             case SWT.FocusOut:
                                 item.setText(column, text.getText());
                                 text.dispose();
                                 break;
-
                             case SWT.Traverse:
-                                switch (evt.detail) {
-                                    case SWT.TRAVERSE_RETURN:
+                                final boolean traverseReturn = e.detail == SWT.TRAVERSE_RETURN;
+                                if (traverseReturn || e.detail == SWT.TRAVERSE_ESCAPE) {
+                                    if (traverseReturn) {
                                         item.setText(column, text.getText());
-                                        // FALL THROUGH
-                                    case SWT.TRAVERSE_ESCAPE:
-                                        text.dispose();
-                                        evt.doit = false;
-                                    default:
+                                    }
+                                    text.dispose();
+                                    e.doit = false;
                                 }
                                 break;
-
                             default:
+                                break;
                         }
                     };
 

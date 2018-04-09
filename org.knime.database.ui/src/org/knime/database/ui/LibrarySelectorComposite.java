@@ -48,8 +48,6 @@
  */
 package org.knime.database.ui;
 
-import java.io.IOException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -58,7 +56,6 @@ import java.util.stream.Stream;
 
 import org.eclipse.core.runtime.Assert;
 import org.eclipse.core.runtime.IStatus;
-import org.eclipse.core.runtime.MultiStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.swt.SWT;
@@ -77,17 +74,12 @@ import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Widget;
-import org.knime.workbench.core.KNIMECorePlugin;
 
 /**
  *
  * @author Tamas_Pacsay
  */
 public class LibrarySelectorComposite extends Composite {
-    private static final String FILE_EXTENSION_JAR = ".jar";
-
-    private static final String FILE_EXTENSION_ZIP = ".zip";
-
     private static final int NUMBER_OF_GRIDLAYOUT_COLUMNS = 4;
 
     /**
@@ -234,30 +226,9 @@ public class LibrarySelectorComposite extends Composite {
             if (!selectedPath.isEmpty()) {
                 final Path directoryPath = Paths.get(selectedPath);
                 if (Files.isDirectory(directoryPath, LinkOption.NOFOLLOW_LINKS)) {
-                    try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(directoryPath)) {
-                        for (Path filePath : directoryStream) {
-                            final String fileName = filePath.toAbsolutePath().toString();
-                            if (fileName.endsWith(FILE_EXTENSION_JAR) || fileName.endsWith(FILE_EXTENSION_ZIP)) {
-                                result = selectedPath;
-                                m_lastDirectoryPath = selectedPath;
-                                break;
-                            }
-                        }
-                    } catch (IOException | SecurityException exception) {
-                        final Status status =
-                            new Status(IStatus.ERROR, KNIMECorePlugin.getDefault().getBundle().getSymbolicName(), 0,
-                                "An error occurred.", exception);
-                        ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error",
-                            "Directory inspection failed.", status);
-                    }
+                    result = selectedPath;
+                    m_lastDirectoryPath = selectedPath;
                 }
-            }
-
-            if (result == null) {
-                Status status = new Status(IStatus.ERROR, "Error", 0,
-                    "The directory (" + selectedPath + ") contained no JAR or ZIP file.", null);
-                ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error", "The directory was not added.",
-                    status);
             }
         }
         return result;
@@ -283,26 +254,6 @@ public class LibrarySelectorComposite extends Composite {
             selectedPath = null;
         }
         return selectedPath;
-    }
-
-    private void popUpMultiStatusErrorDialog(final Throwable throwable) {
-        MultiStatus multiStatus = createMultiStatus(throwable.getLocalizedMessage(), throwable);
-        ErrorDialog.openError(null, "Error while loading driver", throwable.getMessage(), multiStatus);
-    }
-
-    private static MultiStatus createMultiStatus(final String msg, final Throwable throwable) {
-
-        java.util.List<Status> childStatuses = new java.util.ArrayList<>();
-        StackTraceElement[] stackTraces = Thread.currentThread().getStackTrace();
-
-        for (StackTraceElement stackTrace : stackTraces) {
-            Status status = new Status(IStatus.ERROR, "com.example.e4.rcp.todo", stackTrace.toString());
-            childStatuses.add(status);
-        }
-
-        MultiStatus multiStatus = new MultiStatus("com.example.e4.rcp.todo", IStatus.ERROR,
-            childStatuses.toArray(new Status[]{}), throwable.toString(), throwable);
-        return multiStatus;
     }
 
     /**

@@ -53,6 +53,7 @@ import java.util.Objects;
 
 import org.knime.core.util.Version;
 import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.driver.DBDriverDefinition.Origin;
 
 /**
  * The class that associates driver information with the driver class.
@@ -63,9 +64,9 @@ public class DBDriverWrapper implements DBDriverProperties {
 
     private final AttributeCollection m_attributes;
 
-    private final DBDriverDefinition m_driverDefinition;
-
     private final Driver m_driver;
+
+    private final DBDriverDefinition m_driverDefinition;
 
     private final URLTemplates m_urlTemplates;
 
@@ -74,14 +75,15 @@ public class DBDriverWrapper implements DBDriverProperties {
      *
      * @param locator the {@linkplain DBDriverLocator driver locator}.
      * @param driver the instantiated {@link Driver}.
+     * @param origin the {@linkplain Origin origin} of the driver definition.
      * @throws NullPointerException if {@code locator} or {@code driver} is {@code null}.
      */
-    public DBDriverWrapper(final DBDriverLocator locator, final Driver driver) {
+    public DBDriverWrapper(final DBDriverLocator locator, final Driver driver, final Origin origin) {
         Objects.requireNonNull(locator, "locator");
         Objects.requireNonNull(driver, "driver");
         m_driverDefinition = new DBDriverDefinition(locator.getDriverName(),
             new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0), locator.getDriverClassName(),
-            locator.getDBType(), "");
+            locator.getDBType(), "", origin);
         m_driver = driver;
         m_attributes = locator.getAttributes();
         m_urlTemplates = locator.getURLTemplates();
@@ -119,7 +121,7 @@ public class DBDriverWrapper implements DBDriverProperties {
      * @return a driver {@link ClassLoader}
      */
     public ClassLoader getClassLoader() {
-        return (m_driver != null) ? m_driver.getClass().getClassLoader() : null;
+        return m_driver.getClass().getClassLoader();
     }
 
     /**

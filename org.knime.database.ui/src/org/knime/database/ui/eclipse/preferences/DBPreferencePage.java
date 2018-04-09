@@ -49,11 +49,13 @@ import org.eclipse.jface.preference.FieldEditorPreferencePage;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferencePage;
 import org.knime.core.node.port.database.DatabaseConnectionSettings;
+import org.knime.database.ui.DatabaseUIPlugin;
 import org.knime.database.ui.tableeditor.DatabaseDriverTableEditor;
-import org.knime.workbench.core.KNIMECorePlugin;
 import org.knime.workbench.core.preferences.HeadlessPreferencesConstants;
 
 /**
+ * Database preferences page.
+ *
  * @author Tobias Koetter, KNIME.com
  */
 public class DBPreferencePage extends FieldEditorPreferencePage implements IWorkbenchPreferencePage {
@@ -73,11 +75,7 @@ public class DBPreferencePage extends FieldEditorPreferencePage implements IWork
     protected void createFieldEditors() {
         m_databaseDriverTableEditor = new DatabaseDriverTableEditor(HeadlessPreferencesConstants.P_DATABASE_DRIVERS,
             "List of database driver preferences:", getFieldEditorParent(), this);
-
-        //m_databaseDriverTableEditor.parseString("Some dummy string : hardcoded values inside");
-
         addField(m_databaseDriverTableEditor);
-
         if (DatabaseConnectionSettings.getSystemPropertyDatabaseTimeout() >= 0) {
             setMessage("Database timeout preference will override system property", IMessageProvider.WARNING);
         }
@@ -90,6 +88,6 @@ public class DBPreferencePage extends FieldEditorPreferencePage implements IWork
      */
     @Override
     public void init(final IWorkbench workbench) {
-        setPreferenceStore(KNIMECorePlugin.getDefault().getPreferenceStore());
+        setPreferenceStore(DatabaseUIPlugin.getInstance().getPreferenceStore());
     }
 }

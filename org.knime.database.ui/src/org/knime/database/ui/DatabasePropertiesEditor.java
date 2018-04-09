@@ -82,7 +82,7 @@ public class DatabasePropertiesEditor {
     /**
      * When adding a new, empty row this is used as content.
      */
-    private static final String[] EMTY_PROPERTY_TABLE_ROW = new String[]{"", ""};
+    private static final String[] EMPTY_PROPERTY_TABLE_ROW = new String[]{"", ""};
 
     /**
      *
@@ -140,7 +140,7 @@ public class DatabasePropertiesEditor {
     /**
      * The selection listener.
      */
-    private SelectionListener m_selectionListener;
+    private volatile SelectionListener m_selectionListener;
 
     private TableMouseDownListener m_tableMouseDownListener;
 
@@ -231,7 +231,7 @@ public class DatabasePropertiesEditor {
         int selectedRow = m_table.getItemCount();
 
         TableItem item = new TableItem(m_table, SWT.NONE, selectedRow);
-        item.setText(EMTY_PROPERTY_TABLE_ROW);
+        item.setText(EMPTY_PROPERTY_TABLE_ROW);
 
         selectionChanged();
 
@@ -277,25 +277,6 @@ public class DatabasePropertiesEditor {
         button.setLayoutData(gridData);
         button.addSelectionListener(getSelectionListener());
         return button;
-    }
-
-    /**
-     * Creates a selection listener.
-     */
-    public void createSelectionListener() {
-        m_selectionListener = new SelectionAdapter() {
-            @Override
-            public void widgetSelected(final SelectionEvent event) {
-                Widget widget = event.widget;
-                if (widget == m_addButton) {
-                    addPressed();
-                } else if (widget == m_removeButton) {
-                    removePressed();
-                } else if (widget == m_table) {
-                    selectionChanged();
-                }
-            }
-        };
     }
 
     /**
@@ -352,13 +333,11 @@ public class DatabasePropertiesEditor {
             m_table.addSelectionListener(getSelectionListener());
             m_table.addDisposeListener(event -> m_table = null);
 
-            GridData tableControlGridData = new GridData();
-            tableControlGridData = new GridData(GridData.FILL_HORIZONTAL);
+            final GridData tableControlGridData = new GridData(GridData.FILL_HORIZONTAL);
             tableControlGridData.verticalAlignment = GridData.FILL;
             tableControlGridData.horizontalSpan = NO_OF_GRID_DATA_COLUMNS - BUTTONS_WIDTH;
             tableControlGridData.grabExcessHorizontalSpace = true;
             tableControlGridData.grabExcessVerticalSpace = true;
-
             m_table.setLayoutData(tableControlGridData);
 
             m_tableMouseDownListener = new TableMouseDownListener(m_table);
@@ -374,12 +353,31 @@ public class DatabasePropertiesEditor {
      *
      * @return the selection listener
      */
-    private synchronized SelectionListener getSelectionListener() {
-        if (m_selectionListener == null) {
-            createSelectionListener();
+    private SelectionListener getSelectionListener() {
+        SelectionListener selectionListener = m_selectionListener;
+        if (selectionListener == null) {
+            synchronized (this) {
+                selectionListener = m_selectionListener;
+                if (selectionListener == null) {
+                    selectionListener = new SelectionAdapter() {
+                        @Override
+                        public void widgetSelected(final SelectionEvent event) {
+                            Widget widget = event.widget;
+                            if (widget == m_addButton) {
+                                addPressed();
+                            } else if (widget == m_removeButton) {
+                                removePressed();
+                            } else if (widget == m_table) {
+                                selectionChanged();
+                            }
+                        }
+                    };
+                    m_selectionListener = selectionListener;
+                }
+            }
         }
 
-        return m_selectionListener;
+        return selectionListener;
     }
 
     /**

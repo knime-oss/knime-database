@@ -16,9 +16,4 @@
             name="Databases (Labs)">
       </page>
    </extension>
-   <extension
-         point="org.eclipse.ui.startup">
-      <startup
-            class="org.knime.database.ui.DatabaseUIStartup"/>
-   </extension>
 </plugin>

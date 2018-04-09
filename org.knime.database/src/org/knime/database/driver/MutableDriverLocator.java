@@ -16,23 +16,18 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.ui.data;
+package org.knime.database.driver;
 
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Objects;
-import java.util.Properties;
 import java.util.Set;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.connection.JdbcProperties;
 import org.knime.database.connection.impl.DBConnectionManager;
-import org.knime.database.driver.DBDriverLocator;
-import org.knime.database.driver.URLTemplate;
-import org.knime.database.driver.URLTemplates;
 
 /**
  *
@@ -57,30 +52,26 @@ public class MutableDriverLocator implements DBDriverLocator {
 
     private String m_urlTemplate;
 
-    private JdbcProperties m_jdbcProperties;
+    private String m_version;
 
     /**
      * Constructor for class MutableDriverLocator.
      *
-     * @param driverName
-     * @param driverClassName
-     * @param dBType
-     * @param driverDescription
-     * @param urlTemplate
-     * @param jdbcProperties
+     * @param driverName the name of the driver.
+     * @param driverClassName the name of the {@link java.sql.Driver Driver} class.
+     * @param dBType the database type of the driver.
+     * @param description the description of the driver.
+     * @param urlTemplate the URL template of the driver.
+     * @param version the version of the driver.
      */
     public MutableDriverLocator(final String driverName, final String driverClassName, final DBType dBType,
-        final String driverDescription, final String urlTemplate, final JdbcProperties jdbcProperties) {
+        final String description, final String urlTemplate, final String version) {
         m_driverName = driverName;
         m_driverClassName = driverClassName;
         m_dBType = dBType;
-        m_driverDescription = driverDescription;
+        m_driverDescription = description;
         m_urlTemplate = urlTemplate;
-        if (jdbcProperties != null) {
-            m_jdbcProperties = new JdbcProperties(jdbcProperties.getProperties());
-        } else {
-            m_jdbcProperties = new JdbcProperties(new Properties());
-        }
+        m_version = version == null ? "" : version;
     }
 
     @Override
@@ -125,9 +116,9 @@ public class MutableDriverLocator implements DBDriverLocator {
     }
 
     /**
-     * Gets the description of this driver locator.
+     * Gets the description of the located driver.
      *
-     * @return the description of this driver locator.
+     * @return the description of the located driver.
      */
     public String getDriverDescription() {
         return m_driverDescription;
@@ -136,10 +127,6 @@ public class MutableDriverLocator implements DBDriverLocator {
     @Override
     public AttributeCollection getAttributes() {
         return DBConnectionManager.getAttributes();
-    }
-
-    public JdbcProperties getJdbcProperties() {
-        return m_jdbcProperties;
     }
 
     /**
@@ -166,10 +153,6 @@ public class MutableDriverLocator implements DBDriverLocator {
 
     public void setDriverDescription(final String driverDescription) {
         m_driverDescription = driverDescription;
-    }
-
-    public void setJdbcProperties(final JdbcProperties jdbcProperties) {
-        m_jdbcProperties = jdbcProperties;
     }
 
     public void removeDriverFiles(final String... driverFilesToRemove) {
@@ -222,5 +205,24 @@ public class MutableDriverLocator implements DBDriverLocator {
     public URLTemplates getURLTemplates() {
         return m_urlTemplate == null || m_urlTemplate.isEmpty() ? NO_URL_TEMPLATES
             : new URLTemplates(new URLTemplate(URLTemplate.NAME_DEFAULT, m_urlTemplate));
+    }
+
+    /**
+     * Gets the version of the located driver.
+     *
+     * @return the version of the located driver or the {@linkplain String#isEmpty() empty} string, but never
+     *         {@code null}.
+     */
+    public String getVersion() {
+        return m_version;
+    }
+
+    /**
+     * Sets the version of the located driver.
+     *
+     * @param version the new version of the located driver.
+     */
+    public void setVersion(final String version) {
+        m_version = version == null ? "" : version;
     }
 }

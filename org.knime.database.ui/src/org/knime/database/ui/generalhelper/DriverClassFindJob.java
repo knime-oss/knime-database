@@ -138,11 +138,12 @@ public class DriverClassFindJob implements IRunnableWithProgress {
                 } else {
                     // A directory is resolved into individual JARs
                     File[] filesInTheDirectory = libFile.listFiles();
-
-                    for (File singleFileInTheDirectory : filesInTheDirectory) {
-                        if (singleFileInTheDirectory != null && singleFileInTheDirectory.exists()
-                            && singleFileInTheDirectory.getName().endsWith(".jar")) {
-                            libFiles.add(singleFileInTheDirectory);
+                    if (filesInTheDirectory != null) {
+                        for (File singleFileInTheDirectory : filesInTheDirectory) {
+                            if (singleFileInTheDirectory != null && singleFileInTheDirectory.exists()
+                                && singleFileInTheDirectory.getName().endsWith(".jar")) {
+                                libFiles.add(singleFileInTheDirectory);
+                            }
                         }
                     }
                 }

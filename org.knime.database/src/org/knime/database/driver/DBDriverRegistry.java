@@ -65,15 +65,20 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableSet;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.Predicate;
 
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.Platform;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
+import org.knime.database.driver.DBDriverDefinition.Field;
+import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.util.ArchivePaths;
 import org.knime.database.util.ExtensionPoints;
 import org.osgi.framework.Bundle;
@@ -83,7 +88,7 @@ import org.osgi.framework.wiring.BundleWiring;
  * This singleton class contains information about available database drivers. The information will be loaded from -
  * extension point : EXTENSION_POINT_NAME - executable extension : EXECUTABLE_EXTENSION_NAME
  *
- * @author Tamas_Pacsay
+ * @author Noemi Balassa
  */
 public final class DBDriverRegistry {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDriverRegistry.class);
@@ -102,7 +107,7 @@ public final class DBDriverRegistry {
 
     private static final int INITIAL_EXTENSION_DRIVER_MAP_CAPACITY = 8;
 
-    private static final DBDriverRegistry INSTANCE = new DBDriverRegistry();
+    private static final DBDriverRegistry INSTANCE = new DBDriverRegistry(false);
 
     // FIXME: Add lazy behavior? The driver class lookup may take a while.
     private final Map<DBDriverDefinition, DBDriverWrapper> m_extensionDrivers;
@@ -119,9 +124,15 @@ public final class DBDriverRegistry {
     }
 
     /**
-     * Constructs a new {@link DBDriverRegistry}.
+     * Allows isolated testing of the user driver lookup logics.
+     *
+     * @return a {@link DBDriverRegistry} without any drivers registered.
      */
-    private DBDriverRegistry() {
+    static DBDriverRegistry getEmptyInstance() {
+        return new DBDriverRegistry(true);
+    }
+
+    private Map<DBDriverDefinition, DBDriverWrapper> loadExtensionDrivers() {
         final Map<DBDriverDefinition, DBDriverWrapper> extensionDrivers =
             new HashMap<>(INITIAL_EXTENSION_DRIVER_MAP_CAPACITY);
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE, DBDriverLocator.class,
@@ -136,8 +147,17 @@ public final class DBDriverRegistry {
                         + configuration.getDeclaringExtension().getNamespaceIdentifier() + '.');
                 }
             });
-        m_extensionDrivers =
-            extensionDrivers.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(extensionDrivers);
+        return extensionDrivers.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(extensionDrivers);
+    }
+
+    /**
+     * Constructs a new {@link DBDriverRegistry}.
+     *
+     * @param empty the indicator of the instance being created for testing purposes and not to load drivers from
+     *            extensions.
+     */
+    private DBDriverRegistry(final boolean empty) {
+        m_extensionDrivers = empty ? Collections.emptyMap() : loadExtensionDrivers();
     }
 
     /**
@@ -161,7 +181,17 @@ public final class DBDriverRegistry {
                 LOGGER.error("Failed to register driver \"" + locator.getDriverName() + "\".", throwable);
             }
         }
-        m_userDrivers = userDrivers;
+        setUserDrivers(userDrivers);
+    }
+
+    /**
+     * Sets the user drivers, completely replacing the earlier ones. Visible within the package for testing purposes.
+     *
+     * @param userDrivers the driver {@linkplain DBDriverDefinition definition} to {@linkplain DBDriverWrapper wrapper}
+     *            mapping to set.
+     */
+    void setUserDrivers(final Map<DBDriverDefinition, DBDriverWrapper> userDrivers) {
+        m_userDrivers = Objects.requireNonNull(userDrivers, "userDrivers");
     }
 
     /**
@@ -189,7 +219,7 @@ public final class DBDriverRegistry {
         if (wrapper == null) {
             wrapper = m_extensionDrivers.get(definition);
             if (wrapper == null) {
-                // TODO: Implement all the odd logic from DBDriverSearchTree.
+                wrapper = getClosestVersion(definition);
             }
         }
         return wrapper;
@@ -221,17 +251,20 @@ public final class DBDriverRegistry {
     private DBDriverWrapper createDriverWrapper(final DBDriverLocator locator,
         final IConfigurationElement configuration)
         throws ClassNotFoundException, IllegalAccessException, InstantiationException, IOException {
+        final Origin origin;
         final URLClassLoader classLoader;
         if (configuration != null) {
             final Bundle bundle = Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
             classLoader = URLClassLoader.newInstance(createURLs(locator.getDriverFiles(), configuration),
                 bundle.adapt(BundleWiring.class).getClassLoader());
+            origin = Origin.EXTENSION;
         } else {
             classLoader = URLClassLoader.newInstance(createURLs(locator.getDriverFiles()));
+            origin = Origin.USER;
         }
         DBDriverWrapper wrapper = null;
         try {
-            wrapper = new DBDriverWrapper(locator, createDriver(locator.getDriverClassName(), classLoader));
+            wrapper = new DBDriverWrapper(locator, createDriver(locator.getDriverClassName(), classLoader), origin);
         } catch (final Throwable throwable) {
             LOGGER.error("Extension database driver wrapper creation error.", throwable);
         }
@@ -317,5 +350,79 @@ public final class DBDriverRegistry {
             });
         }
         return new ArrayList<>(sortedMap.values());
+    }
+
+    private DBDriverWrapper getClosestVersionWithDifferentName(final DBDriverDefinition definition) {
+        Objects.requireNonNull(definition, "definition");
+        final NavigableSet<DBDriverDefinition> filteredDefinitions =
+            addDefinitions(new TreeSet<>(), d -> definition.equals(d, Field.DB_TYPE, Field.DRIVER_CLASS));
+        if (filteredDefinitions.isEmpty()) {
+
+            LOGGER.errorWithFormat(
+                "No driver registered for the same database type and having the same driver class as %s found."
+                    + " The available drivers: %s",
+                definition, addDefinitions(new TreeSet<>(), d -> true));
+            return null;
+        }
+        DBDriverDefinition found = filteredDefinitions.ceiling(definition);
+        if (found == null) {
+            found = filteredDefinitions.lower(definition);
+        }
+        LOGGER.warnWithFormat(
+            definition.getVersion().equals(found.getVersion())
+                ? "Driver with a different name but the same definition as %s found: %s"
+                : "Driver with a different name and version but the same driver class as %s found: %s",
+            definition, found);
+        return getWrapper(found);
+    }
+
+    private <T extends Collection<DBDriverDefinition>> T addDefinitions(final T collection,
+        final Predicate<? super DBDriverDefinition> predicate) {
+        m_extensionDrivers.keySet().stream().filter(predicate).forEach(collection::add);
+        // Replace or add.
+        m_userDrivers.keySet().stream().filter(predicate).forEach(collection::add);
+        return collection;
+    }
+
+    /**
+     * Gets the {@link DBDriverWrapper} with the closest version definition to the argument's. The database type, driver
+     * class, and driver definition name must be the same. The closest lower version number is only chosen if there is
+     * no higher. If no driver fulfilling these requirements is found then the search is attempted again so that only
+     * the database type and driver class must be the same.
+     * <p>
+     * If no driver is found, but other drivers with the same name are registered, then an error message that lists them
+     * is logged.
+     * </p>
+     *
+     * @param definition the {@link DBDriverDefinition} of the driver whose closest to find.
+     * @return the found {@link DBDriverWrapper} or {@code null}.
+     */
+    private DBDriverWrapper getClosestVersion(final DBDriverDefinition definition) {
+        Objects.requireNonNull(definition, "definition");
+        final NavigableSet<DBDriverDefinition> filteredDefinitions =
+            addDefinitions(new TreeSet<>(), d -> definition.equals(d, Field.DB_TYPE, Field.DRIVER_CLASS, Field.NAME));
+        if (filteredDefinitions.isEmpty()) {
+            addDefinitions(filteredDefinitions, d -> definition.equals(d, Field.NAME));
+            if (!filteredDefinitions.isEmpty()) {
+                LOGGER.errorWithFormat("Driver(s) of the same name but different definition found: %s",
+                    filteredDefinitions);
+            }
+            return getClosestVersionWithDifferentName(definition);
+        }
+        DBDriverDefinition found = filteredDefinitions.ceiling(definition);
+        if (found == null) {
+            found = filteredDefinitions.lower(definition);
+        }
+        LOGGER.warnWithFormat("Driver with closest (preferably higher) version to %s found: %s", definition, found);
+        return getWrapper(found);
+    }
+
+    private DBDriverWrapper getWrapper(final DBDriverDefinition definition) {
+        final DBDriverWrapper wrapper =
+            (definition.getOrigin() == Origin.EXTENSION ? m_extensionDrivers : m_userDrivers).get(definition);
+        if (wrapper == null) {
+            LOGGER.errorWithFormat("Driver is missing: %s", definition);
+        }
+        return wrapper;
     }
 }

@@ -39,7 +39,6 @@ Export-Package: org.knime.database,
  org.knime.database.dialect.impl.pivot,
  org.knime.database.dialect.pivot,
  org.knime.database.driver,
- org.knime.database.driver.impl,
  org.knime.database.function.aggregation,
  org.knime.database.function.aggregation.impl,
  org.knime.database.function.aggregation.impl.functions,
@@ -51,3 +50,4 @@ Export-Package: org.knime.database,
  org.knime.database.session.impl,
  org.knime.database.util
 Import-Package: org.knime.base.data.aggregation.dialogutil.type
+Bundle-Activator: org.knime.database.DatabasePlugin

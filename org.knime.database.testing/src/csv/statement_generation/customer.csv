@@ -1,0 +1,6 @@
+customer_id:int,customer_name:string,customer_country:string
+1,Anna Wiceslaw,Germany
+2,Katherine Achim,Mexico
+3,Arielle Sparrow,Mexico
+4,Deepika Chayim,France
+5,,

@@ -51,12 +51,14 @@ package org.knime.database.dialect;
 import java.util.Map;
 
 import org.knime.database.DBType;
+import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.model.DBSchemaObject;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  * Central interface for types that implement the support for a database dialect.
@@ -181,6 +183,30 @@ public interface DBSQLDialect {
          * @return the group by statement
          */
         SQLQuery createGroupByStatement(GroupByParameters groupByParameters, DBSQLDialectParameters dialectParameters);
+
+        /**
+         * Creates a select all clause with all columns.
+         *
+         * @return the {@link SQLPart} select all clause with all columns
+         */
+        SQLPart selectAll();
+
+        /**
+         * Creates a select all clause with given columns.
+         *
+         * @param columns the columns that should be selected
+         * @return the {@link SQLPart} select clause with given columns
+         */
+        SQLPart selectColumns(String columns);
+
+        /**
+         * Creates a FROM clause with join.
+         *
+         * @param parameters query parameters
+         * @param dialectParameters the dialect-specific parameters controlling statement creation
+         * @return the FROm clause with join
+         */
+        SQLPart fromWithJoin(DBJoinFromClauseParameters parameters, DBSQLDialectParameters dialectParameters);
 
         /**
          * @param schemaObject the schema object for which to create the statement.
@@ -332,6 +358,35 @@ public interface DBSQLDialect {
      * @throws NullPointerException if {@code identifier} is {@code null}.
      */
     String delimit(String identifier, DBSQLDialectParameters dialectParameters);
+
+    /**
+     * Delimits identifiers if delimiting is enabled.
+     *
+     * @param identifiers the identifiers to delimit
+     * @param dialectParameters
+     * @return if delimiting is enabled then the delimited identifiers, otherwise the identifiers without any change.
+     */
+    String[] delimitArray(String[] identifiers, DBSQLDialectParameters dialectParameters);
+
+    /**
+     * Delimits identifiers if delimiting is enabled.
+     *
+     * @param table the table to delimit
+     * @param dialectParameters
+     * @return if delimiting is enabled then the delimited table, otherwise the table without any change.
+     */
+    String delimitTable(DefaultDBTable table, DBSQLDialectParameters dialectParameters);
+
+    /**
+     * Creates an expression with delimited column name with expression.
+     *
+     * @param table the {@link DefaultDBTable} object that contains the table name
+     * @param column the column name
+     * @param expression the given expression
+     * @param dialectParameters the dialect-specific parameters controlling statement creation
+     * @return the {@link SQLPart} contains a delimited column with expression
+     */
+    String columnAs(DefaultDBTable table, String column, String expression, DBSQLDialectParameters dialectParameters);
 
     /**
      * Enrich a name of temporary table if it is needed. For example the # symbol will be added to the name for the

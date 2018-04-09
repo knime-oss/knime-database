@@ -68,6 +68,11 @@
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.sampling.DBSamplingNodeFactory">
       </node>
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.manipulation.joiner.DBJoinerNodeFactory">
+      </node>
    </extension>
    <extension
          point="org.knime.core.PortType">

@@ -34,7 +34,7 @@ public final class SettingsHelper {
     }
 
     /**
-     * Add column selection configurations to given {@link NodeSettings}.
+     * Add column selection configurations to given {@code NodeSettings}.
      *
      * @param settings
      * @param configId

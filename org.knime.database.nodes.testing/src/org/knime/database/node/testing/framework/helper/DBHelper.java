@@ -47,12 +47,18 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
  *
  * @author Viktor Buria, KNIME
  */
+@SuppressWarnings("javadoc")
 public final class DBHelper {
 
     /**
      * Default Session ID for tests
      */
     public static final DBSessionID SESSION_ID = new DBSessionID("test_h2_session");
+
+    /**
+     * Session ID for test different input session in node
+     */
+    public static final DBSessionID SESSION_ID_NOT_DEFAULT = new DBSessionID("test_h2_session1");
 
     private static final String JDBC_URL = "jdbc:h2:mem:test";
 
@@ -104,9 +110,20 @@ public final class DBHelper {
      * Register default DB Session for testing purposes.
      */
     public static synchronized void registerDefaultDBSession() {
+        registerDBSession(SESSION_ID, DBHelper.JDBC_URL);
+    }
+
+    /**
+     * Register different than default DB Session for testing purposes.
+     */
+    public static synchronized void registerNonDefaultDBSession() {
+        registerDBSession(SESSION_ID_NOT_DEFAULT, "jdbc:h2:mem:test1");
+    }
+
+    private static synchronized void registerDBSession(final DBSessionID sessionId, final String jdbcUrl) {
         final DBDriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
-        final DBConnectionProperties connProperties = new DBConnectionProperties(DBHelper.JDBC_URL, "", "");
-        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new Version(1, 0, 0), SESSION_ID,
+        final DBConnectionProperties connProperties = new DBConnectionProperties(jdbcUrl, "", "");
+        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new Version(1, 0, 0), sessionId,
             driverDefinition, connProperties, Collections.emptyMap());
 
         DBSessionCache.getInstance().getOrCreate(sessionInfo);

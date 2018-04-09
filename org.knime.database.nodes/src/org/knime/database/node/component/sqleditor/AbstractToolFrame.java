@@ -44,64 +44,39 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 2, 2017 (Tobias): created
+ *   Mar 25, 2018 (Viktor Buria): created
  */
-package org.knime.database.agent.reader.impl;
+package org.knime.database.node.component.sqleditor;
 
-import java.sql.JDBCType;
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
-
-import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.DataType;
-import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
-import org.knime.database.model.DBColumn;
-import org.knime.database.model.impl.DefaultDBColumn;
+import javax.swing.JComponent;
 
 /**
+ * An abstract tool-frame for SQL editor.
+ * Tool-frame is a composition of tool-fragments shown in the node dialog near the SQL editor.
  *
- * @author Tobias
+ * @author Viktor Buria
  */
-public final class DBMetaDataHelper {
+public abstract class AbstractToolFrame {
 
-    private DBMetaDataHelper() {
-        throw new UnsupportedOperationException();
-    }
+    private JComponent m_toolFrame;
 
     /**
-     * @param rs
-     * @param converterFactories
-     * @return {@link DataTableSpec}
-     * @throws SQLException
+     * Creates the main tool-frame panel.
+     *
+     * @return the tool-frame panel
      */
-    public static DataTableSpec createKNIMETableSpec(final ResultSetMetaData rs,
-        final DB2KNIMETypeConverterFactory[] converterFactories) throws SQLException {
-        final int length = rs.getColumnCount();
-        DataTableSpec spec = null;
-        for (int i = 0; i < length; i++) {
-            String columnName = rs.getColumnName(i + 1);
-            final DataType knimeType = converterFactories[i].getKNIMEType();
-            spec = DefaultDBMetaDataReader.addNewColumnToTableSpec(spec, columnName, knimeType);
-
-        }
-        return spec;
-    }
+    protected abstract JComponent createToolFrame();
 
     /**
-     * @param rs
-     * @return array of @{link DBColumn}
-     * @throws SQLException
+     * Gets tool-frame panel. If the panel does not exist, it will be created.
+     *
+     * @return the tool-frame panel
      */
-    public static DBColumn[] createDBTableSpec(final ResultSetMetaData rs) throws SQLException {
-        final int length = rs.getColumnCount();
-        final DBColumn[] cols = new DBColumn[length];
-        for (int i = 0; i < length; i++) {
-            final String colName = rs.getColumnName(i + 1);
-            final String typeName = rs.getColumnTypeName(i + 1);
-            JDBCType columnType = JDBCType.valueOf(rs.getColumnType(i + 1));
-            cols[i] = new DefaultDBColumn(colName, columnType, typeName);
+    public synchronized JComponent getToolFramePanel() {
+        if (m_toolFrame == null) {
+            m_toolFrame = createToolFrame();
         }
-        return cols;
+        return m_toolFrame;
     }
+
 }

@@ -49,6 +49,7 @@
 package org.knime.database.node.component.dbrowser;
 
 import java.awt.BorderLayout;
+import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.sql.SQLException;
 import java.sql.SQLType;
@@ -569,12 +570,17 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     @Override
+    public DBMetadataProvider getMetadataProvider() {
+        return m_metadataProvider;
+    }
+
+    @Override
     public void setMetadataProvider(final DBMetadataProvider metadataProvider) {
         if (metadataProvider == null) {
             metadataNotAvailable();
         } else {
             if (m_metadataProvider == null) {
-                m_infoMessage.setText("");
+                m_infoMessage.setText("Please load metadata by clicking the Refresh button.");
                 m_scrollPane.setViewportView(m_infoMessage);
             }
             m_refresh.setEnabled(true);
@@ -589,6 +595,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
      */
     private JTextArea initializeInfoMessage() {
         JTextArea area = new JTextArea();
+        area.setFont(new Font("Verdana", Font.ITALIC, 11));
         area.setOpaque(true);
         area.setWrapStyleWord(true);
         area.setEditable(false);
@@ -596,9 +603,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         return area;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void registerRefreshListener(final Runnable refreshListener) {
         m_refreshListener = refreshListener;

@@ -75,7 +75,7 @@ import org.knime.core.node.streamable.PortOutput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.database.DBDataObject;
-import org.knime.database.agent.metadata.impl.DefaultDBMetaDataReader;
+import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
@@ -152,7 +152,7 @@ public class DBReaderNodeModel extends DBNodeModel {
                     String.format("Converter [%s] doesn't exist.", knimeTypeConverterId));
             }
             final DataType type = db2KnimeConverter.get().getKNIMEType();
-            dataTableSpec = DefaultDBMetaDataReader.addNewColumnToTableSpec(dataTableSpec, row.getName(), type);
+            dataTableSpec = DBMetaDataHelper.addNewColumnToTableSpec(dataTableSpec, row.getName(), type);
 
         }
 

@@ -27,7 +27,6 @@ import java.sql.SQLType;
 import java.sql.Statement;
 import java.util.Objects;
 
-import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.CanceledExecutionException;
@@ -35,6 +34,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.metadata.DBMetaDataReader;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
@@ -117,28 +117,10 @@ public class DefaultDBMetaDataReader implements DBMetaDataReader {
             }
 
             final DataType newType = converter.getKNIMEType();
-            spec = addNewColumnToTableSpec(spec, columnName, newType);
+            spec = DBMetaDataHelper.addNewColumnToTableSpec(spec, columnName, newType);
 
         }
         return new Pair<>(dbCols, spec);
-    }
-
-    /**
-     * @param spec the given @{link DataTableSpec}
-     * @param columnName the new column's name
-     * @param type the new column's type
-     * @return the given @{link DataTableSpec} with the new column
-     */
-    public static DataTableSpec addNewColumnToTableSpec(final DataTableSpec spec, final String columnName,
-        final DataType type) {
-        if (spec == null) {
-            return new DataTableSpec("database", new DataColumnSpecCreator(columnName, type).createSpec());
-        } else {
-            String newColumnName = DataTableSpec.getUniqueColumnName(spec, columnName);
-            return new DataTableSpec("database", spec,
-                new DataTableSpec(new DataColumnSpecCreator(newColumnName, type).createSpec()));
-        }
-
     }
 
     /**

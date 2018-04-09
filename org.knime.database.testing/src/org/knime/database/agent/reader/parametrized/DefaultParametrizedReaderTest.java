@@ -1,0 +1,512 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME AG, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.agent.reader.parametrized;
+
+import static org.hamcrest.Matchers.any;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.startsWith;
+import static org.junit.Assert.assertThat;
+import static org.junit.Assume.assumeThat;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+
+import org.junit.Rule;
+import org.junit.Test;
+import org.knime.core.data.DataRow;
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.StringCell;
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.streamable.RowInput;
+import org.knime.core.node.streamable.RowOutput;
+import org.knime.database.DBType;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedReader;
+import org.knime.database.agent.writer.impl.DefaultRowInput;
+import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.session.CloseableDBSession;
+import org.knime.database.session.DBSession;
+import org.knime.database.testing.framework.AbstractParametrizedDBTest;
+import org.knime.database.testing.framework.DBSessionTestHelper;
+import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.util.DBTestHelper;
+import org.knime.database.testing.framework.util.DataTableBuilder;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
+import org.mockito.junit.MockitoJUnit;
+import org.mockito.junit.MockitoRule;
+
+@SuppressWarnings({"javadoc", "boxing"})
+public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
+
+    public DefaultParametrizedReaderTest(final String testsetName, final Database<?> database) {
+        super(testsetName, database);
+    }
+
+    @Rule
+    public MockitoRule m_mockitoRule = MockitoJUnit.rule();
+
+    private ParametrizedReader createParametrizedReader(final DBSession session) {
+        return new DefaultParametrizedReader(session);
+    }
+
+    private SQLQuery createQueryForTest(final DBSession session) {
+        final DBSQLDialect dialect = session.getAgent().getDialect();
+        final DBSQLDialectParameters parameters = session.getAgent().getDialectParameters();
+
+        final String as = session.getAgent().getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD);
+
+        return new SQLQuery("SELECT * FROM (SELECT * FROM " + dialect.delimit("EMPLOYEE", parameters) + ") " + as + " tmp WHERE tmp."
+            + dialect.delimit("name", parameters) + " = ?");
+    }
+
+    private void createDBTableAndData(final DBSession session) throws CanceledExecutionException, SQLException, ExecutionException {
+        // create table
+        final DefaultDBTable table = new DefaultDBTable("EMPLOYEE");
+        final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};
+        DBTestHelper.createTable(session, table, columns);
+
+        // insert data
+        final DataTableBuilder tableBuilder = new DataTableBuilder();
+        tableBuilder.withColumn("name", StringCell.TYPE).withColumn("age", IntCell.TYPE);
+        tableBuilder.addRow("Steve", 25);
+        tableBuilder.addRow("John", 40);
+        tableBuilder.addRow("Mark", 35);
+        DBTestHelper.insertData(session, table, tableBuilder.getRowInput(), new String[]{"name", "age"});
+    }
+
+    private DataTableBuilder prepareInputDataBuilder() {
+        final DataTableBuilder inputDataBuilder = new DataTableBuilder();
+        inputDataBuilder.withColumn("input_name", StringCell.TYPE);
+        inputDataBuilder.withColumn("input_age", IntCell.TYPE);
+        inputDataBuilder.addRow("John", 40);
+        return inputDataBuilder;
+    }
+
+    @Test
+    public void canCreateOutputConfig() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final ParametrizedReader reader = createParametrizedReader(session);
+
+            createDBTableAndData(session);
+
+            // input data
+            final DataTableBuilder inputDataBuilder = prepareInputDataBuilder();
+
+            // input configuration
+            final boolean appendInputColumns = false;
+            final boolean includeEmptyResults = false;
+            final boolean retainAllColumns = false;
+            final boolean failIfException = true;
+            final List<String> dataColumns = Collections.singletonList("input_name");
+            final InputConfig inputConfig =
+                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+
+            final SQLQuery query = createQueryForTest(session);
+
+            // when
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+
+            // then
+            final DataTableSpec dataTableSpec = outputConfig.getOutputDataSpec();
+            assertThat(dataTableSpec, notNullValue());
+            assertThat(dataTableSpec.getNumColumns(), equalTo(2));
+            assertThat(dataTableSpec.getColumnSpec(0).getName(), equalTo("name"));
+            assertThat(dataTableSpec.getColumnSpec(1).getName(), equalTo("age"));
+        }
+    }
+
+    @Test
+    public void canCreateOutputConfig_withInputColumns() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final ParametrizedReader reader = createParametrizedReader(session);
+
+            createDBTableAndData(session);
+
+            // input data
+            final DataTableBuilder inputDataBuilder = prepareInputDataBuilder();
+
+            // input configuration
+            final boolean appendInputColumns = true;
+            final boolean includeEmptyResults = false;
+            final boolean retainAllColumns = false;
+            final boolean failIfException = true;
+            final List<String> dataColumns = Collections.singletonList("input_name");
+            final InputConfig inputConfig =
+                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+
+            final SQLQuery query = createQueryForTest(session);
+
+            // when
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+
+            // then
+            final DataTableSpec dataTableSpec = outputConfig.getOutputDataSpec();
+            assertThat(dataTableSpec, notNullValue());
+            assertThat(dataTableSpec.getNumColumns(), equalTo(3));
+            assertThat(dataTableSpec.getColumnSpec(0).getName(), equalTo("input_name"));
+            assertThat(dataTableSpec.getColumnSpec(1).getName(), equalTo("name"));
+            assertThat(dataTableSpec.getColumnSpec(2).getName(), equalTo("age"));
+        }
+    }
+
+    @Test
+    public void canCreateOutputConfig_withAllInputColumns() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final ParametrizedReader reader = createParametrizedReader(session);
+
+            createDBTableAndData(session);
+
+            // input data
+            final DataTableBuilder inputDataBuilder = prepareInputDataBuilder();
+
+            // input configuration
+            final boolean appendInputColumns = true;
+            final boolean includeEmptyResults = false;
+            final boolean retainAllColumns = true;
+            final boolean failIfException = true;
+            final List<String> dataColumns = Collections.singletonList("input_name");
+            final InputConfig inputConfig =
+                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+
+            final SQLQuery query = createQueryForTest(session);
+
+            // when
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+
+            // then
+            final DataTableSpec dataTableSpec = outputConfig.getOutputDataSpec();
+            assertThat(dataTableSpec, notNullValue());
+            assertThat(dataTableSpec.getNumColumns(), equalTo(4));
+            assertThat(dataTableSpec.getColumnSpec(0).getName(), equalTo("input_name"));
+            assertThat(dataTableSpec.getColumnSpec(1).getName(), equalTo("input_age"));
+            assertThat(dataTableSpec.getColumnSpec(2).getName(), equalTo("name"));
+            assertThat(dataTableSpec.getColumnSpec(3).getName(), equalTo("age"));
+        }
+    }
+
+    @Test
+    public void canReadFromTable() throws Exception {
+
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final ParametrizedReader reader = createParametrizedReader(session);
+
+            createDBTableAndData(session);
+
+            // input data
+            final DataTableBuilder inputDataBuilder = prepareInputDataBuilder();
+
+            // input configuration
+            final boolean appendInputColumns = false;
+            final boolean includeEmptyResults = false;
+            final boolean retainAllColumns = false;
+            final boolean failIfException = true;
+            final List<String> dataColumns = Collections.singletonList("input_name");
+            final InputConfig inputConfig =
+                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+
+            final SQLQuery query = createQueryForTest(session);
+
+            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+
+            final RowOutput dataOutput = Mockito.mock(RowOutput.class);
+            final RowOutput errorOutput = Mockito.mock(RowOutput.class);
+
+            // when
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+
+            // then
+            final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
+            verify(dataOutput).push(outputCapture.capture());
+
+            assertThat(outputCapture.getAllValues(), hasSize(1));
+            assertThat(outputCapture.getValue().getNumCells(), equalTo(2));
+            assertThat(outputCapture.getValue().getCell(0).toString(), equalTo("John"));
+            assertThat(outputCapture.getValue().getCell(1).toString(), startsWith("40"));
+
+            verifyNoMoreInteractions(dataOutput, errorOutput);
+        }
+    }
+
+    @Test
+    public void canReadFromTable_withInputColumns() throws Exception {
+
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final ParametrizedReader reader = createParametrizedReader(session);
+
+            createDBTableAndData(session);
+
+            // input data
+            final DataTableBuilder inputDataBuilder = prepareInputDataBuilder();
+
+            // input configuration
+            final boolean appendInputColumns = true;
+            final boolean includeEmptyResults = false;
+            final boolean retainAllColumns = false;
+            final boolean failIfException = true;
+            final List<String> dataColumns = Collections.singletonList("input_name");
+            final InputConfig inputConfig =
+                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+
+            final SQLQuery query = createQueryForTest(session);
+
+            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+
+            final RowOutput dataOutput = Mockito.mock(RowOutput.class);
+            final RowOutput errorOutput = Mockito.mock(RowOutput.class);
+
+            // when
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+
+            // then
+            final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
+            verify(dataOutput).push(outputCapture.capture());
+
+            assertThat(outputCapture.getAllValues(), hasSize(1));
+            assertThat(outputCapture.getValue().getNumCells(), equalTo(3));
+            assertThat(outputCapture.getValue().getCell(0).toString(), equalTo("John"));
+            assertThat(outputCapture.getValue().getCell(1).toString(), equalTo("John"));
+            assertThat(outputCapture.getValue().getCell(2).toString(), startsWith("40"));
+
+            verifyNoMoreInteractions(dataOutput, errorOutput);
+        }
+    }
+
+    @Test
+    public void canReadFromTable_withAllInputColumns() throws Exception {
+
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final ParametrizedReader reader = createParametrizedReader(session);
+
+            createDBTableAndData(session);
+
+            // input data
+            final DataTableBuilder inputDataBuilder = prepareInputDataBuilder();
+
+            // input configuration
+            final boolean appendInputColumns = true;
+            final boolean includeEmptyResults = false;
+            final boolean retainAllColumns = true;
+            final boolean failIfException = true;
+            final List<String> dataColumns = Collections.singletonList("input_name");
+            final InputConfig inputConfig =
+                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+
+            final SQLQuery query = createQueryForTest(session);
+
+            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+
+            final RowOutput dataOutput = Mockito.mock(RowOutput.class);
+            final RowOutput errorOutput = Mockito.mock(RowOutput.class);
+
+            // when
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+
+            // then
+            final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
+            verify(dataOutput).push(outputCapture.capture());
+
+            assertThat(outputCapture.getAllValues(), hasSize(1));
+            assertThat(outputCapture.getValue().getNumCells(), equalTo(4));
+            assertThat(outputCapture.getValue().getCell(0).toString(), equalTo("John"));
+            assertThat(outputCapture.getValue().getCell(1).toString(), equalTo("40"));
+            assertThat(outputCapture.getValue().getCell(2).toString(), equalTo("John"));
+            assertThat(outputCapture.getValue().getCell(3).toString(), startsWith("40"));
+
+            verifyNoMoreInteractions(dataOutput, errorOutput);
+        }
+    }
+
+    @Test
+    public void canReadFromTable_andIncludeEmptyResults() throws Exception {
+
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final ParametrizedReader reader = createParametrizedReader(session);
+
+            createDBTableAndData(session);
+
+            // input data
+            final DataTableBuilder inputDataBuilder = prepareInputDataBuilder();
+            inputDataBuilder.addRow("Viktor", 20);
+
+            // input configuration
+            final boolean appendInputColumns = true;
+            final boolean includeEmptyResults = true;
+            final boolean retainAllColumns = false;
+            final boolean failIfException = true;
+            final List<String> dataColumns = Collections.singletonList("input_name");
+            final InputConfig inputConfig =
+                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+
+            final SQLQuery query = createQueryForTest(session);
+
+            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+
+            final RowOutput dataOutput = Mockito.mock(RowOutput.class);
+            final RowOutput errorOutput = Mockito.mock(RowOutput.class);
+
+            // when
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+
+            // then
+            final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
+            verify(dataOutput, times(2)).push(outputCapture.capture());
+
+            assertThat(outputCapture.getAllValues(), hasSize(2));
+            assertThat(outputCapture.getValue().getNumCells(), equalTo(3));
+
+            final DataRow firstRow = outputCapture.getAllValues().get(0);
+            assertThat(firstRow.getCell(0).toString(), equalTo("John"));
+
+            final DataRow secondRow = outputCapture.getAllValues().get(1);
+            assertThat(secondRow.getCell(0).toString(), equalTo("Viktor"));
+            assertThat(secondRow.getCell(1).isMissing(), equalTo(true));
+            assertThat(secondRow.getCell(2).isMissing(), equalTo(true));
+
+            verifyNoMoreInteractions(dataOutput, errorOutput);
+        }
+    }
+
+    @Test(expected = SQLException.class)
+    public void canFailOnError_whenReadFromTable() throws Exception {
+
+        // Skip current test for the SQLite & MySQL databases due to lack of proper test-case.
+        assumeThat(getType(), not(equalTo(DBType.SQL_LITE)));
+        assumeThat(getType(), not(equalTo(DBType.MY_SQL)));
+
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final ParametrizedReader reader = createParametrizedReader(session);
+
+            createDBTableAndData(session);
+
+            // input data
+            final DataTableBuilder inputDataBuilder = new DataTableBuilder();
+            inputDataBuilder.withColumn("input_name", IntCell.TYPE);
+            inputDataBuilder.addRow(40);
+
+            // input configuration
+            final boolean appendInputColumns = false;
+            final boolean includeEmptyResults = false;
+            final boolean retainAllColumns = false;
+            final boolean failIfException = true;
+            final List<String> dataColumns = Collections.singletonList("input_name");
+            final InputConfig inputConfig =
+                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+
+            final SQLQuery query = createQueryForTest(session);
+
+            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+
+            final RowOutput dataOutput = Mockito.mock(RowOutput.class);
+            final RowOutput errorOutput = Mockito.mock(RowOutput.class);
+
+            // when
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+        }
+    }
+
+    @Test
+    public void canContinueReading_whenNotFailOnError() throws Exception {
+
+        // Skip current test for the SQLite, MySQL & PostgreSQL databases due to lack of proper test-case.
+        assumeThat(getType(), not(equalTo(DBType.SQL_LITE)));
+        assumeThat(getType(), not(equalTo(DBType.MY_SQL)));
+        assumeThat(getType(), not(equalTo(DBType.POSTGRES)));
+
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final ParametrizedReader reader = createParametrizedReader(session);
+
+            createDBTableAndData(session);
+
+            // input data
+            final DataTableBuilder inputDataBuilder = new DataTableBuilder();
+            inputDataBuilder.withColumn("input_name", IntCell.TYPE);
+            inputDataBuilder.addRow(40);
+
+            // input configuration
+            final boolean appendInputColumns = false;
+            final boolean includeEmptyResults = false;
+            final boolean retainAllColumns = false;
+            final boolean failIfException = false;
+            final List<String> dataColumns = Collections.singletonList("input_name");
+            final InputConfig inputConfig =
+                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+
+            final SQLQuery query = createQueryForTest(session);
+
+            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+
+            final RowOutput dataOutput = Mockito.mock(RowOutput.class);
+            final RowOutput errorOutput = Mockito.mock(RowOutput.class);
+
+            // when
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+
+            // then
+            final ArgumentCaptor<DataRow> errorCapture = ArgumentCaptor.forClass(DataRow.class);
+            verify(errorOutput).push(errorCapture.capture());
+
+            assertThat(errorCapture.getAllValues(), hasSize(1));
+            assertThat(errorCapture.getValue().getNumCells(), equalTo(2));
+            assertThat(errorCapture.getValue().getCell(0).toString(), equalTo("40"));
+            assertThat(errorCapture.getValue().getCell(1).toString(), any(String.class));
+
+            verifyNoMoreInteractions(dataOutput, errorOutput);
+        }
+    }
+
+}

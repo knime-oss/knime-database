@@ -57,7 +57,7 @@ import org.knime.database.model.DBColumn;
 
 /**
  * Encapsulates the result of a DB query.
- * 
+ *
  * @author Tobias Koetter, KNIME
  */
 public interface DBRowOutput extends Closeable, Iterator<DataRow> {
@@ -71,6 +71,16 @@ public interface DBRowOutput extends Closeable, Iterator<DataRow> {
      * @return the {@link DBColumn} array that represents the result of the query
      */
     DBColumn[] getDBTableSpec();
+
+    /**
+     * @return
+     */
+    long getRowCounter();
+
+    /**
+     * @param rowCounter
+     */
+    void setRowCounter(long rowCounter);
 
     //TK_TODO: We should replace the DBColumn[] with a new interface e.g. DBDataObjectSpec also see DBDataObject class
 

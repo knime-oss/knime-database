@@ -49,13 +49,11 @@
 package org.knime.database.agent.reader;
 
 import java.io.IOException;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.DBRowOutput;
 import org.knime.database.SQLQuery;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 
@@ -81,20 +79,6 @@ public interface DBReader {
     <R> R readTable(ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
         BinaryObjectCellFactory blobFactory, DB2KNIMETypeConverterFactory... converterFactories)
         throws CanceledExecutionException, SQLException, IOException;
-
-    //maybe only protected
-    /**
-     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param rs {@link ResultSet} to loop over
-     * @param blobFactory {@link BinaryObjectCellFactory} to create binary cells in KNIME
-     * @param converterFactories the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
-     * @return {@link DBRowOutput} the result of the {@link SQLQuery}
-     * @throws CanceledExecutionException if the user has canceled the operation
-     * @throws SQLException
-     * @throws IOException
-     */
-    DBRowOutput readResult(ExecutionMonitor exec, ResultSet rs, BinaryObjectCellFactory blobFactory,
-        DB2KNIMETypeConverterFactory[] converterFactories) throws CanceledExecutionException, SQLException, IOException;
 
     //    RowOutput readBatchTable(ExecutionMonitor exec, SQLQuery queryWithWildcard, RowInput input,
     //        KNIME2DBTypeConverter[] knime2db, DB2KNIMETypeConverterFactory[] converter);

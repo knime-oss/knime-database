@@ -1,0 +1,253 @@
+/*
+ * ------------------------------------------------------------------------
+ *
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * ---------------------------------------------------------------------
+ *
+ * History
+ *   Mar 25, 2018 (Viktor Buria): created
+ */
+package org.knime.database.node.component.sqleditor.fragment;
+
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+
+import org.fife.ui.autocomplete.Completion;
+import org.fife.ui.autocomplete.CompletionProvider;
+import org.fife.ui.autocomplete.ShorthandCompletion;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.model.DBColumn;
+import org.knime.database.model.DBMetadata;
+import org.knime.database.model.DBObject;
+import org.knime.database.model.DBSchema;
+import org.knime.database.model.DBTable;
+import org.knime.database.model.DBView;
+import org.knime.database.node.component.dbrowser.DBMetadataBrowser;
+import org.knime.database.node.component.dbrowser.DBMetadataTreeBrowserPanel;
+import org.knime.database.node.component.dbrowser.DBSearchFilterPanel;
+import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
+import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableAndColumnFilter;
+import org.knime.database.node.component.sqleditor.completion.AutoCompletable;
+import org.knime.database.node.component.sqleditor.completion.CompletionType;
+
+/**
+ * The fragment of tool-frame window to show a database metadata information like schemas, tables, views, and columns.
+ *
+ * @author Viktor Buria
+ */
+public class MetadataBrowserFragment extends AbstractEditorFragment implements AutoCompletable {
+
+    private static final boolean VIEW_ENABLED = true;
+
+    private static final String NO_SEARCH_LABEL = null;
+
+    private static final ExecutionMonitor EXECUTION_MONITOR = new ExecutionMonitor();
+
+    private final Runnable m_onMetadataRefresh;
+
+    private DBSQLDialect m_dialect;
+
+    private DBSQLDialectParameters m_dialectParameters;
+
+    private DBMetadataBrowser m_metadataBrowser;
+
+    /**
+     * Constructor for {@code MetadataBrowser}.
+     *
+     * @param onValueSelection the function to be called on selecting value and triggered by double-click
+     * @param onMetadataRefresh the function to be called on the metadata browser's <em>Refresh<em/> button click.
+     */
+    public MetadataBrowserFragment(final Consumer<String> onValueSelection, final Runnable onMetadataRefresh) {
+        super(onValueSelection);
+        m_onMetadataRefresh = onMetadataRefresh;
+    }
+
+    /**
+     * Sets the {@code DBSQLDialect} and the {@code DBSQLDialectParameters} objects.
+     *
+     * @param dialect the {@link DBSQLDialect}
+     * @param dialectParameters the {@link DBSQLDialectParameters}
+     */
+    public void setSQLDialect(final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters) {
+        m_dialect = dialect;
+        m_dialectParameters = dialectParameters;
+    }
+
+    /**
+     * Sets the {@link DBMetadataProvider} object.
+     *
+     * @param metadataProvider the latest instance of {@link DBMetadataProvider}
+     */
+    public void setMetadataProvider(final DBMetadataProvider metadataProvider) {
+        m_metadataBrowser.setMetadataProvider(metadataProvider);
+    }
+
+    @Override
+    public JPanel createPanel(final Dimension preferredSize) {
+        final JPanel metadataBrowserPanel = new JPanel(new BorderLayout());
+        metadataBrowserPanel.setPreferredSize(preferredSize);
+
+        final JLabel dbMetadataBrowserLabel = new JLabel("Database Metadata Browser");
+        dbMetadataBrowserLabel.setBorder(EMPTY_BORDER);
+        metadataBrowserPanel.add(dbMetadataBrowserLabel, BorderLayout.NORTH);
+
+        final DBMetadataTreeBrowserPanel metadataBrowser = new DBMetadataTreeBrowserPanel(new ExecutionMonitor(), null,
+            new SelectionTableAndColumnFilter(VIEW_ENABLED), new SelectedColumnContainerFilter(),
+            this::onDatabaseObjectSelection);
+
+        m_metadataBrowser = metadataBrowser;
+
+        m_metadataBrowser.registerRefreshListener(m_onMetadataRefresh);
+
+        final DBSearchFilterPanel searchFilter = new DBSearchFilterPanel(metadataBrowser, NO_SEARCH_LABEL);
+
+        final JPanel searchAndBrowserPanel = new JPanel(new BorderLayout());
+        searchAndBrowserPanel.add(searchFilter, BorderLayout.NORTH);
+        searchAndBrowserPanel.add(metadataBrowser, BorderLayout.CENTER);
+        metadataBrowserPanel.add(searchAndBrowserPanel, BorderLayout.CENTER);
+
+        return metadataBrowserPanel;
+    }
+
+    private void onDatabaseObjectSelection(final DBObject selected) {
+        if (selected != null) {
+            String name = selected.getName();
+            if (m_dialect != null) {
+                name = m_dialect.delimit(name, m_dialectParameters);
+            }
+
+            m_metadataBrowser.clearSelection();
+
+            getOnValueSelection().accept(name);
+        }
+    }
+
+    @Override
+    public Map<CompletionType, Set<Completion>> createAutoCompletions(final CompletionProvider completionProvider) {
+        final Map<CompletionType, Set<Completion>> completionsMap = new HashMap<>();
+
+        final Set<Completion> completions = completionsMap.computeIfAbsent(CompletionType.SCHEMA, k -> new HashSet<>());
+
+        final DBMetadataProvider metadataProvider = m_metadataBrowser.getMetadataProvider();
+
+        if (metadataProvider.getMetadata().isPresent()) {
+            final DBMetadata metadata = metadataProvider.getMetadata().get();
+
+            for (DBSchema schema : metadata.getSchemas()) {
+
+                String schemaName = schema.getName();
+
+                final String replacement = m_dialect.delimit(schemaName, m_dialectParameters);
+                ShorthandCompletion completion =
+                    new ShorthandCompletion(completionProvider, schemaName, replacement, null);
+                completion.setIcon(CompletionType.SCHEMA.getIcon());
+                completions.add(completion);
+
+                addTables(completionsMap, completionProvider, schemaName, schema.getTables());
+                addViews(completionsMap, completionProvider, schemaName, schema.getViews());
+            }
+        }
+
+        return completionsMap;
+
+    }
+
+    private void addTables(final Map<CompletionType, Set<Completion>> completionsMap,
+        final CompletionProvider completionProvider, final String schemaName, final Iterable<DBTable> tables) {
+
+        final Set<Completion> completions = completionsMap.computeIfAbsent(CompletionType.TABLE, k -> new HashSet<>());
+
+        for (DBTable table : tables) {
+            final String tableName = table.getName();
+            final String replacement = m_dialect.delimit(tableName, m_dialectParameters);
+            final ShorthandCompletion completion =
+                new ShorthandCompletion(completionProvider, tableName, replacement, "( " + schemaName + " )");
+            completion.setIcon(CompletionType.TABLE.getIcon());
+            completions.add(completion);
+
+            addColumns(completionsMap, completionProvider, table.getStoredColumns(EXECUTION_MONITOR), tableName);
+        }
+    }
+
+    private void addViews(final Map<CompletionType, Set<Completion>> completionsMap,
+        final CompletionProvider completionProvider, final String schemaName, final Iterable<DBView> views) {
+
+        final Set<Completion> completions = completionsMap.computeIfAbsent(CompletionType.VIEW, k -> new HashSet<>());
+
+        for (DBView view : views) {
+            final String viewName = view.getName();
+            final String replacement = m_dialect.delimit(viewName, m_dialectParameters);
+            final ShorthandCompletion completion =
+                new ShorthandCompletion(completionProvider, viewName, replacement, "( " + schemaName + " )");
+            completion.setIcon(CompletionType.VIEW.getIcon());
+            completions.add(completion);
+
+            addColumns(completionsMap, completionProvider, view.getStoredColumns(EXECUTION_MONITOR), viewName);
+        }
+    }
+
+    private void addColumns(final Map<CompletionType, Set<Completion>> completionsMap,
+        final CompletionProvider completionProvider, final Iterable<DBColumn> columns, final String parentName) {
+        final Set<Completion> completions = completionsMap.computeIfAbsent(CompletionType.COLUMN, k -> new HashSet<>());
+        if (columns != null) {
+            for (DBColumn column : columns) {
+                final String replacement = m_dialect.delimit(column.getName(), m_dialectParameters);
+                final ShorthandCompletion completion = new ShorthandCompletion(completionProvider, column.getName(),
+                    replacement, "( " + parentName + " )");
+                completion.setIcon(CompletionType.COLUMN.getIcon());
+                completions.add(completion);
+            }
+        }
+    }
+
+}

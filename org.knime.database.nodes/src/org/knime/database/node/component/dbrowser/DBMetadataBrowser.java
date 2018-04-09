@@ -59,6 +59,13 @@ import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
 public interface DBMetadataBrowser {
 
     /**
+     * Gets the {@code DBMetadataProvider}.
+     *
+     * @return the instance of {@link DBMetadataProvider}
+     */
+    DBMetadataProvider getMetadataProvider();
+
+    /**
      * Sets the {@code DBMetadataProvider}.
      *
      * @param metadataProvider the instance of {@link DBMetadataProvider}

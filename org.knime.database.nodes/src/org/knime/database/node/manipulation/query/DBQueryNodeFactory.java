@@ -56,41 +56,26 @@ import org.knime.core.node.NodeView;
  */
 public final class DBQueryNodeFactory extends NodeFactory<DBQueryNodeModel> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBQueryNodeModel createNodeModel() {
         return new DBQueryNodeModel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBQueryNodeModel> createNodeView(final int viewIndex, final DBQueryNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeDialogPane createNodeDialogPane() {
         return new DBQueryNodeDialog();

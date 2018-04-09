@@ -51,6 +51,11 @@
       <node
             category-path="/labs/db"
             deprecated="false"
+            factory-class="org.knime.database.node.io.parameterizedquery.ParameterizedDBQueryNodeFactory">
+      </node>      
+      <node
+            category-path="/labs/db"
+            deprecated="false"
             factory-class="org.knime.database.node.io.delete.DBDeleteNodeFactory">
       </node>
       <node

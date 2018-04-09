@@ -158,10 +158,11 @@ public class DBSearchFilterPanel extends JPanel {
         gbc.weightx = 1;
         panelForm.add(m_keyword, gbc);
 
-        gbc.gridx++;
+        //TODO: Filter by database object was disabled. The source code should be cleaned up letter.
+        //gbc.gridx++;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
-        panelForm.add(m_dropDownList, gbc);
+        //panelForm.add(m_dropDownList, gbc);
 
         gbc.gridx++;
         panelForm.add(searchButton, gbc);

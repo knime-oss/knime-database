@@ -44,17 +44,18 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   11 мар. 2018 г. (viktor): created
+ *   Mar 1, 2018 (Viktor Buria): created
  */
-package org.knime.database.node.manipulation.query.completion;
+package org.knime.database.node.component.sqleditor.completion;
 
 import javax.swing.ImageIcon;
 
 /**
+ * Represents an auto-completion groups. In this way we can group auto-completions and apply proper ordering for them.
  *
  * @author Mor Kalla
  */
-enum CompletionType {
+public enum CompletionType {
 
         SCHEMA("icons/schema.png"),
 
@@ -64,7 +65,9 @@ enum CompletionType {
 
         COLUMN("icons/column.png"),
 
-        INPUT_COLUMN("icons/column.png"),
+        DB_COLUMN("icons/column.png"),
+
+        DATA_COLUMN("icons/parameter.png"),
 
         FLOW_VARIABLE("icons/variable.png"),
 
@@ -74,11 +77,19 @@ enum CompletionType {
 
     private final ImageIcon m_icon;
 
+    /**
+     * Constructor for {@code CompletionType}.
+     *
+     * @param iconPath the path to an icon. The icon is necessary to visualize auto-completion group in the SQL text
+     *            editor code assistant.
+     */
     CompletionType(final String iconPath) {
         m_icon = new ImageIcon(CompletionType.class.getResource(iconPath));
     }
 
     /**
+     * Gets an image icon.
+     *
      * @return the icon of the @{link CollectionType}
      */
     public ImageIcon getIcon() {

@@ -30,6 +30,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -45,6 +46,7 @@ import org.knime.database.model.DBColumn;
  */
 public class DefaultDBReader implements DBReader {
 
+    // TODO: AP-9135: should be provided by Attributes
     private static final int DEFAULT_FETCH_SIZE = 10_000;
 
     private final AttributeValueRepository m_attributeValues;
@@ -52,8 +54,10 @@ public class DefaultDBReader implements DBReader {
     private final ConnectionProvider m_connectionProvider;
 
     /**
-     * @param connectionProvider
-     * @param attributeValues
+     * Constructs default implementation of {@code DBReader} interface.
+     *
+     * @param connectionProvider the provider of database connections
+     * @param attributeValues the attribute repository
      */
     public DefaultDBReader(final ConnectionProvider connectionProvider,
         final AttributeValueRepository attributeValues) {
@@ -74,30 +78,39 @@ public class DefaultDBReader implements DBReader {
         try (Connection connection = m_connectionProvider.getConnection();
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(query.getQuery());
-                DBRowOutput result = readResult(exec, rs, blobFactory, converterFactories)) {
+                DBRowOutput result = readResult(exec, rs, blobFactory, converterFactories, 0)) {
             return function.apply(result);
         }
 
     }
 
     /**
-     * {@inheritDoc}
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param rs {@link ResultSet} to loop over
+     * @param blobFactory {@link BinaryObjectCellFactory} to create binary cells in KNIME
+     * @param converterFactories the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
+     * @param startRowId the initial value of row counter
+     * @return {@link DBRowOutput} the result of the {@link SQLQuery}
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException
      */
-    @Override
-    public DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs,
-        final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory[] converterFactories)
-        throws CanceledExecutionException, SQLException, IOException {
+    protected DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs,
+        final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory[] converterFactories,
+        final long startRowId) throws CanceledExecutionException, SQLException {
 
         exec.checkCanceled();
+
         rs.setFetchSize(DEFAULT_FETCH_SIZE);
+
         ResultSetMetaData resultSetMetaData = rs.getMetaData();
-        DB2KNIMETypeConverter[] converterArray =
+        DB2KNIMETypeConverter[] converters =
             getConvertersFromConverterFactories(converterFactories, blobFactory, resultSetMetaData);
 
         DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(resultSetMetaData, converterFactories);
         DBColumn[] dbTableSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
 
-        DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbTableSpec, rs, converterArray);
+        DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbTableSpec, rs, converters);
+        dbRowoutput.setRowCounter(startRowId);
         return dbRowoutput;
     }
 

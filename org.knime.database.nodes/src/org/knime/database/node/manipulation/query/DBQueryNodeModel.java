@@ -56,34 +56,33 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.port.database.DatabaseQueryConnectionSettings;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.session.DBSession;
 
 /**
- * Node model class for Database Query node.
+ * The node model for Database Query node.
  *
  * @author Viktor Buria
  */
 final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProvider {
 
-    private static final String TABLE_PLACEHOLDER = "#table#";
+    private static final String TABLE_PLACEHOLDER = DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
 
+    /**
+     * A node settings key for the output SQL query.
+     */
     static final String CFG_SQL_STATEMENT = "sql_statement";
 
-    private String m_query = getDefaultSQLStatement();
-
     /**
-     * @return the default sql statement
+     * Default SQL editor's text.
      */
-    static String getDefaultSQLStatement() {
-        return "SELECT * FROM " + TABLE_PLACEHOLDER;
-    }
+    public static final String DEFAULT_SQL_STATEMENT = "SELECT * FROM " + TABLE_PLACEHOLDER;
 
-    /**
-     * {@inheritDoc}
-     */
+    private String m_query = DEFAULT_SQL_STATEMENT;
+
     @Override
     protected DBDataObject configure(final DBSession session, final DBDataObject data) throws InvalidSettingsException {
         try {
@@ -93,9 +92,6 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
         throws Exception {
@@ -111,26 +107,20 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
     /**
      * Parses the given SQL query and resolves the table placeholder and variables.
      *
-     * @param intpuQuery query to be replaced from input port
+     * @param inputQuery query to be replaced from input port
      * @return a new query string
      */
-    private SQLQuery parseQuery(final String intpuQuery) {
-        String query = m_query.trim().replaceAll(TABLE_PLACEHOLDER, "(" + Matcher.quoteReplacement(intpuQuery) + ")");
+    private SQLQuery parseQuery(final String inputQuery) {
+        String query = m_query.trim().replaceAll(TABLE_PLACEHOLDER, "(" + Matcher.quoteReplacement(inputQuery) + ")");
         query = FlowVariableResolver.parse(query, this);
         return new SQLQuery(query.endsWith(";") ? query.substring(0, query.length() - 1) : query);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         settings.addString(CFG_SQL_STATEMENT, m_query);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         String query = settings.getString(CFG_SQL_STATEMENT);
@@ -140,9 +130,6 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_query = settings.getString(CFG_SQL_STATEMENT);

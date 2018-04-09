@@ -1,9 +1,56 @@
+/*
+ * ------------------------------------------------------------------------
+ *
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * ---------------------------------------------------------------------
+ *
+ * History
+ *   2018. febr. 22. (Viktor Buria): created
+ */
 package org.knime.database.node.manipulation.query;
 
 import java.awt.BorderLayout;
 import java.sql.SQLException;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.function.Consumer;
 
 import javax.swing.JPanel;
@@ -19,14 +66,13 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
 import org.knime.database.agent.DBAgent;
-import org.knime.database.node.manipulation.query.completion.AutoCompletionResolver;
-import org.knime.database.node.manipulation.query.panel.SQLTextEditor;
-import org.knime.database.node.manipulation.query.panel.ToolWindow;
+import org.knime.database.node.component.sqleditor.SQLTextEditor;
+import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
- * Dialog class for database query node.
+ * The database query node dialog.
  *
  * @author Viktor Buria
  */
@@ -34,12 +80,12 @@ public class DBQueryNodeDialog extends NodeDialogPane {
 
     private final SQLTextEditor m_sqlEditor;
 
-    private final ToolWindow m_toolWindow;
+    private final QueryToolFrame m_toolFrame;
 
     private final AutoCompletionResolver m_completionResolver;
 
     /**
-     * Creates new dialog.
+     * Constructor for {@code DBQueryNodeDialog}
      */
     DBQueryNodeDialog() {
         final JPanel mainPanel = new JPanel();
@@ -50,28 +96,28 @@ public class DBQueryNodeDialog extends NodeDialogPane {
         m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
 
         final Consumer<String> onSelection = m_sqlEditor::replaceSelection;
-        final Runnable onMetadataRefresh = m_completionResolver::refreshDatabaseSchemaCompletions;
-        m_toolWindow = new ToolWindow(onSelection, onMetadataRefresh);
+        m_toolFrame = new QueryToolFrame(onSelection, m_completionResolver);
 
         final JSplitPane mainSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
-        mainSplitPane.setLeftComponent(m_toolWindow.getToolWindowPanel());
+        mainSplitPane.setLeftComponent(m_toolFrame.getToolFramePanel());
         mainSplitPane.setRightComponent(m_sqlEditor.getEditorPanel());
         mainPanel.add(new JScrollPane(mainSplitPane), BorderLayout.CENTER);
 
         addTab("Settings", mainPanel);
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    @Override
+    public boolean closeOnESC() {
+        // Do not close the dialog when ESC is pressed.
+        // Allows the SQ editor to use ESC to cancel the code completion assistant.
+        return false;
+    }
+
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         settings.addString(DBQueryNodeModel.CFG_SQL_STATEMENT, m_sqlEditor.getText());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -79,29 +125,31 @@ public class DBQueryNodeDialog extends NodeDialogPane {
         try {
 
             m_sqlEditor.setText(
-                settings.getString(DBQueryNodeModel.CFG_SQL_STATEMENT, DBQueryNodeModel.getDefaultSQLStatement()));
+                settings.getString(DBQueryNodeModel.CFG_SQL_STATEMENT, DBQueryNodeModel.DEFAULT_SQL_STATEMENT));
+
+            final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
+            m_toolFrame.updateFlowVariables(flowVariables);
 
             if (portObjectSpec != null) {
                 final DBSession session = portObjectSpec.getDBSession();
                 final DBTableSpec dbSpec = portObjectSpec.getData().getDBTableSpec();
-                final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
 
                 final DBAgent agent = session.getAgent();
-                m_toolWindow.setSQLDialect(agent.getDialect(), agent.getDialectParameters());
-                m_toolWindow.updateDBColumns(dbSpec);
-                m_toolWindow.updateFlowVariables(flowVariables);
-                m_toolWindow.setMetadataProvider(agent.getDBMetadataProvider());
+                m_toolFrame.setSQLDialect(agent.getDialect(), agent.getDialectParameters());
+                m_toolFrame.setMetadataProvider(agent.getDBMetadataProvider());
+                m_toolFrame.updateDBColumns(dbSpec);
 
-                m_completionResolver.refreshDBSessionVariables(session);
-                m_completionResolver.refreshCommonCompletions(dbSpec, flowVariables);
+                m_completionResolver.setDBSession(session);
+                m_completionResolver.refreshCommonCompletions();
+
             } else {
-                m_toolWindow.updateDBColumns(null);
-                m_toolWindow.updateFlowVariables(Collections.emptyList());
-                m_toolWindow.setMetadataProvider(null);
+                m_toolFrame.setMetadataProvider(null);
+                m_toolFrame.updateDBColumns(null);
 
-                m_completionResolver.refreshDBSessionVariables(null);
+                m_completionResolver.setDBSession(null);
                 m_completionResolver.refreshToDefaultCompletions();
             }
+
             m_completionResolver.installAutoCompletionIntoEditor();
 
         } catch (SQLException e) {

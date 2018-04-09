@@ -18,10 +18,8 @@
 package org.knime.database.agent.reader.impl;
 
 import java.io.IOException;
-import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
@@ -71,9 +69,6 @@ public class DefaultDBRowOutput implements DBRowOutput {
         m_db2KNIMETypeConverters = db2KNIMETypeConverters;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() throws IOException {
         if (!m_connectionAlreadyClosed) {
@@ -81,9 +76,6 @@ public class DefaultDBRowOutput implements DBRowOutput {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() {
         boolean hasNext;
@@ -115,9 +107,6 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataRow next() {
         DataCell[] cells = new DataCell[m_db2KNIMETypeConverters.length];
@@ -134,15 +123,9 @@ public class DefaultDBRowOutput implements DBRowOutput {
         return new DefaultRow("Row" + m_rowCounter++, cells);
     }
 
-    @SuppressWarnings("resource")
     private void closeResultSet() {
         try {
-            Statement stmt = m_resultSet.getStatement();
-            //TODO: This is not the pooled connection but the real connection which we should not use!!!!
-            Connection connection = stmt.getConnection();
             m_resultSet.close();
-            stmt.close();
-            connection.close();
         } catch (SQLException ex) {
             LOGGER.warn("SQL Exception while closing result set: " + ex.getMessage(), ex);
         } finally {
@@ -150,20 +133,24 @@ public class DefaultDBRowOutput implements DBRowOutput {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataTableSpec getKNIMETableSpec() {
         return m_knimeTableSpec;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBColumn[] getDBTableSpec() {
         return m_dbTableSpec;
+    }
+
+    @Override
+    public long getRowCounter() {
+        return m_rowCounter;
+    }
+
+    @Override
+    public void setRowCounter(final long rowCounter) {
+        m_rowCounter = rowCounter;
     }
 
 }

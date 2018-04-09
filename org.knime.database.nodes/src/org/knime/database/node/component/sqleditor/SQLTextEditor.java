@@ -46,7 +46,7 @@
  * History
  *   Mar 10, 2018 (Viktor_Buria): created
  */
-package org.knime.database.node.manipulation.query.panel;
+package org.knime.database.node.component.sqleditor;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;

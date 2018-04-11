@@ -45,6 +45,8 @@
  */
 package org.knime.database.node.manipulation.query;
 
+import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
+
 import java.sql.SQLException;
 import java.util.regex.Matcher;
 
@@ -56,7 +58,6 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.port.database.DatabaseQueryConnectionSettings;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.node.DBDataNodeModel;
@@ -68,8 +69,6 @@ import org.knime.database.session.DBSession;
  * @author Viktor Buria
  */
 final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProvider {
-
-    private static final String TABLE_PLACEHOLDER = DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
 
     /**
      * A node settings key for the output SQL query.

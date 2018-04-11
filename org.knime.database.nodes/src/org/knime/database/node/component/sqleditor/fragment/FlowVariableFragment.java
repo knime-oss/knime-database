@@ -50,10 +50,6 @@ package org.knime.database.node.component.sqleditor.fragment;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
@@ -77,6 +73,8 @@ import org.knime.core.node.util.FlowVariableListCellRenderer;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletable;
 import org.knime.database.node.component.sqleditor.completion.CompletionType;
+import org.knime.database.node.component.sqleditor.fragment.listener.FragmentKeyListener;
+import org.knime.database.node.component.sqleditor.fragment.listener.FragmentMouseListener;
 
 /**
  * The SQL editor's tool-frame fragment to show flow variables.
@@ -90,7 +88,7 @@ public class FlowVariableFragment extends AbstractEditorFragment implements Auto
     private final JList<FlowVariable> m_flowVariablesList = new JList<>(m_flowVariablesModel);
 
     /**
-     * Constructor for {@code FlowVariables}.
+     * Constructs the {@code FlowVariableFragment}.
      *
      * @param onValueSelection the function to be called on selecting value and triggered by double-click
      */
@@ -122,39 +120,24 @@ public class FlowVariableFragment extends AbstractEditorFragment implements Auto
         variablesPanel.add(new JScrollPane(m_flowVariablesList), BorderLayout.CENTER);
         m_flowVariablesList.setCellRenderer(new FlowVariableListCellRenderer());
         m_flowVariablesList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        m_flowVariablesList.addKeyListener(new KeyAdapter() {
-            /** {@inheritDoc} */
-            @Override
-            public void keyTyped(final KeyEvent evt) {
-                if (evt.getKeyChar() == KeyEvent.VK_ENTER) {
-                    onSelectionInFlowVariableList();
-                }
-            }
-        });
 
-        m_flowVariablesList.addMouseListener(new MouseAdapter() {
-            /**
-             * {@inheritDoc}
-             */
-            @Override
-            public void mouseClicked(final MouseEvent evt) {
-                if (evt.getClickCount() == 2) {
-                    onSelectionInFlowVariableList();
-                }
-            }
-        });
+        m_flowVariablesList.addKeyListener(new FragmentKeyListener(onSelectionInFlowVariableList()));
+        m_flowVariablesList.addMouseListener(new FragmentMouseListener(onSelectionInFlowVariableList()));
+
         return variablesPanel;
     }
 
-    private void onSelectionInFlowVariableList() {
-        final FlowVariable selected = m_flowVariablesList.getSelectedValue();
-        if (selected != null) {
-            final String text = FlowVariableResolver.getPlaceHolderForVariable(selected);
+    private Runnable onSelectionInFlowVariableList() {
+        return () -> {
+            final FlowVariable selected = m_flowVariablesList.getSelectedValue();
+            if (selected != null) {
+                final String text = FlowVariableResolver.getPlaceHolderForVariable(selected);
 
-            m_flowVariablesList.clearSelection();
+                m_flowVariablesList.clearSelection();
 
-            getOnValueSelection().accept(text);
-        }
+                getOnValueSelection().accept(text);
+            }
+        };
     }
 
     @Override

@@ -62,7 +62,7 @@ import org.knime.database.model.impl.DefaultDBColumn;
 /**
  * The database metadata to KNIME table specification utilities.
  *
- * @author Tobias
+ * @author Viktor Buria
  */
 public final class DBMetaDataHelper {
 

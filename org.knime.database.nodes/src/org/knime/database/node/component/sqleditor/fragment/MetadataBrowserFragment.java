@@ -102,7 +102,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
     private DBMetadataBrowser m_metadataBrowser;
 
     /**
-     * Constructor for {@code MetadataBrowser}.
+     * Constructs the {@code MetadataBrowserFragment}.
      *
      * @param onValueSelection the function to be called on selecting value and triggered by double-click
      * @param onMetadataRefresh the function to be called on the metadata browser's <em>Refresh<em/> button click.

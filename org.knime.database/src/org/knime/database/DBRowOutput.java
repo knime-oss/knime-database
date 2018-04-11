@@ -72,16 +72,11 @@ public interface DBRowOutput extends Closeable, Iterator<DataRow> {
      */
     DBColumn[] getDBTableSpec();
 
-    /**
-     * @return
-     */
-    long getRowCounter();
-
-    /**
-     * @param rowCounter
-     */
-    void setRowCounter(long rowCounter);
-
     //TK_TODO: We should replace the DBColumn[] with a new interface e.g. DBDataObjectSpec also see DBDataObject class
+
+    /**
+     * @return an index of the current row
+     */
+    long getRowIndex();
 
 }

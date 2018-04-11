@@ -48,9 +48,10 @@
  */
 package org.knime.database.agent.reader.parametrized;
 
-import org.knime.core.data.DataTableSpec;
-
+import java.util.Collections;
 import java.util.List;
+
+import org.knime.core.data.DataTableSpec;
 
 /**
  * An input data configuration for the {@code ParametrizedReader}.
@@ -89,7 +90,7 @@ public class InputConfig {
         m_retainAllColumns = retainAllColumns;
         m_failIfException = failIfException;
         m_inputDataSpec = inputDataSpec;
-        m_dataColumns = dataColumns;
+        m_dataColumns = Collections.unmodifiableList(dataColumns);
     }
 
     /**

@@ -71,6 +71,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.streamable.BufferedDataTableRowOutput;
 import org.knime.core.node.streamable.PartitionInfo;
 import org.knime.core.node.streamable.PortInput;
+import org.knime.core.node.streamable.PortObjectInput;
 import org.knime.core.node.streamable.PortOutput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
@@ -162,17 +163,17 @@ public class DBReaderNodeModel extends DBNodeModel {
     @Override
     public StreamableOperator createStreamableOperator(final PartitionInfo partitionInfo,
         final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        return createOperator((DBDataPortObjectSpec)inSpecs[0]);
+        return createOperator();
     }
 
-    private StreamableOperator createOperator(final DBDataPortObjectSpec sessionSpec) {
+    private StreamableOperator createOperator() {
         return new StreamableOperator() {
             @Override
-            public void runFinal(final PortInput[] inputs, final PortOutput[] outputs, final ExecutionContext exec)
-                throws Exception {
-                assert inputs.length == 0;
-                final DBDataObject dbDataObject = sessionSpec.getData();
-                final DBSession dbSession = sessionSpec.getDBSession();
+            public void runFinal(final PortInput[] inputPorts, final PortOutput[] outputPorts,
+                final ExecutionContext exec) throws Exception {
+
+                assert inputPorts.length == 1 : "An input port must be provided.";
+
                 LOGGER.debug("Preparing to read from database");
 
                 final List<String> knimeTypeConverterIds = m_config.getTypeConverterModel().getRows().stream()
@@ -193,7 +194,7 @@ public class DBReaderNodeModel extends DBNodeModel {
                     }
                 }
 
-                final RowOutput rowOutput = (RowOutput)outputs[0]; // data output port
+                final RowOutput rowOutput = (RowOutput)outputPorts[0]; // data output port
                 exec.setMessage("Execute query...");
                 final ReaderFunction<RowOutput> function = output -> {
                     exec.setMessage("Reading rows from database...");
@@ -208,8 +209,16 @@ public class DBReaderNodeModel extends DBNodeModel {
                         throw new CanceledExecutionException();
                     }
                 };
-                dbSession.getAgent().getDBReader().readTable(function, exec, dbDataObject.getQuery(),
+
+                final PortObjectInput dbDataPortInput = (PortObjectInput)inputPorts[0]; // session data input port
+
+                final DBDataPortObject dbDataPortObject = (DBDataPortObject)dbDataPortInput.getPortObject();
+
+                final DBSession session = dbDataPortObject.getDBSession();
+
+                session.getAgent().getDBReader().readTable(function, exec, dbDataPortObject.getData().getQuery(),
                     new BinaryObjectCellFactory(exec), converters);
+
                 rowOutput.close();
             }
         };
@@ -221,9 +230,11 @@ public class DBReaderNodeModel extends DBNodeModel {
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final DBDataPortObject dbObject = (DBDataPortObject)inObjects[0];
+        final PortObjectInput dbPortObject = new PortObjectInput(dbObject);
+
         DataTableSpec spec = createDataTableSpecFromConfigRows(DefaultDBTypeConverterRegistry.getInstance());
         BufferedDataTableRowOutput output = new BufferedDataTableRowOutput(exec.createDataContainer(spec));
-        createOperator(dbObject.getSpec()).runFinal(new PortInput[0], new PortOutput[]{output}, exec);
+        createOperator().runFinal(new PortInput[]{dbPortObject}, new PortOutput[]{output}, exec);
         return new BufferedDataTable[]{output.getDataTable()};
     }
 

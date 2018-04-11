@@ -89,14 +89,14 @@ public class DefaultDBReader implements DBReader {
      * @param rs {@link ResultSet} to loop over
      * @param blobFactory {@link BinaryObjectCellFactory} to create binary cells in KNIME
      * @param converterFactories the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
-     * @param startRowId the initial value of row counter
+     * @param startRowIndex the initial row index
      * @return {@link DBRowOutput} the result of the {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException
      */
     protected DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs,
         final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory[] converterFactories,
-        final long startRowId) throws CanceledExecutionException, SQLException {
+        final long startRowIndex) throws CanceledExecutionException, SQLException {
 
         exec.checkCanceled();
 
@@ -109,8 +109,7 @@ public class DefaultDBReader implements DBReader {
         DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(resultSetMetaData, converterFactories);
         DBColumn[] dbTableSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
 
-        DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbTableSpec, rs, converters);
-        dbRowoutput.setRowCounter(startRowId);
+        DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbTableSpec, rs, converters, startRowIndex);
         return dbRowoutput;
     }
 

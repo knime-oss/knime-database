@@ -134,7 +134,6 @@ public class DefaultParametrizedReader implements ParametrizedReader {
         throws SQLException {
         final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query, m_dialectParameters);
 
-        DataTableSpec outputDataSpec;
         try (Connection connection = m_connectionProvider.getConnection();
                 PreparedStatement stmt = connection.prepareStatement(metadataQuery.getQuery())) {
 
@@ -159,40 +158,49 @@ public class DefaultParametrizedReader implements ParametrizedReader {
                         DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(sqlType);
                 }
 
-                outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(metaData, converterFactories);
-                if (inputConfig.isAppendInputColumns()) {
-                    // Create out DataTableSpec for input table
-                    final DataTableSpec newInSpec;
-                    if (inputConfig.isRetainAllColumns()) {
-                        newInSpec = inputConfig.getInputDataSpec();
-                    } else {
-                        final DataColumnSpec[] inColSpecs = new DataColumnSpec[inputConfig.getDataColumns().size()];
-                        for (int i = 0; i < inColSpecs.length; i++) {
-                            inColSpecs[i] =
-                                inputConfig.getInputDataSpec().getColumnSpec(inputConfig.getDataColumns().get(i));
-                        }
+                DataTableSpec outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(metaData, converterFactories);
 
-                        newInSpec = new DataTableSpec(inColSpecs);
-                    }
-
-                    // Create DataTableSpec for database columns, rename if necessary
-                    final UniqueNameGenerator generator = new UniqueNameGenerator(newInSpec);
-                    final DataColumnSpec[] dbColSpecs = new DataColumnSpec[outputDataSpec.getNumColumns()];
-                    for (int i = 0; i < dbColSpecs.length; i++) {
-                        final DataColumnSpec colSpec = outputDataSpec.getColumnSpec(i);
-                        dbColSpecs[i] = generator.newColumn(colSpec.getName(), colSpec.getType());
-                    }
-
-                    final DataTableSpec dbColumnSpec = new DataTableSpec(dbColSpecs);
-
-                    outputDataSpec = new DataTableSpec(newInSpec, dbColumnSpec);
-                }
+                outputDataSpec = appendInputColumns(inputConfig, outputDataSpec);
 
                 final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(metaData);
 
                 return new OutputConfig(query, outputDataSpec, dbColumns, converterFactories);
             }
         }
+    }
+
+    private DataTableSpec appendInputColumns(final InputConfig inputConfig, final DataTableSpec outputDataSpec) {
+
+        DataTableSpec result = outputDataSpec;
+
+        if (inputConfig.isAppendInputColumns()) {
+
+            // Create out DataTableSpec for input table
+            final DataTableSpec newInSpec;
+            if (inputConfig.isRetainAllColumns()) {
+                newInSpec = inputConfig.getInputDataSpec();
+            } else {
+                final DataColumnSpec[] inColSpecs = new DataColumnSpec[inputConfig.getDataColumns().size()];
+                for (int i = 0; i < inColSpecs.length; i++) {
+                    inColSpecs[i] = inputConfig.getInputDataSpec().getColumnSpec(inputConfig.getDataColumns().get(i));
+                }
+                newInSpec = new DataTableSpec(inColSpecs);
+            }
+
+            // Create DataTableSpec for database columns, rename if necessary
+            final UniqueNameGenerator generator = new UniqueNameGenerator(newInSpec);
+            final DataColumnSpec[] dbColSpecs = new DataColumnSpec[outputDataSpec.getNumColumns()];
+            for (int i = 0; i < dbColSpecs.length; i++) {
+                final DataColumnSpec colSpec = outputDataSpec.getColumnSpec(i);
+                dbColSpecs[i] = generator.newColumn(colSpec.getName(), colSpec.getType());
+            }
+
+            final DataTableSpec dbColumnSpec = new DataTableSpec(dbColSpecs);
+
+            result = new DataTableSpec(newInSpec, dbColumnSpec);
+        }
+
+        return result;
     }
 
     @Override
@@ -206,12 +214,12 @@ public class DefaultParametrizedReader implements ParametrizedReader {
         try (Connection connection = m_connectionProvider.getConnection();
                 PreparedStatement stmt = connection.prepareStatement(outputConfig.getQuery().getQuery())) {
 
-            long startRowId = 0;
+            long startRowIndex = 0;
             long dataCounter = 1;
             DataRow inputRow;
             while ((inputRow = dataInput.poll()) != null) {
 
-                showProgress(exec, dataCounter, startRowId);
+                showProgress(exec, dataCounter, startRowIndex);
 
                 exec.checkCanceled();
 
@@ -233,15 +241,13 @@ public class DefaultParametrizedReader implements ParametrizedReader {
                             outputConfig.getConverterFactories(), blobFactory, rs.getMetaData());
 
                         try (DBRowOutput inputRowResult = new DefaultDBRowOutput(outputConfig.getOutputDataSpec(),
-                            outputConfig.getDBColumns(), rs, converters)) {
-                            inputRowResult.setRowCounter(startRowId);
+                            outputConfig.getDBColumns(), rs, converters, startRowIndex)) {
 
                             final DataCell[] inputCells = columnIndexToConverterMap.keySet().stream()
                                 .map(inputRow::getCell).toArray(DataCell[]::new);
 
-                            readInputRowResult(exec, inputConfig, inputRow, inputRowResult, inputCells, dataOutput);
-
-                            startRowId = inputRowResult.getRowCounter();
+                            startRowIndex =
+                                readInputRowResult(exec, inputConfig, inputRow, inputRowResult, inputCells, dataOutput);
                         } catch (IOException e) {
                             LOGGER.warn("A DBRowOutput object cannot be closed.", e);
                         }
@@ -305,7 +311,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
         return converterArray;
     }
 
-    private void readInputRowResult(final ExecutionMonitor exec, final InputConfig inputConfig, final DataRow inputRow,
+    private long readInputRowResult(final ExecutionMonitor exec, final InputConfig inputConfig, final DataRow inputRow,
         final DBRowOutput inputRowResult, final DataCell[] inputCells, final RowOutput dataOutput)
         throws CanceledExecutionException {
         exec.setMessage("Reading rows from database...");
@@ -331,14 +337,16 @@ public class DefaultParametrizedReader implements ParametrizedReader {
                     dataOutput.push(dataRow);
                 }
 
-                exec.setMessage(inputRowResult.getRowCounter() + " row(s) have been read from the database.");
+                exec.setMessage(inputRowResult.getRowIndex() + " row(s) have been read from the database.");
             }
+
+            long rowIndex = inputRowResult.getRowIndex();
 
             /* Append columns using MissingCell if no result is returned */
             if (!hasDataRow && inputConfig.isAppendInputColumns() && inputConfig.isIncludeEmptyResults()) {
                 final DataCell[] cells = new DataCell[inputRowResult.getDBTableSpec().length];
                 Arrays.fill(cells, DataType.getMissingCell());
-                final RowKey rowKey = RowKey.createRowKey(inputRowResult.getRowCounter());
+                final RowKey rowKey = RowKey.createRowKey(inputRowResult.getRowIndex());
 
                 final DataRow inRow;
                 if (inputConfig.isRetainAllColumns()) {
@@ -351,8 +359,10 @@ public class DefaultParametrizedReader implements ParametrizedReader {
                 final JoinedRow joinedRow = new JoinedRow(inRow, emptyDbRows);
 
                 dataOutput.push(joinedRow);
-                inputRowResult.setRowCounter(inputRowResult.getRowCounter() + 1);
+                rowIndex = rowIndex + 1;
             }
+
+            return rowIndex;
 
         } catch (InterruptedException e) {
             throw new CanceledExecutionException();

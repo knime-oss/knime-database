@@ -31,6 +31,8 @@ import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.IntValue;
+import org.knime.core.data.StringValue;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
@@ -103,7 +105,6 @@ public class DBReaderNodeModelTest extends DBNodeModelTest<DBReaderNodeModel> {
     }
 
     @Test
-    @SuppressWarnings("boxing")
     public void canExecuteNode() throws Throwable {
         // given
         canConfigureNode();
@@ -117,9 +118,10 @@ public class DBReaderNodeModelTest extends DBNodeModelTest<DBReaderNodeModel> {
         assertThat(portObjects, arrayWithSize(1));
         final BufferedDataTable dataTable = (BufferedDataTable)portObjects[0];
         assertThat(dataTable.size(), equalTo(1L));
+
         final DataRow row1 = dataTable.iterator().next();
-        assertThat(((IntCell)row1.getCell(0)).getIntValue(), equalTo(1));
-        assertThat(((StringCell)row1.getCell(1)).getStringValue(), equalTo("John"));
+        assertThat(((IntValue)row1.getCell(0)).getIntValue(), equalTo(1));
+        assertThat(((StringValue)row1.getCell(1)).getStringValue(), equalTo("John"));
     }
 
     private DBDataPortObjectSpec getDataPortObjectSpec() {

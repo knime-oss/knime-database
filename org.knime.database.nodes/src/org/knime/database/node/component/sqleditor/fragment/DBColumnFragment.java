@@ -50,10 +50,6 @@ package org.knime.database.node.component.sqleditor.fragment;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashSet;
@@ -78,6 +74,8 @@ import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.DBColumn;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletable;
 import org.knime.database.node.component.sqleditor.completion.CompletionType;
+import org.knime.database.node.component.sqleditor.fragment.listener.FragmentKeyListener;
+import org.knime.database.node.component.sqleditor.fragment.listener.FragmentMouseListener;
 
 /**
  * The SQL editor's tool-frame fragment to show the input SQL query column list.
@@ -95,7 +93,7 @@ public class DBColumnFragment extends AbstractEditorFragment implements AutoComp
     private DBSQLDialectParameters m_dialectParameters;
 
     /**
-     * Constructor for {@code DBColumns}.
+     * Constructs the {@code DBColumnFragment}.
      *
      * @param onValueSelection the function to be called on selecting value and triggered by double-click
      */
@@ -141,40 +139,27 @@ public class DBColumnFragment extends AbstractEditorFragment implements AutoComp
         dbColumnsPanel.add(new JScrollPane(m_dbColumnsList), BorderLayout.CENTER);
         m_dbColumnsList.setCellRenderer(new DataColumnSpecListCellRenderer());
         m_dbColumnsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        m_dbColumnsList.addKeyListener(new KeyAdapter() {
-            /** {@inheritDoc} */
-            @Override
-            public void keyTyped(final KeyEvent evt) {
-                if (evt.getKeyChar() == KeyEvent.VK_ENTER) {
-                    onSelectionInDatabaseList();
-                }
-            }
 
-        });
-        m_dbColumnsList.addMouseListener(new MouseAdapter() {
-            /** {@inheritDoc} */
-            @Override
-            public void mouseClicked(final MouseEvent evt) {
-                if (evt.getClickCount() == 2) {
-                    onSelectionInDatabaseList();
-                }
-            }
-        });
+        m_dbColumnsList.addKeyListener(new FragmentKeyListener(onSelectionInDatabaseList()));
+        m_dbColumnsList.addMouseListener(new FragmentMouseListener(onSelectionInDatabaseList()));
+
         return dbColumnsPanel;
     }
 
-    private void onSelectionInDatabaseList() {
-        final DBColumn selected = m_dbColumnsList.getSelectedValue();
-        if (selected != null) {
-            String name = selected.getName();
-            if (m_dialect != null) {
-                name = m_dialect.delimit(name, m_dialectParameters);
+    private Runnable onSelectionInDatabaseList() {
+        return () -> {
+            final DBColumn selected = m_dbColumnsList.getSelectedValue();
+            if (selected != null) {
+                String name = selected.getName();
+                if (m_dialect != null) {
+                    name = m_dialect.delimit(name, m_dialectParameters);
+                }
+
+                m_dbColumnsList.clearSelection();
+
+                getOnValueSelection().accept(name);
             }
-
-            m_dbColumnsList.clearSelection();
-
-            getOnValueSelection().accept(name);
-        }
+        };
     }
 
     @Override

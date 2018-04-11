@@ -207,6 +207,7 @@ public class AutoCompletionResolver {
         final Set<Completion> completions =
             m_completions.computeIfAbsent(CompletionType.SQL_KEYWORD, key -> new HashSet<>());
 
+        //TODO: AP-9205: Revisit SQLKeywords implementation.
         final Set<String> keywords = new HashSet<>(Arrays.asList(SQLKeywords.getSQLKeywords("DUMMY")));
 
         if (metadataReader != null) {
@@ -224,6 +225,7 @@ public class AutoCompletionResolver {
         final Set<Completion> completions =
             m_completions.computeIfAbsent(CompletionType.SQL_FUNCTION, key -> new HashSet<>());
 
+        //TODO: AP-9205: Revisit SQLKeywords implementation.
         final Set<String> functions = new HashSet<>(Arrays.asList(SQLKeywords.getFunctions("DUMMY")));
         if (metadataReader != null) {
             Arrays.stream(metadataReader.getFunctions()).map(String::toUpperCase).forEach(functions::add);

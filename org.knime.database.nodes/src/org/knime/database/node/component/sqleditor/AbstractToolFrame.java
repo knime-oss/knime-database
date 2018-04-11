@@ -51,7 +51,7 @@ package org.knime.database.node.component.sqleditor;
 import javax.swing.JComponent;
 
 /**
- * An abstract tool-frame for SQL editor.
+ * An abstract tool-frame for the node dialog with the SQL editor.
  * Tool-frame is a composition of tool-fragments shown in the node dialog near the SQL editor.
  *
  * @author Viktor Buria

@@ -48,13 +48,13 @@
  */
 package org.knime.database.node.io.parameterizedquery;
 
+import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
+
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.util.flowvariable.FlowVariableProvider;
-import org.knime.base.util.flowvariable.FlowVariableResolver;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.StringCell;
@@ -68,15 +68,17 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.core.node.port.database.DatabaseQueryConnectionSettings;
 import org.knime.core.node.streamable.BufferedDataTableRowOutput;
 import org.knime.core.node.streamable.DataTableRowInput;
+import org.knime.core.node.streamable.InputPortRole;
 import org.knime.core.node.streamable.PartitionInfo;
 import org.knime.core.node.streamable.PortInput;
+import org.knime.core.node.streamable.PortObjectInput;
 import org.knime.core.node.streamable.PortOutput;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
+import org.knime.core.util.Pair;
 import org.knime.core.util.UniqueNameGenerator;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.parametrized.InputConfig;
@@ -97,15 +99,13 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ParameterizedDBQueryNodeModel.class);
 
-    private static final String TABLE_PLACEHOLDER = DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
-
     /**
      * Default SQL editor's text.
      */
     public static final String DEFAULT_SQL_STATEMENT = "SELECT * FROM " + TABLE_PLACEHOLDER;
 
     /**
-     * Default error column name used in the error table
+     * Default error column name used in the error table.
      */
     private static final String DEF_ERROR_COL_NAME = "Error";
 
@@ -144,7 +144,9 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
 
     private String m_sqlStatement = DEFAULT_SQL_STATEMENT;
 
-    private List<String> m_dataColumns = new ArrayList<>();
+    private final SQLStatementParser m_statementParser = new SQLStatementParser(this);
+
+    private List<String> m_dataColumns;
 
     private OutputConfig m_outputConfig;
 
@@ -190,13 +192,20 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
         final DBSession session = dataSpec.getDBSession();
 
         if (session != null) {
-            final ParametrizedReader reader = new DefaultParametrizedReader(session);
+            final String inputQuery = dataSpec.getData().getQuery().getQuery();
+
+            final Pair<SQLQuery, List<String>> parsingResult =
+                m_statementParser.parseSQLStatement(m_sqlStatement, paramsSpec, inputQuery);
+
+            m_dataColumns = parsingResult.getSecond();
 
             final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
                 m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
                 m_failIfExceptionModel.getBooleanValue(), paramsSpec, m_dataColumns);
 
-            final SQLQuery query = parseSQLStatement(paramsSpec, dataSpec.getData().getQuery().getQuery());
+            final SQLQuery query = parsingResult.getFirst();
+
+            final ParametrizedReader reader = new DefaultParametrizedReader(session);
 
             try {
                 m_outputConfig = reader.createDataOutputConfig(inputConfig, query);
@@ -218,17 +227,24 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
     }
 
     @Override
+    public InputPortRole[] getInputPortRoles() {
+        return new InputPortRole[]{InputPortRole.NONDISTRIBUTED_STREAMABLE, InputPortRole.NONDISTRIBUTED_NONSTREAMABLE};
+    }
+
+    @Override
     public StreamableOperator createStreamableOperator(final PartitionInfo partitionInfo,
         final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        return createOperator((DataTableSpec)inSpecs[0], (DBDataPortObjectSpec)inSpecs[1]);
+        return createOperator();
     }
 
     @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec) throws Exception {
 
         final BufferedDataTable paramsTable = (BufferedDataTable)inData[0];
-        final DBDataPortObject dataObject = (DBDataPortObject)inData[1];
         final DataTableRowInput paramsData = new DataTableRowInput(paramsTable);
+
+        final DBDataPortObject dataObject = (DBDataPortObject)inData[1];
+        final PortObjectInput dbPortObject = new PortObjectInput(dataObject);
 
         final BufferedDataTableRowOutput dataOutput =
             new BufferedDataTableRowOutput(exec.createDataContainer(m_outputConfig.getOutputDataSpec()));
@@ -238,33 +254,37 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
 
         final PortOutput[] output = new PortOutput[]{dataOutput, errorOutput};
 
-        createOperator(paramsTable.getSpec(), dataObject.getSpec()).runFinal(new PortInput[]{paramsData}, output, exec);
+        createOperator().runFinal(new PortInput[]{paramsData, dbPortObject}, output, exec);
 
         return new BufferedDataTable[]{dataOutput.getDataTable(), errorOutput.getDataTable()};
     }
 
-    private StreamableOperator createOperator(final DataTableSpec dataSpec, final DBDataPortObjectSpec sessionSpec) {
+    private StreamableOperator createOperator() {
         return new StreamableOperator() {
             @Override
             public void runFinal(final PortInput[] inputPorts, final PortOutput[] outputPorts,
                 final ExecutionContext exec) throws Exception {
 
-                final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
-                    m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
-                    m_failIfExceptionModel.getBooleanValue(), dataSpec, m_dataColumns);
-
-                final DBSession session = sessionSpec.getDBSession();
+                assert inputPorts.length == 2 : "Two input ports must be provided.";
 
                 LOGGER.debug("Preparing to read from database");
 
-                //TODO: AP-9135: the ParametrizedReader agent must be taken from the AgentRegistry in the nearest future
-                final ParametrizedReader reader = new DefaultParametrizedReader(session);
-
                 final RowInput dataInput = (RowInput)inputPorts[0]; // data input port
+
+                final PortObjectInput dbDataPortInput = (PortObjectInput)inputPorts[1]; // database data input port
+
+                final DBSession session = ((DBDataPortObject)dbDataPortInput.getPortObject()).getDBSession();
 
                 final RowOutput dataOutput = (RowOutput)outputPorts[0]; // data output port
 
                 final RowOutput errorOutput = (RowOutput)outputPorts[1]; // errors output port
+
+                //TODO: AP-9135: the ParametrizedReader agent must be taken from the AgentRegistry in the nearest future
+                final ParametrizedReader reader = new DefaultParametrizedReader(session);
+
+                final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
+                    m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
+                    m_failIfExceptionModel.getBooleanValue(), dataInput.getDataTableSpec(), m_dataColumns);
 
                 exec.setMessage("Execute query...");
                 reader.readData(exec, inputConfig, dataInput, m_outputConfig, dataOutput, errorOutput);
@@ -274,81 +294,6 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
                 errorOutput.close();
             }
         };
-    }
-
-    /**
-     * Parses the given SQL query and resolves the table placeholder and variables.
-     *
-     * @param query the query used to replace the table placeholder (the incoming query from the Database Connector)
-     */
-    private SQLQuery parseSQLStatement(final DataTableSpec dataSpec, final String query) {
-
-        // Replace the "#table#" placeholder with the input query
-        String resultQuery = m_sqlStatement.replaceAll(TABLE_PLACEHOLDER, "(" + query + ")");
-
-        // Replace the flowVariable placeholder with the actual value
-        resultQuery = FlowVariableResolver.parse(resultQuery, this);
-
-        // Parse the data column and replace with "?"
-        resultQuery = parseDataColumns(dataSpec, resultQuery);
-
-        return new SQLQuery(resultQuery);
-
-    }
-
-    /**
-     * Parsed the given SQL query and resolves the column placeholder
-     *
-     * @param dataSpec the input {@link DataTableSpec}
-     * @param query the query to parse
-     * @return the parsed query
-     */
-    private String parseDataColumns(final DataTableSpec dataSpec, final String query) {
-        m_dataColumns.clear();
-        String command = query;
-        int currentIndex = 0;
-        do {
-            currentIndex = command.indexOf("$", currentIndex);
-            if (currentIndex < 0) {
-                break;
-            }
-
-            // Not a special character
-            if (currentIndex > 0 && command.charAt(currentIndex - 1) == '\\') {
-                currentIndex++;
-                continue;
-            }
-
-            int endIndex = command.indexOf("$", currentIndex + 1);
-            if (endIndex < 0) {
-                final String badVarName = command.substring(currentIndex + 1);
-                throw new IllegalArgumentException("Variable identifier \"" + badVarName + "\" is not closed.");
-            }
-
-            // Find the endIndex
-            while (command.charAt(endIndex - 1) == '\\') {
-                endIndex = command.indexOf("$", endIndex + 1);
-                if (endIndex < 0) {
-                    final String badVarName = command.substring(currentIndex + 1);
-                    throw new IllegalArgumentException("Variable identifier \"" + badVarName + "\" is not closed.");
-                }
-            }
-
-            final String column = command.substring(currentIndex + 1, endIndex).replace("\\$", "$");
-            if (dataSpec.containsName(column)) {
-                m_dataColumns.add(column);
-            } else {
-                throw new IllegalArgumentException("Column " + column + " doesn't exist in the input table.");
-            }
-
-            final String var = command.substring(currentIndex, endIndex + 1);
-            command = command.replace(var, "?");
-
-        } while (true);
-
-        LOGGER.debug("Query after resolving data columns: " + command);
-
-        return command;
     }
 
     @Override

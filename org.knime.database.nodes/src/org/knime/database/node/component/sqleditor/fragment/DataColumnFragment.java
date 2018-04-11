@@ -50,10 +50,6 @@ package org.knime.database.node.component.sqleditor.fragment;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashSet;
@@ -77,6 +73,8 @@ import org.knime.core.node.util.DataColumnSpecListCellRenderer;
 import org.knime.database.DBTableSpec;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletable;
 import org.knime.database.node.component.sqleditor.completion.CompletionType;
+import org.knime.database.node.component.sqleditor.fragment.listener.FragmentKeyListener;
+import org.knime.database.node.component.sqleditor.fragment.listener.FragmentMouseListener;
 
 /**
  * The SQL editor's tool-frame fragment to show list of input data columns.
@@ -90,7 +88,7 @@ public class DataColumnFragment extends AbstractEditorFragment implements AutoCo
     private final JList<DataColumnSpec> m_dataColumnsList = new JList<>(m_dataColumnsModel);
 
     /**
-     * Constructor for {@code InputParameters}.
+     * Constructs the {@code DataColumnFragment}.
      *
      * @param onValueSelection the function to be called on selecting value and triggered by double-click
      */
@@ -123,38 +121,25 @@ public class DataColumnFragment extends AbstractEditorFragment implements AutoCo
         dataColumnsPanel.add(new JScrollPane(m_dataColumnsList), BorderLayout.CENTER);
         m_dataColumnsList.setCellRenderer(new DataColumnSpecListCellRenderer());
         m_dataColumnsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        m_dataColumnsList.addKeyListener(new KeyAdapter() {
-            /** {@inheritDoc} */
-            @Override
-            public void keyTyped(final KeyEvent evt) {
-                if (evt.getKeyChar() == KeyEvent.VK_ENTER) {
-                    onSelectionInColumnList();
-                }
-            }
 
-        });
-        m_dataColumnsList.addMouseListener(new MouseAdapter() {
-            /** {@inheritDoc} */
-            @Override
-            public void mouseClicked(final MouseEvent evt) {
-                if (evt.getClickCount() == 2) {
-                    onSelectionInColumnList();
-                }
-            }
-        });
+        m_dataColumnsList.addKeyListener(new FragmentKeyListener(onSelectionInColumnList()));
+        m_dataColumnsList.addMouseListener(new FragmentMouseListener(onSelectionInColumnList()));
+
         return dataColumnsPanel;
     }
 
-    private void onSelectionInColumnList() {
-        final DataColumnSpec selected = m_dataColumnsList.getSelectedValue();
-        if (selected != null) {
-            String name = selected.getName().replace("$", "\\$");
-            name = "$" + name + "$";
+    private Runnable onSelectionInColumnList() {
+        return () -> {
+            final DataColumnSpec selected = m_dataColumnsList.getSelectedValue();
+            if (selected != null) {
+                String name = selected.getName().replace("$", "\\$");
+                name = "$" + name + "$";
 
-            m_dataColumnsList.clearSelection();
+                m_dataColumnsList.clearSelection();
 
-            getOnValueSelection().accept(name);
-        }
+                getOnValueSelection().accept(name);
+            }
+        };
     }
 
     @Override

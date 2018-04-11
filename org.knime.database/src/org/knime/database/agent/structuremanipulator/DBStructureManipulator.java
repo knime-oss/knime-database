@@ -52,6 +52,7 @@ import java.sql.SQLException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -90,6 +91,17 @@ public interface DBStructureManipulator {
      * @throws SQLException
      */
     void createTableAsSelect(ExecutionMonitor executionMonitor, DefaultDBTable table, SQLQuery sql)
+        throws CanceledExecutionException, SQLException;
+
+    /**
+     * Executes SQL statements.
+     *
+     * @param executionMonitor the {@link ExecutionMonitor} to provide progress and cancellation
+     * @param statements the {@link SQLCommand}s that should be executed
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException if exception come from database
+     */
+    void executeStatements(ExecutionMonitor executionMonitor, SQLCommand... statements)
         throws CanceledExecutionException, SQLException;
 
 }

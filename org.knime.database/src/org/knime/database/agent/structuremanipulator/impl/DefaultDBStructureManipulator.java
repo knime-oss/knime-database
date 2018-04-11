@@ -60,6 +60,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLQuery;
+import org.knime.database.SQLCommand;
 import org.knime.database.agent.DBAgentParameters;
 import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
 import org.knime.database.agent.structuremanipulator.DropTableParameters;
@@ -103,9 +104,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void dropTable(final ExecutionMonitor executionMonitor, final DropTableParameters parameters)
         throws CanceledExecutionException, SQLException {
@@ -130,9 +128,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void createTable(final ExecutionMonitor executionMonitor, final CreateTableParameters parameters)
         throws CanceledExecutionException, SQLException {
@@ -182,9 +177,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
         final SQLQuery sql) throws CanceledExecutionException, SQLException {
@@ -203,4 +195,20 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         }
     }
 
+    @Override
+    public void executeStatements(final ExecutionMonitor executionMonitor, final SQLCommand... statements)
+        throws CanceledExecutionException, SQLException {
+        executionMonitor.checkCanceled();
+        try (Connection connection = m_connectionProvider.getConnection();
+                Statement statement = connection.createStatement();
+                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                AutoRollback autoRollback = new AutoRollback(connection)) {
+
+            for (SQLCommand stmt : statements) {
+                executionMonitor.checkCanceled();
+                statement.executeUpdate(stmt.getSQL());
+            }
+            autoRollback.commit();
+        }
+    }
 }

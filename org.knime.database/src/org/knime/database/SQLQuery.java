@@ -49,26 +49,35 @@
 package org.knime.database;
 
 /**
- * Interface that wrapps a SQL m_query.
+ * Class that implement {@code SQLStatement}. It used for SELECT statement.
  *
+ * @see SQLCommand
  * @author Tobias Koetter, KNIME
  */
-public class SQLQuery {
+public class SQLQuery implements SQLStatement {
 
     private final String m_query;
 
     /**
-     * @param query
+     * Constructs an SQLQuery object based on the SQL query string.
+     *
+     * @param query the SQL query string to store in the object
      */
     public SQLQuery(final String query) {
-        super();
         m_query = query;
     }
 
     /**
-     * @return SQL m_query or statement to execute
+     * Gets the SQL query string.
+     *
+     * @return SQL query string
      */
     public String getQuery() {
+        return m_query;
+    }
+
+    @Override
+    public String getSQL() {
         return m_query;
     }
 
@@ -76,5 +85,6 @@ public class SQLQuery {
     public String toString() {
         return m_query;
     }
+
 
 }

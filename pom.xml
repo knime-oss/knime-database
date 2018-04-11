@@ -22,6 +22,7 @@
         <module>org.knime.database.nodes</module>
         <module>org.knime.database.nodes.testing</module>
         <module>org.knime.database.ui</module>
+        <module>org.knime.database.ui.testing</module>
     </modules>
 
     <!-- Support for non Eclipse IDEs -->

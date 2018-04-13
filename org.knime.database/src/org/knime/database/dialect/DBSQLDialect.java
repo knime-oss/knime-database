@@ -200,11 +200,20 @@ public interface DBSQLDialect {
         SQLPart selectColumns(String columns);
 
         /**
+         * Creates an ORDER BY clause with columns and orders.
+         *
+         * @param sortItems the {@link DBSortItem}s that should be in the ORDER BY clause
+         * @param dialectParameters the dialect-specific parameters controlling statement creation
+         * @return the order by clause with the columns and orders
+         */
+        SQLPart orderBy(DBSortItem[] sortItems, DBSQLDialectParameters dialectParameters);
+
+        /**
          * Creates a FROM clause with join.
          *
          * @param parameters query parameters
          * @param dialectParameters the dialect-specific parameters controlling statement creation
-         * @return the FROm clause with join
+         * @return the FROM clause with join
          */
         SQLPart fromWithJoin(DBJoinFromClauseParameters parameters, DBSQLDialectParameters dialectParameters);
 

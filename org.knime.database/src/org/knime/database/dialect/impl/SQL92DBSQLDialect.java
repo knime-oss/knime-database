@@ -66,6 +66,7 @@ import org.knime.core.util.Pair;
 import org.knime.database.DBType;
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.node.manipulation.sorter.SortOrder;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
@@ -75,6 +76,7 @@ import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBJoinFromClauseParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.DBSortItem;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.dialect.impl.pivot.PivotColumnData;
@@ -727,6 +729,27 @@ public class SQL92DBSQLDialect
     @Override
     public SQLPart selectColumns(final String columns) {
         return new SQLPart("SELECT " + columns + " ");
+    }
+
+    @Override
+    public SQLPart orderBy(final DBSortItem[] sortItems, final DBSQLDialectParameters dialectParameters) {
+
+        final StringBuilder orderByClauseBuilder = new StringBuilder("ORDER BY ");
+
+        for (int i = 0; i < sortItems.length; i++) {
+            final DBSortItem item = sortItems[i];
+            orderByClauseBuilder.append(delimit(item.getColumnName(), dialectParameters));
+
+            if (item.getSortOrder() == SortOrder.DESCENDING) {
+                orderByClauseBuilder.append(" DESC");
+            }
+
+            if (i + 1 < sortItems.length) {
+                orderByClauseBuilder.append(", ");
+            }
+        }
+
+        return new SQLPart(orderByClauseBuilder.toString());
     }
 
     @Override

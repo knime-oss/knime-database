@@ -83,6 +83,11 @@
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.executor.DBSQLExecutorNodeFactory">
       </node>
+      <node
+            category-path="/labs/db"
+            deprecated="false"
+            factory-class="org.knime.database.node.manipulation.sorter.DBSorterNodeFactory">
+      </node>
    </extension>
    <extension
          point="org.knime.core.PortType">

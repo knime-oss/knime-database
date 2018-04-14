@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   17 ���. 2017 �. (viktor): created
+ *   Oct 17, 2017 (viktor): created
  */
 package org.knime.database.util.logger;
 

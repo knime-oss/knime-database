@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. márc. 8. (mor_kalla): created
+ *   Mar 8, 2018 (mor_kalla): created
  */
 package org.knime.database.agent.metadata.impl;
 

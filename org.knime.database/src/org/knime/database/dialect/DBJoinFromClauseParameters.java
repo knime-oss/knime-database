@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. ápr. 5. (Mor Kalla): created
+ *   Apr 5, 2018 (Mor Kalla): created
  */
 package org.knime.database.dialect;
 

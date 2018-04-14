@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. márc. 21. (Mor Kalla): created
+ *   Mar 21, 2018 (Mor Kalla): created
  */
 package org.knime.database.node.manipulation.sampling.method;
 

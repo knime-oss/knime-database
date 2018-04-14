@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   11 но€б. 2017 г. (viktor): created
+ *   Nov 11, 2017 (viktor): created
  */
 package org.knime.database.node.connector.generic.domain;
 

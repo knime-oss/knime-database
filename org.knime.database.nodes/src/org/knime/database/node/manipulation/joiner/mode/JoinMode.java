@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   2018. márc. 28. (Mor Kalla): created
+ *   Mar 28, 2018 (Mor Kalla): created
  */
 package org.knime.database.node.manipulation.joiner.mode;
 

@@ -120,6 +120,9 @@
                     <version>3.0.0</version>
                     <configuration>
                         <additionalparam>-Xdoclint:none</additionalparam>
+                        <links>
+                            <link>https://www.knime.com/docs/api</link>
+                        </links>
                         <tags>
                             <tag>
                                 <name>noextend</name>
@@ -127,6 +130,10 @@
                             </tag>
                             <tag>
                                 <name>noimplement</name>
+                                <placement>X</placement>
+                            </tag>
+                            <tag>
+                                <name>noreference</name>
                                 <placement>X</placement>
                             </tag>
                         </tags>

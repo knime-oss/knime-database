@@ -54,10 +54,12 @@ import java.util.stream.Collectors;
 
 /**
  * This enum holds all ways of joining two tables.
+ * <ul>
  * <li>{@link #INNER_JOIN}</li>
  * <li>{@link #LEFT_OUTER_JOIN}</li>
  * <li>{@link #RIGHT_OUTER_JOIN}</li>
  * <li>{@link #FULL_OUTER_JOIN}</li>
+ * </ul>
  *
  * @author Mor Kalla
  */

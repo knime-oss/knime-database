@@ -50,8 +50,10 @@ package org.knime.database.agent.node.manipulation.joiner;
 
 /**
  * Enum to identify the tables in the joined query.
+ * <ul>
  * <li>{@link #TABLE_LEFT}</li>
  * <li>{@link #TABLE_RIGHT}</li>
+ * </ul>
  *
  * @author Mor Kalla
  */

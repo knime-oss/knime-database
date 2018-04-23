@@ -52,8 +52,10 @@ import org.knime.core.node.util.ButtonGroupEnumInterface;
 
 /**
  * Count methods that can be used in database sampling node.
+ * <ul>
  * <li>{@link #ABSOLUTE}</li>
  * <li>{@link #RELATIVE}</li>
+ * </ul>
  *
  * @author Mor Kalla
  */

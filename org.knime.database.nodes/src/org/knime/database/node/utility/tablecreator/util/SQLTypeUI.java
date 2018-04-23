@@ -62,7 +62,7 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
     private final boolean m_manuallyAdded;
 
     /**
-     * @param sqlType @{String} manually added value or value from history
+     * @param sqlType {@link String} manually added value or value from history
      */
     public SQLTypeUI(final String sqlType) {
         Objects.requireNonNull(sqlType, "sqlType should not be null");
@@ -71,7 +71,7 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
     }
 
     /**
-     * @param sqlType @{SQLType} generated data from converters
+     * @param sqlType {@link SQLType} generated data from converters
      */
     public SQLTypeUI(final SQLType sqlType) {
         Objects.requireNonNull(sqlType, "sqlType should not be null");

@@ -52,8 +52,10 @@ import org.knime.core.node.util.ButtonGroupEnumInterface;
 
 /**
  * Sampling methods that can be used in database sampling node.
+ * <ul>
  * <li>{@link #FIRST}</li>
  * <li>{@link #RANDOM}</li>
+ * </ul>
  *
  * @author Mor Kalla
  */

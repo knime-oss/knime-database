@@ -50,10 +50,12 @@ package org.knime.database.agent.node.manipulation.joiner.mode;
 
 /**
  * This enum holds all ways of handling duplicate column names in the query with join.
+ * <ul>
  * <li>{@link #FILTER}</li>
  * <li>{@link #APPEND_SUFFIX_AUTOMATIC}</li>
  * <li>{@link #APPEND_SUFFIX}</li>
  * <li>{@link #DO_NOT_EXECUTE}</li>
+ * </ul>
  *
  * @author Mor Kalla
  */

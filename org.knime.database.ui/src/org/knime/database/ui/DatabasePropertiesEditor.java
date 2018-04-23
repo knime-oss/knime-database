@@ -95,7 +95,7 @@ public class DatabasePropertiesEditor {
     protected static final int NO_OF_GRID_DATA_COLUMNS = 4;
 
     /**
-     * The width of buttons columns (< NO_OF_GRID_DATA_COLUMNS).
+     * The width of buttons columns (&lt; {@link #NO_OF_GRID_DATA_COLUMNS}).
      */
     protected static final int BUTTONS_WIDTH = 1;
 

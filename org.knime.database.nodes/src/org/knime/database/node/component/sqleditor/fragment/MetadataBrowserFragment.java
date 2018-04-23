@@ -105,7 +105,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
      * Constructs the {@code MetadataBrowserFragment}.
      *
      * @param onValueSelection the function to be called on selecting value and triggered by double-click
-     * @param onMetadataRefresh the function to be called on the metadata browser's <em>Refresh<em/> button click.
+     * @param onMetadataRefresh the function to be called on the metadata browser's <em>Refresh</em> button click.
      */
     public MetadataBrowserFragment(final Consumer<String> onValueSelection, final Runnable onMetadataRefresh) {
         super(onValueSelection);

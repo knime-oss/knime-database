@@ -179,7 +179,7 @@ public class DBTableCreatorConfiguration {
     }
 
     /**
-     * @return @{SQLTypeEditorContainer}
+     * @return {@link SQLTypeEditorContainer}
      */
     public SQLTypeEditorContainer getSQLTypeEditorContainer() {
         return m_sqlTypeEditorContainer;

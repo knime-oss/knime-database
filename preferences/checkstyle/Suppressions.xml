@@ -15,4 +15,59 @@
     <!-- Remove this suppression when we start working with the org.knime.database.ui -->
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/].+\.java$"/>
 
+    <!-- Disable javadoc validation for Test classes -->
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/].+Test\.java$"/>
+
+    <!-- database project -->
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]attribute[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]connection[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]datatype[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]driver[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]function[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]model[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]session[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]util[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/](?:SQLQuery|DBType|DBRowOutput)\.java$"/>
+
+    <!-- database testing project -->
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]testing[\\/]framework[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/](?:TestResources)\.java$"/>
+
+    <!-- database extensions project -->
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]h2[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]mssql[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]mysql[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]postgres[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]sqlite[\\/].+\.java$"/>
+
+    <!-- database extensions Oracle project -->
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]oracle[\\/].+\.java$"/>
+
+    <!-- database extensions IBM Db2 project -->
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]db2[\\/].+\.java$"/>
+
+    <!-- database nodes project -->
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]component[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]connector[\\/]generic[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]io[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]utility[\\/].+\.java$"/>
+	<suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]util[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]port[\\/].+\.java$"/>
+	<suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/](?:DBSessionInternalsSerializer)\.java$"/>
+
+    <!-- database nodes testing project -->
+    <suppress checks="Javadoc.*"
+              files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]testing[\\/]framework[\\/].+\.java$"/>
+
+    <!-- database ui project -->
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/]eclipse[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/]generalhelper[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/]guihelper[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/]tableeditor[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*"
+              files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/](?:DatabasePropertiesEditor|DriverEditorDialog|LayoutExample|TableMouseDownListener)\.java$"/>
+
 </suppressions>

@@ -71,7 +71,7 @@ import org.fife.ui.rtextarea.SearchEngine;
 import org.fife.ui.rtextarea.SearchResult;
 
 /**
- * The SQL text editor with an integrated find & replace tool bar.
+ * The SQL text editor with an integrated find &amp; replace tool bar.
  *
  * @author Viktor Buria
  */
@@ -169,7 +169,7 @@ public class SQLTextEditor {
     }
 
     /**
-     * The advanced SQL editor with a syntaxes highlighting and integrated find & replace tool bar.
+     * The advanced SQL editor with a syntaxes highlighting and integrated find &amp; replace tool bar.
      *
      * @author Viktor Buria
      */

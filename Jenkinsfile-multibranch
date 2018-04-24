@@ -38,9 +38,9 @@ node {
         stage('Validation & Compilation') {
             // Run compilation and source code validation
             if (isUnix()) {
-                sh "'${mvnHome}/bin/mvn' clean compile -Dcheckstyle.skip=false -Dspotbugs.skip=false"
+                sh "'${mvnHome}/bin/mvn' clean compile -Dcheckstyle.skip=false -Dmaven.javadoc.skip=false -Dspotbugs.skip=false"
             } else {
-                bat(/"${mvnHome}\bin\mvn" clean compile -Dcheckstyle.skip=false -Dspotbugs.skip=false/)
+                bat(/"${mvnHome}\bin\mvn" clean compile -Dcheckstyle.skip=false -Dmaven.javadoc.skip=false -Dspotbugs.skip=false/)
             }
         }
 
@@ -61,9 +61,9 @@ node {
                 // Run verification
                 withEnv(testParams) {
                     if (isUnix()) {
-                        sh "'${mvnHome}/bin/mvn' --offline verify -Dcheckstyle.skip=true -Dspotbugs.skip=true"
+                        sh "'${mvnHome}/bin/mvn' --offline verify -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true -Dspotbugs.skip=true"
                     } else {
-                        bat(/"${mvnHome}\bin\mvn" --offline verify -Dcheckstyle.skip=true -Dspotbugs.skip=true/)
+                        bat(/"${mvnHome}\bin\mvn" --offline verify -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true -Dspotbugs.skip=true/)
                     }
                 }
             } finally {

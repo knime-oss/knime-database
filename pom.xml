@@ -35,6 +35,8 @@
         <checkstyle.consoleOutput>true</checkstyle.consoleOutput>
         <checkstyle.includes>*.xml,src/**/*.java,src/**/*.properties,src/**/*.txt,src/**/*.xml</checkstyle.includes>
 
+        <maven.javadoc.skip>true</maven.javadoc.skip>
+
         <spotbugs.skip>true</spotbugs.skip>
         <spotbugs.effort>Max</spotbugs.effort>
         <spotbugs.threshold>Default</spotbugs.threshold>
@@ -98,28 +100,11 @@
                     </executions>
                 </plugin>
                 <plugin>
-                    <groupId>com.github.spotbugs</groupId>
-                    <artifactId>spotbugs-maven-plugin</artifactId>
-                    <version>3.1.1</version>
-                    <configuration>
-                        <includeFilterFile>${spotbugs.config.directory}/spotbugs-include.xml</includeFilterFile>
-                        <excludeFilterFile>${spotbugs.config.directory}/spotbugs-exclude.xml</excludeFilterFile>
-                    </configuration>                    
-                    <executions>
-                        <execution>
-                            <id>compile-check</id>
-                            <phase>compile</phase>
-                            <goals>
-                                <goal>check</goal>
-                            </goals>
-                        </execution>
-                    </executions>
-                </plugin>
-                <plugin>
                     <artifactId>maven-javadoc-plugin</artifactId>
                     <version>3.0.0</version>
                     <configuration>
                         <additionalparam>-Xdoclint:none</additionalparam>
+                        <quiet>true</quiet>
                         <links>
                             <link>https://www.knime.com/docs/api</link>
                         </links>
@@ -138,28 +123,35 @@
                             </tag>
                         </tags>
                     </configuration>
+                    <executions>
+                        <execution>
+                            <id>process-resources-javadoc</id>
+                            <phase>process-resources</phase>
+                            <goals>
+                                <goal>javadoc</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>                
+                <plugin>
+                    <groupId>com.github.spotbugs</groupId>
+                    <artifactId>spotbugs-maven-plugin</artifactId>
+                    <version>3.1.1</version>
+                    <configuration>
+                        <includeFilterFile>${spotbugs.config.directory}/spotbugs-include.xml</includeFilterFile>
+                        <excludeFilterFile>${spotbugs.config.directory}/spotbugs-exclude.xml</excludeFilterFile>
+                    </configuration>                    
+                    <executions>
+                        <execution>
+                            <id>compile-check</id>
+                            <phase>compile</phase>
+                            <goals>
+                                <goal>check</goal>
+                            </goals>
+                        </execution>
+                    </executions>
                 </plugin>
             </plugins>
         </pluginManagement>
     </build>
-    <profiles>
-        <profile>
-            <id>javadoc</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <artifactId>maven-javadoc-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>default-jar</id>
-                                <goals>
-                                    <goal>jar</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
 </project>

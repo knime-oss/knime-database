@@ -262,7 +262,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
                             new AppendedColumnRow(inputRow, new StringCell(ex.getMessage()));
                         errorOutput.push(appendedRow);
                     } else {
-                        throw new SQLException(ex);
+                        throw ex;
                     }
                 }
             }

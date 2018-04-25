@@ -210,7 +210,8 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
             try {
                 m_outputConfig = reader.createDataOutputConfig(inputConfig, query);
             } catch (SQLException e) {
-                throw new InvalidSettingsException("Can not retrieve an output data specification.", e);
+                throw new InvalidSettingsException("Can not retrieve an output data specification. Error: "
+                        + e.getMessage(), e);
             }
         }
 

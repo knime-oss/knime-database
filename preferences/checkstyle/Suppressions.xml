@@ -52,11 +52,16 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]component[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]connector[\\/]generic[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]io[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]executor[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]groupby[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]pivot[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]joiner[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]query[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]sorter[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]utility[\\/].+\.java$"/>
-	<suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]util[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]util[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]port[\\/].+\.java$"/>
-	<suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/](?:DBSessionInternalsSerializer)\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/](?:DBSessionInternalsSerializer)\.java$"/>
 
     <!-- database nodes testing project -->
     <suppress checks="Javadoc.*"

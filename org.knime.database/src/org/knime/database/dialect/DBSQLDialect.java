@@ -140,13 +140,12 @@ public interface DBSQLDialect {
          *
          * @param query the original query
          * @param column the name of the stratified column
-         * @param useRandomSampling if sampling is random
          * @param classValuesAndLimits the distinct values from column with occurrences
          * @param dialectParameters the dialect-specific parameters controlling statement creation.
          * @return with a stratified query
          */
-        SQLQuery createStratifiedQuery(SQLQuery query, String column, boolean useRandomSampling,
-            Map<Object, Long> classValuesAndLimits, DBSQLDialectParameters dialectParameters);
+        SQLQuery createStratifiedQuery(SQLQuery query, String column, Map<Object, Long> classValuesAndLimits,
+            DBSQLDialectParameters dialectParameters);
 
         /**
          * @param query

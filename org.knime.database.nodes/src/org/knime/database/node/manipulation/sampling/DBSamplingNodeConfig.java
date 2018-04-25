@@ -51,7 +51,6 @@ package org.knime.database.node.manipulation.sampling;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
@@ -86,8 +85,6 @@ public class DBSamplingNodeConfig implements DBNodeConfig {
     private final SettingsModelString m_samplingMethod =
         new SettingsModelString("samplingMethod", SamplingMethod.FIRST.toString());
 
-    private final SettingsModelBoolean m_stratified = new SettingsModelBoolean("stratifiedSampling", false);
-
     private final SettingsModelString m_classColumnName = new SettingsModelString("class_column", null);
 
     /**
@@ -99,83 +96,74 @@ public class DBSamplingNodeConfig implements DBNodeConfig {
     }
 
     /**
-     * @return the countMethod
+     * Gets the settings model for count method.
+     *
+     * @return the {@link SettingsModelString} for count method
      */
     public SettingsModelString getCountMethod() {
         return m_countMethod;
     }
 
     /**
-     * @return the absoluteCount
+     * Gets the settings model for absolute count.
+     *
+     * @return the {@link SettingsModelIntegerBounded} for absolute count
      */
     public SettingsModelIntegerBounded getAbsoluteCount() {
         return m_absoluteCount;
     }
 
     /**
-     * @return the relativeFraction
+     * Gets the settings model for relative fraction.
+     *
+     * @return the {@link SettingsModelDoubleBounded} for relative fraction
      */
     public SettingsModelDoubleBounded getRelativeFraction() {
         return m_relativeFraction;
     }
 
     /**
-     * @return the samplingMethod
+     * Gets the settings model for sampling method.
+     *
+     * @return the {@link SettingsModelString} for sampling method
      */
     public SettingsModelString getSamplingMethod() {
         return m_samplingMethod;
     }
 
     /**
-     * @return the stratified
-     */
-    public SettingsModelBoolean getStratified() {
-        return m_stratified;
-    }
-
-    /**
-     * @return the classColumnName
+     * Gets the settings model for class column name.
+     *
+     * @return the {@link SettingsModelString} for class column name
      */
     public SettingsModelString getClassColumnName() {
         return m_classColumnName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_countMethod.saveSettingsTo(settings);
         m_absoluteCount.saveSettingsTo(settings);
         m_relativeFraction.saveSettingsTo(settings);
         m_samplingMethod.saveSettingsTo(settings);
-        m_stratified.saveSettingsTo(settings);
         m_classColumnName.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_countMethod.validateSettings(settings);
         m_absoluteCount.validateSettings(settings);
         m_relativeFraction.validateSettings(settings);
         m_samplingMethod.validateSettings(settings);
-        m_stratified.validateSettings(settings);
         m_classColumnName.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_countMethod.loadSettingsFrom(settings);
         m_absoluteCount.loadSettingsFrom(settings);
         m_relativeFraction.loadSettingsFrom(settings);
         m_samplingMethod.loadSettingsFrom(settings);
-        m_stratified.loadSettingsFrom(settings);
         m_classColumnName.loadSettingsFrom(settings);
     }
 

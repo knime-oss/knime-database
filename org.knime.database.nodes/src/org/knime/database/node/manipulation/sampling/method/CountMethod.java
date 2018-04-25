@@ -75,22 +75,22 @@ public enum CountMethod implements ButtonGroupEnumInterface {
 
     private String m_toolTip;
 
+    /**
+     * Creates an instance for CountMethod.
+     *
+     * @param label the label for the UI
+     * @param toolTip the tooltip for the UI
+     */
     CountMethod(final String label, final String toolTip) {
         m_label = label;
         m_toolTip = toolTip;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getText() {
         return m_label;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getActionCommand() {
         return name();
@@ -99,24 +99,18 @@ public enum CountMethod implements ButtonGroupEnumInterface {
     /**
      * Gets the {@link CountMethod} by actionCommand.
      *
-     * @param actionCommand
+     * @param actionCommand the given action command string
      * @return the {@link CountMethod}
      */
     public static CountMethod getMethod(final String actionCommand) {
         return valueOf(actionCommand);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getToolTip() {
         return m_toolTip;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isDefault() {
         return ABSOLUTE.equals(this);

@@ -94,13 +94,10 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
 
     private final DBSamplingNodeConfig m_config = new DBSamplingNodeConfig();
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DBDataObject configure(final DBSession session, final DBDataObject dbDataObject)
         throws InvalidSettingsException {
-        if (m_config.getStratified().getBooleanValue()) {
+        if (isStratifiedMethod()) {
             final DataTableSpec tableSpec = dbDataObject.getKNIMETableSpec();
             if (!tableSpec.containsName(m_config.getClassColumnName().getStringValue())) {
                 throw new InvalidSettingsException("Please choose a suitable column for stratified sampling.");
@@ -109,9 +106,11 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
         return dbDataObject;
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    private boolean isStratifiedMethod() {
+        return SamplingMethod.STRATIFIED
+            .equals(SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue()));
+    }
+
     @Override
     protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
         throws Exception {
@@ -129,8 +128,8 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
         final CountMethod countMethod = CountMethod.getMethod(m_config.getCountMethod().getStringValue());
         final boolean absolute = CountMethod.ABSOLUTE.equals(countMethod);
 
-        final SQLQuery newQuery = m_config.getStratified().getBooleanValue()
-            ? createStratifiedQuery(exec, session, data, useRandomSampling, absolute)
+        final SQLQuery newQuery = SamplingMethod.STRATIFIED.equals(samplingMethod)
+            ? createStratifiedQuery(exec, session, data, absolute)
             : createQuery(exec, session, data, useRandomSampling, absolute);
 
         exec.setMessage("Retrieving result specification.");
@@ -186,7 +185,7 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
     }
 
     private SQLQuery createStratifiedQuery(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final boolean useRandomSampling, final boolean absolute)
+        final DBDataObject data, final boolean absolute)
         throws SQLException, InvalidSettingsException, CanceledExecutionException, IOException {
 
         exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS,
@@ -237,7 +236,7 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
         exec.setProgress(STATUS_CREATING_QUERY, "Stratified sampling: creating query.");
 
         return dialect.dataManipulation().createStratifiedQuery(data.getQuery(),
-            m_config.getClassColumnName().getStringValue(), useRandomSampling, classNamesAndLimits, dialectParameters);
+            m_config.getClassColumnName().getStringValue(), classNamesAndLimits, dialectParameters);
     }
 
     private int getTotalCount(final ExecutionMonitor exec, final DBSession session,
@@ -299,25 +298,16 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
         return classNamesAndLimits;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_config.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.loadValidatedSettingsFrom(settings);

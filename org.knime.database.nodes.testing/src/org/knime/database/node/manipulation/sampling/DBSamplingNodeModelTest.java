@@ -96,11 +96,12 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
         updateDialogSettings(settings, isAbsolute);
 
         if (isStratifiedSampling) {
-            settings.addBoolean("stratifiedSampling", true);
+            settings.addString("samplingMethod", "STRATIFIED");
             settings.addString("class_column", "USERNAME");
         }
 
-        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+        final PortObjectSpec[] portObjectSpec =
+            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(1));
@@ -121,7 +122,8 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (3, 'Emma')");
 
         // when
-        final PortObject[] portObjects =  executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
+        final PortObject[] portObjects =
+            executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
@@ -144,7 +146,8 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (4, 'Mark')");
 
         // when
-        final PortObject[] portObjects =  executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
+        final PortObject[] portObjects =
+            executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
@@ -161,7 +164,6 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
         settings.addString("samplingMethod", "FIRST");
         settings.addInt("count", 2);
         settings.addDouble("fraction", 25.0);
-        settings.addBoolean("stratifiedSampling", false);
     }
 
     @Test
@@ -175,7 +177,8 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (4, 'Anna')");
 
         // when
-        final PortObject[] portObjects =  executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
+        final PortObject[] portObjects =
+            executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
@@ -193,8 +196,8 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
     }
 
     private DBDataObject getDBDataObject() {
-        return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE").with("USERID", IntCell.TYPE, JDBCType.INTEGER)
-            .with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
+        return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
+            .with("USERID", IntCell.TYPE, JDBCType.INTEGER).with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
     }
 
 }

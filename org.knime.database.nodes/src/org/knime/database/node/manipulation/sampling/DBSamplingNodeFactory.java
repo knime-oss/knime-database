@@ -50,47 +50,32 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
 
 /**
- *  Factory class for the database sampling node.
+ * Factory class for the database sampling node.
  *
  * @author Mor Kalla
  */
 public final class DBSamplingNodeFactory extends NodeFactory<DBSamplingNodeModel> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBSamplingNodeModel createNodeModel() {
         return new DBSamplingNodeModel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBSamplingNodeModel> createNodeView(final int viewIndex, final DBSamplingNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeDialogPane createNodeDialogPane() {
         return new DBSamplingNodeDialog();

@@ -63,11 +63,9 @@ import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
 import org.knime.core.node.defaultnodesettings.DialogComponentColumnNameSelection;
 import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
-import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
@@ -92,8 +90,6 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
 
     private DialogComponentButtonGroup m_samplingComp;
 
-    private DialogComponentBoolean m_stratifiedComp;
-
     private DialogComponentColumnNameSelection m_columnComp;
 
     private final DBSamplingNodeConfig m_config = new DBSamplingNodeConfig();
@@ -107,9 +103,9 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         GridBagConstraints c = new GridBagConstraints();
 
         final SettingsModelString countMethod = m_config.getCountMethod();
+        final SettingsModelString samplingMethod = m_config.getSamplingMethod();
         final SettingsModelIntegerBounded absoluteCount = m_config.getAbsoluteCount();
         final SettingsModelDoubleBounded relativeFraction = m_config.getRelativeFraction();
-        final SettingsModelBoolean stratified = m_config.getStratified();
         final SettingsModelString classColumnName = m_config.getClassColumnName();
 
         m_countComp = new DialogComponentButtonGroup(countMethod, null, true, CountMethod.values());
@@ -119,16 +115,18 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
 
         m_samplingComp =
             new DialogComponentButtonGroup(m_config.getSamplingMethod(), null, true, SamplingMethod.values());
-        m_stratifiedComp = new DialogComponentBoolean(stratified, "Stratified sampling");
         m_columnComp = new DialogComponentColumnNameSelection(classColumnName, null, 0, DataValue.class);
 
         countMethod.addChangeListener(e -> {
             boolean absolute = countMethod.getStringValue().equals(CountMethod.ABSOLUTE.name());
             absoluteCount.setEnabled(absolute);
             relativeFraction.setEnabled(!absolute);
-
         });
-        stratified.addChangeListener(e -> classColumnName.setEnabled(m_stratifiedComp.isSelected()));
+
+        samplingMethod.addChangeListener(e -> {
+            classColumnName.setEnabled(
+                SamplingMethod.STRATIFIED.equals(SamplingMethod.getMethod(samplingMethod.getStringValue())));
+        });
 
         c.gridx = 0;
         c.gridy = 0;
@@ -159,8 +157,7 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         c.fill = GridBagConstraints.NONE;
         samplingPanel.add(m_samplingComp.getComponentPanel(), c);
 
-        c.gridy++;
-        samplingPanel.add(m_stratifiedComp.getComponentPanel(), c);
+        m_columnComp.getComponentPanel().setBorder(new EmptyBorder(45, 0, 0, 0));
 
         c.gridx++;
         samplingPanel.add(m_columnComp.getComponentPanel(), c);
@@ -168,9 +165,6 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         super.addTab("Sampling Method", samplingPanel);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -186,7 +180,6 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         m_absoluteComp.loadSettingsFrom(settings, dataSpec);
         m_relativeComp.loadSettingsFrom(settings, dataSpec);
         m_samplingComp.loadSettingsFrom(settings, dataSpec);
-        m_stratifiedComp.loadSettingsFrom(settings, dataSpec);
         m_columnComp.loadSettingsFrom(settings, dataSpec);
 
         final boolean supportsRandom = dataPortObject.getDBSession().getAgent().getDialectParameters()
@@ -201,16 +194,12 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         m_config.getSamplingMethod().setEnabled(supportsRandom);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_countComp.saveSettingsTo(settings);
         m_absoluteComp.saveSettingsTo(settings);
         m_relativeComp.saveSettingsTo(settings);
         m_samplingComp.saveSettingsTo(settings);
-        m_stratifiedComp.saveSettingsTo(settings);
         m_columnComp.saveSettingsTo(settings);
     }
 }

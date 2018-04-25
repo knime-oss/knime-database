@@ -593,7 +593,7 @@ public class SQL92DBSQLDialect
      * {@inheritDoc}
      */
     @Override
-    public SQLQuery createStratifiedQuery(final SQLQuery query, final String column, final boolean useRandomSampling,
+    public SQLQuery createStratifiedQuery(final SQLQuery query, final String column,
         final Map<Object, Long> classValuesAndLimits, final DBSQLDialectParameters dialectParameters) {
 
         final String tableName = getTempTableName(dialectParameters);
@@ -610,8 +610,7 @@ public class SQL92DBSQLDialect
             final SQLQuery sql = new SQLQuery("SELECT * FROM (" + query + ") " + tableName + " WHERE " + tableName + "."
                 + delimitedColumn + valueEqulation);
 
-            SQLQuery limitQuery = useRandomSampling ? randomRows(sql, valueToLimit, dialectParameters)
-                : limitRows(sql, valueToLimit, dialectParameters);
+            SQLQuery limitQuery = randomRows(sql, valueToLimit, dialectParameters);
 
             resultQuery.append(limitQuery);
 

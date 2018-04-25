@@ -64,6 +64,11 @@ public enum ColumnNamePolicy {
 
     private final String m_label;
 
+    /**
+     * Creates instance for ColumnNamePolicy.
+     *
+     * @param label the label for the UI
+     */
     ColumnNamePolicy(final String label) {
         m_label = label;
     }

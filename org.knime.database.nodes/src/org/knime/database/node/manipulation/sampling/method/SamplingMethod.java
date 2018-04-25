@@ -55,6 +55,7 @@ import org.knime.core.node.util.ButtonGroupEnumInterface;
  * <ul>
  * <li>{@link #FIRST}</li>
  * <li>{@link #RANDOM}</li>
+ * <li>{@link #STRATIFIED}</li>
  * </ul>
  *
  * @author Mor Kalla
@@ -69,28 +70,33 @@ public enum SamplingMethod implements ButtonGroupEnumInterface {
         /**
          * Settings for sampling when take values randomly from database.
          */
-        RANDOM("Draw randomly", "Selecting samples randomly.");
+        RANDOM("Draw randomly", "Selecting samples randomly."),
+
+        /**
+         * Settings for sampling with stratified option.
+         */
+        STRATIFIED("Stratified sampling", "Selecting with a stratified sampling.");
 
     private String m_label;
 
     private String m_toolTip;
 
+    /**
+     * Creates instances for SamplingMethod.
+     *
+     * @param label the label for the UI
+     * @param toolTip the tooltip for the UI
+     */
     SamplingMethod(final String label, final String toolTip) {
         m_label = label;
         m_toolTip = toolTip;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getText() {
         return m_label;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getActionCommand() {
         return name();
@@ -99,24 +105,18 @@ public enum SamplingMethod implements ButtonGroupEnumInterface {
     /**
      * Gets the {@link SamplingMethod} by actionCommand.
      *
-     * @param actionCommand
+     * @param actionCommand the given action command string
      * @return the {@link SamplingMethod}
      */
     public static SamplingMethod getMethod(final String actionCommand) {
         return valueOf(actionCommand);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getToolTip() {
         return m_toolTip;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isDefault() {
         return FIRST.equals(this);

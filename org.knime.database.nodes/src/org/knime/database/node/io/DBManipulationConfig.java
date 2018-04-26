@@ -174,9 +174,6 @@ public class DBManipulationConfig implements DBNodeConfig {
         return m_whereColumnsAllowed;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_tableSelectorModel.saveSettingsTo(settings);
@@ -194,9 +191,6 @@ public class DBManipulationConfig implements DBNodeConfig {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_tableSelectorModel.validateSettings(settings);
@@ -213,9 +207,6 @@ public class DBManipulationConfig implements DBNodeConfig {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_tableSelectorModel.loadSettingsFrom(settings);

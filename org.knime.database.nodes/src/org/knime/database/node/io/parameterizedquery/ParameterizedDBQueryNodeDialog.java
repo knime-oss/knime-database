@@ -77,7 +77,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
- * The <code>NodeDialog</code> for the parameterized database query node.
+ * The {@code NodeDialog} for the parameterized database query node.
  *
  * @author Viktor Buria
  */

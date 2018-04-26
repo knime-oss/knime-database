@@ -49,7 +49,7 @@
 package org.knime.database.node.io.delete;
 
 import org.knime.core.node.ExecutionContext;
-import org.knime.core.node.streamable.DataTableRowInput;
+import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DeleteParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
@@ -77,19 +77,13 @@ public class DBDeleteNodeModel extends DBManipulationNodeModel<DeleteParameters>
         super(config, statusColumnPrefix);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DeleteParameters createParameters(final int batchSize, final boolean failOnError,
-        final DataTableRowInput rowInput, final String[] setColumns, final String[] whereColumns,
+        final RowInput rowInput, final String[] setColumns, final String[] whereColumns,
         final KNIME2DBTypeConverterFactory[] converters, final DMLStatusListener statusListener) {
         return new DeleteParameters(batchSize, failOnError, rowInput, whereColumns, statusListener);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DMLResult executeWriter(final DBWriter writer, final DeleteParameters params, final DefaultDBTable table,
         final ExecutionContext exec) throws Exception {

@@ -51,15 +51,17 @@ package org.knime.database.node.io;
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.container.ColumnRearranger;
+import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -71,7 +73,17 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
+import org.knime.core.node.streamable.BufferedDataTableRowOutput;
 import org.knime.core.node.streamable.DataTableRowInput;
+import org.knime.core.node.streamable.InputPortRole;
+import org.knime.core.node.streamable.PartitionInfo;
+import org.knime.core.node.streamable.PortInput;
+import org.knime.core.node.streamable.PortObjectInput;
+import org.knime.core.node.streamable.PortObjectOutput;
+import org.knime.core.node.streamable.PortOutput;
+import org.knime.core.node.streamable.RowInput;
+import org.knime.core.node.streamable.RowOutput;
+import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.core.node.util.filter.NameFilterConfiguration.FilterResult;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
@@ -79,7 +91,6 @@ import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.WriterParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
-import org.knime.database.agent.writer.dml.DMLStatus;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
@@ -87,7 +98,6 @@ import org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.util.ConverterUIHelper;
-import org.knime.database.node.util.OutputTableHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
@@ -108,21 +118,24 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
     private final String m_typeName;
 
+    private DataTableSpec m_dataOutputSpec;
+
+    private DBDataPortObjectSpec m_dataPortOutputSpec;
+
     /**
      * Creates parameters for {@link DBWriter}.
      *
-     * @param batchSize setting from UI
-     * @param failOnError setting from UI
-     * @param rowInput {@link DataTableRowInput}
-     * @param setColumns UI selected set columns
-     * @param whereColumns UI selected where columns
-     * @param converters selected {@link KNIME2DBTypeConverterFactory}s from UI
-     * @param statusListener
+     * @param batchSize the setting from UI
+     * @param failOnError the setting from UI
+     * @param rowInput the {@link RowInput}
+     * @param setColumns the UI selected set columns
+     * @param whereColumns the UI selected where columns
+     * @param converters the selected {@link KNIME2DBTypeConverterFactory}s from UI
+     * @param statusListener the instance of {@link DMLStatusListener} to handle result of database manipulation
      * @return the created {@link WriterParameters} to work with {@link DBWriter}
      */
-    protected abstract P createParameters(int batchSize, boolean failOnError, DataTableRowInput rowInput,
-        String[] setColumns, String[] whereColumns, KNIME2DBTypeConverterFactory[] converters,
-        DMLStatusListener statusListener);
+    protected abstract P createParameters(int batchSize, boolean failOnError, RowInput rowInput, String[] setColumns,
+        String[] whereColumns, KNIME2DBTypeConverterFactory[] converters, DMLStatusListener statusListener);
 
     /**
      * Executes {@link DBWriter} with the specific method.
@@ -132,8 +145,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
      * @param table {@link DefaultDBTable} a valid table name from database
      * @param exec {@link ExecutionContext} from the node
      * @return {@link DMLResult} result after execution
-     * @throws Exception
-     *
+     * @throws Exception if {@link SQLException}, {@link CanceledExecutionException} or any unexpected issue happens
      */
     protected abstract DMLResult executeWriter(DBWriter writer, P params, DefaultDBTable table, ExecutionContext exec)
         throws Exception;
@@ -158,43 +170,71 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         return m_typeName + "Error";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        DataTableSpec tableSpec = (DataTableSpec)inSpecs[0];
 
         validateInputs(inSpecs);
-        validateColumnsSettings(tableSpec);
 
-        if (m_config.getShowStatus().getBooleanValue()) {
-            final ColumnRearranger columnRearranger = OutputTableHelper.addStatusAndWarningColumns(tableSpec,
-                getStatusColumnName(), Collections.emptyList(), getErrorColumnName(), Collections.emptyList());
-            tableSpec = columnRearranger.createSpec();
+        DataTableSpec dataSpec = (DataTableSpec)inSpecs[0];
+
+        validateColumnsSettings(dataSpec);
+
+        if (isShowStatus()) {
+            dataSpec = withStatusAndWarningColumns(dataSpec);
         }
 
         final DBSessionPortObjectSpec sessionPort = (DBSessionPortObjectSpec)inSpecs[1];
         final DBSession session = sessionPort.getDBSession();
 
         try {
-            final DBAgent agent = session.getAgent();
-            final DataManipulationLanguage dialect = agent.getDialect().dataManipulation();
-            final SQLQuery query = dialect.createSelectStatement(m_config.getTableSelector().getSchema(),
-                m_config.getTableSelector().getTable(), agent.getDialectParameters());
-            final DBDataObject data = agent.getDBMetaDataReader().getDBDataObject(new ExecutionMonitor(), query);
-            return new PortObjectSpec[]{tableSpec, new DBDataPortObjectSpec(session.getID(), data)};
+            final DBDataObject data = createDbDataObject(session);
+
+            m_dataOutputSpec = dataSpec;
+            m_dataPortOutputSpec = new DBDataPortObjectSpec(session.getID(), data);
+
+            return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
+
         } catch (CanceledExecutionException | SQLException e) {
             throw new InvalidSettingsException(e);
         }
+    }
 
+    private boolean isShowStatus() {
+        return m_config.getShowStatus().getBooleanValue();
+    }
+
+    private DBDataObject createDbDataObject(final DBSession session) throws CanceledExecutionException, SQLException {
+
+        final DBAgent agent = session.getAgent();
+        final DataManipulationLanguage dialect = agent.getDialect().dataManipulation();
+
+        final SQLQuery query = dialect.createSelectStatement(m_config.getTableSelector().getSchema(),
+            m_config.getTableSelector().getTable(), agent.getDialectParameters());
+
+        return agent.getDBMetaDataReader().getDBDataObject(new ExecutionMonitor(), query);
+    }
+
+    private DataTableSpec withStatusAndWarningColumns(final DataTableSpec dataSpec) {
+
+        final String uniqueStatusColumn = DataTableSpec.getUniqueColumnName(dataSpec, getStatusColumnName());
+        final DataColumnSpec statusColumnSpec =
+            new DataColumnSpecCreator(uniqueStatusColumn, IntCell.TYPE).createSpec();
+
+        final String uniqueWarningColumn = DataTableSpec.getUniqueColumnName(dataSpec, getErrorColumnName());
+        final DataColumnSpec warningColumnSpec =
+            new DataColumnSpecCreator(uniqueWarningColumn, StringCell.TYPE).createSpec();
+
+        final DataTableSpec statusAndWarningSpec =
+            new DataTableSpec(statusColumnSpec, warningColumnSpec);
+
+        return new DataTableSpec(dataSpec, statusAndWarningSpec);
     }
 
     /**
-     * Validate input parameters.
+     * Validates input parameters.
      *
-     * @param inSpecs
-     * @throws InvalidSettingsException
+     * @param inSpecs the input specifications
+     * @throws InvalidSettingsException if invalid input specification has been found
      */
     protected void validateInputs(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
@@ -208,14 +248,20 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
             throw new InvalidSettingsException("No valid database session provided via second input port");
         }
 
-        //TODO add supports manipulation checking here
+        //TODO AP-9266: add supports manipulation checking here.
 
         if (StringUtils.isBlank(m_config.getTableSelector().getTable())) {
             throw new InvalidSettingsException("Configure node and enter a valid table name.");
         }
     }
 
-    private void validateColumnsSettings(final DataTableSpec tableSpec) throws InvalidSettingsException {
+    /**
+     * Validates column settings for the given data-table specification.
+     *
+     * @param tableSpec the given input {@link DataTableSpec}
+     * @throws InvalidSettingsException if invalid input columns have been found
+     */
+    protected void validateColumnsSettings(final DataTableSpec tableSpec) throws InvalidSettingsException {
 
         final FilterResult setFilters =
             m_config.isSetColumnsAllowed() ? m_config.getSetColumns().applyTo(tableSpec) : null;
@@ -255,153 +301,109 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
             && !Collections.disjoint(includedSetColumns, includedWhereColumns);
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    @Override
+    public InputPortRole[] getInputPortRoles() {
+        return new InputPortRole[]{InputPortRole.NONDISTRIBUTED_STREAMABLE, InputPortRole.NONDISTRIBUTED_NONSTREAMABLE};
+    }
+
+    @Override
+    public StreamableOperator createStreamableOperator(final PartitionInfo partitionInfo,
+        final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        return createOperator();
+    }
+
     @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec) throws Exception {
+
         final BufferedDataTable inTable = (BufferedDataTable)inData[0];
+        final DataTableRowInput dataInput = new DataTableRowInput(inTable);
+
         final DBSessionPortObject sessionPort = (DBSessionPortObject)inData[1];
-        final DBSession session = sessionPort.getDBSession();
-        final DataTableRowInput rowInput = new DataTableRowInput(inTable);
-        final DefaultDBTable table =
-            new DefaultDBTable(m_config.getTableSelector().getTable(), m_config.getTableSelector().getSchema());
-        final DataTableSpec inSpec = inTable.getSpec();
-        final int batchSize = m_config.getBatchSize().getIntValue();
-        final boolean failOnError = m_config.getFailOnError().getBooleanValue();
+        final PortObjectInput sessionPortInput = new PortObjectInput(sessionPort);
 
-        final StatusListener statusListener = new StatusListener();
+        final BufferedDataTableRowOutput dataOutput =
+            new BufferedDataTableRowOutput(exec.createDataContainer(m_dataOutputSpec));
 
-        final String[] includedwhereColumns =
-            m_config.isWhereColumnsAllowed() ? m_config.getWhereColumns().applyTo(inSpec).getIncludes() : new String[0];
-        final String[] includedSetColumns =
-            m_config.isSetColumnsAllowed() ? m_config.getSetColumns().applyTo(inSpec).getIncludes() : new String[0];
-        final String[] columns = ArrayUtils.addAll(includedSetColumns, includedwhereColumns);
+        final PortObjectOutput dbDataOutput = new PortObjectOutput();
 
-        final KNIME2DBTypeConverterFactory[] converters = ConverterUIHelper.getConvertersForColumns(
-            m_config.getTypeConverter(), DefaultDBTypeConverterRegistry.getInstance(), columns);
+        createOperator().runFinal(new PortInput[]{dataInput, sessionPortInput},
+            new PortOutput[]{dataOutput, dbDataOutput}, exec);
 
-        final P params = createParameters(batchSize, failOnError, rowInput, includedSetColumns, includedwhereColumns,
-            converters, statusListener);
-
-        final DMLResult result = executeWriter(session.getAgent().getDBWriter(), params, table, exec);
-
-        addExistingWarningsToNode(result);
-
-        final BufferedDataTable outTable =
-            getOutputTable(exec, inTable, statusListener.getStatuses(), statusListener.getWarnings());
-        final DBDataObject data = getDBDataObject(exec, session, table);
-        return new PortObject[]{outTable, new DBDataPortObject(session.getID(), data)};
+        return new PortObject[]{dataOutput.getDataTable(), dbDataOutput.getPortObject()};
     }
 
-    private DBDataObject getDBDataObject(final ExecutionContext exec, final DBSession session,
-        final DefaultDBTable table) throws CanceledExecutionException, SQLException {
-        final DBAgent agent = session.getAgent();
-        final DataManipulationLanguage dialect = agent.getDialect().dataManipulation();
-        final SQLQuery query =
-            dialect.createSelectStatement(table.getSchemaName(), table.getName(), agent.getDialectParameters());
-        final DBDataObject data = agent.getDBMetaDataReader().getDBDataObject(exec, query);
-        return data;
-    }
+    private StreamableOperator createOperator() {
+        return new StreamableOperator() {
+            @Override
+            public void runFinal(final PortInput[] inputPorts, final PortOutput[] outputPorts,
+                final ExecutionContext exec) throws Exception {
 
-    private BufferedDataTable getOutputTable(final ExecutionContext exec, final BufferedDataTable inTable,
-        final List<Integer> statuses, final List<String> warnings) throws CanceledExecutionException {
+                assert inputPorts.length == 2 : "Two input ports must be provided.";
 
-        final boolean showStatuses = m_config.getShowStatus().getBooleanValue();
+                LOGGER.debug("Preparing for a database manipulation");
 
-        if (!showStatuses) {
-            return inTable;
-        }
+                final RowInput dataInput = (RowInput)inputPorts[0]; // input data port
 
-        final int rowCount = (int)inTable.size();
-        if (rowCount != statuses.size() || rowCount != warnings.size()) {
-            LOGGER.warn(
-                "Append status columns were skipped, because input size and status column's size is not the same!");
-            return inTable;
+                final PortObjectInput sessionPortInput = (PortObjectInput)inputPorts[1]; // database session input port
 
-        } else {
-            final ColumnRearranger columnRearranger = OutputTableHelper.addStatusAndWarningColumns(
-                inTable.getDataTableSpec(), getStatusColumnName(), statuses, getErrorColumnName(), warnings);
+                final RowOutput dataOutput = (RowOutput)outputPorts[0]; // output data port
 
-            final BufferedDataTable outTable =
-                exec.createColumnRearrangeTable(inTable, columnRearranger, exec.createSubProgress(1.0));
-            return outTable;
-        }
+                final PortObjectOutput dbDataOutput = (PortObjectOutput)outputPorts[1]; // output database data port
 
+                final DBSession session = ((DBSessionPortObject)sessionPortInput.getPortObject()).getDBSession();
+
+                final DefaultDBTable table =
+                    new DefaultDBTable(m_config.getTableSelector().getTable(), m_config.getTableSelector().getSchema());
+                final DataTableSpec inSpec = dataInput.getDataTableSpec();
+                final int batchSize = m_config.getBatchSize().getIntValue();
+                final boolean failOnError = m_config.getFailOnError().getBooleanValue();
+
+                final String[] includedWhereColumns = m_config.isWhereColumnsAllowed()
+                    ? m_config.getWhereColumns().applyTo(inSpec).getIncludes() : new String[0];
+                final String[] includedSetColumns = m_config.isSetColumnsAllowed()
+                    ? m_config.getSetColumns().applyTo(inSpec).getIncludes() : new String[0];
+                final String[] columns = ArrayUtils.addAll(includedSetColumns, includedWhereColumns);
+
+                final KNIME2DBTypeConverterFactory[] converters = ConverterUIHelper.getConvertersForColumns(
+                    m_config.getTypeConverter(), DefaultDBTypeConverterRegistry.getInstance(), columns);
+
+                final DMLStatusListener statusListener = new StreamingDMLStatusListener(dataOutput, isShowStatus());
+
+                final P params = createParameters(batchSize, failOnError, dataInput, includedSetColumns,
+                    includedWhereColumns, converters, statusListener);
+
+                final DMLResult result = executeWriter(session.getAgent().getDBWriter(), params, table, exec);
+
+                addExistingWarningsToNode(result);
+
+                dbDataOutput.setPortObject(new DBDataPortObject(session.getID(), m_dataPortOutputSpec.getData()));
+
+                // close output port
+                dataOutput.close();
+            }
+        };
     }
 
     private void addExistingWarningsToNode(final DMLResult result) {
         if (result.hasWarnings()) {
             final String warningMessage = String.join("\n", result.getWarnings());
-            super.setWarningMessage(warningMessage);
+            setWarningMessage(warningMessage);
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_config.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.loadValidatedSettingsFrom(settings);
-    }
-
-    /**
-     * This class describes the behavior of {@link DMLStatusListener} for execution. It also contains the results after
-     * execution.
-     *
-     * @author Mor Kalla
-     */
-    private static class StatusListener implements DMLStatusListener {
-
-        private final List<Integer> m_statuses = new ArrayList<>();
-
-        private final List<String> m_warnings = new ArrayList<>();
-
-        /**
-         * @return the list of values to status column
-         */
-        public List<Integer> getStatuses() {
-            return m_statuses;
-        }
-
-        /**
-         * @return the list of values to warning column
-         */
-        public List<String> getWarnings() {
-            return m_warnings;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public void accept(final DMLStatus[] executionStatuses) {
-            for (DMLStatus status : executionStatuses) {
-                m_statuses.add((int)status.getNoOfRowsAffected());
-
-                if (status.hasWarning()) {
-                    m_warnings.add(status.getWarning().getMessage());
-                } else {
-                    m_warnings.add(null);
-                }
-            }
-        }
     }
 
 }

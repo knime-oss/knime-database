@@ -68,41 +68,26 @@ public final class DBUpdateNodeFactory extends NodeFactory<DBUpdateNodeModel> {
         return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBUpdateNodeModel createNodeModel() {
         return new DBUpdateNodeModel(createConfig(), TYPE);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBUpdateNodeModel> createNodeView(final int viewIndex, final DBUpdateNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeDialogPane createNodeDialogPane() {
         return new DBManipulationNodeDialog(createConfig(), TYPE);

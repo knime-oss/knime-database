@@ -66,8 +66,9 @@ import org.knime.database.node.component.typeconverter.sqltype.SQLToDataTypeConv
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
+ * The {@code NodeDialog} for the database reader node.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
@@ -86,9 +87,6 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         addDialogComponent(m_typeConverterDialog);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -101,9 +99,6 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         m_config.loadSettingsForDialog(settings, specs);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveAdditionalSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_config.saveSettingsTo(settings);

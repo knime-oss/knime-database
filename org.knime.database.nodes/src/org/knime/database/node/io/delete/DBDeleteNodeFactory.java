@@ -68,41 +68,26 @@ public final class DBDeleteNodeFactory extends NodeFactory<DBDeleteNodeModel> {
         return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBDeleteNodeModel createNodeModel() {
         return new DBDeleteNodeModel(createConfig(), TYPE);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBDeleteNodeModel> createNodeView(final int viewIndex, final DBDeleteNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeDialogPane createNodeDialogPane() {
         return new DBManipulationNodeDialog(createConfig(), TYPE);

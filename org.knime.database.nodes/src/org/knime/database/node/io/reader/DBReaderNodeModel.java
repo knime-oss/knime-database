@@ -89,6 +89,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
+ * The {@code NodeModel} for the database reader node.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -105,9 +106,6 @@ public class DBReaderNodeModel extends DBNodeModel {
         super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{BufferedDataTable.TYPE});
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         if (isClassNotEqual(inSpecs[0], DBDataPortObjectSpec.class)) {
@@ -224,9 +222,6 @@ public class DBReaderNodeModel extends DBNodeModel {
         };
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final DBDataPortObject dbObject = (DBDataPortObject)inObjects[0];
@@ -238,25 +233,16 @@ public class DBReaderNodeModel extends DBNodeModel {
         return new BufferedDataTable[]{output.getDataTable()};
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_config.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.loadSettingsForModel(settings);

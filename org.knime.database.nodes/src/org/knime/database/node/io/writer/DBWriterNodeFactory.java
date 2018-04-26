@@ -71,41 +71,26 @@ public class DBWriterNodeFactory extends NodeFactory<DBWriterNodeModel> {
         return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBWriterNodeModel createNodeModel() {
         return new DBWriterNodeModel(createConfig(), TYPE);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBWriterNodeModel> createNodeView(final int viewIndex, final DBWriterNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeDialogPane createNodeDialogPane() {
         return new DBManipulationNodeDialog(createConfig(), TYPE);

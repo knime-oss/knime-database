@@ -15,7 +15,7 @@
     <!-- Remove this suppression when we start working with the org.knime.database.ui -->
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/].+\.java$"/>
 
-    <!-- Disable javadoc validation for Test classes -->
+    <!-- Suppress Javadoc validations for Test classes -->
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/].+Test\.java$"/>
 
     <!-- database project -->
@@ -51,7 +51,6 @@
     <!-- database nodes project -->
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]component[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]connector[\\/]generic[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]io[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]executor[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]groupby[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]pivot[\\/].+\.java$"/>

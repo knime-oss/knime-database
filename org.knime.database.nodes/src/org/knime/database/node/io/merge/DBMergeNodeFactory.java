@@ -68,41 +68,26 @@ public final class DBMergeNodeFactory extends NodeFactory<DBMergeNodeModel> {
         return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBMergeNodeModel createNodeModel() {
         return new DBMergeNodeModel(createConfig(), TYPE);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBMergeNodeModel> createNodeView(final int viewIndex, final DBMergeNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeDialogPane createNodeDialogPane() {
         return new DBManipulationNodeDialog(createConfig(), TYPE);

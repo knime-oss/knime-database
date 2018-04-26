@@ -172,9 +172,6 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         super.addTab("Converters", converterPanel);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -208,9 +205,6 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_typeSelector.loadSettingsFrom(settings, specs);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_tableSelector.saveSettingsTo(settings);

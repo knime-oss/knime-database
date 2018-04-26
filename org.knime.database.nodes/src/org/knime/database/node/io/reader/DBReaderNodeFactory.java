@@ -53,46 +53,32 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
 
 /**
+ * The {@code NodeFactory} for the database reader node.
  *
  * @author Tobias Koetter, KNIME
  */
 public class DBReaderNodeFactory extends NodeFactory<DBReaderNodeModel> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBReaderNodeModel createNodeModel() {
         return new DBReaderNodeModel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBReaderNodeModel> createNodeView(final int viewIndex, final DBReaderNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected NodeDialogPane createNodeDialogPane() {
         return new DBReaderNodeDialog();

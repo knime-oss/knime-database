@@ -49,7 +49,7 @@
 package org.knime.database.node.io.update;
 
 import org.knime.core.node.ExecutionContext;
-import org.knime.core.node.streamable.DataTableRowInput;
+import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
@@ -77,19 +77,13 @@ public class DBUpdateNodeModel extends DBManipulationNodeModel<UpdateParameters>
         super(config, statusColumnPrefix);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected UpdateParameters createParameters(final int batchSize, final boolean failOnError,
-        final DataTableRowInput rowInput, final String[] setColumns, final String[] whereColumns,
+        final RowInput rowInput, final String[] setColumns, final String[] whereColumns,
         final KNIME2DBTypeConverterFactory[] converters, final DMLStatusListener statusListener) {
         return new UpdateParameters(batchSize, failOnError, rowInput, setColumns, whereColumns, statusListener);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DMLResult executeWriter(final DBWriter writer, final UpdateParameters params, final DefaultDBTable table,
         final ExecutionContext exec) throws Exception {

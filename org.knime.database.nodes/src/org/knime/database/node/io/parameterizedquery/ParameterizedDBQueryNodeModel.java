@@ -152,24 +152,44 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
 
     private DataTableSpec m_outputErrorSpec;
 
+    /**
+     * Creates the "Append Input Columns" settings model.
+     *
+     * @return a settings model for the "Append Input Columns" checkbox
+     */
     static SettingsModelBoolean createAppendInputColsModel() {
         return new SettingsModelBoolean("append_input_columns", DEFAULT_APPEND_INPUT_COLUMNS);
     }
 
+    /**
+     * Creates the "Include Empty Results" settings model.
+     *
+     * @return a settings model for the "Include Empty Results" checkbox
+     */
     static SettingsModelBoolean createIncludeEmptyResultsModel() {
         return new SettingsModelBoolean("include_empty_results", DEFAULT_INCLUDE_EMPTY_RESULTS);
     }
 
+    /**
+     * Creates the "Retain All Columns" settings model.
+     *
+     * @return a settings model for the "Retain All Columns" checkbox
+     */
     static SettingsModelBoolean createRetainAllColumnsModel() {
         return new SettingsModelBoolean("retain_all_columns", DEFAULT_RETAIN_ALL_COLUMNS);
     }
 
+    /**
+     * Creates the "Fail If Exception" settings model.
+     *
+     * @return a settings model for the "Fail If Exception" checkbox
+     */
     static SettingsModelBoolean createFailIfExceptionModel() {
         return new SettingsModelBoolean("fail_if_exception", DEFAULT_FAIL_IF_EXCEPTION);
     }
 
     /**
-     * Constructor for {@code ParameterizedDBQueryNodeModel}.
+     * Constructs the {@link ParameterizedDBQueryNodeModel}.
      */
     protected ParameterizedDBQueryNodeModel() {
         super(new PortType[]{BufferedDataTable.TYPE, DBDataPortObject.TYPE},
@@ -210,7 +230,7 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
             try {
                 m_outputConfig = reader.createDataOutputConfig(inputConfig, query);
             } catch (SQLException e) {
-                throw new InvalidSettingsException("Can not retrieve an output data specification. Error: "
+                throw new InvalidSettingsException("Cannot retrieve an output data specification. Error: "
                         + e.getMessage(), e);
             }
         }

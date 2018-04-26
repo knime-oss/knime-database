@@ -109,7 +109,7 @@ public class SQLStatementParser {
     }
 
     /**
-     * Parsed the given SQL query and resolves the column placeholder
+     * Parsed the given SQL query and resolves the column placeholder.
      *
      * @param dataSpec the input {@link DataTableSpec}
      * @param query the query to parse

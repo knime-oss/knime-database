@@ -56,8 +56,9 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.node.component.typeconverter.sqltype.SettingsModelSQLToDataTypeConverter;
 
 /**
+ * Configuration for the {@code database reader} node.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 public class DBReaderConfig {
 
@@ -72,24 +73,30 @@ public class DBReaderConfig {
     }
 
     /**
-     * @param settings
+     * Adds model specific settings to the {@code NodeSettingsWO}.
+     *
+     * @param settings the {@link NodeSettingsWO} write only interface to persist Node settings
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_typeConverterModel.saveSettingsTo(settings);
     }
 
     /**
-     * @param settings
-     * @throws InvalidSettingsException
+     * Loads model specific settings from the {@code NodeSettingsRO}.
+     *
+     * @param settings the {@link NodeSettingsRO} read only interface to access Node settings
+     * @throws InvalidSettingsException if settings are invalid
      */
     public void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_typeConverterModel.loadSettingsFrom(settings);
     }
 
     /**
-     * @param settings
-     * @param specs
-     * @throws NotConfigurableException
+     *  Loads dialog specific settings from the {@code NodeSettingsRO}.
+     *
+     * @param settings the {@link NodeSettingsRO} read only interface to access Node settings
+     * @param specs the input port specifications
+     * @throws NotConfigurableException if configuration cannot be loaded or processed
      */
     public void loadSettingsForDialog(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {

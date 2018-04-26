@@ -1,28 +1,29 @@
-DOCKER COMPOSER
 
-Databases UP
+DOCKER COMPOSE
+
+UP all databases:
 docker-compose.exe up -d
 
-Databases DOWN
-docker-compose.exe down
+DOWN all databases:
+docker-compose.exe down -v
 
 
 DOCKER CHEAT SHEET
 
-Stop All Docker Containers
+Stop all Docker containers:
 docker stop $(docker ps -a -q)
 
-Remove All "Stopped" Docker Containers and their Volumes
+Remove all "stopped" Docker containers and their volumes:
 docker rm -v $(docker ps -a -q)
 
-Remove All Docker Containers and their Volumes
+Remove all Docker containers and their volumes:
 docker rm -v -f $(docker ps -a -q)
 
-Remove Dangling Volumes
+Remove dangling volumes:
 docker volume rm -f $(docker volume ls -f dangling=true -q)
 
-Remove All Untagged (dangling) Docker Images
+Remove all untagged (dangling) Docker images:
 docker rmi $(docker images -q -f dangling=true)
 
-SSH Into a Running Docker Container
+SSH into a running Docker container:
 docker exec -it <container name> bash

@@ -23,80 +23,56 @@ import org.knime.core.data.DataRow;
 import org.knime.database.agent.writer.dml.DMLStatus;
 
 /**
+ * Default implementation of {@code DMLStatus} interface to provide result of a database  manipulation operation.
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public class DefaultDMLStatus implements DMLStatus {
 
-    private DataRow m_row;
+    private final DataRow m_row;
 
-    private long m_noOfRowsAffected;
+    private final int m_noOfRowsAffected;
 
-    private SQLException m_warning;
+    private final SQLException m_warning;
 
     /**
-     * @param row
-     * @param noOfRowsAffected
+     * Constructs the instance of {@code DefaultDMLStatus}.
+     *
+     * @param row the {@link DataRow}
+     * @param noOfRowsAffected the number of affected rows by a database manipulation operation.
      */
-    public DefaultDMLStatus(final DataRow row, final long noOfRowsAffected) {
-        super();
-        m_row = row;
-        m_noOfRowsAffected = noOfRowsAffected;
+    public DefaultDMLStatus(final DataRow row, final int noOfRowsAffected) {
+        this(row, noOfRowsAffected, null);
     }
 
     /**
-     * Constructor for class DefaultDMLStatus.
-     * 
-     * @param row
-     * @param warning
+     * Constructs the instance of {@code DefaultDMLStatus} with an thrown {@code SQLException}.
+     *
+     * @param row the {@link DataRow}
+     * @param noOfRowsAffected the number of affected rows by a database manipulation operation.
+     * @param warning the instance of thrown {@link SQLException}
      */
-    public DefaultDMLStatus(final DataRow row, final SQLException warning) {
-        super();
-        m_row = row;
-        m_warning = warning;
-    }
-
-    /**
-     * Constructor for class DefaultDMLStatus.
-     * 
-     * @param row
-     * @param noOfRowsAffected
-     * @param warning
-     */
-    public DefaultDMLStatus(final DataRow row, final long noOfRowsAffected, final SQLException warning) {
-        super();
+    public DefaultDMLStatus(final DataRow row, final int noOfRowsAffected, final SQLException warning) {
         m_row = row;
         m_noOfRowsAffected = noOfRowsAffected;
         m_warning = warning;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public long getNoOfRowsAffected() {
+    public int getNoOfRowsAffected() {
         return m_noOfRowsAffected;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataRow getRow() {
         return m_row;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SQLException getWarning() {
         return m_warning;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasWarning() {
         return m_warning != null;

@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 3, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -62,47 +60,43 @@ import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 
 /**
- * Key row element of the KeysPanel
+ * Key row element of the KeysPanel.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 class KeyElement extends RowElement {
 
-    /** Default prefix of this element */
+    /** Default prefix of this element. */
     static final String DEFAULT_PREFIX = "Key";
 
-    /** Default primary key value */
+    /** Default primary key value. */
     static final boolean DEFAULT_PRIMARY_KEY_VALUE = false;
 
-    /** The column index of the key name in the table */
-    static final int KEY_NAME_IDX = 0;
+    /** The column index of the key name in the table. */
+    static final int COLUMN_IDX_KEY_NAME = 0;
 
-    /** The column index of the key columns in the table */
-    static final int KEY_COLUMNS_IDX = 1;
+    /** The column index of the key columns in the table. */
+    static final int COLUMN_IDX_KEY_COLUMNS = 1;
 
-    /** The column index of the primary key in the table */
-    static final int PRIMARY_KEY_IDX = 2;
+    /** The column index of the primary key in the table. */
+    static final int COLUMN_IDX_PRIMARY_KEY = 2;
 
-    /** The column names */
+    /** The column names. */
     static final String[] COLUMN_NAMES = new String[]{"Key Name", "Key Columns", "Primary Key"};
 
-    /** The column classes */
+    /** The column classes. */
     static final Class<?>[] COLUMN_CLASSES = new Class<?>[]{String.class, String.class, Boolean.class};
 
-    /** The configuration key for the key name */
     private static final String CFG_KEY_NAME = "keyName";
 
-    /** The configuration key for the key columns */
     private static final String CFG_KEY_COLUMNS = "keyColumns";
 
-    /** The configuration key for the primary key */
     private static final String CFG_KEY_PRIMARY = "primaryKey";
 
-    /** The underlying DBUniqueConstraint element */
     private DBUniqueConstraint m_key;
 
     /**
-     * Creates a new instance of KeyElement with primary key value
+     * Creates a new instance of KeyElement with primary key value.
      *
      * @param name name of the key
      * @param columns columns used to define the key
@@ -112,7 +106,7 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * Creates a new instance of KeyElement
+     * Creates a new instance of KeyElement.
      *
      * @param name name of the key
      * @param columns columns used to define the key
@@ -124,25 +118,25 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * Creates a new instance of KeyElement from the given NodeSettingsRO instance
+     * Creates a new instance of KeyElement from the given NodeSettingsRO instance.
      *
-     * @param settings the NodeSettingsRO instance to load from
+     * @param settings the {@link NodeSettingsRO} instance to load from
      */
     KeyElement(final NodeSettingsRO settings) {
         super(DEFAULT_PREFIX, settings);
     }
 
     /**
-     * Returns the name of the key
+     * Returns the name of the key.
      *
-     * @return the name
+     * @return the name of the key
      */
     String getName() {
         return m_key.getName();
     }
 
     /**
-     * Sets the name of the key
+     * Sets the name of the key.
      *
      * @param name the name to set
      */
@@ -151,7 +145,7 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * Set column elements used to define this key
+     * Sets column elements used to define this key.
      *
      * @param elements column elements used to define this key
      */
@@ -160,7 +154,7 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * Set DBColumns used to define this key
+     * Sets DBColumns used to define this key.
      *
      * @param columns DBColumns used to define this key
      */
@@ -169,7 +163,7 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * Returns the DBColumns used to define this key
+     * Returns the DBColumns used to define this key.
      *
      * @return the DBColumns used to define this key
      */
@@ -178,7 +172,7 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * Returns true if this key is a primary key, otherwise returns false
+     * Returns true if this key is a primary key, otherwise returns false.
      *
      * @return true if this key is a primary key, otherwise false
      */
@@ -187,7 +181,7 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * Sets to true if this key is a primary key, otherwise sets to false
+     * Sets to true if this key is a primary key, otherwise sets to false.
      *
      * @param primaryKey true if this key is a primary key, otherwise false
      */
@@ -196,7 +190,7 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * Returns the underlying DBUniqueConstraint instance
+     * Returns the underlying DBUniqueConstraint instance.
      *
      * @return the underlying DBUniqueConstraint instance
      */
@@ -205,7 +199,7 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * A helper method to convert the given ColumnElements to DBColumn
+     * A helper method to convert the given ColumnElements to DBColumn.
      *
      * @param elements the ColumnElements to convert
      * @return a list of DBColumns converted from the given ColumnElements
@@ -219,7 +213,7 @@ class KeyElement extends RowElement {
     }
 
     /**
-     * Returns a string representation of the columns used to define this key
+     * Returns a string representation of the columns used to define this key.
      *
      * @return a string representation of the columns used to define this key
      */
@@ -242,9 +236,6 @@ class KeyElement extends RowElement {
         return columnsString.substring(0, columnsString.length() - 2);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings) {
         try {
@@ -267,9 +258,6 @@ class KeyElement extends RowElement {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addString(CFG_KEY_NAME, getName());

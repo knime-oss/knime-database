@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 11, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -53,52 +51,48 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 
 /**
- * NameBasedMapping row element of the NameBasedMappingPanel
+ * NameBasedMapping row element of the NameBasedMappingPanel.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 class NameBasedMappingElement extends RowElement {
 
-    /** Default prefix of this element */
+    /** Default prefix of this element. */
     static final String DEFAULT_PREFIX = "NameBasedMapping";
 
-    /** The column index of the name pattern in the table */
-    static final int NAME_PATTERN_IDX = 0;
+    /** The column index of the name pattern in the table. */
+    static final int COLUMN_IDX_NAME_PATTERN = 0;
 
-    /** The column index of the isRegex in the table */
-    static final int REGEX_IDX = 1;
+    /** The column index of the isRegex in the table. */
+    static final int COLUMN_IDX_REGEX = 1;
 
-    /** The column index of the SQL type in the table */
-    static final int SQL_TYPE_IDX = 2;
+    /** The column index of the SQL type in the table. */
+    static final int COLUMN_IDX_SQL_TYPE = 2;
 
-    /** The column index of the not null in the table */
-    static final int NOT_NULL_IDX = 3;
+    /** The column index of the not null in the table. */
+    static final int COLUMN_IDX_NOT_NULL = 3;
 
-    /** The column names */
+    /** The column names. */
     static final String[] COLUMN_NAMES = new String[]{"Name Pattern", "RegEx", "SQL Type", "Not Null"};
 
-    /** The column classes */
+    /** The column classes. */
     static final Class<?>[] COLUMN_CLASSES = new Class<?>[]{String.class, Boolean.class, String.class, Boolean.class};
 
-    /** Default name pattern */
+    /** Default name pattern. */
     static final String DEFAULT_NAME_PATTERN = ".*";
 
-    /** Default isRegex value */
+    /** Default isRegex value. */
     static final boolean DEFAULT_IS_REGEX = true;
 
-    /** Default not null value */
+    /** Default not null value. */
     static final boolean DEFAULT_NOT_NULL = true;
 
-    /** The configuration key for the name pattern */
     private static final String CFG_NAME_PATTERN = "namePattern";
 
-    /** The configuration key for the isRegex */
     private static final String CFG_IS_REGEX = "isRegex";
 
-    /** The configuration key for the SQL type */
     private static final String CFG_SQL_TYPE = "sqlType";
 
-    /** The configuration key for the not null */
     private static final String CFG_NOT_NULL = "notNull";
 
     private String m_namePattern;
@@ -110,7 +104,7 @@ class NameBasedMappingElement extends RowElement {
     private boolean m_isNotNull;
 
     /**
-     * Creates a new instance of NameBasedMappingElement
+     * Creates a new instance of NameBasedMappingElement.
      *
      * @param namePattern name pattern of the columns used to map
      * @param isRegex true if the name pattern is regex, otherwise false
@@ -127,16 +121,16 @@ class NameBasedMappingElement extends RowElement {
     }
 
     /**
-     * Creates a new instance of NameBasedMappingElement
+     * Creates a new instance of NameBasedMappingElement.
      *
-     * @param settings the NodeSettingsRO instance to load from
+     * @param settings the {@link NodeSettingsRO} instance to load from
      */
     NameBasedMappingElement(final NodeSettingsRO settings) {
         super(DEFAULT_PREFIX, settings);
     }
 
     /**
-     * Returns the name pattern
+     * Returns the name pattern.
      *
      * @return the namePattern
      */
@@ -145,7 +139,7 @@ class NameBasedMappingElement extends RowElement {
     }
 
     /**
-     * Sets the name pattern
+     * Sets the name pattern.
      *
      * @param namePattern the namePattern to set
      */
@@ -154,7 +148,7 @@ class NameBasedMappingElement extends RowElement {
     }
 
     /**
-     * Returns true if the name pattern is regex, otherwise returns false
+     * Returns true if the name pattern is regex, otherwise returns false.
      *
      * @return true if the name pattern is regex, otherwise false
      */
@@ -163,7 +157,7 @@ class NameBasedMappingElement extends RowElement {
     }
 
     /**
-     * Sets to true if the name pattern is regex, otherwise sets to false
+     * Sets to true if the name pattern is regex, otherwise sets to false.
      *
      * @param isRegex true if the name pattern is regex, otherwise false
      */
@@ -172,7 +166,7 @@ class NameBasedMappingElement extends RowElement {
     }
 
     /**
-     * Returns the SQL data type
+     * Returns the SQL data type.
      *
      * @return the SQL data type
      */
@@ -181,7 +175,7 @@ class NameBasedMappingElement extends RowElement {
     }
 
     /**
-     * Sets the SQL data type
+     * Sets the SQL data type.
      *
      * @param sqlType the SQL data type to set
      */
@@ -190,7 +184,7 @@ class NameBasedMappingElement extends RowElement {
     }
 
     /**
-     * Returns true if the generated column cannot be null, otherwise returns false
+     * Returns true if the generated column cannot be null, otherwise returns false.
      *
      * @return true if the generated column cannot be null, otherwise false
      */
@@ -199,7 +193,7 @@ class NameBasedMappingElement extends RowElement {
     }
 
     /**
-     * Sets to true if the generated column cannot be null, otherwise sets to false
+     * Sets to true if the generated column cannot be null, otherwise sets to false.
      *
      * @param isNotNull true if the generated column cannot be null, otherwise false
      */
@@ -207,9 +201,6 @@ class NameBasedMappingElement extends RowElement {
         m_isNotNull = isNotNull;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings) {
         try {
@@ -222,9 +213,6 @@ class NameBasedMappingElement extends RowElement {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addString(CFG_NAME_PATTERN, getNamePattern());

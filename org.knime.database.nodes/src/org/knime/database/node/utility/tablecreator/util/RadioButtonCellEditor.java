@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Jan 12, 2016 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -62,9 +60,9 @@ import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
 
 /**
- * Cell Editor with jRadioButton as the underlying editor
+ * Cell Editor with jRadioButton as the underlying editor.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 class RadioButtonCellEditor extends DefaultCellEditor implements ItemListener {
 
@@ -81,7 +79,7 @@ class RadioButtonCellEditor extends DefaultCellEditor implements ItemListener {
     private int m_column;
 
     /**
-     * Creates a new instance of RadioButtonCellEditor
+     * Creates a new instance of RadioButtonCellEditor.
      */
     RadioButtonCellEditor() {
         super(new JCheckBox());
@@ -91,9 +89,6 @@ class RadioButtonCellEditor extends DefaultCellEditor implements ItemListener {
         m_button.addItemListener(this);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean isSelected,
         final int row, final int column) {
@@ -120,9 +115,6 @@ class RadioButtonCellEditor extends DefaultCellEditor implements ItemListener {
         return m_button;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Object getCellEditorValue() {
         // Set all other value to false, to reflect the behavior of a radio button
@@ -130,9 +122,6 @@ class RadioButtonCellEditor extends DefaultCellEditor implements ItemListener {
         return m_button.isSelected();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void itemStateChanged(final ItemEvent evt) {
         super.fireEditingStopped();
@@ -140,7 +129,7 @@ class RadioButtonCellEditor extends DefaultCellEditor implements ItemListener {
 
     /**
      * Update the radio buttons in the table to reflect the behavior of radio button group Only one radio button can be
-     * true, all others must be false
+     * true, all others must be false.
      *
      * @param table the table that is asking the editor to edit
      * @param row the row of the cell being edited

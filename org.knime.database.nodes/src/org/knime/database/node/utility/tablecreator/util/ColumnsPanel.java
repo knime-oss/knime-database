@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 3, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -68,47 +66,48 @@ import javax.swing.SwingUtilities;
 import javax.swing.table.TableColumnModel;
 
 import org.knime.core.data.def.StringCell;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.dialect.DBColumn;
 
 /**
- * Panel used to define column settings for table creator
+ * Panel used to define column settings for table creator.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 public class ColumnsPanel extends AbstractTablePanel {
 
     private static final long serialVersionUID = 1L;
 
-    /** Default title of this panel **/
+    /**
+     * Default title of this panel.
+     */
     static final String DEFAULT_TITLE = "Columns";
 
-    /** Width of the Not Null column in the table **/
     private static final int NOT_NULL_SIZE = 60;
 
-    /** Cell editor used to edit SQL data type in the table **/
     private SQLTypeCellEditor m_sqlTypeEditor;
 
     private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     /**
-     * Creates a new instance of ColumnsPanel
+     * Creates a new instance of ColumnsPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config config to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
      */
     public ColumnsPanel(final String key, final DBTableCreatorConfiguration config) {
         this(key, config, null, null, null);
     }
 
     /**
-     * Creates a new instance of ColumnsPanel
+     * Creates a new instance of ColumnsPanel.
      *
-     * @param key key used to store settings to NodeSettingsWO
-     * @param config config to store all of the settings
-     * @param addButtonText text of the add button
-     * @param removeButtonText text of the remove button
-     * @param removeAllButtonText text of the removeAll button
+     * @param key the key used to store settings to {@link NodeSettingsWO}
+     * @param config the {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param addButtonText the text of the add button
+     * @param removeButtonText the text of the remove button
+     * @param removeAllButtonText the text of the removeAll button
      */
     public ColumnsPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
         final String removeButtonText, final String removeAllButtonText) {
@@ -130,14 +129,14 @@ public class ColumnsPanel extends AbstractTablePanel {
         m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(getKey(), SQLTypeCellEditor.NO_RELATED_COLUMN);
 
         // Adapts column "Column Type"
-        columnModel.getColumn(ColumnElement.COLUMN_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
+        columnModel.getColumn(ColumnElement.COLUMN_IDX_COLUMN_TYPE).setCellEditor(m_sqlTypeEditor);
 
         // Adapts column "Column Name"
-        columnModel.getColumn(ColumnElement.COLUMN_NAME_IDX).setCellEditor(new NameCellEditor());
+        columnModel.getColumn(ColumnElement.COLUMN_IDX_COLUMN_NAME).setCellEditor(new NameCellEditor());
 
         // Adapts column "Not Null"
-        columnModel.getColumn(ColumnElement.NOT_NULL_IDX).setMinWidth(NOT_NULL_SIZE);
-        columnModel.getColumn(ColumnElement.NOT_NULL_IDX).setMaxWidth(NOT_NULL_SIZE);
+        columnModel.getColumn(ColumnElement.COLUMN_IDX_NOT_NULL).setMinWidth(NOT_NULL_SIZE);
+        columnModel.getColumn(ColumnElement.COLUMN_IDX_NOT_NULL).setMaxWidth(NOT_NULL_SIZE);
 
     }
 
@@ -157,7 +156,7 @@ public class ColumnsPanel extends AbstractTablePanel {
     }
 
     /**
-     * Check whether the columns in the given rows are used in keys definition
+     * Checks whether the columns in the given rows are used in keys definition.
      *
      * @param rows the selected rows in table
      * @return true if the columns in the selected rows are used in keys definition, otherwise false
@@ -174,7 +173,7 @@ public class ColumnsPanel extends AbstractTablePanel {
     }
 
     /**
-     * Helper method to check whether the given column is used as Key
+     * Helper method to check whether the given column is used as Key.
      *
      * @param column the column to check
      * @return true if the column is used as key, otherwise false
@@ -205,9 +204,9 @@ public class ColumnsPanel extends AbstractTablePanel {
     }
 
     /**
-     * Removes all keys that contain at least one column from the column collections
+     * Removes all keys that contain at least one column from the column collections.
      *
-     * @param columnIndices the column indices
+     * @param columns the {@link DBColumn}
      */
     void removeKeysWithColumns(final Collection<DBColumn> columns) {
         final List<RowElement> keysToRemove = new LinkedList<>();
@@ -222,9 +221,6 @@ public class ColumnsPanel extends AbstractTablePanel {
         keyElems.removeAll(keysToRemove);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void onRemoveAllAction() {
         List<RowElement> keysElement = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS);
@@ -243,21 +239,15 @@ public class ColumnsPanel extends AbstractTablePanel {
         return answer == JOptionPane.YES_OPTION;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected RowElement createRowElement() {
 
         SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(StringCell.TYPE).getSQLType();
 
-        return new ColumnElement(getNewIdentifierForColumn(ColumnElement.COLUMN_NAME_IDX),
+        return new ColumnElement(getNewIdentifierForColumn(ColumnElement.COLUMN_IDX_COLUMN_NAME),
             sqlType.getName().toLowerCase());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onLoad() {
         if (getConfig().useDynamicSettings()) {
@@ -268,9 +258,6 @@ public class ColumnsPanel extends AbstractTablePanel {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
         final String dbType) {
@@ -278,17 +265,11 @@ public class ColumnsPanel extends AbstractTablePanel {
         super.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createNoRowAvailableMenu(final JPopupMenu menu) {
         super.createNoRowAvailableMenu(menu);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createTablePopupMenu(final JPopupMenu menu) {
         createNoRowSelectedMenu(menu);
@@ -299,9 +280,6 @@ public class ColumnsPanel extends AbstractTablePanel {
         createSetToNewTypeMenu(menu);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createNoRowSelectedMenu(final JPopupMenu menu) {
         createSelectColumnsFromTypeMenu(menu);
@@ -355,7 +333,7 @@ public class ColumnsPanel extends AbstractTablePanel {
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
                 ColumnElement elem = (ColumnElement)getTableModel().getElement(row);
-                getTableModel().setValueAt(!elem.isNotNull(), row, ColumnElement.NOT_NULL_IDX);
+                getTableModel().setValueAt(!elem.isNotNull(), row, ColumnElement.COLUMN_IDX_NOT_NULL);
             }
         });
 
@@ -375,7 +353,7 @@ public class ColumnsPanel extends AbstractTablePanel {
             final JMenuItem item = new JMenuItem(type.toString());
             item.addActionListener((final ActionEvent e) -> {
                 for (final int row : getTable().getSelectedRows()) {
-                    getTableModel().setValueAt(type, row, ColumnElement.COLUMN_TYPE_IDX);
+                    getTableModel().setValueAt(type, row, ColumnElement.COLUMN_IDX_COLUMN_TYPE);
                 }
             });
             subMenu.add(item);
@@ -405,7 +383,7 @@ public class ColumnsPanel extends AbstractTablePanel {
                 m_sqlTypeEditor.addElement(new SQLTypeUI(newType));
 
                 for (final int row : getTable().getSelectedRows()) {
-                    getTableModel().setValueAt(newType, row, ColumnElement.COLUMN_TYPE_IDX);
+                    getTableModel().setValueAt(newType, row, ColumnElement.COLUMN_IDX_COLUMN_TYPE);
                 }
             }
         });

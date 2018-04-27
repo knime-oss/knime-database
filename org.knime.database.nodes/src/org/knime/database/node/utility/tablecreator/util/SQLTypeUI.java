@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   2017. nov. 15. (Mor_Kalla): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -52,8 +50,9 @@ import java.sql.SQLType;
 import java.util.Objects;
 
 /**
+ * Represents a UI element for {@code SQLType}.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class SQLTypeUI implements Comparable<SQLTypeUI> {
 
@@ -62,6 +61,8 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
     private final boolean m_manuallyAdded;
 
     /**
+     * Creates new instance of SQLTypeUI.
+     *
      * @param sqlType {@link String} manually added value or value from history
      */
     public SQLTypeUI(final String sqlType) {
@@ -71,6 +72,8 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
     }
 
     /**
+     * Creates new instance of SQLTypeUI.
+     *
      * @param sqlType {@link SQLType} generated data from converters
      */
     public SQLTypeUI(final SQLType sqlType) {
@@ -80,23 +83,19 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
     }
 
     /**
-     * @return the manuallyAdded
+     * Gets if the SQLTypeUI is manually added or not.
+     *
+     * @return {@code true} if manually added
      */
     public boolean isManuallyAdded() {
         return m_manuallyAdded;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return m_type;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -105,9 +104,6 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {
@@ -130,9 +126,6 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int compareTo(final SQLTypeUI sqlType) {
         return m_type.compareTo(sqlType.toString());

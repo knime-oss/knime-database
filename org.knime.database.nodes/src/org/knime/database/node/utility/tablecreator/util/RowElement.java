@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 3, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -52,16 +50,16 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 
 /**
- * Abstract class of a row element in the table
+ * Abstract class of a row element in the table.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 abstract class RowElement {
 
     private final String m_prefix;
 
     /**
-     * Creates a new instance of RowElement
+     * Creates a new instance of RowElement.
      *
      * @param prefix prefix of the RowElement
      */
@@ -71,7 +69,7 @@ abstract class RowElement {
     }
 
     /**
-     * Creates a new instance of RowElement
+     * Creates a new instance of RowElement.
      *
      * @param prefix prefix of the RowElement
      * @param settings the NodeSettingsRO instance to load from
@@ -84,7 +82,7 @@ abstract class RowElement {
     }
 
     /**
-     * Returns the prefix of the RowElement
+     * Returns the prefix of the RowElement.
      *
      * @return the prefix of the RowElement
      */
@@ -93,16 +91,16 @@ abstract class RowElement {
     }
 
     /**
-     * Load the attributes of RowElement from the given NodeSettingsRO instance
+     * Loads the attributes of RowElement from the given NodeSettingsRO instance.
      *
-     * @param settings the NodeSettingsRO instance to load from
+     * @param settings the {@link NodeSettingsRO} instance to load from
      */
     protected abstract void loadSettingsFrom(NodeSettingsRO settings);
 
     /**
-     * Save the properties of RowElement to the NodeSettingsWO instance
+     * Saves the properties of RowElement to the NodeSettingsWO instance.
      *
-     * @param settings the NodeSettingsWO instance to save to
+     * @param settings the {@link NodeSettingsWO} instance to save to
      */
     protected abstract void saveSettingsTo(NodeSettingsWO settings);
 

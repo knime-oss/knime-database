@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   2017. nov. 13. (Mor_Kalla): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -55,15 +53,16 @@ import java.util.Map.Entry;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 
 /**
+ * Container for the SQL type editor.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class SQLTypeEditorContainer {
 
     private final Map<String, SQLTypeCellEditor> m_sqlCellEditorMap = new HashMap<>();
 
     /**
-     * Returns the SQLTypeCellEditor retrieved from the map using the specified key
+     * Returns the SQLTypeCellEditor retrieved from the map using the specified key.
      *
      * @param editorKey key used to retrieve the SQLTypeCellEditor
      * @param relatedColumn related column for the SQLTypeCellEditor
@@ -79,7 +78,7 @@ public class SQLTypeEditorContainer {
     }
 
     /**
-     * A helper method to save settings of SQLTypeCellEditor to StringHistory
+     * A helper method to save settings of SQLTypeCellEditor to StringHistory.
      */
     public void saveSettingsForSqlEditor() {
         for (Entry<String, SQLTypeCellEditor> entry : m_sqlCellEditorMap.entrySet()) {
@@ -88,10 +87,10 @@ public class SQLTypeEditorContainer {
     }
 
     /**
-     * A helper method to load settings of SQLTypeCellEditor from StringHistory
-     * 
-     * @param dbTypeConverterRegistry
-     * @param dbType
+     * A helper method to load settings of SQLTypeCellEditor from StringHistory.
+     *
+     * @param dbTypeConverterRegistry {@link DBTypeConverterRegistry} object
+     * @param dbType the type of the database
      */
     public void loadSettingsForSqlEditor(final DBTypeConverterRegistry dbTypeConverterRegistry, final String dbType) {
         for (Entry<String, SQLTypeCellEditor> entry : m_sqlCellEditorMap.entrySet()) {

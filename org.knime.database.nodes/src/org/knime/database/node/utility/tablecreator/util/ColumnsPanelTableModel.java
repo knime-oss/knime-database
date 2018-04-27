@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   2017. nov. 13. (Mor_Kalla): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -53,25 +51,29 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 
 /**
+ * Table model for columns panel.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class ColumnsPanelTableModel extends TableCreatorTableModel {
+
+    private static final long serialVersionUID = 1L;
 
     private final DBTableCreatorConfiguration m_config;
 
     /**
-     * @param colNames
-     * @param colClasses
-     * @param elements
+     * Creates new instances for ColumnsPanelTableModel.
+     *
+     * @param colNames column names of the table model
+     * @param colClasses column classes of the table model
+     * @param elements underlying data structure to hold the table model data
+     * @param config the {@link DBTableCreatorConfiguration} object to store settings
      */
     ColumnsPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements,
         final DBTableCreatorConfiguration config) {
         super(colNames, colClasses, elements);
         m_config = config;
     }
-
-    private static final long serialVersionUID = 1L;
 
     @Override
     protected void setValue(final Object value, final int rowIndex, final int columnIndex) {
@@ -80,16 +82,16 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
         }
         ColumnElement elem = (ColumnElement)getElement(rowIndex);
         switch (columnIndex) {
-            case ColumnElement.COLUMN_NAME_IDX:
+            case ColumnElement.COLUMN_IDX_COLUMN_NAME:
                 elem.setName(value.toString());
                 break;
-            case ColumnElement.COLUMN_TYPE_IDX:
+            case ColumnElement.COLUMN_IDX_COLUMN_TYPE:
                 final String val = value.toString();
                 if (!StringUtils.isBlank(val)) {
                     elem.setType(val);
                 }
                 break;
-            case ColumnElement.NOT_NULL_IDX:
+            case ColumnElement.COLUMN_IDX_NOT_NULL:
                 elem.setNotNull(((Boolean)value).booleanValue());
                 break;
             default:
@@ -109,11 +111,11 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
         ColumnElement elem = (ColumnElement)getElement(rowIndex);
         switch (columnIndex) {
-            case ColumnElement.COLUMN_NAME_IDX:
+            case ColumnElement.COLUMN_IDX_COLUMN_NAME:
                 return elem.getName();
-            case ColumnElement.COLUMN_TYPE_IDX:
+            case ColumnElement.COLUMN_IDX_COLUMN_TYPE:
                 return elem.getType();
-            case ColumnElement.NOT_NULL_IDX:
+            case ColumnElement.COLUMN_IDX_NOT_NULL:
                 return elem.isNotNull();
             default:
                 return null;

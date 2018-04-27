@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 11, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -57,51 +55,45 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 
 /**
- * KnimeBasedMapping row element of the KnimeBasedMappingPanel
+ * KNIMEBasedMapping row element of the KNIMEBasedMappingPanel.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 class KNIMEBasedMappingElement extends RowElement {
 
-    /** Default prefix of this element */
+    /** Default prefix of this element. */
     static final String DEFAULT_PREFIX = "KnimeBasedMapping";
 
-    /** The column index of the knime type in the table */
-    static final int KNIME_TYPE_IDX = 0;
+    /** The column index of the KNIME type in the table. */
+    static final int COLUMN_IDX_KNIME_TYPE = 0;
 
-    /** The column index of the SQL type in the table */
-    static final int SQL_TYPE_IDX = 1;
+    /** The column index of the SQL type in the table. */
+    static final int COLUMN_IDX_SQL_TYPE = 1;
 
-    /** The column index of the not null in the table */
-    static final int NOT_NULL_IDX = 2;
+    /** The column index of the not null in the table. */
+    static final int COLUMN_IDX_NOT_NULL = 2;
 
-    /** The column names */
+    /** The column names. */
     static final String[] COLUMN_NAMES = new String[]{"KNIME Type", "SQL Type", "Not Null"};
 
-    /** The column classes */
+    /** The column classes. */
     static final Class<?>[] COLUMN_CLASSES = new Class<?>[]{DataType.class, SQLTypeUI.class, Boolean.class};
 
-    /** Default KNIME type */
+    /** Default KNIME type. */
     static final DataType DEFAULT_KNIME_TYPE = StringCell.TYPE;
 
-    /** Default SQL type */
+    /** Default SQL type. */
     static final String DEFAULT_SQL_TYPE = "varchar (255)";
 
-    /** Default not null value */
+    /** Default not null value. */
     static final boolean DEFAULT_NOT_NULL = true;
 
-    /** The configuration key for the KNIME type */
     private static final String CFG_KNIME_TYPE = "knimeType";
 
-    /** The configuration key for the SQL type */
     private static final String CFG_SQL_TYPE = "sqlType";
 
-    /**
-     * The configuration key for the SQL type If it was generated or manually added
-     */
     private static final String CFG_IS_MANUAL_SQL_TYPE = "isManual";
 
-    /** The configuration key for the not null */
     private static final String CFG_NOT_NULL = "notNull";
 
     private DataType m_knimeType;
@@ -111,7 +103,7 @@ class KNIMEBasedMappingElement extends RowElement {
     private boolean m_notNull;
 
     /**
-     * Creates a new instance of KnimeBasedMappingElement with default null value
+     * Creates a new instance of KnimeBasedMappingElement with default null value.
      *
      * @param knimeType the Knime data type to map
      * @param sqlType the SQL data type to be mapped to
@@ -121,9 +113,9 @@ class KNIMEBasedMappingElement extends RowElement {
     }
 
     /**
-     * Creates a new instance of KnimeBasedMappingElement
+     * Creates a new instance of KnimeBasedMappingElement.
      *
-     * @param knimeType the Knime data type to map
+     * @param knimeType the KNIME data type to map
      * @param sqlType the SQL data type to be mapped to
      * @param notNull default not null value of the generated column
      */
@@ -135,7 +127,7 @@ class KNIMEBasedMappingElement extends RowElement {
     }
 
     /**
-     * Creates a new instance of KnimeBasedMappingElement
+     * Creates a new instance of KnimeBasedMappingElement.
      *
      * @param settings the NodeSettingsRO instance to load from
      */
@@ -144,7 +136,7 @@ class KNIMEBasedMappingElement extends RowElement {
     }
 
     /**
-     * Returns the Knime data type
+     * Returns the KNIME data type.
      *
      * @return the knimeType
      */
@@ -153,7 +145,7 @@ class KNIMEBasedMappingElement extends RowElement {
     }
 
     /**
-     * Sets the Knime data type
+     * Sets the KNIME data type.
      *
      * @param knimeType the knimeType to set
      */
@@ -162,7 +154,7 @@ class KNIMEBasedMappingElement extends RowElement {
     }
 
     /**
-     * Returns the SQL data type
+     * Returns the SQL data type.
      *
      * @return the sqlType
      */
@@ -171,7 +163,7 @@ class KNIMEBasedMappingElement extends RowElement {
     }
 
     /**
-     * Sets the SQL data type
+     * Sets the SQL data type.
      *
      * @param sqlType the sqlType to set
      */
@@ -180,7 +172,7 @@ class KNIMEBasedMappingElement extends RowElement {
     }
 
     /**
-     * Returns true if the generated column cannot be null, otherwise returns false
+     * Returns true if the generated column cannot be null, otherwise returns false.
      *
      * @return true if the generated column cannot be null, otherwise false
      */
@@ -189,7 +181,7 @@ class KNIMEBasedMappingElement extends RowElement {
     }
 
     /**
-     * Sets to true if the generated column cannot be null, otherwise sets to false
+     * Sets to true if the generated column cannot be null, otherwise sets to false.
      *
      * @param notNull true if the generated column cannot be null, otherwise false
      */
@@ -197,9 +189,6 @@ class KNIMEBasedMappingElement extends RowElement {
         m_notNull = notNull;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings) {
         try {
@@ -217,9 +206,6 @@ class KNIMEBasedMappingElement extends RowElement {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addDataType(CFG_KNIME_TYPE, getKnimeType());

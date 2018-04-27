@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Nov 19, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -60,9 +58,9 @@ import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
 
 /**
- * Cell editor used to edit the name in the table
+ * Cell editor used to edit the name in the table.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 class NameCellEditor extends DefaultCellEditor {
 
@@ -70,25 +68,19 @@ class NameCellEditor extends DefaultCellEditor {
 
     private static final Border BLACK_BORDER = new LineBorder(Color.BLACK);
 
-    /** The column of the cell being edited **/
     private int m_columnIndex;
 
-    /** The row of the cell being edited **/
     private int m_rowIndex;
 
-    /** The table being edited **/
     private JTable m_table;
 
     /**
-     * Creates a new instance of NameCellEditor
+     * Creates a new instance of NameCellEditor.
      */
     NameCellEditor() {
         super(new JTextField());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean stopCellEditing() {
         String name = ((JTextField)getComponent()).getText().trim();
@@ -112,9 +104,6 @@ class NameCellEditor extends DefaultCellEditor {
         return super.stopCellEditing();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean isSelected,
         final int row, final int column) {
@@ -126,7 +115,7 @@ class NameCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Show error message in a pop up dialog
+     * Shows error message in a pop up dialog.
      *
      * @param title title of the pop up dialog
      * @param message error message

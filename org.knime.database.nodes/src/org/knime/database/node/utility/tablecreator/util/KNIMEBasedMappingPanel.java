@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 11, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -70,43 +68,39 @@ import org.knime.core.data.DataType;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 
 /**
- * Panel used to map columns to SQL data types based on the Knime data type of the columns
+ * Panel used to map columns to SQL data types based on the KNIME data type of the columns.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 public class KNIMEBasedMappingPanel extends AbstractTablePanel {
 
     private static final long serialVersionUID = 1L;
 
-    /** Default title of this panel **/
     private static final String DEFAULT_TITLE = "KNIME-Based SQL Type Mapping";
 
-    /** Width of the Not Null column in the table **/
     private static final int NOT_NULL_SIZE = 60;
 
-    /** Cell editor used to edit SQL data type in the table **/
     private SQLTypeCellEditor m_sqlTypeEditor;
 
-    /** Cell editor used to edit Knime data type in the table **/
     private KNIMETypeCellEditor m_knimeTypeEditor;
 
     private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     /**
-     * Creates a new instance of KnimeBasedMappingPanel
+     * Creates a new instance of KnimeBasedMappingPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config config to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
      */
     public KNIMEBasedMappingPanel(final String key, final DBTableCreatorConfiguration config) {
         this(key, config, null, null, null);
     }
 
     /**
-     * Creates a new instance of KnimeBasedMappingPanel
+     * Creates a new instance of KnimeBasedMappingPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config config to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
@@ -117,64 +111,49 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
             removeAllButtonText);
     }
 
-    private static KnimeBasedMappingPanelTableModel createTableModel(final String key,
+    private static KNIMEBasedMappingPanelTableModel createTableModel(final String key,
         final DBTableCreatorConfiguration config) {
-        return new KnimeBasedMappingPanelTableModel(KNIMEBasedMappingElement.COLUMN_NAMES,
+        return new KNIMEBasedMappingPanelTableModel(KNIMEBasedMappingElement.COLUMN_NAMES,
             KNIMEBasedMappingElement.COLUMN_CLASSES, config.getRowElements(key));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
         // Adapts column "SQL-Type"
         SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
         m_sqlTypeEditor =
-            sqlTypeEditorContainer.getSqlTypeCellEditor(getKey(), KNIMEBasedMappingElement.KNIME_TYPE_IDX);
+            sqlTypeEditorContainer.getSqlTypeCellEditor(getKey(), KNIMEBasedMappingElement.COLUMN_IDX_KNIME_TYPE);
 
-        columnModel.getColumn(KNIMEBasedMappingElement.SQL_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
+        columnModel.getColumn(KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE).setCellEditor(m_sqlTypeEditor);
 
         // Adapts column "Knime-Type"
         m_knimeTypeEditor = new KNIMETypeCellEditor();
-        columnModel.getColumn(KNIMEBasedMappingElement.KNIME_TYPE_IDX).setCellEditor(m_knimeTypeEditor);
-        columnModel.getColumn(KNIMEBasedMappingElement.KNIME_TYPE_IDX).setCellRenderer(new DefaultTableCellRenderer() {
+        columnModel.getColumn(KNIMEBasedMappingElement.COLUMN_IDX_KNIME_TYPE).setCellEditor(m_knimeTypeEditor);
+        columnModel.getColumn(KNIMEBasedMappingElement.COLUMN_IDX_KNIME_TYPE)
+            .setCellRenderer(new DefaultTableCellRenderer() {
 
-            private static final long serialVersionUID = 1L;
+                private static final long serialVersionUID = 1L;
 
-            /**
-             * {@inheritDoc}
-             */
-            @Override
-            protected void setValue(final Object value) {
-                DataType dt = (DataType)value;
-                if (dt == null) {
-                    setText("");
-                } else {
-                    setText(dt.toString());
-                    setIcon(dt.getIcon());
+                @Override
+                protected void setValue(final Object value) {
+                    DataType dt = (DataType)value;
+                    if (dt == null) {
+                        setText("");
+                    } else {
+                        setText(dt.toString());
+                        setIcon(dt.getIcon());
+                    }
                 }
-            }
-        });
+            });
 
         // Adapts column "Not Null"
-        int colIdx = KNIMEBasedMappingElement.NOT_NULL_IDX;
+        int colIdx = KNIMEBasedMappingElement.COLUMN_IDX_NOT_NULL;
         columnModel.getColumn(colIdx).setCellRenderer(
             new BooleanCellRenderer("Tick if the columns that have the selected knime type should be not null"));
         columnModel.getColumn(colIdx).setMinWidth(NOT_NULL_SIZE);
         columnModel.getColumn(colIdx).setMaxWidth(NOT_NULL_SIZE);
     }
 
-    /**
-     * @param dbTypeConverterRegistry
-     */
-    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected RowElement createRowElement() {
         DataType dataType = m_knimeTypeEditor.getNextItem();
@@ -190,9 +169,6 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onLoad() {
         super.onLoad();
@@ -209,9 +185,6 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
         final String dbType) {
@@ -222,12 +195,9 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     }
 
     private void setTypeConverterUtilToTableModel(final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        ((KnimeBasedMappingPanelTableModel)getTableModel()).setDBTypeConverterRegistry(dbTypeConverterRegistry);
+        ((KNIMEBasedMappingPanelTableModel)getTableModel()).setDBTypeConverterRegistry(dbTypeConverterRegistry);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void onRemoveAction() {
         for (int idx : getTable().getSelectedRows()) {
@@ -240,9 +210,6 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         super.onRemoveAction();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void onRemoveAllAction() {
         m_knimeTypeEditor.removeAllFromHash();
@@ -252,9 +219,6 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         super.onRemoveAllAction();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createTablePopupMenu(final JPopupMenu menu) {
         createNoRowSelectedMenu(menu);
@@ -265,16 +229,13 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         createSetToNewTypeMenu(menu);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createNoRowSelectedMenu(final JPopupMenu menu) {
         createSelectKnimeTypesMapTo(menu);
     }
 
     /**
-     * Create pop up menu to select all Knime data types that map to a specified type
+     * Creates pop up menu to select all KNIME data types that map to a specified type.
      *
      * @param menu the parent pop up menu to attach the menu items
      */
@@ -321,7 +282,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
                 KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
-                getTableModel().setValueAt(!elem.isNotNull(), row, KNIMEBasedMappingElement.NOT_NULL_IDX);
+                getTableModel().setValueAt(!elem.isNotNull(), row, KNIMEBasedMappingElement.COLUMN_IDX_NOT_NULL);
             }
         });
 
@@ -349,7 +310,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
                             final KNIMEBasedMappingElement el =
                                 (KNIMEBasedMappingElement)getTableModel().getElement(idx);
                             m_sqlTypeEditor.addElement(el.getKnimeType().toString(), type);
-                            getTableModel().setValueAt(type, idx, KNIMEBasedMappingElement.SQL_TYPE_IDX);
+                            getTableModel().setValueAt(type, idx, KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE);
                         }
                     });
                     subMenu.add(item);
@@ -382,7 +343,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
                 for (final int row : getTable().getSelectedRows()) {
                     final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
                     m_sqlTypeEditor.addElement(elem.getKnimeType().toString(), new SQLTypeUI(newType));
-                    getTableModel().setValueAt(newType, row, KNIMEBasedMappingElement.SQL_TYPE_IDX);
+                    getTableModel().setValueAt(newType, row, KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE);
                 }
             }
         });

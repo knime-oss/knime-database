@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   2017. nov. 13. (Mor_Kalla): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -54,21 +52,24 @@ import org.knime.core.data.DataType;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 
 /**
+ * Table model for KNIME based mapping panel.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
-public class KnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
+public class KNIMEBasedMappingPanelTableModel extends TableCreatorTableModel {
 
     private static final long serialVersionUID = -9162709744442352718L;
 
     private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     /**
-     * @param colNames
-     * @param colClasses
-     * @param elements
+     * Creates new instances for KNIMEBasedMappingPanelTableModel.
+     *
+     * @param colNames column names of the table model
+     * @param colClasses column classes of the table model
+     * @param elements underlying data structure to hold the table model data
      */
-    KnimeBasedMappingPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
+    KNIMEBasedMappingPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
         final List<RowElement> elements) {
         super(colNames, colClasses, elements);
     }
@@ -80,17 +81,17 @@ public class KnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
         }
         KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
-            case KNIMEBasedMappingElement.KNIME_TYPE_IDX:
+            case KNIMEBasedMappingElement.COLUMN_IDX_KNIME_TYPE:
                 DataType knimeType = (DataType)value;
                 elem.setKnimeType(knimeType);
                 SQLTypeUI sqlTypeUI =
                     new SQLTypeUI(m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(knimeType).getSQLType());
-                setValueAt(sqlTypeUI, rowIndex, KNIMEBasedMappingElement.SQL_TYPE_IDX);
+                setValueAt(sqlTypeUI, rowIndex, KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE);
                 break;
-            case KNIMEBasedMappingElement.SQL_TYPE_IDX:
+            case KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE:
                 elem.setSqlType((SQLTypeUI)value);
                 break;
-            case KNIMEBasedMappingElement.NOT_NULL_IDX:
+            case KNIMEBasedMappingElement.COLUMN_IDX_NOT_NULL:
                 elem.setNotNull((Boolean)value);
                 break;
             default:
@@ -104,7 +105,9 @@ public class KnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
     }
 
     /**
-     * @param dbTypeConverterRegistry
+     * Sets the {@code DBTypeConverterRegistry} object.
+     *
+     * @param dbTypeConverterRegistry the {@link DBTypeConverterRegistry} instance
      */
     public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
         m_dbTypeConverterRegistry = dbTypeConverterRegistry;
@@ -114,11 +117,11 @@ public class KnimeBasedMappingPanelTableModel extends TableCreatorTableModel {
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
         KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
-            case KNIMEBasedMappingElement.KNIME_TYPE_IDX:
+            case KNIMEBasedMappingElement.COLUMN_IDX_KNIME_TYPE:
                 return elem.getKnimeType();
-            case KNIMEBasedMappingElement.SQL_TYPE_IDX:
+            case KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE:
                 return elem.getSqlType();
-            case KNIMEBasedMappingElement.NOT_NULL_IDX:
+            case KNIMEBasedMappingElement.COLUMN_IDX_NOT_NULL:
                 return elem.isNotNull();
             default:
                 return null;

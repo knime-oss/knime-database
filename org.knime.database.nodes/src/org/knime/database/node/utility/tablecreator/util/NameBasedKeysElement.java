@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 11, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -53,55 +51,51 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 
 /**
- * NameBasedKey row element of the NameBasedKeysPanel
+ * NameBasedKey row element of the NameBasedKeysPanel.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 class NameBasedKeysElement extends RowElement {
 
-    /** Default prefix of this element */
+    /** Default prefix of this element. */
     static final String DEFAULT_PREFIX = KeyElement.DEFAULT_PREFIX;
 
-    /** The column index of the name pattern in the table */
-    static final int NAME_PATTERN_IDX = 0;
+    /** The column index of the name pattern in the table. */
+    static final int COLUMN_IDX_NAME_PATTERN = 0;
 
-    /** The column index of the isRegex in the table */
-    static final int REGEX_IDX = 1;
+    /** The column index of the isRegex in the table. */
+    static final int COLUMN_IDX_REGEX = 1;
 
-    /** The column index of the key name in the table */
-    static final int KEY_NAME_IDX = 2;
+    /** The column index of the key name in the table. */
+    static final int COLUMN_IDX_KEY_NAME = 2;
 
-    /** The column index of the primary key in the table */
-    static final int PRIMARY_KEY_IDX = 3;
+    /** The column index of the primary key in the table. */
+    static final int COLUMN_IDX_PRIMARY_KEY = 3;
 
-    /** The column names */
+    /** The column names. */
     static final String[] COLUMN_NAMES = new String[]{"Name Pattern", "RegEx", "Key Name", "Primary Key"};
 
-    /** The column classes */
+    /** The column classes. */
     static final Class<?>[] COLUMN_CLASSES = new Class<?>[]{String.class, Boolean.class, String.class, Boolean.class};
 
-    /** Default name pattern */
+    /** Default name pattern. */
     static final String DEFAULT_NAME_PATTERN = ".*";
 
-    /** Default isRegex value */
+    /** Default isRegex value. */
     static final boolean DEFAULT_IS_REGEX = true;
 
-    /** Default key name value */
+    /** Default key name value. */
     static final String DEFAULT_KEY_NAME = "";
 
-    /** Default primary key value */
+    /** Default primary key value. */
     static final boolean DEFAULT_PRIMARY_KEY = false;
 
-    /** The configuration key for the name pattern */
     private static final String CFG_NAME_PATTERN = "namePattern";
 
-    /** The configuration key for the isRegex */
     private static final String CFG_IS_REGEX = "isRegex";
 
-    /** The configuration key for the key name */
     private static final String CFG_KEY_NAME = "keyName";
 
-    /** The configuration key for the primary key */
     private static final String CFG_PRIMARY_KEY = "primaryKey";
 
     private String m_namePattern;
@@ -113,7 +107,7 @@ class NameBasedKeysElement extends RowElement {
     private boolean m_primaryKey;
 
     /**
-     * Creates a new instance of NameBasedKeysElement with default values
+     * Creates a new instance of NameBasedKeysElement with default values.
      *
      * @param keyName name of the key
      */
@@ -123,7 +117,7 @@ class NameBasedKeysElement extends RowElement {
     }
 
     /**
-     * Creates a new instance of NameBasedKeysElement
+     * Creates a new instance of NameBasedKeysElement.
      *
      * @param namePattern name pattern of the columns used to define the key
      * @param isRegex true if the name pattern is regex, otherwise false
@@ -140,7 +134,7 @@ class NameBasedKeysElement extends RowElement {
     }
 
     /**
-     * Creates a new instance of NameBasedKeysElement
+     * Creates a new instance of NameBasedKeysElement.
      *
      * @param settings the NodeSettingsRO instance to load from
      */
@@ -149,7 +143,7 @@ class NameBasedKeysElement extends RowElement {
     }
 
     /**
-     * Returns the name pattern
+     * Returns the name pattern.
      *
      * @return the namePattern
      */
@@ -158,7 +152,7 @@ class NameBasedKeysElement extends RowElement {
     }
 
     /**
-     * Sets the name pattern
+     * Sets the name pattern.
      *
      * @param namePattern the namePattern to set
      */
@@ -167,7 +161,7 @@ class NameBasedKeysElement extends RowElement {
     }
 
     /**
-     * Returns true if the name pattern is regex, otherwise returns false
+     * Returns true if the name pattern is regex, otherwise returns false.
      *
      * @return true if the name pattern is regex, otherwise false
      */
@@ -176,7 +170,7 @@ class NameBasedKeysElement extends RowElement {
     }
 
     /**
-     * Sets to true if the name pattern is regex, otherwise sets to false
+     * Sets to true if the name pattern is regex, otherwise sets to false.
      *
      * @param isRegex true if the name pattern is regex, otherwise false
      */
@@ -185,7 +179,7 @@ class NameBasedKeysElement extends RowElement {
     }
 
     /**
-     * Returns the name of the key
+     * Returns the name of the key.
      *
      * @return the keyName
      */
@@ -194,7 +188,7 @@ class NameBasedKeysElement extends RowElement {
     }
 
     /**
-     * Sets the name of the key
+     * Sets the name of the key.
      *
      * @param keyName the keyName to set
      */
@@ -203,7 +197,7 @@ class NameBasedKeysElement extends RowElement {
     }
 
     /**
-     * Returns true if this key is a primary key, otherwise returns false
+     * Returns true if this key is a primary key, otherwise returns false.
      *
      * @return true if this key is a primary key, otherwise false
      */
@@ -212,7 +206,7 @@ class NameBasedKeysElement extends RowElement {
     }
 
     /**
-     * Sets to true if this key is a primary key, otherwise sets to false
+     * Sets to true if this key is a primary key, otherwise sets to false.
      *
      * @param primaryKey true if this key is a primary key, otherwise false
      */
@@ -220,9 +214,6 @@ class NameBasedKeysElement extends RowElement {
         m_primaryKey = primaryKey;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings) {
         try {
@@ -235,9 +226,6 @@ class NameBasedKeysElement extends RowElement {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addString(CFG_NAME_PATTERN, getNamePattern());

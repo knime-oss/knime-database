@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 3, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -65,15 +63,18 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.TableColumnModel;
+import javax.swing.table.TableModel;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.session.DBSession;
 
 /**
+ * Abstract table panel for table creator node's tabs that implements {@code JPanel}.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 abstract class AbstractTablePanel extends JPanel {
 
@@ -81,46 +82,38 @@ abstract class AbstractTablePanel extends JPanel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractTablePanel.class);
 
-    /** Default text for the add button */
-    private static final String ADD_BUTTON_TEXT = "Add";
+    private static final String TEXT_ADD_BUTTON = "Add";
 
-    /** Default text for the remove button */
-    private static final String REMOVE_BUTTON_TEXT = "Remove";
+    private static final String TEXT_REMOVE_BUTTON = "Remove";
 
-    /** Default text for the remove all button */
-    private static final String REMOVE_ALL_BUTTON_TEXT = "Remove All";
+    private static final String TEXT_REMOVE_ALL_BUTTON = "Remove All";
 
-    /** the key of the table panel */
     private final String m_key;
 
-    /** the title of the table penal */
     private final String m_title;
 
-    /** the underlying jtable component */
     private final JTable m_table;
 
-    /** the add button */
     private final JButton m_addButton;
 
-    /** the remove button */
     private final JButton m_removeButton;
 
-    /** the remove all button */
     private final JButton m_removeAllButton;
 
-    /** the underlying table model for the jtable component */
     private final TableCreatorTableModel m_tableModel;
 
-    /** the configuration */
     private final DBTableCreatorConfiguration m_config;
 
     /**
-     * Creates a new instance of AbstractTablePanel
+     * Creates a new instance of AbstractTablePanel.
      *
-     * @param key
-     * @param tableModel
-     * @param addButtonText
-     * @param removeButtonText
+     * @param key the key of the table panel
+     * @param title the title of the table panel
+     * @param config the {@link DBTableCreatorConfiguration} for the table creator node
+     * @param tableModel the {@link TableModel} for the table
+     * @param addButtonText the text of the add button
+     * @param removeButtonText the text of the remove button
+     * @param removeAllButtonText the text of the remove all button
      */
     AbstractTablePanel(final String key, final String title, final DBTableCreatorConfiguration config,
         final TableCreatorTableModel tableModel, final String addButtonText, final String removeButtonText,
@@ -146,17 +139,17 @@ abstract class AbstractTablePanel extends JPanel {
         final JScrollPane scrollPane = new JScrollPane(m_table);
 
         final JPanel buttonsPanel = new JPanel(new FlowLayout());
-        m_addButton = new JButton(StringUtils.defaultIfBlank(addButtonText, ADD_BUTTON_TEXT));
+        m_addButton = new JButton(StringUtils.defaultIfBlank(addButtonText, TEXT_ADD_BUTTON));
         m_addButton.addActionListener((final ActionEvent e) -> {
             onAdd();
         });
 
-        m_removeButton = new JButton(StringUtils.defaultIfBlank(removeButtonText, REMOVE_BUTTON_TEXT));
+        m_removeButton = new JButton(StringUtils.defaultIfBlank(removeButtonText, TEXT_REMOVE_BUTTON));
         m_removeButton.addActionListener((final ActionEvent e) -> {
             onRemove();
         });
 
-        m_removeAllButton = new JButton(StringUtils.defaultIfBlank(removeAllButtonText, REMOVE_ALL_BUTTON_TEXT));
+        m_removeAllButton = new JButton(StringUtils.defaultIfBlank(removeAllButtonText, TEXT_REMOVE_ALL_BUTTON));
         m_removeAllButton.addActionListener((final ActionEvent e) -> {
             onRemoveAll();
         });
@@ -173,13 +166,15 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Revalidates table
+     * Revalidates table.
      */
     public void revalidateTable() {
         m_table.revalidate();
     }
 
     /**
+     * Gets the key of this panel.
+     *
      * @return the key of this table panel
      */
     protected String getKey() {
@@ -187,6 +182,8 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
+     * Gets the title of this panel.
+     *
      * @return the title of this panel
      */
     public String getTitle() {
@@ -194,6 +191,8 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
+     * Gets the configuration of the table creator node.
+     *
      * @return the configuration
      */
     protected DBTableCreatorConfiguration getConfig() {
@@ -201,21 +200,25 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * @return the underlying jtable component
+     * Gets the panel's table.
+     *
+     * @return the underlying {@link JTable} component
      */
     protected JTable getTable() {
         return m_table;
     }
 
     /**
-     * @return the table model
+     * Gets the table model.
+     *
+     * @return the {@link TableModel} object
      */
     protected TableCreatorTableModel getTableModel() {
         return m_tableModel;
     }
 
     /**
-     * Returns a new identifier of the given column
+     * Returns a new identifier of the given column.
      *
      * @param columnIndex index of the column
      * @return a new identifier of the given column
@@ -253,7 +256,7 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Adds a new row element to the table
+     * Adds a new row element to the table.
      *
      * @param element the element to add
      */
@@ -271,7 +274,7 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Highlights the row on the given index
+     * Highlights the row on the given index.
      *
      * @param index index of the row to highlight
      */
@@ -363,7 +366,7 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Enables or disables the add button
+     * Enables or disables the add button.
      *
      * @param isEnabled <code>true</code> if the add button should be enabled, otherwise <code>false</code>
      */
@@ -372,7 +375,7 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Enables or disables the remove and removeAll button
+     * Enables or disables the remove and removeAll button.
      *
      * @param isEnabled <code>true</code> if the remove and removeAll button should be enabled, otherwise
      *            <code>false</code>
@@ -380,6 +383,26 @@ abstract class AbstractTablePanel extends JPanel {
     public void setEnabledRemoveButton(final boolean isEnabled) {
         m_removeButton.setEnabled(isEnabled);
         m_removeAllButton.setEnabled(isEnabled);
+    }
+
+    /**
+     * Sets the tooltip text for add and remove buttons.
+     *
+     * @param text the text of the tooltip
+     */
+    public void addTooltipForButtons(final String text) {
+        m_addButton.setToolTipText(text);
+        m_removeButton.setToolTipText(text);
+        m_removeAllButton.setToolTipText(text);
+    }
+
+    /**
+     * Removes the tooltip for add and remove buttons.
+     */
+    public void removeTooltipFromButtons() {
+        m_addButton.setToolTipText(null);
+        m_removeButton.setToolTipText(null);
+        m_removeAllButton.setToolTipText(null);
     }
 
     /**
@@ -397,7 +420,7 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Returns true it the table is empty
+     * Returns true it the table is empty.
      *
      * @return true if the table is empty, otherwise false
      */
@@ -406,7 +429,7 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Returns the number of rows in the table
+     * Returns the number of rows in the table.
      *
      * @return the number of rows in the table
      */
@@ -415,30 +438,30 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Adapts the table column model
+     * Adapts the table column model.
      *
      * @param columnModel the column model to adapt
      */
     protected abstract void adaptTableColumnModel(TableColumnModel columnModel);
 
     /**
-     * Creates a new row element
+     * Creates a new row element.
      *
      * @return a new row element
      */
     protected abstract RowElement createRowElement();
 
     /**
-     * Invokes actions if the table is clicked
+     * Invokes actions if the table is clicked.
      *
-     * @param ev
+     * @param ev the {@link MouseEvent} for the on click event
      */
     protected void onClick(final MouseEvent ev) {
 
     }
 
     /**
-     * Creates menu items for the given pop up menu
+     * Creates menu items for the given pop up menu.
      *
      * @param menu the pop up menu to be created
      */
@@ -452,7 +475,7 @@ abstract class AbstractTablePanel extends JPanel {
     protected abstract void createNoRowSelectedMenu(JPopupMenu menu);
 
     /**
-     * Actions invoked during load
+     * Actions invoked during load.
      */
     public void onLoad() {
         if (getTableModel().isEmpty()) {
@@ -463,10 +486,10 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Actions invoked during load with @{DBTypeConverterRegistry}
+     * Actions invoked during load with @{DBTypeConverterRegistry}.
      *
-     * @param dbTypeConverterRegistry
-     * @param dbType
+     * @param dbTypeConverterRegistry the {@link DBTypeConverterRegistry} instance
+     * @param dbType the name of the database type from {@link DBSession}
      *
      */
     public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
@@ -476,9 +499,9 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Actions invoked during save
+     * Actions invoked during save.
      *
-     * @throws InvalidSettingsException
+     * @throws InvalidSettingsException if the settings are invalid
      */
     public void onSave() throws InvalidSettingsException {
         stopCellEditing();
@@ -500,7 +523,7 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Creates pop up menu item if no row is available
+     * Creates pop up menu item if no row is available.
      *
      * @param menu the pop up menu to attach the menu items
      */
@@ -511,7 +534,7 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Creates pop up menu item if not editable
+     * Creates pop up menu item if not editable.
      *
      * @param menu the pop up menu to attach the menu items
      */
@@ -525,34 +548,26 @@ abstract class AbstractTablePanel extends JPanel {
      * A listener class to handle user clicks.
      */
     protected class TableListener extends MouseAdapter {
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public void mouseClicked(final MouseEvent ev) {
             onClick(ev);
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public void mousePressed(final MouseEvent ev) {
             createAndShowContextMenu(ev);
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public void mouseReleased(final MouseEvent ev) {
             createAndShowContextMenu(ev);
         }
 
         /**
-         * Shows context menu depending on the data in the table
+         * Shows context menu depending on the data in the table.
          *
-         * @param ev a MouseEvent that triggers the context menu
+         * @param ev a {@link MouseEvent} that triggers the context menu
          */
         private void createAndShowContextMenu(final MouseEvent ev) {
             if (ev.isPopupTrigger()) {
@@ -594,7 +609,7 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     private Boolean isPrimaryKeyActive(final int index) {
-        return (Boolean)getTableModel().getValueAt(index, KeyElement.PRIMARY_KEY_IDX);
+        return (Boolean)getTableModel().getValueAt(index, KeyElement.COLUMN_IDX_PRIMARY_KEY);
     }
 
     private void activateSelectedIndexAndDisableOthers(final int index) {
@@ -605,7 +620,7 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     private void setPrimaryKeyValueByRowIndex(final int idx, final boolean value) {
-        getTableModel().setValueAt(value, idx, KeyElement.PRIMARY_KEY_IDX);
+        getTableModel().setValueAt(value, idx, KeyElement.COLUMN_IDX_PRIMARY_KEY);
     }
 
 }

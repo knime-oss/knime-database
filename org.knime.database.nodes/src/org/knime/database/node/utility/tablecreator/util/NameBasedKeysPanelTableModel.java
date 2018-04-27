@@ -43,25 +43,26 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   2017. nov. 13. (Mor_Kalla): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
 import java.util.List;
 
 /**
+ * Table model for name based mapping panel.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class NameBasedKeysPanelTableModel extends TableCreatorTableModel {
 
     private static final long serialVersionUID = -7682729127945360386L;
 
     /**
-     * @param colNames
-     * @param colClasses
-     * @param elements
+     * Creates new instances for NameBasedKeysPanelTableModel.
+     *
+     * @param colNames column names of the table model
+     * @param colClasses column classes of the table model
+     * @param elements underlying data structure to hold the table model data
      */
     NameBasedKeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses,
         final List<RowElement> elements) {
@@ -75,16 +76,16 @@ public class NameBasedKeysPanelTableModel extends TableCreatorTableModel {
         }
         NameBasedKeysElement elem = (NameBasedKeysElement)getElement(rowIndex);
         switch (columnIndex) {
-            case NameBasedKeysElement.NAME_PATTERN_IDX:
+            case NameBasedKeysElement.COLUMN_IDX_NAME_PATTERN:
                 elem.setNamePattern(value.toString());
                 break;
-            case NameBasedKeysElement.REGEX_IDX:
+            case NameBasedKeysElement.COLUMN_IDX_REGEX:
                 elem.setRegex((Boolean)value);
                 break;
-            case NameBasedKeysElement.KEY_NAME_IDX:
+            case NameBasedKeysElement.COLUMN_IDX_KEY_NAME:
                 elem.setKeyName(value.toString());
                 break;
-            case NameBasedKeysElement.PRIMARY_KEY_IDX:
+            case NameBasedKeysElement.COLUMN_IDX_PRIMARY_KEY:
                 elem.setPrimaryKey((Boolean)value);
                 break;
             default:
@@ -101,13 +102,13 @@ public class NameBasedKeysPanelTableModel extends TableCreatorTableModel {
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
         NameBasedKeysElement elem = (NameBasedKeysElement)getElement(rowIndex);
         switch (columnIndex) {
-            case NameBasedKeysElement.NAME_PATTERN_IDX:
+            case NameBasedKeysElement.COLUMN_IDX_NAME_PATTERN:
                 return elem.getNamePattern();
-            case NameBasedKeysElement.REGEX_IDX:
+            case NameBasedKeysElement.COLUMN_IDX_REGEX:
                 return elem.isRegex();
-            case NameBasedKeysElement.KEY_NAME_IDX:
+            case NameBasedKeysElement.COLUMN_IDX_KEY_NAME:
                 return elem.getKeyName();
-            case NameBasedKeysElement.PRIMARY_KEY_IDX:
+            case NameBasedKeysElement.COLUMN_IDX_PRIMARY_KEY:
                 return elem.isPrimaryKey();
             default:
                 return null;

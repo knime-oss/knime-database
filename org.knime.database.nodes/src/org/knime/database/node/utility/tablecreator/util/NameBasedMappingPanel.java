@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 11, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -67,43 +65,39 @@ import org.knime.core.data.def.StringCell;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 
 /**
- * Panel used to map columns to SQL data types based on the name of the columns
+ * Panel used to map columns to SQL data types based on the name of the columns.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 public class NameBasedMappingPanel extends AbstractTablePanel {
 
     private static final long serialVersionUID = 1L;
 
-    /** Default title of this panel **/
     private static final String DEFAULT_TITLE = "Name-Based SQL Type Mapping";
 
-    /** Width of the Regex column in the table **/
     private static final int REGEX_SIZE = 45;
 
-    /** Width of the Not Null column in the table **/
     private static final int NOT_NULL_SIZE = 60;
 
-    /** Cell editor used to edit SQL data type in the table **/
     private SQLTypeCellEditor m_sqlTypeEditor;
 
     private DBTypeConverterRegistry m_dbTypeConverterRegistry;
 
     /**
-     * Creates a new instance of NameBasedMappingPanel
+     * Creates a new instance of NameBasedMappingPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config config to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
      */
     public NameBasedMappingPanel(final String key, final DBTableCreatorConfiguration config) {
         this(key, config, null, null, null);
     }
 
     /**
-     * Creates a new instance of NameBasedMappingPanel
+     * Creates a new instance of NameBasedMappingPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config config to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
@@ -120,9 +114,6 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
             NameBasedMappingElement.COLUMN_CLASSES, config.getRowElements(key));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
 
@@ -131,17 +122,17 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
             SQLTypeCellEditor.NO_RELATED_COLUMN);
 
         // Adapts column "SQL Type"
-        columnModel.getColumn(NameBasedMappingElement.SQL_TYPE_IDX).setCellEditor(m_sqlTypeEditor);
+        columnModel.getColumn(NameBasedMappingElement.COLUMN_IDX_SQL_TYPE).setCellEditor(m_sqlTypeEditor);
 
         // Adapts column "Regex"
-        int colIdx = NameBasedMappingElement.REGEX_IDX;
+        int colIdx = NameBasedMappingElement.COLUMN_IDX_REGEX;
         columnModel.getColumn(colIdx)
             .setCellRenderer(new BooleanCellRenderer("Tick if the pattern is a regular expression"));
         columnModel.getColumn(colIdx).setMinWidth(REGEX_SIZE);
         columnModel.getColumn(colIdx).setMaxWidth(REGEX_SIZE);
 
         // Adapts column "Not Null"
-        colIdx = NameBasedMappingElement.NOT_NULL_IDX;
+        colIdx = NameBasedMappingElement.COLUMN_IDX_NOT_NULL;
         columnModel.getColumn(colIdx)
             .setCellRenderer(new BooleanCellRenderer("Tick if the columns that match the pattern should be not null"));
         columnModel.getColumn(colIdx).setMinWidth(NOT_NULL_SIZE);
@@ -149,16 +140,6 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
 
     }
 
-    /**
-     * @param dbTypeConverterRegistry
-     */
-    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected RowElement createRowElement() {
         SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(StringCell.TYPE).getSQLType();
@@ -168,9 +149,6 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
             NameBasedMappingElement.DEFAULT_NOT_NULL);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
         final String dbType) {
@@ -178,9 +156,6 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         super.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createTablePopupMenu(final JPopupMenu menu) {
         createNoRowSelectedMenu(menu);
@@ -192,16 +167,13 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         createSetToNewTypeMenu(menu);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createNoRowSelectedMenu(final JPopupMenu menu) {
         createSelectPatternsMapTo(menu);
     }
 
     /**
-     * Create pop up menu to select all patterns that map to a specified type
+     * Creates pop up menu to select all patterns that map to a specified type.
      *
      * @param menu the parent pop up menu to attach the menu items
      */
@@ -248,7 +220,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
                 NameBasedMappingElement elem = (NameBasedMappingElement)getTableModel().getElement(row);
-                getTableModel().setValueAt(!elem.isNotNull(), row, NameBasedMappingElement.NOT_NULL_IDX);
+                getTableModel().setValueAt(!elem.isNotNull(), row, NameBasedMappingElement.COLUMN_IDX_NOT_NULL);
             }
         });
 
@@ -265,7 +237,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
                 NameBasedMappingElement elem = (NameBasedMappingElement)getTableModel().getElement(row);
-                getTableModel().setValueAt(!elem.isRegex(), row, NameBasedMappingElement.REGEX_IDX);
+                getTableModel().setValueAt(!elem.isRegex(), row, NameBasedMappingElement.COLUMN_IDX_REGEX);
             }
         });
 
@@ -285,7 +257,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
             final JMenuItem item = new JMenuItem(type.toString());
             item.addActionListener((final ActionEvent e) -> {
                 for (final int row : getTable().getSelectedRows()) {
-                    getTableModel().setValueAt(type, row, NameBasedMappingElement.SQL_TYPE_IDX);
+                    getTableModel().setValueAt(type, row, NameBasedMappingElement.COLUMN_IDX_SQL_TYPE);
                 }
             });
             subMenu.add(item);
@@ -316,7 +288,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
                 m_sqlTypeEditor.addElement(new SQLTypeUI(newType));
 
                 for (final int row : getTable().getSelectedRows()) {
-                    getTableModel().setValueAt(newType, row, NameBasedMappingElement.SQL_TYPE_IDX);
+                    getTableModel().setValueAt(newType, row, NameBasedMappingElement.COLUMN_IDX_SQL_TYPE);
                 }
             }
         });

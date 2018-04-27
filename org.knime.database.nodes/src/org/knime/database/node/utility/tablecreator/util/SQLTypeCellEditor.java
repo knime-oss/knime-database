@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Jan 8, 2016 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -73,9 +71,9 @@ import org.knime.core.node.util.StringHistory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 
 /**
- * Cell editor used the SQL data type in the table
+ * Cell editor used the SQL data type in the table.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 class SQLTypeCellEditor extends DefaultCellEditor {
 
@@ -85,6 +83,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
     private static final String STRING_HISTORY_DELIMITER = "|";
 
+    /** Value that describes the case when no related column need for the cell editor. */
     static final int NO_RELATED_COLUMN = -1;
 
     private final int m_relatedColumn;
@@ -104,27 +103,21 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     private int m_col;
 
     /**
-     * Creates a new instance of SQLTypeCellEditor
+     * Creates a new instance of SQLTypeCellEditor.
      */
     SQLTypeCellEditor() {
         this(NO_RELATED_COLUMN);
     }
 
     /**
-     * Creates a new instance of SQLTypeCellEditor
+     * Creates a new instance of SQLTypeCellEditor.
      *
-     * @param relatedColumn
+     * @param relatedColumn the index of the related column
      */
     SQLTypeCellEditor(final int relatedColumn) {
         this(new JComboBox<String>(), relatedColumn);
     }
 
-    /**
-     * Creates a new instance of SQLTypeCellEditor
-     *
-     * @param comboBox
-     * @param relatedColumn
-     */
     private SQLTypeCellEditor(final JComboBox<String> comboBox, final int relatedColumn) {
         super(comboBox);
         initializeComboBox(comboBox);
@@ -132,11 +125,6 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         m_relatedKey = DEFAULT_MODEL_KEY;
     }
 
-    /**
-     * Initializes the underlying JComboBox used as cell editor
-     *
-     * @param comboBox
-     */
     private void initializeComboBox(final JComboBox<String> comboBox) {
         comboBox.setEditable(true);
 
@@ -168,9 +156,6 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         });
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean isSelected,
         final int row, final int column) {
@@ -185,11 +170,6 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         return comboBox;
     }
 
-    /**
-     * Get the model for the specified row
-     *
-     * @param value
-     */
     private ComboBoxModel<SQLTypeUI> getComboboxModelForRow(final JTable table, final int row, final Object value) {
         if (m_relatedColumn == NO_RELATED_COLUMN) {
             return m_comboBoxModels.get(DEFAULT_MODEL_KEY);
@@ -208,7 +188,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Adds a new user-defined SQL data type to the list retrieved using the given key
+     * Adds a new user-defined SQL data type to the list retrieved using the given key.
      *
      * @param modelKey key to retrieve the list from map
      * @param element the SQL data type to add
@@ -221,7 +201,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Adds a new user-defined SQL data type to the list retrieved using the default key
+     * Adds a new user-defined SQL data type to the list retrieved using the default key.
      *
      * @param element the SQL data type to add
      */
@@ -231,11 +211,11 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Returns the SQL data type at specified index in the list retrieved using the given key
+     * Returns the SQL data type at specified index in the list retrieved using the given key.
      *
      * @param modelKey key to retrieve the SQL data type list
      * @param index index of the SQL data type in the list
-     * @return
+     * @return the {@link SQLTypeUI} object
      */
     SQLTypeUI getElementAt(final String modelKey, final int index) {
         if (m_comboBoxModels.get(modelKey) == null) {
@@ -245,7 +225,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Returns the SQL data type at specified index in the list retrieved using the default key
+     * Returns the SQL data type at specified index in the list retrieved using the default key.
      *
      * @param index index of the SQL data type in the list
      * @return the SQL data type
@@ -255,11 +235,22 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         return getElementAt(DEFAULT_MODEL_KEY, index);
     }
 
+    /**
+     * Return the selected item by default key.
+     *
+     * @return the selected item
+     */
     String getSelectedItem() {
         validateMethod();
         return getSelectedItem(DEFAULT_MODEL_KEY);
     }
 
+    /**
+     * Return the selected item by key.
+     *
+     * @param modelKey the key of the model
+     * @return the selected item by key, or {@code null} if it doesn't exist
+     */
     String getSelectedItem(final String modelKey) {
         if (m_comboBoxModels.get(modelKey) == null) {
             return null;
@@ -268,7 +259,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Returns the number of elements in the list retrieved using the given key
+     * Returns the number of elements in the list retrieved using the given key.
      *
      * @param modelKey key used to retrieve the list
      * @return the number of elements in the list
@@ -281,7 +272,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Returns the number of elements in the list retrieved using the default key
+     * Returns the number of elements in the list retrieved using the default key.
      *
      * @return the number of elements in the list
      */
@@ -291,7 +282,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * A helper method to verify that the default key can be used to retrieve the list of SQL data types from the map
+     * A helper method to verify that the default key can be used to retrieve the list of SQL data types from the map.
      */
     private void validateMethod() {
         if (m_relatedColumn != NO_RELATED_COLUMN && m_comboBoxModels.size() > 1) {
@@ -300,7 +291,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Save all SQL data types to StringHistory
+     * Saves all SQL data types to StringHistory.
      */
     void saveSettings() {
         String historyId = createHistoryId(m_dbIdentifier);
@@ -317,9 +308,10 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Load SQL data types from StringHistory
+     * Loads SQL data types from StringHistory.
      *
      * @param key identifier used to get the corresponding StringHistory
+     * @param dbTypeConverterRegistry the {@link DBTypeConverterRegistry} object
      */
     void loadSettings(final String key, final DBTypeConverterRegistry dbTypeConverterRegistry) {
 
@@ -371,12 +363,18 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         m_comboBoxModels.put(key, model);
     }
 
+    /**
+     * Maps the {@code SQLType}s to {@code SQLTypeUI}s.
+     *
+     * @param sqlTypes the given {@link SQLType}s
+     * @return the {@link SQLTypeUI}s from the given {@link SQLType}s
+     */
     public List<SQLTypeUI> mapSQLTypeToSQLTypeUI(final List<SQLType> sqlTypes) {
         return sqlTypes.stream().map(type -> new SQLTypeUI(type)).collect(Collectors.toList());
     }
 
     /**
-     * Creates a history id for StringHistory
+     * Creates a history id for StringHistory.
      *
      * @param identifier identifier used to create the history id
      * @return a history id for StringHistory
@@ -386,7 +384,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Creates a new instance of SQLTypeComboBoxModel
+     * Creates a new instance of SQLTypeComboBoxModel.
      *
      * @author Budi Yanto, KNIME.com
      */
@@ -395,14 +393,14 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         private static final long serialVersionUID = 1L;
 
         /**
-         * Creates a new instance of SQLTypeComboBoxModel
+         * Creates a new instance of SQLTypeComboBoxModel.
          */
         private SQLTypeComboBoxModel() {
             super();
         }
 
         /**
-         * Creates a new instance of SQLTypeComboBoxModel
+         * Creates a new instance of SQLTypeComboBoxModel.
          *
          * @param elements elements used to initialize the SQLTypeComboBoxModel
          */
@@ -412,9 +410,6 @@ class SQLTypeCellEditor extends DefaultCellEditor {
             }
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public void addElement(final SQLTypeUI sqlTypeUI) {
             insertElementAt(sqlTypeUI, 0);

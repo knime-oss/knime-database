@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Jan 15, 2016 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -54,8 +52,9 @@ import java.util.regex.PatternSyntaxException;
 import org.knime.base.util.WildcardMatcher;
 
 /**
+ * Pattern util for table creator's regex.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 final class PatternUtil {
 
@@ -63,6 +62,14 @@ final class PatternUtil {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * Compiles the given string.
+     *
+     * @param stringPattern the given string to compile
+     * @param isRegex {@code true} if the given string is regex
+     * @param flags the flags for the pattern
+     * @return the compiled {@link Pattern} object
+     */
     static Pattern compile(final String stringPattern, final boolean isRegex, final int flags) {
         Pattern pattern = null;
         if (isRegex) {
@@ -82,6 +89,13 @@ final class PatternUtil {
         return pattern;
     }
 
+    /**
+     * Compiles the given string.
+     *
+     * @param stringPattern the given string to compile
+     * @param isRegex {@code true} if the given string is regex
+     * @return the compiled {@link Pattern} object
+     */
     static Pattern compile(final String stringPattern, final boolean isRegex) {
         return compile(stringPattern, isRegex, 0);
     }

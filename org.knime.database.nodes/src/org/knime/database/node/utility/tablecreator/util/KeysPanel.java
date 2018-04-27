@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 3, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -81,38 +79,39 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.TableColumnModel;
 
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.dialect.DBColumn;
 
 /**
- * Panel used to define key settings for table creator
+ * Panel used to define key settings for table creator.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 public class KeysPanel extends AbstractTablePanel {
 
     private static final long serialVersionUID = 1L;
 
-    /** Default title of this panel **/
+    /** Default title of this panel. **/
     private static final String DEFAULT_TITLE = "Keys";
 
-    /** Width of the Primary Key column in the table **/
+    /** Width of the Primary Key column in the table. **/
     private static final int PRIMARY_KEY_SIZE = 80;
 
     /**
-     * Creates a new instance of KeysPanel
+     * Creates a new instance of KeysPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config config to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
      */
     public KeysPanel(final String key, final DBTableCreatorConfiguration config) {
         this(key, config, null, null, null);
     }
 
     /**
-     * Creates a new instance of KeysPanel
+     * Creates a new instance of KeysPanel.
      *
-     * @param key key used to store settings to NodeSettingsWO
-     * @param config config to store all of the settings
+     * @param key key used to store settings to {@link NodeSettingsWO}
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
@@ -128,33 +127,27 @@ public class KeysPanel extends AbstractTablePanel {
             config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
         // Adapts column "Key Name"
-        columnModel.getColumn(KeyElement.KEY_NAME_IDX).setCellEditor(new NameCellEditor());
+        columnModel.getColumn(KeyElement.COLUMN_IDX_KEY_NAME).setCellEditor(new NameCellEditor());
 
         // Adapts column "Primary Key"
-        columnModel.getColumn(KeyElement.PRIMARY_KEY_IDX).setMinWidth(PRIMARY_KEY_SIZE);
-        columnModel.getColumn(KeyElement.PRIMARY_KEY_IDX).setMaxWidth(PRIMARY_KEY_SIZE);
-        columnModel.getColumn(KeyElement.PRIMARY_KEY_IDX).setCellEditor(new RadioButtonCellEditor());
-        columnModel.getColumn(KeyElement.PRIMARY_KEY_IDX).setCellRenderer(new RadioButtonCellRenderer());
+        columnModel.getColumn(KeyElement.COLUMN_IDX_PRIMARY_KEY).setMinWidth(PRIMARY_KEY_SIZE);
+        columnModel.getColumn(KeyElement.COLUMN_IDX_PRIMARY_KEY).setMaxWidth(PRIMARY_KEY_SIZE);
+        columnModel.getColumn(KeyElement.COLUMN_IDX_PRIMARY_KEY).setCellEditor(new RadioButtonCellEditor());
+        columnModel.getColumn(KeyElement.COLUMN_IDX_PRIMARY_KEY).setCellRenderer(new RadioButtonCellRenderer());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void onAddAction() {
         openDialog(-1);
     }
 
     /**
-     * Opens a dialog to choose columns for the new key
+     * Opens a dialog to choose columns for the new key.
      *
-     * @param rowIdx
+     * @param rowIdx the index of the row
      */
     private void openDialog(final int rowIdx) {
         if (isThereAnyColumns()) {
@@ -182,17 +175,11 @@ public class KeysPanel extends AbstractTablePanel {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected RowElement createRowElement() {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onLoad() {
         if (getConfig().useDynamicSettings()) {
@@ -203,9 +190,6 @@ public class KeysPanel extends AbstractTablePanel {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void onClick(final MouseEvent ev) {
         if (getConfig().useDynamicSettings()) {
@@ -219,15 +203,12 @@ public class KeysPanel extends AbstractTablePanel {
 
         // Make sure that the dialog is only opened when the user double clicks on
         // the right column and within the table
-        if (ev.getButton() == MouseEvent.BUTTON1 && ev.getClickCount() == 2 && colIdx == KeyElement.KEY_COLUMNS_IDX
-            && rowIdx > -1 && rowIdx < rowCount) {
+        if (ev.getButton() == MouseEvent.BUTTON1 && ev.getClickCount() == 2
+            && colIdx == KeyElement.COLUMN_IDX_KEY_COLUMNS && rowIdx > -1 && rowIdx < rowCount) {
             openDialog(rowIdx);
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createTablePopupMenu(final JPopupMenu menu) {
         createNoRowSelectedMenu(menu);
@@ -240,7 +221,7 @@ public class KeysPanel extends AbstractTablePanel {
     }
 
     /**
-     * Creates table popup menu item to set the selected key as a primary key
+     * Creates table popup menu item to set the selected key as a primary key.
      *
      * @param menu the parent table popup menu to attach the menu item
      */
@@ -253,7 +234,7 @@ public class KeysPanel extends AbstractTablePanel {
     }
 
     /**
-     * Creates table popup menu item to change key columns of the selected key
+     * Creates table popup menu item to change key columns of the selected key.
      *
      * @param menu the parent table popup menu to attach the menu item
      */
@@ -265,16 +246,13 @@ public class KeysPanel extends AbstractTablePanel {
         menu.add(item);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createNoRowSelectedMenu(final JPopupMenu menu) {
         createSelectKeysContain(menu);
     }
 
     /**
-     * Creates table pop up menu item to select keys that contain the specified column
+     * Creates table pop up menu item to select keys that contain the specified column.
      *
      * @param menu the parent pop up menu to attach the menu items
      */
@@ -311,7 +289,7 @@ public class KeysPanel extends AbstractTablePanel {
     }
 
     /**
-     * Dialog to show all available columns to be associated with a key
+     * Dialog to show all available columns to be associated with a key.
      *
      * @author Budi Yanto, KNIME.com
      */
@@ -421,9 +399,10 @@ public class KeysPanel extends AbstractTablePanel {
                     "No Column Selected Error", JOptionPane.ERROR_MESSAGE);
             } else { // At least one column is selected
                 if (m_rowIdx < 0) { // New key
-                    addRowElement(new KeyElement(getNewIdentifierForColumn(KeyElement.KEY_NAME_IDX), selectedColumns));
+                    addRowElement(
+                        new KeyElement(getNewIdentifierForColumn(KeyElement.COLUMN_IDX_KEY_NAME), selectedColumns));
                 } else { // Existing key, update the columns associated with that key
-                    getTableModel().setValueAt(selectedColumns, m_rowIdx, KeyElement.KEY_COLUMNS_IDX);
+                    getTableModel().setValueAt(selectedColumns, m_rowIdx, KeyElement.COLUMN_IDX_KEY_COLUMNS);
                 }
 
                 setVisible(false);

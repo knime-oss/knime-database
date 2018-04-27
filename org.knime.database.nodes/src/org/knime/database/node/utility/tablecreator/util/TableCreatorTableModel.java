@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 3, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -56,8 +54,9 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 /**
+ * Abstarct table model for table creator's node panels.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 abstract class TableCreatorTableModel extends AbstractTableModel {
 
@@ -70,7 +69,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     private final List<RowElement> m_elements;
 
     /**
-     * Creates a new instance of TableCreatorTableModel
+     * Creates a new instance of TableCreatorTableModel.
      *
      * @param colNames column names of the table model
      * @param colClasses column classes of the table model
@@ -95,40 +94,28 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     }
 
     /**
-     * Removes all elements from the table model
+     * Removes all elements from the table model.
      */
     void removeAll() {
         m_elements.clear();
         fireTableDataChanged();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getRowCount() {
         return m_elements.size();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getColumnCount() {
         return m_classes.length;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Object getValueAt(final int rowIndex, final int columnIndex) {
         return getValueAtRow(rowIndex, columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setValueAt(final Object value, final int rowIndex, final int columnIndex) {
         if (rowIndex < 0 || rowIndex >= m_elements.size()) {
@@ -141,32 +128,23 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
         fireTableCellUpdated(rowIndex, columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Class<?> getColumnClass(final int columnIndex) {
         return m_classes[columnIndex];
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName(final int column) {
         return m_colNames[column];
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCellEditable(final int rowIndex, final int columnIndex) {
         return isEditable(rowIndex, columnIndex);
     }
 
     /**
-     * Removes elements at the given indices
+     * Removes elements at the given indices.
      *
      * @param idxs indices of the elements to remove
      */
@@ -182,7 +160,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     }
 
     /**
-     * Removes the given elements from the table model
+     * Removes the given elements from the table model.
      *
      * @param elements elements to remove
      */
@@ -192,7 +170,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     }
 
     /**
-     * Adds the given elements to the table model
+     * Adds the given elements to the table model.
      *
      * @param elements elements to add
      */
@@ -207,7 +185,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     }
 
     /**
-     * Adds the given element to the table model
+     * Adds the given element to the table model.
      *
      * @param element element to add
      */
@@ -222,7 +200,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     }
 
     /**
-     * Updates the element at the given index
+     * Updates the element at the given index.
      *
      * @param rowIdx index of the element to update
      * @param row element used to update
@@ -233,7 +211,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     }
 
     /**
-     * Returns all elements of the table model
+     * Returns all elements of the table model.
      *
      * @return all elements of the table model
      */
@@ -242,7 +220,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     }
 
     /**
-     * Returns element at the specified index
+     * Returns element at the specified index.
      *
      * @param row index of the element to return
      * @return element at the specified index
@@ -255,7 +233,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     }
 
     /**
-     * Returns true if the table model is empty, otherwise returns false
+     * Returns true if the table model is empty, otherwise returns false.
      *
      * @return true if the table model is empty, otherwise false
      */
@@ -264,7 +242,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     }
 
     /**
-     * Returns true if the cell at the specified row index and column index is editable, otherwise returns false
+     * Returns true if the cell at the specified row index and column index is editable, otherwise returns false.
      *
      * @param rowIndex row index of the cell
      * @param columnIndex column index of the cell
@@ -273,7 +251,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     protected abstract boolean isEditable(int rowIndex, int columnIndex);
 
     /**
-     * Returns the value of the cell at the specified row index and column index
+     * Returns the value of the cell at the specified row index and column index.
      *
      * @param rowIndex row index of the cell
      * @param columnIndex column index of the cell
@@ -282,7 +260,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
     protected abstract Object getValueAtRow(int rowIndex, int columnIndex);
 
     /**
-     * Sets the value of the cell at the specified row index and column index
+     * Sets the value of the cell at the specified row index and column index.
      *
      * @param value a new value to set
      * @param rowIndex row index of the cell

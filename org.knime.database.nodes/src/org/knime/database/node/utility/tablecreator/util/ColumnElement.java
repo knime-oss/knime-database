@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 3, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -54,58 +52,53 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.dialect.DBColumn;
 
 /**
- * Column row element of the ColumnsPanel
+ * Column row element of the ColumnsPanel.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 class ColumnElement extends RowElement {
 
-    /** Default prefix of this element */
+    /** Default prefix of this element. */
     static final String DEFAULT_PREFIX = "Column";
 
-    /** Default not null value */
-    static final boolean DEFAULT_NOT_NULL_VALUE = false;
+    /** Default not null value. */
+    static final boolean DEFAULT_VALUES_NOT_NULL = false;
 
-    /** The column index of the column name in the table */
-    static final int COLUMN_NAME_IDX = 0;
+    /** The column index of the column name in the table. */
+    static final int COLUMN_IDX_COLUMN_NAME = 0;
 
-    /** The column index of the column type in the table */
-    static final int COLUMN_TYPE_IDX = 1;
+    /** The column index of the column type in the table. */
+    static final int COLUMN_IDX_COLUMN_TYPE = 1;
 
-    /** The column index of the not null in the table */
-    static final int NOT_NULL_IDX = 2;
+    /** The column index of the not null in the table. */
+    static final int COLUMN_IDX_NOT_NULL = 2;
 
-    /** The column names */
+    /** The column names . */
     static final String[] COLUMN_NAMES = new String[]{"Column Name", "Column Type", "Not Null"};
 
-    /** The column classes */
+    /** The column classes. */
     static final Class<?>[] COLUMN_CLASSES = new Class<?>[]{String.class, String.class, Boolean.class};
 
-    /** The configuration key for the column name */
     private static final String CFG_COLUMN_NAME = "columnName";
 
-    /** The configuration key for the column type */
     private static final String CFG_COLUMN_TYPE = "columnType";
 
-    /** The configuration key for the not null */
     private static final String CFG_COLUMN_NOT_NULL = "notNull";
 
-    /** The underlying DBColumn element */
     private DBColumn m_column;
 
     /**
-     * Creates a new instance of ColumnElement with default null value
+     * Creates a new instance of ColumnElement with default null value.
      *
      * @param name name of the column
      * @param type SQL data type of the column
-     * @param notNull true if the column cannot be null, otherwise false
      */
     ColumnElement(final String name, final String type) {
-        this(name, type, ColumnElement.DEFAULT_NOT_NULL_VALUE);
+        this(name, type, ColumnElement.DEFAULT_VALUES_NOT_NULL);
     }
 
     /**
-     * Creates a new instance of ColumnElement
+     * Creates a new instance of ColumnElement.
      *
      * @param name name of the column
      * @param type SQL data type of the column
@@ -117,16 +110,16 @@ class ColumnElement extends RowElement {
     }
 
     /**
-     * Create a new instance of ColumnElement from the given NodeSettingsRO instance
+     * Create a new instance of {@code ColumnElement} from the given {@code NodeSettingsRO} instance.
      *
-     * @param settings the NodeSettingsRO instance to load from
+     * @param settings the {@link NodeSettingsRO} instance to load from
      */
     ColumnElement(final NodeSettingsRO settings) {
         super(DEFAULT_PREFIX, settings);
     }
 
     /**
-     * Returns the name of the column
+     * Returns the name of the column.
      *
      * @return the name
      */
@@ -135,7 +128,7 @@ class ColumnElement extends RowElement {
     }
 
     /**
-     * Set the name of the column
+     * Set the name of the column.
      *
      * @param name the name to set
      */
@@ -144,7 +137,7 @@ class ColumnElement extends RowElement {
     }
 
     /**
-     * Returns the SQL data type of the column
+     * Returns the SQL data type of the column.
      *
      * @return the SQL data type
      */
@@ -153,7 +146,7 @@ class ColumnElement extends RowElement {
     }
 
     /**
-     * Sets the SQL data type of the column
+     * Sets the SQL data type of the column.
      *
      * @param type the SQL data type to set
      */
@@ -162,7 +155,7 @@ class ColumnElement extends RowElement {
     }
 
     /**
-     * Returns true if the column cannot be null, otherwise false
+     * Returns {@code true} if the column cannot be null, otherwise {@code false}.
      *
      * @return true if the column cannot be null, otherwise false
      */
@@ -171,7 +164,7 @@ class ColumnElement extends RowElement {
     }
 
     /**
-     * Sets to true if the column cannot be null, otherwise false
+     * Sets to {@code true} if the column cannot be null, otherwise {@code false}.
      *
      * @param notNull true if the column cannot be null, otherwise false
      */
@@ -180,27 +173,24 @@ class ColumnElement extends RowElement {
     }
 
     /**
-     * Returns the underlying DBColumn instance
+     * Returns the underlying {@code DBColumn} instance.
      *
-     * @return the underlying DBColumn instance
+     * @return the underlying {@link DBColumn} instance
      */
     DBColumn getDBColumn() {
         return m_column;
     }
 
     /**
-     * Creates a new instance of ColumnElement from the given DBColumn instance
+     * Creates a new instance of {@code ColumnElement} from the given {@code DBColumn} instance.
      *
-     * @param column the DBColumn instance used to create ColumnElement
-     * @return a new instance of ColumnElement
+     * @param column the {@link DBColumn} instance used to create ColumnElement
+     * @return a new instance of {@link ColumnElement}
      */
     static ColumnElement createColumnElement(final DBColumn column) {
         return new ColumnElement(column.getName(), column.getType(), column.isNotNull());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addString(CFG_COLUMN_NAME, getName());
@@ -208,9 +198,6 @@ class ColumnElement extends RowElement {
         settings.addBoolean(CFG_COLUMN_NOT_NULL, isNotNull());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings) {
         try {
@@ -221,17 +208,11 @@ class ColumnElement extends RowElement {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return m_column.getName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -240,9 +221,6 @@ class ColumnElement extends RowElement {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {

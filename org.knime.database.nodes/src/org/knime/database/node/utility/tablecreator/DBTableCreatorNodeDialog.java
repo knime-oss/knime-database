@@ -17,7 +17,6 @@ import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
@@ -36,13 +35,9 @@ import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
- * <code>NodeDialog</code> for the "DBTableCreator" Node.
+ * This is the dialog for the database table creator node.
  *
- *
- * This node dialog derives from {@link DefaultNodeSettingsPane} which allows creation of a simple dialog with standard
- * components. If you need a more complex dialog please derive directly from {@link org.knime.core.node.NodeDialogPane}.
- *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 public class DBTableCreatorNodeDialog extends NodeDialogPane {
 
@@ -69,7 +64,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
     private final JPanel m_panel;
 
     /**
-     *
+     * Constructor for DBTableCreatorNodeDialog.
      */
     public DBTableCreatorNodeDialog() {
         m_panel = new JPanel();
@@ -133,39 +128,43 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         });
 
         final SettingsModelBoolean dynamicSettingsModel = m_config.getUseDynamicSettingsModel();
-        dynamicSettingsModel.addChangeListener(new ChangeListener() {
-
-            @Override
-            public void stateChanged(final ChangeEvent e) {
-                if (dynamicSettingsModel.getBooleanValue()) {
-                    addDynamicTabs(tabs);
-                    activateStaticPanel(false);
-                } else {
-                    removeDynamicTabs(tabs);
-                    activateStaticPanel(true);
-                }
+        dynamicSettingsModel.addChangeListener(e -> {
+            if (dynamicSettingsModel.getBooleanValue()) {
+                addDynamicTabs(tabs);
+                activateStaticPanel(false);
+            } else {
+                removeDynamicTabs(tabs);
+                activateStaticPanel(true);
             }
         });
 
         return tabs;
     }
 
-    /**
-     * Activates or deactivates the static panel
-     *
-     * @param activate <code>true</code> if the static panel should be activated, otherwise <code>false</code>
-     */
     private void activateStaticPanel(final boolean activate) {
         m_columnsPanel.setEnabledAddButton(activate);
         m_columnsPanel.setEnabledRemoveButton(activate);
         m_keysPanel.setEnabledAddButton(activate);
         m_keysPanel.setEnabledRemoveButton(activate);
 
+        if (activate) {
+            removesTooltipFromButtons();
+        } else {
+            setTooltipForButtons();
+        }
+
     }
 
-    /**
-     * @return a newly created dynamic panel
-     */
+    private void setTooltipForButtons() {
+        m_columnsPanel.addTooltipForButtons("Disabled for dynamic settings");
+        m_keysPanel.addTooltipForButtons("Disabled for dynamic settings");
+    }
+
+    private void removesTooltipFromButtons() {
+        m_columnsPanel.removeTooltipFromButtons();
+        m_keysPanel.removeTooltipFromButtons();
+    }
+
     private JPanel createDynamicPanel() {
         final JPanel panel = new JPanel(new BorderLayout());
         final JTabbedPane tabs = new JTabbedPane();
@@ -175,9 +174,6 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         return panel;
     }
 
-    /**
-     * @return a newly created table settings panel
-     */
     private JPanel createTableSettingsPanel() {
         final JPanel panel = new JPanel(new BorderLayout());
 
@@ -200,9 +196,9 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         box.add(tempTableComp.getComponentPanel());
         box.add(Box.createVerticalGlue());
 
-        final DialogComponentBoolean ifNotExistsComp =
-            new DialogComponentBoolean(m_config.getIfNotExistsSettingsModel(), "Create table if it does not exist");
-        box.add(ifNotExistsComp.getComponentPanel());
+        final DialogComponentBoolean failIfNotExistsComp =
+            new DialogComponentBoolean(m_config.getFailIfTableExistsSettingsModel(), "Fail if table exists");
+        box.add(failIfNotExistsComp.getComponentPanel());
         box.add(Box.createVerticalGlue());
         tablePanel.add(box);
 
@@ -219,11 +215,6 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         return panel;
     }
 
-    /**
-     * Adds the dynamic tab to the tabbedPane
-     *
-     * @param tabbedPane the tabbedPane where the dynamic tab should be added
-     */
     private void addDynamicTabs(final JTabbedPane tabbedPane) {
         addTabIfNotExists(tabbedPane, m_dynamicTypePanel, "Dynamic Type Settings");
         addTabIfNotExists(tabbedPane, m_nameBasedKeysPanel, m_nameBasedKeysPanel.getTitle());
@@ -236,11 +227,6 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         }
     }
 
-    /**
-     * Removes the dynamic tab from the tabbedPane
-     *
-     * @param tabbedPane the tabbedPane from where the dynamic tabs should be removed
-     */
     private void removeDynamicTabs(final JTabbedPane tabbedPane) {
         removeTabIfExists(tabbedPane, m_dynamicTypePanel);
         removeTabIfExists(tabbedPane, m_nameBasedKeysPanel);
@@ -254,9 +240,6 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_additionalSQLStatementPanel.onSave();
@@ -268,9 +251,6 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         m_config.saveSettingsForDialog(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {

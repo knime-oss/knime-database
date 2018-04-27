@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   2017. nov. 13. (Mor_Kalla): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -52,8 +50,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * Table model for keys panel.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class KeysPanelTableModel extends TableCreatorTableModel {
 
@@ -62,9 +61,12 @@ public class KeysPanelTableModel extends TableCreatorTableModel {
     private static final long serialVersionUID = -7732321107684604998L;
 
     /**
-     * @param colNames
-     * @param colClasses
-     * @param elements
+     * Creates new instances for KeysPanelTableModel.
+     *
+     * @param colNames column names of the table model
+     * @param colClasses column classes of the table model
+     * @param elements underlying data structure to hold the table model data
+     * @param config the {@link DBTableCreatorConfiguration} object to store settings
      */
     KeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements,
         final DBTableCreatorConfiguration config) {
@@ -81,13 +83,13 @@ public class KeysPanelTableModel extends TableCreatorTableModel {
 
         KeyElement elem = (KeyElement)getElement(rowIndex);
         switch (columnIndex) {
-            case KeyElement.KEY_NAME_IDX:
+            case KeyElement.COLUMN_IDX_KEY_NAME:
                 elem.setName(value.toString());
                 break;
-            case KeyElement.KEY_COLUMNS_IDX:
+            case KeyElement.COLUMN_IDX_KEY_COLUMNS:
                 elem.setColumnElements((Set<ColumnElement>)value);
                 break;
-            case KeyElement.PRIMARY_KEY_IDX:
+            case KeyElement.COLUMN_IDX_PRIMARY_KEY:
                 elem.setPrimaryKey((Boolean)value);
                 break;
             default:
@@ -98,30 +100,19 @@ public class KeysPanelTableModel extends TableCreatorTableModel {
 
     @Override
     protected boolean isEditable(final int rowIndex, final int columnIndex) {
-        if (m_config.useDynamicSettings()) {
-            return false;
-        }
-        switch (columnIndex) {
-            case KeyElement.KEY_NAME_IDX:
-                return true;
-            case KeyElement.KEY_COLUMNS_IDX:
-                return false;
-            case KeyElement.PRIMARY_KEY_IDX:
-                return true;
-            default:
-                return false;
-        }
+        return !m_config.useDynamicSettings()
+            && (columnIndex == KeyElement.COLUMN_IDX_KEY_NAME || columnIndex == KeyElement.COLUMN_IDX_PRIMARY_KEY);
     }
 
     @Override
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
         KeyElement elem = (KeyElement)getElement(rowIndex);
         switch (columnIndex) {
-            case KeyElement.KEY_NAME_IDX:
+            case KeyElement.COLUMN_IDX_KEY_NAME:
                 return elem.getName();
-            case KeyElement.KEY_COLUMNS_IDX:
+            case KeyElement.COLUMN_IDX_KEY_COLUMNS:
                 return elem.getColumnsString();
-            case KeyElement.PRIMARY_KEY_IDX:
+            case KeyElement.COLUMN_IDX_PRIMARY_KEY:
                 return elem.isPrimaryKey();
             default:
                 break;

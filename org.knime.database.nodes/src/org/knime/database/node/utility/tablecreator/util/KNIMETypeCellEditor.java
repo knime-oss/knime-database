@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Jan 8, 2016 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -63,9 +61,9 @@ import javax.swing.ListCellRenderer;
 import org.knime.core.data.DataType;
 
 /**
- * Cell Editor to edit the Knime data type in the table
+ * Cell Editor to edit the KNIME data type in the table.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 public class KNIMETypeCellEditor extends DefaultCellEditor {
 
@@ -80,17 +78,16 @@ public class KNIMETypeCellEditor extends DefaultCellEditor {
     private DataType m_oldValue;
 
     /**
-     * Creates a new instance of KnimeTypeCellEditor
-     *
+     * Creates a new instance of KNIMETypeCellEditor.
      */
     public KNIMETypeCellEditor() {
         this(new JComboBox<DataType>(), null);
     }
 
     /**
-     * Creates a new instance of KnimeTypeCellEditor
+     * Creates a new instance of KNIMETypeCellEditor.
      *
-     * @param knimeTypes the knime data types used to initialize the cell editor
+     * @param knimeTypes the KNIME data types used to initialize the cell editor
      */
     KNIMETypeCellEditor(final Collection<DataType> knimeTypes) {
         this(new JComboBox<DataType>(), knimeTypes);
@@ -105,15 +102,14 @@ public class KNIMETypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * @param knimeTypes
+     * Sets KNIME types.
+     *
+     * @param knimeTypes the {@link DataType}s
      */
     public void setKNIMETypes(final Collection<DataType> knimeTypes) {
         m_sortedDataTypes = knimeTypes;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean isSelected,
         final int row, final int column) {
@@ -128,6 +124,11 @@ public class KNIMETypeCellEditor extends DefaultCellEditor {
         return super.getTableCellEditorComponent(table, value, isSelected, row, column);
     }
 
+    /**
+     * Gets the next item.
+     *
+     * @return the next item
+     */
     DataType getNextItem() {
         for (DataType dt : m_sortedDataTypes) {
             if (m_dataTypeHash.add(dt)) {
@@ -137,25 +138,40 @@ public class KNIMETypeCellEditor extends DefaultCellEditor {
         return null;
     }
 
+    /**
+     * Gets if the item is available.
+     *
+     * @return the {@code true} if the item is available
+     */
     boolean isItemAvailable() {
         return m_sortedDataTypes.size() == m_dataTypeHash.size();
     }
 
+    /**
+     * Removes the item from hash.
+     *
+     * @param item the item to remove
+     */
     void removeItemFromHash(final DataType item) {
         m_dataTypeHash.remove(item);
     }
 
+    /**
+     * Removes all items from hash.
+     */
     void removeAllFromHash() {
         m_dataTypeHash.clear();
     }
 
+    /**
+     * Adds item to hash.
+     *
+     * @param item the item to add
+     */
     void addItemToHash(final DataType item) {
         m_dataTypeHash.add(item);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Object getCellEditorValue() {
         DataType newValue = (DataType)super.getCellEditorValue();
@@ -168,7 +184,7 @@ public class KNIMETypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * List cell renderer for the Knime data type
+     * List cell renderer for the KNIME data type.
      *
      * @author Budi Yanto, KNIME.com
      */
@@ -181,9 +197,6 @@ public class KNIMETypeCellEditor extends DefaultCellEditor {
             setVerticalAlignment(CENTER);
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public Component getListCellRendererComponent(final JList<? extends DataType> list, final DataType value,
             final int index, final boolean isSelected, final boolean cellHasFocus) {

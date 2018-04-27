@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Jan 12, 2016 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -60,9 +58,9 @@ import javax.swing.plaf.UIResource;
 import javax.swing.table.TableCellRenderer;
 
 /**
- * Cell renderer used to render the radio button
+ * Cell renderer used to render the radio button.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 class RadioButtonCellRenderer implements TableCellRenderer, UIResource {
     private static final Border NO_FOCUS_BORDER = new EmptyBorder(1, 1, 1, 1);
@@ -70,7 +68,7 @@ class RadioButtonCellRenderer implements TableCellRenderer, UIResource {
     private final JRadioButton m_button;
 
     /**
-     * Creates a new instance of RadioButtonCellRenderer
+     * Creates a new instance of RadioButtonCellRenderer.
      */
     RadioButtonCellRenderer() {
         m_button = new JRadioButton();
@@ -78,9 +76,6 @@ class RadioButtonCellRenderer implements TableCellRenderer, UIResource {
         m_button.setBorderPainted(true);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Component getTableCellRendererComponent(final JTable table, final Object value, final boolean isSelected,
         final boolean hasFocus, final int row, final int column) {

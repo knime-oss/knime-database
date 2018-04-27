@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Sep 21, 2016 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -63,28 +61,24 @@ import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
 /**
+ * Panel used to define additional SQL statement.
  *
- * Panel used to define additional SQL statement
- *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 public class AdditionalSQLStatementPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    /** the sql editor */
     private final RSyntaxTextArea m_editor = createEditor();
 
-    /** the clear button */
     private final JButton m_clear = new JButton("Clear");
 
-    /** the configuration */
     private final DBTableCreatorConfiguration m_config;
 
     /**
-     * Creates a new instance of AdditionalSQLStatementPanel
+     * Creates a new instance of AdditionalSQLStatementPanel.
      *
-     * @param config config to store all of the settings
+     * @param config the {@link DBTableCreatorConfiguration} from the node to store all of the settings
      */
     public AdditionalSQLStatementPanel(final DBTableCreatorConfiguration config) {
         m_config = config;
@@ -105,7 +99,7 @@ public class AdditionalSQLStatementPanel extends JPanel {
     }
 
     /**
-     * Create and initialize an SQL syntax editor
+     * Creates and initializes an SQL syntax editor.
      *
      * @return the newly created editor
      */
@@ -125,27 +119,24 @@ public class AdditionalSQLStatementPanel extends JPanel {
     }
 
     /**
-     * Actions invoked during save
+     * Actions invoked during save.
      */
     public void onSave() {
         m_config.setAdditionalOptions(m_editor.getText());
     }
 
     /**
-     * Actions invoked during load
+     * Actions invoked during load.
      */
     public void onLoad() {
         m_editor.setText(m_config.getAdditionalOptions());
     }
 
     /**
-     * Clear button listener
+     * Clears button listener.
      */
     private class ClearButtonListener implements ActionListener {
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public void actionPerformed(final ActionEvent e) {
             m_editor.setText("");

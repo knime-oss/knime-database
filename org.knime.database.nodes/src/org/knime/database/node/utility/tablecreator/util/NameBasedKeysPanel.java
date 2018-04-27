@@ -43,8 +43,6 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   Dec 11, 2015 (budiyanto): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
@@ -57,38 +55,35 @@ import javax.swing.table.TableColumnModel;
 import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
 
 /**
- * Panel used to define key based on the name of the columns
+ * Panel used to define key based on the name of the columns.
  *
- * @author Budi Yanto, KNIME.com
+ * @author Mor Kalla
  */
 public class NameBasedKeysPanel extends AbstractTablePanel {
 
     private static final long serialVersionUID = 1L;
 
-    /** Default title of this panel **/
     private static final String DEFAULT_TITLE = "Dynamic Keys Settings";
 
-    /** Width of the Regex column in the table **/
     private static final int REGEX_SIZE = 45;
 
-    /** Width of the Primary Key column in the table **/
     private static final int PRIMARY_KEY_SIZE = 80;
 
     /**
-     * Creates a new instance of NameBasedKeysPanel
+     * Creates a new instance of NameBasedKeysPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config config to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
      */
     public NameBasedKeysPanel(final String key, final DBTableCreatorConfiguration config) {
         this(key, config, null, null, null);
     }
 
     /**
-     * Creates a new instance of NameBasedKeysPanel
+     * Creates a new instance of NameBasedKeysPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config config to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
@@ -105,41 +100,32 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
             config.getRowElements(key));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
         // Adapts column "Regex"
-        int colIdx = NameBasedKeysElement.REGEX_IDX;
+        int colIdx = NameBasedKeysElement.COLUMN_IDX_REGEX;
         columnModel.getColumn(colIdx)
             .setCellRenderer(new BooleanCellRenderer("Tick if the pattern is a regular expression"));
         columnModel.getColumn(colIdx).setMinWidth(REGEX_SIZE);
         columnModel.getColumn(colIdx).setMaxWidth(REGEX_SIZE);
 
         // Adapts column "Key Name"
-        colIdx = NameBasedKeysElement.KEY_NAME_IDX;
+        colIdx = NameBasedKeysElement.COLUMN_IDX_KEY_NAME;
         columnModel.getColumn(colIdx).setCellEditor(new NameCellEditor());
 
         // Adapts column "Primary Key"
-        colIdx = NameBasedKeysElement.PRIMARY_KEY_IDX;
+        colIdx = NameBasedKeysElement.COLUMN_IDX_PRIMARY_KEY;
         columnModel.getColumn(colIdx).setCellEditor(new RadioButtonCellEditor());
         columnModel.getColumn(colIdx).setCellRenderer(new RadioButtonCellRenderer());
         columnModel.getColumn(colIdx).setMinWidth(PRIMARY_KEY_SIZE);
         columnModel.getColumn(colIdx).setMaxWidth(PRIMARY_KEY_SIZE);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected RowElement createRowElement() {
-        return new NameBasedKeysElement(getNewIdentifierForColumn(NameBasedKeysElement.KEY_NAME_IDX));
+        return new NameBasedKeysElement(getNewIdentifierForColumn(NameBasedKeysElement.COLUMN_IDX_KEY_NAME));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createTablePopupMenu(final JPopupMenu menu) {
         menu.addSeparator();
@@ -149,9 +135,6 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void createNoRowSelectedMenu(final JPopupMenu menu) {
     }
@@ -166,7 +149,7 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
                 NameBasedKeysElement elem = (NameBasedKeysElement)getTableModel().getElement(row);
-                getTableModel().setValueAt(!elem.isRegex(), row, NameBasedKeysElement.REGEX_IDX);
+                getTableModel().setValueAt(!elem.isRegex(), row, NameBasedKeysElement.COLUMN_IDX_REGEX);
             }
         });
 
@@ -174,7 +157,7 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
     }
 
     /**
-     * Creates table pop up menu item to toggle primary key options for all selected items
+     * Creates table pop up menu item to toggle primary key options for all selected items.
      *
      * @param menu the parent table pop up menu to attach the menu item
      */

@@ -43,25 +43,26 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
  *
- * History
- *   2017. nov. 13. (Mor_Kalla): created
  */
 package org.knime.database.node.utility.tablecreator.util;
 
 import java.util.List;
 
 /**
+ * Table model for named based mapping panel.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class NamedBasedPanelTableModel extends TableCreatorTableModel {
 
     private static final long serialVersionUID = -2966732087195507962L;
 
     /**
-     * @param colNames
-     * @param colClasses
-     * @param elements
+     * Creates new instances for NamedBasedPanelTableModel.
+     *
+     * @param colNames column names of the table model
+     * @param colClasses column classes of the table model
+     * @param elements underlying data structure to hold the table model data
      */
     NamedBasedPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements) {
         super(colNames, colClasses, elements);
@@ -75,16 +76,16 @@ public class NamedBasedPanelTableModel extends TableCreatorTableModel {
 
         NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
-            case NameBasedMappingElement.NAME_PATTERN_IDX:
+            case NameBasedMappingElement.COLUMN_IDX_NAME_PATTERN:
                 elem.setNamePattern(value.toString());
                 break;
-            case NameBasedMappingElement.REGEX_IDX:
+            case NameBasedMappingElement.COLUMN_IDX_REGEX:
                 elem.setRegex(((Boolean)value).booleanValue());
                 break;
-            case NameBasedMappingElement.SQL_TYPE_IDX:
+            case NameBasedMappingElement.COLUMN_IDX_SQL_TYPE:
                 elem.setSqlType(value.toString());
                 break;
-            case NameBasedMappingElement.NOT_NULL_IDX:
+            case NameBasedMappingElement.COLUMN_IDX_NOT_NULL:
                 elem.setNotNull(((Boolean)value).booleanValue());
                 break;
             default:
@@ -101,13 +102,13 @@ public class NamedBasedPanelTableModel extends TableCreatorTableModel {
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
         NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
-            case NameBasedMappingElement.NAME_PATTERN_IDX:
+            case NameBasedMappingElement.COLUMN_IDX_NAME_PATTERN:
                 return elem.getNamePattern();
-            case NameBasedMappingElement.REGEX_IDX:
+            case NameBasedMappingElement.COLUMN_IDX_REGEX:
                 return elem.isRegex();
-            case NameBasedMappingElement.SQL_TYPE_IDX:
+            case NameBasedMappingElement.COLUMN_IDX_SQL_TYPE:
                 return elem.getSqlType();
-            case NameBasedMappingElement.NOT_NULL_IDX:
+            case NameBasedMappingElement.COLUMN_IDX_NOT_NULL:
                 return elem.isNotNull();
             default:
                 return null;

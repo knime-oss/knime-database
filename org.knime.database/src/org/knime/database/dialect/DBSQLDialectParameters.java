@@ -54,6 +54,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Contains the parameter arguments for a {@link DBSQLDialect}.
@@ -61,28 +63,28 @@ import org.knime.database.dialect.impl.SQL92DBSQLDialect;
  * @author Noemi Balassa
  */
 public class DBSQLDialectParameters {
-    private final AttributeValueRepository m_attributeValues;
+    private AttributeValueRepository m_attributeValues;
 
-    private final String m_closingDelimiter;
+    private String m_closingDelimiter;
 
-    private final boolean m_identifierDelimitingEnabled;
+    private boolean m_identifierDelimitingEnabled;
 
-    private final String m_openingDelimiter;
+    private volatile boolean m_initialized;
+
+    private String m_openingDelimiter;
+
+    private DBSessionReference m_sessionReference;
 
     /**
      * Constructs a {@link DBSQLDialectParameters} object.
      *
-     * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
-     *            values}.
-     * @throws NullPointerException if {@code properties} is {@code null}.
+     * @param sessionReference the reference to the session whose dialect will contact the constructed
+     *            {@link DBSQLDialectParameters} object.
+     * @throws NullPointerException if {@code sessionReference} is {@code null}.
      */
-    public DBSQLDialectParameters(final AttributeValueRepository attributeValues) {
-        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
-        m_closingDelimiter = StringUtils
-            .trimToNull(attributeValues.get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING));
-        m_openingDelimiter = StringUtils
-            .trimToNull(attributeValues.get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING));
-        m_identifierDelimitingEnabled = m_closingDelimiter != null && m_openingDelimiter != null;
+    public DBSQLDialectParameters(final DBSessionReference sessionReference) {
+        // Only the session reference is set not to force an order the session must create components in.
+        m_sessionReference = Objects.requireNonNull(sessionReference, "sessionReference");
     }
 
     /**
@@ -91,6 +93,7 @@ public class DBSQLDialectParameters {
      * @return a {@linkplain AttributeValueRepository repository} of {@linkplain Attribute attribute} values.
      */
     public AttributeValueRepository getAttributeValues() {
+        initializeIfNeeded();
         return m_attributeValues;
     }
 
@@ -102,6 +105,7 @@ public class DBSQLDialectParameters {
      *         delimited.
      */
     public String getClosingDelimiter() {
+        initializeIfNeeded();
         return m_closingDelimiter;
     }
 
@@ -113,6 +117,7 @@ public class DBSQLDialectParameters {
      *         delimited.
      */
     public String getOpeningDelimiter() {
+        initializeIfNeeded();
         return m_openingDelimiter;
     }
 
@@ -124,6 +129,44 @@ public class DBSQLDialectParameters {
      *         {@linkplain #getClosingDelimiter() closing} delimiter strings.
      */
     public boolean isIdentifierDelimitingEnabled() {
+        initializeIfNeeded();
         return m_identifierDelimitingEnabled;
+    }
+
+    /**
+     * Performs post-construction initialization.
+     * <p>
+     * Initialization is delayed because {@link DBSQLDialectParameters} objects are created as part of session
+     * construction. No method invocation must occur prior to these objects before the session is complete, otherwise
+     * this method may fail. In case of failure, i.e. an exception being thrown during the process, initialization will
+     * be attempted again, but this behavior must not be depended upon.
+     * </p>
+     *
+     * @param sessionReference the {@linkplain DBSessionReference reference} to the {@linkplain DBSession session} to
+     *            initialize this {@link DBSQLDialectParameters} with.
+     * @throws IllegalStateException if the referent session has not been initialized.
+     */
+    protected void initialize(final DBSessionReference sessionReference) {
+        final AttributeValueRepository attributeValues = sessionReference.get().getAttributeValues();
+        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+        m_closingDelimiter = StringUtils
+            .trimToNull(attributeValues.get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING));
+        m_openingDelimiter = StringUtils
+            .trimToNull(attributeValues.get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING));
+        m_identifierDelimitingEnabled = m_closingDelimiter != null && m_openingDelimiter != null;
+    }
+
+    private void initializeIfNeeded() {
+        if (m_initialized) {
+            return;
+        }
+        synchronized (this) {
+            if (!m_initialized) {
+                initialize(m_sessionReference);
+                m_initialized = true;
+                // We no longer need the reference to the session.
+                m_sessionReference = null;
+            }
+        }
     }
 }

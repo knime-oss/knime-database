@@ -70,7 +70,6 @@ import org.fife.ui.autocomplete.ShorthandCompletion;
 import org.knime.core.node.util.DataColumnSpecListCellRenderer;
 import org.knime.database.DBTableSpec;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.DBColumn;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletable;
 import org.knime.database.node.component.sqleditor.completion.CompletionType;
@@ -90,8 +89,6 @@ public class DBColumnFragment extends AbstractEditorFragment implements AutoComp
 
     private DBSQLDialect m_dialect;
 
-    private DBSQLDialectParameters m_dialectParameters;
-
     /**
      * Constructs the {@code DBColumnFragment}.
      *
@@ -105,11 +102,9 @@ public class DBColumnFragment extends AbstractEditorFragment implements AutoComp
      * Sets the {@code DBSQLDialect} and the {@code DBSQLDialectParameters} objects.
      *
      * @param dialect the {@link DBSQLDialect}
-     * @param dialectParameters the {@link DBSQLDialectParameters}
      */
-    public void setSQLDialect(final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters) {
+    public void setSQLDialect(final DBSQLDialect dialect) {
         m_dialect = dialect;
-        m_dialectParameters = dialectParameters;
     }
 
     /**
@@ -152,7 +147,7 @@ public class DBColumnFragment extends AbstractEditorFragment implements AutoComp
             if (selected != null) {
                 String name = selected.getName();
                 if (m_dialect != null) {
-                    name = m_dialect.delimit(name, m_dialectParameters);
+                    name = m_dialect.delimit(name);
                 }
 
                 m_dbColumnsList.clearSelection();
@@ -169,7 +164,7 @@ public class DBColumnFragment extends AbstractEditorFragment implements AutoComp
         final Enumeration<DBColumn> columnsSpecs = m_dbColumnsModel.elements();
         while (columnsSpecs.hasMoreElements()) {
             final DBColumn columnSpec = columnsSpecs.nextElement();
-            final String replacement = m_dialect.delimit(columnSpec.getName(), m_dialectParameters);
+            final String replacement = m_dialect.delimit(columnSpec.getName());
             final ShorthandCompletion completion =
                 new ShorthandCompletion(completionProvider, columnSpec.getName(), replacement, "( from input port )");
             completion.setIcon(CompletionType.DB_COLUMN.getIcon());

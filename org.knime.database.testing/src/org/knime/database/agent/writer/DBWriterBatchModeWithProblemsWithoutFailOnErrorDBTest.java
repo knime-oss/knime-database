@@ -88,7 +88,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
             final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
             final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[]{"userid", "username"});
 
-            final DBWriter dbWriter = session.getAgent().getDBWriter();
+            final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
             // when
             dbWriter.insert(executionMonitor, table, insertParameters);
@@ -120,7 +120,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
             final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
             final InsertParameters insertParameters = new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[]{"userid", "asd", "username"});
 
-            final DBWriter dbWriter = session.getAgent().getDBWriter();
+            final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
             // when
             dbWriter.insert(executionMonitor, table, insertParameters);
@@ -140,7 +140,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
-            final DBWriter dbWriter = session.getAgent().getDBWriter();
+            final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, DB_WRITER_BATCH_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
 
             final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "deleteRowCountLessThanBatchSize.csv");
@@ -172,7 +172,7 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
-            final DBWriter dbWriter = session.getAgent().getDBWriter();
+            final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, DB_WRITER_BATCH_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
 
             final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "update.csv");

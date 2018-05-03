@@ -52,12 +52,13 @@ package org.knime.database;
  * Interface that should be extended by all interfaces that provide DB specific behavior and that are registered via an
  * extension point.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public interface DBTypeProvider {
-
     /**
-     * @return the {@link DBType}
+     * Gets the database type of this object.
+     *
+     * @return the {@link DBType}.
      */
     DBType getDBType();
 }

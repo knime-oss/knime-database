@@ -59,10 +59,10 @@ import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 
 /**
- * Singleton that caches {@link DBSession} based on their unique id that is returned by the {@link DBSession#getID()}
- * method.
+ * Singleton that caches {@link DBSession} based on their unique id that is returned by the
+ * {@link DBSessionInformation#getID()} method.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public final class DBSessionCache {
 
@@ -86,7 +86,8 @@ public final class DBSessionCache {
     /**
      * Returns the {@link DBSession} for the given id if available.
      *
-     * @param sessionID the unique {@link DBSessionID} that is returned by the {@link DBSession#getID()} method.
+     * @param sessionID the unique {@link DBSessionID} that is returned by the {@link DBSessionInformation#getID()}
+     *            method.
      * @return {@link Optional} with {@link DBSession} if present or empty if not present
      */
     public Optional<DBSession> get(final DBSessionID sessionID) {
@@ -95,7 +96,7 @@ public final class DBSessionCache {
 
     /**
      * This method returns an existing {@link DBSession} or creates a new {@link DBSession} that matches the given
-     * {@link DBSessionInformation}
+     * {@link DBSessionInformation}.
      *
      * @param sessionInfo {@link DBSessionInformation}
      * @return the {@link DBSession} created from the provided {@link DBSessionInformation}
@@ -114,14 +115,15 @@ public final class DBSessionCache {
      */
     public void destroy(final DBSessionID sessionID) {
         get(sessionID).ifPresent(session -> {
+            final DBSessionInformation sessionInformation = session.getSessionInformation();
             try {
-                m_cache.remove(session.getID());
+                m_cache.remove(sessionInformation.getID());
                 if (session instanceof CloseableDBSession) {
                     ((CloseableDBSession)session).destroy();
                 }
             } catch (Exception e) {
-                LOGGER.warn("Exception destroying DB session with id: " + session.getID() + " of db type: "
-                    + session.getDBType() + ". Exception: " + e.getMessage());
+                LOGGER.warn("Exception destroying DB session with id: " + sessionInformation.getID() + " of db type: "
+                    + sessionInformation.getDBType() + ". Exception: " + e.getMessage());
             }
         });
     }

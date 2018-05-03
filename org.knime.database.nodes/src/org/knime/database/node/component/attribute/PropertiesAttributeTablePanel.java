@@ -81,7 +81,7 @@ public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
      * Constructs a {@link PropertiesAttributeTablePanel}.
      *
      * @param attribute the {@link Attribute} object whose {@link Properties} data to display in the panel.
-     * @param layout the {@linkplain Layout layout} of the panel.
+     * @param layout the {@linkplain org.knime.database.node.component.PropertiesTablePanel.Layout layout} of the panel.
      */
     public PropertiesAttributeTablePanel(final Attribute<Properties> attribute, final Layout layout) {
         super(layout);
@@ -94,10 +94,11 @@ public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
         return super.stopTableCellEditing() && (!m_attribute.isEditable() || updateAttributeData());
     }
 
-    void restoreAttributeData() {
-        getTableModel().setProperties(m_attribute.getValue());
-    }
-
+    /**
+     * Validates the property keys and values.
+     *
+     * @throws InvalidSettingsException if any of the keys or values has the wrong type or is blank.
+     */
     void validateProperties() throws InvalidSettingsException {
         final Properties properties;
         try {
@@ -120,24 +121,10 @@ public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
             }
             final String value = (String)valueObject;
             if (value.isEmpty()) {
-                throw new InvalidSettingsException(m_attribute.getLabel().concat(
-                    " must not contain any empty values."));
+                throw new InvalidSettingsException(
+                    m_attribute.getLabel().concat(" must not contain any empty values."));
             }
         }
-    }
-
-    private boolean updateAttributeData() {
-        final Properties properties;
-        try {
-            properties = getTableModel().getProperties();
-        } catch (IllegalStateException exception) {
-            return false;
-        }
-        final boolean valid = arePropertiesValid(properties);
-        if (valid) {
-            m_attribute.setValue(getTableModel().getProperties(), Attribute.InvalidValueAction.THROW_EXCEPTION);
-        }
-        return valid;
     }
 
     private boolean arePropertiesValid(final Properties properties) {
@@ -160,5 +147,23 @@ public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
             }
         }
         return true;
+    }
+
+    private void restoreAttributeData() {
+        getTableModel().setProperties(m_attribute.getValue());
+    }
+
+    private boolean updateAttributeData() {
+        final Properties properties;
+        try {
+            properties = getTableModel().getProperties();
+        } catch (IllegalStateException exception) {
+            return false;
+        }
+        final boolean valid = arePropertiesValid(properties);
+        if (valid) {
+            m_attribute.setValue(getTableModel().getProperties(), Attribute.InvalidValueAction.THROW_EXCEPTION);
+        }
+        return valid;
     }
 }

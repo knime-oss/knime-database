@@ -17,7 +17,6 @@ import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.impl.DBConnectionManager;
@@ -38,10 +37,7 @@ import org.mockito.MockitoAnnotations;
 public class DBReaderDBTest extends AbstractDBTest {
 
     @Mock
-    private DBSession m_dbSession;
-
-    @Mock
-    private DBAgent m_agent;
+    private DBSession m_session;
 
     @Mock
     private ExecutionMonitor m_executionMonitor;
@@ -69,7 +65,8 @@ public class DBReaderDBTest extends AbstractDBTest {
 
         // given
 
-        Mockito.when(m_db2KNIMETypeConverterFactory.getConverter(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyInt()))
+        Mockito.when(
+            m_db2KNIMETypeConverterFactory.getConverter(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyInt()))
             .thenReturn(m_db2KNIMETypeConverter);
 
         final DataType dataType = DataType.getType(StringCell.class);
@@ -78,25 +75,26 @@ public class DBReaderDBTest extends AbstractDBTest {
         final StringCell stringCellJohn = new StringCell("John");
         final StringCell stringCellSarah = new StringCell("Sarah");
 
-        Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn, stringCellSarah);
+        Mockito.when(m_db2KNIMETypeConverter.readValue(Mockito.any(), Mockito.anyInt())).thenReturn(stringCellJohn,
+            stringCellSarah);
 
-        final AttributeValueRepository attributeValues = AttributeValueRepository.builder().build();
+        final AttributeValueRepository attributeValues =
+            AttributeValueRepository.builder().withAttributeCollection(DBConnectionManager.getAttributes()).build();
 
-        final String initScript =
-            "CREATE TABLE USER(username VARCHAR (256)); " + "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
+        final String initScript = "CREATE TABLE USER(username VARCHAR (256)); "
+            + "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
         setDatabase(H2Database.builder().withInitialScript(initScript).build());
 
         Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(getDatabase().connect());
 
-        Mockito.when(m_dbSession.getAgent()).thenReturn(m_agent);
-
-        Mockito.when(m_agent.getDBReader()).thenReturn(new DefaultDBReader(m_dbConnectionManager, attributeValues));
+        Mockito.when(m_session.getAgent(DBReader.class))
+            .thenReturn(new DefaultDBReader(m_dbConnectionManager, attributeValues));
 
         final SQLType sqlType = JDBCType.VARCHAR;
         Mockito.when(m_db2KNIMETypeConverterFactory.getSupportedSQLType()).thenReturn(sqlType);
 
         final DB2KNIMETypeConverterFactory[] db2KNIMETypeConverterFactories = {m_db2KNIMETypeConverterFactory};
-        final DBReader dbReader = m_agent.getDBReader();
+        final DBReader dbReader = m_session.getAgent(DBReader.class);
         final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
         final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
@@ -116,7 +114,8 @@ public class DBReaderDBTest extends AbstractDBTest {
         };
 
         // when
-        final List<String> dataRowList = dbReader.readTable(function, m_executionMonitor, sqlQuery, blobFactory, db2KNIMETypeConverterFactories);
+        final List<String> dataRowList =
+            dbReader.readTable(function, m_executionMonitor, sqlQuery, blobFactory, db2KNIMETypeConverterFactories);
 
         // then
 

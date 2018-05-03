@@ -49,13 +49,20 @@
 
    <element name="SQLDialect">
       <complexType>
-         <attribute name="implementation" type="string" use="required">
+         <attribute name="dbTypes" type="string" use="required">
             <annotation>
                <documentation>
-                  Specify a class that implements the org.knime.database.dialect.DBSQLDialect interface.
+                  Comma  separated list of supported DB Types, for example: &quot;postgres,oracle, mysql&quot;.
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="factory" type="string" use="required">
+            <annotation>
+               <documentation>
+                  The DBSQLDialectFactory implementation that produces the DBSQLDialect instances.
                </documentation>
                <appinfo>
-                  <meta.attribute kind="java" basedOn=":org.knime.database.dialect.DBSQLDialect"/>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.dialect.DBSQLDialectFactory"/>
                </appinfo>
             </annotation>
          </attribute>

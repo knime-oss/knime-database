@@ -67,8 +67,7 @@ import org.fife.ui.autocomplete.DefaultCompletionProvider;
 import org.fife.ui.autocomplete.TemplateCompletion;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
-import org.knime.database.agent.DBAgent;
-import org.knime.database.agent.metadata.DBMetaDataReader;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.SQLKeywords;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.session.DBSession;
@@ -158,13 +157,13 @@ public class AutoCompletionResolver {
             supplier.createAutoCompletions(m_completionProvider).forEach(m_completions::put);
         }
 
-        final DBAgent agent = m_session.getAgent();
+        final DBMetadataReader metadataReader = m_session.getAgent(DBMetadataReader.class);
 
         m_completions.remove(CompletionType.SQL_KEYWORD);
-        addSQLKeywords(agent.getDBMetaDataReader());
+        addSQLKeywords(metadataReader);
 
         m_completions.remove(CompletionType.SQL_FUNCTION);
-        addSQLFunctions(agent.getDBMetaDataReader(), agent.getAggregationFunctions());
+        addSQLFunctions(metadataReader, m_session.getAggregationFunctions());
 
         addAllCompletionsToProvider();
     }
@@ -203,7 +202,7 @@ public class AutoCompletionResolver {
 
     //----------------------- Add auto-completions -----------------------//
 
-    private void addSQLKeywords(final DBMetaDataReader metadataReader) throws SQLException {
+    private void addSQLKeywords(final DBMetadataReader metadataReader) throws SQLException {
         final Set<Completion> completions =
             m_completions.computeIfAbsent(CompletionType.SQL_KEYWORD, key -> new HashSet<>());
 
@@ -220,7 +219,7 @@ public class AutoCompletionResolver {
         });
     }
 
-    private void addSQLFunctions(final DBMetaDataReader metadataReader,
+    private void addSQLFunctions(final DBMetadataReader metadataReader,
         final DBAggregationFunctionSet aggregationFunctionSet) throws SQLException {
         final Set<Completion> completions =
             m_completions.computeIfAbsent(CompletionType.SQL_FUNCTION, key -> new HashSet<>());

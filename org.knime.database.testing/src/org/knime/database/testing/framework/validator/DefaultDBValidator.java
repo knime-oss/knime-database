@@ -16,12 +16,12 @@ import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.knime.core.node.NodeLogger;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.extension.h2.H2DriverLocator;
 import org.knime.database.testing.framework.DBValidator;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 public class DefaultDBValidator implements DBValidator {
 
@@ -54,17 +54,11 @@ public class DefaultDBValidator implements DBValidator {
         consumer.verify(m_metaData);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getValidationQuery() {
-        return DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
+        return H2DriverLocator.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Boolean hasTable(final String tableName) throws SQLException {
         final String sql = forMetadataOnly("SELECT 1 as tmpcol FROM " + quoteIdentifier(tableName));
@@ -85,9 +79,6 @@ public class DefaultDBValidator implements DBValidator {
         return "\"" + identifier + "\"";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
 

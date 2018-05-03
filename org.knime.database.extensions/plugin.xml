@@ -5,16 +5,21 @@
    <!--************************** DB Extensions **************************-->
 
    <extension point="org.knime.database.Agent">
-      <!-- H2 -->
-      <Agent factory="org.knime.database.extension.h2.H2AgentFactory"/>
-      <!-- SQLite -->
-      <Agent factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"/>
       <!-- MySQL -->
-      <Agent factory="org.knime.database.extension.mysql.MySQLAgentFactory"/>
+      <Agent
+            dbTypes="mysql"
+            factory="org.knime.database.extension.mysql.MySQLAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
       <!-- Postgres -->
-      <Agent factory="org.knime.database.extension.postgres.PostgresAgentFactory"/>
-      <!-- MSSQL Server -->
-      <Agent factory="org.knime.database.extension.mssql.MSSQLServerAgentFactory"/>
+      <Agent
+            dbTypes="postgres"
+            factory="org.knime.database.extension.postgres.PostgresAgentFactory"
+            interface="org.knime.database.agent.writer.DBWriter"/>
+      <!-- SQLite -->
+      <Agent
+            dbTypes="sqlite"
+            factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
    </extension>
 
    <!--************************** Driver Locators **************************-->
@@ -198,11 +203,11 @@
 
    </extension>
    <extension point="org.knime.database.SQLDialect">
-      <SQLDialect implementation="org.knime.database.extension.h2.dialect.H2DBSQLDialect"/>
-      <SQLDialect implementation="org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect"/>
-      <SQLDialect implementation="org.knime.database.extension.mysql.dialect.MySQLDBSQLDialect"/>
-      <SQLDialect implementation="org.knime.database.extension.postgres.dialect.PostgreSQLDBSQLDialect"/>
-      <SQLDialect implementation="org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect"/>
+      <SQLDialect dbTypes="h2" factory="org.knime.database.extension.h2.dialect.H2DBSQLDialect$Factory"/>
+      <SQLDialect dbTypes="mssqlserver" factory="org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect$Factory"/>
+      <SQLDialect dbTypes="mysql" factory="org.knime.database.extension.mysql.dialect.MySQLDBSQLDialect$Factory"/>
+      <SQLDialect dbTypes="postgres" factory="org.knime.database.extension.postgres.dialect.PostgreSQLDBSQLDialect$Factory"/>
+      <SQLDialect dbTypes="sqlite" factory="org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect$Factory"/>
    </extension>
 
 </plugin>

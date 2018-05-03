@@ -37,7 +37,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverDefinition.Origin;
@@ -63,13 +63,12 @@ public class DBSessionInternalsSerializerTest {
     }
 
     @Test
-    @SuppressWarnings("boxing")
     public void canSaveToInternals() throws IOException {
         // given
-        final DBSessionInformation dbSessionInfo = creatDBSessionInfo();
+        final DBSessionInformation sessionInfo = creatDBSessionInfo();
 
         // when
-        m_sessionSerializer.saveToInternals(dbSessionInfo, m_nodeInternDir);
+        m_sessionSerializer.saveToInternals(sessionInfo, m_nodeInternDir);
 
         // then
         final File file = new File(m_nodeInternDir, DBSessionInternalsSerializer.FILE_DB_SESSION);
@@ -88,19 +87,19 @@ public class DBSessionInternalsSerializerTest {
         // then
         final DBSessionInformation expectedSession = creatDBSessionInfo();
         assertThat(sessionInfo.getID(), equalTo(expectedSession.getID()));
-        assertThat(sessionInfo.getDBVersion(), equalTo(expectedSession.getDBVersion()));
         assertThat(sessionInfo.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
         assertThat(sessionInfo.getDialectName(), samePropertyValuesAs(expectedSession.getDialectName()));
-        assertThat(sessionInfo.getConnectionParameter(), samePropertyValuesAs(expectedSession.getConnectionParameter()));
+        assertThat(sessionInfo.getConnectionParameters(),
+            samePropertyValuesAs(expectedSession.getConnectionParameters()));
         assertThat(sessionInfo.getAttributeValues(), is(equalTo(expectedSession.getAttributeValues())));
     }
 
     private DBSessionInformation creatDBSessionInfo() {
-        final DBDriverDefinition driverDefinition =
-            new DBDriverDefinition("test driver", new Version(2, 0, 0), "driver.class", DBType.H2, "driver description", Origin.CONFIG);
-        final DBConnectionProperties connProperties = new DBConnectionProperties("url", "user", "password");
-        return new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new Version(1, 0, 0), new DBSessionID("session_id"), driverDefinition,
-            connProperties, Collections.emptyMap());
+        final DBDriverDefinition driverDefinition = new DBDriverDefinition("test driver", new Version(2, 0, 0),
+            "driver.class", DBType.H2, "driver description", Origin.CONFIG);
+        final DBConnectionParameters connectionParameters = new DBConnectionParameters("url", "user", "password");
+        return new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new DBSessionID("session_id"),
+            driverDefinition, connectionParameters, Collections.emptyMap());
     }
 
 }

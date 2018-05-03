@@ -90,7 +90,7 @@ public class DBTableSelectorPanel extends JPanel {
 
     private DBMetadataTreeBrowserDialog m_dialog = null;
 
-    private boolean m_metaDataProviderUpdated = false;
+    private boolean m_metadataProviderUpdated = false;
 
     /**
      * Constructor for the table selector panel
@@ -152,7 +152,7 @@ public class DBTableSelectorPanel extends JPanel {
         selectedElementFilter.setSchema(m_schemaField.getText());
         selectedElementFilter.setTable(m_tableField.getText());
 
-        if (m_dialog == null || m_metaDataProviderUpdated || !m_dbMetadataProvider.getMetadata().isPresent()) {
+        if (m_dialog == null || m_metadataProviderUpdated || !m_dbMetadataProvider.getMetadata().isPresent()) {
             m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, dialogTitle,
                 selectionFilter, selectedElementFilter, m_executionMonitor);
             m_dialog.addWindowListener(new WindowAdapter() {
@@ -162,7 +162,7 @@ public class DBTableSelectorPanel extends JPanel {
                 }
             });
 
-            m_metaDataProviderUpdated = false;
+            m_metadataProviderUpdated = false;
         } else {
             m_dialog.switchToTreeUI();
         }
@@ -229,7 +229,7 @@ public class DBTableSelectorPanel extends JPanel {
             disableShowButton();
         } else {
             enableShowButton();
-            m_metaDataProviderUpdated = true;
+            m_metadataProviderUpdated = true;
         }
 
     }

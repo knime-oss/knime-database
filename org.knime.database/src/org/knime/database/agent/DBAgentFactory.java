@@ -48,18 +48,33 @@
  */
 package org.knime.database.agent;
 
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+
 /**
+ * Factory that produces agent instances.
  *
  * @author Viktor Buria, KNIME
  */
-public interface DBAgentFactory extends DBAgentID {
+public interface DBAgentFactory {
+    /**
+     * Produces a new agent instance.
+     *
+     * @param <T> the interface type of the agent to be created.
+     * @param parameters the {@link DBAgentFactoryParameters} controlling the production.
+     * @return an agent instance of type {@code T}.
+     */
+    <T> T createAgent(DBAgentFactoryParameters<T> parameters);
 
     /**
-     * Factory method for the {@link DBAgent} instantiating
+     * Gets the {@linkplain Attribute attribute} definitions of the agent of the argument type.
      *
-     * @param agentParameters {@link DBAgentParameters}.
-     * @return {@link DBAgent} instance.
+     * @param agentType the type of the agent whose attribute definitions to get.
+     * @return an {@link AttributeCollection} with the {@linkplain Attribute attributes} of the agent of type
+     *         {@code agentType}. The returned attribute definition collection is empty if the agent has no attributes,
+     *         or this factory cannot find any attributes for the agent.
      */
-    DBAgent createAgent(DBAgentParameters agentParameters);
-
+    default AttributeCollection getAttributes(final Class<?> agentType) {
+        return AttributeCollection.empty();
+    }
 }

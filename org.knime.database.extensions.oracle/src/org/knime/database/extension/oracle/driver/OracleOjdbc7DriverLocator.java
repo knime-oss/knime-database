@@ -19,9 +19,9 @@
 package org.knime.database.extension.oracle.driver;
 
 /**
- * ojdbc7 Oracle driver locator
+ * ojdbc7 Oracle driver locator.
  *
- * @author Viktor Buria, KNIME AG, Zurich, Switzerland
+ * @author Viktor Buria
  */
 public class OracleOjdbc7DriverLocator extends AbstractOracleDriverLocator {
 

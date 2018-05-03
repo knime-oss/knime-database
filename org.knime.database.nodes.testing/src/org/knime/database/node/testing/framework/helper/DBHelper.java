@@ -29,9 +29,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 
-import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
@@ -43,9 +42,9 @@ import org.knime.database.session.impl.DBSessionCache;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 
 /**
- * H2 Database helper class to support Node Model testing
+ * H2 Database helper class to support Node Model testing.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public final class DBHelper {
@@ -77,7 +76,8 @@ public final class DBHelper {
         }
     }
 
-    public static synchronized <R> R executeQuery(final String sql, final ResultSetFunction<R> function) throws SQLException {
+    public static synchronized <R> R executeQuery(final String sql, final ResultSetFunction<R> function)
+        throws SQLException {
         Objects.requireNonNull(sql, "sql string must not be empty");
         try (Statement statement = getConnection().createStatement(); ResultSet rs = statement.executeQuery(sql)) {
             return function.apply(rs);
@@ -101,9 +101,10 @@ public final class DBHelper {
     }
 
     public static synchronized Boolean hasDbTable(final String name) throws SQLException {
-        return executeQuery(String.format("SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE UPPER(TABLE_NAME) like '%s'", name.toUpperCase()), rs -> {
-            return Boolean.valueOf(rs.next());
-        });
+        return executeQuery(String.format("SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE UPPER(TABLE_NAME) like '%s'",
+            name.toUpperCase()), rs -> {
+                return Boolean.valueOf(rs.next());
+            });
     }
 
     /**
@@ -122,9 +123,9 @@ public final class DBHelper {
 
     private static synchronized void registerDBSession(final DBSessionID sessionId, final String jdbcUrl) {
         final DBDriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
-        final DBConnectionProperties connProperties = new DBConnectionProperties(jdbcUrl, "", "");
-        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new Version(1, 0, 0), sessionId,
-            driverDefinition, connProperties, Collections.emptyMap());
+        final DBConnectionParameters connectionParameters = new DBConnectionParameters(jdbcUrl, "", "");
+        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT,
+            sessionId, driverDefinition, connectionParameters, Collections.emptyMap());
 
         DBSessionCache.getInstance().getOrCreate(sessionInfo);
     }

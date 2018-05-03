@@ -51,24 +51,29 @@ package org.knime.database.dialect;
 import java.util.Objects;
 
 /**
- * Class to represent a column in database
+ * Class to represent a column in database.
  *
- * @author Budi Yanto, KNIME.com
- * @since 3.3
+ * @author Mor Kalla
  */
 public class DBColumn {
 
-    /** Name of the column **/
+    /**
+     * Name of the column.
+     **/
     private String m_name;
 
-    /** SQL data type of the column **/
+    /**
+     * SQL data type of the column.
+     **/
     private String m_type;
 
-    /** Attribute to indicate whether the column can have null value or not **/
+    /**
+     * Attribute to indicate whether the column can have null value or not.
+     **/
     private boolean m_notNull;
 
     /**
-     * Creates a new instance of DBColumn
+     * Creates a new instance of DBColumn.
      *
      * @param name name of the column
      * @param type SQL data type of the column
@@ -81,7 +86,7 @@ public class DBColumn {
     }
 
     /**
-     * Returns the name of the column
+     * Returns the name of the column.
      *
      * @return the name
      */
@@ -90,7 +95,7 @@ public class DBColumn {
     }
 
     /**
-     * Sets the name of the column
+     * Sets the name of the column.
      *
      * @param name the name to set
      */
@@ -99,7 +104,7 @@ public class DBColumn {
     }
 
     /**
-     * Returns the SQL data type of the column
+     * Returns the SQL data type of the column.
      *
      * @return the SQL data type
      */
@@ -108,7 +113,7 @@ public class DBColumn {
     }
 
     /**
-     * Sets the SQL data type of the column
+     * Sets the SQL data type of the column.
      *
      * @param type the SQL data type to set
      */
@@ -117,7 +122,7 @@ public class DBColumn {
     }
 
     /**
-     * Returns true if the column cannot have null value, otherwise returns false
+     * Returns true if the column cannot have null value, otherwise returns false.
      *
      * @return true if the column cannot have null value, otherwise false
      */
@@ -126,7 +131,7 @@ public class DBColumn {
     }
 
     /**
-     * Sets to true if the column cannot have null value, otherwise sets to false
+     * Sets to true if the column cannot have null value, otherwise sets to false.
      *
      * @param notNull true if the column cannot have null value, otherwise false
      */

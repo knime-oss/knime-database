@@ -26,6 +26,7 @@ import java.util.Set;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
+import org.knime.database.DBTypes;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
@@ -45,11 +46,6 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
      * The name of attribute to create an executable extension.
      */
     private static final String ATTRIBUTE_EXECUTABLE = "factory";
-
-    /**
-     * The name of attribute to provide a comma separated list of supported DBTypes
-     */
-    private static final String ATTRIBUTE_DB_TYPES = "dbTypes";
 
     /**
      * The name of the extension point that is used to read available aggregation functions.
@@ -81,7 +77,7 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
 
     private void handleExtension(final DBAggregationFunctionFactory functionFactory,
         final IConfigurationElement config) {
-        registerExtension(functionFactory, DBType.parseDBTypesString(config.getAttribute(ATTRIBUTE_DB_TYPES)));
+        registerExtension(functionFactory, DBTypes.parseDBTypesAttribute(config));
     }
 
     private void registerExtension(final DBAggregationFunctionFactory functionFactory, final Set<DBType> dbTypes) {

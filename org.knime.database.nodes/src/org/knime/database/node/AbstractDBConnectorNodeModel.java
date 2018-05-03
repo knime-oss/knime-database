@@ -67,52 +67,41 @@ import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DBSessionCache;
 
 /**
- * Abstract class that all db connector nodes should implement.
+ * Abstract class that all database connector nodes should implement.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
 
     private static final DBSessionID DUMMY_SESSION_ID = new DBSessionID();
+
     private static final DBSessionInternalsSerializer DB_SESSION_SERIALIZER = new DBSessionInternalsSerializer();
 
     private DBSessionInformation m_sessionInfo;
 
     /**
-     * Constructor.
+     * Constructs an {@link AbstractDBConnectorNodeModel}. Available for subclasses.
      */
     protected AbstractDBConnectorNodeModel() {
         super(new PortType[]{}, new PortType[]{DBSessionPortObject.TYPE});
     }
 
     /**
-     * @return {@link DBSessionInformation}
-     * @throws InvalidSettingsException when data are invalid to create {@link DBSessionInformation}
+     * Creates the description of the session to be created and registered.
+     *
+     * @return the {@link DBSessionInformation} describing the session to be created and registered.
+     * @throws InvalidSettingsException if {@link DBSessionInformation} creation is not possible because of invalid
+     *             settings.
      */
     protected abstract DBSessionInformation createSessionInfo() throws InvalidSettingsException;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        return new PortObjectSpec[] {new DBSessionPortObjectSpec(DUMMY_SESSION_ID)};
+        return new PortObjectSpec[]{new DBSessionPortObjectSpec(DUMMY_SESSION_ID)};
     }
 
-    //    /**
-    //     * @return {@link DBSessionInformation} of the db session that this node will create
-    //     * @throws InvalidSettingsException if the settings are invalid
-    //     */
-    //    protected abstract DBSessionInformation configure() throws InvalidSettingsException;
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        //        m_sessionInfo = execute(exec);
-        //        cacheSession();
-        //        return new PortObject[] {new DBSessionPortObject(m_sessionInfo.getID())};
         if (m_sessionInfo == null) {
             m_sessionInfo = createSessionInfo();
         }
@@ -120,16 +109,6 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
         return new PortObject[]{new DBSessionPortObject(sessionID)};
     }
 
-    //    /**
-    //     * @param exec {@link ExecutionContext}
-    //     * @return {@link DBSessionInformation} to use in subsequent nodes
-    //     * @throws Exception if an exception occurs
-    //     */
-    //    protected abstract DBSessionInformation execute(final ExecutionContext exec) throws Exception;
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected final void resetInternal() {
         destroySession();
@@ -150,23 +129,22 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
         registerSession();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected final void onDispose() {
         destroySession();
     }
 
     /**
-     * @return {@link DBSessionID}
+     * Creates and registers the session.
+     *
+     * @return the {@link DBSessionID} that identifies the registered session.
      */
     protected DBSessionID registerSession() {
         Objects.requireNonNull(m_sessionInfo, "m_sessionInfo must not be null");
-        final DBSession dbSession = DBSessionCache.getInstance().getOrCreate(m_sessionInfo);
-        dbSession.validate();
+        final DBSession session = DBSessionCache.getInstance().getOrCreate(m_sessionInfo);
+        session.validate();
 
-        return dbSession.getID();
+        return session.getID();
     }
 
     private void destroySession() {

@@ -73,6 +73,9 @@ public class AttributeValueRepository implements Serializable {
 
         private final List<Map<String, ? extends Serializable>> m_mappings = new ArrayList<>();
 
+        /**
+         * Constructs a {@link Builder}.
+         */
         Builder() {
             // Controls visibility.
         }
@@ -87,19 +90,39 @@ public class AttributeValueRepository implements Serializable {
         }
 
         /**
-         * Adds {@linkplain AttributeCollection collections of attributes} to this
-         * {@link AttributeValueRepository.Builder}.
+         * Adds a {@linkplain AttributeCollection collection of attribute definitions} to this
+         * {@link AttributeValueRepository.Builder}. Values for {@link Attribute} objects with
+         * {@linkplain Attribute#getId() IDs} not in any of the added collections will not be retrievable.
          *
-         * @param attributeCollections the {@linkplain AttributeCollection collections of attributes} whose values to
-         *            contain. Values for {@link Attribute} object with {@linkplain Attribute#getId() IDs} not in these
-         *            collections will not be retrievable.
+         * @param attributeCollection the {@linkplain AttributeCollection collection of attribute definitions} to add.
          * @return this object.
          */
-        public Builder withAttributeCollections(final AttributeCollection... attributeCollections) {
+        public Builder withAttributeCollection(final AttributeCollection attributeCollection) {
+            if (attributeCollection != null) {
+                m_attributeCollections.add(attributeCollection);
+            }
+            return this;
+        }
+
+        /**
+         * Adds at least two {@linkplain AttributeCollection collections of attribute definitions} to this
+         * {@link AttributeValueRepository.Builder}. Values for {@link Attribute} objects with
+         * {@linkplain Attribute#getId() IDs} not in any of the added collections will not be retrievable.
+         *
+         * @param firstAttributeCollection the 1<sup>st</sup> {@linkplain AttributeCollection collections of attribute
+         *            definitions} to add.
+         * @param secondAttributeCollection the 2<sup>nd</sup> {@linkplain AttributeCollection collections of attribute
+         *            definitions} to add.
+         * @param attributeCollections additional {@linkplain AttributeCollection collections of attribute definitions}
+         *            to add.
+         * @return this object.
+         */
+        public Builder withAttributeCollections(final AttributeCollection firstAttributeCollection,
+            final AttributeCollection secondAttributeCollection, final AttributeCollection... attributeCollections) {
+            withAttributeCollection(firstAttributeCollection);
+            withAttributeCollection(secondAttributeCollection);
             for (final AttributeCollection attributeCollection : attributeCollections) {
-                if (attributeCollection != null) {
-                    m_attributeCollections.add(attributeCollection);
-                }
+                withAttributeCollection(attributeCollection);
             }
             return this;
         }
@@ -121,10 +144,21 @@ public class AttributeValueRepository implements Serializable {
             return this;
         }
 
+        /**
+         * Gets the collections of {@linkplain AttributeCollection attribute definitions} this {@link Builder} currently
+         * contains.
+         *
+         * @return a {@link List} of {@link AttributeCollection} objects.
+         */
         List<AttributeCollection> getAttributeCollections() {
             return m_attributeCollections;
         }
 
+        /**
+         * Gets the <em>raw</em> attribute value mapping of this {@link Builder}.
+         *
+         * @return a {@link Map} that contains the values assigned to {@link String} IDs.
+         */
         List<Map<String, ? extends Serializable>> getMappings() {
             return m_mappings;
         }
@@ -149,6 +183,11 @@ public class AttributeValueRepository implements Serializable {
 
     private final Map<String, Serializable> m_convertedValues;
 
+    /**
+     * Constructs an {@link AttributeValueRepository}.
+     *
+     * @param builder the builder that contains the definitions and values to construct the new instance with.
+     */
     AttributeValueRepository(final Builder builder) {
         final List<AttributeCollection> attributeCollections = builder.getAttributeCollections();
         final List<Map<String, ? extends Serializable>> mappings = builder.getMappings();
@@ -176,6 +215,7 @@ public class AttributeValueRepository implements Serializable {
      * Gets either the overridden value of a {@link Attribute} or its {@linkplain Attribute#getDefaultValue() default}
      * value.
      *
+     * @param <T> the type of of the attribute value.
      * @param attribute the {@link Attribute} whose overridden or {@linkplain Attribute#getDefaultValue() default} value
      *            to get.
      * @return the overridden or {@linkplain Attribute#getDefaultValue() default} value of {@code attribute}.

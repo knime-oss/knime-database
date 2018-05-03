@@ -60,7 +60,6 @@ import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.node.component.sqleditor.AbstractToolFrame;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.component.sqleditor.fragment.DBColumnFragment;
@@ -136,11 +135,10 @@ public class QueryToolFrame extends AbstractToolFrame {
      * Sets the {@code DBSQLDialect} and the {@code DBSQLDialectParameters} objects.
      *
      * @param dialect the {@link DBSQLDialect}
-     * @param dialectParameters the {@link DBSQLDialectParameters}
      */
-    public void setSQLDialect(final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters) {
-        m_metadataBrowser.setSQLDialect(dialect, dialectParameters);
-        m_columns.setSQLDialect(dialect, dialectParameters);
+    public void setSQLDialect(final DBSQLDialect dialect) {
+        m_metadataBrowser.setSQLDialect(dialect);
+        m_columns.setSQLDialect(dialect);
     }
 
     /**

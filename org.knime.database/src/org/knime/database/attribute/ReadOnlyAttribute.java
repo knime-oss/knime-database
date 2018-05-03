@@ -243,6 +243,13 @@ public abstract class ReadOnlyAttribute<T extends Serializable, S extends ReadOn
         return value != null;
     }
 
+    /**
+     * Validates the argument value.
+     *
+     * @param value the value to validate.
+     * @return {@code true} iff {@code value} is valid for this {@link ReadOnlyAttribute} according to both the
+     *         inheritable and supplied predicates.
+     */
     final boolean validateValue(final T value) {
         return validate(value) && m_validationPredicate.test(value);
     }

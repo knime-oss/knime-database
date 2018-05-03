@@ -59,8 +59,8 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
-import org.knime.database.agent.structuremanipulator.DropTableParameters;
+import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.util.PortSpecHelper;
 import org.knime.database.port.DBSessionPortObject;
@@ -103,8 +103,8 @@ public class DBDropTableNodeModel extends DBNodeModel {
         exec.setMessage("Droping table");
 
         final DBSessionPortObject dbSpec = (DBSessionPortObject)inObjects[0];
-        final DBSession dbSession = dbSpec.getDBSession();
-        final DBStructureManipulator structureManipulator = dbSession.getAgent().getDBStructureManipulator();
+        final DBSession session = dbSpec.getDBSession();
+        final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
         final DefaultDBTable tableName =
             new DefaultDBTable(m_config.getTableName().getTable(), m_config.getTableName().getSchema());

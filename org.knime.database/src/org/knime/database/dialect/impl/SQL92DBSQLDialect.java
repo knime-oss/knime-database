@@ -63,10 +63,8 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.util.Pair;
-import org.knime.database.DBType;
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.node.manipulation.sorter.SortOrder;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
@@ -75,9 +73,12 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBJoinFromClauseParameters;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.DBSortItem;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.dialect.SortOrder;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.dialect.impl.pivot.PivotColumnData;
 import org.knime.database.dialect.pivot.PivotParameters;
@@ -93,6 +94,34 @@ import org.knime.database.util.TriFunction;
  */
 public class SQL92DBSQLDialect
     implements DBSQLDialect, DBSQLDialect.DataDefinitionLanguage, DBSQLDialect.DataManipulationLanguage {
+    /**
+     * {@link DBSQLDialectFactory} that produces {@link SQL92DBSQLDialect} instances.
+     *
+     * @author Noemi Balassa
+     */
+    public static class Factory implements DBSQLDialectFactory {
+        @Override
+        public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
+            return new SQL92DBSQLDialect(
+                new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
+        }
+
+        @Override
+        public AttributeCollection getAttributes() {
+            return ATTRIBUTES;
+        }
+
+        @Override
+        public String getDescription() {
+            return DESCRIPTION;
+        }
+
+        @Override
+        public String getName() {
+            return NAME;
+        }
+    }
+
     /**
      * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
      * {@code CREATE TABLE} statements.
@@ -154,7 +183,9 @@ public class SQL92DBSQLDialect
     public static final Attribute<String> ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD;
 
     /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     * The {@link AttributeCollection} of this {@link DBSQLDialect}.
+     *
+     * @see Factory#getAttributes()
      */
     public static final AttributeCollection ATTRIBUTES;
 
@@ -178,9 +209,9 @@ public class SQL92DBSQLDialect
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING = builder.add(Accessibility.EDITABLE,
-            "knime.db.dialect.sql.delimiter.identifier.closing", "\"", "Closing identifier delimiter", null);
+            "knime.db.dialect.sql.delimiter.identifier.closing", "\"", "Identifier delimiter (closing)", null);
         ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING = builder.add(Accessibility.EDITABLE,
-            "knime.db.dialect.sql.delimiter.identifier.opening", "\"", "Opening identifier delimiter", null);
+            "knime.db.dialect.sql.delimiter.identifier.opening", "\"", "Identifier delimiter (opening)", null);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.EDITABLE,
             "knime.db.dialect.sql.create_table.if_not_exists", "", "CREATE TABLE \"if not exists\" syntax",
             "The syntax for the table creation statement condition \"if not exists\"."
@@ -198,105 +229,76 @@ public class SQL92DBSQLDialect
     }
 
     /**
-     * The singleton {@link SQL92DBSQLDialect} instance.
+     * The {@linkplain #getDescription() description} of the {@link SQL92DBSQLDialect} instances.
+     *
+     * @see DBSQLDialectFactory#getDescription()
+     * @see SQL92DBSQLDialect.Factory#getDescription()
      */
-    private static final SQL92DBSQLDialect INSTANCE = new SQL92DBSQLDialect();
+    static final String DESCRIPTION = "SQL-92 dialect";
 
     /**
-     * Gets the singleton {@link SQL92DBSQLDialect} instance.
+     * The {@linkplain #getName() name} of the {@link SQL92DBSQLDialect} instances.
      *
-     * @return the only instance of {@link SQL92DBSQLDialect}.
+     * @see DBSQLDialectFactory#getName()
+     * @see SQL92DBSQLDialect.Factory#getName()
      */
-    public static DBSQLDialect getInstance() {
-        return INSTANCE;
-    }
+    public static final String NAME = "sql92";
+
+    /**
+     * The parameters that control statement creation.
+     * <p>
+     * <strong>DO NOT</strong> use this field directly. Call {@link #getDialectParameters()}.
+     * </p>
+     */
+    private final DBSQLDialectParameters m_parameters;
 
     /**
      * Constructs a {@link SQL92DBSQLDialect} object.
+     *
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    protected SQL92DBSQLDialect() {
-        // Only for limiting visibility.
+    protected SQL92DBSQLDialect(final DBSQLDialectParameters dialectParameters) {
+        m_parameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public String createFullName(final DBSchemaObject schemaObject, final DBSQLDialectParameters dialectParameters) {
-        return createFullName(Objects.requireNonNull(schemaObject, "table").getSchemaName(), schemaObject.getName(),
-            dialectParameters);
+    public String createFullName(final DBSchemaObject schemaObject) {
+        return createFullName(Objects.requireNonNull(schemaObject, "table").getSchemaName(), schemaObject.getName());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public String createFullName(final String schema, final String name,
-        final DBSQLDialectParameters dialectParameters) {
+    public String createFullName(final String schema, final String name) {
         if (StringUtils.isBlank(Objects.requireNonNull(name, "name"))) {
             throw new IllegalArgumentException("name must not be " + (name.isEmpty() ? "empty." : "whitespace only."));
         }
-        final String delimitedTableName = delimit(name, dialectParameters);
-        return StringUtils.isBlank(schema) ? delimitedTableName
-            : delimit(schema, dialectParameters) + '.' + delimitedTableName;
+        final String delimitedTableName = delimit(name);
+        return StringUtils.isBlank(schema) ? delimitedTableName : delimit(schema) + '.' + delimitedTableName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataDefinitionLanguage dataDefinition() {
         return this;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataManipulationLanguage dataManipulation() {
         return this;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
-        return "SQL-92 dialect";
+        return DESCRIPTION;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return "sql92";
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean supports(final DBType databaseType) {
-        return true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public AttributeCollection getAttributes() {
-        return ATTRIBUTES;
+        return NAME;
     }
 
     // Utility
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public String asColumn(final String expression, final String columnName,
-        final DBSQLDialectParameters dialectParameters) {
+    public String asColumn(final String expression, final String columnName) {
         if (StringUtils.isBlank(Objects.requireNonNull(expression, "expression"))) {
             throw new IllegalArgumentException(
                 "expression must not be " + (expression.isEmpty() ? "empty." : "whitespace only."));
@@ -305,17 +307,15 @@ public class SQL92DBSQLDialect
             throw new IllegalArgumentException(
                 "columnName must not be " + (columnName.isEmpty() ? "empty." : "whitespace only."));
         }
-        return expression + " AS " + delimit(columnName, dialectParameters);
+        return expression + " AS " + delimit(columnName);
     }
 
-    private StringBuilder asColumn(final StringBuilder buffer, final String columnName,
-        final DBSQLDialectParameters dialectParameters) {
-        return buffer.append(" AS ").append(delimit(columnName, dialectParameters));
+    private StringBuilder asColumn(final StringBuilder buffer, final String columnName) {
+        return buffer.append(" AS ").append(delimit(columnName));
     }
 
     @Override
-    public String asTable(final String expression, final String correlationName,
-        final DBSQLDialectParameters dialectParameters) {
+    public String asTable(final String expression, final String correlationName) {
         if (StringUtils.isBlank(Objects.requireNonNull(expression, "expression"))) {
             throw new IllegalArgumentException(
                 "expression must not be " + (expression.isEmpty() ? "empty." : "whitespace only."));
@@ -324,30 +324,31 @@ public class SQL92DBSQLDialect
             throw new IllegalArgumentException(
                 "correlationName must not be " + (correlationName.isEmpty() ? "empty." : "whitespace only."));
         }
-        final String keyword = dialectParameters.getAttributeValues().get(ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD);
+        final String keyword =
+            getDialectParameters().getAttributeValues().get(ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD);
         final int keywordLength = keyword.length();
         final StringBuilder buffer = new StringBuilder(
             expression.length() + (keywordLength > 0 ? keywordLength + 2 : 1) + correlationName.length())
                 .append(expression);
-        return asTable(buffer, keyword, correlationName, dialectParameters).toString();
+        return asTable(buffer, keyword, correlationName).toString();
     }
 
-    private StringBuilder asTable(final StringBuilder buffer, final String asKeyword, final String correlationName,
-        final DBSQLDialectParameters dialectParameters) {
+    private StringBuilder asTable(final StringBuilder buffer, final String asKeyword, final String correlationName) {
         final String keyword = asKeyword == null
-            ? dialectParameters.getAttributeValues().get(ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD) : asKeyword;
+            ? getDialectParameters().getAttributeValues().get(ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD) : asKeyword;
         if (!keyword.isEmpty()) {
             buffer.append(' ').append(keyword);
         }
-        return buffer.append(' ').append(delimit(correlationName, dialectParameters));
+        return buffer.append(' ').append(delimit(correlationName));
     }
 
     @Override
-    public String delimit(final String identifier, final DBSQLDialectParameters dialectParameters) {
+    public String delimit(final String identifier) {
         Objects.requireNonNull(identifier, "identifier");
         final String result;
-        if (dialectParameters.isIdentifierDelimitingEnabled()) {
-            result = dialectParameters.getOpeningDelimiter() + identifier + dialectParameters.getClosingDelimiter();
+        if (getDialectParameters().isIdentifierDelimitingEnabled()) {
+            result = getDialectParameters().getOpeningDelimiter() + identifier
+                + getDialectParameters().getClosingDelimiter();
         } else {
             result = identifier;
         }
@@ -355,48 +356,45 @@ public class SQL92DBSQLDialect
     }
 
     @Override
-    public String[] delimitArray(final String[] array, final DBSQLDialectParameters dialectParameters) {
-        return Arrays.stream(array).map(s -> delimit(s, dialectParameters)).toArray(String[]::new);
+    public String[] delimitArray(final String[] array) {
+        return Arrays.stream(array).map(s -> delimit(s)).toArray(String[]::new);
     }
 
     @Override
-    public String delimitTable(final DefaultDBTable table, final DBSQLDialectParameters dialectParameters) {
+    public String delimitTable(final DefaultDBTable table) {
         final String schema = table.getSchemaName();
-        final String delimitedSchema = schema == null ? "" : delimit(schema, dialectParameters);
-        final String delimitedTable = delimit(table.getName(), dialectParameters);
+        final String delimitedSchema = schema == null ? "" : delimit(schema);
+        final String delimitedTable = delimit(table.getName());
         return Stream.of(delimitedSchema, delimitedTable).filter(s -> !s.isEmpty()).collect(Collectors.joining("."));
     }
 
     @Override
-    public String columnAs(final DefaultDBTable table, final String column, final String expression,
-        final DBSQLDialectParameters dialectParameters) {
-        return delimitTable(table, dialectParameters) + "." + delimit(column, dialectParameters) + " AS "
-            + delimit(expression, dialectParameters);
+    public String columnAs(final DefaultDBTable table, final String column, final String expression) {
+        return delimitTable(table) + "." + delimit(column) + " AS " + delimit(expression);
 
     }
 
     @Override
-    public String enrichTempTableName(final String tempTable, final DBSQLDialectParameters dialectParameters) {
+    public String enrichTempTableName(final String tempTable) {
         return tempTable;
     }
 
     @Override
-    public String getTempTableName(final DBSQLDialectParameters dialectParameters) {
+    public String getTempTableName() {
         return "tempTable_" + ThreadLocalRandom.current().nextLong(Long.MAX_VALUE);
     }
 
     // DDL
 
     @Override
-    public SQLQuery getCreateTableStatement(final CreateTableParameters parameters,
-        final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery getCreateTableStatement(final CreateTableParameters parameters) {
         final StringBuilder builder = new StringBuilder();
-        appendTableDefinitionStart(builder, parameters, dialectParameters);
+        appendTableDefinitionStart(builder, parameters);
         builder.append(" (");
-        appendColumnDefinitions(builder, parameters, dialectParameters);
+        appendColumnDefinitions(builder, parameters);
         if (parameters.getUniqueConstraints().length > 0) {
             builder.append(", ");
-            appendConstraintDefinitions(builder, parameters, dialectParameters);
+            appendConstraintDefinitions(builder, parameters);
         }
         builder.append(')');
         if (!StringUtils.isBlank(parameters.getAdditionalSQLStatement())) {
@@ -405,12 +403,8 @@ public class SQL92DBSQLDialect
         return new SQLQuery(builder.toString());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
         // Not part of the standard.
         throw new UnsupportedOperationException("CREATE TABLE AS SELECT is not part of the SQL-92 syntax.");
     }
@@ -425,14 +419,12 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
-        final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // Not supported at entry level.
-        if (!dialectParameters.getAttributeValues().get(ATTRIBUTE_CAPABILITY_DROP_TABLE)) {
+        if (!getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_DROP_TABLE)) {
             throw new UnsupportedOperationException("DROP TABLE is not part of the language.");
         }
-        final StringBuilder statement =
-            new StringBuilder("DROP TABLE ").append(createFullName(schemaObject, dialectParameters));
+        final StringBuilder statement = new StringBuilder("DROP TABLE ").append(createFullName(schemaObject));
         if (cascade) {
             statement.append(" CASCADE");
         }
@@ -440,6 +432,7 @@ public class SQL92DBSQLDialect
     }
 
     /**
+     * Appends the start of a table definition to the statement.
      * <p>
      * Database Language SQL (ISO/IEC 9075:1992)
      * </p>
@@ -449,33 +442,31 @@ public class SQL92DBSQLDialect
      *
      * @param statement the {@link StringBuilder} containing the statement to append to.
      * @param parameters the parameters controlling the {@code CREATE TABLE} statement creation.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    protected void appendTableDefinitionStart(final StringBuilder statement, final CreateTableParameters parameters,
-        final DBSQLDialectParameters dialectParameters) {
+    protected void appendTableDefinitionStart(final StringBuilder statement, final CreateTableParameters parameters) {
         statement.append("CREATE ");
         final DBSchemaObject schemaObject = parameters.getTableName();
         final String tableName;
         if (parameters.isTemporary()) {
             // Temporary table not supported below full level.
             final String temporary =
-                dialectParameters.getAttributeValues().get(ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY);
+                getDialectParameters().getAttributeValues().get(ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY);
             if (!temporary.isEmpty()) {
                 statement.append(temporary).append(' ');
             }
-            tableName = enrichTempTableName(schemaObject.getName(), dialectParameters);
+            tableName = enrichTempTableName(schemaObject.getName());
         } else {
             tableName = schemaObject.getName();
         }
         statement.append("TABLE ");
         if (parameters.isIfNotExists()) {
             final String ifNotExists =
-                dialectParameters.getAttributeValues().get(ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS);
+                getDialectParameters().getAttributeValues().get(ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS);
             if (StringUtils.isNotBlank(ifNotExists)) {
                 statement.append(ifNotExists).append(' ');
             }
         }
-        statement.append(createFullName(schemaObject.getSchemaName(), tableName, dialectParameters));
+        statement.append(createFullName(schemaObject.getSchemaName(), tableName));
     }
 
     /**
@@ -483,10 +474,8 @@ public class SQL92DBSQLDialect
      *
      * @param statement the {@link StringBuilder} containing the statement to append to.
      * @param parameters the parameters controlling the {@code CREATE TABLE} statement creation.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    protected void appendColumnDefinitions(final StringBuilder statement, final CreateTableParameters parameters,
-        final DBSQLDialectParameters dialectParameters) {
+    protected void appendColumnDefinitions(final StringBuilder statement, final CreateTableParameters parameters) {
         boolean separate = false;
         for (final DBColumn column : parameters.getColumns()) {
             if (separate) {
@@ -494,7 +483,7 @@ public class SQL92DBSQLDialect
             } else {
                 separate = true;
             }
-            statement.append(delimit(column.getName(), dialectParameters)).append(' ').append(column.getType());
+            statement.append(delimit(column.getName())).append(' ').append(column.getType());
             if (column.isNotNull()) {
                 statement.append(" NOT NULL");
             }
@@ -512,10 +501,8 @@ public class SQL92DBSQLDialect
      *
      * @param statement the {@link StringBuilder} containing the statement to append to.
      * @param parameters the parameters controlling the {@code CREATE TABLE} statement creation.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    protected void appendConstraintDefinitions(final StringBuilder statement, final CreateTableParameters parameters,
-        final DBSQLDialectParameters dialectParameters) {
+    protected void appendConstraintDefinitions(final StringBuilder statement, final CreateTableParameters parameters) {
         boolean separateConstraints = false;
         for (DBUniqueConstraint key : parameters.getUniqueConstraints()) {
             if (separateConstraints) {
@@ -524,8 +511,9 @@ public class SQL92DBSQLDialect
                 separateConstraints = true;
             }
             // Constraint name can not be defined in Entry SQL.
-            if (dialectParameters.getAttributeValues().get(ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME)) {
-                statement.append("CONSTRAINT ").append(delimit(key.getName(), dialectParameters)).append(' ');
+            if (getDialectParameters().getAttributeValues()
+                .get(ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME)) {
+                statement.append("CONSTRAINT ").append(delimit(key.getName())).append(' ');
             }
             statement.append(key.isPrimaryKey() ? "PRIMARY KEY" : "UNIQUE").append(" (");
             boolean separateColumns = false;
@@ -535,7 +523,7 @@ public class SQL92DBSQLDialect
                 } else {
                     separateColumns = true;
                 }
-                statement.append(delimit(column.getName(), dialectParameters));
+                statement.append(delimit(column.getName()));
             }
             statement.append(')');
         }
@@ -551,53 +539,41 @@ public class SQL92DBSQLDialect
      * </p>
      */
     @Override
-    public SQLQuery createDeleteStatement(final DBSchemaObject schemaObject,
-        final DBSQLDialectParameters dialectParameters, final String... whereColumns) {
+    public SQLQuery createDeleteStatement(final DBSchemaObject schemaObject, final String... whereColumns) {
         Objects.requireNonNull(schemaObject, "schemaObject");
         Objects.requireNonNull(whereColumns, "whereColumns");
         // Intermediate (and entry) level SQL says the table in the from clause must not
         // be a table that is identified in a from clause of any search condition subquery.
         // No such constructs are used, so this method applies to all levels.
         final StringBuilder query =
-            new StringBuilder("DELETE FROM ").append(createFullName(schemaObject, dialectParameters)).append(" WHERE");
-        final String whereColumnString =
-            Arrays.stream(whereColumns).map(columnName -> delimit(columnName, dialectParameters).concat(" = ?"))
-                .collect(Collectors.joining(" AND "));
+            new StringBuilder("DELETE FROM ").append(createFullName(schemaObject)).append(" WHERE");
+        final String whereColumnString = Arrays.stream(whereColumns)
+            .map(columnName -> delimit(columnName).concat(" = ?")).collect(Collectors.joining(" AND "));
         query.append(whereColumnString);
         return new SQLQuery(query.toString());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery createCountFromQuery(final SQLQuery query, final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery("SELECT COUNT(1) FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters));
+    public SQLQuery createCountFromQuery(final SQLQuery query) {
+        return new SQLQuery("SELECT COUNT(1) FROM (" + query.getQuery() + ") " + getTempTableName());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery createStratifiedCountQuery(final SQLQuery query, final String column,
-        final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery createStratifiedCountQuery(final SQLQuery query, final String column) {
 
-        final String quatedClassName = delimit(column, dialectParameters);
-        final String tableName = getTempTableName(dialectParameters);
+        final String quatedClassName = delimit(column);
+        final String tableName = getTempTableName();
         return new SQLQuery("SELECT " + tableName + "." + quatedClassName + ", COUNT(1) FROM (" + query.getQuery()
             + ") " + tableName + " GROUP BY " + tableName + "." + quatedClassName);
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SQLQuery createStratifiedQuery(final SQLQuery query, final String column,
-        final Map<Object, Long> classValuesAndLimits, final DBSQLDialectParameters dialectParameters) {
+        final Map<Object, Long> classValuesAndLimits) {
 
-        final String tableName = getTempTableName(dialectParameters);
-        final String delimitedColumn = delimit(column, dialectParameters);
+        final String tableName = getTempTableName();
+        final String delimitedColumn = delimit(column);
 
         final StringBuilder resultQuery = new StringBuilder("SELECT * FROM (");
         int counter = 0;
@@ -610,7 +586,7 @@ public class SQL92DBSQLDialect
             final SQLQuery sql = new SQLQuery("SELECT * FROM (" + query + ") " + tableName + " WHERE " + tableName + "."
                 + delimitedColumn + valueEqulation);
 
-            SQLQuery limitQuery = randomRows(sql, valueToLimit, dialectParameters);
+            SQLQuery limitQuery = randomRows(sql, valueToLimit);
 
             resultQuery.append(limitQuery);
 
@@ -624,21 +600,14 @@ public class SQL92DBSQLDialect
         return new SQLQuery(resultQuery.toString());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery limitRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery(
-            "SELECT * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters) + " LIMIT " + count);
+    public SQLQuery limitRows(final SQLQuery query, final long count) {
+        return new SQLQuery("SELECT * FROM (" + query.getQuery() + ") " + getTempTableName() + " LIMIT " + count);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
-        return limitRows(query, count, dialectParameters);
+    public SQLQuery randomRows(final SQLQuery query, final long count) {
+        return limitRows(query, count);
     }
 
     /**
@@ -649,13 +618,12 @@ public class SQL92DBSQLDialect
      * </p>
      */
     @Override
-    public SQLQuery createDistinctSelectFromQuery(final SQLQuery query, final DBSQLDialectParameters dialectParameters,
-        final String... columns) {
+    public SQLQuery createDistinctSelectFromQuery(final SQLQuery query, final String... columns) {
         Objects.requireNonNull(query, "query");
         // Intermediate level limitations: A.1 6)
         // Entry level limitations: A.2 7)
         // Intermediate (and entry) level SQL does not support derived tables as table references.
-        if (!dialectParameters.getAttributeValues().get(ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE)) {
+        if (!getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE)) {
             throw new UnsupportedOperationException("The table reference cannot be a derived table.");
         }
         final int columnCount = Objects.requireNonNull(columns, "columns").length;
@@ -668,8 +636,7 @@ public class SQL92DBSQLDialect
                 throw new IllegalArgumentException("columns[" + index + "] must not be empty or whitespace only.");
             }
         }
-        final String columnNames =
-            Arrays.stream(columns).map(column -> delimit(column, dialectParameters)).collect(Collectors.joining(", "));
+        final String columnNames = Arrays.stream(columns).map(this::delimit).collect(Collectors.joining(", "));
         return new SQLQuery("SELECT DISTINCT " + columnNames + " FROM (" + query.getQuery() + ") T");
     }
 
@@ -687,30 +654,29 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLQuery createGroupByStatement(final GroupByParameters groupByParameters,
-        final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery createGroupByStatement(final GroupByParameters groupByParameters) {
         final String tableName = groupByParameters.getTableName().getName();
         final String query = groupByParameters.getQuery().getQuery();
         final List<String> groupByColumns = groupByParameters.getGroupByColumns();
         final List<Pair<String, DBAggregationFunction>> aggValues = groupByParameters.getAggregationValues();
 
-        final String groupByColumnString =
-            groupByColumns.stream().map(column -> delimit(column, dialectParameters)).collect(Collectors.joining(", "));
+        final String groupByColumnString = groupByColumns.stream().map(this::delimit).collect(Collectors.joining(", "));
 
         String countStarColumnString = "";
         if (groupByParameters.isAddCountStar()) {
-            countStarColumnString = asColumn("COUNT(*)", groupByParameters.getCountStarColumnName(), dialectParameters);
+            countStarColumnString = asColumn("COUNT(*)", groupByParameters.getCountStarColumnName());
         }
 
-        final String aggregationColumns = aggValues.stream().map(p -> createGroupByAggregationColumnName(tableName,
-            p.getFirst(), p.getSecond(), groupByParameters, dialectParameters)).collect(Collectors.joining(", "));
+        final String aggregationColumns = aggValues.stream()
+            .map(p -> createGroupByAggregationColumnName(tableName, p.getFirst(), p.getSecond(), groupByParameters))
+            .collect(Collectors.joining(", "));
 
         String columns = Stream.of(groupByColumnString, countStarColumnString, aggregationColumns)
             .filter(s -> !s.isEmpty()).collect(Collectors.joining(", "));
 
         StringBuilder builder =
             new StringBuilder("SELECT ").append(columns).append(" FROM (").append(query).append(')');
-        asTable(builder, null, tableName, dialectParameters);
+        asTable(builder, null, tableName);
         if (!groupByColumns.isEmpty()) {
             builder.append(" GROUP BY ");
             builder.append(groupByColumnString);
@@ -731,13 +697,13 @@ public class SQL92DBSQLDialect
     }
 
     @Override
-    public SQLPart orderBy(final DBSortItem[] sortItems, final DBSQLDialectParameters dialectParameters) {
+    public SQLPart orderBy(final DBSortItem[] sortItems) {
 
         final StringBuilder orderByClauseBuilder = new StringBuilder("ORDER BY ");
 
         for (int i = 0; i < sortItems.length; i++) {
             final DBSortItem item = sortItems[i];
-            orderByClauseBuilder.append(delimit(item.getColumnName(), dialectParameters));
+            orderByClauseBuilder.append(delimit(item.getColumnName()));
 
             if (item.getSortOrder() == SortOrder.DESCENDING) {
                 orderByClauseBuilder.append(" DESC");
@@ -752,8 +718,7 @@ public class SQL92DBSQLDialect
     }
 
     @Override
-    public SQLPart fromWithJoin(final DBJoinFromClauseParameters joinParameters,
-        final DBSQLDialectParameters dialectParameters) {
+    public SQLPart fromWithJoin(final DBJoinFromClauseParameters joinParameters) {
 
         final String leftTable = joinParameters.getLeftTable();
         final String rightTable = joinParameters.getRightTable();
@@ -765,19 +730,18 @@ public class SQL92DBSQLDialect
             + ") " + rightTable);
 
         if (joinParameters.getLeftJoinOnColumns().length > 0) {
-            final String joinPart = createJoinPart(joinParameters, dialectParameters, leftTable, rightTable);
+            final String joinPart = createJoinPart(joinParameters, leftTable, rightTable);
             queryBuilder.append(" ON " + joinPart);
         }
 
         return new SQLPart(queryBuilder.toString());
     }
 
-    private String createJoinPart(final DBJoinFromClauseParameters joinParameters,
-        final DBSQLDialectParameters dialectParameters, final String delimitedTableLeft,
+    private String createJoinPart(final DBJoinFromClauseParameters joinParameters, final String delimitedTableLeft,
         final String delimitedTableRight) {
 
-        final String[] delimitedLeftJoinOn = delimitArray(joinParameters.getLeftJoinOnColumns(), dialectParameters);
-        final String[] delimitedRightJoinOn = delimitArray(joinParameters.getRightJoinOnColumns(), dialectParameters);
+        final String[] delimitedLeftJoinOn = delimitArray(joinParameters.getLeftJoinOnColumns());
+        final String[] delimitedRightJoinOn = delimitArray(joinParameters.getRightJoinOnColumns());
 
         StringBuilder joinPart = new StringBuilder();
 
@@ -802,48 +766,42 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLQuery createInsertStatement(final DBSchemaObject schemaObject,
-        final DBSQLDialectParameters dialectParameters, final String... columnNames) {
+    public SQLQuery createInsertStatement(final DBSchemaObject schemaObject, final String... columnNames) {
         // Intermediate level limitations: A.1 55)
         // Entry level limitations: A.2 63)
         // If the data types match, then this implementation requires only entry level support.
         final String wildcards = Arrays.stream(columnNames).map(v -> "?").collect(Collectors.joining(",", "(", ")"));
-        String columnNameString = Arrays.stream(columnNames).map(column -> delimit(column, dialectParameters))
-            .collect(Collectors.joining(", "));
-        return new SQLQuery("INSERT INTO " + createFullName(schemaObject, dialectParameters) + " (" + columnNameString
-            + ") VALUES " + wildcards);
+        String columnNameString = Arrays.stream(columnNames).map(this::delimit).collect(Collectors.joining(", "));
+        return new SQLQuery(
+            "INSERT INTO " + createFullName(schemaObject) + " (" + columnNameString + ") VALUES " + wildcards);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery createPivotStatement(final PivotParameters pivotParameters,
-        final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery createPivotStatement(final PivotParameters pivotParameters) {
         final SQLQuery query = pivotParameters.getQuery();
         final String queryString = query.getQuery();
         final List<String> groupByColumns = pivotParameters.getGroupByColumns();
         final Map<DataColumnSpec, Set<Object>> pivotElements = pivotParameters.getPivotElements();
         final List<Pair<String, DBAggregationFunction>> aggValues = pivotParameters.getAggregationValues();
-        final List<PivotColumnData> pivotColumnData = getPivotDataQueries(pivotElements, dialectParameters);
+        final List<PivotColumnData> pivotColumnData = getPivotDataQueries(pivotElements);
         final String outerSelectStatement;
         final StringBuilder innerStatement;
         final String outerGroupByStatement;
         // This needs could also be the result of the evaluation of conformance with the standard.
-        if (dialectParameters.getAttributeValues().get(ATTRIBUTE_CAPABILITY_EXPRESSION_CASE)) {
-            outerSelectStatement = createOuterSelectStatementForCasePivot(queryString, groupByColumns, pivotColumnData,
-                aggValues, dialectParameters);
+        if (getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_EXPRESSION_CASE)) {
+            outerSelectStatement =
+                createOuterSelectStatementForCasePivot(queryString, groupByColumns, pivotColumnData, aggValues);
             innerStatement = createInnerStatementForCasePivot(outerSelectStatement, queryString, groupByColumns,
-                pivotColumnData, aggValues, pivotParameters, dialectParameters);
-            outerGroupByStatement = createOuterSelectStatementForCasePivot(queryString, groupByColumns, pivotColumnData,
-                aggValues, dialectParameters);
-        } else {
-            outerSelectStatement = createOuterSelectStatement(queryString, groupByColumns, pivotColumnData, aggValues,
-                pivotParameters, dialectParameters);
-            innerStatement = createInnerStatement(queryString, groupByColumns, pivotColumnData, aggValues,
-                pivotParameters, dialectParameters);
+                pivotColumnData, aggValues, pivotParameters);
             outerGroupByStatement =
-                createOuterGroupByStatement(queryString, groupByColumns, pivotColumnData, aggValues, dialectParameters);
+                createOuterSelectStatementForCasePivot(queryString, groupByColumns, pivotColumnData, aggValues);
+        } else {
+            outerSelectStatement =
+                createOuterSelectStatement(queryString, groupByColumns, pivotColumnData, aggValues, pivotParameters);
+            innerStatement =
+                createInnerStatement(queryString, groupByColumns, pivotColumnData, aggValues, pivotParameters);
+            outerGroupByStatement =
+                createOuterGroupByStatement(queryString, groupByColumns, pivotColumnData, aggValues);
         }
         return new SQLQuery(getResultStatement(outerSelectStatement, innerStatement, outerGroupByStatement).toString());
     }
@@ -860,9 +818,8 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLQuery createSelectStatement(final String schema, final String name,
-        final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery("SELECT * FROM " + createFullName(schema, name, dialectParameters));
+    public SQLQuery createSelectStatement(final String schema, final String name) {
+        return new SQLQuery("SELECT * FROM " + createFullName(schema, name));
     }
 
     /**
@@ -877,27 +834,26 @@ public class SQL92DBSQLDialect
      */
     @Override
     public SQLQuery createUpdateStatement(final DBSchemaObject schemaObject, final String[] setColumns,
-        final String[] whereColumns, final DBSQLDialectParameters dialectParameters) {
+        final String[] whereColumns) {
         // Intermediate level limitations: A.1 57)
         // Entry level limitations: A.2 65)
         // Because none of the values is a query from the updated table
         // then this implementation requires intermediate level support.
         // If the data types also match, then this implementation requires only entry level support.
-        final StringBuilder query =
-            new StringBuilder("UPDATE ").append(createFullName(schemaObject, dialectParameters)).append(" SET ")
-                .append(Arrays.stream(setColumns).map(columnName -> delimit(columnName, dialectParameters) + " = ?")
-                    .collect(Collectors.joining(",")))
-                .append(" WHERE ").append(Arrays.stream(whereColumns)
-                    .map(column -> delimit(column, dialectParameters) + " = ?").collect(Collectors.joining(" AND ")));
+        final StringBuilder query = new StringBuilder("UPDATE ").append(createFullName(schemaObject)).append(" SET ")
+            .append(Arrays.stream(setColumns).map(columnName -> delimit(columnName) + " = ?")
+                .collect(Collectors.joining(",")))
+            .append(" WHERE ").append(Arrays.stream(whereColumns).map(column -> delimit(column) + " = ?")
+                .collect(Collectors.joining(" AND ")));
         return new SQLQuery(query.toString());
     }
 
     @Override
     public SQLQuery[] createMergeStatement(final DBSchemaObject schemaObject, final String[] setColumns,
-        final String[] whereColumns, final DBSQLDialectParameters dialectParameters) {
+        final String[] whereColumns) {
         final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-        return new SQLQuery[]{createUpdateStatement(schemaObject, setColumns, whereColumns, dialectParameters),
-            createInsertStatement(schemaObject, dialectParameters, columns)};
+        return new SQLQuery[]{createUpdateStatement(schemaObject, setColumns, whereColumns),
+            createInsertStatement(schemaObject, columns)};
     }
 
     /**
@@ -915,16 +871,15 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLQuery forMetadataOnly(final SQLQuery sql, final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery forMetadataOnly(final SQLQuery sql) {
         // Intermediate (and entry) level SQL does not support derived tables as table references.
         // Intermediate level limitations: A.1 6)
         // Entry level limitations: A.2 7) 20)
-        if (!dialectParameters.getAttributeValues().get(ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE)) {
+        if (!getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE)) {
             throw new UnsupportedOperationException("The table reference cannot be a derived table.");
         }
-        return new SQLQuery("SELECT * FROM "
-            + asTable('(' + sql.getQuery() + ')', getTempTableName(dialectParameters), dialectParameters)
-            + " WHERE 1 = 0");
+        return new SQLQuery(
+            "SELECT * FROM " + asTable('(' + sql.getQuery() + ')', getTempTableName()) + " WHERE 1 = 0");
     }
 
     /**
@@ -942,20 +897,29 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLQuery getTableExistsStatement(final DBSchemaObject schemaObject,
-        final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery("SELECT 0 FROM " + createFullName(schemaObject, dialectParameters) + " WHERE 1 = 0");
+    public SQLQuery getTableExistsStatement(final DBSchemaObject schemaObject) {
+        return new SQLQuery("SELECT 0 FROM " + createFullName(schemaObject) + " WHERE 1 = 0");
+    }
+
+    /**
+     * Gets the session-specific parameters for this dialect.
+     *
+     * @return the {@link DBSQLDialectParameters} that contains the session-specific parameters for the this
+     *         {@link DBSQLDialect}.
+     */
+    protected DBSQLDialectParameters getDialectParameters() {
+        return m_parameters;
     }
 
     private StringBuilder createInnerStatement(final String query, final List<String> groupByColumnsList,
         final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues,
-        final PivotParameters pivotParameters, final DBSQLDialectParameters dialectParameters) {
+        final PivotParameters pivotParameters) {
 
         final StringBuilder aggregationValueBuilder = new StringBuilder();
         int idx = 1;
         for (Pair<String, DBAggregationFunction> entry : aggValues) {
             final String columnName = entry.getFirst();
-            final String sqlFragment = entry.getSecond().getSQLFragment("A", columnName, this, dialectParameters);
+            final String sqlFragment = entry.getSecond().getSQLFragment("A", columnName, this);
             aggregationValueBuilder.append(sqlFragment + " c" + idx + ", ");
             idx++;
         }
@@ -967,7 +931,7 @@ public class SQL92DBSQLDialect
 
         idx = 1;
         for (final String columnName : groupByColumnsList) {
-            final String quotedColumnName = delimit(columnName, dialectParameters);
+            final String quotedColumnName = delimit(columnName);
             columnsGroupBy.append(quotedColumnName + " g" + idx).append(", ");
             columnsGroupByOuterSelection.add("T." + quotedColumnName);
             columnsGroupByOperator.append(quotedColumnName).append(", ");
@@ -982,15 +946,14 @@ public class SQL92DBSQLDialect
             innerStatement.append(" LEFT JOIN ");
             innerStatement.append("(SELECT ").append(columnsGroupBy).append(aggregationValueBuilder).append(" FROM (")
                 .append(query).append(')');
-            asTable(innerStatement, null, "A", dialectParameters).append(" WHERE ")
-                .append(pivotData.getWhereClauseCondition());
+            asTable(innerStatement, null, "A").append(" WHERE ").append(pivotData.getWhereClauseCondition());
             if (columnsGroupByOperator.length() > 0) {
                 innerStatement.append(" GROUP BY ").append(columnsGroupByOperator);
             }
 
             innerStatement.append(')');
             final String identifier = "P_" + idx;
-            asTable(innerStatement, null, identifier, dialectParameters);
+            asTable(innerStatement, null, identifier);
             idx++;
             StringBuilder onStatement = new StringBuilder();
             for (int i = 1; i < columnsGroupByOuterSelection.size() + 1; i++) {
@@ -998,7 +961,7 @@ public class SQL92DBSQLDialect
                     onStatement.append(" AND ");
                 }
                 onStatement.append("(").append(columnsGroupByOuterSelection.get(i - 1)).append("=")
-                    .append(delimit(identifier, dialectParameters)).append(".g").append(i).append(")");
+                    .append(delimit(identifier)).append(".g").append(i).append(")");
             }
             if (onStatement.length() > 0) {
                 innerStatement.append(" ON ").append(onStatement);
@@ -1010,8 +973,7 @@ public class SQL92DBSQLDialect
 
     private StringBuilder createInnerStatementForCasePivot(final String outerSelectStatement, final String query,
         final List<String> groupByColumnsList, final List<PivotColumnData> pivotColumnDatas,
-        final List<Pair<String, DBAggregationFunction>> aggValues, final PivotParameters pivotParameters,
-        final DBSQLDialectParameters dialectParameters) {
+        final List<Pair<String, DBAggregationFunction>> aggValues, final PivotParameters pivotParameters) {
 
         final StringBuilder innerStatementBuilder = new StringBuilder();
         final boolean noGroupByColumns = outerSelectStatement.isEmpty();
@@ -1028,21 +990,20 @@ public class SQL92DBSQLDialect
                 } else {
                     separate = true;
                 }
-                caseStatement
-                    .append(aggMethod.getSQLFragment4SubQuery("T", "CASE WHEN " + pivotData.getWhereClauseCondition()
-                        + " THEN " + delimit(columnName, dialectParameters) + " END", this, dialectParameters));
+                caseStatement.append(aggMethod.getSQLFragment4SubQuery("T",
+                    "CASE WHEN " + pivotData.getWhereClauseCondition() + " THEN " + delimit(columnName) + " END",
+                    this));
                 caseStatement.append(" ");
-                caseStatement.append(
-                    delimit(columnNameCreator.apply(columnName, aggMethod, pivotData.getValues()), dialectParameters));
+                caseStatement.append(delimit(columnNameCreator.apply(columnName, aggMethod, pivotData.getValues())));
             }
             innerStatementBuilder.append(caseStatement);
         }
 
         final boolean noColumns = noGroupByColumns && innerStatementBuilder.length() == 0;
         if (noColumns) {
-            asColumn(innerStatementBuilder.append("NULL"), "NULL", dialectParameters);
+            asColumn(innerStatementBuilder.append("NULL"), "NULL");
         }
-        asTable(innerStatementBuilder.append(" FROM (").append(query).append(')'), null, "T", dialectParameters);
+        asTable(innerStatementBuilder.append(" FROM (").append(query).append(')'), null, "T");
         if (noColumns) {
             innerStatementBuilder.append(" WHERE 1 = 0");
         }
@@ -1050,15 +1011,14 @@ public class SQL92DBSQLDialect
     }
 
     private String createOuterGroupByStatement(final String query, final List<String> groupByColumnsList,
-        final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues,
-        final DBSQLDialectParameters dialectParameters) {
+        final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues) {
         StringBuilder outerGroupByStatement = new StringBuilder();
         for (String columnName : groupByColumnsList) {
-            final String quotedColumnName = "T." + delimit(columnName, dialectParameters);
+            final String quotedColumnName = "T." + delimit(columnName);
             outerGroupByStatement.append(quotedColumnName).append(", ");
         }
         for (int i = 1; i < pivotColumnDatas.size() + 1; i++) {
-            String identifier = delimit("P_" + i, dialectParameters);
+            String identifier = delimit("P_" + i);
             for (int j = 1; j < aggValues.size() + 1; j++) {
                 outerGroupByStatement.append(identifier).append(".c").append(j).append(", ");
             }
@@ -1069,16 +1029,16 @@ public class SQL92DBSQLDialect
 
     private String createOuterSelectStatement(final String query, final List<String> groupByColumnsList,
         final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues,
-        final PivotParameters pivotParameters, final DBSQLDialectParameters dialectParameters) {
-        String groupbyColumns = groupByColumnsList.stream()
-            .map(columnName -> "T." + delimit(columnName, dialectParameters)).collect(Collectors.joining(", "));
+        final PivotParameters pivotParameters) {
+        String groupbyColumns =
+            groupByColumnsList.stream().map(columnName -> "T." + delimit(columnName)).collect(Collectors.joining(", "));
         StringBuilder outerSelectStatement = new StringBuilder(groupbyColumns);
         final TriFunction<String, DBAggregationFunction, List<Object>, String> columnNameCreator =
             pivotParameters.getColumnNameCreator();
         int idx = 1;
         boolean separate = !groupbyColumns.isEmpty();
         for (PivotColumnData pivotColumnData : pivotColumnDatas) {
-            String identifier = delimit("P_" + idx, dialectParameters);
+            String identifier = delimit("P_" + idx);
             int j = 1;
             for (Pair<String, DBAggregationFunction> pair : aggValues) {
                 if (separate) {
@@ -1089,8 +1049,7 @@ public class SQL92DBSQLDialect
                 String pivotColName =
                     columnNameCreator.apply(pair.getFirst(), pair.getSecond(), pivotColumnData.getValues());
                 String columnIdentifier = identifier + ".c" + j;
-                outerSelectStatement.append(columnIdentifier).append(" ")
-                    .append(delimit(pivotColName, dialectParameters));
+                outerSelectStatement.append(columnIdentifier).append(" ").append(delimit(pivotColName));
                 j++;
             }
             idx++;
@@ -1098,9 +1057,9 @@ public class SQL92DBSQLDialect
 
         final boolean noColumns = outerSelectStatement.length() == 0;
         if (noColumns) {
-            asColumn(outerSelectStatement.append("NULL"), "NULL", dialectParameters);
+            asColumn(outerSelectStatement.append("NULL"), "NULL");
         }
-        asTable(outerSelectStatement.append(" FROM (").append(query).append(')'), null, "T", dialectParameters);
+        asTable(outerSelectStatement.append(" FROM (").append(query).append(')'), null, "T");
         if (noColumns) {
             outerSelectStatement.append(" WHERE 1 = 0");
         }
@@ -1108,19 +1067,17 @@ public class SQL92DBSQLDialect
     }
 
     private String createOuterSelectStatementForCasePivot(final String query, final List<String> groupByColumnsList,
-        final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues,
-        final DBSQLDialectParameters dialectParameters) {
-        final String delimitedQualifierPrefix = delimit("T", dialectParameters) + '.';
+        final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues) {
+        final String delimitedQualifierPrefix = delimit("T") + '.';
         final String outerSelectStatement = groupByColumnsList.stream()
-            .map(columnName -> delimitedQualifierPrefix.concat(delimit(columnName, dialectParameters)))
-            .collect(Collectors.joining(", "));
+            .map(columnName -> delimitedQualifierPrefix.concat(delimit(columnName))).collect(Collectors.joining(", "));
         return outerSelectStatement;
     }
 
     /**
-     * delete the last comma if any from the given parameter
+     * Deletes the last comma if any from the given parameter.
      *
-     * @param outerSelectStatement
+     * @param outerSelectStatement the statements from which to delete the trailing comma.
      */
     protected void deleteTheLastCommaFromStringBuilder(final StringBuilder outerSelectStatement) {
         final int newLength = outerSelectStatement.length() - 2;
@@ -1131,27 +1088,24 @@ public class SQL92DBSQLDialect
 
     /**
      * @param pivotElements Columns and corresponding elements used as pivot
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return A list of {@link PivotColumnData}s containing all combinations of values in pivot columns
      */
-    protected List<PivotColumnData> getPivotDataQueries(final Map<DataColumnSpec, Set<Object>> pivotElements,
-        final DBSQLDialectParameters dialectParameters) {
+    protected List<PivotColumnData> getPivotDataQueries(final Map<DataColumnSpec, Set<Object>> pivotElements) {
         List<DataColumnSpec> columnSpecs = new LinkedList<>(pivotElements.keySet());
         final List<PivotColumnData> pivotColumnDatas = new LinkedList<>();
-        getPivotColumnData(pivotElements, columnSpecs, null, null, pivotColumnDatas, dialectParameters);
+        getPivotColumnData(pivotElements, columnSpecs, null, null, pivotColumnDatas);
         return pivotColumnDatas;
     }
 
     private String createGroupByAggregationColumnName(final String tableName, final String origName,
-        final DBAggregationFunction function, final GroupByParameters groupByParameters,
-        final DBSQLDialectParameters dialectParameters) {
-        return asColumn(function.getSQLFragment(tableName, origName, this, dialectParameters),
-            groupByParameters.getColumnNameCreator().apply(origName, function), dialectParameters);
+        final DBAggregationFunction function, final GroupByParameters groupByParameters) {
+        return asColumn(function.getSQLFragment(tableName, origName, this),
+            groupByParameters.getColumnNameCreator().apply(origName, function));
     }
 
     private void getPivotColumnData(final Map<DataColumnSpec, Set<Object>> pivotElements,
         final List<DataColumnSpec> columnSpecs, final List<Object> parentVals, final List<DataColumnSpec> parentCols,
-        final List<PivotColumnData> pivotColumnDatas, final DBSQLDialectParameters dialectParameters) {
+        final List<PivotColumnData> pivotColumnDatas) {
 
         final DataColumnSpec rootColumn = columnSpecs.get(0);
         final LinkedList<DataColumnSpec> restColNames = new LinkedList<>(columnSpecs);
@@ -1166,9 +1120,9 @@ public class SQL92DBSQLDialect
             myVals.add(value);
             myCols.add(rootColumn);
             if (!restColNames.isEmpty()) {
-                getPivotColumnData(pivotElements, restColNames, myVals, myCols, pivotColumnDatas, dialectParameters);
+                getPivotColumnData(pivotElements, restColNames, myVals, myCols, pivotColumnDatas);
             } else {
-                pivotColumnDatas.add(new PivotColumnData(this, dialectParameters, myCols, myVals));
+                pivotColumnDatas.add(new PivotColumnData(this, myCols, myVals));
             }
         }
     }

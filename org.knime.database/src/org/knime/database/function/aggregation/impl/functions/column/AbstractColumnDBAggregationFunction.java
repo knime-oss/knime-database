@@ -55,7 +55,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
@@ -93,12 +92,9 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
      * @since 3.1
      */
     @Override
-    public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters) {
-        return getLabel() + "(" + dialect.delimit(tableName, dialectParameters) + "."
-            + dialect.delimit(columnName, dialectParameters) + ", "
-            + dialect.delimit(tableName, dialectParameters) + "."
-            + dialect.delimit(getSelectedColumnName(), dialectParameters) + getExtraFragment() + ")";
+    public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect) {
+        return getLabel() + "(" + dialect.delimit(tableName) + "." + dialect.delimit(columnName) + ", "
+            + dialect.delimit(tableName) + "." + dialect.delimit(getSelectedColumnName()) + getExtraFragment() + ")";
     }
 
     /**
@@ -107,10 +103,9 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
      * @since 3.1
      */
     @Override
-    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters) {
-        return getLabel() + "((" + subQuery + "), " + dialect.delimit(tableName, dialectParameters) + "."
-            + dialect.delimit(getSelectedColumnName(), dialectParameters) + getExtraFragment() + ")";
+    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
+        return getLabel() + "((" + subQuery + "), " + dialect.delimit(tableName) + "."
+            + dialect.delimit(getSelectedColumnName()) + getExtraFragment() + ")";
     }
 
     /**

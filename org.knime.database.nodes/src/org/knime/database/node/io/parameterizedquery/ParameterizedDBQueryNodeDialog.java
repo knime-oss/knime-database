@@ -70,7 +70,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -189,9 +189,8 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
                     final DBSession session = portObjectSpec.getDBSession();
                     final DBTableSpec dbSpec = portObjectSpec.getData().getDBTableSpec();
 
-                    final DBAgent agent = session.getAgent();
-                    m_toolFrame.setSQLDialect(agent.getDialect(), agent.getDialectParameters());
-                    m_toolFrame.setMetadataProvider(agent.getDBMetadataProvider());
+                    m_toolFrame.setSQLDialect(session.getDialect());
+                    m_toolFrame.setMetadataProvider(session.getAgent(DBMetadataProvider.class));
                     m_toolFrame.updateDBColumns(dbSpec);
 
                     m_completionResolver.setDBSession(session);

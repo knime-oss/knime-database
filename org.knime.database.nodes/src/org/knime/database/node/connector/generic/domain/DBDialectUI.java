@@ -50,16 +50,16 @@ package org.knime.database.node.connector.generic.domain;
 
 import java.util.Objects;
 
-import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectFactory;
 
 /**
- * A view of {@link DBSQLDialect} for the Node dialog's UI needs.
+ * A view of {@link DBSQLDialectFactory} for the Node dialog's UI needs.
  *
  * @author Viktor Buria, KNIME
  */
 public class DBDialectUI implements Comparable<DBDialectUI> {
 
-    private final DBSQLDialect m_dialect;
+    private final DBSQLDialectFactory m_dialectFactory;
 
     private final String m_name;
 
@@ -68,28 +68,28 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
     /**
      * Constructor
      *
-     * @param dialect the {@link DBSQLDialect} object
+     * @param dialectFactory the {@link DBSQLDialectFactory} object
      */
-    public DBDialectUI(final DBSQLDialect dialect) {
-        m_dialect = Objects.requireNonNull(dialect, "dialect");
-        m_name = Objects.requireNonNull(dialect.getName(), "dialect.name");
-        m_description = Objects.requireNonNull(dialect.getDescription(), "dialect.description");
+    public DBDialectUI(final DBSQLDialectFactory dialectFactory) {
+        m_dialectFactory = Objects.requireNonNull(dialectFactory, "dialectFactory");
+        m_name = Objects.requireNonNull(dialectFactory.getName(), "dialectFactory.name");
+        m_description = Objects.requireNonNull(dialectFactory.getDescription(), "dialectFactory.description");
     }
 
     /**
-     * Gets the {@link DBSQLDialect} this {@link DBDialectUI} represents.
+     * Gets the {@link DBSQLDialectFactory} this {@link DBDialectUI} represents.
      *
-     * @return a {@link DBSQLDialect} object.
+     * @return a {@link DBSQLDialectFactory} object.
      */
-    public DBSQLDialect getDialect() {
-        return m_dialect;
+    public DBSQLDialectFactory getDialectFactory() {
+        return m_dialectFactory;
     }
 
     /**
-     * Gets the {@linkplain DBSQLDialect#getName() name} of the {@link DBSQLDialect} this {@link DBDialectUI}
-     * represents.
+     * Gets the {@linkplain DBSQLDialectFactory#getName() name} of the {@link DBSQLDialectFactory} this
+     * {@link DBDialectUI} represents.
      *
-     * @return the {@link DBSQLDialect} {@linkplain DBSQLDialect#getName() name}.
+     * @return the {@link DBSQLDialectFactory} {@linkplain DBSQLDialectFactory#getName() name}.
      */
     public String getName() {
         return m_name;

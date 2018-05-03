@@ -66,10 +66,9 @@ import org.knime.database.session.DBSessionInformation;
 /**
  * {@link PortObject} implementation that contains {@link DBSessionInformation} to connect to a database.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public class DBSessionPortObject extends AbstractDBSessionPortObject implements PortObject {
-
     /**
      * Database port type.
      */
@@ -82,24 +81,18 @@ public class DBSessionPortObject extends AbstractDBSessionPortObject implements 
         PortTypeRegistry.getInstance().getPortType(DBSessionPortObject.class, true);
 
     /**
-     * A serializer for {@link DBSessionPortObject}s.
+     * A writer and loader of serialized {@link DBSessionPortObject} instances.
      *
-     * @author Tobias Koetter, KNIME
+     * @author Tobias Koetter
      * @noreference This class is not intended to be referenced by clients.
      */
     public static class Serializer extends PortObjectSerializer<DBSessionPortObject> {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public void savePortObject(final DBSessionPortObject portObject, final PortObjectZipOutputStream out,
             final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
             //nothing to save
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBSessionPortObject loadPortObject(final PortObjectZipInputStream in, final PortObjectSpec spec,
             final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
@@ -109,31 +102,25 @@ public class DBSessionPortObject extends AbstractDBSessionPortObject implements 
     }
 
     /**
-     * @param sessionID
+     * Constructs a {@link DBSessionPortObject}.
+     *
+     * @param sessionID the ID of the session.
      */
     public DBSessionPortObject(final DBSessionID sessionID) {
         super(sessionID);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getSummary() {
-        return getSessionInformation().getDBType().getDescription() + " " + getSessionInformation().getID();
+        final DBSessionInformation sessionInformation = getSessionInformation();
+        return sessionInformation.getDBType().getDescription() + " " + sessionInformation.getID();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBSessionPortObjectSpec getSpec() {
         return new DBSessionPortObjectSpec(getSessionID());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public JComponent[] getViews() {
         return new JComponent[]{getDBSessionInfoView()};

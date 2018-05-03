@@ -87,7 +87,7 @@ import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.core.node.util.filter.NameFilterConfiguration.FilterResult;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.WriterParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
@@ -193,7 +193,6 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
             m_dataPortOutputSpec = new DBDataPortObjectSpec(session.getID(), data);
 
             return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
-
         } catch (CanceledExecutionException | SQLException e) {
             throw new InvalidSettingsException(e);
         }
@@ -205,13 +204,12 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
     private DBDataObject createDbDataObject(final DBSession session) throws CanceledExecutionException, SQLException {
 
-        final DBAgent agent = session.getAgent();
-        final DataManipulationLanguage dialect = agent.getDialect().dataManipulation();
+        final DataManipulationLanguage dialect = session.getDialect().dataManipulation();
 
         final SQLQuery query = dialect.createSelectStatement(m_config.getTableSelector().getSchema(),
-            m_config.getTableSelector().getTable(), agent.getDialectParameters());
+            m_config.getTableSelector().getTable());
 
-        return agent.getDBMetaDataReader().getDBDataObject(new ExecutionMonitor(), query);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(new ExecutionMonitor(), query);
     }
 
     private DataTableSpec withStatusAndWarningColumns(final DataTableSpec dataSpec) {
@@ -224,8 +222,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final DataColumnSpec warningColumnSpec =
             new DataColumnSpecCreator(uniqueWarningColumn, StringCell.TYPE).createSpec();
 
-        final DataTableSpec statusAndWarningSpec =
-            new DataTableSpec(statusColumnSpec, warningColumnSpec);
+        final DataTableSpec statusAndWarningSpec = new DataTableSpec(statusColumnSpec, warningColumnSpec);
 
         return new DataTableSpec(dataSpec, statusAndWarningSpec);
     }
@@ -372,7 +369,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
                 final P params = createParameters(batchSize, failOnError, dataInput, includedSetColumns,
                     includedWhereColumns, converters, statusListener);
 
-                final DMLResult result = executeWriter(session.getAgent().getDBWriter(), params, table, exec);
+                final DMLResult result = executeWriter(session.getAgent(DBWriter.class), params, table, exec);
 
                 addExistingWarningsToNode(result);
 

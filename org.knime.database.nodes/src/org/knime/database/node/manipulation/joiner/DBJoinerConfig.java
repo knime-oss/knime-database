@@ -53,7 +53,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.defaultnodesettings.SettingsModelStringArray;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
-import org.knime.database.agent.node.manipulation.joiner.mode.DuplicateHandling;
+import org.knime.database.agent.joiner.DuplicateHandling;
 import org.knime.database.node.DBNodeConfig;
 import org.knime.database.node.manipulation.joiner.mode.JoinMode;
 

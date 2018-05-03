@@ -68,10 +68,11 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.manipulation.sampling.method.CountMethod;
 import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
@@ -128,12 +129,12 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
         final CountMethod countMethod = CountMethod.getMethod(m_config.getCountMethod().getStringValue());
         final boolean absolute = CountMethod.ABSOLUTE.equals(countMethod);
 
-        final SQLQuery newQuery = SamplingMethod.STRATIFIED.equals(samplingMethod)
-            ? createStratifiedQuery(exec, session, data, absolute)
-            : createQuery(exec, session, data, useRandomSampling, absolute);
+        final SQLQuery newQuery =
+            SamplingMethod.STRATIFIED.equals(samplingMethod) ? createStratifiedQuery(exec, session, data, absolute)
+                : createQuery(exec, session, data, useRandomSampling, absolute);
 
         exec.setMessage("Retrieving result specification.");
-        return session.getAgent().getDBMetaDataReader().getDBDataObject(exec, newQuery);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
     }
 
     private SQLQuery createQuery(final ExecutionMonitor exec, final DBSession session, final DBDataObject data,
@@ -141,20 +142,18 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
         throws CanceledExecutionException, SQLException, IOException {
 
         long valueToLimit;
-        final DBSQLDialect dialect = session.getAgent().getDialect();
-        final DBSQLDialectParameters dialectParameters = session.getAgent().getDialectParameters();
+        final DBSQLDialect dialect = session.getDialect();
 
         if (!absolute) {
             exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS, "Calculating number of rows.");
 
-            final SQLQuery countQuery =
-                dialect.dataManipulation().createCountFromQuery(data.getQuery(), dialectParameters);
+            final SQLQuery countQuery = dialect.dataManipulation().createCountFromQuery(data.getQuery());
 
             final ReaderFunction<Integer> counterFunction = rowOutput -> {
                 return rowOutput.hasNext() ? Integer.parseInt(rowOutput.next().getCell(0).toString()) : 0;
             };
 
-            final int totalCount = session.getAgent().getDBReader().readTable(counterFunction, exec, countQuery,
+            final int totalCount = session.getAgent(DBReader.class).readTable(counterFunction, exec, countQuery,
                 new BinaryObjectCellFactory(),
                 DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(JDBCType.INTEGER));
 
@@ -175,13 +174,13 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
         exec.setProgress(STATUS_CREATING_QUERY, "Creating query.");
         exec.checkCanceled();
 
-        return createSamplingStatement(data.getQuery(), useRandomSampling, valueToLimit, dialect, dialectParameters);
+        return createSamplingStatement(data.getQuery(), useRandomSampling, valueToLimit, dialect);
     }
 
     private SQLQuery createSamplingStatement(final SQLQuery query, final boolean useRandomSampling, final long count,
-        final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters) {
-        return useRandomSampling ? dialect.dataManipulation().randomRows(query, count, dialectParameters)
-            : dialect.dataManipulation().limitRows(query, count, dialectParameters);
+        final DBSQLDialect dialect) {
+        return useRandomSampling ? dialect.dataManipulation().randomRows(query, count)
+            : dialect.dataManipulation().limitRows(query, count);
     }
 
     private SQLQuery createStratifiedQuery(final ExecutionMonitor exec, final DBSession session,
@@ -191,11 +190,10 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
         exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS,
             "Stratified sampling: calculating number of rows per class.");
 
-        final DBSQLDialect dialect = session.getAgent().getDialect();
-        final DBSQLDialectParameters dialectParameters = session.getAgent().getDialectParameters();
+        final DBSQLDialect dialect = session.getDialect();
 
         final SQLQuery classNamesAndCountQuery = dialect.dataManipulation().createStratifiedCountQuery(data.getQuery(),
-            m_config.getClassColumnName().getStringValue(), dialectParameters);
+            m_config.getClassColumnName().getStringValue());
 
         final SortedMap<Object, Long> classNamesAndCount = new TreeMap<>(getComparator());
 
@@ -236,14 +234,14 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
         exec.setProgress(STATUS_CREATING_QUERY, "Stratified sampling: creating query.");
 
         return dialect.dataManipulation().createStratifiedQuery(data.getQuery(),
-            m_config.getClassColumnName().getStringValue(), classNamesAndLimits, dialectParameters);
+            m_config.getClassColumnName().getStringValue(), classNamesAndLimits);
     }
 
     private int getTotalCount(final ExecutionMonitor exec, final DBSession session,
         final SQLQuery classNamesAndCountQuery, final ReaderFunction<Integer> classCounterFunction)
         throws CanceledExecutionException, SQLException, IOException {
 
-        return session.getAgent().getDBReader().readTable(classCounterFunction, exec, classNamesAndCountQuery,
+        return session.getAgent(DBReader.class).readTable(classCounterFunction, exec, classNamesAndCountQuery,
             new BinaryObjectCellFactory(),
             DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(JDBCType.VARCHAR),
             DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(JDBCType.INTEGER));

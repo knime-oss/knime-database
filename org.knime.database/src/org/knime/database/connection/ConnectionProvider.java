@@ -52,14 +52,17 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
+ * Interface for types that can provide a database connection.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 public interface ConnectionProvider {
 
     /**
-     * @return an existing {@link SQLException}
-     * @throws SQLException
+     * Gets a database connection.
+     *
+     * @return a {@link Connection} to the database.
+     * @throws SQLException if a database error occurs.
      */
     Connection getConnection() throws SQLException;
 

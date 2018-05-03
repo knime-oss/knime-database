@@ -5,7 +5,10 @@
     <!--************************** DB Extensions **************************-->
 
     <extension point="org.knime.database.Agent">
-        <Agent factory="org.knime.database.extension.oracle.OracleAgentFactory"/>
+      <Agent
+            dbTypes="oracle"
+            factory="org.knime.database.extension.oracle.OracleAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
     </extension>
 
     <!--************************** Driver Locators **************************-->
@@ -197,7 +200,7 @@
 
    </extension>
    <extension point="org.knime.database.SQLDialect">
-      <SQLDialect implementation="org.knime.database.extension.oracle.dialect.OracleDBSQLDialect"/>
+      <SQLDialect dbTypes="oracle" factory="org.knime.database.extension.oracle.dialect.OracleDBSQLDialect$Factory"/>
    </extension>
 
 </plugin>

@@ -60,6 +60,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.session.DBSession;
 
@@ -100,7 +101,7 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data) throws CanceledExecutionException, SQLException {
         final SQLQuery newQuery = parseQuery(data.getQuery().getQuery());
-        return session.getAgent().getDBMetaDataReader().getDBDataObject(exec, newQuery);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
     }
 
     /**

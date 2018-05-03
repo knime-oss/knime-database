@@ -50,18 +50,20 @@ package org.knime.database.driver;
 
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeOrigin;
 
 /**
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
-public interface DBDriverProperties {
+public interface DBDriverProperties extends AttributeOrigin {
 
     /**
      * Gets the {@linkplain Attribute attributes} of this driver.
      *
      * @return an {@link AttributeCollection} with this driver's {@linkplain Attribute attributes}.
      */
+    @Override
     AttributeCollection getAttributes();
 
     /**

@@ -21,6 +21,9 @@ package org.knime.database.extension.mysql;
 import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 
 import org.knime.database.DBType;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.URLTemplate;
@@ -33,12 +36,28 @@ import org.knime.database.driver.URLTemplates;
  * @author Viktor Buria, KNIME AG, Zurich, Switzerland
  */
 public class MySQLDriverLocator extends AbstractDriverLocator {
+    /**
+     * Attribute that contains the query for validating that a connection is usable.
+     */
+    public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
+
+    /**
+     * The {@link AttributeCollection} {@linkplain #getAttributes() of} MySQL drivers.
+     */
+    public static final AttributeCollection ATTRIBUTES;
+
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder(DBConnectionManager.getAttributes());
+        ATTRIBUTE_VALIDATION_QUERY =
+            builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
+        ATTRIBUTES = builder.build();
+    }
 
     /**
      * Default Constructor.
      */
     public MySQLDriverLocator() {
-        super(DBConnectionManager.getAttributes());
+        super(ATTRIBUTES);
     }
 
     @Override

@@ -107,9 +107,6 @@ public class DBDriverWrapper implements DBDriverProperties {
         return m_driver;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public AttributeCollection getAttributes() {
         return m_attributes;

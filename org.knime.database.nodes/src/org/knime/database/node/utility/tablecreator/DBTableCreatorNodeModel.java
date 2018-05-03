@@ -13,7 +13,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
+import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
@@ -85,8 +85,8 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         exec.setMessage("Creating table");
         final DBSessionPortObject dbSpec = (DBSessionPortObject)inData[0];
 
-        DBSession dbSession = dbSpec.getDBSession();
-        final DBStructureManipulator structureManipulator = dbSession.getAgent().getDBStructureManipulator();
+        DBSession session = dbSpec.getDBSession();
+        final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
         final DBColumn[] columns = m_config.getColumns().toArray(new DBColumn[0]);
         final List<DBUniqueConstraint> keys = m_config.getKeys();

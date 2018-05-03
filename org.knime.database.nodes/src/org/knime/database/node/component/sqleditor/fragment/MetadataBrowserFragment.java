@@ -65,7 +65,6 @@ import org.fife.ui.autocomplete.ShorthandCompletion;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBObject;
@@ -97,8 +96,6 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
     private DBSQLDialect m_dialect;
 
-    private DBSQLDialectParameters m_dialectParameters;
-
     private DBMetadataBrowser m_metadataBrowser;
 
     /**
@@ -116,11 +113,9 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
      * Sets the {@code DBSQLDialect} and the {@code DBSQLDialectParameters} objects.
      *
      * @param dialect the {@link DBSQLDialect}
-     * @param dialectParameters the {@link DBSQLDialectParameters}
      */
-    public void setSQLDialect(final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters) {
+    public void setSQLDialect(final DBSQLDialect dialect) {
         m_dialect = dialect;
-        m_dialectParameters = dialectParameters;
     }
 
     /**
@@ -163,7 +158,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
         if (selected != null) {
             String name = selected.getName();
             if (m_dialect != null) {
-                name = m_dialect.delimit(name, m_dialectParameters);
+                name = m_dialect.delimit(name);
             }
 
             m_metadataBrowser.clearSelection();
@@ -187,7 +182,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
                 String schemaName = schema.getName();
 
-                final String replacement = m_dialect.delimit(schemaName, m_dialectParameters);
+                final String replacement = m_dialect.delimit(schemaName);
                 ShorthandCompletion completion =
                     new ShorthandCompletion(completionProvider, schemaName, replacement, null);
                 completion.setIcon(CompletionType.SCHEMA.getIcon());
@@ -209,7 +204,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
         for (DBTable table : tables) {
             final String tableName = table.getName();
-            final String replacement = m_dialect.delimit(tableName, m_dialectParameters);
+            final String replacement = m_dialect.delimit(tableName);
             final ShorthandCompletion completion =
                 new ShorthandCompletion(completionProvider, tableName, replacement, "( " + schemaName + " )");
             completion.setIcon(CompletionType.TABLE.getIcon());
@@ -226,7 +221,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
         for (DBView view : views) {
             final String viewName = view.getName();
-            final String replacement = m_dialect.delimit(viewName, m_dialectParameters);
+            final String replacement = m_dialect.delimit(viewName);
             final ShorthandCompletion completion =
                 new ShorthandCompletion(completionProvider, viewName, replacement, "( " + schemaName + " )");
             completion.setIcon(CompletionType.VIEW.getIcon());
@@ -241,7 +236,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
         final Set<Completion> completions = completionsMap.computeIfAbsent(CompletionType.COLUMN, k -> new HashSet<>());
         if (columns != null) {
             for (DBColumn column : columns) {
-                final String replacement = m_dialect.delimit(column.getName(), m_dialectParameters);
+                final String replacement = m_dialect.delimit(column.getName());
                 final ShorthandCompletion completion = new ShorthandCompletion(completionProvider, column.getName(),
                     replacement, "( " + parentName + " )");
                 completion.setIcon(CompletionType.COLUMN.getIcon());

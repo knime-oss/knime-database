@@ -61,16 +61,20 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.util.closeable.AutoSetContextClassLoader;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
-@SuppressWarnings("boxing")
 public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
+    /**
+     * Attribute that defines the fetch size to be applied to data retrieval operations.
+     */
+    public static final Attribute<Integer> ATTRIBUTE_FETCH_SIZE;
+
     /**
      * Attribute that contains the JDBC properties.
      */
@@ -93,16 +97,24 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
 
     private static final int DEFAULT_POOL_SIZE = 10;
 
+    private static final int DEFAULT_FETCH_SIZE = 10_000;
+
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder();
+        ATTRIBUTE_FETCH_SIZE =
+            builder.add(Accessibility.EDITABLE, "knime.db.connection.jdbc.fetch_size", DEFAULT_FETCH_SIZE, "Fetch size",
+                "Hint for the JDBC driver about the number of rows that should be fetched from the"
+                    + " database when more rows are needed.<p><strong>Valid range:</strong> [0,)</p>",
+                fetchSize -> fetchSize >= 0);
         ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE, "knime.db.connection.jdbc.properties",
             new Properties(), "JDBC Parameters", null);
         ATTRIBUTE_POOL_SIZE = builder.add(Accessibility.EDITABLE, "knime.db.connection.pool_size", DEFAULT_POOL_SIZE,
             "Connection pool size", "The size of the connection pool.<p><strong>Valid range:</strong> [1,)</p>",
             poolSize -> poolSize > 0);
-        ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, "knime.db.connection.validation_query",
-            "SELECT 0", "Connection validation query",
+        ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, "knime.db.connection.validation_query", "",
+            "Connection validation query",
             "The query to be executed for validating that a connection is ready for use."
+                + "<br>If no query is specified KNIME calls the Connection.isValid() method to validate the connection."
                 + "<br>Only errors are checked, no result is required.");
         ATTRIBUTES = builder.build();
     }
@@ -126,7 +138,7 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
         return ATTRIBUTES;
     }
 
-    private final DBConnectionProperties m_connectionProps;
+    private final DBConnectionParameters m_connectionParameters;
 
     private final AttributeValueRepository m_attributeValues;
 
@@ -137,15 +149,15 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
     /**
      * Constructs a {@link DBConnectionManager} object.
      *
-     * @param connectionProperties the {@linkplain Properties properties} that describe the crucial connection
+     * @param connectionParameters the {@linkplain Properties properties} that describe the crucial connection
      *            parameters.
      * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
      *            values}.
      * @param driverWrapper
      */
-    public DBConnectionManager(final DBConnectionProperties connectionProperties,
+    public DBConnectionManager(final DBConnectionParameters connectionParameters,
         final AttributeValueRepository attributeValues, final DBDriverWrapper driverWrapper) {
-        m_connectionProps = connectionProperties;
+        m_connectionParameters = Objects.requireNonNull(connectionParameters, "connectionParameters");
         m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
         m_driverWrapper = driverWrapper;
         try (AutoSetContextClassLoader setContextClassLoader =
@@ -159,21 +171,21 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
         final PoolProperties properties = new PoolProperties();
         properties.setDbProperties(m_attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES));
         properties.setDriverClassName(m_driverWrapper.getDriverDefinition().getDriverClass());
-        properties.setUrl(m_connectionProps.getJdbcUrl());
-        properties.setUsername(m_connectionProps.getUserName());
-        properties.setPassword(m_connectionProps.getPassword());
+        properties.setUrl(m_connectionParameters.getJdbcUrl());
+        properties.setUsername(m_connectionParameters.getUserName());
+        properties.setPassword(m_connectionParameters.getPassword());
         properties.setJmxEnabled(false);
         properties.setTestWhileIdle(false);
+        properties.setTestOnConnect(true);
         properties.setTestOnBorrow(true);
         final String validationQuery = m_attributeValues.get(ATTRIBUTE_VALIDATION_QUERY);
-        if (StringUtils.isEmpty(validationQuery)) {
-            //explicitly set the validation query to null in order to use the driver provided isValid() method
+        if (StringUtils.isBlank(validationQuery)) {
+            // Explicitly set the validation query to null in order to use the driver provided isValid() method.
+            // An implementation detail of the used connection pool.
             properties.setValidationQuery(null);
         } else {
             properties.setValidationQuery(validationQuery);
         }
-        //orElseGet( "SELECT 1")
-        properties.setTestOnReturn(false);
         properties.setValidationInterval(DEFAULT_VALIDATION_INTERVAL);
         properties.setTimeBetweenEvictionRunsMillis(DEFAULT_TIME_BETWEEN_EVICTION_RUNS);
         properties.setMaxActive(m_attributeValues.get(ATTRIBUTE_POOL_SIZE));
@@ -193,23 +205,14 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
         return properties;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws SQLException
-     */
     @Override
     public Connection getConnection() throws SQLException {
         try (AutoSetContextClassLoader setContextClassLoader =
             new AutoSetContextClassLoader(m_driverWrapper.getClassLoader())) {
-//            return DBLoggerHelper.wrapToConnectionSpy(m_dataSource.getConnection());
             return m_dataSource.getConnection();
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() throws Exception {
         m_dataSource.close(true);

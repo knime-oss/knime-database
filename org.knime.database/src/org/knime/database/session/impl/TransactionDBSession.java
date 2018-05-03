@@ -58,7 +58,7 @@ import org.knime.database.session.DBSession;
 
 /**
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public abstract class TransactionDBSession implements CloseableDBSession {
 
@@ -68,7 +68,7 @@ public abstract class TransactionDBSession implements CloseableDBSession {
 
     /**
      * @param session the original {@link DBSession} that should be wrapped in a transaction
-     * @throws SQLException
+     * @throws SQLException if a database error occurs.
      */
     public TransactionDBSession(final DBSession session) throws SQLException {
         m_session = session;

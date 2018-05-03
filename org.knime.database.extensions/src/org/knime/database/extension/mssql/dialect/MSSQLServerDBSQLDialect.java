@@ -20,12 +20,13 @@ package org.knime.database.extension.mssql.dialect;
 
 import java.util.Objects;
 
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
@@ -35,14 +36,42 @@ import org.knime.database.model.DBSchemaObject;
  *
  * @author Noemi Balassa, KNIME.com
  */
-@SuppressWarnings("boxing")
 public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
+    /**
+     * {@link DBSQLDialectFactory} that produces {@link MSSQLServerDBSQLDialect} instances.
+     * 
+     * @author Noemi Balassa
+     */
+    public static class Factory implements DBSQLDialectFactory {
+        @Override
+        public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
+            return new MSSQLServerDBSQLDialect(
+                new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
+        }
+
+        @Override
+        public AttributeCollection getAttributes() {
+            return ATTRIBUTES;
+        }
+
+        @Override
+        public String getDescription() {
+            return DESCRIPTION;
+        }
+
+        @Override
+        public String getName() {
+            return NAME;
+        }
+    }
+
     /**
      * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
      * {@code CREATE TABLE} statements.
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
 
     /**
@@ -50,6 +79,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
 
     /**
@@ -57,6 +87,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
     /**
@@ -64,6 +95,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
@@ -71,6 +103,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
 
     /**
@@ -79,11 +112,15 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
 
     /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     * The {@link AttributeCollection} of this {@link DBSQLDialect}.
+     *
+     * @see Factory#getAttributes()
      */
+    @SuppressWarnings("hiding")
     public static final AttributeCollection ATTRIBUTES;
 
     static {
@@ -108,42 +145,43 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
-     * {@inheritDoc}
+     * The {@linkplain #getDescription() description} of the {@link MSSQLServerDBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getDescription()
+     * @see MSSQLServerDBSQLDialect.Factory#getDescription()
      */
+    static final String DESCRIPTION = "Microsoft SQL Server SQL dialect";
+
+    /**
+     * The {@linkplain #getName() name} of the {@link MSSQLServerDBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getName()
+     * @see MSSQLServerDBSQLDialect.Factory#getName()
+     */
+    @SuppressWarnings("hiding")
+    static final String NAME = "mssqlserver";
+
+    /**
+     * Constructs an {@link MSSQLServerDBSQLDialect} object.
+     * 
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
+     */
+    protected MSSQLServerDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
+        super(dialectParameters);
+    }
+
     @Override
     public String getDescription() {
-        return "Microsoft SQL Server SQL dialect";
+        return DESCRIPTION;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return "mssqlserver";
+        return NAME;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean supports(final DBType databaseType) {
-        return databaseType.getName().startsWith("mssqlserver");
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public AttributeCollection getAttributes() {
-        return ATTRIBUTES;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String enrichTempTableName(final String tempTable, final DBSQLDialectParameters dialectParameters) {
+    public String enrichTempTableName(final String tempTable) {
         final String trimmedTempTable = Objects.requireNonNull(tempTable, "tempTable").trim();
         if (trimmedTempTable.isEmpty()) {
             throw new IllegalArgumentException(
@@ -160,42 +198,27 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery[]{new SQLQuery("SELECT * INTO " + createFullName(schemaObject, dialectParameters)
-            + " FROM (" + sql.getQuery() + ") AS " + getTempTableName(dialectParameters))};
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        return new SQLQuery[]{new SQLQuery("SELECT * INTO " + createFullName(schemaObject) + " FROM (" + sql.getQuery()
+            + ") AS " + getTempTableName())};
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
-        final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // MS SQL Server does not support the cascade option.
-        return super.getDropTableStatement(schemaObject, false, dialectParameters);
+        return super.getDropTableStatement(schemaObject, false);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery limitRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery limitRows(final SQLQuery query, final long count) {
+        return new SQLQuery("SELECT TOP " + count + " * FROM (" + query.getQuery() + ") " + getTempTableName());
+    }
+
+    @Override
+    public SQLQuery randomRows(final SQLQuery query, final long count) {
         return new SQLQuery(
-            "SELECT TOP " + count + " * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery("SELECT TOP " + count + " * FROM (" + query.getQuery() + ") "
-            + getTempTableName(dialectParameters) + " ORDER BY NEWID()");
+            "SELECT TOP " + count + " * FROM (" + query.getQuery() + ") " + getTempTableName() + " ORDER BY NEWID()");
     }
 
 }

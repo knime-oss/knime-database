@@ -51,7 +51,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 
 /**
  * Class that save the settings of the {@link CustomDBAggregationFuntionSettingsPanel}.
@@ -179,19 +178,15 @@ public class CustomDBAggregationFuntionSettings {
      * @param tableName the table name
      * @param colName the column name
      * @param dialect {@link DBSQLDialect} for delimiting the column name if necessary.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the custom aggregation function
      */
-    public String getSQLFragment(final String tableName, final String colName, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters) {
-        final String quoteColName = dialect.delimit(tableName, dialectParameters) + "."
-            + dialect.delimit(colName, dialectParameters);
+    public String getSQLFragment(final String tableName, final String colName, final DBSQLDialect dialect) {
+        final String quoteColName = dialect.delimit(tableName) + "." + dialect.delimit(colName);
         final String function = m_function.getStringValue();
         String replacedFunction = function.replaceAll(COLUMN_NAME, quoteColName);
         final String secondCol = m_secondColumn.getStringValue();
         if (secondCol != null && !secondCol.isEmpty()) {
-            final String quotedSecondCol = dialect.delimit(tableName, dialectParameters) + "."
-                + dialect.delimit(secondCol, dialectParameters);
+            final String quotedSecondCol = dialect.delimit(tableName) + "." + dialect.delimit(secondCol);
             replacedFunction = replacedFunction.replaceAll(SECOND_COLUMN_NAME, quotedSecondCol);
         }
         return replacedFunction;
@@ -201,18 +196,15 @@ public class CustomDBAggregationFuntionSettings {
      * @param tableName the table name
      * @param subQuery the sub query to use as first db column
      * @param dialect {@link DBSQLDialect} for delimiting the column name if necessary.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @return the custom aggregation function
      */
-    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters) {
+    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
         String replacedFunction = m_function.getStringValue();
         final String secondCol = m_secondColumn.getStringValue();
         final String firstCol;
         if (secondCol != null && !secondCol.isEmpty()) {
             firstCol = "(" + subQuery + ")";
-            final String quotedSecondCol = dialect.delimit(tableName, dialectParameters) + "."
-                + dialect.delimit(secondCol, dialectParameters);
+            final String quotedSecondCol = dialect.delimit(tableName) + "." + dialect.delimit(secondCol);
             replacedFunction = replacedFunction.replaceAll(SECOND_COLUMN_NAME, quotedSecondCol);
         } else {
             firstCol = subQuery;

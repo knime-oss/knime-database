@@ -41,7 +41,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.node.manipulation.joiner.mode.DuplicateHandling;
+import org.knime.database.agent.joiner.DuplicateHandling;
 import org.knime.database.node.manipulation.joiner.mode.JoinMode;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;

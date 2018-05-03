@@ -52,8 +52,7 @@ import java.util.Collection;
 import java.util.List;
 
 import org.knime.database.DBType;
-import org.knime.database.agent.impl.DBAgentRegistry;
-import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
@@ -62,9 +61,9 @@ import org.knime.database.node.connector.generic.domain.DBDriverUI;
 import org.knime.database.node.connector.generic.domain.DBTypeUI;
 
 /**
- * Helper class for the DBConnector dialog to access the KNIME Database Framework methods
+ * Helper class for the DBConnector dialog.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 public final class DBConnectorUIHelper {
 
@@ -73,45 +72,45 @@ public final class DBConnectorUIHelper {
     }
 
     /**
-     * Find all available database types
+     * Gets all the available database types.
      *
-     * @return database types
+     * @return an array of {@link DBTypeUI} objects that contain the available database types.
      */
     public static DBTypeUI[] getDBTypes() {
-        final Collection<DBType> dbTypes = DBAgentRegistry.getInstance().getRegisteredDBTypes();
+        final Collection<DBType> dbTypes = DBSQLDialectRegistry.getInstance().getRegisteredDBTypes();
 
         return dbTypes.stream().map(DBTypeUI::new).sorted().toArray(DBTypeUI[]::new);
     }
 
     /**
-     * Find default SQL dialect by database type
+     * Gets the default SQL dialect for a database type.
      *
-     * @param dbTypeUI the {@link DBTypeUI} type of database
-     * @return database type
+     * @param dbTypeUI the {@link DBTypeUI} object that contains the database type.
+     * @return a {@link DBDialectUI} object that contains the default dialect.
      */
     public static DBDialectUI getDefaultDialect(final DBTypeUI dbTypeUI) {
-        final DBSQLDialect defaultDialect =
-            DBSQLDialectRegistry.getInstance().getDefaultDialectFor(dbTypeUI.getDbType());
-        return new DBDialectUI(defaultDialect);
+        final DBSQLDialectFactory defaultDialectFactory =
+            DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbTypeUI.getDbType());
+        return new DBDialectUI(defaultDialectFactory);
     }
 
     /**
-     * Find all available SQL dialects
+     * Gets all the available SQL dialects for a database type.
      *
-     * @param dbTypeUI the {@link DBTypeUI} type of database
-     * @return database types
+     * @param dbTypeUI the {@link DBTypeUI} object that contains the database type.
+     * @return an array of {@link DBDialectUI} objects that contain the available dialects.
      */
     public static DBDialectUI[] getDBDialects(final DBTypeUI dbTypeUI) {
-        final Collection<DBSQLDialect> dialects =
-            DBSQLDialectRegistry.getInstance().getDialectsFor(dbTypeUI.getDbType());
-        return dialects.stream().map(DBDialectUI::new).sorted().toArray(DBDialectUI[]::new);
+        final Collection<DBSQLDialectFactory> dialectFactories =
+            DBSQLDialectRegistry.getInstance().getFactoriesFor(dbTypeUI.getDbType());
+        return dialectFactories.stream().map(DBDialectUI::new).sorted().toArray(DBDialectUI[]::new);
     }
 
     /**
-     * Find all database drivers by database type
+     * Gets all the available drivers for a database type.
      *
-     * @param dbTypeUI database type
-     * @return database drivers
+     * @param dbTypeUI database the {@link DBTypeUI} object that contains the database type.
+     * @return an array of {@link DBDriverUI} objects that contain the available database drivers.
      */
     public static DBDriverUI[] getDBDrivers(final DBTypeUI dbTypeUI) {
         final List<DBDriverWrapper> drivers = DBDriverRegistry.getInstance().getDrivers(dbTypeUI.getDbType());

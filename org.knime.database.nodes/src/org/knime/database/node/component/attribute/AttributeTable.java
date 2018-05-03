@@ -77,7 +77,19 @@ import org.knime.database.attribute.Attribute;
  * @author Noemi Balassa
  */
 public class AttributeTable extends JTable {
+    /**
+     * Interface that declares the signature of a string value formatting method.
+     *
+     * @author Noemi Balassa
+     */
+    @FunctionalInterface
     interface ValueFormatter {
+        /**
+         * Formats the argument value.
+         *
+         * @param value the string value to format.
+         * @return the formatted value as a string.
+         */
         String format(String value);
     }
 
@@ -109,7 +121,8 @@ public class AttributeTable extends JTable {
         }
     }
 
-    static class BooleanAttributeRenderer extends JCheckBox implements TableCellRenderer, UIResource, ValueFormatter {
+    private static class BooleanAttributeRenderer extends JCheckBox
+        implements TableCellRenderer, UIResource, ValueFormatter {
         private static final long serialVersionUID = 8999215986302095021L;
 
         private static final Border BORDER_NO_FOCUS = new EmptyBorder(1, 1, 1, 1);
@@ -171,6 +184,16 @@ public class AttributeTable extends JTable {
 
     private static final UIDefaults.LazyValue LAZY_NUMBER_ATTRIBUTE_RENDERER = t -> new NumberAttributeRenderer();
 
+    /**
+     * Sets the tool tip text on a component for an attribute, using a given {@linkplain ValueFormatter value
+     * formatter}, based on which table column the component is in.
+     *
+     * @param component the component whose tool tip text to set.
+     * @param attribute the attribute whose data is to be added to the tool tip text.
+     * @param valueFormatter the {@linkplain ValueFormatter value formatter} to be used for formatting the description
+     *            of {@code attribute}.
+     * @param column the index of the table column {@code component} is in.
+     */
     static void setToolTipText(final JComponent component, final Attribute<?> attribute,
         final ValueFormatter valueFormatter, final int column) {
         final String toolTipText;
@@ -192,8 +215,7 @@ public class AttributeTable extends JTable {
     private static String getValueDescriptionToolTipText(final Attribute<?> attribute,
         final ValueFormatter valueFormatter) {
         final String description = attribute.getDescription().orElse("").trim();
-        return new StringBuilder("<html>").append(description)
-            .append("<p><strong>Default:</strong> ")
+        return new StringBuilder("<html>").append(description).append("<p><strong>Default:</strong> ")
             .append(valueFormatter.format(StringEscapeUtils.escapeHtml4(attribute.getDefaultValueAsString())))
             .append("</html>").toString();
     }

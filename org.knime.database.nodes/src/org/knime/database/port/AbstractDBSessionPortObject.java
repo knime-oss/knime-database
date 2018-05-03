@@ -82,7 +82,7 @@ public class AbstractDBSessionPortObject {
      * @return the {@link DBSessionInformation}
      */
     public DBSessionInformation getSessionInformation() {
-        return getDBSession();
+        return getDBSession().getSessionInformation();
     }
 
     /**

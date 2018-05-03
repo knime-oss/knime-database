@@ -35,6 +35,7 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.model.DBColumn;
@@ -42,12 +43,9 @@ import org.knime.database.model.DBColumn;
 /**
  * This is the default implementation of the {@link DBReader} interface.
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public class DefaultDBReader implements DBReader {
-
-    // TODO: AP-9135: should be provided by Attributes
-    private static final int DEFAULT_FETCH_SIZE = 10_000;
 
     private final AttributeValueRepository m_attributeValues;
 
@@ -65,9 +63,6 @@ public class DefaultDBReader implements DBReader {
         m_attributeValues = attributeValues;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public <R> R readTable(final ReaderFunction<R> function, final ExecutionMonitor exec, final SQLQuery query,
         final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory... converterFactories)
@@ -100,7 +95,7 @@ public class DefaultDBReader implements DBReader {
 
         exec.checkCanceled();
 
-        rs.setFetchSize(DEFAULT_FETCH_SIZE);
+        rs.setFetchSize(m_attributeValues.get(DBConnectionManager.ATTRIBUTE_FETCH_SIZE));
 
         ResultSetMetaData resultSetMetaData = rs.getMetaData();
         DB2KNIMETypeConverter[] converters =

@@ -43,20 +43,19 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.DBAgent;
-import org.knime.database.agent.node.manipulation.joiner.DBJoinerQueryParameters;
-import org.knime.database.agent.node.manipulation.joiner.impl.DefaultDBJoinerAgent;
-import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
+import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.joiner.DBJoiner;
+import org.knime.database.agent.joiner.DBJoinerQueryParameters;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
+import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
@@ -93,12 +92,10 @@ public class JoinedStatementGenerationDBTest extends AbstractParametrizedDBTest 
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-            final DBAgent agent = session.getAgent();
-            agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+            session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final DBSQLDialect dialect = session.getDialect();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome"));
 
             final Map<String, String> leftColumnMapping = new HashMap<>();
             leftColumnMapping.put("vendorid", "vendorid");
@@ -112,7 +109,7 @@ public class JoinedStatementGenerationDBTest extends AbstractParametrizedDBTest 
                 new DBJoinerQueryParameters(query, query, true, "JOIN", leftColumnMapping, rightColumnMapping, joinOnColumns, joinOnColumns);
 
             // when
-            final SQLQuery joinQuery = new DefaultDBJoinerAgent(session.getAgent()).createJoinQuery(joinParameters);
+            final SQLQuery joinQuery = session.getAgent(DBJoiner.class).createJoinQuery(joinParameters);
 
             // then
             try (Connection connection = session.getConnection();
@@ -140,12 +137,10 @@ public class JoinedStatementGenerationDBTest extends AbstractParametrizedDBTest 
                 {new DBColumn("vendorid", "varchar(10)", true), new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-            final DBAgent agent = session.getAgent();
-            agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+            session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome", dialectParameters));
+            final DBSQLDialect dialect = session.getDialect();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome"));
 
             final Map<String, String> leftColumnMapping = new HashMap<>();
             leftColumnMapping.put("vendorid", "vendorid");
@@ -159,7 +154,7 @@ public class JoinedStatementGenerationDBTest extends AbstractParametrizedDBTest 
                 new DBJoinerQueryParameters(query, query, false, "LEFT JOIN", leftColumnMapping, rightColumnMapping, joinOnColumns, joinOnColumns);
 
             // when
-            final SQLQuery joinQuery = new DefaultDBJoinerAgent(session.getAgent()).createJoinQuery(joinParameters);
+            final SQLQuery joinQuery = session.getAgent(DBJoiner.class).createJoinQuery(joinParameters);
 
             // then
             try (Connection connection = session.getConnection();
@@ -181,14 +176,12 @@ public class JoinedStatementGenerationDBTest extends AbstractParametrizedDBTest 
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final DBAgent agent = session.getAgent();
 
-            prepareData(agent);
+            prepareData(session);
 
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
-            final SQLQuery leftQuery = new SQLQuery("SELECT * FROM " + dialect.delimit("customer", dialectParameters));
-            final SQLQuery rightQuery = new SQLQuery("SELECT * FROM " + dialect.delimit("orders", dialectParameters));
+            final DBSQLDialect dialect = session.getDialect();
+            final SQLQuery leftQuery = new SQLQuery("SELECT * FROM " + dialect.delimit("customer"));
+            final SQLQuery rightQuery = new SQLQuery("SELECT * FROM " + dialect.delimit("orders"));
 
             final Map<String, String> leftColumnMapping = new LinkedHashMap<>();
             leftColumnMapping.put("customer_id", "customer_id");
@@ -203,7 +196,7 @@ public class JoinedStatementGenerationDBTest extends AbstractParametrizedDBTest 
                 rightColumnMapping, new String[]{"customer_id"}, new String[]{"customer_id"});
 
             // when
-            final SQLQuery joinedQuery = new DefaultDBJoinerAgent(session.getAgent()).createJoinQuery(joinParameters);
+            final SQLQuery joinedQuery = session.getAgent(DBJoiner.class).createJoinQuery(joinParameters);
 
             // then
 
@@ -232,7 +225,7 @@ public class JoinedStatementGenerationDBTest extends AbstractParametrizedDBTest 
         }
     }
 
-    private void prepareData(final DBAgent agent) throws IOException, SQLException, CanceledExecutionException, ExecutionException {
+    private void prepareData(final DBSession session) throws IOException, SQLException, CanceledExecutionException, ExecutionException {
 
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         DefaultDBTable table = new DefaultDBTable("customer");
@@ -240,13 +233,13 @@ public class JoinedStatementGenerationDBTest extends AbstractParametrizedDBTest 
         final DBColumn[] columns = {new DBColumn("customer_id", "INTEGER", false), new DBColumn("customer_name", "varchar(20)", false),
             new DBColumn("customer_country", "varchar(20)", false)};
         CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-        final DBStructureManipulator manipulator = agent.getDBStructureManipulator();
+        final DBStructureManipulator manipulator = session.getAgent(DBStructureManipulator.class);
         manipulator.createTable(executionMonitor, tableParams);
         DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "customer.csv");
         DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
         InsertParameters insertParameters = new InsertParameters(3, false, rowInput, new String[]{"customer_id", "customer_name", "customer_country"});
 
-        final DBWriter dbWriter = agent.getDBWriter();
+        final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);
         int actualRowNumbers = getValidator().queryRowNumbers("customer", "");
         Assert.assertThat(actualRowNumbers, Matchers.is(5));

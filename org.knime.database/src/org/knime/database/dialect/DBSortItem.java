@@ -48,8 +48,6 @@
  */
 package org.knime.database.dialect;
 
-import org.knime.database.agent.node.manipulation.sorter.SortOrder;
-
 /**
  * Class for creating an ORDER BY clause. This class holds the column name and the sort order for that column.
  *

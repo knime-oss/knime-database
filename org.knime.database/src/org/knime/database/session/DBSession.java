@@ -48,28 +48,73 @@
  */
 package org.knime.database.session;
 
-import org.knime.database.agent.DBAgent;
+import org.knime.database.DBComponentNotFoundException;
+import org.knime.database.DBTypeProvider;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 
 /**
  * Main entry point to work with a DB. Bundles all interfaces that are necessary to work with the DB.
  *
  * @author Tobias Koetter, KNIME
  */
-public interface DBSession extends DBSessionInformation, ConnectionProvider {
-
+public interface DBSession extends ConnectionProvider, DBTypeProvider {
     /**
-     * Gets the {@linkplain DBAgent database agent}.
+     * Gets a database agent of the argument type.
      *
-     * @return the {@linkplain DBAgent database agent} implementation.
+     * @param <T> the interface type of the agent.
+     * @param type the {@link Class} representing the agent interface type.
+     * @return an implementation of the agent type.
+     * @throws DBComponentNotFoundException if no registered factory is found for this session's database type and the
+     *             argument type.
+     * @throws IllegalArgumentException if {@code type} is not an {@linkplain Class#isInterface() interface}.
+     * @throws NullPointerException if {@code type} is {@code null}.
      */
-    DBAgent getAgent();
+    <T> T getAgent(Class<T> type);
 
     /**
-     * Validate DB Session and throw the {@link IllegalStateException} when connection to database cann't be established
+     * Gets the aggregation functions for the database.
      *
-     * @throws IllegalStateException
+     * @return the {@link DBAggregationFunctionSet} for the database.
+     */
+    DBAggregationFunctionSet getAggregationFunctions();
+
+    /**
+     * Gets the settings {@linkplain Attribute attribute} {@linkplain AttributeValueRepository values}.
+     *
+     * @return a {@linkplain AttributeValueRepository repository} of {@linkplain Attribute attribute} values.
+     */
+    AttributeValueRepository getAttributeValues();
+
+    /**
+     * @return the {@link DBSQLDialect} that provides low-level methods for creating SQL statements and fragments
+     *         e.g.&nbsp;a select statement or delimiting identifiers.
+     */
+    DBSQLDialect getDialect();
+
+    /**
+     * Gets the unique ID of this {@link DBSession}.
+     *
+     * @return the unique ID of this {@link DBSession}.
+     * @see DBSessionInformation#getID()
+     */
+    DBSessionID getID();
+
+    /**
+     * Gets the session related information.
+     *
+     * @return the {@link DBSessionInformation} object containing the session related information.
+     */
+    DBSessionInformation getSessionInformation();
+
+    /**
+     * Validate this session and throw an {@link IllegalStateException} if the connection to database cannot be
+     * established.
+     *
+     * @throws IllegalStateException if this session is invalid.
      */
     void validate() throws IllegalStateException;
-
 }

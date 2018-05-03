@@ -58,7 +58,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.agent.node.manipulation.sorter.SortOrder;
+import org.knime.database.dialect.SortOrder;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**

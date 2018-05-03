@@ -24,6 +24,7 @@ import java.util.concurrent.ExecutionException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.dialect.CreateTableParameters;
@@ -60,7 +61,7 @@ public final class DBTestHelper {
     public static void createTable(final DBSession session, final DefaultDBTable table, final DBColumn... columns)
         throws CanceledExecutionException, SQLException {
         final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
-        session.getAgent().getDBStructureManipulator().createTable(EXECUTION_MONITOR, tableParams);
+        session.getAgent(DBStructureManipulator.class).createTable(EXECUTION_MONITOR, tableParams);
     }
 
     /**
@@ -78,7 +79,7 @@ public final class DBTestHelper {
         throws SQLException, CanceledExecutionException, ExecutionException {
         final InsertParameters insertParameters = new InsertParameters(10, true, rowInput, setColumns);
 
-        final DBWriter dbWriter = session.getAgent().getDBWriter();
+        final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(EXECUTION_MONITOR, table, insertParameters);
     }
 

@@ -48,48 +48,60 @@
  */
 package org.knime.database.session.impl;
 
-import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
-import org.knime.core.util.Version;
+import org.apache.commons.lang3.StringUtils;
+import org.knime.database.DBComponentNotFoundException;
 import org.knime.database.DBType;
-import org.knime.database.agent.DBAgent;
 import org.knime.database.agent.DBAgentFactory;
-import org.knime.database.agent.DBAgentParameters;
-import org.knime.database.agent.impl.DBAgentRegistry;
+import org.knime.database.agent.DBAgentFactoryParameters;
+import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.DBConnectionProperties;
 import org.knime.database.connection.impl.DBConnectionManager;
-import org.knime.database.connection.transaction.TransactionHandler;
-import org.knime.database.connection.transaction.impl.DefaultTransactionHandler;
-import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectFactoryParameters;
+import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.function.aggregation.DBAggregationFunctionSet;
+import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Default {@link DBSession} implementation that brings together all required modules of a {@link DBSession}.
  *
  * @see DBSessionFactory to create a new {@link DBSession}
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public class DefaultDBSession implements CloseableDBSession {
+    private final Map<Class<?>, Object> m_agents = new ConcurrentHashMap<>();
 
-    private final DBSessionInformation m_sessionInfo;
+    private final DBAggregationFunctionSet m_aggregationFunctions;
+
+    private final AttributeValueRepository m_attributeValues;
 
     private final DBConnectionManager m_connectionManager;
 
-    private final DBAgent m_agent;
+    private final DBSQLDialect m_dialect;
+
+    private volatile boolean m_initialized;
+
+    private final DBSessionInformation m_sessionInfo;
 
     /**
+     * Constructs a {@link DefaultDBSession}.
+     *
      * @param sessionInfo {@link DBSessionInformation}
      */
     DefaultDBSession(final DBSessionInformation sessionInfo) {
@@ -100,79 +112,49 @@ public class DefaultDBSession implements CloseableDBSession {
             DBDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition());
 
         final AttributeValueRepository.Builder attributeValueRepositoryBuilder = AttributeValueRepository.builder()
-            .withAttributeCollections(driverWrapper.getAttributes()).withMappings(sessionInfo.getAttributeValues());
-        m_connectionManager = new DBConnectionManager(m_sessionInfo.getConnectionParameter(),
+            .withAttributeCollection(driverWrapper.getAttributes()).withMappings(sessionInfo.getAttributeValues());
+        m_connectionManager = new DBConnectionManager(m_sessionInfo.getConnectionParameters(),
             attributeValueRepositoryBuilder.build(), driverWrapper);
 
-        final TransactionHandler transactionHandler = new DefaultTransactionHandler();
-
-        final DBAgentParameters agentParameters = new DBAgentParameters(attributeValueRepositoryBuilder,
-            m_connectionManager, sessionInfo.getDialectName(), transactionHandler);
-
-        final DBAgentFactory providerFactory =
-            DBAgentRegistry.getInstance().getProvider(sessionInfo.getDBType(), sessionInfo.getDBVersion());
-        m_agent = providerFactory.createAgent(agentParameters);
+        final String dialectName = sessionInfo.getDialectName();
+        final DBType dbType = sessionInfo.getDBType();
+        final DBSQLDialectRegistry dialectRegistry = DBSQLDialectRegistry.getInstance();
+        final DBSQLDialectFactory dialectFactory =
+            DBSQLDialect.NAME_DEFAULT.equals(dialectName) ? dialectRegistry.getDefaultFactoryFor(dbType)
+                : dialectRegistry.getFactory(dbType, dialectName).orElse(dialectRegistry.getDefaultFactoryFor(dbType));
+        final DBSessionReference sessionReference = new DefaultDBSessionReference(this);
+        m_dialect = dialectFactory.createDialect(new DBSQLDialectFactoryParameters(sessionReference));
+        attributeValueRepositoryBuilder.withAttributeCollection(dialectFactory.getAttributes());
+        m_aggregationFunctions = DefaultDBAggregationFunctionRegistry.getInstance().getAggregationFunctions(dbType);
+        DBAgentRegistry.getInstance().getFactories(dbType).forEach((agentType,
+            factory) -> attributeValueRepositoryBuilder.withAttributeCollection(factory.getAttributes(agentType)));
+        m_attributeValues = attributeValueRepositoryBuilder.build();
+        m_initialized = true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public DBAgent getAgent() {
-        return m_agent;
+    public void close() throws Exception {
+        m_connectionManager.close();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public String getDialectName() {
-        return m_sessionInfo.getDialectName();
+    public <T> T getAgent(final Class<T> type) {
+        if (!Objects.requireNonNull(type, "type").isInterface()) {
+            throw new IllegalArgumentException("type is not an interface: " + type.getTypeName());
+        }
+        return type.cast(m_agents.computeIfAbsent(type, this::createAgent));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public DBSessionID getID() {
-        return m_sessionInfo.getID();
+    public DBAggregationFunctionSet getAggregationFunctions() {
+        return m_aggregationFunctions;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public DBType getDBType() {
-        return m_sessionInfo.getDBType();
+    public AttributeValueRepository getAttributeValues() {
+        return m_attributeValues;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Version getDBVersion() {
-        return m_agent.getSupportedDBVersion();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBDriverDefinition getDriverDefinition() {
-        return m_sessionInfo.getDriverDefinition();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBConnectionProperties getConnectionParameter() {
-        return m_sessionInfo.getConnectionParameter();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Connection getConnection() throws SQLException {
         return m_connectionManager.getConnection();
@@ -180,35 +162,72 @@ public class DefaultDBSession implements CloseableDBSession {
 
     /**
      * {@inheritDoc}
-     */
-    @Override
-    public Map<String, ? extends Serializable> getAttributeValues() {
-        return m_sessionInfo.getAttributeValues();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void close() throws Exception {
-        m_connectionManager.close();
-    }
-
-    /**
-     * {@inheritDoc}
      *
-     * @throws IllegalStateException
+     * @see DBSessionInformation#getDBType()
      */
+    @Override
+    public DBType getDBType() {
+        return m_sessionInfo.getDBType();
+    }
+
+    @Override
+    public DBSQLDialect getDialect() {
+        return m_dialect;
+    }
+
+    @Override
+    public DBSessionID getID() {
+        return m_sessionInfo.getID();
+    }
+
+    @Override
+    public DBSessionInformation getSessionInformation() {
+        return m_sessionInfo;
+    }
+
     @Override
     public void validate() throws IllegalStateException {
-        final String validationQuery = m_agent.getAttributeValues().get(DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY);
-        try (Connection connection = getConnection();
-                Statement statement = connection.createStatement();
-                ResultSet rs = statement.executeQuery(validationQuery)) {
-            rs.next();
-        } catch (Exception e) {
-            throw new IllegalStateException(String.format("DB Session %s is invalid. %s", getID(), e.getMessage()), e);
+        final String validationQuery = m_attributeValues.get(DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY);
+        Throwable error = null;
+        boolean valid = false;
+        try (Connection connection = getConnection()) {
+            if (StringUtils.isBlank(validationQuery)) {
+                valid = connection.isValid(0);
+            } else {
+                try (Statement statement = connection.createStatement();
+                        ResultSet rs = statement.executeQuery(validationQuery)) {
+                    rs.next();
+                    valid = true;
+                }
+            }
+        } catch (Throwable throwable) {
+            error = throwable;
+        }
+        if (!valid) {
+            if (error == null) {
+                throw new IllegalStateException(String.format("DB Session %s is invalid.", m_sessionInfo.getID()));
+            } else {
+                throw new IllegalStateException(
+                    String.format("DB Session %s is invalid. %s", m_sessionInfo.getID(), error.getMessage()), error);
+            }
         }
     }
 
+    /**
+     * Gets whether this session is initialized or not.
+     *
+     * @return {@code true} iff this session's initialization successfully completed.
+     */
+    boolean isInitialized() {
+        return m_initialized;
+    }
+
+    private <T> T createAgent(final Class<T> type) {
+        final DBAgentFactory factory = DBAgentRegistry.getInstance().getFactory(m_sessionInfo.getDBType(), type);
+        if (factory == null) {
+            throw new DBComponentNotFoundException(
+                "No agent factory is registered for " + m_sessionInfo.getDBType() + " and " + type.toString() + '.');
+        }
+        return factory.createAgent(new DBAgentFactoryParameters<>(type, this));
+    }
 }

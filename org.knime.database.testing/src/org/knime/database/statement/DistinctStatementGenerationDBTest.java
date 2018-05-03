@@ -34,14 +34,13 @@ import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
@@ -76,8 +75,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
             final SQLQuery query = new SQLQuery("SELECT * FROM users");
 
             // when
-            final DBAgent agent = session.getAgent();
-            agent.getDialect().dataManipulation().createDistinctSelectFromQuery(query, agent.getDialectParameters());
+            session.getDialect().dataManipulation().createDistinctSelectFromQuery(query);
         }
     }
 
@@ -88,13 +86,11 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
             createTableAndInsertValues(session);
 
-            final DBAgent agent = session.getAgent();
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("users", dialectParameters));
+            final DBSQLDialect dialect = session.getDialect();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("users"));
 
             // when
-            final SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, dialectParameters, "name");
+            final SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, "name");
 
             // then
             assertSelectCount(session, distinctQuery, 2);
@@ -108,13 +104,11 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
 
             createTableAndInsertValues(session);
 
-            final DBAgent agent = session.getAgent();
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
-            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("users", dialectParameters));
+            final DBSQLDialect dialect = session.getDialect();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("users"));
 
             // when
-            final SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, dialectParameters, "name", "age");
+            final SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, "name", "age");
 
             // then
             assertSelectCount(session, distinctQuery, 4);
@@ -126,14 +120,13 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
         final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};
         final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-        final DBAgent agent = session.getAgent();
-        agent.getDBStructureManipulator().createTable(executionMonitor, tableParams);
+        session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "distinct.csv");
         final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
         final InsertParameters insertParameters = new InsertParameters(3, false, rowInput, new String[]{"name", "age"});
 
-        final DBWriter dbWriter = agent.getDBWriter();
+        final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);
         final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
         Assert.assertThat(actualRowNumbers, Matchers.is(5));

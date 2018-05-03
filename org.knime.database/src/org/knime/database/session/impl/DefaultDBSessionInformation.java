@@ -54,11 +54,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.agent.DBAgent;
 import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.session.DBSessionID;
@@ -72,106 +70,75 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
 
     private final DBType m_type;
 
-    private final Version m_dbVersion;
-
     private final DBSessionID m_id;
 
     private final String m_dialectName;
 
     private final DBDriverDefinition m_driverDefinition;
 
-    private final DBConnectionProperties m_connProperties;
+    private final DBConnectionParameters m_connectionParameters;
 
     private final Map<String, ? extends Serializable> m_attributeValues;
 
     /**
      * @param type {@link DBType}
      * @param dialectName the name of the chosen {@link DBSQLDialect}.
-     * @param dbVersion {@link Version} of the {@link DBAgent} to use
      * @param driverDefinition {@link DBDriverDefinition}
-     * @param connProperties {@link DBConnectionProperties}
+     * @param connProperties {@link DBConnectionParameters}
      * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      *
      */
-    public DefaultDBSessionInformation(final DBType type, final String dialectName, final Version dbVersion,
-        final DBDriverDefinition driverDefinition, final DBConnectionProperties connProperties,
+    public DefaultDBSessionInformation(final DBType type, final String dialectName,
+        final DBDriverDefinition driverDefinition, final DBConnectionParameters connProperties,
         final Map<String, ? extends Serializable> attributeValues) {
-        this(type, dialectName, dbVersion, new DBSessionID(), driverDefinition, connProperties, attributeValues);
+        this(type, dialectName, new DBSessionID(), driverDefinition, connProperties, attributeValues);
     }
 
     /**
      * @param type {@link DBType}
      * @param dialectName the name of the chosen {@link DBSQLDialect}.
-     * @param dbVersion {@link Version} of the {@link DBAgent} to use
      * @param id the unique id of this session
      * @param driverDefinition {@link DBDriverDefinition}
-     * @param connProperties {@link DBConnectionProperties}
+     * @param connectionParameters {@link DBConnectionParameters}
      * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      */
-    public DefaultDBSessionInformation(final DBType type, final String dialectName, final Version dbVersion,
-        final DBSessionID id, final DBDriverDefinition driverDefinition, final DBConnectionProperties connProperties,
+    public DefaultDBSessionInformation(final DBType type, final String dialectName, final DBSessionID id,
+        final DBDriverDefinition driverDefinition, final DBConnectionParameters connectionParameters,
         final Map<String, ? extends Serializable> attributeValues) {
         m_type = Objects.requireNonNull(type, "type");
         m_dialectName = Objects.requireNonNull(dialectName, "dialectName");
-        m_dbVersion = Objects.requireNonNull(dbVersion, "dbVersion");
         m_id = Objects.requireNonNull(id, "id");
         m_driverDefinition = Objects.requireNonNull(driverDefinition, "driverDefinition");
-        m_connProperties = Objects.requireNonNull(connProperties, "connProperties");
+        m_connectionParameters = Objects.requireNonNull(connectionParameters, "connectionParameters");
         m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues").isEmpty()
             ? Collections.emptyMap() : Collections.unmodifiableMap(new HashMap<>(attributeValues));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBType getDBType() {
         return m_type;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDialectName() {
         return m_dialectName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBSessionID getID() {
         return m_id;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Version getDBVersion() {
-        return m_dbVersion;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBDriverDefinition getDriverDefinition() {
         return m_driverDefinition;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public DBConnectionProperties getConnectionParameter() {
-        return m_connProperties;
+    public DBConnectionParameters getConnectionParameters() {
+        return m_connectionParameters;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Map<String, ? extends Serializable> getAttributeValues() {
         return m_attributeValues;

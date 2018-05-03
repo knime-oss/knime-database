@@ -87,7 +87,7 @@ import org.eclipse.swt.widgets.TabItem;
 import org.eclipse.swt.widgets.Text;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
-import org.knime.database.agent.impl.DBAgentRegistry;
+import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.MutableDriverLocator;
 import org.knime.database.ui.generalhelper.DriverClassFinder;
 import org.knime.database.ui.guihelper.GuiHelper;
@@ -495,7 +495,8 @@ public class DriverEditorDialog extends TrayDialog {
 
         // Database type
         DBType dBType = m_driverLocator.getDBType();
-        final Collection<String> dbTypeNames = new TreeSet<>(DBAgentRegistry.getInstance().getDBTypeNames());
+        final Collection<String> dbTypeNames =
+            new TreeSet<>(DBSQLDialectRegistry.getInstance().getRegisteredDBTypeNames());
         final String name = dBType == null ? null : dBType.getName();
         if (name != null) {
             dbTypeNames.add(name);

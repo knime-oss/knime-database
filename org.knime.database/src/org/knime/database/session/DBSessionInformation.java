@@ -51,47 +51,50 @@ package org.knime.database.session;
 import java.io.Serializable;
 import java.util.Map;
 
-import org.knime.core.util.Version;
 import org.knime.database.DBTypeProvider;
-import org.knime.database.agent.DBAgent;
 import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 
 /**
- * Container for DB session related information such as UUID, JDBC URL, username, password,
+ * Container for database session related information, e.g.&nbsp;UUID, JDBC URL, user name, password.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public interface DBSessionInformation extends DBTypeProvider {
 
     /**
-     * @return the unique ID of this {@link DBSession}
+     * Gets the unique ID of the {@link DBSession}.
+     *
+     * @return the unique ID of the {@link DBSession}.
      */
     DBSessionID getID();
 
     /**
-     * @return the {@link Version} of the {@link DBAgent} to use
-     */
-    Version getDBVersion();
-
-    /**
-     * @return the name of the chosen {@link DBSQLDialect}
+     * Gets the name of the chosen {@link DBSQLDialect}.
+     *
+     * @return the name of the chosen {@link DBSQLDialect}.
      */
     String getDialectName();
 
     /**
-     * @return the {@link DBDriverDefinition}
+     * Gets the {@link DBDriverDefinition}.
+     *
+     * @return the {@link DBDriverDefinition}.
      */
     DBDriverDefinition getDriverDefinition();
 
     /**
-     * @return the {@link DBConnectionProperties}
+     * Gets the {@link DBConnectionParameters}.
+     *
+     * @return the {@link DBConnectionParameters}.
      */
-    DBConnectionProperties getConnectionParameter();
+    DBConnectionParameters getConnectionParameters();
 
     /**
+     * Gets raw mapping of attribute IDs to values received from the user settings.
+     *
      * @return the unmodifiable {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      */
     Map<String, ? extends Serializable> getAttributeValues();

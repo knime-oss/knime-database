@@ -62,7 +62,6 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.DBType;
-import org.knime.database.agent.impl.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
@@ -247,12 +246,16 @@ public class DBSessionSettings {
      */
     public void validate() throws InvalidSettingsException {
         final String dbType = m_dbType;
-        if (StringUtils.isBlank(dbType) || !DBAgentRegistry.getInstance().getRegisteredDBType(dbType).isPresent()) {
+        // TODO (AP-9267): Check that the database type is known.
+        // That information should come from plug-in configurations.
+        if (StringUtils.isBlank(dbType)) {
             throw new InvalidSettingsException("Please choose a valid database type.");
         }
 
         final String dialect = m_dialect;
-        if (StringUtils.isBlank(dialect) || !DBSQLDialectRegistry.getInstance().getDialect(dialect).isPresent()) {
+        if (StringUtils.isBlank(dialect)
+            // FIXME (AP-9267): The singleton DBType is supposed to be acquired here.
+            || !DBSQLDialectRegistry.getInstance().getFactory(new DBType(dbType), dialect).isPresent()) {
             throw new InvalidSettingsException("Please choose a valid SQL dialect.");
         }
 

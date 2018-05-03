@@ -223,11 +223,11 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         }
         final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)specs[0];
         final DataTableSpec spec = dbSpec.getData().getKNIMETableSpec();
-        final DBSession dbSession = dbSpec.getDBSession();
+        final DBSession session = dbSpec.getDBSession();
 
         try {
             final DBAggregationFunctionProvider functionProvider =
-                new DBAggregationFunctionProvider(dbSession.getAgent().getAggregationFunctions());
+                new DBAggregationFunctionProvider(session.getAggregationFunctions());
 
             m_config.loadValidatedSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);

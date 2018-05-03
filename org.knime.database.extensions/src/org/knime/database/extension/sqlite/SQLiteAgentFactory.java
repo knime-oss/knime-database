@@ -18,45 +18,25 @@
 
 package org.knime.database.extension.sqlite;
 
-import org.knime.core.util.Version;
-import org.knime.database.DBType;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
-import org.knime.database.agent.DBAgentParameters;
-import org.knime.database.agent.impl.DefaultDBAgent;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
 
 /**
+ * {@linkplain DBAgentFactory Agent factory} for the SQLite database.
  *
- * @author Viktor Buria, KNIME.com
+ * @author Noemi Balassa
  */
-public class SQLiteAgentFactory implements DBAgentFactory {
-
+public class SQLiteAgentFactory extends AbstractDBAgentFactory {
     /**
-     * {@inheritDoc}
+     * Constructs a {@link SQLiteAgentFactory}.
      */
-    @Override
-    public DBType getDBType() {
-        return DBType.SQL_LITE;
+    public SQLiteAgentFactory() {
+        putCreator(DBMetadataProvider.class, parameters -> {
+            final DBMetadataReader reader = parameters.getSession().getAgent(DBMetadataReader.class);
+            return new DefaultDBMetadataProvider(executionMonitor -> new SQLiteDBMetadata(reader, executionMonitor));
+        });
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Version getSupportedDBVersion() {
-        return new Version("3.21.0");
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBAgent createAgent(final DBAgentParameters agentParameters) {
-        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters)
-            .withMetadataProvider(metadataReader -> new DefaultDBMetadataProvider(
-                executionMonitor -> new SQLiteDBMetadata(metadataReader, executionMonitor)))
-            .build();
-    }
-
 }

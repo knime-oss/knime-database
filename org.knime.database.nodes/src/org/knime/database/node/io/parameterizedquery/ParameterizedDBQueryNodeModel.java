@@ -84,7 +84,6 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.parametrized.InputConfig;
 import org.knime.database.agent.reader.parametrized.OutputConfig;
 import org.knime.database.agent.reader.parametrized.ParametrizedReader;
-import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedReader;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -225,7 +224,7 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
 
             final SQLQuery query = parsingResult.getFirst();
 
-            final ParametrizedReader reader = new DefaultParametrizedReader(session);
+            final ParametrizedReader reader = session.getAgent(ParametrizedReader.class);
 
             try {
                 m_outputConfig = reader.createDataOutputConfig(inputConfig, query);
@@ -300,8 +299,7 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
 
                 final RowOutput errorOutput = (RowOutput)outputPorts[1]; // errors output port
 
-                //TODO: AP-9135: the ParametrizedReader agent must be taken from the AgentRegistry in the nearest future
-                final ParametrizedReader reader = new DefaultParametrizedReader(session);
+                final ParametrizedReader reader = session.getAgent(ParametrizedReader.class);
 
                 final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
                     m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),

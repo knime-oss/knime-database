@@ -17,24 +17,27 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.DBAgentParameters;
-import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
-import org.knime.database.agent.structuremanipulator.DropTableParameters;
-import org.knime.database.agent.structuremanipulator.impl.DefaultDBStructureManipulator;
+import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.ddl.DropTableParameters;
+import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.db.H2Database;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
@@ -57,20 +60,23 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Mock
     private ExecutionMonitor m_executionMonitor;
 
-    private DBSQLDialect m_dialect;
+    private AttributeValueRepository m_attributeValues;
 
-    private DBSQLDialectParameters m_dialectParameters;
+    private DBSQLDialect m_dialect;
 
     @Before
     public void setUp() {
-        m_dialect = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(DBType.H2);
-        m_dialectParameters = new DBSQLDialectParameters(AttributeValueRepository.builder().withAttributeCollections(m_dialect.getAttributes()).build());
+        final DBSQLDialectFactory dialectFactory = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DBType.H2);
+        m_attributeValues = AttributeValueRepository.builder().withAttributeCollection(dialectFactory.getAttributes()).build();
+        final DBSession session = Mockito.mock(DBSession.class);
+        Mockito.when(session.getAttributeValues()).thenReturn(m_attributeValues);
+        final DBSessionReference sessionReference = Mockito.mock(DBSessionReference.class);
+        Mockito.when(sessionReference.get()).thenReturn(session);
+        m_dialect = dialectFactory.createDialect(new DBSQLDialectFactoryParameters(sessionReference));
     }
 
     private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-        final DBAgentParameters agentParameters =
-            new DBAgentParameters(AttributeValueRepository.builder(), connectionProvider, DBSQLDialect.NAME_DEFAULT, m_transactionHandler);
-        return new DefaultDBStructureManipulator(agentParameters, m_dialect, m_dialectParameters);
+        return new DefaultDBStructureManipulator(m_attributeValues, connectionProvider, m_dialect);
     }
 
     @Test

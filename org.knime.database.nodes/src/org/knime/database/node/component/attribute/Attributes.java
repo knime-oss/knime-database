@@ -159,8 +159,8 @@ public final class Attributes {
      * @param attributeValues the {@link Map} of values to inject.
      * @param attributes the {@linkplain Attribute attributes} to inject values into.
      */
-    public static <T extends Collection<Attribute<?>>> void
-        injectEditableValues(final Map<String, Serializable> attributeValues, final T attributes) {
+    public static void injectEditableValues(final Map<String, Serializable> attributeValues,
+        final Collection<Attribute<?>> attributes) {
         Objects.requireNonNull(attributeValues, "attributeValues");
         Objects.requireNonNull(attributes, "attributes");
         if (!attributes.isEmpty()) {

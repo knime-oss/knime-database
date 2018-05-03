@@ -18,45 +18,36 @@
 
 package org.knime.database.extension.postgres;
 
-import org.knime.core.util.Version;
-import org.knime.database.DBType;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
-import org.knime.database.agent.DBAgentParameters;
-import org.knime.database.agent.impl.DefaultDBAgent;
+import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.session.DBSession;
 
 /**
+ * PostgreSQL database-specific {@link DBAgentFactory} implementation.
  *
- * @author Viktor Buria, KNIME.com
+ * @author Noemi Balassa
  */
-public class PostgresAgentFactory implements DBAgentFactory {
+public class PostgresAgentFactory extends AbstractDBAgentFactory {
+    private static final AttributeCollection WRITER_ATTRIBUTES;
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBType getDBType() {
-        return DBType.POSTGRES;
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder();
+        builder.add(Accessibility.HIDDEN, DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR, true);
+        WRITER_ATTRIBUTES = builder.build();
     }
 
     /**
-     * {@inheritDoc}
+     * Constructs a {@link PostgresAgentFactory}.
      */
-    @Override
-    public Version getSupportedDBVersion() {
-        return new Version("9.4.0");
+    public PostgresAgentFactory() {
+        putAttributes(DBWriter.class, WRITER_ATTRIBUTES);
+        putCreator(DBWriter.class, parameters -> {
+            final DBSession session = parameters.getSession();
+            return new DefaultDBWriter(session, session.getAttributeValues(), session.getDialect());
+        });
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBAgent createAgent(final DBAgentParameters agentParameters) {
-        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters).withWriter(
-            arguments -> new DefaultDBWriter(arguments.getConnectionProvider(), arguments.getAttributeValues(),
-                arguments.getDialect(), arguments.getDialectParameters(), new PostgresDatabaseWriterExecutor()))
-            .build();
-    }
-
 }

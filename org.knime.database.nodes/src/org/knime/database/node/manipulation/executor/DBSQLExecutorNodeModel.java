@@ -62,6 +62,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.SQLCommand;
+import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
@@ -117,7 +118,7 @@ final class DBSQLExecutorNodeModel extends DBNodeModel implements FlowVariablePr
         final DBSession session = sessionPortObject.getDBSession();
         final SQLCommand[] statements = Arrays.stream(getStatements()).filter(s -> !StringUtils.isBlank(s))
             .map(SQLCommand::new).toArray(SQLCommand[]::new);
-        session.getAgent().getDBStructureManipulator().executeStatements(exec, statements);
+        session.getAgent(DBStructureManipulator.class).executeStatements(exec, statements);
         return inData;
     }
 

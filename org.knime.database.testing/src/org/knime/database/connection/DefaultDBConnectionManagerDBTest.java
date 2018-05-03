@@ -2,7 +2,6 @@ package org.knime.database.connection;
 
 import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
 
 import java.lang.reflect.Proxy;
@@ -20,7 +19,7 @@ import org.knime.database.testing.framework.Database;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 @RunWith(Parameterized.class)
@@ -34,11 +33,13 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
     public void canCreateDatabaseConnection() throws Exception {
         final Database<?> database = getDatabase();
         // given
-        final DBConnectionProperties connectionProps = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
+        final DBConnectionParameters connectionParameters =
+            new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
         final AttributeValueRepository attributeValues =
-            AttributeValueRepository.builder().withAttributeCollections(database.getDriver().getAttributes()).build();
+            AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
         // when
-        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionProps, attributeValues, database.getDriver());
+        try (DBConnectionManager connectionManager =
+            new DBConnectionManager(connectionParameters, attributeValues, database.getDriver());
                 // then
                 Connection connection = connectionManager.getConnection()) {
             assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
@@ -46,14 +47,15 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
     }
 
     @Test
-    @SuppressWarnings("boxing")
-    public void connectionShouldByProxied_whenGetConnectionFromResultSet() throws Exception {
+    public void connectionShouldBeProxied_whenGottenFromResultSet() throws Exception {
         final Database<?> database = getDatabase();
         // given
-        final DBConnectionProperties connectionProps = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
+        final DBConnectionParameters connectionParameters =
+            new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
         final AttributeValueRepository attributeValues =
-            AttributeValueRepository.builder().withAttributeCollections(database.getDriver().getAttributes()).build();
-        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionProps, attributeValues, database.getDriver());
+            AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
+        try (DBConnectionManager connectionManager =
+            new DBConnectionManager(connectionParameters, attributeValues, database.getDriver());
                 Connection connection = connectionManager.getConnection();
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery(getValidator().getValidationQuery());
@@ -62,7 +64,7 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
                 Connection connectionUnderTest = resultSet.getStatement().getConnection()) {
 
             // then
-            assertThat(Proxy.isProxyClass(connectionUnderTest.getClass()), equalTo(TRUE));
+            assertThat(Proxy.isProxyClass(connectionUnderTest.getClass()), is(TRUE));
         }
     }
 

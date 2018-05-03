@@ -216,7 +216,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         tree.setRootVisible(false);
         tree.setToggleClickCount(0);
         tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
-        tree.setCellRenderer(new DBMetaDataTreeBrowserCellRenderer(m_selectedElementFilter, m_dataTypeMapping));
+        tree.setCellRenderer(new DBMetadataTreeBrowserCellRenderer(m_selectedElementFilter, m_dataTypeMapping));
 
         tree.addMouseListener(
             new DoubleOrSingleClickMouseAdapter(this::isOverNode, this::doubleClick, this::singleClick));

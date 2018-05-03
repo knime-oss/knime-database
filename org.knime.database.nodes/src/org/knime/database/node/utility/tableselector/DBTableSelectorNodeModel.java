@@ -58,7 +58,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.AbstractDBDataCreatorNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.session.DBSession;
@@ -92,10 +92,9 @@ public class DBTableSelectorNodeModel extends AbstractDBDataCreatorNodeModel {
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session)
         throws CanceledExecutionException, SQLException {
-        final DBAgent agent = session.getAgent();
-        final SQLQuery selectTableStatement = agent.getDialect().dataManipulation()
-            .createSelectStatement(m_model.getSchema(), m_model.getTable(), agent.getDialectParameters());
-        final DBDataObject data = agent.getDBMetaDataReader().getDBDataObject(exec, selectTableStatement);
+        final SQLQuery selectTableStatement =
+            session.getDialect().dataManipulation().createSelectStatement(m_model.getSchema(), m_model.getTable());
+        final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement);
         return data;
     }
 

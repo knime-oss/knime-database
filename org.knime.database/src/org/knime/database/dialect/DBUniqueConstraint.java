@@ -51,20 +51,25 @@ package org.knime.database.dialect;
 import java.util.Set;
 
 /**
- * Class to represent a key in database
+ * Class to represent a key in database.
  *
- * @author Budi Yanto, KNIME.com
- * @since 3.3
+ * @author Mor Kalla
  */
 public class DBUniqueConstraint {
 
-    /** Name of the key **/
+    /**
+     * Name of the key.
+     **/
     private String m_name;
 
-    /** Columns used to define the key **/
+    /**
+     * Columns used to define the key.
+     **/
     private Set<DBColumn> m_columns;
 
-    /** Attribute to indicate whether the key is primary key or not **/
+    /**
+     * Attribute to indicate whether the key is primary key or not.
+     **/
     private boolean m_primaryKey;
 
     /**
@@ -81,7 +86,7 @@ public class DBUniqueConstraint {
     }
 
     /**
-     * Returns the name of the key
+     * Returns the name of the key.
      *
      * @return the name
      */
@@ -90,7 +95,7 @@ public class DBUniqueConstraint {
     }
 
     /**
-     * Sets the name of the key
+     * Sets the name of the key.
      *
      * @param name the name to set
      */
@@ -99,7 +104,7 @@ public class DBUniqueConstraint {
     }
 
     /**
-     * Returns the columns that define the key
+     * Returns the columns that define the key.
      *
      * @return the columns
      */
@@ -108,7 +113,7 @@ public class DBUniqueConstraint {
     }
 
     /**
-     * Sets the columns to define the key
+     * Sets the columns to define the key.
      *
      * @param columns the columns to set
      */
@@ -117,7 +122,7 @@ public class DBUniqueConstraint {
     }
 
     /**
-     * Returns true if the key is a primary key, otherwise returns false
+     * Returns true if the key is a primary key, otherwise returns false.
      *
      * @return true if the key is a primary key, otherwise false
      */
@@ -126,7 +131,7 @@ public class DBUniqueConstraint {
     }
 
     /**
-     * Sets to true if the key is a primary key, otherwise sets to false
+     * Sets to true if the key is a primary key, otherwise sets to false.
      *
      * @param primaryKey true if the key is a primary key, otherwise false
      */

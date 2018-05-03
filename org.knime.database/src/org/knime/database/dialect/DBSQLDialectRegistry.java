@@ -51,12 +51,15 @@ package org.knime.database.dialect;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.TreeMap;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
+import org.knime.database.DBTypes;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.util.ExtensionPoints;
 
@@ -68,7 +71,7 @@ import org.knime.database.util.ExtensionPoints;
 public final class DBSQLDialectRegistry {
     private static final String EXTENSION_POINT_ID = "org.knime.database.SQLDialect";
 
-    private static final String EXTENSION_POINT_ATTRIBUTE = "implementation";
+    private static final String EXTENSION_POINT_ATTRIBUTE_FACTORY = "factory";
 
     private static final DBSQLDialectRegistry INSTANCE = new DBSQLDialectRegistry();
 
@@ -83,69 +86,106 @@ public final class DBSQLDialectRegistry {
         return INSTANCE;
     }
 
-    private final DBSQLDialect m_fallback = SQL92DBSQLDialect.getInstance();
+    private final Collection<String> m_dbTypeNames;
 
-    private final Map<String, DBSQLDialect> m_dialects;
+    private final DBSQLDialectFactory m_fallbackFactory = new SQL92DBSQLDialect.Factory();
+
+    private final Map<String, DBSQLDialectFactory> m_fallbackFactoryOnly =
+        Collections.singletonMap(m_fallbackFactory.getName(), m_fallbackFactory);
+
+    private final Map<DBType, Map<String, DBSQLDialectFactory>> m_factories;
 
     private DBSQLDialectRegistry() {
-        final Map<String, DBSQLDialect> dialects = new HashMap<>(8);
-        dialects.put(m_fallback.getName(), m_fallback);
-        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE,
-            DBSQLDialect.class, (dialect, configuration) -> {
-                final DBSQLDialect registered = dialects.put(dialect.getName(), dialect);
-                if (registered != null && LOGGER.isDebugEnabled()) {
-                    LOGGER.debugWithFormat(
-                        "The registered dialect implementation for \"%s\" has been replaced: %s -> %s",
-                        dialect.getName(), registered.getClass().getTypeName(), dialect.getClass().getTypeName());
+        final Collection<String> dbTypeNames = new HashSet<>();
+        dbTypeNames.add(DBType.DEFAULT.getName());
+        final Map<DBType, Map<String, DBSQLDialectFactory>> dbTypeToFactories = new HashMap<>(8);
+        // Register the default
+        dbTypeToFactories.put(DBType.DEFAULT, new TreeMap<>(m_fallbackFactoryOnly));
+        // Register the extensions
+        final DBSQLDialectFactory fallbackFactory = m_fallbackFactory;
+        final String fallbackFactoryName = fallbackFactory.getName();
+        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE_FACTORY,
+            DBSQLDialectFactory.class, (factory, configuration) -> {
+                for (final DBType dbType : DBTypes.parseDBTypesAttribute(configuration)) {
+                    final Map<String, DBSQLDialectFactory> factories =
+                        dbTypeToFactories.computeIfAbsent(dbType, type -> {
+                            dbTypeNames.add(type.getName());
+                            // Sorted map so that the default factory remains the same
+                            // as long as extensions do not change.
+                            final Map<String, DBSQLDialectFactory> map = new TreeMap<>();
+                            map.put(fallbackFactoryName, fallbackFactory);
+                            return map;
+                        });
+                    final String name = factory.getName();
+                    if (fallbackFactoryName.equals(factory.getName()) || factories.putIfAbsent(name, factory) != null) {
+                        LOGGER.warnWithFormat(
+                            "Duplicate dialect called \"%s\" for %s. The factory %s is not registered. Extension: %s",
+                            name, dbType, factory.getClass(),
+                            configuration.getDeclaringExtension().getNamespaceIdentifier());
+                    }
                 }
             });
-        m_dialects = Collections.unmodifiableMap(dialects);
+        m_dbTypeNames = Collections.unmodifiableCollection(dbTypeNames);
+        m_factories = Collections.unmodifiableMap(dbTypeToFactories);
     }
 
     /**
-     * Gets all registered {@linkplain DBSQLDialect dialects}.
+     * Gets the {@link DBType} {@linkplain DBType#getName() names} dialects are registered for.
      *
-     * @return a {@link Collection} of the registered {@link DBSQLDialect} instances.
+     * @return a {@link Collection} of the registered dialects' {@linkplain DBType database types'}
+     *         {@linkplain DBType#getName() names}.
      */
-    public Collection<DBSQLDialect> getAllDialects() {
-        return m_dialects.values();
+    public Collection<String> getRegisteredDBTypeNames() {
+        return m_dbTypeNames;
     }
 
     /**
-     * Gets the default registered {@link DBSQLDialect} that claims compatibility with a {@linkplain DBType database
-     * type}.
+     * Gets the {@link DBType} objects dialects are registered for.
      *
-     * @param databaseType the {@linkplain DBType database type} to retrieve default compatible {@link DBSQLDialect}
+     * @return a {@link Collection} of the registered dialects' {@linkplain DBType database types}.
+     */
+    public Collection<DBType> getRegisteredDBTypes() {
+        return m_factories.keySet();
+    }
+
+    /**
+     * Gets the default registered {@link DBSQLDialectFactory} for a {@linkplain DBType database type}.
+     *
+     * @param databaseType the {@linkplain DBType database type} to retrieve the default {@link DBSQLDialectFactory}
      *            for.
-     * @return the default {@link DBSQLDialect} instance compatible with {@code databaseType} found. Never {@code null}.
+     * @return the default {@link DBSQLDialectFactory} instance for {@code databaseType}. Never {@code null}.
      */
-    public DBSQLDialect getDefaultDialectFor(final DBType databaseType) {
-        return m_dialects.values().stream().filter(dialect -> dialect != m_fallback && dialect.supports(databaseType))
-            .findFirst().orElse(m_fallback);
+    public DBSQLDialectFactory getDefaultFactoryFor(final DBType databaseType) {
+        return m_factories.getOrDefault(Objects.requireNonNull(databaseType, "databaseType"), Collections.emptyMap())
+            .values().stream().filter(factory -> factory != m_fallbackFactory).findFirst().orElse(m_fallbackFactory);
     }
 
     /**
-     * Get all registered {@linkplain DBSQLDialect dialects} that claim compatibility with a {@linkplain DBType database
-     * type}.
+     * Get all registered {@linkplain DBSQLDialectFactory dialect factories} for a {@linkplain DBType database type}.
      *
-     * @param databaseType the {@linkplain DBType database type} to retrieve compatible {@linkplain DBSQLDialect
-     *            dialects} for.
-     * @return a {@link Collection} of the registered compatible {@link DBSQLDialect} instances.
+     * @param databaseType the {@linkplain DBType database type} to retrieve {@linkplain DBSQLDialectFactory dialect
+     *            factories} for.
+     * @return a {@link Collection} of registered {@link DBSQLDialectFactory} instances. Never {@code null} or
+     *         {@linkplain Collection#isEmpty() empty}.
      */
-    public Collection<DBSQLDialect> getDialectsFor(final DBType databaseType) {
-        return Collections.unmodifiableCollection(
-            m_dialects.values().stream().filter(dialect -> dialect.supports(databaseType)).collect(Collectors.toSet()));
+    public Collection<DBSQLDialectFactory> getFactoriesFor(final DBType databaseType) {
+        return Collections.unmodifiableCollection(m_factories
+            .getOrDefault(Objects.requireNonNull(databaseType, "databaseType"), m_fallbackFactoryOnly).values());
     }
 
     /**
-     * Gets the registered {@link DBSQLDialect} {@linkplain DBSQLDialect#getName() with the specified name}.
+     * Gets the registered {@link DBSQLDialect} for a database type {@linkplain DBSQLDialect#getName() with the
+     * specified name}.
      *
+     * @param databaseType the {@linkplain DBType database type} to retrieve the {@linkplain DBSQLDialectFactory dialect
+     *            factory} for.
      * @param name the name of the {@link DBSQLDialect} to get.
-     * @return an {@link Optional} either containing the {@link DBSQLDialect} {@linkplain DBSQLDialect#getName()
-     *         identified by} {@code name} or being {@linkplain Optional#empty() empty} when no such instance is
-     *         registered.
+     * @return an {@link Optional} that either contains the {@link DBSQLDialectFactory}
+     *         {@linkplain DBSQLDialectFactory#getName() identified by} {@code name} or is {@linkplain Optional#empty()
+     *         empty} when no such instance is registered for {@code databaseType}.
      */
-    public Optional<DBSQLDialect> getDialect(final String name) {
-        return Optional.ofNullable(m_dialects.get(name));
+    public Optional<DBSQLDialectFactory> getFactory(final DBType databaseType, final String name) {
+        return Optional.ofNullable(m_factories
+            .getOrDefault(Objects.requireNonNull(databaseType, "databaseType"), m_fallbackFactoryOnly).get(name));
     }
 }

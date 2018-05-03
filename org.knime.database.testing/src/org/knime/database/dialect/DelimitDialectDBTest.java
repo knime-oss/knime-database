@@ -22,19 +22,19 @@ import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
+import java.util.Collections;
 
 import org.hamcrest.CoreMatchers;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.database.DBType;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
-import org.mockito.Mockito;
 
 /**
  *
@@ -55,12 +55,10 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final DBAgent agent = session.getAgent();
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
 
             //when
-            final String delimitedColumn = dialect.delimit("coLumn", dialectParameters);
+            final String delimitedColumn = dialect.delimit("coLumn");
 
             //then
             if (DBType.MY_SQL == session.getDBType()) {
@@ -76,31 +74,26 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final DBAgent agent = session.getAgent();
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
 
             m_thrown.expect(NullPointerException.class);
             m_thrown.expectMessage("identifier");
 
             //when
-            dialect.delimit(null, dialectParameters);
+            dialect.delimit(null);
         }
     }
 
     @Test
     public void skipDelimitIdentifier_withDelimitDisabled() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(),
+            Collections.singletonMap(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING.getId(), ""))) {
 
-            final DBAgent agent = session.getAgent();
-            final DBSQLDialect dialect = agent.getDialect();
-
-            final DBSQLDialectParameters dialectParametersMock = Mockito.mock(DBSQLDialectParameters.class);
-            Mockito.when(dialectParametersMock.isIdentifierDelimitingEnabled()).thenReturn(false);
+            final DBSQLDialect dialect = session.getDialect();
 
             //when
-            final String delimitedColumn = dialect.delimit("coLumn", dialectParametersMock);
+            final String delimitedColumn = dialect.delimit("coLumn");
 
             //then
             assertThat(delimitedColumn, CoreMatchers.is("coLumn"));
@@ -112,12 +105,10 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final DBAgent agent = session.getAgent();
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
 
             //when
-            final String[] delimitedColumns = dialect.delimitArray(new String[]{"column1", "coLumn2"}, dialectParameters);
+            final String[] delimitedColumns = dialect.delimitArray(new String[]{"column1", "coLumn2"});
 
             //then
             if (DBType.MY_SQL == session.getDBType()) {
@@ -133,12 +124,10 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final DBAgent agent = session.getAgent();
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
 
             //when
-            final String delimitedTable = dialect.delimitTable(new DefaultDBTable("tabLe", "puBlic"), dialectParameters);
+            final String delimitedTable = dialect.delimitTable(new DefaultDBTable("tabLe", "puBlic"));
 
             //then
             if (DBType.MY_SQL == session.getDBType()) {
@@ -154,12 +143,10 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final DBAgent agent = session.getAgent();
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
 
             //when
-            final String delimitedTable = dialect.delimitTable(new DefaultDBTable("tabLe"), dialectParameters);
+            final String delimitedTable = dialect.delimitTable(new DefaultDBTable("tabLe"));
 
             //then
             if (DBType.MY_SQL == session.getDBType()) {
@@ -175,12 +162,10 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final DBAgent agent = session.getAgent();
-            final DBSQLDialect dialect = agent.getDialect();
-            final DBSQLDialectParameters dialectParameters = agent.getDialectParameters();
+            final DBSQLDialect dialect = session.getDialect();
 
             //when
-            final String columnWithExpression = dialect.columnAs(new DefaultDBTable("tabLe"), "colUmn1", "col(*)", dialectParameters);
+            final String columnWithExpression = dialect.columnAs(new DefaultDBTable("tabLe"), "colUmn1", "col(*)");
 
             //then
             if (DBType.MY_SQL == session.getDBType()) {

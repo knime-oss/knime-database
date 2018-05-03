@@ -50,7 +50,6 @@ import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedRead
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
@@ -80,16 +79,16 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
     }
 
     private SQLQuery createQueryForTest(final DBSession session) {
-        final DBSQLDialect dialect = session.getAgent().getDialect();
-        final DBSQLDialectParameters parameters = session.getAgent().getDialectParameters();
+        final DBSQLDialect dialect = session.getDialect();
 
-        final String as = session.getAgent().getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD);
+        final String as = session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD);
 
-        return new SQLQuery("SELECT * FROM (SELECT * FROM " + dialect.delimit("EMPLOYEE", parameters) + ") " + as + " tmp WHERE tmp."
-            + dialect.delimit("name", parameters) + " = ?");
+        return new SQLQuery("SELECT * FROM (SELECT * FROM " + dialect.delimit("EMPLOYEE") + ") " + as
+            + " tmp WHERE tmp." + dialect.delimit("name") + " = ?");
     }
 
-    private void createDBTableAndData(final DBSession session) throws CanceledExecutionException, SQLException, ExecutionException {
+    private void createDBTableAndData(final DBSession session)
+        throws CanceledExecutionException, SQLException, ExecutionException {
         // create table
         final DefaultDBTable table = new DefaultDBTable("EMPLOYEE");
         final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};
@@ -130,8 +129,8 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final boolean retainAllColumns = false;
             final boolean failIfException = true;
             final List<String> dataColumns = Collections.singletonList("input_name");
-            final InputConfig inputConfig =
-                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+            final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
+                failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -165,8 +164,8 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final boolean retainAllColumns = false;
             final boolean failIfException = true;
             final List<String> dataColumns = Collections.singletonList("input_name");
-            final InputConfig inputConfig =
-                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+            final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
+                failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -201,8 +200,8 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final boolean retainAllColumns = true;
             final boolean failIfException = true;
             final List<String> dataColumns = Collections.singletonList("input_name");
-            final InputConfig inputConfig =
-                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+            final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
+                failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -239,19 +238,21 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final boolean retainAllColumns = false;
             final boolean failIfException = true;
             final List<String> dataColumns = Collections.singletonList("input_name");
-            final InputConfig inputConfig =
-                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+            final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
+                failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
             final SQLQuery query = createQueryForTest(session);
 
-            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final RowInput dataInput =
+                new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
             final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
+                errorOutput);
 
             // then
             final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
@@ -285,19 +286,21 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final boolean retainAllColumns = false;
             final boolean failIfException = true;
             final List<String> dataColumns = Collections.singletonList("input_name");
-            final InputConfig inputConfig =
-                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+            final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
+                failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
             final SQLQuery query = createQueryForTest(session);
 
-            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final RowInput dataInput =
+                new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
             final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
+                errorOutput);
 
             // then
             final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
@@ -332,19 +335,21 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final boolean retainAllColumns = true;
             final boolean failIfException = true;
             final List<String> dataColumns = Collections.singletonList("input_name");
-            final InputConfig inputConfig =
-                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+            final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
+                failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
             final SQLQuery query = createQueryForTest(session);
 
-            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final RowInput dataInput =
+                new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
             final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
+                errorOutput);
 
             // then
             final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
@@ -381,19 +386,21 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final boolean retainAllColumns = false;
             final boolean failIfException = true;
             final List<String> dataColumns = Collections.singletonList("input_name");
-            final InputConfig inputConfig =
-                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+            final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
+                failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
             final SQLQuery query = createQueryForTest(session);
 
-            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final RowInput dataInput =
+                new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
             final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
+                errorOutput);
 
             // then
             final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
@@ -439,19 +446,21 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final boolean retainAllColumns = false;
             final boolean failIfException = true;
             final List<String> dataColumns = Collections.singletonList("input_name");
-            final InputConfig inputConfig =
-                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+            final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
+                failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
             final SQLQuery query = createQueryForTest(session);
 
-            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final RowInput dataInput =
+                new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
             final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
+                errorOutput);
         }
     }
 
@@ -481,12 +490,13 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final boolean retainAllColumns = false;
             final boolean failIfException = false;
             final List<String> dataColumns = Collections.singletonList("input_name");
-            final InputConfig inputConfig =
-                new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns, failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
+            final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
+                failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
             final SQLQuery query = createQueryForTest(session);
 
-            final RowInput dataInput = new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
+            final RowInput dataInput =
+                new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
 
             final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
 
@@ -494,7 +504,8 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput, errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
+                errorOutput);
 
             // then
             final ArgumentCaptor<DataRow> errorCapture = ArgumentCaptor.forClass(DataRow.class);

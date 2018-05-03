@@ -18,45 +18,25 @@
 
 package org.knime.database.extension.oracle;
 
-import org.knime.core.util.Version;
-import org.knime.database.DBType;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
-import org.knime.database.agent.DBAgentParameters;
-import org.knime.database.agent.impl.DefaultDBAgent;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
 
 /**
+ * {@linkplain DBAgentFactory Agent factory} for the Oracle database.
  *
- * @author Viktor Buria, KNIME.com
+ * @author Noemi Balassa
  */
-public class OracleAgentFactory implements DBAgentFactory {
-
+public class OracleAgentFactory extends AbstractDBAgentFactory {
     /**
-     * {@inheritDoc}
+     * Constructs a {@link OracleAgentFactory}.
      */
-    @Override
-    public DBType getDBType() {
-        return DBType.ORACLE;
+    public OracleAgentFactory() {
+        putCreator(DBMetadataProvider.class, parameters -> {
+            final DBMetadataReader reader = parameters.getSession().getAgent(DBMetadataReader.class);
+            return new DefaultDBMetadataProvider(executionMonitor -> new OracleDBMetadata(reader, executionMonitor));
+        });
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Version getSupportedDBVersion() {
-        return new Version("12.1.0");
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBAgent createAgent(final DBAgentParameters agentParameters) {
-        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters)
-            .withMetadataProvider(metadataReader -> new DefaultDBMetadataProvider(
-                executionMonitor -> new OracleDBMetadata(metadataReader, executionMonitor)))
-            .build();
-    }
-
 }

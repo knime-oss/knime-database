@@ -130,7 +130,8 @@ public class DefaultDatabaseWriterExecutor {
                     }
 
                     dmlStatusSender.sendStatusToListeners(row, result);
-                    if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
+                    if (executionData.getAttributeValues()
+                        .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR)) {
                         commitIfNotFailOnError(executionData);
                     }
                 } catch (CanceledExecutionException e) {
@@ -191,7 +192,8 @@ public class DefaultDatabaseWriterExecutor {
                         try {
                             executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows,
                                 dmlStatusSender);
-                            if (isCommitNeededOnFailOnErrorAfterEveryExecution()) {
+                            if (executionData.getAttributeValues()
+                                .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR)) {
                                 commitIfNotFailOnError(executionData);
                             }
                         } finally {
@@ -218,13 +220,6 @@ public class DefaultDatabaseWriterExecutor {
             throw new ExecutionException(e);
         }
         return dmlResult;
-    }
-
-    /**
-     * @return if commit is needed after every execution to avoid full rollback in case of error.
-     */
-    protected boolean isCommitNeededOnFailOnErrorAfterEveryExecution() {
-        return false;
     }
 
     private void commitIfNotFailOnError(final ExecutionData executionData) throws SQLException {
@@ -396,8 +391,8 @@ public class DefaultDatabaseWriterExecutor {
      * @param dmlResult the result of execution, add the warnings to it
      * @throws SQLException if a database throws an exception
      */
-    protected void handleErrors(final ExecutionData executionData, final SQLException exception,
-                                final String errorMsg, final DefaultDMLResult dmlResult) throws SQLException {
+    protected void handleErrors(final ExecutionData executionData, final SQLException exception, final String errorMsg,
+        final DefaultDMLResult dmlResult) throws SQLException {
 
         showAndStoreWarning(errorMsg, dmlResult);
 

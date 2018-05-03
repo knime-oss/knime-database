@@ -81,8 +81,10 @@ public class PropertiesTableModel extends AbstractTableModel {
         }
 
         /**
-         * @param name
-         * @param value
+         * Constructs a {@link TableRowData} object with the specified name and value.
+         *
+         * @param name the name of the row.
+         * @param value the value of the row.
          */
         TableRowData(final String name, final String value) {
             this.m_name = Objects.requireNonNull(name, "name");
@@ -105,25 +107,16 @@ public class PropertiesTableModel extends AbstractTableModel {
             m_value = value;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public int compareTo(final TableRowData otherData) {
             return m_name.compareTo(otherData.getName());
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public int hashCode() {
             return Objects.hash(m_name, m_value);
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public boolean equals(final Object obj) {
             if (this == obj) {
@@ -174,7 +167,7 @@ public class PropertiesTableModel extends AbstractTableModel {
     private List<TableRowData> m_rows = new ArrayList<>();
 
     /**
-     * Add empty row to the parameters
+     * Adds an empty row to the end of the table.
      */
     public void appendEmptyRow() {
         final int rowIndex = m_rows.size();
@@ -198,9 +191,9 @@ public class PropertiesTableModel extends AbstractTableModel {
     }
 
     /**
-     * Get TableModel data as Map
+     * Gets the table data as a map.
      *
-     * @return Map of TableModel data
+     * @return the table data as a map.
      */
     public Map<String, String> getMap() {
         return m_rows.stream().collect(Collectors.toMap(TableRowData::getName, TableRowData::getValue, (oldValue,
@@ -210,9 +203,9 @@ public class PropertiesTableModel extends AbstractTableModel {
     }
 
     /**
-     * Get TableModel data as Properties
+     * Gets the table data as a {@link Properties} object.
      *
-     * @return Properties of TableModel data
+     * @return the table data as a {@link Properties} object.
      */
     public Properties getProperties() {
         final Properties properties = new Properties();
@@ -227,9 +220,9 @@ public class PropertiesTableModel extends AbstractTableModel {
     }
 
     /**
-     * Get index of last row from the registered parameters
+     * Gets the index of last row.
      *
-     * @return last row index
+     * @return the last row's index.
      */
     public int getLastRowIndex() {
         return m_rows.size() - 1;
@@ -259,9 +252,9 @@ public class PropertiesTableModel extends AbstractTableModel {
     }
 
     /**
-     * Remove selected rows
+     * Removes the specified rows.
      *
-     * @param selectedRows indexes of selected rows to remove
+     * @param selectedRows the indices of the rows to remove.
      */
     public void removeRows(final int[] selectedRows) {
         for (int i = selectedRows.length - 1; i >= 0; i--) {
@@ -271,9 +264,9 @@ public class PropertiesTableModel extends AbstractTableModel {
     }
 
     /**
-     * Override TableModel data with a new one
+     * Sets the table data from a map.
      *
-     * @param map data to load
+     * @param map the map that contains the data to set.
      */
     public void setMap(final Map<String, String> map) {
         final List<TableRowData> rows = map.entrySet().stream().map(entry -> new TableRowData(entry.getKey(), entry
@@ -283,9 +276,9 @@ public class PropertiesTableModel extends AbstractTableModel {
     }
 
     /**
-     * Override TableModel data with a new one
+     * Sets the table data from a {@link Properties} object.
      *
-     * @param properties data to load
+     * @param properties the {@link Properties} object that contains the data to set.
      */
     public void setProperties(final Properties properties) {
         Objects.requireNonNull(properties, "properties");

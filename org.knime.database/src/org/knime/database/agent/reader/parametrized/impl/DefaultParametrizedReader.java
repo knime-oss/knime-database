@@ -86,6 +86,7 @@ import org.knime.database.agent.reader.parametrized.OutputConfig;
 import org.knime.database.agent.reader.parametrized.ParametrizedReader;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverter;
@@ -93,7 +94,6 @@ import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.DBColumn;
 import org.knime.database.session.DBSession;
 
@@ -106,16 +106,11 @@ public class DefaultParametrizedReader implements ParametrizedReader {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultParametrizedReader.class);
 
-    // TODO: AP-9135: should be provided by Attributes
-    private static final int DEFAULT_FETCH_SIZE = 10_000;
-
     private final AttributeValueRepository m_attributeValues;
 
     private final ConnectionProvider m_connectionProvider;
 
     private final DBSQLDialect m_dialect;
-
-    private final DBSQLDialectParameters m_dialectParameters;
 
     /**
      * Constructs the default implementation of {@code ParametrizedReader}.
@@ -124,15 +119,14 @@ public class DefaultParametrizedReader implements ParametrizedReader {
      */
     public DefaultParametrizedReader(final DBSession session) {
         m_connectionProvider = session;
-        m_attributeValues = session.getAgent().getAttributeValues();
-        m_dialect = session.getAgent().getDialect();
-        m_dialectParameters = session.getAgent().getDialectParameters();
+        m_attributeValues = session.getAttributeValues();
+        m_dialect = session.getDialect();
     }
 
     @Override
     public OutputConfig createDataOutputConfig(final InputConfig inputConfig, final SQLQuery query)
         throws SQLException {
-        final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query, m_dialectParameters);
+        final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query);
 
         try (Connection connection = m_connectionProvider.getConnection();
                 PreparedStatement stmt = connection.prepareStatement(metadataQuery.getQuery())) {
@@ -235,7 +229,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
 
                         exec.checkCanceled();
 
-                        rs.setFetchSize(DEFAULT_FETCH_SIZE);
+                        rs.setFetchSize(m_attributeValues.get(DBConnectionManager.ATTRIBUTE_FETCH_SIZE));
 
                         final DB2KNIMETypeConverter[] converters = getConvertersFromConverterFactories(
                             outputConfig.getConverterFactories(), blobFactory, rs.getMetaData());

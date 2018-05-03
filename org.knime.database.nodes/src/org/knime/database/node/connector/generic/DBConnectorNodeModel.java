@@ -57,11 +57,9 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
-import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.agent.impl.DBAgentRegistry;
-import org.knime.database.connection.DBConnectionProperties;
-import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
@@ -97,15 +95,16 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         m_sessionSettings.validate();
 
         final DBSessionID sessionID = new DBSessionID();
-        final Version sessionVersion = new Version(1, 0, 0);
-        final DBType dbType = DBAgentRegistry.getInstance().getRegisteredDBType(m_sessionSettings.getDBType()).get();
+        // FIXME (AP-9267): The singleton DBType is supposed to be acquired here.
+        final DBType dbType = new DBType(m_sessionSettings.getDBType());
         final String settingsDialect = m_sessionSettings.getDialect();
-        final Optional<DBSQLDialect> dialect = DBSQLDialectRegistry.getInstance().getDialect(settingsDialect);
+        final Optional<DBSQLDialectFactory> dialectFactory =
+            DBSQLDialectRegistry.getInstance().getFactory(dbType, settingsDialect);
         final String dialectName;
-        if (dialect.isPresent()) {
-            dialectName = dialect.get().getName();
+        if (dialectFactory.isPresent()) {
+            dialectName = dialectFactory.get().getName();
         } else {
-            dialectName = DBSQLDialectRegistry.getInstance().getDefaultDialectFor(dbType).getName();
+            dialectName = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getName();
             if (StringUtils.isNotEmpty(settingsDialect)) {
                 setWarningMessage("The selected SQL dialect could not be found and the default is used instead.");
                 LOGGER.warnWithFormat(
@@ -129,11 +128,11 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
             return substitute;
         });
 
-        final DBConnectionProperties connectionProperties = new DBConnectionProperties(m_sessionSettings.getDBUrl(),
+        final DBConnectionParameters connectionParameters = new DBConnectionParameters(m_sessionSettings.getDBUrl(),
             m_modelAuthentication.getUserName(getCredentialsProvider()),
             m_modelAuthentication.getPassword(getCredentialsProvider()));
-        return new DefaultDBSessionInformation(dbType, dialectName, sessionVersion, sessionID,
-            driver.getDriverDefinition(), connectionProperties, m_sessionSettings.getAttributeValues());
+        return new DefaultDBSessionInformation(dbType, dialectName, sessionID, driver.getDriverDefinition(),
+            connectionParameters, m_sessionSettings.getAttributeValues());
     }
 
     /**

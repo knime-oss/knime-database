@@ -75,8 +75,8 @@ import org.knime.core.node.defaultnodesettings.DialogComponentStringSelection;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.ColumnPairsSelectionPanel;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
-import org.knime.database.agent.node.manipulation.joiner.TableIdentifier;
-import org.knime.database.agent.node.manipulation.joiner.mode.DuplicateHandling;
+import org.knime.database.agent.joiner.DuplicateHandling;
+import org.knime.database.agent.joiner.TableIdentifier;
 import org.knime.database.node.manipulation.joiner.mode.JoinMode;
 import org.knime.database.port.DBDataPortObjectSpec;
 

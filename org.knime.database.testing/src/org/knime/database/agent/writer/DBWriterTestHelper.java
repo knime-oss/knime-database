@@ -28,7 +28,7 @@ import java.util.concurrent.ExecutionException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
+import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
@@ -68,7 +68,7 @@ public final class DBWriterTestHelper {
             .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
             .build();
 
-        final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
+        final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
         structureManipulator.createTable(executionMonitor, tableParameters);
     }
 

@@ -31,7 +31,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.reader.DBReader;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger;
 import org.knime.database.session.CloseableDBSession;
@@ -84,8 +84,8 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
 
             // when
-            final String result =
-                session.getAgent().getDBReader().readTable(this::readTheFirstValue, executionMonitor, sqlQuery, blobFactory, converterFactories);
+            final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor,
+                sqlQuery, blobFactory, converterFactories);
 
             // then
             Assert.assertThat(result, CoreMatchers.is("1"));
@@ -116,14 +116,13 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-            final DBAgent agent = session.getAgent();
-
-            final SQLQuery sqlQuery = agent.getDialect().dataManipulation().createSelectStatement(null, "users", agent.getDialectParameters());
+            final SQLQuery sqlQuery = session.getDialect().dataManipulation().createSelectStatement(null, "users");
 
             converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
 
             // when
-            final String result = agent.getDBReader().readTable(this::readTheFirstValue, executionMonitor, sqlQuery, blobFactory, converterFactories);
+            final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor,
+                sqlQuery, blobFactory, converterFactories);
 
             // then
             Assert.assertThat(result, CoreMatchers.is("1"));
@@ -153,14 +152,14 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-            final DBAgent agent = session.getAgent();
 
-            final SQLQuery sqlQuery = agent.getDialect().dataManipulation().createSelectStatement(null, "USers", agent.getDialectParameters());
+            final SQLQuery sqlQuery = session.getDialect().dataManipulation().createSelectStatement(null, "USers");
 
             converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
 
             // when
-            final String result = agent.getDBReader().readTable(this::readTheFirstValue, executionMonitor, sqlQuery, blobFactory, converterFactories);
+            final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor, sqlQuery,
+                blobFactory, converterFactories);
 
             // then
             Assert.assertThat(result, CoreMatchers.is("1"));

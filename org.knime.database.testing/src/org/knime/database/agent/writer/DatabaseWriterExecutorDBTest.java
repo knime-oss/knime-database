@@ -37,6 +37,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.agent.writer.impl.DefaultDMLStatusSender;
 import org.knime.database.agent.writer.impl.DefaultDatabaseWriterExecutor;
 import org.knime.database.agent.writer.impl.ExecutionData;
@@ -53,9 +54,9 @@ import org.mockito.junit.MockitoRule;
 
 /**
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings({"javadoc"})
 public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
     @Rule
@@ -82,7 +83,8 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
         Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
 
-        m_attributeValues = AttributeValueRepository.builder().build();
+        m_attributeValues =
+            AttributeValueRepository.builder().withAttributeCollection(DefaultDBWriter.ATTRIBUTES).build();
         m_executionMonitor = new ExecutionMonitor();
     }
 
@@ -91,14 +93,16 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
         // given
-        final String script = "CREATE TABLE \"users\" (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
+        final String script =
+            "CREATE TABLE \"users\" (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
         setDatabase(H2Database.builder().withInitialScript(script).build());
 
         m_connection = getDatabase().connect();
-        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
+        final DataTableFromCSV dataTableFromCSV =
+            createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
-        m_executionData =
-            new ExecutionData(m_connection, m_executionMonitor, 1, false, new SQLQuery("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"));
+        m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false,
+            new SQLQuery("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"), m_attributeValues);
 
         m_fillProperties = new FillProperties(m_attributeValues, m_rowInput);
 
@@ -119,13 +123,16 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
         // given
-        final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
+        final String script =
+            "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
         setDatabase(H2Database.builder().withInitialScript(script).build());
 
         m_connection = getDatabase().connect();
-        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
+        final DataTableFromCSV dataTableFromCSV =
+            createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
-        m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
+        m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true,
+            new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
 
         m_fillProperties = new FillProperties(m_attributeValues, m_rowInput);
 
@@ -151,13 +158,16 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
         // given
-        final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
+        final String script =
+            "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
         setDatabase(H2Database.builder().withInitialScript(script).build());
 
         m_connection = getDatabase().connect();
-        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
+        final DataTableFromCSV dataTableFromCSV =
+            createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
-        m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true, new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"));
+        m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true,
+            new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
 
         m_fillProperties = new FillProperties(m_attributeValues, m_rowInput);
 

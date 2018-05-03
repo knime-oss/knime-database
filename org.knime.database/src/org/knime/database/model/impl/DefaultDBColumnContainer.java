@@ -25,7 +25,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.DBMetaDataReader;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
 
@@ -37,7 +37,7 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
 
     private Iterable<DBColumn> m_columns;
 
-    private DBMetaDataReader m_metadataReader;
+    private DBMetadataReader m_metadataReader;
 
     private final String m_tableName;
 
@@ -66,7 +66,7 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
     /**
      * @param metadataReader the metadataReader to set
      */
-    public void setMetadataReader(final DBMetaDataReader metadataReader) {
+    public void setMetadataReader(final DBMetadataReader metadataReader) {
         m_metadataReader = metadataReader;
     }
 

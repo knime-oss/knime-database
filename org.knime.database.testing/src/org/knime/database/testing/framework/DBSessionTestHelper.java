@@ -18,11 +18,13 @@
 
 package org.knime.database.testing.framework;
 
+import java.io.Serializable;
 import java.util.Collections;
+import java.util.Map;
+import java.util.Objects;
 
-import org.knime.core.util.Version;
 import org.knime.database.DBType;
-import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverWrapper;
@@ -36,9 +38,36 @@ import org.mockito.Mockito;
 /**
  *
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 public final class DBSessionTestHelper {
+
+    private static class TestDBSessionID extends DBSessionID {
+        private final Map<String, ? extends Serializable> m_attributeValues;
+
+        TestDBSessionID(final String sessionId, final Map<String, ? extends Serializable> attributeValues) {
+            super(sessionId);
+            m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (obj == this) {
+                return true;
+            }
+            if (obj == null || obj.getClass() != getClass()) {
+                return false;
+            }
+            final TestDBSessionID other = (TestDBSessionID)obj;
+            return Objects.deepEquals(new Object[]{getID(), m_attributeValues},
+                new Object[]{other.getID(), other.m_attributeValues});
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(getID(), m_attributeValues);
+        }
+    }
 
     private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();
 
@@ -46,29 +75,40 @@ public final class DBSessionTestHelper {
         throw new UnsupportedOperationException();
     }
 
+    @SuppressWarnings("javadoc")
     public static CloseableDBSession createDBSession(final Database<?> database) throws Exception {
+        return createDBSession(database, Collections.emptyMap());
+    }
+
+    @SuppressWarnings("javadoc")
+    public static CloseableDBSession createDBSession(final Database<?> database,
+        final Map<String, ? extends Serializable> attributeValues) throws Exception {
 
         final DBType dbType = database.getDbType();
 
         final DBDriverWrapper driver = database.getDriver();
 
-        final Version dbVersion = driver.getDriverDefinition().getVersion();
-
         final DBDriverDefinition driverDefinition = driver.getDriverDefinition();
 
-        final DBConnectionProperties connProperties = new DBConnectionProperties(database.getUrl(), database.getUser(), database.getPassword());
+        final DBConnectionParameters connectionParameters =
+            new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
 
-        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, DBSQLDialect.NAME_DEFAULT, dbVersion,
-            new DBSessionID(createSessionID(database)), driverDefinition, connProperties, Collections.emptyMap());
+        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, DBSQLDialect.NAME_DEFAULT,
+            createSessionID(database, attributeValues), driverDefinition, connectionParameters, attributeValues);
 
-        final CloseableDBSession dbSession = (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
-        Mockito.doNothing().when(dbSession).close();
+        final CloseableDBSession session = (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
+        Mockito.doNothing().when(session).close();
 
-        return dbSession;
+        return session;
     }
 
     private static String createSessionID(final Database<?> database) {
         return database.getUrl() + database.getUser();
+    }
+
+    private static DBSessionID createSessionID(final Database<?> database,
+        final Map<String, ? extends Serializable> attributeValues) {
+        return new TestDBSessionID(createSessionID(database), attributeValues);
     }
 
 }

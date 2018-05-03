@@ -54,12 +54,8 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -76,95 +72,6 @@ import org.knime.database.attribute.AttributeValueRepository;
 public class DisplayedAttributeRepository implements Serializable {
     private static final long serialVersionUID = 3680677943371424790L;
 
-    /**
-     * The binding between a source value and the {@linkplain AttributeCollection} that can be derived from the value.
-     * The underlying value is referenced by the binding, therefore stateful and/or short-lived objects aren't suitable.
-     *
-     * @author Noemi Balassa
-     * @param <K> the type of the bound key value {@link AttributeCollection} objects are derived from.
-     */
-    public static class AttributeCollectionBinding<K> {
-        private volatile Collection<Attribute<?>> m_attributes = Collections.emptySet();
-
-        private transient volatile K m_keyValue;
-
-        private final Supplier<K> m_keySupplier;
-
-        private final Function<? super K, AttributeCollection> m_keyToAttributeCollectionFunction;
-
-        private final List<BiConsumer<AttributeCollectionBinding<K>, Collection<Attribute<?>>>> m_changeObservers =
-            new ArrayList<>();
-
-        private final List<Consumer<AttributeCollectionBinding<K>>> m_invalidationObservers = new ArrayList<>();
-
-        private volatile boolean m_inNotificationLoop;
-
-        AttributeCollectionBinding(final Supplier<K> keySupplier,
-            final Function<? super K, AttributeCollection> keyToAttributeCollectionFunction) {
-            m_keySupplier = Objects.requireNonNull(keySupplier, "keySupplier");
-            m_keyToAttributeCollectionFunction = Objects.requireNonNull(keyToAttributeCollectionFunction,
-                "keyToAttributeCollectionFunction");
-        }
-
-        void addChangeObserver(
-            final BiConsumer<AttributeCollectionBinding<K>, Collection<Attribute<?>>> changeObserver) {
-            if (changeObserver != null) {
-                m_changeObservers.add(changeObserver);
-            }
-        }
-
-        void addInvalidationObserver(final Consumer<AttributeCollectionBinding<K>> invalidationObserver) {
-            if (invalidationObserver != null) {
-                m_invalidationObservers.add(invalidationObserver);
-            }
-        }
-
-        /**
-         * Gets the {@link Attribute} objects derived through this binding.
-         *
-         * @return a {@link Collection} of {@link Attribute} objects.
-         */
-        public Collection<Attribute<?>> getAttributes() {
-            return m_attributes;
-        }
-
-        /**
-         * Notifies this binding of that the bound key value may have changed. This method compares the new value to the
-         * previously known and no update is performed if they are the same.
-         */
-        public synchronized void update() {
-            update(false);
-        }
-
-        synchronized void update(final boolean ignoreKeyValue) {
-            // This method must not be called during observer notification.
-            if (!m_inNotificationLoop) {
-                m_inNotificationLoop = true;
-                try {
-                    final K keyValue = m_keySupplier.get();
-                    if (ignoreKeyValue || keyValue != m_keyValue) {
-                        final AttributeCollection attributeCollection = m_keyToAttributeCollectionFunction.apply(
-                            keyValue);
-                        final Collection<Attribute<?>> oldAttributes = m_attributes;
-                        m_attributes = attributeCollection == null ? Collections.emptySet() : attributeCollection
-                            .getEditableAttributes();
-                        m_keyValue = keyValue;
-                        for (final BiConsumer<AttributeCollectionBinding<K>, Collection<Attribute<?>>> changeObserver
-                                : m_changeObservers) {
-                            changeObserver.accept(this, oldAttributes);
-                        }
-                        for (final Consumer<AttributeCollectionBinding<K>> invalidationObserver
-                                : m_invalidationObservers) {
-                            invalidationObserver.accept(this);
-                        }
-                    }
-                } finally {
-                    m_inNotificationLoop = false;
-                }
-            }
-        }
-    }
-
     private volatile Collection<Attribute<?>> m_allAttributes;
 
     private final Lock m_allAttributesLock = new ReentrantLock();
@@ -175,17 +82,18 @@ public class DisplayedAttributeRepository implements Serializable {
      * Creates a {@linkplain AttributeCollectionBinding binding} between this {@link AttributeValueRepository} and a
      * supplied value.
      *
+     * @param <T> the type of the binding's source value.
      * @param valueSupplier the function that {@linkplain Supplier#get() supplies} the binding's source value.
-     * @param attributeCollectionFunction the function for {@linkplain Function#apply(Object) deriving} the
-     *            {@link AttributeCollection} from the supplied value.
+     * @param attributeCollectionsFunction the function for {@linkplain Function#apply(Object) deriving} the
+     *            {@link AttributeCollection attribute definition collections} from the supplied value.
      * @return the created {@link AttributeCollectionBinding} object.
      */
     public <T> AttributeCollectionBinding<T> bind(final Supplier<T> valueSupplier,
-        final Function<? super T, AttributeCollection> attributeCollectionFunction) {
+        final Function<? super T, Collection<AttributeCollection>> attributeCollectionsFunction) {
         m_allAttributesLock.lock();
         try {
-            final AttributeCollectionBinding<T> binding = new AttributeCollectionBinding<>(valueSupplier,
-                attributeCollectionFunction);
+            final AttributeCollectionBinding<T> binding =
+                new AttributeCollectionBinding<>(valueSupplier, attributeCollectionsFunction);
             binding.addInvalidationObserver(this::invalidateAttributes);
             binding.update();
             m_bindings.add(binding);
@@ -207,9 +115,9 @@ public class DisplayedAttributeRepository implements Serializable {
             try {
                 allAttributes = m_allAttributes;
                 if (allAttributes == null) {
-                    allAttributes = Collections.unmodifiableCollection(m_bindings.stream().map(
-                        AttributeCollectionBinding::getAttributes).flatMap(Collection::stream).collect(Collectors
-                            .toSet()));
+                    allAttributes = Collections
+                        .unmodifiableCollection(m_bindings.stream().map(AttributeCollectionBinding::getAttributes)
+                            .flatMap(Collection::stream).collect(Collectors.toSet()));
                     m_allAttributes = allAttributes;
                 }
             } finally {

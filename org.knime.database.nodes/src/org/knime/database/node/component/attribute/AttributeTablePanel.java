@@ -78,12 +78,10 @@ import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeGroup;
 import org.knime.database.node.component.PreferredHeightPanel;
 import org.knime.database.node.component.PropertiesTablePanel.Layout;
-import org.knime.database.node.component.attribute.DisplayedAttributeRepository.AttributeCollectionBinding;
 
 /**
  * Panel for displaying a varying number of tables that contain {@link Attribute} data.
@@ -223,12 +221,6 @@ public class AttributeTablePanel extends JPanel {
     private static final Border BORDER_TABLE_INSETS = BorderFactory.createCompoundBorder(BORDER_INSETS, BORDER_ETCHED);
 
     private static final Predicate<Attribute<?>> PREDICATE_ALL_ATTRIBUTES = attribute -> true;
-
-    private static final NodeLogger WORKER_LOGGER = NodeLogger.getLogger(ModelAndContentBuildingWorker.class);
-
-    static NodeLogger getWorkerLogger() {
-        return WORKER_LOGGER;
-    }
 
     private final Predicate<Attribute<?>> m_attributePredicate;
 

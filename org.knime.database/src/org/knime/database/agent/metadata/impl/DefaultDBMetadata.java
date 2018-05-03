@@ -26,7 +26,7 @@ import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.metadata.DBMetaDataReader;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
@@ -44,7 +44,7 @@ public class DefaultDBMetadata implements DBMetadata {
 
     private static final String[] DATABASE_VIEW_TYPE = {"VIEW"};
 
-    private final DBMetaDataReader m_metadataReader;
+    private final DBMetadataReader m_metadataReader;
 
     private final ExecutionMonitor m_executionMonitor;
 
@@ -61,7 +61,7 @@ public class DefaultDBMetadata implements DBMetadata {
      * @throws SQLException
      * @throws CanceledExecutionException
      */
-    public DefaultDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
+    public DefaultDBMetadata(final DBMetadataReader metadataReader, final ExecutionMonitor executionMonitor)
         throws SQLException, CanceledExecutionException {
         m_metadataReader = metadataReader;
         m_executionMonitor = executionMonitor;
@@ -204,9 +204,9 @@ public class DefaultDBMetadata implements DBMetadata {
     }
 
     /**
-     * @return the {@link DBMetaDataReader} object.
+     * @return the {@link DBMetadataReader} object.
      */
-    protected DBMetaDataReader getMetadataReader() {
+    protected DBMetadataReader getMetadataReader() {
         return m_metadataReader;
     }
 

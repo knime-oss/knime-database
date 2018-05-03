@@ -77,6 +77,7 @@ import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
+import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
@@ -214,7 +215,7 @@ public class DBReaderNodeModel extends DBNodeModel {
 
                 final DBSession session = dbDataPortObject.getDBSession();
 
-                session.getAgent().getDBReader().readTable(function, exec, dbDataPortObject.getData().getQuery(),
+                session.getAgent(DBReader.class).readTable(function, exec, dbDataPortObject.getData().getQuery(),
                     new BinaryObjectCellFactory(exec), converters);
 
                 rowOutput.close();

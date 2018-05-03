@@ -68,7 +68,7 @@ import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.database.agent.node.manipulation.sorter.SortOrder;
+import org.knime.database.dialect.SortOrder;
 
 /**
  * This panel holds sub panels consisting of {@code DBSortItemPanel}.

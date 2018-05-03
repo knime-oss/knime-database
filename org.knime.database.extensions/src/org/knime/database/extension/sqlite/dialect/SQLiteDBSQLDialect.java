@@ -18,12 +18,15 @@
 
 package org.knime.database.extension.sqlite.dialect;
 
-import org.knime.database.DBType;
+import java.util.Objects;
+
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
@@ -31,24 +34,103 @@ import org.knime.database.model.DBSchemaObject;
 /**
  * {@link DBSQLDialect} for SQLite databases.
  *
- * @author Noemi Balassa, KNIME.com
+ * @author Noemi Balassa
  */
 public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
-    public static final AttributeCollection ATTRIBUTES;
+    /**
+     * {@link DBSQLDialectFactory} that produces {@link SQLiteDBSQLDialect} instances.
+     * 
+     * @author Noemi Balassa
+     */
+    public static class Factory implements DBSQLDialectFactory {
+        @Override
+        public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
+            return new SQLiteDBSQLDialect(
+                new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
+        }
 
+        @Override
+        public AttributeCollection getAttributes() {
+            return ATTRIBUTES;
+        }
+
+        @Override
+        public String getDescription() {
+            return DESCRIPTION;
+        }
+
+        @Override
+        public String getName() {
+            return NAME;
+        }
+    }
+
+    /**
+     * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
+     * {@code CREATE TABLE} statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
+     */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
 
+    /**
+     * Attribute that indicates the capability to drop tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
+     */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
 
+    /**
+     * Attribute that indicates the capability of table references being derived tables.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
+     */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
+    /**
+     * Attribute that indicates {@code CASE} expression capability.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
+     */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
+    /**
+     * Attribute that indicates the capability of database random function.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
+     */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
 
+    /**
+     * Attribute that contains the literal syntax for the {@code IF NOT EXISTS} condition for {@code CREATE TABLE}
+     * statements. {@linkplain String#isEmpty() Empty} if the condition is not supported.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS
+     */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
 
+    /**
+     * Attribute that contains the literal keyword or keyword for {@code CREATE [ { GLOBAL | LOCAL } TEMPORARY ] TABLE}
+     * statements.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY
+     */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
+
+    /**
+     * The {@link AttributeCollection} of this {@link DBSQLDialect}.
+     *
+     * @see Factory#getAttributes()
+     */
+    @SuppressWarnings("hiding")
+    public static final AttributeCollection ATTRIBUTES;
 
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(SQL92DBSQLDialect.ATTRIBUTES);
@@ -74,64 +156,56 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
-     * {@inheritDoc}
+     * The {@linkplain #getDescription() description} of the {@link SQLiteDBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getDescription()
+     * @see SQLiteDBSQLDialect.Factory#getDescription()
      */
+    static final String DESCRIPTION = "SQLite SQL dialect";
+
+    /**
+     * The {@linkplain #getName() name} of the {@link SQLiteDBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getName()
+     * @see SQLiteDBSQLDialect.Factory#getName()
+     */
+    @SuppressWarnings("hiding")
+    static final String NAME = "sqlite";
+
+    /**
+     * Constructs a {@link SQLiteDBSQLDialect} object.
+     * 
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
+     */
+    protected SQLiteDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
+        super(dialectParameters);
+    }
+
     @Override
     public String getDescription() {
-        return "SQLite SQL dialect";
+        return DESCRIPTION;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return "sqlite";
+        return NAME;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean supports(final DBType databaseType) {
-        return databaseType.getName().startsWith("sqlite");
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        return new SQLQuery[]{new SQLQuery("CREATE TABLE " + createFullName(schemaObject) + " AS " + sql.getQuery())};
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public AttributeCollection getAttributes() {
-        return ATTRIBUTES;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery[]{
-            new SQLQuery("CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS " + sql.getQuery())};
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
-        final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // SQLite does not support the cascade option.
-        return super.getDropTableStatement(schemaObject, false, dialectParameters);
+        return super.getDropTableStatement(schemaObject, false);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery("SELECT * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters)
-            + " ORDER BY RANDOM() LIMIT " + count);
+    public SQLQuery randomRows(final SQLQuery query, final long count) {
+        return new SQLQuery(
+            "SELECT * FROM (" + query.getQuery() + ") " + getTempTableName() + " ORDER BY RANDOM() LIMIT " + count);
     }
 
 }

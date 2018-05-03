@@ -3,7 +3,6 @@ package org.knime.database.stucture;
 import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.anyBoolean;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -17,16 +16,14 @@ import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.DBAgentParameters;
-import org.knime.database.agent.structuremanipulator.DropTableParameters;
-import org.knime.database.agent.structuremanipulator.impl.DefaultDBStructureManipulator;
+import org.knime.database.agent.ddl.DropTableParameters;
+import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.testing.framework.AbstractTest;
@@ -70,7 +67,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     private DBSQLDialect.DataManipulationLanguage m_dmlDialect;
 
     @Mock
-    private DBSQLDialectParameters m_dialectParameters;
+    private AttributeValueRepository m_attributeValues;
 
     private CreateTableParameters m_createTableParameters;
 
@@ -88,9 +85,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
         when(m_dialect.dataDefinition()).thenReturn(m_ddlDialect);
         when(m_dialect.dataManipulation()).thenReturn(m_dmlDialect);
         m_parameters = new DropTableParameters(new DefaultDBTable("myTable"), false);
-        final DBAgentParameters sessionParameters =
-            new DBAgentParameters(AttributeValueRepository.builder(), m_connectionProvider, DBSQLDialect.NAME_DEFAULT, m_transactionHandler);
-        m_structureManipulator = new DefaultDBStructureManipulator(sessionParameters, m_dialect, m_dialectParameters);
+        m_structureManipulator = new DefaultDBStructureManipulator(m_attributeValues, m_connectionProvider, m_dialect);
     }
 
     @Test(expected = CanceledExecutionException.class)
@@ -108,8 +103,8 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     @Test(expected = SQLException.class)
     public void shouldRollback_whenDropTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
         // given
-        when(m_dmlDialect.getTableExistsStatement(any(DefaultDBTable.class), eq(m_dialectParameters))).thenReturn(m_query);
-        when(m_ddlDialect.getDropTableStatement(any(DefaultDBTable.class), anyBoolean(), eq(m_dialectParameters))).thenReturn(m_query);
+        when(m_dmlDialect.getTableExistsStatement(any(DefaultDBTable.class))).thenReturn(m_query);
+        when(m_ddlDialect.getDropTableStatement(any(DefaultDBTable.class), anyBoolean())).thenReturn(m_query);
         when(m_connection.createStatement()).thenReturn(m_statement);
         doThrow(SQLException.class).when(m_connection).commit();
 
@@ -136,7 +131,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     public void shouldRollback_whenCreateTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
         // given
         when(m_connection.createStatement()).thenReturn(m_statement);
-        when(m_ddlDialect.getCreateTableStatement(m_createTableParameters, m_dialectParameters)).thenReturn(m_query);
+        when(m_ddlDialect.getCreateTableStatement(m_createTableParameters)).thenReturn(m_query);
         doThrow(SQLException.class).when(m_connection).commit();
 
         // when

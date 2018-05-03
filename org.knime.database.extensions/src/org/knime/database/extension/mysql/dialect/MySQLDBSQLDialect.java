@@ -18,15 +18,17 @@
 
 package org.knime.database.extension.mysql.dialect;
 
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
@@ -34,16 +36,44 @@ import org.knime.database.model.DBSchemaObject;
 /**
  * {@link DBSQLDialect} for MySQL databases.
  *
- * @author Noemi Balassa, KNIME.com
+ * @author Noemi Balassa
  */
-@SuppressWarnings("boxing")
 public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
+    /**
+     * {@link DBSQLDialectFactory} that produces {@link MySQLDBSQLDialect} instances.
+     * 
+     * @author Noemi Balassa
+     */
+    public static class Factory implements DBSQLDialectFactory {
+        @Override
+        public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
+            return new MySQLDBSQLDialect(
+                new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
+        }
+
+        @Override
+        public AttributeCollection getAttributes() {
+            return ATTRIBUTES;
+        }
+
+        @Override
+        public String getDescription() {
+            return DESCRIPTION;
+        }
+
+        @Override
+        public String getName() {
+            return NAME;
+        }
+    }
+
     /**
      * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
      * {@code CREATE TABLE} statements.
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
 
     /**
@@ -51,6 +81,7 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
 
     /**
@@ -58,6 +89,7 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
     /**
@@ -65,6 +97,7 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
@@ -72,6 +105,7 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
 
     /**
@@ -80,6 +114,7 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
 
     /**
@@ -88,6 +123,7 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
 
     /**
@@ -95,6 +131,7 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING;
 
     /**
@@ -102,11 +139,15 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING;
 
     /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     * The {@link AttributeCollection} of this {@link DBSQLDialect}.
+     *
+     * @see Factory#getAttributes()
      */
+    @SuppressWarnings("hiding")
     public static final AttributeCollection ATTRIBUTES;
 
     static {
@@ -137,68 +178,62 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
-     * {@inheritDoc}
+     * The {@linkplain #getDescription() description} of the {@link MySQLDBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getDescription()
+     * @see MySQLDBSQLDialect.Factory#getDescription()
      */
+    static final String DESCRIPTION = "MySQL SQL dialect";
+
+    /**
+     * The {@linkplain #getName() name} of the {@link MySQLDBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getName()
+     * @see MySQLDBSQLDialect.Factory#getName()
+     */
+    @SuppressWarnings("hiding")
+    static final String NAME = "mysql";
+
+    /**
+     * Constructs a {@link MySQLDBSQLDialect} object.
+     * 
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
+     */
+    protected MySQLDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
+        super(dialectParameters);
+    }
+
     @Override
     public String getDescription() {
-        return "MySQL SQL dialect";
+        return DESCRIPTION;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return "mysql";
+        return NAME;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean supports(final DBType databaseType) {
-        return databaseType.getName().startsWith("mysql");
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public AttributeCollection getAttributes() {
-        return ATTRIBUTES;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery[]{new SQLQuery(
-            "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS (" + sql.getQuery() + ')')};
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        return new SQLQuery[]{
+            new SQLQuery("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + ')')};
     }
 
     // pattern that matches all(?) SQL queries for which we must NOT append a LIMIT without wrapping the query first
     private static final Pattern PATTERN_UNSAVE_LIMIT = Pattern
         .compile("(?i)(?:LIMIT\\s+\\d+|PROCEDURE\\s+\\S+|INTO\\s+\\S+|FOR\\s+UPDATE|LOCK\\s+IN\\s+SHARE\\s+MODE)");
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery limitRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery limitRows(final SQLQuery query, final long count) {
         final String sql = query.getQuery();
         final Matcher m = PATTERN_UNSAVE_LIMIT.matcher(sql);
-        return m.find() ? super.limitRows(query, count, dialectParameters) : new SQLQuery(sql + " LIMIT 0");
+        return m.find() ? super.limitRows(query, count) : new SQLQuery(sql + " LIMIT 0");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery("SELECT * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters)
-            + " ORDER BY RAND() LIMIT " + count);
+    public SQLQuery randomRows(final SQLQuery query, final long count) {
+        return new SQLQuery(
+            "SELECT * FROM (" + query.getQuery() + ") " + getTempTableName() + " ORDER BY RAND() LIMIT " + count);
     }
 
 }

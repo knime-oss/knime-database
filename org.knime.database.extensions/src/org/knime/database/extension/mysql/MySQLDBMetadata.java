@@ -26,7 +26,7 @@ import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.metadata.DBMetaDataReader;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadata;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBSchema;
@@ -42,13 +42,13 @@ public class MySQLDBMetadata extends DefaultDBMetadata {
     /**
      * Constructor.
      *
-     * @param metadataReader the instance of {@linkplain DBMetaDataReader meta-data reader}.
+     * @param metadataReader the instance of {@linkplain DBMetadataReader meta-data reader}.
      * @param executionMonitor the {@linkplain ExecutionMonitor execution monitor}.
      * @throws SQLException throws when SQL statement has been executed with an exception.
      * @throws CanceledExecutionException throws when user asked to cancel a current operation.
      *
      */
-    public MySQLDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
+    public MySQLDBMetadata(final DBMetadataReader metadataReader, final ExecutionMonitor executionMonitor)
         throws SQLException, CanceledExecutionException {
         super(metadataReader, executionMonitor);
     }

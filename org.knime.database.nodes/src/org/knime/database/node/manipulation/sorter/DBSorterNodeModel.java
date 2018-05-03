@@ -56,10 +56,9 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.DBAgent;
-import org.knime.database.agent.node.manipulation.sorter.DBSorterAgent;
-import org.knime.database.agent.node.manipulation.sorter.SortOrder;
-import org.knime.database.agent.node.manipulation.sorter.impl.DefaultDBSorterAgent;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.sorter.DBSorter;
+import org.knime.database.dialect.SortOrder;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.session.DBSession;
 
@@ -94,13 +93,12 @@ final class DBSorterNodeModel extends DBDataNodeModel {
             }
         }
 
-        final DBAgent agent = session.getAgent();
-        final DBSorterAgent sorterAgent = new DefaultDBSorterAgent(agent.getDialect(), agent.getDialectParameters());
+        final DBSorter sorterAgent = session.getAgent(DBSorter.class);
 
         final SQLQuery newQuery = sorterAgent.createSorterQuery(dbDataObject.getQuery(), m_columns, m_sortOrders);
 
         try {
-            return agent.getDBMetaDataReader().getDBDataObject(new ExecutionMonitor(), newQuery);
+            return session.getAgent(DBMetadataReader.class).getDBDataObject(new ExecutionMonitor(), newQuery);
         } catch (CanceledExecutionException | SQLException e) {
             throw new InvalidSettingsException(e);
         }
@@ -110,11 +108,10 @@ final class DBSorterNodeModel extends DBDataNodeModel {
     protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
         throws Exception {
         exec.setMessage("Retrieving metadata from database");
-        final DBAgent agent = session.getAgent();
-        final DBSorterAgent sorterAgent = new DefaultDBSorterAgent(agent.getDialect(), agent.getDialectParameters());
+        final DBSorter sorterAgent = session.getAgent(DBSorter.class);
 
         final SQLQuery newQuery = sorterAgent.createSorterQuery(data.getQuery(), m_columns, m_sortOrders);
-        return session.getAgent().getDBMetaDataReader().getDBDataObject(exec, newQuery);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
     }
 
     @Override

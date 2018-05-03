@@ -64,7 +64,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -174,9 +174,8 @@ public class DBSQLExecutorNodeDialog extends NodeDialogPane {
         throws SQLException {
         final DBSession session = sessionPortObjectSpec.getDBSession();
 
-        final DBAgent agent = session.getAgent();
-        m_toolFrame.setSQLDialect(agent.getDialect(), agent.getDialectParameters());
-        m_toolFrame.setMetadataProvider(agent.getDBMetadataProvider());
+        m_toolFrame.setSQLDialect(session.getDialect());
+        m_toolFrame.setMetadataProvider(session.getAgent(DBMetadataProvider.class));
 
         m_completionResolver.setDBSession(session);
         m_completionResolver.refreshCommonCompletions();

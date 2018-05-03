@@ -21,31 +21,35 @@ package org.knime.database.agent.writer.impl;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.Objects;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLQuery;
+import org.knime.database.attribute.AttributeValueRepository;
 
 /**
  * This is a container for DBWriter execution.
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public class ExecutionData {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ExecutionData.class);
 
-    private Connection m_connection;
+    private final AttributeValueRepository m_attributeValues;
 
-    private ExecutionMonitor m_exec;
+    private final int m_batchSize;
 
-    private SQLQuery m_statement;
+    private final Connection m_connection;
 
-    private SQLQuery m_insertForMergeStatement;
+    private final ExecutionMonitor m_exec;
 
-    private int m_batchSize;
+    private final boolean m_failOnError;
 
-    private boolean m_failOnError;
+    private final SQLQuery m_insertForMergeStatement;
+
+    private final SQLQuery m_statement;
 
     /**
      * Constructor for class ExecutionData.
@@ -55,15 +59,17 @@ public class ExecutionData {
      * @param batchSize
      * @param failOnError
      * @param statement
+     * @param attributeValues the settings {@linkplain AttributeValueRepository attribute values}.
      */
     public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
-        final boolean failOnError, final SQLQuery statement) {
-
+        final boolean failOnError, final SQLQuery statement, final AttributeValueRepository attributeValues) {
         m_connection = connection;
         m_exec = exec;
         m_batchSize = batchSize;
         m_failOnError = failOnError;
         m_statement = statement;
+        m_insertForMergeStatement = null;
+        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
     }
 
     /**
@@ -75,16 +81,27 @@ public class ExecutionData {
      * @param failOnError
      * @param statement
      * @param insertForMergeStatement
+     * @param attributeValues the settings {@linkplain AttributeValueRepository attribute values}.
      */
     public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
-        final boolean failOnError, final SQLQuery statement, final SQLQuery insertForMergeStatement) {
-
+        final boolean failOnError, final SQLQuery statement, final SQLQuery insertForMergeStatement,
+        final AttributeValueRepository attributeValues) {
         m_connection = connection;
         m_exec = exec;
         m_batchSize = batchSize;
         m_failOnError = failOnError;
         m_statement = statement;
         m_insertForMergeStatement = insertForMergeStatement;
+        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+    }
+
+    /**
+     * Gets the settings {@linkplain AttributeValueRepository attribute values}.
+     *
+     * @return a {@linkplain AttributeValueRepository repository} of attribute values.
+     */
+    public AttributeValueRepository getAttributeValues() {
+        return m_attributeValues;
     }
 
     /**

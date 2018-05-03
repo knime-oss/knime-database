@@ -33,7 +33,7 @@ import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.structuremanipulator.DBStructureManipulator;
+import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -60,7 +60,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
 
-            final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
             final org.knime.database.dialect.DBColumn[] dbColumns =
@@ -86,7 +86,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             Assert.assertThat(getValidator().hasTable(tableWithPK), is(FALSE));
 
-            final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             final DefaultDBTable table = new DefaultDBTable(tableWithPK, "");
             final org.knime.database.dialect.DBColumn[] dbColumns =
@@ -128,7 +128,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             Assert.assertThat(getValidator().hasTable(tempTable), is(FALSE));
 
-            final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             final DefaultDBTable table = new DefaultDBTable(tempTable, "");
             final org.knime.database.dialect.DBColumn[] dbColumns =
@@ -158,7 +158,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
 
-            final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
             final org.knime.database.dialect.DBColumn[] dbColumns =
@@ -187,7 +187,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             final String oldUserTable = "old_user_table";
             final String newUserTable = "new_user_table";
 
-            final DBStructureManipulator structureManipulator = session.getAgent().getDBStructureManipulator();
+            final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             final DefaultDBTable table = new DefaultDBTable(oldUserTable, "");
             final DBColumn[] dbColumns = new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};

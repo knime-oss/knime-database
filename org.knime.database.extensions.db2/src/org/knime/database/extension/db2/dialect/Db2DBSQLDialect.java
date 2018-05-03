@@ -18,11 +18,11 @@
 
 package org.knime.database.extension.db2.dialect;
 
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
@@ -30,6 +30,8 @@ import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
@@ -37,16 +39,44 @@ import org.knime.database.model.DBSchemaObject;
 /**
  * {@link DBSQLDialect} for DB2 databases.
  *
- * @author Noemi Balassa, KNIME.com
+ * @author Noemi Balassa
  */
-@SuppressWarnings("boxing")
 public class Db2DBSQLDialect extends SQL92DBSQLDialect {
+    /**
+     * {@link DBSQLDialectFactory} that produces {@link Db2DBSQLDialect} instances.
+     * 
+     * @author Noemi Balassa
+     */
+    public static class Factory implements DBSQLDialectFactory {
+        @Override
+        public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
+            return new Db2DBSQLDialect(
+                new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
+        }
+
+        @Override
+        public AttributeCollection getAttributes() {
+            return ATTRIBUTES;
+        }
+
+        @Override
+        public String getDescription() {
+            return DESCRIPTION;
+        }
+
+        @Override
+        public String getName() {
+            return NAME;
+        }
+    }
+
     /**
      * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
      * {@code CREATE TABLE} statements.
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
 
     /**
@@ -54,6 +84,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
 
     /**
@@ -61,6 +92,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
     /**
@@ -68,6 +100,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
@@ -75,6 +108,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
 
     /**
@@ -83,6 +117,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
 
     /**
@@ -91,11 +126,15 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
 
     /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     * The {@link AttributeCollection} of this {@link DBSQLDialect}.
+     *
+     * @see Factory#getAttributes()
      */
+    @SuppressWarnings("hiding")
     public static final AttributeCollection ATTRIBUTES;
 
     static {
@@ -122,52 +161,62 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
-     * {@inheritDoc}
+     * The {@linkplain #getDescription() description} of the {@link Db2DBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getDescription()
+     * @see Db2DBSQLDialect.Factory#getDescription()
      */
+    static final String DESCRIPTION = "IBM Db2 dialect";
+
+    /**
+     * The {@linkplain #getName() name} of the {@link Db2DBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getName()
+     * @see Db2DBSQLDialect.Factory#getName()
+     */
+    @SuppressWarnings("hiding")
+    static final String NAME = "db2";
+
+    /**
+     * Constructs an {@link Db2DBSQLDialect} object.
+     * 
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
+     */
+    protected Db2DBSQLDialect(final DBSQLDialectParameters dialectParameters) {
+        super(dialectParameters);
+    }
+
     @Override
     public String getDescription() {
-        return "IBM Db2 dialect";
+        return DESCRIPTION;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return "db2";
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean supports(final DBType databaseType) {
-        return databaseType.getName().startsWith("db2");
+        return NAME;
     }
 
     @Override
-    protected void appendTableDefinitionStart(final StringBuilder statement, final CreateTableParameters parameters,
-        final DBSQLDialectParameters dialectParameters) {
+    protected void appendTableDefinitionStart(final StringBuilder statement, final CreateTableParameters parameters) {
         final DBSchemaObject schemaObject = parameters.getTableName();
         final String tableName;
         if (parameters.isTemporary()) {
             final String temporary =
-                dialectParameters.getAttributeValues().get(ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY);
+                getDialectParameters().getAttributeValues().get(ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY);
             if (!temporary.isEmpty()) {
                 statement.append(temporary).append(' ');
             }
-            tableName = enrichTempTableName(schemaObject.getName(), dialectParameters);
+            tableName = enrichTempTableName(schemaObject.getName());
         } else {
             statement.append("CREATE ");
             tableName = schemaObject.getName();
         }
         statement.append("TABLE ");
-        statement.append(createFullName(schemaObject.getSchemaName(), tableName, dialectParameters));
+        statement.append(createFullName(schemaObject.getSchemaName(), tableName));
     }
 
     @Override
-    protected void appendColumnDefinitions(final StringBuilder statement, final CreateTableParameters parameters,
-        final DBSQLDialectParameters dialectParameters) {
+    protected void appendColumnDefinitions(final StringBuilder statement, final CreateTableParameters parameters) {
 
         final Set<String> constrainedColumns = Stream.of(parameters.getUniqueConstraints())
             .flatMap(c -> c.getColumns().stream()).map(DBColumn::getName).collect(Collectors.toSet());
@@ -179,7 +228,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
             } else {
                 separate = true;
             }
-            statement.append(delimit(column.getName(), dialectParameters)).append(' ').append(column.getType());
+            statement.append(delimit(column.getName())).append(' ').append(column.getType());
             // Append the "NOT NULL" modifier for columns used in unique constraints.
             // https://www.ibm.com/support/knowledgecenter/en/SSEPEK_10.0.0/codes/src/tpc/n542.html
             if (column.isNotNull() || constrainedColumns.contains(column.getName())) {
@@ -188,49 +237,27 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public AttributeCollection getAttributes() {
-        return ATTRIBUTES;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBSQLDialectParameters dialectParameters) {
-        final String fullSchemaObjectName = createFullName(schemaObject, dialectParameters);
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        final String fullSchemaObjectName = createFullName(schemaObject);
         return new SQLQuery[]{
             new SQLQuery("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery() + ") WITH NO DATA"),
             new SQLQuery("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + ')')};
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
-        final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // Db2 does not support the cascade option.
-        return super.getDropTableStatement(schemaObject, false, dialectParameters);
+        return super.getDropTableStatement(schemaObject, false);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery limitRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery limitRows(final SQLQuery query, final long count) {
         return new SQLQuery(query.getQuery() + "FETCH FIRST " + count + " ROWS ONLY");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
+    public SQLQuery randomRows(final SQLQuery query, final long count) {
         return new SQLQuery(query.getQuery() + " ORDER BY rand() FETCH FIRST " + count + " ROWS ONLY");
     }
 

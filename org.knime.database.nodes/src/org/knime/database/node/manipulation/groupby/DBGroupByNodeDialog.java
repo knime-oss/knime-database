@@ -239,7 +239,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         try {
 
             final DBAggregationFunctionProvider functionProvider =
-                new DBAggregationFunctionProvider(dbspec.getDBSession().getAgent().getAggregationFunctions());
+                new DBAggregationFunctionProvider(dbspec.getDBSession().getAggregationFunctions());
 
             m_config.loadValidatedSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);

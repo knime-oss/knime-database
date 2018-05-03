@@ -18,17 +18,17 @@
 
 package org.knime.database.agent.impl;
 
-import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -37,9 +37,11 @@ import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
-import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.DBAgentRegistry;
+import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.testing.framework.AbstractTest;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -47,12 +49,14 @@ import org.mockito.junit.MockitoRule;
 @SuppressWarnings("javadoc")
 public class DBAgentRegistryTest extends AbstractTest {
 
+    private interface NotAnAgentInterface {
+        // Only for testing.
+    }
+
     private static final DBType UNKNOWN_DB_TYPE = new DBType("UNKNOWN");
 
     @Rule
     public MockitoRule m_mockitoRule = MockitoJUnit.rule();
-
-    private final DBAgentRegistry m_registry = DBAgentRegistry.getInstance();
 
     @Test
     public void canRegisterExtensions() {
@@ -63,10 +67,10 @@ public class DBAgentRegistryTest extends AbstractTest {
         final Collection<DBType> dbTypes = registry.getRegisteredDBTypes();
         assertFalse(dbTypes.isEmpty());
         for (final DBType dbType : dbTypes) {
-            final Collection<DBAgentFactory> agentFactories = registry.getProviders(dbType);
+            final Map<Class<?>, DBAgentFactory> agentFactories = registry.getFactories(dbType);
             assertNotNull(agentFactories);
             assertFalse(agentFactories.isEmpty());
-            assertNotNull(registry.getDefaultProvider(dbType));
+            assertNotNull(registry.getDefaultFactory(DBReader.class));
         }
     }
 
@@ -74,89 +78,75 @@ public class DBAgentRegistryTest extends AbstractTest {
     @SuppressWarnings("boxing")
     public void canRetrieveRegisteredDBTypes() {
         // when
-        final Collection<DBType> dbTypes = m_registry.getRegisteredDBTypes();
+        final DBAgentRegistry registry = DBAgentRegistry.getInstance();
+        final Collection<DBType> dbTypes = registry.getRegisteredDBTypes();
 
         // then
         Assert.assertThat(dbTypes, notNullValue());
         Assert.assertThat(dbTypes.size(), greaterThan(1));
         final Set<String> types = dbTypes.stream().map(DBType::getName).collect(Collectors.toSet());
-        Assert.assertThat(types, hasItems("h2", "sqlite"));
+        Assert.assertThat(types, hasItems("mysql", "oracle", "sqlite"));
     }
 
     @Test
     public void canRetrieveRegisteredDBTypeByName() {
         // when
-        final Optional<DBType> dbType = m_registry.getRegisteredDBType("h2");
+        final DBAgentRegistry registry = DBAgentRegistry.getInstance();
+        final Optional<DBType> dbType = registry.getRegisteredDBType("postgres");
 
         // then
         Assert.assertThat(dbType, notNullValue());
-        Assert.assertThat(dbType.get(), notNullValue());
-        Assert.assertThat(dbType.get().getName(), Matchers.equalTo("h2"));
+        Assert.assertTrue(dbType.isPresent());
+        Assert.assertThat(dbType.get().getName(), Matchers.equalTo("postgres"));
     }
 
     @Test
-    public void canRegisterNewAgentFactory() {
+    public void shouldReturnDefaultCollection_whenRequestingAgentFactoriesForNonExistingDBType() {
+        // when
+        final DBAgentRegistry registry = DBAgentRegistry.getInstance();
+        final Map<Class<?>, DBAgentFactory> agentFactories = registry.getFactories(UNKNOWN_DB_TYPE);
+
+        // then
+        assertNotNull(agentFactories);
+        assertFalse(agentFactories.isEmpty());
+    }
+
+    @Test
+    public void shouldReturnDefault_whenRequestingAgentFactoryForNonExistingDBType() {
+        // when
+        final DBAgentRegistry registry = DBAgentRegistry.getInstance();
+        final DBAgentFactory factory = registry.getFactory(UNKNOWN_DB_TYPE, DBReader.class);
+
+        // then
+        assertThat(factory, notNullValue());
+        assertThat(factory, is(registry.getDefaultFactory(DBReader.class)));
+    }
+
+    @Test
+    public void shouldReturnNull_whenRequestingClass() {
         // given
-        final DBAgentFactory agentFactory = mock(DBAgentFactory.class);
-        final DBType dbType = new DBType("new_db_type");
-        when(agentFactory.getDBType()).thenReturn(dbType);
-        final Version version = new Version(1, 0, 0);
-        when(agentFactory.getSupportedDBVersion()).thenReturn(version);
+        final DBAgentRegistry registry = DBAgentRegistry.getInstance();
+        final Optional<DBType> dbType = registry.getRegisteredDBType("postgres");
+        Assert.assertTrue(dbType.isPresent());
 
         // when
-        m_registry.registerFactory(agentFactory);
+        final DBAgentFactory factory = registry.getFactory(dbType.get(), DefaultDBReader.class);
 
         // then
-        final Collection<DBAgentFactory> agentFactories = m_registry.getProviders(dbType);
-        assertThat(agentFactories, Matchers.contains(agentFactory));
+        assertThat(factory, nullValue());
     }
 
     @Test
-    public void canRegisterAgentFactoriesInOrder_withSameDBTypeAndDifferentVersions() {
+    public void shouldReturnNull_whenRequestingUnknownInterface() {
         // given
-        final DBType dbType = new DBType("reg_in_order");
-        final DBAgentFactory agentFactory1 = mock(DBAgentFactory.class);
-        final Version version1 = new Version(1, 0, 0);
-        when(agentFactory1.getDBType()).thenReturn(dbType);
-        when(agentFactory1.getSupportedDBVersion()).thenReturn(version1);
-
-        final DBAgentFactory agentFactory2 = mock(DBAgentFactory.class);
-        final Version version2 = new Version(2, 0, 0);
-        when(agentFactory2.getDBType()).thenReturn(dbType);
-        when(agentFactory2.getSupportedDBVersion()).thenReturn(version2);
-
-        final DBAgentFactory agentFactory3 = mock(DBAgentFactory.class);
-        final Version version3 = new Version(1, 5, 0);
-        when(agentFactory3.getDBType()).thenReturn(dbType);
-        when(agentFactory3.getSupportedDBVersion()).thenReturn(version3);
+        final DBAgentRegistry registry = DBAgentRegistry.getInstance();
+        final Optional<DBType> dbType = registry.getRegisteredDBType("postgres");
+        Assert.assertTrue(dbType.isPresent());
 
         // when
-        m_registry.registerFactory(agentFactory1);
-        m_registry.registerFactory(agentFactory2);
-        m_registry.registerFactory(agentFactory3);
+        final DBAgentFactory factory = registry.getFactory(dbType.get(), NotAnAgentInterface.class);
 
         // then
-        final Collection<DBAgentFactory> agentFactories = m_registry.getProviders(dbType);
-        assertThat(agentFactories, Matchers.contains(agentFactory1, agentFactory3, agentFactory2));
+        assertThat(factory, nullValue());
     }
-
-    @Test
-    public void shouldReturnEmptyCollection_whenSearcAgentFactoriesForNonExistingDBType() {
-        // when
-        final Collection<DBAgentFactory> agentFactories = m_registry.getProviders(UNKNOWN_DB_TYPE);
-
-        // then
-        assertThat(agentFactories, empty());
-    }
-
-    @Test
-    public void shouldReturnDefault_whenSearcAgentFactoryForNonExistingDBType() {
-        // when
-        final DBAgentFactory providerFactorie = m_registry.getProvider(UNKNOWN_DB_TYPE, new Version(1, 2, 3));
-
-        // then
-        assertThat(providerFactorie, notNullValue());
-        assertThat(providerFactorie.getDBType(), Matchers.equalTo(DBType.DEFAULT));
-    }
-
 }

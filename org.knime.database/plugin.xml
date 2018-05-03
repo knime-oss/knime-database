@@ -8,6 +8,43 @@
                     schema="schema/AggregationFunction.exsd"/>
    <extension-point id="SQLDialect" name="SQLDialect" schema="schema/SQLDialect.exsd"/>
 
+   <!--************************** Agents **************************-->
+
+   <extension point="org.knime.database.Agent">
+      <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
+      <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.joiner.DBJoiner"/>
+      <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
+      <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.reader.DBReader"/>
+      <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.reader.parametrized.ParametrizedReader"/>
+      <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.sorter.DBSorter"/>
+      <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.writer.DBWriter"/>
+   </extension>
+
    <!--************************** Data Converters **************************-->
 
    <extension point="org.knime.database.DataConverter">

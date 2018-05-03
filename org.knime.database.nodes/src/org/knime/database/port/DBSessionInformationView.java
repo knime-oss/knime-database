@@ -59,13 +59,19 @@ import javax.swing.JTextPane;
 import org.knime.database.session.DBSessionInformation;
 
 /**
+ * A view of the session information.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public class DBSessionInformationView extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Constructs a {@link DBSessionInformationView}.
+     *
+     * @param sessionInfo the session information to display in the view.
+     */
     DBSessionInformationView(final DBSessionInformation sessionInfo) {
         super(new GridBagLayout());
         super.setName("DB Session");
@@ -74,7 +80,7 @@ public class DBSessionInformationView extends JPanel {
         buf.append("<tt>" + sessionInfo.getDBType().getDescription() + "</tt>");
         buf.append("<br/><br/>");
         buf.append("<strong>Database URL:</strong><br/>");
-        buf.append("<tt>" + sessionInfo.getConnectionParameter().getJdbcUrl() + "</tt>");
+        buf.append("<tt>" + sessionInfo.getConnectionParameters().getJdbcUrl() + "</tt>");
         buf.append("<br/><br/>");
 
         //TODO: Show more information

@@ -54,10 +54,9 @@ import java.util.Objects;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DoubleValue;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 
 /**
- * This class holds pivot columns and corresponding values
+ * This class holds pivot columns and corresponding values.
  *
  * @author Mor_Kalla
  */
@@ -65,24 +64,19 @@ public class PivotColumnData {
 
     private final DBSQLDialect m_dialect;
 
-    private final DBSQLDialectParameters m_dialectParameters;
-
     private final List<DataColumnSpec> m_myCols;
 
     private final List<Object> m_myVals;
 
     /**
-     * Constructor of class {@link PivotColumnData}
+     * Constructor of class {@link PivotColumnData}.
      *
      * @param dialect the {@link DBSQLDialect} to use for delimiting column names.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param myCols List of {@link DataColumnSpec} holding pivot values
      * @param myVals List of pivot values
      */
-    public PivotColumnData(final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters,
-        final List<DataColumnSpec> myCols, final List<Object> myVals) {
+    public PivotColumnData(final DBSQLDialect dialect, final List<DataColumnSpec> myCols, final List<Object> myVals) {
         m_dialect = Objects.requireNonNull(dialect, "dialect");
-        m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
         m_myCols = myCols;
         m_myVals = myVals;
     }
@@ -99,8 +93,7 @@ public class PivotColumnData {
             final DataColumnSpec column = m_myCols.get(i);
             final Object value = m_myVals.get(i);
             final boolean nonNullValue = value != null;
-            condition.append(m_dialect.delimit(column.getName(), m_dialectParameters))
-                .append(nonNullValue ? " = " : " IS ");
+            condition.append(m_dialect.delimit(column.getName())).append(nonNullValue ? " = " : " IS ");
             final boolean delimitValue = nonNullValue && !column.getType().isCompatible(DoubleValue.class);
             if (delimitValue) {
                 condition.append('\'');

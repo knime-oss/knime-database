@@ -64,16 +64,17 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.node.manipulation.joiner.DBJoinerAgent;
-import org.knime.database.agent.node.manipulation.joiner.DBJoinerColumnMappingParameters;
-import org.knime.database.agent.node.manipulation.joiner.DBJoinerQueryParameters;
-import org.knime.database.agent.node.manipulation.joiner.impl.DefaultDBJoinerAgent;
-import org.knime.database.agent.node.manipulation.joiner.mode.DuplicateHandling;
-import org.knime.database.connection.DBConnectionProperties;
+import org.knime.database.agent.joiner.DBJoiner;
+import org.knime.database.agent.joiner.DBJoinerColumnMappingParameters;
+import org.knime.database.agent.joiner.DBJoinerQueryParameters;
+import org.knime.database.agent.joiner.DuplicateHandling;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.manipulation.joiner.mode.JoinMode;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.session.DBSession;
 
 /**
  * Node model class for database joiner node.
@@ -150,7 +151,8 @@ final class DBJoinerNodeModel extends DBNodeModel {
 
         final DBJoinerColumnMappingParameters columnMappingParameters = getColumnMapingParameters(leftSpec, rightSpec);
 
-        final DBJoinerAgent joinerAgent = new DefaultDBJoinerAgent(inSpecLeft.getDBSession().getAgent());
+        final DBSession session = inSpecLeft.getDBSession();
+        final DBJoiner joinerAgent = session.getAgent(DBJoiner.class);
 
         final Pair<Map<String, String>, Map<String, String>> columnMappings =
             joinerAgent.createOutputColumnMappings(leftSpec, rightSpec, columnMappingParameters);
@@ -161,16 +163,17 @@ final class DBJoinerNodeModel extends DBNodeModel {
             getQueryAgentParameters(leftDBDataObject, rightDBDataObject, columnMappings);
         final SQLQuery newQuery = joinerAgent.createJoinQuery(queryParameters);
 
-        final DBDataObject data =
-            inSpecLeft.getDBSession().getAgent().getDBMetaDataReader().getDBDataObject(exec, newQuery);
-        return new DBDataPortObject(inSpecLeft.getDBSession().getID(), data);
+        final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
+        return new DBDataPortObject(session.getID(), data);
     }
 
     private void validateDatabaseConnections(final DBDataPortObjectSpec inSpecLeft,
         final DBDataPortObjectSpec inSpecRight) throws InvalidSettingsException {
 
-        final DBConnectionProperties leftSession = inSpecLeft.getDBSession().getConnectionParameter();
-        final DBConnectionProperties rightSession = inSpecRight.getDBSession().getConnectionParameter();
+        final DBConnectionParameters leftSession =
+            inSpecLeft.getDBSession().getSessionInformation().getConnectionParameters();
+        final DBConnectionParameters rightSession =
+            inSpecRight.getDBSession().getSessionInformation().getConnectionParameters();
 
         if (!leftSession.getJdbcUrl().equals(rightSession.getJdbcUrl())) {
             throw new InvalidSettingsException("Database URL is different");

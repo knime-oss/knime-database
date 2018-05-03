@@ -62,7 +62,7 @@ public class DBSessionID {
 
     private static final String CFG_CONTEXT_ID = "dbSessionID";
 
-    private String m_sessionID;
+    private final String m_sessionID;
 
     /**
      * Constructor that creates a new unique session id.
@@ -95,31 +95,22 @@ public class DBSessionID {
         return java.util.UUID.randomUUID().toString();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         return m_sessionID.hashCode();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object obj) {
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof DBSessionID)) {
+        if (obj == null || obj.getClass() != getClass()) {
             return false;
         }
         return ((DBSessionID)obj).m_sessionID.equals(m_sessionID);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return m_sessionID;

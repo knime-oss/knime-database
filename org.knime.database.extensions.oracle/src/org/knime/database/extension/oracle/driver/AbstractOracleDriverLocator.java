@@ -31,25 +31,30 @@ import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
 
 /**
- * Base Class providing information about the Oracle drivers for fetching the driver over extension point
+ * Base class providing information about the Oracle drivers for fetching the driver over an extension point.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator {
-
+    /**
+     * Attribute that contains the query for validating that a connection is usable.
+     */
     public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
 
+    /**
+     * The {@link AttributeCollection} {@linkplain #getAttributes() of} Oracle drivers.
+     */
     public static final AttributeCollection ATTRIBUTES;
 
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(DBConnectionManager.getAttributes());
-        ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY,
-            "SELECT 0 FROM dual");
+        ATTRIBUTE_VALIDATION_QUERY =
+            builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0 FROM dual");
         ATTRIBUTES = builder.build();
     }
 
     /**
-     * Default Constructor
+     * Default Constructor.
      */
     public AbstractOracleDriverLocator() {
         super(ATTRIBUTES);
@@ -67,7 +72,7 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
 
     @Override
     public URLTemplates getURLTemplates() {
-        return new URLTemplates(new URLTemplate(NAME_SID, "jdbc:oracle:thin:@<host>:1521:<SID>"), new URLTemplate(
-            NAME_SERVICE, "jdbc:oracle:thin:@//<host>:1521/<service_name>"));
+        return new URLTemplates(new URLTemplate(NAME_SID, "jdbc:oracle:thin:@<host>:1521:<SID>"),
+            new URLTemplate(NAME_SERVICE, "jdbc:oracle:thin:@//<host>:1521/<service_name>"));
     }
 }

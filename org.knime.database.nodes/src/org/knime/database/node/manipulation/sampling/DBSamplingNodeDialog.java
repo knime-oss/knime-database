@@ -182,8 +182,8 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         m_samplingComp.loadSettingsFrom(settings, dataSpec);
         m_columnComp.loadSettingsFrom(settings, dataSpec);
 
-        final boolean supportsRandom = dataPortObject.getDBSession().getAgent().getDialectParameters()
-            .getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM);
+        final boolean supportsRandom =
+            dataPortObject.getDBSession().getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM);
 
         if (!supportsRandom) {
             m_samplingComp.setToolTipText("Connected database does not support random sampling");

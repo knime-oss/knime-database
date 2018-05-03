@@ -19,15 +19,17 @@
 package org.knime.database.extension.oracle.dialect;
 
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.ArrayUtils;
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
@@ -35,16 +37,45 @@ import org.knime.database.model.DBSchemaObject;
 /**
  * {@link DBSQLDialect} for Oracle databases.
  *
- * @author Noemi Balassa, KNIME.com
+ * @author Noemi Balassa
  */
 @SuppressWarnings("boxing")
 public class OracleDBSQLDialect extends SQL92DBSQLDialect {
+    /**
+     * {@link DBSQLDialectFactory} that produces {@link OracleDBSQLDialect} instances.
+     * 
+     * @author Noemi Balassa
+     */
+    public static class Factory implements DBSQLDialectFactory {
+        @Override
+        public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
+            return new OracleDBSQLDialect(
+                new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
+        }
+
+        @Override
+        public AttributeCollection getAttributes() {
+            return ATTRIBUTES;
+        }
+
+        @Override
+        public String getDescription() {
+            return DESCRIPTION;
+        }
+
+        @Override
+        public String getName() {
+            return NAME;
+        }
+    }
+
     /**
      * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
      * {@code CREATE TABLE} statements.
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
 
     /**
@@ -52,6 +83,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
 
     /**
@@ -59,6 +91,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
     /**
@@ -66,6 +99,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
@@ -73,6 +107,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
 
     /**
@@ -81,11 +116,15 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD;
 
     /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     * The {@link AttributeCollection} of this {@link DBSQLDialect}.
+     *
+     * @see Factory#getAttributes()
      */
+    @SuppressWarnings("hiding")
     public static final AttributeCollection ATTRIBUTES;
 
     static {
@@ -101,7 +140,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
         ATTRIBUTE_CAPABILITY_RANDOM =
-                builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
+            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD =
@@ -110,106 +149,88 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
-     * {@inheritDoc}
+     * The {@linkplain #getDescription() description} of the {@link OracleDBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getDescription()
+     * @see OracleDBSQLDialect.Factory#getDescription()
      */
+    static final String DESCRIPTION = "Oracle SQL dialect";
+
+    /**
+     * The {@linkplain #getName() name} of the {@link OracleDBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getName()
+     * @see OracleDBSQLDialect.Factory#getName()
+     */
+    @SuppressWarnings("hiding")
+    static final String NAME = "oracle";
+
+    /**
+     * Constructs an {@link OracleDBSQLDialect} object.
+     * 
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
+     */
+    protected OracleDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
+        super(dialectParameters);
+    }
+
     @Override
     public String getDescription() {
-        return "Oracle SQL dialect";
+        return DESCRIPTION;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return "oracle";
+        return NAME;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean supports(final DBType databaseType) {
-        return databaseType.getName().startsWith("oracle");
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        return new SQLQuery[]{
+            new SQLQuery("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + ')')};
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public AttributeCollection getAttributes() {
-        return ATTRIBUTES;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery[]{new SQLQuery(
-            "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS (" + sql.getQuery() + ')')};
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SQLQuery[] createMergeStatement(final DBSchemaObject schemaObject, final String[] setColumns,
-        final String[] whereColumns, final DBSQLDialectParameters dialectParameters) {
+        final String[] whereColumns) {
 
         final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-        final StringBuilder query = new StringBuilder("MERGE INTO ")
-            .append(createFullName(schemaObject, dialectParameters)).append(" d USING ( SELECT ")
-            .append(Arrays.stream(columns).map(column -> "? " + delimit(column, dialectParameters))
-                .collect(Collectors.joining(",")))
-            .append(" FROM dual) t ON (")
-            .append(Arrays.stream(whereColumns).map(column -> delimit(column, dialectParameters))
-                .map(column -> "d." + column + "= t." + column).collect(Collectors.joining(" AND ")))
-            .append(") WHEN MATCHED THEN UPDATE SET ")
-            .append(Arrays.stream(setColumns).map(column -> delimit(column, dialectParameters))
-                .map(column -> "d." + column + "= t." + column).collect(Collectors.joining(",")))
-            .append("WHEN NOT MATCHED THEN INSERT (")
-            .append(Arrays.stream(columns).map(column -> delimit(column, dialectParameters))
-                .collect(Collectors.joining(",")))
-            .append(") VALUES (").append(Arrays.stream(columns).map(column -> "t." + delimit(column, dialectParameters))
-                .collect(Collectors.joining(",")))
-            .append(")");
+        final StringBuilder query =
+            new StringBuilder("MERGE INTO ").append(createFullName(schemaObject)).append(" d USING ( SELECT ")
+                .append(Arrays.stream(columns).map(column -> "? " + delimit(column)).collect(Collectors.joining(",")))
+                .append(" FROM dual) t ON (")
+                .append(Arrays.stream(whereColumns).map(column -> delimit(column))
+                    .map(column -> "d." + column + "= t." + column).collect(Collectors.joining(" AND ")))
+                .append(") WHEN MATCHED THEN UPDATE SET ")
+                .append(Arrays.stream(setColumns).map(column -> delimit(column))
+                    .map(column -> "d." + column + "= t." + column).collect(Collectors.joining(",")))
+                .append("WHEN NOT MATCHED THEN INSERT (")
+                .append(Arrays.stream(columns).map(column -> delimit(column)).collect(Collectors.joining(",")))
+                .append(") VALUES (")
+                .append(Arrays.stream(columns).map(column -> "t." + delimit(column)).collect(Collectors.joining(",")))
+                .append(")");
         return new SQLQuery[]{new SQLQuery(query.toString())};
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade,
-        final DBSQLDialectParameters dialectParameters) {
-        final StringBuilder statement =
-            new StringBuilder("DROP TABLE ").append(createFullName(schemaObject, dialectParameters));
+    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
+        final StringBuilder statement = new StringBuilder("DROP TABLE ").append(createFullName(schemaObject));
         if (cascade) {
             statement.append(" CASCADE CONSTRAINTS");
         }
         return new SQLQuery(statement.toString());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery limitRows(final SQLQuery query, final long count,
-        final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery("SELECT * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters)
-            + " WHERE rownum <= " + count);
+    public SQLQuery limitRows(final SQLQuery query, final long count) {
+        return new SQLQuery(
+            "SELECT * FROM (" + query.getQuery() + ") " + getTempTableName() + " WHERE rownum <= " + count);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count,
-        final DBSQLDialectParameters dialectParameters) {
-        return limitRows(new SQLQuery(query.getQuery() + " ORDER BY dbms_random.value"), count, dialectParameters);
+    public SQLQuery randomRows(final SQLQuery query, final long count) {
+        return limitRows(new SQLQuery(query.getQuery() + " ORDER BY dbms_random.value"), count);
     }
 
 }

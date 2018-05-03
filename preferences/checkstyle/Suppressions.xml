@@ -19,15 +19,17 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/].+Test\.java$"/>
 
     <!-- database project -->
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]attribute[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]metadata[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]reader[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]ddl[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]writer[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]connection[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]datatype[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/]groupby[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/]pivot[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]driver[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]function[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]model[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]session[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]util[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/](?:SQLQuery|DBType|DBRowOutput)\.java$"/>
 
@@ -35,21 +37,10 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]testing[\\/]framework[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/](?:TestResources)\.java$"/>
 
-    <!-- database extensions project -->
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]h2[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]mssql[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]mysql[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]postgres[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]sqlite[\\/].+\.java$"/>
-
-    <!-- database extensions Oracle project -->
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]oracle[\\/].+\.java$"/>
-
-    <!-- database extensions IBM Db2 project -->
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]db2[\\/].+\.java$"/>
-
     <!-- database nodes project -->
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]component[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]component[\\/]dbrowser[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]component[\\/]sqleditor[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]component[\\/]typeconverter[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]connector[\\/]generic[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]executor[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]groupby[\\/].+\.java$"/>

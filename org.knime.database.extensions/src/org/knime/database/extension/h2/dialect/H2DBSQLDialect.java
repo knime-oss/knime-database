@@ -18,12 +18,15 @@
 
 package org.knime.database.extension.h2.dialect;
 
-import org.knime.database.DBType;
+import java.util.Objects;
+
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
@@ -31,16 +34,44 @@ import org.knime.database.model.DBSchemaObject;
 /**
  * {@link DBSQLDialect} for H2 databases.
  *
- * @author Noemi Balassa, KNIME.com
+ * @author Noemi Balassa
  */
-@SuppressWarnings("boxing")
 public class H2DBSQLDialect extends SQL92DBSQLDialect {
+    /**
+     * {@link DBSQLDialectFactory} that produces {@link H2DBSQLDialect} instances.
+     * 
+     * @author Noemi Balassa
+     */
+    public static class Factory implements DBSQLDialectFactory {
+        @Override
+        public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
+            return new H2DBSQLDialect(
+                new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
+        }
+
+        @Override
+        public AttributeCollection getAttributes() {
+            return ATTRIBUTES;
+        }
+
+        @Override
+        public String getDescription() {
+            return DESCRIPTION;
+        }
+
+        @Override
+        public String getName() {
+            return NAME;
+        }
+    }
+
     /**
      * Attribute that indicates the capability to define names for {@code CONSTRAINT} definitions in
      * {@code CREATE TABLE} statements.
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME;
 
     /**
@@ -48,6 +79,7 @@ public class H2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_DROP_TABLE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_DROP_TABLE;
 
     /**
@@ -55,6 +87,7 @@ public class H2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
     /**
@@ -62,6 +95,7 @@ public class H2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
@@ -69,6 +103,7 @@ public class H2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
 
     /**
@@ -77,11 +112,15 @@ public class H2DBSQLDialect extends SQL92DBSQLDialect {
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS
      */
+    @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
 
     /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of this} {@link DBSQLDialect}.
+     * The {@link AttributeCollection} of this {@link DBSQLDialect}.
+     *
+     * @see Factory#getAttributes()
      */
+    @SuppressWarnings("hiding")
     public static final AttributeCollection ATTRIBUTES;
 
     static {
@@ -106,53 +145,50 @@ public class H2DBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
-     * {@inheritDoc}
+     * The {@linkplain #getDescription() description} of the {@link H2DBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getDescription()
+     * @see H2DBSQLDialect.Factory#getDescription()
      */
+    static final String DESCRIPTION = "H2 SQL dialect";
+
+    /**
+     * The {@linkplain #getName() name} of the {@link H2DBSQLDialect} instances.
+     * 
+     * @see DBSQLDialectFactory#getName()
+     * @see H2DBSQLDialect.Factory#getName()
+     */
+    @SuppressWarnings("hiding")
+    static final String NAME = "h2";
+
+    /**
+     * Constructs an {@link H2DBSQLDialect} object.
+     * 
+     * @param dialectParameters the dialect-specific parameters controlling statement creation.
+     */
+    protected H2DBSQLDialect(final DBSQLDialectParameters dialectParameters) {
+        super(dialectParameters);
+    }
+
     @Override
     public String getDescription() {
-        return "H2 SQL dialect";
+        return DESCRIPTION;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return "h2";
+        return NAME;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean supports(final DBType databaseType) {
-        return databaseType.getName().startsWith("h2");
+    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        return new SQLQuery[]{
+            new SQLQuery("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + ')')};
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public AttributeCollection getAttributes() {
-        return ATTRIBUTES;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql,
-        final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery[]{new SQLQuery(
-            "CREATE TABLE " + createFullName(schemaObject, dialectParameters) + " AS (" + sql.getQuery() + ')')};
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count, final DBSQLDialectParameters dialectParameters) {
-        return new SQLQuery("SELECT * FROM (" + query.getQuery() + ") " + getTempTableName(dialectParameters)
-            + " ORDER BY RANDOM() LIMIT " + count);
+    public SQLQuery randomRows(final SQLQuery query, final long count) {
+        return new SQLQuery(
+            "SELECT * FROM (" + query.getQuery() + ") " + getTempTableName() + " ORDER BY RANDOM() LIMIT " + count);
     }
 }

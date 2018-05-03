@@ -56,7 +56,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
@@ -68,14 +67,10 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
  */
 public abstract class NoSettingsDBAggregationFunction implements DBAggregationFunction {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters) {
-        return getSQLFragment4SubQuery(tableName, dialect.delimit(tableName, dialectParameters) + "."
-            + dialect.delimit(columnName, dialectParameters), dialect, dialectParameters);
+    public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect) {
+        return getSQLFragment4SubQuery(tableName, dialect.delimit(tableName) + "." + dialect.delimit(columnName),
+            dialect);
     }
 
     /**
@@ -84,8 +79,7 @@ public abstract class NoSettingsDBAggregationFunction implements DBAggregationFu
      * @since 3.1
      */
     @Override
-    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect,
-        final DBSQLDialectParameters dialectParameters) {
+    public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
         return getLabel() + "(" + subQuery + ")";
     }
 

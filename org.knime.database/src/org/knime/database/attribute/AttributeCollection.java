@@ -65,7 +65,7 @@ import java.util.stream.Collectors;
 import org.knime.database.util.Predicates;
 
 /**
- * Builder for constructing {@link Attribute} collections.
+ * A collection of {@link Attribute} definitions.
  *
  * @author Noemi Balassa
  */
@@ -101,6 +101,11 @@ public class AttributeCollection implements Serializable {
 
         private AttributeGroup m_group = AttributeGroup.getNoGroup();
 
+        /**
+         * Constructs an {@link AttributeCollection.Builder}.
+         *
+         * @param attributes the attribute definitions to add to the constructed builder.
+         */
         Builder(final AttributeCollection attributes) {
             if (attributes != null) {
                 final Map<Accessibility, Map<String, ReadOnlyAttribute<?, ?>>> attributesByAccessibility =
@@ -108,8 +113,7 @@ public class AttributeCollection implements Serializable {
                 if (attributesByAccessibility != null) {
                     m_attributesByAccessibility = new EnumMap<>(Accessibility.class);
                     for (final Entry<Accessibility, Map<String, ReadOnlyAttribute<?, ?>>> entry
-                            : attributesByAccessibility
-                        .entrySet()) {
+                            : attributesByAccessibility.entrySet()) {
                         m_attributesByAccessibility.put(entry.getKey(), new HashMap<>(entry.getValue()));
                     }
                 }
@@ -135,7 +139,6 @@ public class AttributeCollection implements Serializable {
          *             </ul>
          * @throws NullPointerException if {@code accessibility} or {@code id} is {@code null}.
          */
-        @SuppressWarnings("boxing")
         public Attribute<Boolean> add(final Accessibility accessibility, final String id, final boolean defaultValue,
             final String label, final String description) {
             return add(accessibility,
@@ -165,7 +168,6 @@ public class AttributeCollection implements Serializable {
          * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code validationPredicate} is
          *             {@code null}.
          */
-        @SuppressWarnings("boxing")
         public Attribute<Boolean> add(final Accessibility accessibility, final String id, final boolean defaultValue,
             final String label, final String description, final Predicate<Boolean> validationPredicate) {
             return add(accessibility,
@@ -191,7 +193,6 @@ public class AttributeCollection implements Serializable {
          *             </ul>
          * @throws NullPointerException if {@code accessibility} or {@code id} is {@code null}.
          */
-        @SuppressWarnings("boxing")
         public Attribute<Integer> add(final Accessibility accessibility, final String id, final int defaultValue,
             final String label, final String description) {
             return add(accessibility,
@@ -221,7 +222,6 @@ public class AttributeCollection implements Serializable {
          * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code validationPredicate} is
          *             {@code null}.
          */
-        @SuppressWarnings("boxing")
         public Attribute<Integer> add(final Accessibility accessibility, final String id, final int defaultValue,
             final String label, final String description, final Predicate<Integer> validationPredicate) {
             return add(accessibility,
@@ -362,6 +362,8 @@ public class AttributeCollection implements Serializable {
         /**
          * Adds a read-only attribute to this builder.
          *
+         * @param <T> the type of the attribute value.
+         * @param <A> the attribute type.
          * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being
          *            built.
          * @param attribute the {@linkplain ReadOnlyAttribute read-only attribute} to add or whose visibility to modify.
@@ -427,12 +429,20 @@ public class AttributeCollection implements Serializable {
             return attributeCollection;
         }
 
+        /**
+         * Gets all attributes of this {@link Builder} partitioned by their {@linkplain Accessibility accessibility}.
+         *
+         * @return all attributes of this {@link Builder} partitioned by their {@linkplain Accessibility accessibility},
+         *         as a {@link Map}.
+         */
         Map<Accessibility, Map<String, ReadOnlyAttribute<?, ?>>> getAttributesByAccessibility() {
             return m_attributesByAccessibility;
         }
     }
 
     private static final long serialVersionUID = -630341313227048794L;
+
+    private static final AttributeCollection EMPTY = builder().build();
 
     /**
      * Gets a {@linkplain Builder builder} object.
@@ -454,11 +464,25 @@ public class AttributeCollection implements Serializable {
         return new Builder(Objects.requireNonNull(attributes, "attributes"));
     }
 
+    /**
+     * Returns an empty {@link AttributeCollection}.
+     *
+     * @return an empty {@link AttributeCollection}.
+     */
+    public static AttributeCollection empty() {
+        return EMPTY;
+    }
+
     private final Map<Accessibility, Map<String, ReadOnlyAttribute<?, ?>>> m_attributesByAccessibility;
 
     // Lazy.
     private volatile Set<Attribute<?>> m_allAttributes;
 
+    /**
+     * Constructs an {@link AttributeCollection}.
+     *
+     * @param builder the builder containing the definitions to construct the new instance with.
+     */
     AttributeCollection(final Builder builder) {
         final Map<Accessibility, Map<String, ReadOnlyAttribute<?, ?>>> attributesByAccessibility =
             builder.getAttributesByAccessibility();
@@ -512,6 +536,11 @@ public class AttributeCollection implements Serializable {
         return Collections.unmodifiableSet(result);
     }
 
+    /**
+     * Gets all the attributes of this {@link AttributeCollection}.
+     *
+     * @return all attributes of this {@link AttributeCollection} as a {@link Set}.
+     */
     Set<Attribute<?>> getAllAttributes() {
         Set<Attribute<?>> allAttributes = m_allAttributes;
         if (allAttributes == null) {
@@ -527,6 +556,13 @@ public class AttributeCollection implements Serializable {
         return allAttributes;
     }
 
+    /**
+     * Gets all attributes of this {@link AttributeCollection} partitioned by their {@linkplain Accessibility
+     * accessibility}.
+     *
+     * @return all attributes of this {@link AttributeCollection} partitioned by their {@linkplain Accessibility
+     *         accessibility}, as a {@link Map}.
+     */
     Map<Accessibility, Map<String, ReadOnlyAttribute<?, ?>>> getAttributesByAccessibility() {
         return m_attributesByAccessibility;
     }

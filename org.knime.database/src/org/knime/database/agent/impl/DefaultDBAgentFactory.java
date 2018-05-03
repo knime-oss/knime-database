@@ -18,40 +18,61 @@
 
 package org.knime.database.agent.impl;
 
-import org.knime.core.util.Version;
-import org.knime.database.DBType;
-import org.knime.database.agent.DBAgentParameters;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
+import org.knime.database.agent.joiner.DBJoiner;
+import org.knime.database.agent.joiner.impl.DefaultDBJoiner;
+import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.metadata.impl.DefaultDBMetadata;
+import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
+import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
+import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.impl.DefaultDBReader;
+import org.knime.database.agent.reader.parametrized.ParametrizedReader;
+import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedReader;
+import org.knime.database.agent.sorter.DBSorter;
+import org.knime.database.agent.sorter.impl.DefaultDBSorter;
+import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.impl.DefaultDBWriter;
+import org.knime.database.session.DBSession;
 
 /**
+ * Default {@link DBAgentFactory} implementation that can produce the default implementation of several agent
+ * interfaces.
  *
- * @author Viktor Buria, KNIME.com
+ * @author Noemi Balassa
  */
-public class DefaultDBAgentFactory implements DBAgentFactory {
-
+public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
     /**
-     * {@inheritDoc}
+     * Constructs a {@link DefaultDBAgentFactory}.
      */
-    @Override
-    public DBType getDBType() {
-        return DBType.DEFAULT;
+    public DefaultDBAgentFactory() {
+        putCreator(DBJoiner.class, parameters -> new DefaultDBJoiner(parameters.getSession()));
+        putCreator(DBMetadataProvider.class, parameters -> {
+            final DBMetadataReader reader = parameters.getSession().getAgent(DBMetadataReader.class);
+            return new DefaultDBMetadataProvider(executionMonitor -> new DefaultDBMetadata(reader, executionMonitor));
+        });
+        putCreator(DBMetadataReader.class, parameters -> {
+            final DBSession session = parameters.getSession();
+            return new DefaultDBMetadataReader(session, session.getDialect());
+        });
+        putCreator(ParametrizedReader.class, parameters -> new DefaultParametrizedReader(parameters.getSession()));
+        putCreator(DBReader.class, parameters -> {
+            final DBSession session = parameters.getSession();
+            return new DefaultDBReader(session, session.getAttributeValues());
+        });
+        putCreator(DBSorter.class, parameters -> new DefaultDBSorter(parameters.getSession()));
+        putCreator(DBStructureManipulator.class, parameters -> {
+            final DBSession session = parameters.getSession();
+            return new DefaultDBStructureManipulator(session.getAttributeValues(), session, session.getDialect());
+        });
+        putAttributes(DBWriter.class, DefaultDBWriter.ATTRIBUTES);
+        putCreator(DBWriter.class, parameters -> {
+            final DBSession session = parameters.getSession();
+            return new DefaultDBWriter(session, session.getAttributeValues(), session.getDialect());
+        });
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Version getSupportedDBVersion() {
-        return new Version(1, 0, 0);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DBAgent createAgent(final DBAgentParameters agentParameters) {
-        return DefaultDBAgent.builder(getDBType(), getSupportedDBVersion(), agentParameters).build();
-    }
-
 }

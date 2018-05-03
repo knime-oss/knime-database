@@ -257,19 +257,19 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
 
         throwExceptionIfTehereIsNoDatabaseConnectionSpecification(specs[0]);
 
-        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)specs[0];
-        final DBSession dbSession = dbSpec.getDBSession();
-        final DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        String dbType = dbSession.getDBType().getName();
+        final DBSessionPortObjectSpec spec = (DBSessionPortObjectSpec)specs[0];
+        final DBSession session = spec.getDBSession();
+        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
+        String dbType = session.getDBType().getName();
 
-        m_config.setDBTypeConverterRegistry(dbTypeConverterRegistry);
+        m_config.setDBTypeConverterRegistry(typeConverterRegistry);
 
         m_config.loadSettingsForDialog(settings, specs);
         m_additionalSQLStatementPanel.onLoad();
-        m_columnsPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
+        m_columnsPanel.onLoadAndSetDBTypeConverterRegistry(typeConverterRegistry, dbType);
         m_keysPanel.onLoad();
-        m_nameBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
-        m_knimeTypeBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
+        m_nameBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(typeConverterRegistry, dbType);
+        m_knimeTypeBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(typeConverterRegistry, dbType);
         m_nameBasedKeysPanel.onLoad();
     }
 

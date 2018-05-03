@@ -54,7 +54,7 @@ import org.knime.database.model.impl.DefaultDBTable;
  * Container object for collecting data to create a new table in a database. A Builder design pattern has been used to
  * create immutable container and provide a better code extensibility.
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 public final class CreateTableParameters {
 
@@ -71,7 +71,7 @@ public final class CreateTableParameters {
     private final String m_additionalSQLStatement;
 
     /**
-     * Provide a new Builder object
+     * Provide a new Builder object.
      *
      * @param table table name to create
      * @param columns columns of the table
@@ -140,9 +140,9 @@ public final class CreateTableParameters {
     }
 
     /**
-     * Builder class for the {@link CreateTableParameters}
+     * Builder class for the {@link CreateTableParameters}.
      *
-     * @author Viktor Buria, KNIME.com
+     * @author Viktor Buria
      */
     public static final class Builder {
 
@@ -166,7 +166,7 @@ public final class CreateTableParameters {
         }
 
         /**
-         * @param temporary
+         * @param temporary {@code boolean} indicator to create a temporary table.
          * @return this
          */
         public Builder withTemporary(final boolean temporary) {

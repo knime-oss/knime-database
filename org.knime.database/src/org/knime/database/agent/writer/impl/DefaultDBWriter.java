@@ -29,6 +29,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DeleteParameters;
 import org.knime.database.agent.writer.InsertParameters;
@@ -36,25 +37,45 @@ import org.knime.database.agent.writer.MergeParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  * This is the default implementation of the {@link DBWriter} interface.
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public class DefaultDBWriter implements DBWriter {
+
+    /**
+     * Attribute that indicates whether to commit after each execution if the requested behavior is to fail on errors.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR;
+
+    /**
+     * The {@link AttributeCollection} of this {@link DBWriter}.
+     *
+     * @see DBAgentFactory#getAttributes(Class)
+     */
+    public static final AttributeCollection ATTRIBUTES;
+
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder();
+        ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR = builder.add(Accessibility.HIDDEN,
+            "knime.db.agent.writer.autocommit_if_failing_on_error", false, "Emulate autocommit if not to fail on error",
+            "Commit after each statement if failing on error behavior is disabled, to avoid full rollback.");
+        ATTRIBUTES = builder.build();
+    }
 
     private final ConnectionProvider m_connectionProvider;
 
     private final DBSQLDialect m_dialect;
-
-    private final DBSQLDialectParameters m_dialectParameters;
 
     private final AttributeValueRepository m_attributeValues;
 
@@ -64,28 +85,24 @@ public class DefaultDBWriter implements DBWriter {
      * @param connectionProvider
      * @param attributeValues
      * @param dialect the {@link DBSQLDialect} to use for statement creation.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final AttributeValueRepository attributeValues,
-        final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters) {
+        final DBSQLDialect dialect) {
 
-        this(connectionProvider, attributeValues, dialect, dialectParameters, new DefaultDatabaseWriterExecutor());
+        this(connectionProvider, attributeValues, dialect, new DefaultDatabaseWriterExecutor());
     }
 
     /**
      * @param connectionProvider
      * @param attributeValues
      * @param dialect the {@link DBSQLDialect} to use for statement creation.
-     * @param dialectParameters the dialect-specific parameters controlling statement creation.
      * @param writerExecutor
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final AttributeValueRepository attributeValues,
-        final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters,
-        final DefaultDatabaseWriterExecutor writerExecutor) {
+        final DBSQLDialect dialect, final DefaultDatabaseWriterExecutor writerExecutor) {
         m_connectionProvider = connectionProvider;
         m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
         m_dialect = Objects.requireNonNull(dialect, "dialect");
-        m_dialectParameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
         m_writerExecutor = writerExecutor;
     }
 
@@ -112,9 +129,6 @@ public class DefaultDBWriter implements DBWriter {
             Optional.ofNullable(converterFactories));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DMLResult insert(final ExecutionMonitor exec, final DefaultDBTable table, final InsertParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
@@ -129,9 +143,9 @@ public class DefaultDBWriter implements DBWriter {
 
             final FillProperties fillProperties = getFillProperties(rowInput, columns, params.getConverterFactories());
 
-            final SQLQuery insertStmt =
-                m_dialect.dataManipulation().createInsertStatement(table, m_dialectParameters, columns);
-            final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, insertStmt);
+            final SQLQuery insertStmt = m_dialect.dataManipulation().createInsertStatement(table, columns);
+            final ExecutionData executionData =
+                new ExecutionData(connection, exec, batchSize, failOnError, insertStmt, m_attributeValues);
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -140,9 +154,6 @@ public class DefaultDBWriter implements DBWriter {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DMLResult update(final ExecutionMonitor exec, final DefaultDBTable table, final UpdateParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
@@ -160,9 +171,10 @@ public class DefaultDBWriter implements DBWriter {
             final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
             final FillProperties fillProperties = getFillProperties(rowInput, columns, converters);
 
-            final SQLQuery stmtUpdate = m_dialect.dataManipulation().createUpdateStatement(table, setColumns,
-                whereColumns, m_dialectParameters);
-            final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate);
+            final SQLQuery stmtUpdate =
+                m_dialect.dataManipulation().createUpdateStatement(table, setColumns, whereColumns);
+            final ExecutionData executionData =
+                new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, m_attributeValues);
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -171,9 +183,6 @@ public class DefaultDBWriter implements DBWriter {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DMLResult merge(final ExecutionMonitor exec, final DefaultDBTable table, final MergeParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
@@ -193,13 +202,12 @@ public class DefaultDBWriter implements DBWriter {
 
             final DBSQLDialect.DataManipulationLanguage dmlDialect = m_dialect.dataManipulation();
 
-            final SQLQuery[] mergeQueries =
-                dmlDialect.createMergeStatement(table, setColumns, whereColumns, m_dialectParameters);
+            final SQLQuery[] mergeQueries = dmlDialect.createMergeStatement(table, setColumns, whereColumns);
 
             boolean multiStepMerge = mergeQueries.length > 1;
 
             final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError,
-                mergeQueries[0], multiStepMerge ? mergeQueries[1] : null);
+                mergeQueries[0], multiStepMerge ? mergeQueries[1] : null, m_attributeValues);
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -209,9 +217,6 @@ public class DefaultDBWriter implements DBWriter {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DMLResult delete(final ExecutionMonitor exec, final DefaultDBTable table, final DeleteParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
@@ -227,9 +232,9 @@ public class DefaultDBWriter implements DBWriter {
             final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
             final FillProperties fillProperties = getFillProperties(rowInput, whereColumns, converters);
 
-            final SQLQuery deleteStmt =
-                m_dialect.dataManipulation().createDeleteStatement(table, m_dialectParameters, whereColumns);
-            final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt);
+            final SQLQuery deleteStmt = m_dialect.dataManipulation().createDeleteStatement(table, whereColumns);
+            final ExecutionData executionData =
+                new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt, m_attributeValues);
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));

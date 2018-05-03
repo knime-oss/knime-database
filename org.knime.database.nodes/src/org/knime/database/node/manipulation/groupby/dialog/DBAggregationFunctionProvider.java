@@ -58,7 +58,6 @@ import javax.swing.ScrollPaneConstants;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.port.database.aggregation.AggregationFunctionProvider;
-import org.knime.database.agent.DBAgent;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.function.aggregation.impl.DBAggregationFunctionLabelComparator;
@@ -75,7 +74,7 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
     /**
      * Constructor for DBAggregationFunctionProvider.
      *
-     * @param aggregationFunctions the {@link DBAggregationFunctionSet} from {@link DBAgent}.
+     * @param aggregationFunctions the {@link DBAggregationFunctionSet}.
      */
     public DBAggregationFunctionProvider(final DBAggregationFunctionSet aggregationFunctions) {
         m_aggregationFunctions = aggregationFunctions;

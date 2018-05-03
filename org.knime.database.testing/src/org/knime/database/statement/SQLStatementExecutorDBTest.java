@@ -30,6 +30,7 @@ import org.hamcrest.CoreMatchers;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLCommand;
+import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -52,6 +53,7 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
         super(testsetName, database);
     }
 
+    @SuppressWarnings("boxing")
     @Test
     public void canExecuteStatements() throws Exception {
         // given
@@ -60,7 +62,7 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
             final SQLCommand[] statements =
                 createSQLStatemens(new String[]{"CREATE TABLE A(id int)", "INSERT INTO A VALUES(1)"});
 
-            session.getAgent().getDBStructureManipulator().executeStatements(new ExecutionMonitor(), statements);
+            session.getAgent(DBStructureManipulator.class).executeStatements(new ExecutionMonitor(), statements);
 
             try (Connection connection = session.getConnection();
                     Statement stmt = connection.createStatement();
@@ -77,6 +79,7 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
         }
     }
 
+    @SuppressWarnings("boxing")
     @Test
     public void canExecuteStatements_withEmptyLinesInAStatement() throws Exception {
         // given
@@ -85,7 +88,7 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
             final SQLCommand[] statements =
                 createSQLStatemens(new String[]{"\nCREATE TABLE A(id int)\n", "INSERT INTO A VALUES(1)\n"});
 
-            session.getAgent().getDBStructureManipulator().executeStatements(new ExecutionMonitor(), statements);
+            session.getAgent(DBStructureManipulator.class).executeStatements(new ExecutionMonitor(), statements);
 
             try (Connection connection = session.getConnection();
                     Statement stmt = connection.createStatement();

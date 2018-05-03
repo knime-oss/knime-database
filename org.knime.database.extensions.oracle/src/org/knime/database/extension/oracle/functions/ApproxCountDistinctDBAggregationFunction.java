@@ -55,13 +55,15 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
 
 /**
+ * Aggregation function that approximately counts the distinct values.
  *
- * @author Ole Ostergaard, KNIME.com
- * @since 3.4
+ * @author Viktor Buria
  */
 public final class ApproxCountDistinctDBAggregationFunction extends SimpleDBAggregationFunction {
 
-    /** Only available starting with OracleDB 12c (12.1.0.2) */
+    /**
+     * Only available starting with OracleDB 12c (12.1.0.2).
+     */
     private static final String ID = "APPROX_COUNT_DISTINCT";
 
     /** Factory for the parent class. */
@@ -69,26 +71,17 @@ public final class ApproxCountDistinctDBAggregationFunction extends SimpleDBAggr
         private static final ApproxCountDistinctDBAggregationFunction INSTANCE =
             new ApproxCountDistinctDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return "APXCountD";
@@ -96,7 +89,7 @@ public final class ApproxCountDistinctDBAggregationFunction extends SimpleDBAggr
 
     private ApproxCountDistinctDBAggregationFunction() {
         super(ID,
-            "Returns the approximate number of rows that contain distinct vallues."
+            "Returns the approximate number of rows that contain distinct values."
             + " Available starting with OracleDB 12c [12.1.0.2]",
             DoubleCell.TYPE, DataValue.class);
     }

@@ -70,12 +70,11 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.DBAgent;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.model.DBColumn;
@@ -130,7 +129,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBSession session = dbSpec.getDBSession();
 
         final DBAggregationFunctionProvider functionProvider =
-            new DBAggregationFunctionProvider(session.getAgent().getAggregationFunctions());
+            new DBAggregationFunctionProvider(session.getAggregationFunctions());
 
         final List<String> includedGroupByCols = m_config.getGroupByCols().getIncludeList();
         final List<DBColumnAggregationFunctionRow> columnFunctions = DBColumnAggregationFunctionRow
@@ -196,9 +195,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBDataObject data = inSpec.getData();
 
         handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
-        final DBAgent agent = session.getAgent();
         final SQLQuery newQuery =
-            createQuery(data.getQuery(), agent.getDialect().dataManipulation(), agent.getDialectParameters());
+            createQuery(data.getQuery(), session.getDialect().dataManipulation());
 
         handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
         final DBDataObject newData = getDBDataObject(inSpec, newQuery, checkRetrieveMetadata, exec);
@@ -211,8 +209,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         exec.checkCanceled();
     }
 
-    private SQLQuery createQuery(final SQLQuery query, final DBSQLDialect.DataManipulationLanguage dmlDialect,
-        final DBSQLDialectParameters dialectParameters) {
+    private SQLQuery createQuery(final SQLQuery query, final DBSQLDialect.DataManipulationLanguage dmlDialect) {
 
         final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
         DefaultDBTable tableName = new DefaultDBTable("table_" + System.identityHashCode(this));
@@ -229,7 +226,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
             new GroupByParameters(query, tableName, groupByCols, addCountStar.getBooleanValue(), countStarColumnName,
                 aggValues, (columnName, function) -> createGroupByColumnName(columnName, function, columnNamePolicy));
 
-        return dmlDialect.createGroupByStatement(parameters, dialectParameters);
+        return dmlDialect.createGroupByStatement(parameters);
     }
 
     private DBDataObject getDBDataObject(final DBDataPortObjectSpec inSpec, final SQLQuery query,
@@ -240,7 +237,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         DBDataObject dbDataObject;
 
         try {
-            dbDataObject = session.getAgent().getDBMetaDataReader().getDBDataObject(exec, query);
+            dbDataObject = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, query);
         } catch (SQLException e) {
             if (!ignoreExceptions) {
                 throw new InvalidSettingsException("Error in automatically build sql statement: " + e.getMessage());

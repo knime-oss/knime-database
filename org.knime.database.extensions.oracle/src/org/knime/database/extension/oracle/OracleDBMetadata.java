@@ -29,40 +29,37 @@ import java.util.Set;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.metadata.DBMetaDataReader;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadata;
 import org.knime.database.model.DBColumnContainer;
+import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.impl.DefaultDBSchema;
 
 /**
+ * Oracle-database-specific {@link DBMetadata} implementation.
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public class OracleDBMetadata extends DefaultDBMetadata {
 
     private static final Set<String> IGNORED_ORACLE_SCHEMAS = new HashSet<>(Arrays.asList("APEX_040000",
-            "APEX_PUBLIC_USER", "CTXSYS", "FLOWS_FILES", "MDSYS", "OUTLN", "SYS", "SYSTEM", "XDB", "XS$NULL"));
+        "APEX_PUBLIC_USER", "CTXSYS", "FLOWS_FILES", "MDSYS", "OUTLN", "SYS", "SYSTEM", "XDB", "XS$NULL"));
 
     /**
      * Constructor for class OracleDBMetadata.
      *
-     * @param metadataReader
-     * @param executionMonitor
-     * @throws SQLException
-     * @throws CanceledExecutionException
+     * @param metadataReader the {@link DBMetadataReader} for the instance to use.
+     * @param executionMonitor the {@link ExecutionMonitor} to consult about the cancellation of the metadata retrieval
+     *            process.
+     * @throws SQLException if an SQL error occurs.
+     * @throws CanceledExecutionException if the metadata retrieval process has been cancelled.
      */
-    public OracleDBMetadata(final DBMetaDataReader metadataReader, final ExecutionMonitor executionMonitor)
+    public OracleDBMetadata(final DBMetadataReader metadataReader, final ExecutionMonitor executionMonitor)
         throws SQLException, CanceledExecutionException {
         super(metadataReader, executionMonitor);
     }
 
-    /**
-     * Get the schemas data with table and views includes and set the database name
-     *
-     * @throws SQLException
-     * @throws CanceledExecutionException
-     */
     @Override
     protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException, CanceledExecutionException {
         try {

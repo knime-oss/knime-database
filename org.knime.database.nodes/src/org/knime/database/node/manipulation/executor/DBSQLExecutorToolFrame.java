@@ -59,7 +59,6 @@ import javax.swing.JSplitPane;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.node.component.sqleditor.AbstractToolFrame;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.component.sqleditor.fragment.FlowVariableFragment;
@@ -118,10 +117,9 @@ public class DBSQLExecutorToolFrame extends AbstractToolFrame {
      * Sets the {@code DBSQLDialect} and the {@code DBSQLDialectParameters} objects.
      *
      * @param dialect the {@link DBSQLDialect} object
-     * @param dialectParameters the {@link DBSQLDialectParameters} object
      */
-    public void setSQLDialect(final DBSQLDialect dialect, final DBSQLDialectParameters dialectParameters) {
-        m_metadataBrowser.setSQLDialect(dialect, dialectParameters);
+    public void setSQLDialect(final DBSQLDialect dialect) {
+        m_metadataBrowser.setSQLDialect(dialect);
     }
 
     /**

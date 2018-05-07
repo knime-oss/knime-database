@@ -28,12 +28,12 @@ import java.util.List;
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.DBType;
+import org.knime.database.extension.h2.H2;
 import org.knime.database.testing.framework.AbstractTest;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public class H2DriverLoadTest extends AbstractTest {
@@ -41,7 +41,7 @@ public class H2DriverLoadTest extends AbstractTest {
     @Test
     public void canLoadH2Driver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(DBType.H2);
+        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(H2.DB_TYPE);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));
@@ -52,7 +52,7 @@ public class H2DriverLoadTest extends AbstractTest {
         assertThat(driverDefinition.getName(), containsString("H2"));
         assertThat(driverDefinition.getVersion(), is(new Version(1, 4, 0)));
         assertThat(driverDefinition.getDriverClass(), is("org.h2.Driver"));
-        assertThat(driverDefinition.getDBType(), is(DBType.H2));
+        assertThat(driverDefinition.getDBType(), is(H2.DB_TYPE));
         assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
     }
 

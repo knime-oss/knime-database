@@ -49,8 +49,8 @@
 package org.knime.database.util;
 
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
-import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IExtensionPoint;
 import org.eclipse.core.runtime.IExtensionRegistry;
@@ -60,32 +60,32 @@ import org.knime.core.node.NodeLogger;
 /**
  * This is a helper class for working with Eclipse extension points.
  *
- * @author Viktor Buria, KNIME
+ * @author Noemi Balassa
+ * @author Viktor Buria
  */
 public final class ExtensionPoints {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ExtensionPoints.class);
 
     /**
-     * This method can iterate over the provided extension point and handle result by means of provided lambda function
+     * Iterates over the extensions assigned to an extension point, handing their executable extensions and
+     * configuration over to the provided function for processing.
      *
-     * @param extensionPointId the extension point ID
-     * @param executableAttribute the name of attribute to provide factory class
-     * @param extensionClass the type of provided factory class. It is mostly here for type safety.
-     * @param handler the lambda expression to accept an extension
+     * @param <T> the type of the executable extension.
+     * @param extensionPointId the extension point ID.
+     * @param executableAttribute the name of attribute that specifies the executable extension.
+     * @param extensionClass the class that represents the type of the executable extension. It is mostly here for type
+     *            safety.
+     * @param handler the function that accepts an executable extension and a configuration element.
      */
     public static <T> void loadExecutableExtensions(final String extensionPointId, final String executableAttribute,
         final Class<T> extensionClass, final BiConsumer<T, IConfigurationElement> handler) {
         final IExtensionRegistry extensionRegistry = Platform.getExtensionRegistry();
-
-        LOGGER.debugWithFormat("Loading extensions through extension point: %s", extensionPointId);
-
+        LOGGER.debugWithFormat("Loading executable extensions of extension point: %s", extensionPointId);
         final IExtensionPoint extensionPoint = extensionRegistry.getExtensionPoint(extensionPointId);
-
         if (extensionPoint == null) {
             LOGGER.error("Invalid extension point: " + extensionPointId);
             throw new IllegalStateException("Invalid extension point id:" + extensionPointId);
         }
-
         for (IConfigurationElement configuration : extensionPoint.getConfigurationElements()) {
             try {
                 final Object extension = configuration.createExecutableExtension(executableAttribute);
@@ -101,8 +101,33 @@ public final class ExtensionPoints {
                 } else {
                     LOGGER.warnWithFormat("Executable extension %s could not be created", executableAttribute);
                 }
-            } catch (CoreException coreException) {
-                LOGGER.error(coreException);
+            } catch (final Throwable throwable) {
+                LOGGER.error(throwable);
+            }
+        }
+    }
+
+    /**
+     * Iterates over the extensions assigned to an extension point, handing their configuration over to the provided
+     * function for processing.
+     *
+     * @param extensionPointId the extension point ID.
+     * @param handler the function that accepts a configuration element.
+     */
+    public static void loadExtensions(final String extensionPointId,
+        final Consumer<IConfigurationElement> handler) {
+        final IExtensionRegistry extensionRegistry = Platform.getExtensionRegistry();
+        LOGGER.debugWithFormat("Loading extensions of extension point: %s", extensionPointId);
+        final IExtensionPoint extensionPoint = extensionRegistry.getExtensionPoint(extensionPointId);
+        if (extensionPoint == null) {
+            LOGGER.error("Invalid extension point: " + extensionPointId);
+            throw new IllegalStateException("Invalid extension point id:" + extensionPointId);
+        }
+        for (IConfigurationElement configuration : extensionPoint.getConfigurationElements()) {
+            try {
+                handler.accept(configuration);
+            } catch (final Throwable throwable) {
+                LOGGER.error(throwable);
             }
         }
     }

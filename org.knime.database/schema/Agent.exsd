@@ -6,7 +6,7 @@
          <meta.schema plugin="org.knime.database" id="Agent" name="Agent"/>
       </appinfo>
       <documentation>
-         Extension point for all DBAgent implementations.
+         This extension point enables plug-ins to register DBAgent interfaces and corresponding implementation factories.
       </documentation>
    </annotation>
 
@@ -52,7 +52,7 @@
          <attribute name="factory" type="string" use="required">
             <annotation>
                <documentation>
-                  The DBAgentFactory implementation that produces instances of the type specified in the interface attribute.
+                  The DBAgentFactory implementation that produces instances of the type specified in the &lt;code&gt;interface&lt;/code&gt; attribute.
                </documentation>
                <appinfo>
                   <meta.attribute kind="java" basedOn=":org.knime.database.agent.DBAgentFactory"/>
@@ -84,7 +84,7 @@
          <meta.section type="since"/>
       </appinfo>
       <documentation>
-         [Enter the first release in which this extension point appears.]
+         KNME 3.6.0
       </documentation>
    </annotation>
 
@@ -93,7 +93,13 @@
          <meta.section type="examples"/>
       </appinfo>
       <documentation>
-         [Enter extension point usage example here.]
+         &lt;pre&gt;
+    &lt;extension point=&quot;org.knime.database.Agent&quot;&gt;
+        &lt;Agent
+            dbTypes=&quot;mydb&quot;
+            factory=&quot;org.knime.database.extension.mydb.agent.MyAgentFactory&quot;
+            interface=&quot;org.knime.database.extension.mydb.agent.MyAgentInterface&quot;/&gt;
+&lt;/pre&gt;
       </documentation>
    </annotation>
 
@@ -102,7 +108,7 @@
          <meta.section type="apiinfo"/>
       </appinfo>
       <documentation>
-         [Enter API information here.]
+         See the related APIs in the &lt;code&gt;org.knime.database.agent&lt;/code&gt; package.
       </documentation>
    </annotation>
 
@@ -111,9 +117,17 @@
          <meta.section type="implementation"/>
       </appinfo>
       <documentation>
-         [Enter information about supplied implementation of this extension point.]
+         All agents in the core module of the KNIME database framework are registered via this extension point, therefore simply have a look at the &lt;code&gt;org.knime.database.agent&lt;/code&gt; package, its sub-packages and the &lt;code&gt;plugin.xml&lt;/code&gt; file.
       </documentation>
    </annotation>
 
+   <annotation>
+      <appinfo>
+         <meta.section type="copyright"/>
+      </appinfo>
+      <documentation>
+         KNIME AG, Zurich, Switzerland
+      </documentation>
+   </annotation>
 
 </schema>

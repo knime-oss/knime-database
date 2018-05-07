@@ -2,6 +2,10 @@
 <?eclipse version="3.4"?>
 <plugin>
 
+   <extension point="org.knime.database.DatabaseType">
+      <DatabaseType id="db2" name="IBM Db2"/>
+   </extension>
+
    <extension point="org.knime.database.SQLDialect">
       <SQLDialect dbTypes="db2" factory="org.knime.database.extension.db2.dialect.Db2DBSQLDialect$Factory"/>
    </extension>

@@ -40,10 +40,12 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
-import org.knime.database.DBType;
 import org.knime.database.agent.writer.dml.DMLStatus;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.agent.writer.impl.DefaultDMLStatusSender;
+import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.mssql.MSSQLServer;
+import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -55,7 +57,7 @@ import org.mockito.junit.MockitoRule;
 
 /**
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 @SuppressWarnings({"javadoc", "resource"})
 public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDBTest {
@@ -103,7 +105,7 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
             ps1.addBatch();
 
             int secondId = 6;
-            if (DBType.MY_SQL.equals(getType())) {
+            if (MySQL.DB_TYPE.equals(getType())) {
                 secondId = 1;
             }
 
@@ -160,7 +162,7 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
 
             // then
 
-            if (DBType.H2.equals(getType()) || DBType.MS_SQL_SERVER.equals(getType())) {
+            if (H2.DB_TYPE.equals(getType()) || MSSQLServer.DB_TYPE.equals(getType())) {
                 assertEquals(1L, firstCapturedStatuses.get(0)[0].getNoOfRowsAffected());
                 assertThat(firstCapturedStatuses.get(0)[1].getWarning().getMessage(), Matchers.containsString("CHK_USERID"));
             } else {
@@ -171,7 +173,7 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
             verify(m_secondDMLStatusListener, times(1)).accept(dmlStatusSecondCaptor.capture());
             final List<DMLStatus[]> secondCapturedStatuses = dmlStatusSecondCaptor.getAllValues();
 
-            if (DBType.H2.equals(getType()) || DBType.MS_SQL_SERVER.equals(getType())) {
+            if (H2.DB_TYPE.equals(getType()) || MSSQLServer.DB_TYPE.equals(getType())) {
                 assertThat(secondCapturedStatuses.get(0)[0].getWarning().getMessage(), Matchers.containsString("CHK_USERID"));
                 assertThat(secondCapturedStatuses.get(0)[1].getWarning().getMessage(), Matchers.containsString("CHK_USERNAME"));
             } else {

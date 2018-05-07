@@ -28,7 +28,7 @@ import java.util.List;
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.DBType;
+import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.testing.framework.AbstractTest;
 
 @SuppressWarnings("javadoc")
@@ -37,7 +37,7 @@ public class MySqlDriverLoadTest extends AbstractTest {
     @Test
     public void canLoadH2Driver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(DBType.MY_SQL);
+        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(MySQL.DB_TYPE);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));
@@ -48,7 +48,7 @@ public class MySqlDriverLoadTest extends AbstractTest {
         assertThat(driverDefinition.getName(), containsString("MySQL"));
         assertThat(driverDefinition.getVersion(), is(new Version(5, 1, 0)));
         assertThat(driverDefinition.getDriverClass(), is("com.mysql.jdbc.Driver"));
-        assertThat(driverDefinition.getDBType(), is(DBType.MY_SQL));
+        assertThat(driverDefinition.getDBType(), is(MySQL.DB_TYPE));
         assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
     }
 

@@ -48,75 +48,93 @@
  */
 package org.knime.database;
 
-import org.apache.commons.lang3.Validate;
+import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.strip;
+import static org.apache.commons.lang3.StringUtils.stripToNull;
+
+import java.util.Objects;
 
 /**
  * Type of database e.g. Oracle, MySQL, etc.
  *
- * @author Tobias Koetter, KNIME
+ * @author Noemi Balassa
+ * @author Tobias Koetter
  */
 public class DBType {
-
-    public static final DBType ANY = new DBType("any", "Any Database");
-
+    /**
+     * The singleton instance of the reserved "default" database type.
+     */
     public static final DBType DEFAULT = new DBType("default", "Default");
-
-    public static final DBType H2 = new DBType("h2", "H2");
-
-    public static final DBType POSTGRES = new DBType("postgres", "PostgreSQL");
-
-    public static final DBType ORACLE = new DBType("oracle", "Oracle");
-
-    public static final DBType MS_SQL_SERVER = new DBType("mssqlserver", "SQL Server");
-
-    public static final DBType MY_SQL = new DBType("mysql", "MySQL");
-
-    public static final DBType SQL_LITE = new DBType("sqlite", "SQLite");
-
-    public static final DBType IBM_DB2 = new DBType("db2", "IBM Db2");
-
-    private final String m_name;
 
     private final String m_description;
 
-    /**
-     * @param name unique name that is used for registration and lookup
-     */
-    public DBType(final String name) {
-        this(name, name);
-    }
+    private final String m_id;
+
+    private final String m_name;
 
     /**
-     * @param name unique type name that is used for registration and lookup
-     * @param description label shown to the user
+     * Constructs a {@link DBType}.
      *
+     * @param id the unique ID of the database type.
+     * @param name the short, visible name of the database type.
      */
-    public DBType(final String name, final String description) {
-        Validate.notBlank(name);
+    DBType(final String id, final String name) {
+        this(id, name, null);
+    }
+
+    /**
+     * Constructs a {@link DBType}.
+     *
+     * @param id the unique ID of the database type.
+     * @param name the short, visible name of the database type.
+     * @param description the lengthier description of database type, optional.
+     * @throws IllegalArgumentException if {@code id} or {@code name} is empty or whitespace only.
+     * @throws NullPointerException if {@code id} or {@code name} is {@code null}.
+     */
+    DBType(final String id, final String name, final String description) {
+        final String strippedId = strip(requireNonNull(id, "id"));
+        if (strippedId.isEmpty()) {
+            throw new IllegalArgumentException("id must not be " + (id.isEmpty() ? "empty." : "whitespace only."));
+        }
+        final String strippedName = strip(requireNonNull(name, "name"));
+        if (strippedName.isEmpty()) {
+            throw new IllegalArgumentException("name must not be " + (name.isEmpty() ? "empty." : "whitespace only."));
+        }
+        m_id = id;
         m_name = name;
-        m_description = description;
+        m_description = stripToNull(description);
     }
 
     /**
-     * @return the unique type name
-     */
-    public String getName() {
-        return m_name;
-    }
-
-    /**
-     * @return the name that should be used when the type is displayed to the user
+     * Gets the optional lengthier description of database type.
+     *
+     * @return the lengthier description of database type that may also be {@code null} or blank.
      */
     public String getDescription() {
         return m_description;
     }
 
+    /**
+     * Gets the unique identifier of the database type.
+     *
+     * @return the unique ID of the database type, never {@code null}, empty, or blank.
+     */
+    public String getId() {
+        return m_id;
+    }
+
+    /**
+     * Gets the short name of the database type.
+     *
+     * @return the short name of the database type, never {@code null}, empty, or blank.
+     */
+    public String getName() {
+        return m_name;
+    }
+
     @Override
     public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
-        return result;
+        return Objects.hash(m_id);
     }
 
     @Override
@@ -124,26 +142,16 @@ public class DBType {
         if (this == obj) {
             return true;
         }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
         DBType other = (DBType)obj;
-        if (m_name == null) {
-            if (other.m_name != null) {
-                return false;
-            }
-        } else if (!m_name.equals(other.m_name)) {
-            return false;
-        }
-        return true;
+        return m_id == null ? other.m_id == null : m_id.equals(other.m_id);
     }
 
     @Override
     public String toString() {
-        return "DBType [m_name=" + m_name + ", m_description=" + m_description + "]";
+        return "DBType [id=" + m_id + ", name=" + m_name + ", description=" + m_description + "]";
     }
 
 }

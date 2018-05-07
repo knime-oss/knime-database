@@ -25,13 +25,12 @@ import static org.junit.Assert.assertTrue;
 import java.io.Serializable;
 import java.util.Collection;
 
-import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
-import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.extension.h2.H2;
 
 @SuppressWarnings("javadoc")
 public class DBSessionSettingsTest {
@@ -72,7 +71,6 @@ public class DBSessionSettingsTest {
         sessionSettings.validateSettings(nodeSettings);
     }
 
-    @Ignore // FIXME (AP-9267): Temporarily disabled.
     @Test(expected = InvalidSettingsException.class)
     public void shouldThrowException_whenDBTypeIsInvalid() throws InvalidSettingsException {
         // given
@@ -114,7 +112,7 @@ public class DBSessionSettingsTest {
 
     private DBSessionSettings createValidSessionSettings() {
         final DBSessionSettings sessionSettings = new DBSessionSettings();
-        sessionSettings.setDBType(DBType.H2.getName());
+        sessionSettings.setDBType(H2.DB_TYPE.getId());
         sessionSettings.setDialect(SQL92DBSQLDialect.NAME);
         sessionSettings.setDriver("H2 driver");
         sessionSettings.setDBUrl("jdbc:h2:mem:test");

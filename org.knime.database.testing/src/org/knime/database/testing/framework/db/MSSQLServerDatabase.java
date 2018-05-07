@@ -12,19 +12,19 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
 
-import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidator> {
 
-    private static final DBProperties PROPERTIES = new DBProperties(DBType.MS_SQL_SERVER);
+    private static final DBProperties PROPERTIES = new DBProperties(MSSQLServer.DB_TYPE);
 
     public static MSSQLServerBuilder builder() {
         return new MSSQLServerBuilder();
@@ -47,9 +47,8 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
         private String m_database = PROPERTIES.get(DATABASE);
 
-        @SuppressWarnings("boxing")
         private MSSQLServerBuilder() {
-            super(DBType.MS_SQL_SERVER, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
+            super(MSSQLServer.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
         }
 
         public MSSQLServerBuilder withDatabase(final String database) {

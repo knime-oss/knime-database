@@ -25,6 +25,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.knime.database.DBType;
+import org.knime.database.extension.db2.Db2;
+import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.mssql.MSSQLServer;
+import org.knime.database.extension.mysql.MySQL;
+import org.knime.database.extension.oracle.Oracle;
+import org.knime.database.extension.postgres.Postgres;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.testing.framework.db.DB2Database;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.db.MSSQLServerDatabase;
@@ -41,33 +48,32 @@ public final class DatabaseRegistry {
         throw new UnsupportedOperationException();
     }
 
-    @SuppressWarnings("boxing")
     public static synchronized Database<?>[] getSupportedDatabases() throws SQLException {
         if (supportedDatabases != null) {
             return supportedDatabases;
         }
 
         final List<Database<?>> databases = new ArrayList<>();
-        if (isEnabled(DBType.H2)) {
+        if (isEnabled(H2.DB_TYPE)) {
             databases.add(H2Database.builder().build());
         }
-        if (isEnabled(DBType.SQL_LITE)) {
+        if (isEnabled(SQLite.DB_TYPE)) {
             databases.add(SQLiteDatabase.builder().build());
         }
         if (!isInMemoryOnly()) {
-            if (isEnabled(DBType.MY_SQL)) {
+            if (isEnabled(MySQL.DB_TYPE)) {
                 databases.add(MySQLDatabase.builder().build());
             }
-            if (isEnabled(DBType.POSTGRES)) {
+            if (isEnabled(Postgres.DB_TYPE)) {
                 databases.add(PostgresDatabase.builder().build());
             }
-            if (isEnabled(DBType.ORACLE)) {
+            if (isEnabled(Oracle.DB_TYPE)) {
                 databases.add(OracleDatabase.builder().build());
             }
-            if (isEnabled(DBType.MS_SQL_SERVER)) {
+            if (isEnabled(MSSQLServer.DB_TYPE)) {
                 databases.add(MSSQLServerDatabase.builder().build());
             }
-            if (isEnabled(DBType.IBM_DB2)) {
+            if (isEnabled(Db2.DB_TYPE)) {
                 databases.add(DB2Database.builder().build());
             }
         }

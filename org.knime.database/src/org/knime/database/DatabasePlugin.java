@@ -54,6 +54,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.apache.commons.lang3.StringUtils;
 import org.eclipse.core.runtime.Plugin;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
@@ -148,12 +149,13 @@ public class DatabasePlugin extends Plugin {
                 }
                 for (final String driverNodeName : childrenNames) {
                     final Preferences driverNode = driversNode.node(driverNodeName);
-                    final MutableDriverLocator locator =
-                        new MutableDriverLocator(driverNodeName, driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, ""),
-                            new DBType(driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, "")),
-                            driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""),
-                            driverNode.get(PREFERENCE_KEY_URL_TEMPLATE, ""),
-                            driverNode.get(PREFERENCE_KEY_VERSION, ""));
+                    final String dbTypeId = StringUtils.stripToEmpty(driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""));
+                    final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
+                        : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
+                    final MutableDriverLocator locator = new MutableDriverLocator(driverNodeName,
+                        driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, ""), dbType,
+                        driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""), driverNode.get(PREFERENCE_KEY_URL_TEMPLATE, ""),
+                        driverNode.get(PREFERENCE_KEY_VERSION, ""));
                     try {
                         if (driverNode.nodeExists("paths")) {
                             final Preferences driverPathsNode = driverNode.node("paths");

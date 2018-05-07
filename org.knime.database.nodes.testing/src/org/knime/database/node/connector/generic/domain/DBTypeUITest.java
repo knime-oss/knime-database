@@ -28,27 +28,12 @@ import org.knime.database.DBType;
 public class DBTypeUITest {
 
     @Test
-    public void showDescription_whenAvailable() {
-        // given
-        final DBType type = new DBType("name", "description");
-
+    public void returnsName_whenTurnedIntoString() {
         // when
-        final DBTypeUI typeUI = new DBTypeUI(type);
+        final DBTypeUI typeUI = new DBTypeUI(DBType.DEFAULT);
 
         // then
-        assertThat(typeUI.toString(), equalTo("description"));
-    }
-
-    @Test
-    public void showName_whenDescriptionIsNotPresent() {
-        // given
-        final DBType type = new DBType("name", "");
-
-        // when
-        final DBTypeUI typeUI = new DBTypeUI(type);
-
-        // then
-        assertThat(typeUI.toString(), equalTo("name"));
+        assertThat(typeUI.toString(), equalTo("Default"));
     }
 
 }

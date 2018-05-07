@@ -77,7 +77,7 @@ public class MySQLDriverLocator extends AbstractDriverLocator {
 
     @Override
     public DBType getDBType() {
-        return DBType.MY_SQL;
+        return MySQL.DB_TYPE;
     }
 
     @Override

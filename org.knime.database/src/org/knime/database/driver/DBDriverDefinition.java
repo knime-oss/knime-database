@@ -87,7 +87,7 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
     /**
      * The {@link DBDriverDefinition} fields for selecting which of them to check for equality.
      *
-     * @author Noemi_Balassa
+     * @author Noemi Balassa
      */
     public enum Field {
             /**

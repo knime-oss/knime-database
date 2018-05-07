@@ -113,7 +113,7 @@ public class DBSessionPortObject extends AbstractDBSessionPortObject implements 
     @Override
     public String getSummary() {
         final DBSessionInformation sessionInformation = getSessionInformation();
-        return sessionInformation.getDBType().getDescription() + " " + sessionInformation.getID();
+        return sessionInformation.getDBType().getName() + " " + sessionInformation.getID();
     }
 
     @Override

@@ -8,19 +8,19 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 
-    private static final DBProperties PROPERTIES = new DBProperties(DBType.SQL_LITE);
+    private static final DBProperties PROPERTIES = new DBProperties(SQLite.DB_TYPE);
 
     public static SQLiteBuilder builder() {
         return new SQLiteBuilder();
@@ -44,7 +44,7 @@ public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
         private static final String DB_URL_PREFIX = "jdbc:sqlite:file:memdb1?mode=memory&cache=shared";
 
         private SQLiteBuilder() {
-            super(DBType.SQL_LITE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD));
+            super(SQLite.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD));
         }
 
         @Override

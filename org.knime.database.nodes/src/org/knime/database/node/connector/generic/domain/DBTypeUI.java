@@ -50,21 +50,16 @@ package org.knime.database.node.connector.generic.domain;
 
 import java.util.Objects;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.database.DBType;
 
 /**
  * Represents a database type for the DBConnectore's node dialog
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 public class DBTypeUI implements Comparable<DBTypeUI> {
 
     private final DBType m_dbType;
-
-    private final String m_name;
-
-    private final String m_description;
 
     /**
      * Constructor
@@ -73,9 +68,6 @@ public class DBTypeUI implements Comparable<DBTypeUI> {
      */
     public DBTypeUI(final DBType dbType) {
         m_dbType = Objects.requireNonNull(dbType, "dbType");
-        m_name = dbType.getName();
-        final String description = dbType.getDescription();
-        m_description = StringUtils.isBlank(description) ? m_name : description;
     }
 
     /**
@@ -86,25 +78,31 @@ public class DBTypeUI implements Comparable<DBTypeUI> {
     }
 
     /**
-     * Get database type name
+     * Gets the database type ID.
      *
-     * @return a name of associated database type
+     * @return the ID of the associated database type.
+     */
+    public String getId() {
+        return m_dbType.getId();
+    }
+
+    /**
+     * Gets the database type name.
+     *
+     * @return the name of the associated database type.
      */
     public String getName() {
-        return m_name;
+        return m_dbType.getName();
     }
 
     @Override
     public String toString() {
-        return m_description;
+        return getName();
     }
 
     @Override
     public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
-        return result;
+        return m_dbType.hashCode();
     }
 
     @Override
@@ -112,29 +110,16 @@ public class DBTypeUI implements Comparable<DBTypeUI> {
         if (this == obj) {
             return true;
         }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
         DBTypeUI other = (DBTypeUI)obj;
-        if (m_name == null) {
-            if (other.m_name != null) {
-                return false;
-            }
-        } else if (!m_name.equals(other.m_name)) {
-            return false;
-        }
-        return true;
+        return m_dbType.equals(other.m_dbType);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public int compareTo(final DBTypeUI object) {
-        return m_name.compareTo(object.getName());
+    public int compareTo(final DBTypeUI other) {
+        return getName().compareTo(other.getName());
     }
 
 }

@@ -260,7 +260,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         final DBSessionPortObjectSpec spec = (DBSessionPortObjectSpec)specs[0];
         final DBSession session = spec.getDBSession();
         final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        String dbType = session.getDBType().getName();
+        String dbType = session.getDBType().getId();
 
         m_config.setDBTypeConverterRegistry(typeConverterRegistry);
 

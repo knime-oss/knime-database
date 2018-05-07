@@ -48,12 +48,10 @@
  */
 package org.knime.database.agent;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
@@ -144,26 +142,6 @@ public final class DBAgentRegistry {
         final Map<Class<?>, DBAgentFactory> typeFactories = m_factories.getOrDefault(dbType, Collections.emptyMap());
         DBAgentFactory factory = typeFactories.get(agentType);
         return factory == null ? getDefaultFactory(agentType) : factory;
-    }
-
-    /**
-     * Provide a {@link Collection} of all registered {@link DBType}s.
-     *
-     * @return the {@link Collection} of all registered {@link DBType}s.
-     */
-    public Collection<DBType> getRegisteredDBTypes() {
-        return Collections.unmodifiableCollection(m_factories.keySet());
-    }
-
-    /**
-     * Finds a registered {@link DBType} by name.
-     *
-     * @param name the name of {@link DBType} to find
-     * @return the {@link DBType} for the given name and return empty value otherwise
-     */
-    public Optional<DBType> getRegisteredDBType(final String name) {
-        Objects.requireNonNull(name, "DBType name");
-        return getRegisteredDBTypes().stream().filter(dbType -> name.equals(dbType.getName())).findFirst();
     }
 
     private void registerFactory(final DBAgentFactory factory, final IConfigurationElement configuration) {

@@ -12,19 +12,19 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.extension.h2.H2;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
-    private static final DBProperties PROPERTIES = new DBProperties(DBType.H2);
+    private static final DBProperties PROPERTIES = new DBProperties(H2.DB_TYPE);
 
     public static H2Builder builder() {
         return new H2Builder();
@@ -58,7 +58,7 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
         private final Map<String, String> m_properties = new LinkedHashMap<>();
 
         private H2Builder() {
-            super(DBType.H2, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD));
+            super(H2.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD));
         }
 
         @Override

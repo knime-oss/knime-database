@@ -55,6 +55,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.core.runtime.IStatus;
@@ -87,7 +88,7 @@ import org.eclipse.swt.widgets.TabItem;
 import org.eclipse.swt.widgets.Text;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
-import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.driver.MutableDriverLocator;
 import org.knime.database.ui.generalhelper.DriverClassFinder;
 import org.knime.database.ui.guihelper.GuiHelper;
@@ -303,15 +304,16 @@ public class DriverEditorDialog extends TrayDialog {
 
         final MutableDriverLocator driverLocator = m_driverLocator;
         driverLocator.setDriverName(m_driverNameText.getText());
-        DBType dBType = new DBType(m_dbTypeCombo.getText());
-        driverLocator.setdBType(dBType);
+        final DBType dbType =
+            DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText());
+        driverLocator.setDBType(dbType);
         driverLocator.setDriverDescription(m_driverDescText.getText());
         driverLocator.setUrlTemplate(m_driverURLText.getText());
         driverLocator.setDriverFiles(m_librarySelectorComposite.getDriverFiles());
         driverLocator.setDriverClassName(driverClassName);
         driverLocator.setVersion(m_classVersions.getOrDefault(driverClassName, ""));
 
-        // TODO: Define the derived attributes.
+        // TODO (AP-9134): Define the derived attributes.
         //if (m_knimePropertiesEditor != null && m_knimePropertiesEditor.isContentChanged()) {
         //    Properties changedKnimeProperties = m_knimePropertiesEditor.getProperties();
         //    m_driverLocator.getKNIMEDBProperties().getDBSpecificProperties().clear();
@@ -495,17 +497,17 @@ public class DriverEditorDialog extends TrayDialog {
 
         // Database type
         DBType dBType = m_driverLocator.getDBType();
-        final Collection<String> dbTypeNames =
-            new TreeSet<>(DBSQLDialectRegistry.getInstance().getRegisteredDBTypeNames());
-        final String name = dBType == null ? null : dBType.getName();
-        if (name != null) {
-            dbTypeNames.add(name);
+        final Collection<String> dbTypeIds = DBTypeRegistry.getInstance().getRegisteredDBTypes().stream()
+            .map(DBType::getId).collect(Collectors.toCollection(TreeSet::new));
+        final String dbTypeId = dBType == null ? null : dBType.getId();
+        if (dbTypeId != null) {
+            dbTypeIds.add(dbTypeId);
         }
         m_dbTypeCombo.removeAll();
-        for (final String dbTypeName : dbTypeNames) {
-            m_dbTypeCombo.add(dbTypeName);
+        for (final String id : dbTypeIds) {
+            m_dbTypeCombo.add(id);
         }
-        m_dbTypeCombo.select(m_dbTypeCombo.indexOf(name));
+        m_dbTypeCombo.select(m_dbTypeCombo.indexOf(dbTypeId));
 
         if (m_driverLocator.getDriverDescription() != null) {
             m_driverDescText.setText(m_driverLocator.getDriverDescription());

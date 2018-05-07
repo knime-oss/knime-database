@@ -23,26 +23,29 @@ import java.util.Set;
 import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Test;
+import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.oracle.Oracle;
+import org.knime.database.extension.postgres.Postgres;
 
 @SuppressWarnings("javadoc")
 public class DBTypesTest {
 
     @Test
-    public void shouldPresentAnyDBType_whenInputIsNull() {
+    public void shouldBeEmpty_whenInputIsNull() {
         //when
         final Set<DBType> dbTypes = DBTypes.parseDBTypesString(null);
 
         //Then
-        Assert.assertThat(dbTypes, Matchers.contains(DBType.ANY));
+        Assert.assertThat(dbTypes, Matchers.empty());
     }
 
     @Test
-    public void shouldPresentAnyDBType_whenInputIsEmpty() {
+    public void shouldBeEmpty_whenInputIsEmpty() {
         //when
         final Set<DBType> dbTypes = DBTypes.parseDBTypesString("");
 
         //Then
-        Assert.assertThat(dbTypes, Matchers.contains(DBType.ANY));
+        Assert.assertThat(dbTypes, Matchers.empty());
     }
 
     @Test
@@ -51,7 +54,7 @@ public class DBTypesTest {
         final Set<DBType> dbTypes = DBTypes.parseDBTypesString("oracle");
 
         //Then
-        Assert.assertThat(dbTypes, Matchers.contains(DBType.ORACLE));
+        Assert.assertThat(dbTypes, Matchers.contains(Oracle.DB_TYPE));
     }
 
     @Test
@@ -60,7 +63,7 @@ public class DBTypesTest {
         final Set<DBType> dbTypes = DBTypes.parseDBTypesString("h2,postgres");
 
         //Then
-        Assert.assertThat(dbTypes, Matchers.containsInAnyOrder(DBType.H2, DBType.POSTGRES));
+        Assert.assertThat(dbTypes, Matchers.containsInAnyOrder(H2.DB_TYPE, Postgres.DB_TYPE));
     }
 
     @Test
@@ -69,7 +72,7 @@ public class DBTypesTest {
         final Set<DBType> dbTypes = DBTypes.parseDBTypesString(" h2,   oracle  ");
 
         //Then
-        Assert.assertThat(dbTypes, Matchers.containsInAnyOrder(DBType.H2, DBType.ORACLE));
+        Assert.assertThat(dbTypes, Matchers.containsInAnyOrder(H2.DB_TYPE, Oracle.DB_TYPE));
     }
 
 }

@@ -58,7 +58,6 @@ import java.util.stream.Stream;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.Pair;
-import org.knime.database.DBType;
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.joiner.DBJoiner;
@@ -134,8 +133,9 @@ public class DefaultDBJoiner implements DBJoiner {
     }
 
     private boolean fullJoinNotSupported() {
-        final DBType dbType = m_session.getDBType();
-        return (dbType == DBType.MY_SQL || dbType == DBType.H2);
+        final String dbTypeId = m_session.getDBType().getId();
+        // FIXME (AP-9126): Move this branching logic into extension agents/attributes.
+        return "mysql".equals(dbTypeId) || "h2".equals(dbTypeId);
     }
 
     private boolean isFullOuterJoin(final DBJoinerQueryParameters queryParameters) {

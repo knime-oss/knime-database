@@ -29,11 +29,11 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger;
+import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -100,7 +100,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
-                if (DBType.MY_SQL.equals(getType())) {
+                if (MySQL.DB_TYPE.equals(getType())) {
                     stmt.execute("CREATE TABLE `users` (userid INTEGER )");
                     stmt.execute("INSERT INTO `users` VALUES(1)");
                 } else {
@@ -136,7 +136,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
-                if (DBType.MY_SQL.equals(getType())) {
+                if (MySQL.DB_TYPE.equals(getType())) {
                     stmt.execute("CREATE TABLE `USers` (userid INTEGER )");
                     stmt.execute("INSERT INTO `USers` VALUES(1)");
                 } else {

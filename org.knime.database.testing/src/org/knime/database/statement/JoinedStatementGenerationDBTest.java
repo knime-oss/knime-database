@@ -41,7 +41,6 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.joiner.DBJoiner;
@@ -53,6 +52,7 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -200,7 +200,7 @@ public class JoinedStatementGenerationDBTest extends AbstractParametrizedDBTest 
 
             // then
 
-            if (session.getDBType() == DBType.SQL_LITE) {
+            if (session.getDBType() == SQLite.DB_TYPE) {
                 m_thrown.expect(SQLException.class);
                 m_thrown.expectMessage("[SQLITE_ERROR] SQL error or missing database (RIGHT and FULL OUTER JOINs are not currently supported)");
             }

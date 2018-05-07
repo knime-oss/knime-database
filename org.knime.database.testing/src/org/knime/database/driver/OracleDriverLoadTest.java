@@ -28,12 +28,12 @@ import org.hamcrest.CoreMatchers;
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.DBType;
+import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.testing.framework.AbstractTest;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public class OracleDriverLoadTest extends AbstractTest {
@@ -41,7 +41,7 @@ public class OracleDriverLoadTest extends AbstractTest {
     @Test
     public void canLoadLatestOracleDriver() {
         // when
-        final DBDriverWrapper latestDriver = DBDriverRegistry.getInstance().getLatestDriver(DBType.ORACLE);
+        final DBDriverWrapper latestDriver = DBDriverRegistry.getInstance().getLatestDriver(Oracle.DB_TYPE);
 
         // then
         assertThat(latestDriver, CoreMatchers.notNullValue());
@@ -49,14 +49,14 @@ public class OracleDriverLoadTest extends AbstractTest {
         assertThat(driverDefinition.getName(), containsString("ojdbc7"));
         assertThat(driverDefinition.getVersion(), is(new Version(12, 1, 0)));
         assertThat(driverDefinition.getDriverClass(), is("oracle.jdbc.driver.OracleDriver"));
-        assertThat(driverDefinition.getDBType(), is(DBType.ORACLE));
+        assertThat(driverDefinition.getDBType(), is(Oracle.DB_TYPE));
         assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
     }
 
     @Test
     public void canLoadOracleDrivers() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(DBType.ORACLE);
+        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(Oracle.DB_TYPE);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(2));

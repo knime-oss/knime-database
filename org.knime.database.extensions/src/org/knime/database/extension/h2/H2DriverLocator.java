@@ -59,7 +59,7 @@ public class H2DriverLocator extends AbstractDriverLocator {
 
     @Override
     public DBType getDBType() {
-        return DBType.H2;
+        return H2.DB_TYPE;
     }
 
     @Override

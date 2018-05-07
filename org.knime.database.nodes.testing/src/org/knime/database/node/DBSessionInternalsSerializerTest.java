@@ -36,17 +36,25 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.DBType;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverDefinition.Origin;
+import org.knime.database.extension.h2.H2;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 
 @SuppressWarnings("javadoc")
 public class DBSessionInternalsSerializerTest {
+
+    private static DBSessionInformation creatDBSessionInfo() {
+        final DBDriverDefinition driverDefinition = new DBDriverDefinition("test driver", new Version(2, 0, 0),
+            "driver.class", H2.DB_TYPE, "driver description", Origin.CONFIG);
+        final DBConnectionParameters connectionParameters = new DBConnectionParameters("url", "user", "password");
+        return new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.NAME_DEFAULT, new DBSessionID("session_id"),
+            driverDefinition, connectionParameters, Collections.emptyMap());
+    }
 
     private final DBSessionInternalsSerializer m_sessionSerializer = new DBSessionInternalsSerializer();
 
@@ -92,14 +100,6 @@ public class DBSessionInternalsSerializerTest {
         assertThat(sessionInfo.getConnectionParameters(),
             samePropertyValuesAs(expectedSession.getConnectionParameters()));
         assertThat(sessionInfo.getAttributeValues(), is(equalTo(expectedSession.getAttributeValues())));
-    }
-
-    private DBSessionInformation creatDBSessionInfo() {
-        final DBDriverDefinition driverDefinition = new DBDriverDefinition("test driver", new Version(2, 0, 0),
-            "driver.class", DBType.H2, "driver description", Origin.CONFIG);
-        final DBConnectionParameters connectionParameters = new DBConnectionParameters("url", "user", "password");
-        return new DefaultDBSessionInformation(DBType.H2, DBSQLDialect.NAME_DEFAULT, new DBSessionID("session_id"),
-            driverDefinition, connectionParameters, Collections.emptyMap());
     }
 
 }

@@ -51,7 +51,6 @@ package org.knime.database.dialect;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -69,13 +68,13 @@ import org.knime.database.util.ExtensionPoints;
  * @author Noemi Balassa
  */
 public final class DBSQLDialectRegistry {
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSQLDialectRegistry.class);
+
     private static final String EXTENSION_POINT_ID = "org.knime.database.SQLDialect";
 
     private static final String EXTENSION_POINT_ATTRIBUTE_FACTORY = "factory";
 
     private static final DBSQLDialectRegistry INSTANCE = new DBSQLDialectRegistry();
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSQLDialectRegistry.class);
 
     /**
      * Gets the singleton {@link DBSQLDialectRegistry} instance.
@@ -86,8 +85,6 @@ public final class DBSQLDialectRegistry {
         return INSTANCE;
     }
 
-    private final Collection<String> m_dbTypeNames;
-
     private final DBSQLDialectFactory m_fallbackFactory = new SQL92DBSQLDialect.Factory();
 
     private final Map<String, DBSQLDialectFactory> m_fallbackFactoryOnly =
@@ -96,8 +93,6 @@ public final class DBSQLDialectRegistry {
     private final Map<DBType, Map<String, DBSQLDialectFactory>> m_factories;
 
     private DBSQLDialectRegistry() {
-        final Collection<String> dbTypeNames = new HashSet<>();
-        dbTypeNames.add(DBType.DEFAULT.getName());
         final Map<DBType, Map<String, DBSQLDialectFactory>> dbTypeToFactories = new HashMap<>(8);
         // Register the default
         dbTypeToFactories.put(DBType.DEFAULT, new TreeMap<>(m_fallbackFactoryOnly));
@@ -109,7 +104,6 @@ public final class DBSQLDialectRegistry {
                 for (final DBType dbType : DBTypes.parseDBTypesAttribute(configuration)) {
                     final Map<String, DBSQLDialectFactory> factories =
                         dbTypeToFactories.computeIfAbsent(dbType, type -> {
-                            dbTypeNames.add(type.getName());
                             // Sorted map so that the default factory remains the same
                             // as long as extensions do not change.
                             final Map<String, DBSQLDialectFactory> map = new TreeMap<>();
@@ -125,27 +119,7 @@ public final class DBSQLDialectRegistry {
                     }
                 }
             });
-        m_dbTypeNames = Collections.unmodifiableCollection(dbTypeNames);
         m_factories = Collections.unmodifiableMap(dbTypeToFactories);
-    }
-
-    /**
-     * Gets the {@link DBType} {@linkplain DBType#getName() names} dialects are registered for.
-     *
-     * @return a {@link Collection} of the registered dialects' {@linkplain DBType database types'}
-     *         {@linkplain DBType#getName() names}.
-     */
-    public Collection<String> getRegisteredDBTypeNames() {
-        return m_dbTypeNames;
-    }
-
-    /**
-     * Gets the {@link DBType} objects dialects are registered for.
-     *
-     * @return a {@link Collection} of the registered dialects' {@linkplain DBType database types}.
-     */
-    public Collection<DBType> getRegisteredDBTypes() {
-        return m_factories.keySet();
     }
 
     /**

@@ -25,7 +25,6 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.DBDataObject;
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.metadata.DBMetadataReader;
@@ -43,6 +42,10 @@ import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.extension.mysql.MySQL;
+import org.knime.database.extension.oracle.Oracle;
+import org.knime.database.extension.postgres.Postgres;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -53,7 +56,7 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
 
 /**
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 @SuppressWarnings({"javadoc", "boxing"})
 public class WriterFunctionalTest extends AbstractParametrizedDBTest {
@@ -94,12 +97,12 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
-            if (DBType.SQL_LITE.equals(getType()) || DBType.ORACLE.equals(getType())) {
+            if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
                 Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Monica", "Sarah"));
 
-            } else if (DBType.POSTGRES.equals(getType())) {
+            } else if (Postgres.DB_TYPE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
                 Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Monica", "Sarah"));
@@ -137,12 +140,12 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
-            if (DBType.SQL_LITE.equals(getType()) || DBType.ORACLE.equals(getType())) {
+            if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
                 Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Emma", "Mia"));
 
-            } else if (DBType.POSTGRES.equals(getType())) {
+            } else if (Postgres.DB_TYPE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
                 Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Emma", "Mia"));
@@ -227,7 +230,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             // then
             final Map<Integer, List<String>> readedData;
-            if (DBType.POSTGRES.equals(getType())) {
+            if (Postgres.DB_TYPE.equals(getType())) {
                 readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\" ORDER BY \"userid\"");
             } else {
                 readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
@@ -246,7 +249,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
         final DBReader dbReader = session.getAgent(DBReader.class);
 
-        final String correctedStmt = DBType.MY_SQL.equals(getType()) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
+        final String correctedStmt = MySQL.DB_TYPE.equals(getType()) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
 
         final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
         final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();

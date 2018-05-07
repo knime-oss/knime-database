@@ -41,6 +41,12 @@ public final class TestResources {
 
     public static final String DB_STATEMENT_GENERATION_CSV_PATH = CSV_DIR + "statement_generation/";
 
+    public static final DBType DATABASE_TYPE_1 = DBTypeRegistry.getInstance().getUnregisteredDBType("DBTYPE_1");
+
+    public static final DBType DATABASE_TYPE_2 = DBTypeRegistry.getInstance().getUnregisteredDBType("DBTYPE_2");
+
+    public static final DBType DATABASE_TYPE_UNKNOWN = DBTypeRegistry.getInstance().getUnregisteredDBType("UNKNOWN");
+
     private TestResources() {
         throw new UnsupportedOperationException();
     }

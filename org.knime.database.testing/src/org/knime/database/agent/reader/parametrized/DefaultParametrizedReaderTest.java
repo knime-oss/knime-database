@@ -44,13 +44,15 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedReader;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.extension.mysql.MySQL;
+import org.knime.database.extension.postgres.Postgres;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -64,7 +66,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings({"javadoc"})
 public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
 
     public DefaultParametrizedReaderTest(final String testsetName, final Database<?> database) {
@@ -425,8 +427,8 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
     public void canFailOnError_whenReadFromTable() throws Exception {
 
         // Skip current test for the SQLite & MySQL databases due to lack of proper test-case.
-        assumeThat(getType(), not(equalTo(DBType.SQL_LITE)));
-        assumeThat(getType(), not(equalTo(DBType.MY_SQL)));
+        assumeThat(getType(), not(equalTo(SQLite.DB_TYPE)));
+        assumeThat(getType(), not(equalTo(MySQL.DB_TYPE)));
 
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
@@ -468,9 +470,9 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
     public void canContinueReading_whenNotFailOnError() throws Exception {
 
         // Skip current test for the SQLite, MySQL & PostgreSQL databases due to lack of proper test-case.
-        assumeThat(getType(), not(equalTo(DBType.SQL_LITE)));
-        assumeThat(getType(), not(equalTo(DBType.MY_SQL)));
-        assumeThat(getType(), not(equalTo(DBType.POSTGRES)));
+        assumeThat(getType(), not(equalTo(SQLite.DB_TYPE)));
+        assumeThat(getType(), not(equalTo(MySQL.DB_TYPE)));
+        assumeThat(getType(), not(equalTo(Postgres.DB_TYPE)));
 
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {

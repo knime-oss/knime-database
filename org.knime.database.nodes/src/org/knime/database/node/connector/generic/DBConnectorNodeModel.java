@@ -58,6 +58,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -71,7 +72,7 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
 /**
  * DBConnector node's model
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
 
@@ -95,8 +96,13 @@ public class DBConnectorNodeModel extends AbstractDBConnectorNodeModel {
         m_sessionSettings.validate();
 
         final DBSessionID sessionID = new DBSessionID();
-        // FIXME (AP-9267): The singleton DBType is supposed to be acquired here.
-        final DBType dbType = new DBType(m_sessionSettings.getDBType());
+        final String dbTypeId = StringUtils.stripToEmpty(m_sessionSettings.getDBType());
+        final Optional<DBType> optionalDBType = DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId);
+        if (!optionalDBType.isPresent()) {
+            LOGGER.warnWithFormat("The database type \"%s\" is invalid or not registered. Default is used instead.",
+                dbTypeId);
+        }
+        final DBType dbType = optionalDBType.orElse(DBType.DEFAULT);
         final String settingsDialect = m_sessionSettings.getDialect();
         final Optional<DBSQLDialectFactory> dialectFactory =
             DBSQLDialectRegistry.getInstance().getFactory(dbType, settingsDialect);

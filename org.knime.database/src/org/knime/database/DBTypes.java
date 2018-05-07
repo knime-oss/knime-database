@@ -48,8 +48,11 @@
  */
 package org.knime.database;
 
+import static org.apache.commons.lang3.StringUtils.strip;
+
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
@@ -91,18 +94,21 @@ public final class DBTypes {
     public static Set<DBType> parseDBTypesString(final String dbTypesStr) {
         final Set<DBType> result = new HashSet<>();
 
-        if (StringUtils.isBlank(dbTypesStr)) {
-            result.add(DBType.ANY);
-        } else {
-
+        if (!StringUtils.isBlank(dbTypesStr)) {
+            final DBTypeRegistry registry = DBTypeRegistry.getInstance();
             for (String item : dbTypesStr.split(LIST_ELEMENT_SEPARATOR)) {
-                if (StringUtils.isNoneBlank(item)) {
-                    result.add(new DBType(item.trim()));
+                final String id = strip(item);
+                if (!id.isEmpty()) {
+                    // Not using Optional::ifPresent for efficiency.
+                    final Optional<DBType> dbType = registry.getRegisteredDBType(id);
+                    if (dbType.isPresent()) {
+                        result.add(dbType.get());
+                    }
                 }
             }
         }
 
-        return Collections.unmodifiableSet(result);
+        return result.isEmpty() ? Collections.emptySet() : Collections.unmodifiableSet(result);
     }
 
     private DBTypes() {

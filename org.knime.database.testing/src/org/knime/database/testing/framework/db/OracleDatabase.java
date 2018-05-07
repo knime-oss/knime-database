@@ -12,19 +12,19 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
 
-import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.OracleDBValidator;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 
-    private static final DBProperties PROPERTIES = new DBProperties(DBType.ORACLE);
+    private static final DBProperties PROPERTIES = new DBProperties(Oracle.DB_TYPE);
 
     public static OracleBuilder builder() {
         return new OracleBuilder();
@@ -49,7 +49,7 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 
         @SuppressWarnings("boxing")
         private OracleBuilder() {
-            super(DBType.ORACLE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
+            super(Oracle.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
         }
 
         public OracleBuilder withSID(final String sid) {

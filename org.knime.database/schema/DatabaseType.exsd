@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Schema file written by PDE -->
+<schema targetNamespace="org.knime.database" xmlns="http://www.w3.org/2001/XMLSchema">
+<annotation>
+      <appinfo>
+         <meta.schema plugin="org.knime.database" id="DatabaseType" name="DatabaseType"/>
+      </appinfo>
+      <documentation>
+         This extension point enables plug-ins to register new database types.
+      </documentation>
+   </annotation>
+
+   <element name="extension">
+      <annotation>
+         <appinfo>
+            <meta.element />
+         </appinfo>
+      </annotation>
+      <complexType>
+         <sequence>
+            <element ref="DatabaseType" minOccurs="1" maxOccurs="unbounded"/>
+         </sequence>
+         <attribute name="point" type="string" use="required">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="id" type="string">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="name" type="string">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+               <appinfo>
+                  <meta.attribute translatable="true"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <element name="DatabaseType">
+      <complexType>
+         <attribute name="id" type="string" use="required">
+            <annotation>
+               <documentation>
+                  The unique identifier of the database type. &quot;any&quot; and &quot;default&quot; are reserved database type identifiers.
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="name" type="string" use="required">
+            <annotation>
+               <documentation>
+                  The short but descriptive name of the database type, to be shown in e.g. combo boxes.
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="description" type="string">
+            <annotation>
+               <documentation>
+                  The lengthier description of the database type.
+               </documentation>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="since"/>
+      </appinfo>
+      <documentation>
+         KNME 3.6.0
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="examples"/>
+      </appinfo>
+      <documentation>
+         &lt;pre&gt;
+    &lt;extension point=&quot;org.knime.database.DatabaseType&quot;&gt;
+        &lt;DatabaseType id=&quot;mydb&quot; name=&quot;My Custom Database&quot; description=&quot;My own database type.&quot;/&gt;
+    &lt;/extension&gt;
+&lt;/pre&gt;
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="apiinfo"/>
+      </appinfo>
+      <documentation>
+         For the related APIs see the &lt;code&gt;org.knime.database.datatype.DBType&lt;/code&gt;, &lt;code&gt;org.knime.database.datatype.DBTypes&lt;/code&gt;, and &lt;code&gt;org.knime.database.datatype.DBTypeRegistry&lt;/code&gt; types.
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="implementation"/>
+      </appinfo>
+      <documentation>
+         The core of the KNIME database framework internally registers reserved &lt;em&gt;default&lt;/em&gt; database type. Other database types are registered in extension modules&apos; configurations, see the &lt;code&gt;plugin.xml&lt;/code&gt; file of the &lt;code&gt;org.knime.database.extensions&lt;/code&gt; or any &lt;code&gt;org.knime.database.extension.*&lt;/code&gt; module. For the registration only the XML configuration is needed. The registered objects can be retrieved retrieved programmatically by using &lt;code&gt;org.knime.database.DBTypeRegistry&lt;/code&gt;.
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="copyright"/>
+      </appinfo>
+      <documentation>
+         KNIME AG, Zurich, Switzerland
+      </documentation>
+   </annotation>
+
+</schema>

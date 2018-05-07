@@ -352,13 +352,10 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     //********************** Save / Load Settings **********************
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         final DBTypeUI dbTypeUI = (DBTypeUI)m_dbType.getSelectedItem();
-        m_sessionSettings.setDBType(dbTypeUI != null ? dbTypeUI.getName() : null);
+        m_sessionSettings.setDBType(dbTypeUI != null ? dbTypeUI.getId() : null);
 
         final DBDialectUI dbDialectUI = (DBDialectUI)m_dialect.getSelectedItem();
         m_sessionSettings.setDialect(dbDialectUI != null ? dbDialectUI.getName() : null);
@@ -383,9 +380,6 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         m_componentAuthentication.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -395,13 +389,13 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
             refreshDBTypes();
 
             // DB Types
-            final String dbTypeName = m_sessionSettings.getDBType();
+            final String dbTypeId = m_sessionSettings.getDBType();
             final Optional<DBTypeUI> dbType =
-                findComboBoxModelItem(m_dbType.getModel(), item -> item.getName().equals(dbTypeName));
+                findComboBoxModelItem(m_dbType.getModel(), item -> item.getId().equals(dbTypeId));
             if (dbType.isPresent()) {
                 m_dbType.setSelectedItem(dbType.get());
             } else {
-                m_dbType.setSelectedItem(new DBTypeUI(DBType.H2));
+                m_dbType.setSelectedItem(new DBTypeUI(DBType.DEFAULT));
             }
 
             // SQL Dialects

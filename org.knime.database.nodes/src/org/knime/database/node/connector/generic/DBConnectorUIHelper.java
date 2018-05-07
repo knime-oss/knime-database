@@ -52,6 +52,7 @@ import java.util.Collection;
 import java.util.List;
 
 import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
@@ -77,7 +78,7 @@ public final class DBConnectorUIHelper {
      * @return an array of {@link DBTypeUI} objects that contain the available database types.
      */
     public static DBTypeUI[] getDBTypes() {
-        final Collection<DBType> dbTypes = DBSQLDialectRegistry.getInstance().getRegisteredDBTypes();
+        final Collection<DBType> dbTypes = DBTypeRegistry.getInstance().getRegisteredDBTypes();
 
         return dbTypes.stream().map(DBTypeUI::new).sorted().toArray(DBTypeUI[]::new);
     }

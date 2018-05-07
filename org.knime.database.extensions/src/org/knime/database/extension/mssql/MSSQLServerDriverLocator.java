@@ -77,7 +77,7 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
 
     @Override
     public DBType getDBType() {
-        return DBType.MS_SQL_SERVER;
+        return MSSQLServer.DB_TYPE;
     }
 
     @Override

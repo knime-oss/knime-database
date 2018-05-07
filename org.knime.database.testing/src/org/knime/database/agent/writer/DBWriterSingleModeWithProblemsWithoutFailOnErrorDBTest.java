@@ -34,8 +34,8 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.DBType;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -96,7 +96,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
             // then
             final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
 
-            if (DBType.SQL_LITE.equals(getType())) {
+            if (SQLite.DB_TYPE.equals(getType())) {
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
             } else {
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
@@ -219,7 +219,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
 
             // then
             // TODO check merge problems with SQLLite
-            if (DBType.SQL_LITE.equals(getType())) {
+            if (SQLite.DB_TYPE.equals(getType())) {
                 int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
 

@@ -29,6 +29,7 @@ import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
+import org.knime.database.extension.oracle.Oracle;
 
 /**
  * Base class providing information about the Oracle drivers for fetching the driver over an extension point.
@@ -67,7 +68,7 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
 
     @Override
     public DBType getDBType() {
-        return DBType.ORACLE;
+        return Oracle.DB_TYPE;
     }
 
     @Override

@@ -59,6 +59,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+import org.apache.commons.lang3.StringUtils;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.jface.dialogs.IDialogConstants;
@@ -81,6 +82,7 @@ import org.eclipse.ui.preferences.ScopedPreferenceStore;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.DatabaseDriverLoader;
 import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.DatabasePlugin;
 import org.knime.database.driver.MutableDriverLocator;
 import org.knime.database.ui.DriverEditorDialog;
@@ -162,10 +164,13 @@ public class DatabaseDriverTableEditor extends TableEditor {
                     m_driverLocators.computeIfAbsent(selection[0].getText(Column.NAME.ordinal()), driverName -> {
                         final IEclipsePreferences driverNode =
                             InstanceScope.INSTANCE.getNode(getDriverNodeQualifierPrefix().concat(driverName));
+                        final String dbTypeId =
+                            StringUtils.stripToEmpty(driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""));
+                        final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
+                            : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
                         final MutableDriverLocator locator =
                             new MutableDriverLocator(driverName, driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, ""),
-                                new DBType(driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, "")),
-                                driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""),
+                                dbType, driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""),
                                 driverNode.get(PREFERENCE_KEY_URL_TEMPLATE, ""),
                                 driverNode.get(PREFERENCE_KEY_VERSION, ""));
                         try {
@@ -203,7 +208,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
                     new DriverEditorDialog(Display.getDefault().getActiveShell(), driverLocator, null);
                 int buttonPressed = driverEditorDialog.open();
                 if (buttonPressed == Window.OK) {
-                    selection[0].setText(Column.DBTYPE.ordinal(), driverLocator.getDBType().getName());
+                    selection[0].setText(Column.DBTYPE.ordinal(), driverLocator.getDBType().getId());
                     selection[0].setText(Column.VERSION.ordinal(), driverLocator.getVersion());
                 }
             }
@@ -397,8 +402,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
             m_removedDriverNames.remove(driverName);
             Table table = getTable();
             TableItem tableItem = new TableItem(table, SWT.NONE);
-            tableItem
-                .setText(new String[]{driverName, driverLocator.getDBType().getName(), driverLocator.getVersion()});
+            tableItem.setText(new String[]{driverName, driverLocator.getDBType().getId(), driverLocator.getVersion()});
         }
 
         selectionChanged();
@@ -457,7 +461,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
                 final String driverNodeQualifier = driverNodeQualifierPrefix.concat(driverLocator.getDriverName());
                 final ScopedPreferenceStore driverPreferenceStore =
                     new ScopedPreferenceStore(InstanceScope.INSTANCE, driverNodeQualifier);
-                driverPreferenceStore.setValue(PREFERENCE_KEY_DATABASE_TYPE, driverLocator.getDBType().getName());
+                driverPreferenceStore.setValue(PREFERENCE_KEY_DATABASE_TYPE, driverLocator.getDBType().getId());
                 driverPreferenceStore.setValue(PREFERENCE_KEY_DESCRIPTION, driverLocator.getDriverDescription());
                 driverPreferenceStore.setValue(PREFERENCE_KEY_URL_TEMPLATE, driverLocator.getUrlTemplate());
                 driverPreferenceStore.setValue(PREFERENCE_KEY_DRIVER_CLASS, driverLocator.getDriverClassName());

@@ -6,7 +6,7 @@
          <meta.schema plugin="org.knime.database" id="SQLDialect" name="SQLDialect"/>
       </appinfo>
       <documentation>
-         This extension point enables plugins to contribute to the available SQL database dialects.
+         This extension point enables plug-ins to contribute to the available SQL database dialects.
       </documentation>
    </annotation>
 
@@ -85,19 +85,27 @@
       <documentation>
          &lt;pre&gt;
     &lt;extension point=&quot;org.knime.database.SQLDialect&quot;&gt;
-        &lt;SQLDialect implementation=&quot;org.knime.database.extension.mydb.dialect.MyDbDBDialect&quot;/&gt;
+        &lt;SQLDialect dbTypes=&quot;mydb&quot; factory=&quot;org.knime.database.extension.mydb.dialect.MyDbSQLDialectFactory&quot;/&gt;
     &lt;/extension&gt;
 &lt;/pre&gt;
       </documentation>
    </annotation>
 
+   <annotation>
+      <appinfo>
+         <meta.section type="apiinfo"/>
+      </appinfo>
+      <documentation>
+         See the related APIs in the &lt;code&gt;org.knime.database.dialect&lt;/code&gt; package.
+      </documentation>
+   </annotation>
 
    <annotation>
       <appinfo>
          <meta.section type="implementation"/>
       </appinfo>
       <documentation>
-         SQL dialects other than the fallback implementation in the KNIME databse framework are registered via this extension point. See either that implementation in the org.knime.database.dialect.impl package, or the sources of the org.knime.database.extensions or org.knime.database.extension.* modules&apos; for implementations extending the fallback one.
+         SQL dialects other than the fallback implementation in the KNIME databse framework are registered via this extension point. See either that implementation in the org.knime.database.dialect.impl package, or the sources of the &lt;code&gt;org.knime.database.extensions&lt;/code&gt; or &lt;code&gt;org.knime.database.extension.*&lt;/code&gt; modules&apos; for implementations extending the fallback one.
       </documentation>
    </annotation>
 

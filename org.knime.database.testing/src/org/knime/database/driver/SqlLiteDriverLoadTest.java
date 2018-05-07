@@ -28,7 +28,7 @@ import java.util.List;
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.DBType;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.testing.framework.AbstractTest;
 
 @SuppressWarnings("javadoc")
@@ -37,7 +37,7 @@ public class SqlLiteDriverLoadTest extends AbstractTest {
     @Test
     public void canLoadSqlLiteDriver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(DBType.SQL_LITE);
+        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(SQLite.DB_TYPE);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));
@@ -48,7 +48,7 @@ public class SqlLiteDriverLoadTest extends AbstractTest {
         assertThat(driverDefinition.getName(), containsString("SQLite"));
         assertThat(driverDefinition.getVersion(), is(new Version(3, 21, 0)));
         assertThat(driverDefinition.getDriverClass(), is("org.sqlite.JDBC"));
-        assertThat(driverDefinition.getDBType(), is(DBType.SQL_LITE));
+        assertThat(driverDefinition.getDBType(), is(SQLite.DB_TYPE));
         assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
     }
 

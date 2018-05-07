@@ -59,7 +59,7 @@ public class PostgresDriverLocator extends AbstractDriverLocator {
 
     @Override
     public DBType getDBType() {
-        return DBType.POSTGRES;
+        return Postgres.DB_TYPE;
     }
 
     @Override

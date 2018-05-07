@@ -12,20 +12,20 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
 
-import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 import org.knime.database.testing.framework.validator.MySQLDBValidator;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
-    private static final DBProperties PROPERTIES = new DBProperties(DBType.MY_SQL);
+    private static final DBProperties PROPERTIES = new DBProperties(MySQL.DB_TYPE);
 
     public static MySqlBuilder builder() {
         return new MySqlBuilder();
@@ -50,7 +50,7 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
         @SuppressWarnings("boxing")
         private MySqlBuilder() {
-            super(DBType.MY_SQL, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
+            super(MySQL.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
             withJdbcProperty("useSSL", "false");
             withJdbcProperty("allowMultiQueries", "true");
         }

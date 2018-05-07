@@ -6,7 +6,7 @@
          <meta.schema plugin="org.knime.database" id="AggregationFunction" name="AggregationFunction"/>
       </appinfo>
       <documentation>
-         This extension point enables plugins to contribute to the available database aggregation functions.
+         This extension point enables plug-ins to contribute to the available database aggregation functions.
       </documentation>
    </annotation>
 
@@ -99,13 +99,21 @@ The &quot;any&quot; value can be used to register an aggregation function for ev
       </documentation>
    </annotation>
 
+   <annotation>
+      <appinfo>
+         <meta.section type="apiinfo"/>
+      </appinfo>
+      <documentation>
+         See the related APIs in the &lt;code&gt;org.knime.database.function.aggregation&lt;/code&gt; package.
+      </documentation>
+   </annotation>
 
    <annotation>
       <appinfo>
          <meta.section type="implementation"/>
       </appinfo>
       <documentation>
-         All DB Aggregation Functions in the KNIME databse framework are registered via this extension point, therefore simply have a look at the sources of org.knime.database.function.aggregation.
+         All DB Aggregation Functions in the KNIME databse framework are registered via this extension point, therefore simply have a look at the sources of the &lt;code&gt;org.knime.database.function.aggregation&lt;/code&gt; package.
       </documentation>
    </annotation>
 

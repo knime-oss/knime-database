@@ -28,8 +28,8 @@ import org.hamcrest.CoreMatchers;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
-import org.knime.database.DBType;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -40,7 +40,7 @@ import org.knime.database.testing.framework.Database;
  *
  * @author Mor Kalla
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings({"javadoc"})
 public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
 
     @Rule
@@ -61,7 +61,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
             final String delimitedColumn = dialect.delimit("coLumn");
 
             //then
-            if (DBType.MY_SQL == session.getDBType()) {
+            if (MySQL.DB_TYPE == session.getDBType()) {
                 assertThat(delimitedColumn, CoreMatchers.is("`coLumn`"));
             } else {
                 assertThat(delimitedColumn, CoreMatchers.is("\"coLumn\""));
@@ -111,7 +111,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
             final String[] delimitedColumns = dialect.delimitArray(new String[]{"column1", "coLumn2"});
 
             //then
-            if (DBType.MY_SQL == session.getDBType()) {
+            if (MySQL.DB_TYPE == session.getDBType()) {
                 assertTrue(Arrays.equals(delimitedColumns, new String[]{"`column1`", "`coLumn2`"}));
             } else {
                 assertTrue(Arrays.equals(delimitedColumns, new String[]{"\"column1\"", "\"coLumn2\""}));
@@ -130,7 +130,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
             final String delimitedTable = dialect.delimitTable(new DefaultDBTable("tabLe", "puBlic"));
 
             //then
-            if (DBType.MY_SQL == session.getDBType()) {
+            if (MySQL.DB_TYPE == session.getDBType()) {
                 assertThat(delimitedTable, CoreMatchers.is("`puBlic`.`tabLe`"));
             } else {
                 assertThat(delimitedTable, CoreMatchers.is("\"puBlic\".\"tabLe\""));
@@ -149,7 +149,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
             final String delimitedTable = dialect.delimitTable(new DefaultDBTable("tabLe"));
 
             //then
-            if (DBType.MY_SQL == session.getDBType()) {
+            if (MySQL.DB_TYPE == session.getDBType()) {
                 assertThat(delimitedTable, CoreMatchers.is("`tabLe`"));
             } else {
                 assertThat(delimitedTable, CoreMatchers.is("\"tabLe\""));
@@ -168,7 +168,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
             final String columnWithExpression = dialect.columnAs(new DefaultDBTable("tabLe"), "colUmn1", "col(*)");
 
             //then
-            if (DBType.MY_SQL == session.getDBType()) {
+            if (MySQL.DB_TYPE == session.getDBType()) {
                 assertThat(columnWithExpression, CoreMatchers.is("`tabLe`.`colUmn1` AS `col(*)`"));
             } else {
                 assertThat(columnWithExpression, CoreMatchers.is("\"tabLe\".\"colUmn1\" AS \"col(*)\""));

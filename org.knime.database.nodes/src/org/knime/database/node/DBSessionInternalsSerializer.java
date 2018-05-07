@@ -57,6 +57,7 @@ import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
@@ -64,6 +65,7 @@ import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverDefinition.Origin;
@@ -75,7 +77,7 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
 /**
  * This class provide functionality to save and restore a {@link DBSessionInformation} from the Node internals
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  *
  */
 public class DBSessionInternalsSerializer {
@@ -93,9 +95,7 @@ public class DBSessionInternalsSerializer {
 
     private static final String KEY_SESSION_ID = "sessionID";
 
-    private static final String KEY_DB_TYPE_NAME = "dbTypeName";
-
-    private static final String KEY_DB_TYPE_DESCRIPTION = "dbTypeDescription";
+    private static final String KEY_DB_TYPE_ID = "dbTypeId";
 
     private static final String KEY_DB_DIALECT_NAME = "dbDialectName";
 
@@ -129,8 +129,7 @@ public class DBSessionInternalsSerializer {
         sessionConfig.addString(KEY_SESSION_ID, sessionInfo.getID().toString());
 
         final DBType dbType = sessionInfo.getDBType();
-        sessionConfig.addString(KEY_DB_TYPE_NAME, dbType.getName());
-        sessionConfig.addString(KEY_DB_TYPE_DESCRIPTION, dbType.getDescription());
+        sessionConfig.addString(KEY_DB_TYPE_ID, dbType.getId());
 
         sessionConfig.addString(KEY_DB_DIALECT_NAME, sessionInfo.getDialectName());
 
@@ -171,8 +170,10 @@ public class DBSessionInternalsSerializer {
         try {
             final ConfigRO sessionConfig = settings.getConfig(CONFIG_SESSION_INFO);
             final DBSessionID sessionId = new DBSessionID(sessionConfig.getString(KEY_SESSION_ID));
-            final DBType dbType =
-                new DBType(sessionConfig.getString(KEY_DB_TYPE_NAME), sessionConfig.getString(KEY_DB_TYPE_DESCRIPTION));
+            final String dbTypeId = StringUtils.stripToEmpty(sessionConfig.getString(KEY_DB_TYPE_ID));
+            // Try fixing the obviously corrupted (empty) database type configurations.
+            final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
+                : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
             final String dialectName = sessionConfig.getString(KEY_DB_DIALECT_NAME);
             final String dbUrl = sessionConfig.getString(KEY_DB_URL);
             final String user = sessionConfig.getString(KEY_DB_USER);

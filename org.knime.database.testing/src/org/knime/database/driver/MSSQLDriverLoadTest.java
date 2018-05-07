@@ -28,7 +28,7 @@ import java.util.List;
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.DBType;
+import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.testing.framework.AbstractTest;
 
 @SuppressWarnings("javadoc")
@@ -37,7 +37,7 @@ public class MSSQLDriverLoadTest extends AbstractTest {
     @Test
     public void canLoadMySQLDriver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(DBType.MS_SQL_SERVER);
+        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(MSSQLServer.DB_TYPE);
 
         // then
         assertThat(driverWrappers, Matchers.hasSize(1));
@@ -48,7 +48,7 @@ public class MSSQLDriverLoadTest extends AbstractTest {
         assertThat(driverDefinition.getName(), containsString("MSSQL Server"));
         assertThat(driverDefinition.getVersion(), is(new Version(1, 3, 0)));
         assertThat(driverDefinition.getDriverClass(), is("net.sourceforge.jtds.jdbc.Driver"));
-        assertThat(driverDefinition.getDBType(), is(DBType.MS_SQL_SERVER));
+        assertThat(driverDefinition.getDBType(), is(MSSQLServer.DB_TYPE));
         assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
     }
 

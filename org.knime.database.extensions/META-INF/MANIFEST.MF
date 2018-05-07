@@ -10,4 +10,13 @@ Require-Bundle: org.knime.database;bundle-version="0.9.0",
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
 Import-Package: org.knime.core.util
-Export-Package: org.knime.database.extension.h2
+Export-Package: org.knime.database.extension.h2,
+ org.knime.database.extension.h2.dialect,
+ org.knime.database.extension.mssql,
+ org.knime.database.extension.mssql.dialect,
+ org.knime.database.extension.mysql,
+ org.knime.database.extension.mysql.dialect,
+ org.knime.database.extension.postgres,
+ org.knime.database.extension.postgres.dialect,
+ org.knime.database.extension.sqlite,
+ org.knime.database.extension.sqlite.dialect

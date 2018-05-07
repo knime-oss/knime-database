@@ -25,7 +25,6 @@ import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -33,6 +32,7 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.extension.h2.H2;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
 import org.knime.database.testing.framework.AbstractDBTest;
@@ -64,7 +64,7 @@ public class DefaultMetadataReaderDBTest extends AbstractDBTest {
         final String script = "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20))";
         setDatabase(H2Database.builder().withInitialScript(script).build());
 
-        final DBSQLDialectFactory dialectFactory = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DBType.H2);
+        final DBSQLDialectFactory dialectFactory = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(H2.DB_TYPE);
         final AttributeValueRepository attributeValues = AttributeValueRepository.builder().withAttributeCollection(dialectFactory.getAttributes()).build();
         final DBSession session = Mockito.mock(DBSession.class);
         Mockito.when(session.getAttributeValues()).thenReturn(attributeValues);

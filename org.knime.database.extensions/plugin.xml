@@ -4,6 +4,14 @@
 
    <!--************************** DB Extensions **************************-->
 
+   <extension point="org.knime.database.DatabaseType">
+      <DatabaseType id="h2" name="H2"/>
+      <DatabaseType id="mssqlserver" name="SQL Server"/>
+      <DatabaseType id="mysql" name="MySQL"/>
+      <DatabaseType id="postgres" name="PostgreSQL"/>
+      <DatabaseType id="sqlite" name="SQLite"/>
+   </extension>
+
    <extension point="org.knime.database.Agent">
       <!-- MySQL -->
       <Agent

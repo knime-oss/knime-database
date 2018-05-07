@@ -4,6 +4,10 @@
 
     <!--************************** DB Extensions **************************-->
 
+   <extension point="org.knime.database.DatabaseType">
+      <DatabaseType id="oracle" name="Oracle"/>
+   </extension>
+
     <extension point="org.knime.database.Agent">
       <Agent
             dbTypes="oracle"

@@ -36,7 +36,7 @@ import org.knime.database.util.ExtensionPoints;
 
 /**
  *
- * @author Mor Kalla, KNIME AG, Zurich, Switzerland
+ * @author Mor Kalla
  */
 public final class DefaultDBAggregationFunctionRegistry implements DBAggregationFunctionRegistry {
 
@@ -95,17 +95,15 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
     }
 
     private void distributeUniversalFunctions() {
-        final Set<Map.Entry<String, DBAggregationFunctionFactory>> anyEntries =
-            m_dbTypeToFactories.getOrDefault(DBType.ANY, Collections.emptyMap()).entrySet();
-        if (!anyEntries.isEmpty()) {
-
+        final Set<Map.Entry<String, DBAggregationFunctionFactory>> defaultEntries =
+            m_dbTypeToFactories.getOrDefault(DBType.DEFAULT, Collections.emptyMap()).entrySet();
+        if (!defaultEntries.isEmpty()) {
             for (final Map.Entry<DBType, Map<String, DBAggregationFunctionFactory>> entry : m_dbTypeToFactories
                 .entrySet()) {
                 final DBType dbType = entry.getKey();
-                if (!DBType.ANY.equals(dbType)) {
-
+                if (!DBType.DEFAULT.equals(dbType)) {
                     final Map<String, DBAggregationFunctionFactory> factories = entry.getValue();
-                    for (final Map.Entry<String, DBAggregationFunctionFactory> anyEntry : anyEntries) {
+                    for (final Map.Entry<String, DBAggregationFunctionFactory> anyEntry : defaultEntries) {
                         factories.putIfAbsent(anyEntry.getKey(), anyEntry.getValue());
                     }
                 }
@@ -126,7 +124,7 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
     @Override
     public DBAggregationFunctionSet getAggregationFunctions(final DBType dbType) {
         final Map<String, DBAggregationFunctionFactory> factories = m_dbTypeToFactories.getOrDefault(dbType,
-            m_dbTypeToFactories.getOrDefault(DBType.ANY, Collections.emptyMap()));
+            m_dbTypeToFactories.getOrDefault(DBType.DEFAULT, Collections.emptyMap()));
         final Map<String, DBAggregationFunction> functionMap = new HashMap<>(factories.size());
         for (DBAggregationFunctionFactory factory : factories.values()) {
             functionMap.put(factory.getId(), factory.createInstance());

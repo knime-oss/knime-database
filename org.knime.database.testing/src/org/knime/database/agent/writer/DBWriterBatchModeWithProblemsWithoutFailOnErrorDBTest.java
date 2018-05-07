@@ -34,8 +34,10 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.DBType;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
+import org.knime.database.extension.oracle.Oracle;
+import org.knime.database.extension.postgres.Postgres;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -96,9 +98,9 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
             // then
             final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
 
-            if (DBType.POSTGRES.equals(getType())) {
+            if (Postgres.DB_TYPE.equals(getType())) {
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
-            } else if (DBType.SQL_LITE.equals(getType()) || DBType.ORACLE.equals(getType())) {
+            } else if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
                 Assert.assertThat(actualRowNumbers, Matchers.is(4));
             } else {
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));

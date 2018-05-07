@@ -23,8 +23,11 @@ import static org.junit.Assert.assertThat;
 
 import org.hamcrest.Matchers;
 import org.junit.Test;
-import org.knime.database.DBType;
+import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.mysql.MySQL;
+import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.oracle.functions.CorrSDBAggregationFunction;
+import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
@@ -38,7 +41,7 @@ public class DefaultDBAggregationFunctionRegistryTest {
     @Test
     public void canRegisterNewFunction() {
         // given
-        final DBAggregationFunctionSet functions = m_registry.getAggregationFunctions(DBType.ORACLE);
+        final DBAggregationFunctionSet functions = m_registry.getAggregationFunctions(Oracle.DB_TYPE);
 
         // when
         final DBAggregationFunction aggregationFunction = functions.getFunction("CORR_S");
@@ -51,7 +54,7 @@ public class DefaultDBAggregationFunctionRegistryTest {
     @Test
     public void shouldReturnInvalidFunction_whenNotExistingIdProvided() {
         // given
-        final DBAggregationFunctionSet functions = m_registry.getAggregationFunctions(DBType.H2);
+        final DBAggregationFunctionSet functions = m_registry.getAggregationFunctions(H2.DB_TYPE);
 
         // when
         final DBAggregationFunction aggregationFunction = functions.getFunction("unknown function");
@@ -64,8 +67,8 @@ public class DefaultDBAggregationFunctionRegistryTest {
     @Test
     public void canRegisterFunctionForSeveralDBTypes() {
         // given
-        final DBAggregationFunctionSet h2Functions = m_registry.getAggregationFunctions(DBType.H2);
-        final DBAggregationFunctionSet postgresFunctions = m_registry.getAggregationFunctions(DBType.POSTGRES);
+        final DBAggregationFunctionSet h2Functions = m_registry.getAggregationFunctions(H2.DB_TYPE);
+        final DBAggregationFunctionSet postgresFunctions = m_registry.getAggregationFunctions(Postgres.DB_TYPE);
 
         // when
         final DBAggregationFunction h2Function = h2Functions.getFunction("MAX");
@@ -81,7 +84,7 @@ public class DefaultDBAggregationFunctionRegistryTest {
     @Test
     public void shouldReturnInvalidFunction_whenDBTypeNotSupportedByFunction() {
         // given
-        final DBAggregationFunctionSet functions = m_registry.getAggregationFunctions(DBType.MY_SQL);
+        final DBAggregationFunctionSet functions = m_registry.getAggregationFunctions(MySQL.DB_TYPE);
 
         // when
         final DBAggregationFunction aggregationFunction = functions.getFunction("SELECTIVITY");

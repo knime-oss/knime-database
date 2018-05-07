@@ -59,7 +59,7 @@ public class SQLiteDriverLocator extends AbstractDriverLocator {
 
     @Override
     public DBType getDBType() {
-        return DBType.SQL_LITE;
+        return SQLite.DB_TYPE;
     }
 
     @Override

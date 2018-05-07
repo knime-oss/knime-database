@@ -54,6 +54,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
@@ -62,6 +63,7 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
@@ -245,17 +247,16 @@ public class DBSessionSettings {
      * @throws InvalidSettingsException if the settings are invalid.
      */
     public void validate() throws InvalidSettingsException {
-        final String dbType = m_dbType;
-        // TODO (AP-9267): Check that the database type is known.
-        // That information should come from plug-in configurations.
-        if (StringUtils.isBlank(dbType)) {
+        final String dbTypeId = StringUtils.stripToEmpty(m_dbType);
+        final Optional<DBType> dbType =
+            dbTypeId.isEmpty() ? Optional.empty() : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId);
+        if (!dbType.isPresent()) {
             throw new InvalidSettingsException("Please choose a valid database type.");
         }
 
         final String dialect = m_dialect;
         if (StringUtils.isBlank(dialect)
-            // FIXME (AP-9267): The singleton DBType is supposed to be acquired here.
-            || !DBSQLDialectRegistry.getInstance().getFactory(new DBType(dbType), dialect).isPresent()) {
+            || !DBSQLDialectRegistry.getInstance().getFactory(dbType.get(), dialect).isPresent()) {
             throw new InvalidSettingsException("Please choose a valid SQL dialect.");
         }
 

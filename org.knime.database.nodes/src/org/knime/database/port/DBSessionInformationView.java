@@ -77,7 +77,7 @@ public class DBSessionInformationView extends JPanel {
         super.setName("DB Session");
         StringBuilder buf = new StringBuilder("<html><body>");
         buf.append("<strong>Database Type:</strong>&nbsp;&nbsp;");
-        buf.append("<tt>" + sessionInfo.getDBType().getDescription() + "</tt>");
+        buf.append("<tt>" + sessionInfo.getDBType().getName() + "</tt>");
         buf.append("<br/><br/>");
         buf.append("<strong>Database URL:</strong><br/>");
         buf.append("<tt>" + sessionInfo.getConnectionParameters().getJdbcUrl() + "</tt>");

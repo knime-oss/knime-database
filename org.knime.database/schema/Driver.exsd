@@ -6,7 +6,7 @@
          <meta.schema plugin="org.knime.database" id="Driver" name="Driver"/>
       </appinfo>
       <documentation>
-         [This extension point enables plugins to contribute to available DB drivers&apos; configuration.]
+         This extension point enables plug-ins to contribute to the available database drivers.
       </documentation>
    </annotation>
 
@@ -72,7 +72,7 @@
          <meta.section type="since"/>
       </appinfo>
       <documentation>
-         3.5.0
+         KNME 3.6.0
       </documentation>
    </annotation>
 
@@ -81,7 +81,11 @@
          <meta.section type="examples"/>
       </appinfo>
       <documentation>
-         [Enter extension point usage example here.]
+         &lt;pre&gt;
+    &lt;extension point=&quot;org.knime.database.Driver&quot;&gt;
+        &lt;Driver locator=&quot;org.knime.database.extension.mydb.MyDbDriverLocator&quot;/&gt;
+    &lt;/extension&gt;
+&lt;/pre&gt;
       </documentation>
    </annotation>
 
@@ -90,7 +94,7 @@
          <meta.section type="apiinfo"/>
       </appinfo>
       <documentation>
-         [Enter API information here.]
+         See the related APIs in the &lt;code&gt;org.knime.database.driver&lt;/code&gt; package.
       </documentation>
    </annotation>
 
@@ -99,9 +103,17 @@
          <meta.section type="implementation"/>
       </appinfo>
       <documentation>
-         [Enter information about supplied implementation of this extension point.]
+         Extension modules to the KNIME database framework register drivers via this extension point. See the &lt;code&gt;org.knime.database.extensions&lt;/code&gt; module&apos;s configuration and the sources it references.
       </documentation>
    </annotation>
 
+   <annotation>
+      <appinfo>
+         <meta.section type="copyright"/>
+      </appinfo>
+      <documentation>
+         KNIME AG, Zurich, Switzerland
+      </documentation>
+   </annotation>
 
 </schema>

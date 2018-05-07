@@ -46,7 +46,7 @@ public class MutableDriverLocator implements DBDriverLocator {
 
     private String m_driverClassName;
 
-    private DBType m_dBType;
+    private DBType m_dbType;
 
     private String m_driverDescription;
 
@@ -59,16 +59,16 @@ public class MutableDriverLocator implements DBDriverLocator {
      *
      * @param driverName the name of the driver.
      * @param driverClassName the name of the {@link java.sql.Driver Driver} class.
-     * @param dBType the database type of the driver.
+     * @param dbType the database type of the driver.
      * @param description the description of the driver.
      * @param urlTemplate the URL template of the driver.
      * @param version the version of the driver.
      */
-    public MutableDriverLocator(final String driverName, final String driverClassName, final DBType dBType,
+    public MutableDriverLocator(final String driverName, final String driverClassName, final DBType dbType,
         final String description, final String urlTemplate, final String version) {
         m_driverName = driverName;
         m_driverClassName = driverClassName;
-        m_dBType = dBType;
+        m_dbType = dbType;
         m_driverDescription = description;
         m_urlTemplate = urlTemplate;
         m_version = version == null ? "" : version;
@@ -112,7 +112,7 @@ public class MutableDriverLocator implements DBDriverLocator {
 
     @Override
     public DBType getDBType() {
-        return m_dBType;
+        return m_dbType;
     }
 
     /**
@@ -147,8 +147,8 @@ public class MutableDriverLocator implements DBDriverLocator {
         m_driverClassName = driverClassName;
     }
 
-    public void setdBType(final DBType dBType) {
-        m_dBType = dBType;
+    public void setDBType(final DBType dbType) {
+        m_dbType = dbType;
     }
 
     public void setDriverDescription(final String driverDescription) {
@@ -165,10 +165,6 @@ public class MutableDriverLocator implements DBDriverLocator {
 
     public void setUrlTemplate(final String urlTemplate) {
         m_urlTemplate = urlTemplate;
-    }
-
-    public DBType getdBType() {
-        return m_dBType;
     }
 
     @Override

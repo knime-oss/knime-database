@@ -37,6 +37,10 @@ import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.mysql.MySQL;
+import org.knime.database.extension.oracle.Oracle;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -103,15 +107,15 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             Assert.assertThat(getValidator().hasTable(tableWithPK), is(TRUE));
 
             final Map<DBType, String> expectPKNames = new HashMap<>();
-            expectPKNames.put(DBType.MY_SQL, "primary");
+            expectPKNames.put(MySQL.DB_TYPE, "primary");
 
             getValidator().verifyMetadata(metadata -> {
                 try (ResultSet rs = metadata.getPrimaryKeys(null, null, tableWithPK)) {
                     assertThat(rs.next(), is(TRUE));
-                    final String expectedPrimaryKey = DBType.SQL_LITE.equals(getType()) ? "\"pk01\"" : "pk01";
+                    final String expectedPrimaryKey = SQLite.DB_TYPE.equals(getType()) ? "\"pk01\"" : "pk01";
                     assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(), is(expectPKNames.getOrDefault(getType(), expectedPrimaryKey)));
                     assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));
-                    final String expectedColumnName = DBType.SQL_LITE.equals(getType()) ? "\"userid\"" : "userid";
+                    final String expectedColumnName = SQLite.DB_TYPE.equals(getType()) ? "\"userid\"" : "userid";
                     assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is(expectedColumnName));
                     assertThat(rs.next(), is(FALSE));
                 }
@@ -142,7 +146,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             structureManipulator.createTable(executionMonitor, tableParameters);
 
             // then
-            if (DBType.H2.equals(getType()) || DBType.ORACLE.equals(getType())) {
+            if (H2.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
                 Assert.assertThat(getValidator().hasTable(tempTable), is(TRUE));
             } else {
                 getLogger().warnWithFormat("Can't test a creation of Temporary Table for the %s", getType());
@@ -202,7 +206,7 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final DefaultDBTable newTable = new DefaultDBTable(newUserTable, "");
 
-            final String queryString = DBType.MY_SQL.equals(getType()) ? "SELECT `userid`, `username` FROM `" + oldUserTable + "`"
+            final String queryString = MySQL.DB_TYPE.equals(getType()) ? "SELECT `userid`, `username` FROM `" + oldUserTable + "`"
                 : "SELECT \"userid\", \"username\" FROM \"" + oldUserTable + "\"";
 
             final SQLQuery query = new SQLQuery(queryString);

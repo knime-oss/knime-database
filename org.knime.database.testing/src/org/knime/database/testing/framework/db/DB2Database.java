@@ -28,19 +28,20 @@ import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
+import org.knime.database.extension.db2.Db2;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DB2Validator;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings({"javadoc"})
 public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DB2Database.class);
 
-    private static final DBProperties PROPERTIES = new DBProperties(DBType.IBM_DB2);
+    private static final DBProperties PROPERTIES = new DBProperties(Db2.DB_TYPE);
 
     // Register IBM Db2 driver
     static {
@@ -78,7 +79,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         private String m_database = PROPERTIES.get(DATABASE);
 
         private DB2Builder() {
-            super(DBType.IBM_DB2, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
+            super(Db2.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
         }
 
         public DB2Builder withDatabase(final String database) {
@@ -121,7 +122,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
         @Override
         public DBType getDBType() {
-            return DBType.IBM_DB2;
+            return Db2.DB_TYPE;
         }
 
         @Override

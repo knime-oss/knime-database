@@ -12,19 +12,19 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
 
-import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public final class PostgresDatabase extends AbstractDatabase<DefaultDBValidator> {
 
-    private static final DBProperties PROPERTIES = new DBProperties(DBType.POSTGRES);
+    private static final DBProperties PROPERTIES = new DBProperties(Postgres.DB_TYPE);
 
     public static PostgresBuilder builder() {
         return new PostgresBuilder();
@@ -49,7 +49,7 @@ public final class PostgresDatabase extends AbstractDatabase<DefaultDBValidator>
 
         @SuppressWarnings("boxing")
         private PostgresBuilder() {
-            super(DBType.POSTGRES, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
+            super(Postgres.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
         }
 
         public PostgresBuilder withDatabase(final String database) {

@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node.connector.generic;
+package org.knime.database.node.connector;
 
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
@@ -46,8 +46,8 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         final DBSessionSettings actualSessionSettings = new DBSessionSettings();
-        actualSessionSettings.loadSettingsFrom(nodeSettings);
-
+        actualSessionSettings.loadValidatedSettingsFrom(nodeSettings);
+ 
         // then
         assertThat(actualSessionSettings.getDBType(), is(sessionSettings.getDBType()));
         assertThat(actualSessionSettings.getDialect(), is(sessionSettings.getDialect()));

@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME AG, Zurich, Switzerland
- *  Website: http://www.knime.com; Email: contact@knime.com
+ *  Copyright by KNIME GmbH, Konstanz, Germany
+ *  Website: http://www.knime.org; Email: contact@knime.org
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,21 +44,84 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 26, 2017 (Tobias): created
+ *   Nov 11, 2017 (viktor): created
  */
-package org.knime.database.driver;
+package org.knime.database.node.connector.domain;
 
-import java.io.File;
+import java.util.Objects;
+
+import org.knime.database.DBType;
 
 /**
+ * A database type representation for the {@code DBConnector} node dialog.
  *
- * @author Tobias Koetter, KNIME
+ * @author Viktor Buria
  */
-@Deprecated
-public interface ExternalDriverDefinition {
+public class DBTypeUI implements Comparable<DBTypeUI> {
+
+    private final DBType m_dbType;
 
     /**
-     * @return the list of jar files necessary by the driver
+     * Creates the {@link DBTypeUI} object.
+     *
+     * @param dbType the instance of {@link DBType}
      */
-    File[] getDriverFiles();
+    public DBTypeUI(final DBType dbType) {
+        m_dbType = Objects.requireNonNull(dbType, "dbType");
+    }
+
+    /**
+     * Gets the original {@linkplain DBType database type}.
+     *
+     * @return the original {@link DBType}
+     */
+    public DBType getDbType() {
+        return m_dbType;
+    }
+
+    /**
+     * Gets the database type ID.
+     *
+     * @return the ID of the associated database type.
+     */
+    public String getId() {
+        return m_dbType.getId();
+    }
+
+    /**
+     * Gets the database type name.
+     *
+     * @return the name of the associated database type.
+     */
+    public String getName() {
+        return m_dbType.getName();
+    }
+
+    @Override
+    public String toString() {
+        return getName();
+    }
+
+    @Override
+    public int hashCode() {
+        return m_dbType.hashCode();
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        DBTypeUI other = (DBTypeUI)obj;
+        return m_dbType.equals(other.m_dbType);
+    }
+
+    @Override
+    public int compareTo(final DBTypeUI other) {
+        return getName().compareTo(other.getName());
+    }
+
 }

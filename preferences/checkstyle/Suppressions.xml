@@ -41,7 +41,6 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]component[\\/]dbrowser[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]component[\\/]sqleditor[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]component[\\/]typeconverter[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]connector[\\/]generic[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]executor[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]groupby[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]pivot[\\/].+\.java$"/>

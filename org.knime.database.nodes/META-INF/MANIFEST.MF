@@ -18,4 +18,5 @@ Import-Package: org.fife.rsta.ui,
  org.fife.rsta.ui.search,
  org.fife.ui.autocomplete,
  org.fife.ui.rsyntaxtextarea,
- org.fife.ui.rtextarea;version="2.5.8"
+ org.fife.ui.rtextarea;version="2.5.8",
+ org.knime.database.extension.h2

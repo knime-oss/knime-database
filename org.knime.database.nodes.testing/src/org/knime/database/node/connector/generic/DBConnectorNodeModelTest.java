@@ -37,6 +37,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.Authe
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.extension.h2.H2;
+import org.knime.database.node.connector.DBSessionSettings;
 import org.knime.database.node.testing.framework.NodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode icon="db_h2_connector.png" type="Source" 
+    xmlns="http://knime.org/node/v2.10" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10">
+    <name>H2 DB Connector</name>
+    <shortDescription>Create a database connection to H2.</shortDescription>
+    <fullDescription>
+        <intro>
+            This node creates a connection to a H2 database file via
+            its JDBC driver. You need to provide the path to the file or database name for the in-memory mode.
+            No username and password are required for H2 databases.<br />
+        </intro>
+        <tab name="Connection settings">
+            <option name="Database Dialect">
+                Choose the registered database dialect here.
+            </option>
+            <option name="Driver Name">
+                Choose the registered database driver here.
+                Additional driver can be registered via KNIME's preference page (Database
+                Driver).
+            </option>
+            <option name="File">
+                The path to the H2 database file.
+            </option>
+            <option name="In-memory">
+                The in-memory H2 database name.                
+            </option>            
+        </tab>
+        <tab name="JDBC Parameters">
+            <option name="">
+                <p>
+                    This tab allows you to explicitly define the JDBC driver properties.
+                </p>
+            </option>
+        </tab>
+        <tab name="Advanced">
+            <option name="">
+                <p>
+                    This tab allows you to explicitly define the KNIME's Database Framework
+                    properties.
+                </p>
+            </option>
+        </tab>        
+    </fullDescription>
+    <ports>
+        <outPort index="0" name="Database Connection">Database Connection</outPort>
+    </ports>
+</knimeNode>

@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,82 +44,33 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Nov 11, 2017 (viktor): created
+ *   May 04, 2018 (Viktor_Buria): created
  */
-package org.knime.database.node.connector.generic.domain;
+package org.knime.database.node.connector;
 
-import java.util.Objects;
+import java.awt.Component;
 
-import org.knime.database.DBType;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JList;
+
+import org.knime.database.node.connector.domain.DBDriverUI;
 
 /**
- * Represents a database type for the DBConnectore's node dialog
+ * A render to show tool-tips for the combo-box components.
  *
  * @author Viktor Buria
  */
-public class DBTypeUI implements Comparable<DBTypeUI> {
-
-    private final DBType m_dbType;
-
-    /**
-     * Constructor
-     *
-     * @param dbType the {@link DBType}
-     */
-    public DBTypeUI(final DBType dbType) {
-        m_dbType = Objects.requireNonNull(dbType, "dbType");
-    }
-
-    /**
-     * @return the dbType
-     */
-    public DBType getDbType() {
-        return m_dbType;
-    }
-
-    /**
-     * Gets the database type ID.
-     *
-     * @return the ID of the associated database type.
-     */
-    public String getId() {
-        return m_dbType.getId();
-    }
-
-    /**
-     * Gets the database type name.
-     *
-     * @return the name of the associated database type.
-     */
-    public String getName() {
-        return m_dbType.getName();
-    }
+public class DriverComboBoxToolTipRenderer extends DefaultListCellRenderer {
+    private static final long serialVersionUID = 5699487709314040491L;
 
     @Override
-    public String toString() {
-        return getName();
-    }
-
-    @Override
-    public int hashCode() {
-        return m_dbType.hashCode();
-    }
-
-    @Override
-    public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
+    public Component getListCellRendererComponent(final JList<?> list, final Object value, final int index,
+        final boolean isSelected, final boolean cellHasFocus) {
+        final Component comp = super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+        if (value != null && index > -1 && isSelected) {
+            final DBDriverUI driver = (DBDriverUI)value;
+            list.setToolTipText(driver.getToolTip());
         }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        DBTypeUI other = (DBTypeUI)obj;
-        return m_dbType.equals(other.m_dbType);
+        return comp;
     }
-
-    @Override
-    public int compareTo(final DBTypeUI other) {
-        return getName().compareTo(other.getName());
-    }
-
 }

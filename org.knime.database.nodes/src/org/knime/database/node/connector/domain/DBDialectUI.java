@@ -46,7 +46,7 @@
  * History
  *   Jan 12, 2018 (Viktor_Buria): created
  */
-package org.knime.database.node.connector.generic.domain;
+package org.knime.database.node.connector.domain;
 
 import java.util.Objects;
 
@@ -55,7 +55,7 @@ import org.knime.database.dialect.DBSQLDialectFactory;
 /**
  * A view of {@link DBSQLDialectFactory} for the Node dialog's UI needs.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 public class DBDialectUI implements Comparable<DBDialectUI> {
 
@@ -66,7 +66,7 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
     private final String m_description;
 
     /**
-     * Constructor
+     * Constructs a {@link DBDialectUI}.
      *
      * @param dialectFactory the {@link DBSQLDialectFactory} object
      */
@@ -127,9 +127,6 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int compareTo(final DBDialectUI object) {
         return m_name.compareTo(object.getName());

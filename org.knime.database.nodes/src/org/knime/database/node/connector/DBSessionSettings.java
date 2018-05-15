@@ -46,7 +46,7 @@
  * History
  *   Nov 11, 2017 (viktor): created
  */
-package org.knime.database.node.connector.generic;
+package org.knime.database.node.connector;
 
 import java.io.Serializable;
 import java.net.URL;
@@ -59,22 +59,25 @@ import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.Config;
-import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.attribute.Attribute;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.node.DBNodeConfig;
 import org.knime.database.node.component.attribute.Attributes;
 
 /**
- * Data Transfer Object to exchange settings between the DB Connector's dialog and the model entities
+ * Data Transfer Object to exchange settings between the Database Connector's dialog and the model entities.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
-public class DBSessionSettings {
+public class DBSessionSettings implements DBNodeConfig {
 
     private static final String CONFIG_SESSION_INFO = "session_info";
 
@@ -102,78 +105,78 @@ public class DBSessionSettings {
         Collections.unmodifiableMap(m_attributeValues);
 
     /**
-     * Default Constructor
+     * Constructs a {@link DBSessionSettings} object.
      */
     public DBSessionSettings() {
     }
 
     /**
-     * Get database type
+     * Gets the current {@linkplain DBType#getId() database type ID}.
      *
-     * @return the {@link DBType}'s name
+     * @return an ID of the {@link DBType}.
      */
     public String getDBType() {
         return m_dbType;
     }
 
     /**
-     * Set database type
+     * Sets the current {@linkplain DBType#getId() database type ID}.
      *
-     * @param dbType {@link DBType} name
+     * @param dbType the new database type ID
      */
     public void setDBType(final String dbType) {
         this.m_dbType = dbType;
     }
 
     /**
-     * Get database dialect
+     * Gets the current {@linkplain DBSQLDialect#getName() database dialect name}.
      *
-     * @return the database dialect name
+     * @return a name of the {@link DBSQLDialect}
      */
     public String getDialect() {
         return m_dialect;
     }
 
     /**
-     * Set database dialect
+     * Sets the current {@linkplain DBSQLDialect#getName() database dialect name}.
      *
-     * @param dialect the name of database dialect
+     * @param dialect the new database dialect name
      */
     public void setDialect(final String dialect) {
         m_dialect = dialect;
     }
 
     /**
-     * Get database driver
+     * Gets the current {@linkplain DBDriverDefinition#getName() database driver name}.
      *
-     * @return DB driver name
+     * @return a name of the current database driver
      */
     public String getDriver() {
         return m_driver;
     }
 
     /**
-     * Set database driver
+     * Sets the current {@linkplain DBDriverDefinition#getName() database driver name}.
      *
-     * @param driver DB driver name
+     * @param driver the new database driver name
      */
     public void setDriver(final String driver) {
         this.m_driver = driver;
     }
 
     /**
-     * Get database URL
+     * Gets the current database {@link URL}.
      *
-     * @return database {@link URL} as a String
+     * @return the database {@link URL} as a {@link String}
      */
     public String getDBUrl() {
         return m_dbUrl;
     }
 
     /**
-     * Set database URL
+     * Sets the current database {@link URL}.
      *
-     * @param dbUrl database {@link URL} as a String
+     * @param dbUrl the new database URL
      */
     public void setDBUrl(final String dbUrl) {
         this.m_dbUrl = dbUrl;
@@ -211,12 +214,8 @@ public class DBSessionSettings {
 
     //************************* Save, Validate & Load Settings *************************
 
-    /**
-     * Save settings into workspace
-     *
-     * @param settings the {@link ConfigWO} write only interface to store Node settings into workspace
-     */
-    public void saveSettingsTo(final ConfigWO settings) {
+    @Override
+    public void saveSettingsTo(final NodeSettingsWO settings) {
         final ConfigWO sessionInfoConfig = settings.addConfig(CONFIG_SESSION_INFO);
         sessionInfoConfig.addString(KEY_DB_TYPE, m_dbType);
         sessionInfoConfig.addString(KEY_DB_DIALECT, m_dialect);
@@ -225,14 +224,9 @@ public class DBSessionSettings {
         Attributes.saveAttributeValues(m_attributeValues, sessionInfoConfig.addConfig(CONFIG_ATTRIBUTES));
     }
 
-    /**
-     * Validate settings before loading to model
-     *
-     * @param nodeSettings the {@link NodeSettingsRO} read only interface to access Node settings
-     * @throws InvalidSettingsException will be thrown for invalid settings
-     */
-    public void validateSettings(final NodeSettingsRO nodeSettings) throws InvalidSettingsException {
-        final Config sessionInfoConfig = nodeSettings.getConfig(CONFIG_SESSION_INFO);
+    @Override
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        final Config sessionInfoConfig = settings.getConfig(CONFIG_SESSION_INFO);
         final DBSessionSettings sessionSettings = new DBSessionSettings();
         sessionSettings.setDBType(sessionInfoConfig.getString(KEY_DB_TYPE));
         sessionSettings.setDialect(sessionInfoConfig.getString(KEY_DB_DIALECT));
@@ -244,7 +238,7 @@ public class DBSessionSettings {
     /**
      * Validates these database session settings.
      *
-     * @throws InvalidSettingsException if the settings are invalid.
+     * @throws InvalidSettingsException if the database settings are invalid
      */
     public void validate() throws InvalidSettingsException {
         final String dbTypeId = StringUtils.stripToEmpty(m_dbType);
@@ -266,22 +260,13 @@ public class DBSessionSettings {
         }
 
         final String dbUrl = m_dbUrl;
-        if (StringUtils.isBlank(dbUrl) || !isValidateUrl(dbUrl)) {
+        if (StringUtils.isBlank(dbUrl)) {
             throw new InvalidSettingsException("Please enter a valid URL.");
         }
     }
 
-    private boolean isValidateUrl(final String dbUrl) {
-        return StringUtils.isNotBlank(dbUrl);
-    }
-
-    /**
-     * Load settings from workspace
-     *
-     * @param settings the {@link ConfigRO} read only interface to access Node settings
-     * @throws InvalidSettingsException will be thrown for invalid settings
-     */
-    public void loadSettingsFrom(final ConfigRO settings) throws InvalidSettingsException {
+    @Override
+    public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         final Config sessionInfoConfig = settings.getConfig(CONFIG_SESSION_INFO);
         m_dbType = sessionInfoConfig.getString(KEY_DB_TYPE);
         m_dialect = sessionInfoConfig.getString(KEY_DB_DIALECT);

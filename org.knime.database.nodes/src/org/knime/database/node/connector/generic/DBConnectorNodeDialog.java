@@ -48,36 +48,31 @@
  */
 package org.knime.database.node.connector.generic;
 
+import static org.knime.database.node.connector.DBConnectorUIHelper.findComboBoxModelItem;
+import static org.knime.database.node.connector.DBConnectorUIHelper.getDBDialects;
+import static org.knime.database.node.connector.DBConnectorUIHelper.getDBDrivers;
+import static org.knime.database.node.connector.DBConnectorUIHelper.getDBTypes;
+import static org.knime.database.node.connector.DBConnectorUIHelper.getDefaultDialect;
+import static org.knime.database.node.connector.DBConnectorUIHelper.selectFirstItem;
 import static org.knime.database.node.util.SwingHelper.actionListener;
 
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.ListIterator;
-import java.util.Map;
 import java.util.Optional;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
-import javax.swing.ComboBoxModel;
 import javax.swing.DefaultComboBoxModel;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -87,31 +82,19 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.Authe
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.StringHistory;
 import org.knime.database.DBType;
-import org.knime.database.agent.DBAgentFactory;
-import org.knime.database.agent.DBAgentRegistry;
-import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.impl.DBConnectionManager;
-import org.knime.database.dialect.DBSQLDialectFactory;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.node.component.attribute.AttributeCollectionBinding;
-import org.knime.database.node.component.attribute.AttributeTablePanel;
-import org.knime.database.node.component.attribute.DisplayedAttributeRepository;
-import org.knime.database.node.connector.generic.domain.DBDialectUI;
-import org.knime.database.node.connector.generic.domain.DBDriverUI;
-import org.knime.database.node.connector.generic.domain.DBTypeUI;
+import org.knime.database.node.connector.AbstractDBConnectorNodeDialog;
+import org.knime.database.node.connector.DBSessionSettings;
+import org.knime.database.node.connector.DriverComboBoxToolTipRenderer;
+import org.knime.database.node.connector.domain.DBDialectUI;
+import org.knime.database.node.connector.domain.DBDriverUI;
+import org.knime.database.node.connector.domain.DBTypeUI;
 
 /**
- * DBConnector node's dialog class
+ * A dialog for the {@code DBConnector} node.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
-public class DBConnectorNodeDialog extends NodeDialogPane {
-
-    private static final String TAB_CONNECTION_SETTINGS = "Connection Settings";
-
-    private static final String TAB_JDBC_PARAMETERS = "JDBC Parameters";
-
-    private static final String TAB_ADVANCED = "Advanced";
+class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBSessionSettings> {
 
     private static final Insets PANEL_INSET = new Insets(0, 0, 4, 0);
 
@@ -119,16 +102,15 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     private static final Insets FIELD_INSET = new Insets(0, 0, 5, 0);
 
-    private static final String ID_JDBC_PROPERTIES_ATTRIBUTE = DBConnectionManager.ATTRIBUTE_JDBC_PROPERTIES.getId();
-
-    private static final Predicate<Attribute<?>> PREDICATE_JDBC_PROPERTIES_ATTRIBUTE =
-        attribute -> attribute != null && ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId());
-
-    private static final Predicate<Attribute<?>> PREDICATE_NOT_JDBC_PROPERTIES_ATTRIBUTE =
-        PREDICATE_JDBC_PROPERTIES_ATTRIBUTE.negate();
-
     /** Keeps the history of all database URLs. */
     private static final StringHistory DATABASE_URLS = StringHistory.getInstance("db_connector_urls");
+
+    private final SettingsModelAuthentication m_modelAuthentication =
+        new SettingsModelAuthentication(DBConnectorNodeModel.CONFIG_AUTHENTICATION, AuthenticationType.NONE);
+
+    private final DialogComponentAuthentication m_componentAuthentication =
+        new DialogComponentAuthentication(m_modelAuthentication, "Authentication", AuthenticationType.NONE,
+            AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS);
 
     private final JComboBox<DBTypeUI> m_dbType = new JComboBox<>();
 
@@ -138,60 +120,47 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     private final JComboBox<String> m_dbUrl = new JComboBox<>();
 
-    private final SettingsModelAuthentication m_modelAuthentication =
-        new SettingsModelAuthentication(DBConnectorNodeModel.CONFIG_AUTHENTICATION, AuthenticationType.NONE);
-
-    private DialogComponentAuthentication m_componentAuthentication =
-        new DialogComponentAuthentication(m_modelAuthentication, "Authentication", AuthenticationType.NONE,
-            AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS);
-
-    private final AttributeTablePanel m_jdbcParametersPanel;
-
-    private final AttributeTablePanel m_advancedPanel;
-
-    private final DBSessionSettings m_sessionSettings = new DBSessionSettings();
-
-    private final DisplayedAttributeRepository m_attributeRepository = new DisplayedAttributeRepository();
-
-    private final AttributeCollectionBinding<Map<Class<?>, DBAgentFactory>> m_agentAttributesBinding;
-
-    private final AttributeCollectionBinding<DBSQLDialectFactory> m_dialectAttributesBinding;
-
-    private final AttributeCollectionBinding<DBDriverWrapper> m_driverAttributesBinding;
-
     /**
-     * Default Constructor
+     * Creates a {@link DBConnectorNodeDialog} object.
      */
-    public DBConnectorNodeDialog() {
+    DBConnectorNodeDialog() {
+        super(new DBSessionSettings());
+
         m_driver.setRenderer(new DriverComboBoxToolTipRenderer());
 
-        addTab(TAB_CONNECTION_SETTINGS, createConnectionSettingsTab());
-        m_agentAttributesBinding = m_attributeRepository.bind(this::getAgentFactories,
-            factories -> factories == null ? null
-                : factories.entrySet().stream().map(entry -> entry.getValue().getAttributes(entry.getKey()))
-                    .collect(Collectors.toCollection(() -> new ArrayList<>(factories.size()))));
-        m_dialectAttributesBinding = m_attributeRepository.bind(this::getSelectedDialect,
-            factory -> factory == null ? null : Collections.singleton(factory.getAttributes()));
-        m_driverAttributesBinding = m_attributeRepository.bind(this::getSelectedDriver,
-            driver -> driver == null ? null : Collections.singleton(driver.getAttributes()));
-        m_jdbcParametersPanel = createJdbcParametersPanel();
-        addTab(TAB_JDBC_PARAMETERS, m_jdbcParametersPanel);
-        m_advancedPanel = createAdvancedPanel();
-        addTab(TAB_ADVANCED, m_advancedPanel);
+        initialize();
+
         registerConnectionTabListeners();
+    }
+
+    @Override
+    protected DBTypeUI getDBType() {
+        return (DBTypeUI)m_dbType.getSelectedItem();
+    }
+
+    @Override
+    protected DBDialectUI getDialect() {
+        return (DBDialectUI)m_dialect.getSelectedItem();
+    }
+
+    @Override
+    protected DBDriverUI getDriver() {
+        return (DBDriverUI)m_driver.getSelectedItem();
     }
 
     //********************** Connection Settings Tab **********************
 
-    private JPanel createConnectionSettingsTab() {
+    @Override
+    protected JPanel createConnectionSettingsTab() {
         final JPanel panel = new JPanel(new GridBagLayout());
         final GridBagConstraints gbc = new GridBagConstraints();
+        // first line
         gbc.gridy = 0;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = PANEL_INSET;
         panel.add(createConnectionPanel(), gbc);
-
+        // second line
         gbc.gridy++;
         gbc.anchor = GridBagConstraints.LINE_START;
         gbc.fill = GridBagConstraints.NONE;
@@ -202,6 +171,8 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     private JPanel createConnectionPanel() {
         final JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Connection "));
+
         final GridBagConstraints gbc = new GridBagConstraints();
         gbc.anchor = GridBagConstraints.LINE_START;
         // line: DB Type
@@ -267,77 +238,42 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
         m_dbUrl.setEditable(true);
         panel.add(m_dbUrl, gbc);
 
-        panel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Connection "));
-
         return panel;
-    }
-
-    //********************** JDBC Parameters Tab **********************
-
-    private AttributeTablePanel createJdbcParametersPanel() {
-        return new AttributeTablePanel(PREDICATE_JDBC_PROPERTIES_ATTRIBUTE, m_driverAttributesBinding);
-    }
-
-    //********************** Advanced Tab **********************
-
-    private AttributeTablePanel createAdvancedPanel() {
-        return new AttributeTablePanel(PREDICATE_NOT_JDBC_PROPERTIES_ATTRIBUTE, m_agentAttributesBinding,
-            m_dialectAttributesBinding, m_driverAttributesBinding);
-    }
-
-    private Map<Class<?>, DBAgentFactory> getAgentFactories() {
-        final DBTypeUI dbTypeUI = (DBTypeUI)m_dbType.getSelectedItem();
-        return dbTypeUI == null ? null : DBAgentRegistry.getInstance().getFactories(dbTypeUI.getDbType());
-    }
-
-    private DBDriverWrapper getSelectedDriver() {
-        final DBDriverUI driverUI = (DBDriverUI)m_driver.getSelectedItem();
-        return driverUI == null ? null : driverUI.getDriver();
-    }
-
-    private DBSQLDialectFactory getSelectedDialect() {
-        final DBDialectUI dialectUI = (DBDialectUI)m_dialect.getSelectedItem();
-        return dialectUI == null ? null : dialectUI.getDialectFactory();
     }
 
     //********************** Action Listeners **********************
 
     private void registerConnectionTabListeners() {
+
         m_dbType.addActionListener(event -> {
-            final DBTypeUI dbTypeUI = (DBTypeUI)m_dbType.getSelectedItem();
-            refreshDBDialects(dbTypeUI);
-            refreshDriverNames(dbTypeUI);
-            m_agentAttributesBinding.update();
+            final DBTypeUI dbTypeUI = getDBType();
+            refreshDialects(dbTypeUI);
+            refreshDrivers(dbTypeUI);
+            updateAgentAttributesBinding();
         });
 
-        m_dialect.addActionListener(actionListener(m_dialectAttributesBinding::update));
+        m_dialect.addActionListener(actionListener(this::updateDialectAttributesBinding));
 
         m_driver.addActionListener(event -> {
             final DBDriverUI driverUI = (DBDriverUI)m_driver.getSelectedItem();
             m_driver.setToolTipText(driverUI.getToolTip());
             refreshDBUrls(driverUI);
-            m_driverAttributesBinding.update();
+            updateDriverAttributesBinding();
         });
     }
 
     private void refreshDBTypes() {
-        m_dbType.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBTypes()));
+        m_dbType.setModel(new DefaultComboBoxModel<>(getDBTypes()));
     }
 
-    private void refreshDBDialects(final DBTypeUI dbTypeUI) {
-        m_dialect.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBDialects(dbTypeUI)));
-        m_dialect.setSelectedItem(DBConnectorUIHelper.getDefaultDialect(dbTypeUI));
+    private void refreshDialects(final DBTypeUI dbTypeUI) {
+        m_dialect.setModel(new DefaultComboBoxModel<>(getDBDialects(dbTypeUI)));
+        m_dialect.setSelectedItem(getDefaultDialect(dbTypeUI));
     }
 
-    private void refreshDriverNames(final DBTypeUI dbTypeUI) {
-        m_driver.setModel(new DefaultComboBoxModel<>(DBConnectorUIHelper.getDBDrivers(dbTypeUI)));
+    private void refreshDrivers(final DBTypeUI dbTypeUI) {
+        m_driver.setModel(new DefaultComboBoxModel<>(getDBDrivers(dbTypeUI)));
         selectFirstItem(m_driver);
-    }
-
-    private <T> void selectFirstItem(final JComboBox<T> comboBox) {
-        if (comboBox.getModel().getSize() > 0) {
-            comboBox.setSelectedIndex(0);
-        }
     }
 
     private void refreshDBUrls(final DBDriverUI driverUI) {
@@ -354,115 +290,64 @@ public class DBConnectorNodeDialog extends NodeDialogPane {
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        final DBTypeUI dbTypeUI = (DBTypeUI)m_dbType.getSelectedItem();
-        m_sessionSettings.setDBType(dbTypeUI != null ? dbTypeUI.getId() : null);
+        final String url = (String)m_dbUrl.getEditor().getItem();
+        getSettings().setDBUrl(url);
+        DATABASE_URLS.add(url);
 
-        final DBDialectUI dbDialectUI = (DBDialectUI)m_dialect.getSelectedItem();
-        m_sessionSettings.setDialect(dbDialectUI != null ? dbDialectUI.getName() : null);
-
-        final DBDriverUI driverUI = (DBDriverUI)m_driver.getSelectedItem();
-        m_sessionSettings.setDriver(driverUI != null ? driverUI.getName() : null);
-
-        final String dbUrl = (String)m_dbUrl.getEditor().getItem();
-        m_sessionSettings.setDBUrl(dbUrl);
-        DATABASE_URLS.add(dbUrl);
-
-        // Non-short-circuiting.
-        if (!m_jdbcParametersPanel.stopTableCellEditing() | !m_advancedPanel.stopTableCellEditing()) {
-            // The panels may throw a more specific exception.
-            m_jdbcParametersPanel.validateValues();
-            m_advancedPanel.validateValues();
-            throw new InvalidSettingsException("Not all attribute values are valid.");
-        }
-        m_sessionSettings.transferAttributeValuesIn(m_attributeRepository.getAllAttributes());
-
-        m_sessionSettings.saveSettingsTo(settings);
         m_componentAuthentication.saveSettingsTo(settings);
+
+        super.saveSettingsTo(settings);
     }
 
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        try {
-            m_sessionSettings.loadSettingsFrom(settings);
 
-            refreshDBTypes();
+        refreshDBTypes();
 
-            // DB Types
-            final String dbTypeId = m_sessionSettings.getDBType();
-            final Optional<DBTypeUI> dbType =
-                findComboBoxModelItem(m_dbType.getModel(), item -> item.getId().equals(dbTypeId));
-            if (dbType.isPresent()) {
-                m_dbType.setSelectedItem(dbType.get());
-            } else {
-                m_dbType.setSelectedItem(new DBTypeUI(DBType.DEFAULT));
-            }
+        super.loadSettingsFrom(settings, specs);
 
-            // SQL Dialects
-            final String dialectName = m_sessionSettings.getDialect();
-            final Optional<DBDialectUI> dialect =
-                findComboBoxModelItem(m_dialect.getModel(), item -> item.getName().equals(dialectName));
-            if (dialect.isPresent()) {
-                m_dialect.setSelectedItem(dialect.get());
-            } else {
-                final DBTypeUI currentDbType = (DBTypeUI)m_dbType.getSelectedItem();
-                final DBDialectUI defaultDialect = DBConnectorUIHelper.getDefaultDialect(currentDbType);
-                m_dialect.setSelectedItem(defaultDialect);
-            }
-
-            // Drivers
-            final String driverName = m_sessionSettings.getDriver();
-            final Optional<DBDriverUI> driver =
-                findComboBoxModelItem(m_driver.getModel(), item -> item.getName().equals(driverName));
-            if (driver.isPresent()) {
-                m_driver.setSelectedItem(driver.get());
-            } else {
-                selectFirstItem(m_driver);
-            }
-
-            // DB URLs
-            final String dbUrl = m_sessionSettings.getDBUrl();
-            if (StringUtils.isNotBlank(dbUrl)) {
-                DATABASE_URLS.add(dbUrl);
-                m_dbUrl.setModel(new DefaultComboBoxModel<>(DATABASE_URLS.getHistory()));
-                m_dbUrl.setSelectedItem(dbUrl);
-            }
-
-            // Attributes
-            m_attributeRepository.refreshBindings();
-            final Collection<Attribute<?>> attributes = m_attributeRepository.getAllAttributes();
-            if (!attributes.isEmpty()) {
-                m_sessionSettings.transferAttributeValuesOut(attributes);
-            }
-        } catch (InvalidSettingsException e) {
-            throw new NotConfigurableException("Can't load settings", e);
+        // DB Types
+        final String dbTypeId = getSettings().getDBType();
+        final Optional<DBTypeUI> dbType =
+            findComboBoxModelItem(m_dbType.getModel(), item -> item.getId().equals(dbTypeId));
+        if (dbType.isPresent()) {
+            m_dbType.setSelectedItem(dbType.get());
+        } else {
+            m_dbType.setSelectedItem(new DBTypeUI(DBType.DEFAULT));
         }
+
+        // SQL Dialects
+        final String dialectName = getSettings().getDialect();
+        final Optional<DBDialectUI> dialect =
+            findComboBoxModelItem(m_dialect.getModel(), item -> item.getName().equals(dialectName));
+        if (dialect.isPresent()) {
+            m_dialect.setSelectedItem(dialect.get());
+        } else {
+            final DBTypeUI currentDbType = getDBType();
+            final DBDialectUI defaultDialect = getDefaultDialect(currentDbType);
+            m_dialect.setSelectedItem(defaultDialect);
+        }
+
+        // Drivers
+        final String driverName = getSettings().getDriver();
+        final Optional<DBDriverUI> driver =
+            findComboBoxModelItem(m_driver.getModel(), item -> item.getName().equals(driverName));
+        if (driver.isPresent()) {
+            m_driver.setSelectedItem(driver.get());
+        } else {
+            selectFirstItem(m_driver);
+        }
+
+        // DB URLs
+        final String url = getSettings().getDBUrl();
+        if (StringUtils.isNotBlank(url)) {
+            DATABASE_URLS.add(url);
+            m_dbUrl.setModel(new DefaultComboBoxModel<>(DATABASE_URLS.getHistory()));
+            m_dbUrl.setSelectedItem(url);
+        }
+
         m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
-    }
-
-    private <T> Optional<T> findComboBoxModelItem(final ComboBoxModel<T> model, final Predicate<T> predicate) {
-        for (int size = model.getSize(), i = 0; i < size; i++) {
-            T item = model.getElementAt(i);
-            if (predicate.test(item)) {
-                return Optional.of(item);
-            }
-        }
-        return Optional.empty();
-    }
-
-    private static class DriverComboBoxToolTipRenderer extends DefaultListCellRenderer {
-        private static final long serialVersionUID = 5699487709314040491L;
-
-        @Override
-        public Component getListCellRendererComponent(final JList<?> list, final Object value, final int index,
-            final boolean isSelected, final boolean cellHasFocus) {
-            final Component comp = super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-            if (value != null && index > -1 && isSelected) {
-                final DBDriverUI driver = (DBDriverUI)value;
-                list.setToolTipText(driver.getToolTip());
-            }
-            return comp;
-        }
     }
 
 }

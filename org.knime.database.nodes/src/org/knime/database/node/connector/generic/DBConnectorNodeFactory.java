@@ -53,48 +53,32 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
 
 /**
+ * A node factory for the {@code DBConnector} node.
  *
- * DBConnector node's factory
- *
- * @author Tobias
+ * @author Tobias Koetter, KNIME
  */
 public class DBConnectorNodeFactory extends NodeFactory<DBConnectorNodeModel> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBConnectorNodeModel createNodeModel() {
         return new DBConnectorNodeModel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBConnectorNodeModel> createNodeView(final int viewIndex, final DBConnectorNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected NodeDialogPane createNodeDialogPane() {
         return new DBConnectorNodeDialog();

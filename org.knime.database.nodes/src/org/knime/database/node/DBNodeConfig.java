@@ -62,6 +62,16 @@ import org.knime.core.node.NodeSettingsWO;
 public interface DBNodeConfig {
 
     /**
+     * Saves dialog settings into the {@link NodeSettings}.
+     *
+     * @param settings the {@link NodeSettings} object
+     * @throws InvalidSettingsException if settings are not valid
+     */
+    default void saveDialogSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+        saveSettingsTo(settings);
+    }
+
+    /**
      * Saves settings into the {@link NodeSettings}.
      *
      * @param settings the {@link NodeSettings} object

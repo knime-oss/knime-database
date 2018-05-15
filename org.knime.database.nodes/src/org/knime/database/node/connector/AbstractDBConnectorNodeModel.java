@@ -46,44 +46,86 @@
  * History
  *   Oct 9, 2017 (Tobias): created
  */
-package org.knime.database.node;
+package org.knime.database.node.connector;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.Objects;
+import java.util.Optional;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
+import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
+import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.DBSessionInternalsSerializer;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DBSessionCache;
+import org.knime.database.session.impl.DefaultDBSessionInformation;
 
 /**
- * Abstract class that all database connector nodes should implement.
+ * Abstract class that all database connector node models should implement.
+ *
+ * @param <S> the type of a model settings object for the inherited database connector node.
  *
  * @author Tobias Koetter
+ * @author Viktor Buria
  */
-public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
+public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> extends DBNodeModel {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBConnectorNodeModel.class);
 
     private static final DBSessionID DUMMY_SESSION_ID = new DBSessionID();
 
     private static final DBSessionInternalsSerializer DB_SESSION_SERIALIZER = new DBSessionInternalsSerializer();
 
+    private final S m_settings;
+
     private DBSessionInformation m_sessionInfo;
 
     /**
-     * Constructs an {@link AbstractDBConnectorNodeModel}. Available for subclasses.
+     * Creates {@linkplain DBConnectionParameters connection parameters} for a given {@link DBSessionSettings}.
+     *
+     * @param sessionSettings the {@link DBSessionSettings} with data for the connection parameters to create
+     * @return the newly created {@link DBConnectionParameters} object
      */
-    protected AbstractDBConnectorNodeModel() {
+    protected abstract DBConnectionParameters createConnectionParameters(S sessionSettings);
+
+    /**
+     * Constructs an {@link AbstractDBConnectorNodeModel}.
+     *
+     * @param settings the model settings
+     */
+    protected AbstractDBConnectorNodeModel(final S settings) {
         super(new PortType[]{}, new PortType[]{DBSessionPortObject.TYPE});
+        m_settings = settings;
+    }
+
+    /**
+     * Gets the model settings.
+     *
+     * @return a subclass of the {@link DBSessionSettings}
+     */
+    protected S getSettings() {
+        return m_settings;
     }
 
     /**
@@ -93,7 +135,53 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
      * @throws InvalidSettingsException if {@link DBSessionInformation} creation is not possible because of invalid
      *             settings.
      */
-    protected abstract DBSessionInformation createSessionInfo() throws InvalidSettingsException;
+    private DBSessionInformation createSessionInfo() throws InvalidSettingsException {
+        m_settings.validate();
+
+        final DBSessionID sessionID = new DBSessionID();
+        final String dbTypeId = StringUtils.stripToEmpty(m_settings.getDBType());
+        final Optional<DBType> optionalDBType = DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId);
+        if (!optionalDBType.isPresent()) {
+            LOGGER.warnWithFormat("The database type \"%s\" is invalid or not registered. Default is used instead.",
+                dbTypeId);
+        }
+        final DBType dbType = optionalDBType.orElse(DBType.DEFAULT);
+
+        final String settingsDialect = m_settings.getDialect();
+        final Optional<DBSQLDialectFactory> dialectFactory =
+            DBSQLDialectRegistry.getInstance().getFactory(dbType, settingsDialect);
+        final String dialectName;
+        if (dialectFactory.isPresent()) {
+            dialectName = dialectFactory.get().getName();
+        } else {
+            dialectName = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getName();
+            if (StringUtils.isNotEmpty(settingsDialect)) {
+                setWarningMessage("The selected SQL dialect could not be found and the default is used instead.");
+                LOGGER.warnWithFormat(
+                    "The selected SQL dialect [%s] could not be found and the default [%s] is used instead.",
+                    settingsDialect, dialectName);
+            }
+        }
+
+        final String sessionsDriver = m_settings.getDriver();
+        final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
+        final DBDriverWrapper driver = driverRegistry.getDriver(sessionsDriver).orElseGet(() -> {
+            final DBDriverWrapper substitute = driverRegistry.getLatestDriver(dbType);
+            if (StringUtils.isNotEmpty(sessionsDriver)) {
+                setWarningMessage("The selected driver could not be found and the latest "
+                    + "for the chosen database type is used instead.");
+                // TODO: There seems to be a logic error here. Is it not possible to have no driver at all, anymore?
+                LOGGER.warnWithFormat(
+                    "The selected driver [%s] could not be found and the latest [%s] is used instead.", sessionsDriver,
+                    substitute.getDriverDefinition().getName());
+            }
+            return substitute;
+        });
+
+        final DBConnectionParameters connectionParameters = createConnectionParameters(m_settings);
+        return new DefaultDBSessionInformation(dbType, dialectName, sessionID, driver.getDriverDefinition(),
+            connectionParameters, m_settings.getAttributeValues());
+    }
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
@@ -112,6 +200,21 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
     @Override
     protected final void resetInternal() {
         destroySession();
+    }
+
+    @Override
+    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
+        m_settings.saveSettingsTo(settings);
+    }
+
+    @Override
+    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        m_settings.validateSettings(settings);
+    }
+
+    @Override
+    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        m_settings.loadValidatedSettingsFrom(settings);
     }
 
     @Override
@@ -139,7 +242,7 @@ public abstract class AbstractDBConnectorNodeModel extends DBNodeModel {
      *
      * @return the {@link DBSessionID} that identifies the registered session.
      */
-    protected DBSessionID registerSession() {
+    private DBSessionID registerSession() {
         Objects.requireNonNull(m_sessionInfo, "m_sessionInfo must not be null");
         final DBSession session = DBSessionCache.getInstance().getOrCreate(m_sessionInfo);
         session.validate();

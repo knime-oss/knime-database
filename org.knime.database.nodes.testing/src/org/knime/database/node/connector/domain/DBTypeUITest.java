@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node.connector.generic.domain;
+package org.knime.database.node.connector.domain;
 
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;

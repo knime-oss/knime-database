@@ -46,7 +46,7 @@
  * History
  *   Nov 11, 2017 (viktor): created
  */
-package org.knime.database.node.connector.generic.domain;
+package org.knime.database.node.connector.domain;
 
 import java.util.Collections;
 import java.util.List;
@@ -59,9 +59,9 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.URLTemplate;
 
 /**
- * Represent a driver information for the DBConnectore's node dialog
+ * A database driver representation for the {@code DBConnector} node dialog.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 public class DBDriverUI implements Comparable<DBDriverUI> {
 
@@ -74,9 +74,9 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
     private final String m_toolTip;
 
     /**
-     * Constructor
+     * Constructs the {@link DBDriverUI} object.
      *
-     * @param driver the {@link DBDriverWrapper}
+     * @param driver the {@linkplain DBDriverWrapper driver wrapper}
      */
     public DBDriverUI(final DBDriverWrapper driver) {
         Objects.requireNonNull(driver, "driver must not be null");
@@ -99,36 +99,36 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
     }
 
     /**
-     * Gets the {@link DBDriverWrapper} this {@link DBDriverUI} represents.
+     * Gets the underlying {@link DBDriverWrapper} object.
      *
-     * @return a {@link DBDriverWrapper} object.
+     * @return the database {@linkplain DBDriverWrapper driver}
      */
     public DBDriverWrapper getDriver() {
         return m_driver;
     }
 
     /**
-     * Get driver name
+     * Gets the driver name.
      *
-     * @return driver name
+     * @return the name of driver
      */
     public String getName() {
         return m_name;
     }
 
     /**
-     * Get driver hint
+     * Gets a tool tip message for the given driver.
      *
-     * @return driver hint string
+     * @return the tool tip message
      */
     public String getToolTip() {
         return m_toolTip;
     }
 
     /**
-     * Get driver's URL template
+     * Gets an URL templates for the given.
      *
-     * @return URL template as string
+     * @return the driver URL templates
      */
     public List<String> getUrlTemplates() {
         return m_urlTemplates;
@@ -169,9 +169,6 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int compareTo(final DBDriverUI object) {
         return m_name.compareTo(object.getName());

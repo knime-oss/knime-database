@@ -7,5 +7,26 @@
             TestcaseCollector="org.knime.database.node.DatabaseNodesTestcaseCollector">
       </TestcaseCollector>
    </extension>
+   <extension
+         point="org.knime.testing.TestrunJanitor">
+      <TestrunJanitor
+            class="org.knime.database.node.testing.framework.janitor.H2DatabaseJanitor">
+      </TestrunJanitor>
+      <TestrunJanitor
+            class="org.knime.database.node.testing.framework.janitor.PostgreSQLDatabaseJanitor">
+      </TestrunJanitor>
+      <TestrunJanitor
+            class="org.knime.database.node.testing.framework.janitor.OracleDatabaseJanitor">
+      </TestrunJanitor>
+      <TestrunJanitor
+            class="org.knime.database.node.testing.framework.janitor.SQLiteDatabaseJanitor">
+      </TestrunJanitor>
+      <TestrunJanitor
+            class="org.knime.database.node.testing.framework.janitor.SQLServerDatabaseJanitor">
+      </TestrunJanitor>
+      <TestrunJanitor
+            class="org.knime.database.node.testing.framework.janitor.MySqlDatabaseJanitor">
+      </TestrunJanitor>
+   </extension>
 
 </fragment>

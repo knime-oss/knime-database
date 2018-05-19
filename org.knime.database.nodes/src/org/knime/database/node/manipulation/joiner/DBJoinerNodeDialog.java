@@ -76,8 +76,8 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.ColumnPairsSelectionPanel;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
 import org.knime.database.agent.joiner.DuplicateHandling;
+import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.agent.joiner.TableIdentifier;
-import org.knime.database.node.manipulation.joiner.mode.JoinMode;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -90,7 +90,7 @@ final class DBJoinerNodeDialog extends NodeDialogPane {
     private final DBJoinerConfig m_config = new DBJoinerConfig();
 
     private final DialogComponentStringSelection m_joinMode =
-        new DialogComponentStringSelection(m_config.getJoinMode(), "Join mode  ", JoinMode.getTexts());
+        new DialogComponentStringSelection(m_config.getJoinMode(), "Join mode  ", JoinType.getLabels());
 
     private final JRadioButton m_dontExecute = new JRadioButton("Don't execute");
 

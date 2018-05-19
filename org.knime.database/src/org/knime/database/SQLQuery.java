@@ -52,7 +52,7 @@ package org.knime.database;
  * Class that implement {@code SQLStatement}. It used for SELECT statement.
  *
  * @see SQLCommand
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public class SQLQuery implements SQLStatement {
 
@@ -85,6 +85,5 @@ public class SQLQuery implements SQLStatement {
     public String toString() {
         return m_query;
     }
-
 
 }

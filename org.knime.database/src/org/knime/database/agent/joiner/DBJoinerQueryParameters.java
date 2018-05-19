@@ -49,6 +49,7 @@
 package org.knime.database.agent.joiner;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.knime.database.SQLQuery;
 
@@ -65,7 +66,7 @@ public class DBJoinerQueryParameters {
 
     private final boolean m_matchAllJoinOnColumns;
 
-    private final String m_joinKeyword;
+    private final JoinType m_joinType;
 
     private final Map<String, String> m_leftColumnMapping;
 
@@ -81,7 +82,7 @@ public class DBJoinerQueryParameters {
      * @param leftQuery the query that represent the left table in the join statement
      * @param rightQuery the query that represent the right table in the join statement
      * @param matchAllJoinOnColumns {@code true} if all join on columns should match
-     * @param joinKeyword the join keyword for join statement generation
+     * @param joinType the join type for the join statement generation
      * @param leftColumnMapping the column mapping for left columns. The keys represent the original column names. The
      *            values represents the expressions for the column names.
      * @param rightColumnMapping the column mapping for right columns. The keys represent the original column names.
@@ -90,13 +91,13 @@ public class DBJoinerQueryParameters {
      * @param rightJoinOnColumns the join on columns for the right table
      */
     public DBJoinerQueryParameters(final SQLQuery leftQuery, final SQLQuery rightQuery,
-        final boolean matchAllJoinOnColumns, final String joinKeyword, final Map<String, String> leftColumnMapping,
+        final boolean matchAllJoinOnColumns, final JoinType joinType, final Map<String, String> leftColumnMapping,
         final Map<String, String> rightColumnMapping, final String[] leftJoinOnColumns,
         final String[] rightJoinOnColumns) {
         m_leftQuery = leftQuery;
         m_rightQuery = rightQuery;
         m_matchAllJoinOnColumns = matchAllJoinOnColumns;
-        m_joinKeyword = joinKeyword;
+        m_joinType = Objects.requireNonNull(joinType, "joinType");
         m_leftColumnMapping = leftColumnMapping;
         m_rightColumnMapping = rightColumnMapping;
         m_leftJoinOnColumns = leftJoinOnColumns;
@@ -113,12 +114,12 @@ public class DBJoinerQueryParameters {
     }
 
     /**
-     * Gets the join keyword.
+     * Gets the join type.
      *
-     * @return the join keyword
+     * @return the join type
      */
-    public String getJoinKeyword() {
-        return m_joinKeyword;
+    public JoinType getJoinType() {
+        return m_joinType;
     }
 
     /**

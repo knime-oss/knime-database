@@ -102,5 +102,4 @@ public class DeleteParameters extends WriterParameters {
         return m_whereColumns;
     }
 
-
 }

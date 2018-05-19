@@ -54,8 +54,8 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.defaultnodesettings.SettingsModelStringArray;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
 import org.knime.database.agent.joiner.DuplicateHandling;
+import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.node.DBNodeConfig;
-import org.knime.database.node.manipulation.joiner.mode.JoinMode;
 
 /**
  * Configuration class for database joiner node.
@@ -68,7 +68,7 @@ public final class DBJoinerConfig implements DBNodeConfig {
 
     private final SettingsModelBoolean m_andCompositionModel = new SettingsModelBoolean("andComposition", true);
 
-    private final SettingsModelString m_joinMode = new SettingsModelString("joinMode", JoinMode.INNER_JOIN.name());
+    private final SettingsModelString m_joinMode = new SettingsModelString("joinMode", JoinType.INNER_JOIN.name());
 
     private SettingsModelStringArray m_leftJoinOnColumns =
         new SettingsModelStringArray("leftJoinOnColumns", new String[0]);

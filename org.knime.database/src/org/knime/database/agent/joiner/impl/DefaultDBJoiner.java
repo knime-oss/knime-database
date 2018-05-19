@@ -74,13 +74,9 @@ import org.knime.database.session.DBSession;
  *
  * @author Mor Kalla
  */
-//TODO AP-9126 revise this part the basic question for me it's only the statement generation, it could be solved with
-//new Joiner query generator one which is supports full join and one without full join
 public class DefaultDBJoiner implements DBJoiner {
 
     private final DBSQLDialect m_dialect;
-
-    private final DBSession m_session;
 
     /**
      * Constructor for DefaultDBJoiner.
@@ -89,7 +85,6 @@ public class DefaultDBJoiner implements DBJoiner {
      */
     public DefaultDBJoiner(final DBSession session) {
         m_dialect = session.getDialect();
-        m_session = session;
     }
 
     /**
@@ -104,42 +99,27 @@ public class DefaultDBJoiner implements DBJoiner {
     @Override
     public SQLQuery createJoinQuery(final DBJoinerQueryParameters queryParameters) {
 
-        if (isFullOuterJoin(queryParameters) && fullJoinNotSupported()) {
-            return new DBUnionFullJoiner(m_session).createJoinQuery(queryParameters);
-        } else {
+        final DefaultDBTable leftTempTable = new DefaultDBTable(m_dialect.getTempTableName());
+        final DefaultDBTable rightTempTable = new DefaultDBTable(m_dialect.getTempTableName());
 
-            final DefaultDBTable leftTempTable = new DefaultDBTable(m_dialect.getTempTableName());
-            final DefaultDBTable rightTempTable = new DefaultDBTable(m_dialect.getTempTableName());
+        final String columns = getAllColumns(leftTempTable, rightTempTable, queryParameters.getLeftColumnMapping(),
+            queryParameters.getRightColumnMapping());
 
-            final String columns = getAllColumns(leftTempTable, rightTempTable, queryParameters.getLeftColumnMapping(),
-                queryParameters.getRightColumnMapping());
+        final String delimitedLeftTable = m_dialect.delimitTable(leftTempTable);
+        final String delimitedRightTable = m_dialect.delimitTable(rightTempTable);
 
-            final String delimitedLeftTable = m_dialect.delimitTable(leftTempTable);
-            final String delimitedRightTable = m_dialect.delimitTable(rightTempTable);
+        final SQLPart selectClause = m_dialect.dataManipulation().selectColumns(columns);
 
-            final SQLPart selectClause = m_dialect.dataManipulation().selectColumns(columns);
+        final String columnConnection = queryParameters.isMatchAllJoinOnColumns() ? "AND" : "OR";
 
-            final String columnConnection = queryParameters.isMatchAllJoinOnColumns() ? "AND" : "OR";
+        DBJoinFromClauseParameters joinParameters =
+            new DBJoinFromClauseParameters(queryParameters.getLeftQuery(), queryParameters.getRightQuery(),
+                delimitedLeftTable, delimitedRightTable, queryParameters.getLeftJoinOnColumns(),
+                queryParameters.getRightJoinOnColumns(), queryParameters.getJoinType(), columnConnection);
 
-            DBJoinFromClauseParameters joinParameters =
-                new DBJoinFromClauseParameters(queryParameters.getLeftQuery(), queryParameters.getRightQuery(),
-                    delimitedLeftTable, delimitedRightTable, queryParameters.getLeftJoinOnColumns(),
-                    queryParameters.getRightJoinOnColumns(), queryParameters.getJoinKeyword(), columnConnection);
+        final SQLPart fromClause = m_dialect.dataManipulation().fromWithJoin(joinParameters);
 
-            final SQLPart fromClause = m_dialect.dataManipulation().fromWithJoin(joinParameters);
-
-            return new SQLQuery(selectClause + " " + fromClause);
-        }
-    }
-
-    private boolean fullJoinNotSupported() {
-        final String dbTypeId = m_session.getDBType().getId();
-        // FIXME (AP-9126): Move this branching logic into extension agents/attributes.
-        return "mysql".equals(dbTypeId) || "h2".equals(dbTypeId);
-    }
-
-    private boolean isFullOuterJoin(final DBJoinerQueryParameters queryParameters) {
-        return "FULL OUTER JOIN".equals(queryParameters.getJoinKeyword());
+        return new SQLQuery(selectClause + " " + fromClause);
     }
 
     /**
@@ -173,13 +153,13 @@ public class DefaultDBJoiner implements DBJoiner {
 
         final Map<String, String> leftMap = new LinkedHashMap<>();
         final Map<String, String> rightMap = new LinkedHashMap<>();
-        addColumns(TableIdentifier.TABLE_LEFT, leftSpec, leftMap, rightMap, parameters);
-        addColumns(TableIdentifier.TABLE_RIGHT, rightSpec, leftMap, rightMap, parameters);
+        addColumns(TableIdentifier.TABLE_LEFT, leftMap, rightMap, parameters);
+        addColumns(TableIdentifier.TABLE_RIGHT, leftMap, rightMap, parameters);
 
         return new Pair<>(leftMap, rightMap);
     }
 
-    private void addColumns(final TableIdentifier tableIdentifier, final DataTableSpec spec,
+    private static void addColumns(final TableIdentifier tableIdentifier,
         final Map<String, String> leftMap, final Map<String, String> rightMap,
         final DBJoinerColumnMappingParameters parameters) throws InvalidSettingsException {
 
@@ -194,7 +174,7 @@ public class DefaultDBJoiner implements DBJoiner {
         }
     }
 
-    private void storeNewName(final Map<String, String> leftMap, final Map<String, String> rightMap,
+    private static void storeNewName(final Map<String, String> leftMap, final Map<String, String> rightMap,
         final boolean isLeft, final String column, final String newName) {
         if (newName != null) {
             if (isLeft) {
@@ -205,7 +185,7 @@ public class DefaultDBJoiner implements DBJoiner {
         }
     }
 
-    private String uniqueColumnName(final String name, final Collection<String> leftNames,
+    private static String uniqueColumnName(final String name, final Collection<String> leftNames,
         final Collection<String> rightNames, final DBJoinerColumnMappingParameters parameters)
         throws InvalidSettingsException {
 
@@ -222,7 +202,7 @@ public class DefaultDBJoiner implements DBJoiner {
         return newName;
     }
 
-    private String handleDuplicateName(final String originalName, final int suffixNumber,
+    private static String handleDuplicateName(final String originalName, final int suffixNumber,
         final DBJoinerColumnMappingParameters parameters) throws InvalidSettingsException {
         switch (parameters.getDuplicateHandling()) {
             case FILTER:

@@ -42,7 +42,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.joiner.DuplicateHandling;
-import org.knime.database.node.manipulation.joiner.mode.JoinMode;
+import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
@@ -107,7 +107,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID"});
         addJoinOnColumns(settings, "rightJoinOnColumns", new String[]{"USER_ID"});
         setSettings(settings, false, true, true, "(*)", DuplicateHandling.APPEND_SUFFIX_AUTOMATIC.toString(),
-            JoinMode.INNER_JOIN.toString());
+            JoinType.INNER_JOIN.toString());
         SettingsHelper.addConfigForColumnSelection(settings, "leftColumns", new String[]{"USER_ID"},
             new String[]{"USER_NAME"});
         SettingsHelper.addConfigForColumnSelection(settings, "rightColumns", new String[]{"USER_ID"},
@@ -131,7 +131,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
         addJoinOnColumns(settings, "rightJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
         setSettings(settings, false, false, false, "(*)", DuplicateHandling.DO_NOT_EXECUTE.toString(),
-            JoinMode.INNER_JOIN.toString());
+            JoinType.INNER_JOIN.toString());
         SettingsHelper.addConfigForColumnSelection(settings, "leftColumns", new String[]{"USER_ID", "USER_NAME"},
             new String[]{});
         SettingsHelper.addConfigForColumnSelection(settings, "rightColumns", new String[]{"USER_ID"},
@@ -153,7 +153,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
         addJoinOnColumns(settings, "rightJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
         setSettings(settings, false, false, false, "(*)", DuplicateHandling.DO_NOT_EXECUTE.toString(),
-            JoinMode.INNER_JOIN.toString());
+            JoinType.INNER_JOIN.toString());
         SettingsHelper.addConfigForColumnSelection(settings, "leftColumns", new String[]{},
             new String[]{"USER_ID", "USER_NAME"});
         SettingsHelper.addConfigForColumnSelection(settings, "rightColumns", new String[]{},
@@ -175,7 +175,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
         addJoinOnColumns(settings, "rightJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
         setSettings(settings, true, true, false, "(*)", DuplicateHandling.DO_NOT_EXECUTE.toString(),
-            JoinMode.INNER_JOIN.toString());
+            JoinType.INNER_JOIN.toString());
         SettingsHelper.addConfigForColumnSelection(settings, "leftColumns", new String[]{"USER_ID", "USER_NAME"},
             new String[]{});
         SettingsHelper.addConfigForColumnSelection(settings, "rightColumns", new String[]{"USER_ID", "USER_NAME"},
@@ -232,18 +232,18 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
         assertThat(dbResult[3][2], equalTo(1));
     }
 
-    private void updateDialog(final NodeSettings settings) {
+    private static void updateDialog(final NodeSettings settings) {
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
         addJoinOnColumns(settings, "rightJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
         setSettings(settings, false, false, false, "(*)", DuplicateHandling.APPEND_SUFFIX.toString(),
-            JoinMode.INNER_JOIN.toString());
+            JoinType.INNER_JOIN.toString());
         SettingsHelper.addConfigForColumnSelection(settings, "leftColumns", new String[]{"USER_ID", "USER_NAME"},
             new String[]{});
         SettingsHelper.addConfigForColumnSelection(settings, "rightColumns", new String[]{"USER_ID"},
             new String[]{"USER_NAME"});
     }
 
-    private void setSettings(final NodeSettings settings, final boolean filterLeft, final boolean filterRight,
+    private static void setSettings(final NodeSettings settings, final boolean filterLeft, final boolean filterRight,
         final boolean andComposition, final String customSuffix, final String duplicateHandling,
         final String joinMode) {
         settings.addBoolean("filterLeftJoinOnColumns", filterLeft);
@@ -254,7 +254,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
         settings.addString("joinMode", joinMode);
     }
 
-    private void addJoinOnColumns(final NodeSettings settings, final String configId, final String[] columns) {
+    private static void addJoinOnColumns(final NodeSettings settings, final String configId, final String[] columns) {
         final Config config = settings.addConfig(configId);
         config.addEntry(new ConfigIntEntry("array-size", columns.length));
         for (int i = 0; i < columns.length; i++) {
@@ -262,11 +262,11 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
         }
     }
 
-    private DBDataPortObjectSpec getDataPortObjectSpec() {
+    private static DBDataPortObjectSpec getDataPortObjectSpec() {
         return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
     }
 
-    private DBDataObject getDBDataObject() {
+    private static DBDataObject getDBDataObject() {
         return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
             .with("USER_ID", IntCell.TYPE, JDBCType.INTEGER).with("USER_NAME", StringCell.TYPE, JDBCType.VARCHAR)
             .build();

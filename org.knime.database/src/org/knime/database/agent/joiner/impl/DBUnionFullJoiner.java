@@ -51,6 +51,7 @@ package org.knime.database.agent.joiner.impl;
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.joiner.DBJoinerQueryParameters;
+import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.dialect.DBJoinFromClauseParameters;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.DBSession;
@@ -73,6 +74,13 @@ public class DBUnionFullJoiner extends DefaultDBJoiner {
 
     @Override
     public SQLQuery createJoinQuery(final DBJoinerQueryParameters queryParameters) {
+        if (queryParameters.getJoinType() == JoinType.FULL_OUTER_JOIN) {
+            return createFullJoinQuery(queryParameters);
+        }
+        return super.createJoinQuery(queryParameters);
+    }
+
+    private SQLQuery createFullJoinQuery(final DBJoinerQueryParameters queryParameters) {
         final DefaultDBTable leftTempTable = new DefaultDBTable(getDialect().getTempTableName());
         final DefaultDBTable rightTempTable = new DefaultDBTable(getDialect().getTempTableName());
 
@@ -85,31 +93,31 @@ public class DBUnionFullJoiner extends DefaultDBJoiner {
         final SQLPart selectClause = getDialect().dataManipulation().selectColumns(columns);
 
         final SQLPart leftFromClause =
-            getFromClauseWithJoin(queryParameters, delimitedLeftTable, delimitedRightTable, "LEFT JOIN");
+            getFromClauseWithJoin(queryParameters, delimitedLeftTable, delimitedRightTable, JoinType.LEFT_OUTER_JOIN);
 
         final SQLPart rightFromClause =
-            getFromClauseWithJoin(queryParameters, delimitedLeftTable, delimitedRightTable, "RIGHT JOIN");
+            getFromClauseWithJoin(queryParameters, delimitedLeftTable, delimitedRightTable, JoinType.RIGHT_OUTER_JOIN);
 
         return new SQLQuery(selectClause + " " + leftFromClause + " UNION " + selectClause + rightFromClause);
     }
 
     private SQLPart getFromClauseWithJoin(final DBJoinerQueryParameters queryParameters,
-        final String delimitedLeftTable, final String delimitedRightTable, final String joinKeyword) {
+        final String delimitedLeftTable, final String delimitedRightTable, final JoinType joinType) {
         DBJoinFromClauseParameters joinParameters =
-            getParameters(queryParameters, delimitedLeftTable, delimitedRightTable, joinKeyword);
+            getParameters(queryParameters, delimitedLeftTable, delimitedRightTable, joinType);
 
         final SQLPart fromClause = getDialect().dataManipulation().fromWithJoin(joinParameters);
         return fromClause;
     }
 
     private DBJoinFromClauseParameters getParameters(final DBJoinerQueryParameters queryParameters,
-        final String delimitedLeftTable, final String delimitedRightTable, final String joinKeyword) {
+        final String delimitedLeftTable, final String delimitedRightTable, final JoinType joinType) {
 
-        final String columnConnection = queryParameters.isMatchAllJoinOnColumns() ? "AND" : "OR";
+        final String columnConnection = queryParameters.isMatchAllJoinOnColumns() ? " AND " : " OR ";
 
         return new DBJoinFromClauseParameters(queryParameters.getLeftQuery(), queryParameters.getRightQuery(),
             delimitedLeftTable, delimitedRightTable, queryParameters.getLeftJoinOnColumns(),
-            queryParameters.getRightJoinOnColumns(), joinKeyword, columnConnection);
+            queryParameters.getRightJoinOnColumns(), joinType, columnConnection);
     }
 
 }

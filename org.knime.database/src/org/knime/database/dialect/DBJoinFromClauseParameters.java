@@ -49,6 +49,7 @@
 package org.knime.database.dialect;
 
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.joiner.JoinType;
 
 /**
  * This class contains the parameters for {@code DBSQLDialect}'s from join function.
@@ -69,7 +70,7 @@ public class DBJoinFromClauseParameters {
 
     private final String[] m_rightJoinOnColumns;
 
-    private final String m_joinKeyword;
+    private final JoinType m_joinType;
 
     private final String m_joinOnColumnsConnection;
 
@@ -82,12 +83,12 @@ public class DBJoinFromClauseParameters {
      * @param rightTable the name of the right table
      * @param leftJoinOnColumns the join on columns for the left table
      * @param rightJoinOnColumns the join on columns for the right table
-     * @param joinKeyword the join keyword for join statement generation
+     * @param joinType the join type for join statement generation
      * @param joinOnColumnsConnection the join on column connections
      */
     public DBJoinFromClauseParameters(final SQLQuery leftQuery, final SQLQuery rightQuery, final String leftTable,
         final String rightTable, final String[] leftJoinOnColumns, final String[] rightJoinOnColumns,
-        final String joinKeyword, final String joinOnColumnsConnection) {
+        final JoinType joinType, final String joinOnColumnsConnection) {
         super();
         m_leftQuery = leftQuery;
         m_rightQuery = rightQuery;
@@ -95,7 +96,7 @@ public class DBJoinFromClauseParameters {
         m_rightTable = rightTable;
         m_leftJoinOnColumns = leftJoinOnColumns;
         m_rightJoinOnColumns = rightJoinOnColumns;
-        m_joinKeyword = joinKeyword;
+        m_joinType = joinType;
         m_joinOnColumnsConnection = joinOnColumnsConnection;
     }
 
@@ -154,12 +155,12 @@ public class DBJoinFromClauseParameters {
     }
 
     /**
-     * Gets the join keyword.
+     * Gets the join type.
      *
-     * @return the join keyword
+     * @return the join type
      */
-    public String getJoinKeyword() {
-        return m_joinKeyword;
+    public JoinType getJoinType() {
+        return m_joinType;
     }
 
     /**

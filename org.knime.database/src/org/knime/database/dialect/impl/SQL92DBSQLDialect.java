@@ -726,8 +726,8 @@ public class SQL92DBSQLDialect
         final StringBuilder queryBuilder =
             new StringBuilder("FROM (" + joinParameters.getLeftQuery().getQuery() + ") " + leftTable);
 
-        queryBuilder.append(" " + joinParameters.getJoinKeyword() + " (" + joinParameters.getRightQuery().getQuery()
-            + ") " + rightTable);
+        queryBuilder.append(" " + joinParameters.getJoinType().getSql() + " ("
+            + joinParameters.getRightQuery().getQuery() + ") " + rightTable);
 
         if (joinParameters.getLeftJoinOnColumns().length > 0) {
             final String joinPart = createJoinPart(joinParameters, leftTable, rightTable);

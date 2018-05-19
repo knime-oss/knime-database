@@ -20,6 +20,8 @@ package org.knime.database.extension.mysql;
 
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.joiner.DBJoiner;
+import org.knime.database.agent.joiner.impl.DBUnionFullJoiner;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
@@ -30,6 +32,7 @@ import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
  * @author Noemi Balassa
  */
 public class MySQLAgentFactory extends AbstractDBAgentFactory {
+
     /**
      * Constructs a {@link MySQLAgentFactory}.
      */
@@ -38,5 +41,7 @@ public class MySQLAgentFactory extends AbstractDBAgentFactory {
             final DBMetadataReader reader = parameters.getSession().getAgent(DBMetadataReader.class);
             return new DefaultDBMetadataProvider(executionMonitor -> new MySQLDBMetadata(reader, executionMonitor));
         });
+        putCreator(DBJoiner.class, parameters -> new DBUnionFullJoiner(parameters.getSession()));
     }
+
 }

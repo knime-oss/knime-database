@@ -46,11 +46,13 @@
  * History
  *   Mar 28, 2018 (Mor Kalla): created
  */
-package org.knime.database.node.manipulation.joiner.mode;
+package org.knime.database.agent.joiner;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
 
 /**
  * This enum holds all ways of joining two tables.
@@ -63,7 +65,7 @@ import java.util.stream.Collectors;
  *
  * @author Mor Kalla
  */
-public enum JoinMode {
+public enum JoinType {
 
         /**
          * Make an INNER JOIN.
@@ -85,49 +87,73 @@ public enum JoinMode {
          */
         FULL_OUTER_JOIN("Full Outer Join", "FULL OUTER JOIN");
 
-    private final String m_text;
+    private static final List<String> LABELS;
 
-    private final String m_keyword;
+    private static final Map<String, JoinType> LABEL_TO_INSTANCE_MAPPING;
 
-    JoinMode(final String text, final String keyword) {
-        m_text = text;
-        m_keyword = keyword;
+    static {
+        final JoinType[] values = JoinType.values();
+        final List<String> labels = new ArrayList<>(values.length);
+        final Map<String, JoinType> labelToInstanceMapping = new HashMap<>(values.length);
+        for (final JoinType type : values) {
+            final String label = type.m_label;
+            labels.add(label);
+            labelToInstanceMapping.put(label, type);
+        }
+        LABELS = Collections.unmodifiableList(labels);
+        LABEL_TO_INSTANCE_MAPPING = Collections.unmodifiableMap(labelToInstanceMapping);
+    }
+
+    /**
+     * Gets the {@link JoinType} by the given label or throws an {@link IllegalArgumentException} if it's not available.
+     *
+     * @param label the label of {@link JoinType}.
+     * @return a {@link JoinType} object.
+     * @throws IllegalArgumentException if the given label does not exist
+     */
+    public static JoinType forLabel(final String label) throws IllegalArgumentException {
+        final JoinType result = LABEL_TO_INSTANCE_MAPPING.get(label);
+        if (result == null) {
+            throw new IllegalArgumentException("Invalid JoinType label: " + label);
+        }
+        return result;
+    }
+
+    /**
+     * Gets the UI labels.
+     *
+     * @return the UI labels of the {@link JoinType} values.
+     */
+    public static List<String> getLabels() {
+        return LABELS;
+    }
+
+    private final String m_label;
+
+    private final String m_sql;
+
+    /**
+     * Constructs a {@link JoinType}.
+     *
+     * @param label the label of the join type.
+     * @param sql the SQL syntax of the join type.
+     */
+    JoinType(final String label, final String sql) {
+        m_label = label;
+        m_sql = sql;
     }
 
     @Override
     public String toString() {
-        return m_text;
+        return m_label;
     }
 
     /**
-     * Gets the SQL Keyword for query creation.
+     * Gets the SQL syntax for query creation.
      *
-     * @return the SQL keyword for this join mode
+     * @return the SQL syntax for this join type.
      */
-    public String getKeyword() {
-        return m_keyword;
-    }
-
-    /**
-     * Gets the {@code JoinMode} by the given text or throws and {@code IllegalArgumentException} if it's not available.
-     *
-     * @param text the text of {@link JoinMode}
-     * @return the {@link JoinMode} object by text
-     */
-    public static JoinMode getJoinModeByText(final String text) {
-        try {
-            return Arrays.stream(JoinMode.values()).filter(j -> j.toString().equals(text)).findFirst().get();
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Invalid JoinMode text (" + text + ")");
-        }
-    }
-
-    /**
-     * Gets the UI text values.
-     *
-     * @return the UI texts of {@link JoinMode} values
-     */
-    public static List<String> getTexts() {
-        return Arrays.stream(JoinMode.values()).map(JoinMode::toString).collect(Collectors.toList());
+    public String getSql() {
+        return m_sql;
     }
 }

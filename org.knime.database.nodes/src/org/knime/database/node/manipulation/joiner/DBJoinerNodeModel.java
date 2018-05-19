@@ -68,13 +68,13 @@ import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.DBJoinerColumnMappingParameters;
 import org.knime.database.agent.joiner.DBJoinerQueryParameters;
 import org.knime.database.agent.joiner.DuplicateHandling;
+import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.manipulation.joiner.mode.JoinMode;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionID;
 
 /**
  * Node model class for database joiner node.
@@ -82,6 +82,16 @@ import org.knime.database.session.DBSession;
  * @author Mor Kalla
  */
 final class DBJoinerNodeModel extends DBNodeModel {
+
+    private static void validateDatabaseConnections(final DBDataPortObjectSpec inSpecLeft,
+        final DBDataPortObjectSpec inSpecRight) throws InvalidSettingsException {
+
+        final DBSessionID leftSessionID = inSpecLeft.getSessionID();
+        final DBSessionID rightSessionID = inSpecRight.getSessionID();
+        if (!leftSessionID.equals(rightSessionID)) {
+            throw new InvalidSettingsException("Different database connections not supported");
+        }
+    }
 
     private DBJoinerConfig m_config = new DBJoinerConfig();
 
@@ -167,22 +177,6 @@ final class DBJoinerNodeModel extends DBNodeModel {
         return new DBDataPortObject(session.getID(), data);
     }
 
-    private void validateDatabaseConnections(final DBDataPortObjectSpec inSpecLeft,
-        final DBDataPortObjectSpec inSpecRight) throws InvalidSettingsException {
-
-        final DBConnectionParameters leftSession =
-            inSpecLeft.getDBSession().getSessionInformation().getConnectionParameters();
-        final DBConnectionParameters rightSession =
-            inSpecRight.getDBSession().getSessionInformation().getConnectionParameters();
-
-        if (!leftSession.getJdbcUrl().equals(rightSession.getJdbcUrl())) {
-            throw new InvalidSettingsException("Database URL is different");
-        }
-        if (leftSession.getUserName() != null && !leftSession.getUserName().equals(rightSession.getUserName())) {
-            throw new InvalidSettingsException("User is different");
-        }
-    }
-
     private DBJoinerColumnMappingParameters getColumnMapingParameters(final DataTableSpec leftSpec,
         final DataTableSpec rightSpec) {
 
@@ -214,13 +208,13 @@ final class DBJoinerNodeModel extends DBNodeModel {
     private DBJoinerQueryParameters getQueryAgentParameters(final DBDataObject leftDBDataObject,
         final DBDataObject rightDBDataObject, final Pair<Map<String, String>, Map<String, String>> columnMappings) {
         final boolean matchAllJoinOnColumns = m_config.getAndComposition().getBooleanValue();
-        final String joinKeyWorld = JoinMode.getJoinModeByText(m_config.getJoinMode().getStringValue()).getKeyword();
+        final JoinType joinType = JoinType.forLabel(m_config.getJoinMode().getStringValue());
         final String[] leftJoinOnColumns = m_config.getLeftJoinOnColumns().getStringArrayValue();
         final String[] rightJoinOnColumns = m_config.getRightJoinOnColumns().getStringArrayValue();
 
         return new DBJoinerQueryParameters(leftDBDataObject.getQuery(), rightDBDataObject.getQuery(),
-            matchAllJoinOnColumns, joinKeyWorld, columnMappings.getFirst(), columnMappings.getSecond(),
-            leftJoinOnColumns, rightJoinOnColumns);
+            matchAllJoinOnColumns, joinType, columnMappings.getFirst(), columnMappings.getSecond(), leftJoinOnColumns,
+            rightJoinOnColumns);
     }
 
     @Override

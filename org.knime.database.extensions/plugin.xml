@@ -18,6 +18,11 @@
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
             interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
+      <!-- factory supports multiple agents interfaces -->
+      <Agent
+            dbTypes="mysql"
+            factory="org.knime.database.extension.mysql.MySQLAgentFactory"
+            interface="org.knime.database.agent.joiner.DBJoiner"/>
       <!-- Postgres -->
       <Agent
             dbTypes="postgres"
@@ -28,6 +33,11 @@
             dbTypes="sqlite"
             factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
             interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
+      <!-- H2 -->
+      <Agent
+            dbTypes="h2"
+            factory="org.knime.database.extension.h2.H2AgentFactory"
+            interface="org.knime.database.agent.joiner.DBJoiner"/>
    </extension>
 
    <!--************************** Driver Locators **************************-->

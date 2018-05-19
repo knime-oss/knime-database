@@ -51,7 +51,7 @@ package org.knime.database.node.component.dbrowser;
 /**
  * Tree node that shows that an error occurred during fetching columns in {@link DBTableSelectorDialogComponent}.
  *
- * @author Mor_Kalla
+ * @author Mor Kalla
  */
 public class ErrorTreeNode {
 
@@ -78,7 +78,5 @@ public class ErrorTreeNode {
     public String toString() {
         return "Error fetching columns (for details see tooltip)";
     }
-
-
 
 }

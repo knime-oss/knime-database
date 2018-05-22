@@ -101,7 +101,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
         DBHelper.registerNonDefaultDBSession();
 
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database URL is different");
+        m_thrown.expectMessage("Different database connections not supported");
 
         final NodeSettings settings = new NodeSettings("node_settings");
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID"});

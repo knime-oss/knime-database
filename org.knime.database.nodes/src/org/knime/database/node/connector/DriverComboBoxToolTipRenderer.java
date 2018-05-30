@@ -56,7 +56,7 @@ import javax.swing.JList;
 import org.knime.database.node.connector.domain.DBDriverUI;
 
 /**
- * A render to show tool-tips for the combo-box components.
+ * A render to show tool-tips for the combo box components.
  *
  * @author Viktor Buria
  */

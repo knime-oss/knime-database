@@ -74,7 +74,7 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
         try {
-            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
         } catch (final InvalidSettingsException e) {
             // ignore invalid table name
         }
@@ -106,7 +106,7 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
 
         //when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));
@@ -132,7 +132,7 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (2, 'Anna')");
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(SESSION_ID)});
+        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
 
         // then
         assertThat(portObjects, arrayWithSize(2));

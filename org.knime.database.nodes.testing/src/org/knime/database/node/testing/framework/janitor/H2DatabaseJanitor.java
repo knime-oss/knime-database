@@ -46,6 +46,10 @@
  */
 package org.knime.database.node.testing.framework.janitor;
 
+import static org.knime.database.node.TestConstants.TEST_DB_TYPE;
+import static org.knime.database.node.TestConstants.TEST_DIALECT;
+import static org.knime.database.node.TestConstants.TEST_DRIVER;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -76,10 +80,6 @@ public class H2DatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DB_PASSWORD = "";
 
-    private static final String DATABASE_TYPE = H2.DB_TYPE.getId();
-
-    private static final String DRIVER_NAME = "H2 driver";
-
     private static final String DEFAULT_SCHEMA = "PUBLIC";
 
     private final Path m_tempDir;
@@ -88,7 +88,7 @@ public class H2DatabaseJanitor extends AbstractDatabaseJanitor {
      * Creates a new janitor for H2.
      */
     public H2DatabaseJanitor() {
-        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE, DRIVER_NAME,
+        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, TEST_DB_TYPE, TEST_DIALECT, TEST_DRIVER,
             DEFAULT_SCHEMA);
         try {
             m_tempDir = PathUtils.createTempDir("h2-tests");

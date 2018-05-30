@@ -59,7 +59,7 @@ public class DBDropTableNodeModelTest extends DBNodeModelTest<DBDropTableNodeMod
     }
 
     private DBSessionPortObjectSpec getSessionPortObjectSpec() {
-        return new DBSessionPortObjectSpec(SESSION_ID);
+        return new DBSessionPortObjectSpec(getSessionID());
     }
 
     @Test
@@ -72,7 +72,8 @@ public class DBDropTableNodeModelTest extends DBNodeModelTest<DBDropTableNodeMod
 
         // when
         updateDialogSettings(settings);
-        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[]{getSessionPortObjectSpec()});
+        final PortObjectSpec[] portObjectSpec =
+            closeConfiureDialog(settings, new PortObjectSpec[]{getSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(1));
@@ -98,13 +99,13 @@ public class DBDropTableNodeModelTest extends DBNodeModelTest<DBDropTableNodeMod
         canConfigureNode();
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{new DBSessionPortObject(SESSION_ID)});
+        final PortObject[] portObjects = executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
 
         // then
         assertThat(portObjects, arrayWithSize(1));
         assertThat(portObjects[0], Matchers.instanceOf(DBSessionPortObject.class));
         final DBSessionPortObject outPortObject = (DBSessionPortObject)portObjects[0];
-        assertThat(outPortObject.getSessionID(), equalTo(SESSION_ID));
+        assertThat(outPortObject.getSessionID(), equalTo(getSessionID()));
         assertFalse(DBHelper.hasDbTable("user_table"));
     }
 

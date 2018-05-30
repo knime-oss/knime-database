@@ -18,6 +18,8 @@
 
 package org.knime.database.node.testing.framework;
 
+import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
+
 import java.sql.SQLException;
 
 import org.junit.After;
@@ -26,16 +28,11 @@ import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.session.DBSessionID;
 
 /**
- * Base class to test a Node Model with a default Database
+ * Base class to test a <em>node model</em> with a default Database
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest<M> {
-
-    /**
-     * Default Session ID for tests
-     */
-    protected static final DBSessionID SESSION_ID = DBHelper.SESSION_ID;
 
     /**
      * Remove session from the Session Cache and drop all tables in Database
@@ -53,4 +50,14 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
     protected void registerDBSession() {
         DBHelper.registerDefaultDBSession();
     }
+
+    /**
+     * Gets the default database session ID for the node model tests.
+     * 
+     * @return an instance of {@link DBSessionID}
+     */
+    protected static DBSessionID getSessionID() {
+        return TEST_SESSION_ID;
+    }
+
 }

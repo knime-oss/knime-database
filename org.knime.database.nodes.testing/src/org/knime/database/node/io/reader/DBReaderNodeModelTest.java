@@ -112,7 +112,7 @@ public class DBReaderNodeModelTest extends DBNodeModelTest<DBReaderNodeModel> {
         DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20));" + "insert into user_table values (1, 'John');");
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
 
         // then
         assertThat(portObjects, arrayWithSize(1));
@@ -125,7 +125,7 @@ public class DBReaderNodeModelTest extends DBNodeModelTest<DBReaderNodeModel> {
     }
 
     private DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
+        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
     }
 
     private DBDataObject getDBDataObject() {

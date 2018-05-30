@@ -87,7 +87,6 @@ import org.knime.database.node.connector.domain.DBTypeUI;
  * </p>
  *
  * @param <S> the type of a dialog settings object for the inherited database connector node.
- *
  * @author Viktor Buria
  */
 public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings> extends NodeDialogPane {
@@ -255,7 +254,7 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         }
         m_settings.transferAttributeValuesIn(m_attributeRepository.getAllAttributes());
 
-        m_settings.saveDialogSettingsTo(settings);
+        m_settings.saveSettingsTo(settings);
     }
 
     @Override

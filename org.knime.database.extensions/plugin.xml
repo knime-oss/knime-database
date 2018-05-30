@@ -2,7 +2,7 @@
 <?eclipse version="3.4"?>
 <plugin>
 
-   <!--************************** DB Extensions **************************-->
+   <!-- Database Types -->
 
    <extension point="org.knime.database.DatabaseType">
       <DatabaseType id="h2" name="H2"/>
@@ -11,6 +11,8 @@
       <DatabaseType id="postgres" name="PostgreSQL"/>
       <DatabaseType id="sqlite" name="SQLite"/>
    </extension>
+
+   <!-- Agents -->
 
    <extension point="org.knime.database.Agent">
       <!-- MySQL -->
@@ -40,7 +42,17 @@
             interface="org.knime.database.agent.joiner.DBJoiner"/>
    </extension>
 
-   <!--************************** Driver Locators **************************-->
+   <!-- Dialects -->
+
+   <extension point="org.knime.database.SQLDialect">
+      <SQLDialect dbTypes="h2" factory="org.knime.database.extension.h2.dialect.H2DBSQLDialect$Factory"/>
+      <SQLDialect dbTypes="mssqlserver" factory="org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect$Factory"/>
+      <SQLDialect dbTypes="mysql" factory="org.knime.database.extension.mysql.dialect.MySQLDBSQLDialect$Factory"/>
+      <SQLDialect dbTypes="postgres" factory="org.knime.database.extension.postgres.dialect.PostgreSQLDBSQLDialect$Factory"/>
+      <SQLDialect dbTypes="sqlite" factory="org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect$Factory"/>
+   </extension>
+
+   <!-- Drivers  -->
 
    <extension point="org.knime.database.Driver">
       <!-- H2 -->
@@ -55,7 +67,7 @@
       <Driver locator="org.knime.database.extension.mssql.MSSQLServerDriverLocator"/>
    </extension>
 
-   <!-- ********************************** DB Aggregation Functions ********************************** -->
+   <!--  Aggregation Functions -->
 
    <extension point="org.knime.database.AggregationFunction">
 
@@ -220,12 +232,36 @@
             dbTypes="mssqlserver"/>
 
    </extension>
-   <extension point="org.knime.database.SQLDialect">
-      <SQLDialect dbTypes="h2" factory="org.knime.database.extension.h2.dialect.H2DBSQLDialect$Factory"/>
-      <SQLDialect dbTypes="mssqlserver" factory="org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect$Factory"/>
-      <SQLDialect dbTypes="mysql" factory="org.knime.database.extension.mysql.dialect.MySQLDBSQLDialect$Factory"/>
-      <SQLDialect dbTypes="postgres" factory="org.knime.database.extension.postgres.dialect.PostgreSQLDBSQLDialect$Factory"/>
-      <SQLDialect dbTypes="sqlite" factory="org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect$Factory"/>
+   
+   <!-- Connector Nodes -->
+   
+   <extension
+         point="org.knime.workbench.repository.nodes">
+      <node
+            category-path="/labs/db/database-connector"
+            deprecated="false"
+            factory-class="org.knime.database.extension.h2.node.connector.H2ConnectorNodeFactory">
+      </node>
+      <node
+            category-path="/labs/db/database-connector"
+            deprecated="false"
+            factory-class="org.knime.database.extension.postgres.node.connector.PostgreSQLConnectorNodeFactory">
+      </node>
+   </extension>
+
+   <!-- File Extensions -->
+   
+   <extension
+           point="org.knime.workbench.repository.registeredFileExtensions">
+      <FileExtensionMapping
+              NodeFactory="org.knime.database.node.connector.h2.H2ConnectorNodeFactory">
+         <FileExtension
+                 extension=".h2"/>
+         <FileExtension
+                 extension=".h2.db"/>
+         <FileExtension
+                 extension=".h2db"/>
+      </FileExtensionMapping>
    </extension>
 
 </plugin>

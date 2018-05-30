@@ -49,7 +49,7 @@ public class PostgresDriverLocator extends AbstractDriverLocator {
 
     @Override
     public String[] getDriverFiles() {
-        return new String[]{"lib/postgresql-9.4-1201.jdbc41.jar"};
+        return new String[]{"lib/postgresql-42.2.2.jar"};
     }
 
     @Override

@@ -142,7 +142,7 @@ public class ParameterizedDBQueryNodeModelTest extends DBNodeModelTest<Parameter
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{getInputDataTable(), new DBDataPortObject(SESSION_ID, getDBDataObject())});
+            executeNode(new PortObject[]{getInputDataTable(), new DBDataPortObject(getSessionID(), getDBDataObject())});
 
         // then
         assertThat(portObjects, arrayWithSize(2));
@@ -173,7 +173,7 @@ public class ParameterizedDBQueryNodeModelTest extends DBNodeModelTest<Parameter
     // DataPortObject
 
     private DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
+        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
     }
 
     private DBDataObject getDBDataObject() {

@@ -49,6 +49,12 @@
 package org.knime.database.node.util;
 
 import java.awt.event.ActionListener;
+import java.util.Optional;
+import java.util.function.Predicate;
+
+import javax.swing.ComboBoxModel;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
 
 /**
  * Static utility methods for working with Swing.
@@ -64,6 +70,59 @@ public final class SwingHelper {
      */
     public static ActionListener actionListener(final Runnable method) {
         return event -> method.run();
+    }
+
+    /**
+     * Change a visibility of the given Swing components.
+     *
+     * @param visible the visibility state to change
+     * @param components the array of {@linkplain JComponent Swing components}
+     */
+    public static void setVisible(final boolean visible, final JComponent... components) {
+        for (JComponent component : components) {
+            component.setVisible(visible);
+        }
+    }
+
+    /**
+     * Marks the fist item of the given combo box as the selected value.
+     *
+     * @param <T> the type of elements in the combo box
+     * @param comboBox the {@link JComboBox} object
+     */
+    public static <T> void selectFirstItem(final JComboBox<T> comboBox) {
+        if (comboBox.getModel().getSize() > 0) {
+            comboBox.setSelectedIndex(0);
+        }
+    }
+
+    /**
+     * Gets the selected item of the given combo box.
+     *
+     * @param <T> the type of elements in the combo box
+     * @param comboBox the {@link JComboBox} object
+     * @return the selected item
+     */
+    public static <T> T getSelectedItem(final JComboBox<T> comboBox) {
+        return comboBox.getItemAt(comboBox.getSelectedIndex());
+    }
+
+    /**
+     * Finds the first item within the combo box model that is accepted by the predicate.
+     *
+     * @param <T> a type of elements in the combo box
+     * @param model the given {@link ComboBoxModel} object
+     * @param predicate the condition for test items from the {@linkplain ComboBoxModel combo box model}
+     * @return the {@link Optional} with the found item if any
+     */
+    public static <T> Optional<T> findComboBoxModelItem(final ComboBoxModel<T> model, final Predicate<T> predicate) {
+        for (int size = model.getSize(), i = 0; i < size; i++) {
+            T item = model.getElementAt(i);
+            if (predicate.test(item)) {
+                return Optional.of(item);
+            }
+        }
+        return Optional.empty();
     }
 
     private SwingHelper() {

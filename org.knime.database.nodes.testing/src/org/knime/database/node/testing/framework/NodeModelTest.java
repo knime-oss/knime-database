@@ -35,7 +35,7 @@ import org.knime.database.node.testing.framework.invoker.NodeModelInvoker;
 import org.mockito.Mockito;
 
 /**
- * Base class for a Node Model testing
+ * Base class for a <em>Node Model</em> testing
  *
  * @author Viktor Buria, KNIME
  */
@@ -77,7 +77,7 @@ public abstract class NodeModelTest<M extends NodeModel> {
         registerNodeModel();
     }
 
-    protected PortObjectSpec[] createNodeNoInputPorts() throws Throwable {
+    protected PortObjectSpec[] createNodeWithoutInputPorts() throws Throwable {
         registerNodeModel();
         return m_nodeModelInvoker.configureModel(new PortObjectSpec[0]);
     }
@@ -102,7 +102,8 @@ public abstract class NodeModelTest<M extends NodeModel> {
         m_nodeModelInvoker.validateSettings(settings);
     }
 
-    protected PortObjectSpec[] closeConfiureDialog(final NodeSettingsRO settings, final PortObjectSpec[] portObjectSpecs) throws Throwable {
+    protected PortObjectSpec[] closeConfiureDialog(final NodeSettingsRO settings,
+        final PortObjectSpec[] portObjectSpecs) throws Throwable {
         validateConfigureDialog(settings);
         m_nodeModelInvoker.resetModel();
         m_nodeModelInvoker.loadSettingsFrom(settings);
@@ -110,13 +111,12 @@ public abstract class NodeModelTest<M extends NodeModel> {
     }
 
     protected PortObject[] executeNode(final PortObject[] portObjects) throws Throwable {
-        // add NULL as a first element(required)
-        final PortObject[] fixedPOs = new PortObject[portObjects.length + 1];
-        fixedPOs[0] = null;
-        System.arraycopy(portObjects, 0, fixedPOs, 1, portObjects.length);
+        final PortObject[] fixedPortObjects = new PortObject[portObjects.length + 1];
+        // Adds NULL as a first element; it is required for the node processing framework.
+        System.arraycopy(portObjects, 0, fixedPortObjects, 1, portObjects.length);
 
         // execute Node
-        final PortObject[] result = m_nodeModelInvoker.executeModel(fixedPOs, m_context);
+        final PortObject[] result = m_nodeModelInvoker.executeModel(fixedPortObjects, m_context);
 
         // remove first element from the result (VariableConstants port)
         return Arrays.copyOfRange(result, 1, result.length);

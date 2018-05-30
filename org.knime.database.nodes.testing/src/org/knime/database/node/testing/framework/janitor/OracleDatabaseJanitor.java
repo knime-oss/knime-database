@@ -89,7 +89,7 @@ public class OracleDatabaseJanitor extends AbstractDatabaseJanitor {
      */
     public OracleDatabaseJanitor() {
         super(INITIAL_DATABASE, DB_HOST, DB_PORT, tempUserName, tempUserPassword, DATABASE_TYPE, DATABASE_TYPE,
-            DRIVER_NAME, tempUserName.toUpperCase());
+                DRIVER_NAME, tempUserName.toUpperCase());
     }
 
     @Override

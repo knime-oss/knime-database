@@ -25,7 +25,6 @@
         <module>org.knime.database.ui.testing</module>
     </modules>
 
-    <!-- Support for non Eclipse IDEs -->
 
     <properties>
         <parent.project.basedir>${project.basedir}</parent.project.basedir>
@@ -45,6 +44,7 @@
         <spotbugs.config.directory>${parent.project.basedir}/preferences/spotbugs</spotbugs.config.directory>
     </properties>
 
+    <!-- To support the non-Eclipse IDEs -->
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -55,6 +55,16 @@
             <dependency>
                 <groupId>org.knime</groupId>
                 <artifactId>org.knime.database.extensions</artifactId>
+                <version>0.9.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>org.knime</groupId>
+                <artifactId>org.knime.database.extensions.db2</artifactId>
+                <version>0.9.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>org.knime</groupId>
+                <artifactId>org.knime.database.extensions.oracle</artifactId>
                 <version>0.9.0-SNAPSHOT</version>
             </dependency>
             <dependency>

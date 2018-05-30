@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="db_jdbc_connector.png" type="Source"
-    xmlns="http://knime.org/node/v2.8" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="http://knime.org/node/v2.8"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd">
     <name>DB Connector</name>
     <shortDescription>
@@ -9,27 +10,33 @@
 
     <fullDescription>
         <intro>
-            This node creates a connection to an arbitrary JDBC database. You need to
-            select an appropriate driver
-            (if not available, add your vendor-specific driver under File >
-            Preferences > KNIME > Database Driver) and
-            the JDBC URL of the database (which is database specific). Login
+            This node creates a connection to an arbitrary JDBC database.
+            You need to
+            select an appropriate driver by means of KNIME preferences and
+            the JDBC URL of the database (which is database specific).
+            Login
             credentials can either be provided directly
-            in the configuration or via credentials set on the workflow.
+            in the configuration
+            or via credentials set on the workflow.
         </intro>
         <tab name="Connection settings">
             <option name="Database Type">
-                This option allows you to explicitly define the type of database the
+                This option allows you to explicitly define the
+                type of database the
                 node connects to.
-                Depending on the database type the sql dialect, the supported data types and
-                functions such as
-                insert, update and delete as well as the aggregation functions might
+                Depending on the database type
+                the SQL dialect, the supported data types and
+                statement such as
+                insert, update, delete or drop as well as the aggregation functions might
                 differ.
             </option>
+            <option name="Database Dialect">
+                Choose the registered database dialect here.
+            </option>
             <option name="Driver Name">
-                Choose the registered database driver here;
-                Additional driver can be registered via KNIME's preference page (Database
-                Driver).
+                Choose the registered database driver here.
+                Additional drivers can be registered via KNIME's preference 
+                page "KNIME -> Databases (Labs)".
             </option>
             <option name="Database URL">
                 Enter the database name here, for example
@@ -39,31 +46,36 @@
                 If checked, the authentication is not required.
             </option>
             <option name="Credentials">
-                If checked, the credentials (user and password) are used as defined on
+                If checked, the credentials (user and password)
+                are used as defined on
                 the workflow. The credential name
-                links to the specified user and password. Those can be replaced or edit
-                using the 'Workflow Credentials'
-                menu available in the workflow context menu.
+                links to the
+                specified user and password. Those can be replaced or edited
+                the 'Workflow Credentials'
+                menu available in the workflow's context menu.
             </option>
             <option name="Username">
                 Your log-in user name for the database.
             </option>
             <option name="Username &amp; password">
-                Your log-in user name and password for the database. Note, the password
-                is de- and encrypted before handling it internally.
+                Your log-in user name and password for the
+                database. Note that the password is encrypted before storage 
+                and decrypted afterwards for being used internally.
             </option>
         </tab>
         <tab name="JDBC Parameters">
             <option name="">
                 <p>
-                    This tab allows you to explicitly define the JDBC driver properties.
+                    This tab allows you to explicitly define the JDBC driver
+                    properties.
                 </p>
             </option>
         </tab>
         <tab name="Advanced">
             <option name="">
                 <p>
-                    This tab allows you to explicitly define the KNIME's Database Framework
+                    This tab allows you to explicitly define the KNIME's Database
+                    Framework
                     properties.
                 </p>
             </option>

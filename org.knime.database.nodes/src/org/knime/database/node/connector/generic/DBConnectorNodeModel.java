@@ -48,60 +48,30 @@
  */
 package org.knime.database.node.connector.generic;
 
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
-import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
 import org.knime.database.node.connector.DBSessionSettings;
 
 /**
- * A model for the {@code DBConnector} node.
+ * A node model for the <em>generic database connector node</em>.
  *
- * @author Tobias Koetter
+ * @author Viktor Buria
  */
-class DBConnectorNodeModel extends AbstractDBConnectorNodeModel<DBSessionSettings> {
+class DBConnectorNodeModel extends AbstractDBConnectorNodeModel<DBConnectorSettings> {
 
     /**
-     * A configuration name for the Authentication component settings.
-     */
-    static final String CONFIG_AUTHENTICATION = "authentication";
-
-    private final SettingsModelAuthentication m_modelAuthentication =
-        new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.NONE);
-
-    /**
-     * Creates a {@link DBSessionSettings} object.
+     * Constructs a {@link DBSessionSettings} object.
      */
     DBConnectorNodeModel() {
-        super(new DBSessionSettings());
+        super(new DBConnectorSettings());
     }
 
     @Override
-    protected DBConnectionParameters createConnectionParameters(final DBSessionSettings sessionSettings) {
+    protected DBConnectionParameters createConnectionParameters(final DBConnectorSettings sessionSettings) {
+        final SettingsModelAuthentication authentication = getSettings().getAuthenticationModel();
         return new DBConnectionParameters(sessionSettings.getDBUrl(),
-            m_modelAuthentication.getUserName(getCredentialsProvider()),
-            m_modelAuthentication.getPassword(getCredentialsProvider()));
-    }
-
-    @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        super.saveSettingsToInternal(settings);
-        m_modelAuthentication.saveSettingsTo(settings);
-    }
-
-    @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.validateSettingsInternal(settings);
-        m_modelAuthentication.validateSettings(settings);
-    }
-
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.loadValidatedSettingsFromInternal(settings);
-        m_modelAuthentication.loadSettingsFrom(settings);
+            authentication.getUserName(getCredentialsProvider()), authentication.getPassword(getCredentialsProvider()));
     }
 
 }

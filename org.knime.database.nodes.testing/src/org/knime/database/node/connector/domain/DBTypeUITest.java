@@ -20,9 +20,9 @@ package org.knime.database.node.connector.domain;
 
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
+import static org.knime.database.node.connector.DBConnectorUIHelper.DB_TYPE_DEFAULT;
 
 import org.junit.Test;
-import org.knime.database.DBType;
 
 @SuppressWarnings("javadoc")
 public class DBTypeUITest {
@@ -30,7 +30,7 @@ public class DBTypeUITest {
     @Test
     public void returnsName_whenTurnedIntoString() {
         // when
-        final DBTypeUI typeUI = new DBTypeUI(DBType.DEFAULT);
+        final DBTypeUI typeUI = DB_TYPE_DEFAULT;
 
         // then
         assertThat(typeUI.toString(), equalTo("Default"));

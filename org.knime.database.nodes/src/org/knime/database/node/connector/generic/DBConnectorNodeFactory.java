@@ -53,9 +53,9 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
 
 /**
- * A node factory for the {@code DBConnector} node.
+ * A node factory for the <em>generic database connector node</em>.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter, KNIME.com
  */
 public class DBConnectorNodeFactory extends NodeFactory<DBConnectorNodeModel> {
 

@@ -21,6 +21,10 @@ package org.knime.database.node.connector;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
+import static org.knime.database.node.TestConstants.TEST_DB_TYPE;
+import static org.knime.database.node.TestConstants.TEST_DIALECT;
+import static org.knime.database.node.TestConstants.TEST_DRIVER;
+import static org.knime.database.node.TestConstants.TEST_JDBC_URL;
 
 import java.io.Serializable;
 import java.util.Collection;
@@ -30,7 +34,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
-import org.knime.database.extension.h2.H2;
 
 @SuppressWarnings("javadoc")
 public class DBSessionSettingsTest {
@@ -112,10 +115,10 @@ public class DBSessionSettingsTest {
 
     private DBSessionSettings createValidSessionSettings() {
         final DBSessionSettings sessionSettings = new DBSessionSettings();
-        sessionSettings.setDBType(H2.DB_TYPE.getId());
-        sessionSettings.setDialect(SQL92DBSQLDialect.NAME);
-        sessionSettings.setDriver("H2 driver");
-        sessionSettings.setDBUrl("jdbc:h2:mem:test");
+        sessionSettings.setDBType(TEST_DB_TYPE);
+        sessionSettings.setDialect(TEST_DIALECT);
+        sessionSettings.setDriver(TEST_DRIVER);
+        sessionSettings.setDBUrl(TEST_JDBC_URL);
         final Collection<Attribute<?>> attributes = SQL92DBSQLDialect.ATTRIBUTES.getEditableAttributes();
         final Attribute<String> attribute = getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
         attribute.setValue(TEST_ATTRIBUTE_VALUE, Attribute.InvalidValueAction.THROW_EXCEPTION);

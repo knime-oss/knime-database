@@ -85,8 +85,7 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
  * Abstract class that all database connector node models should implement.
  *
  * @param <S> the type of a model settings object for the inherited database connector node.
- *
- * @author Tobias Koetter
+ * @author Tobias Koetter, KNIME.com
  * @author Viktor Buria
  */
 public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> extends DBNodeModel {

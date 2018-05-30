@@ -17,6 +17,7 @@
 
     <!-- Suppress Javadoc validations for Test classes -->
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/].+Test\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/](?:TestConstants)\.java$"/>
 
     <!-- database project -->
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]metadata[\\/].+\.java$"/>
@@ -48,7 +49,7 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]query[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]sorter[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]utility[\\/]tableselector[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]util[\\/].+\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]util[\\/](?:ConverterUIHelper)\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]port[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/](?:DBSessionInternalsSerializer)\.java$"/>
 

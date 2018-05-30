@@ -86,7 +86,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         m_thrown.expectMessage("No valid database session provided via second input port");
 
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
     }
 
     @Test
@@ -100,7 +100,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         m_thrown.expectMessage("Configure node and enter a valid table name.");
 
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
     }
 
     @Test
@@ -109,7 +109,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
         try {
-            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
         } catch (final InvalidSettingsException e) {
             // ignore invalid table name
         }
@@ -127,7 +127,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         m_thrown.expectMessage("No WHERE column selected!");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
     }
 
     private void setUpBasicData(final NodeSettings settings) {
@@ -151,7 +151,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
         try {
-            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
         } catch (final InvalidSettingsException e) {
             // ignore invalid table name
         }
@@ -163,7 +163,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
 
         setUpBasicData(settings);
 
-        SettingsHelper.addConfigForColumnSelection(settings, "whereColumns", new String[]{"USERID", "USERNAME"}, new String[]{});
+        SettingsHelper.addConfigForColumnSelection(settings, "whereColumns", new String[]{"USERID", "USERNAME"}, new String[0]);
 
         // Type Converter table...
         final Config elements = settings.addConfig("converterElements");
@@ -182,7 +182,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
 
         //when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));
@@ -198,7 +198,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (2, 'Anna')");
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(SESSION_ID)});
+        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
 
         // then
         assertThat(portObjects, arrayWithSize(2));

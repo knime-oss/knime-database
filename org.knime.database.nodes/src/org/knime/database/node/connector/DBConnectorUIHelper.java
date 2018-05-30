@@ -48,15 +48,10 @@
  */
 package org.knime.database.node.connector;
 
+import java.awt.Insets;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
-import java.util.function.Predicate;
-
-import javax.swing.ComboBoxModel;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
 
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
@@ -70,14 +65,36 @@ import org.knime.database.node.connector.domain.DBDriverUI;
 import org.knime.database.node.connector.domain.DBTypeUI;
 
 /**
- * Helper class for the DBConnector dialog.
+ * Node dialog helper for the database connectors.
  *
  * @author Viktor Buria
  */
 public final class DBConnectorUIHelper {
 
-    private DBConnectorUIHelper() {
-        throw new UnsupportedOperationException();
+    /**
+     * The common panel insets.
+     */
+    public static final Insets INSETS_PANEL = new Insets(0, 0, 4, 0);
+
+    /**
+     * The common label insets.
+     */
+    public static final Insets INSETS_LABEL = new Insets(0, 5, 0, 5);
+
+    /**
+     * The common field insets.
+     */
+    public static final Insets INSETS_FIELD = new Insets(5, 0, 5, 0);
+
+    /**
+     * The singleton instance of the reserved "default" database type.
+     */
+    public static final DBTypeUI DB_TYPE_DEFAULT = new DBTypeUI(DBType.DEFAULT);
+
+    private static final DBTypeUI[] DB_TYPES;
+    static {
+        final Collection<DBType> dbTypes = DBTypeRegistry.getInstance().getRegisteredDBTypes();
+        DB_TYPES = dbTypes.stream().map(DBTypeUI::new).sorted().toArray(DBTypeUI[]::new);
     }
 
     /**
@@ -86,9 +103,7 @@ public final class DBConnectorUIHelper {
      * @return an array of {@link DBTypeUI} objects that contain the available database types.
      */
     public static DBTypeUI[] getDBTypes() {
-        final Collection<DBType> dbTypes = DBTypeRegistry.getInstance().getRegisteredDBTypes();
-
-        return dbTypes.stream().map(DBTypeUI::new).sorted().toArray(DBTypeUI[]::new);
+        return DB_TYPES;
     }
 
     /**
@@ -137,62 +152,8 @@ public final class DBConnectorUIHelper {
         return drivers.stream().map(DBDriverUI::new).sorted().toArray(DBDriverUI[]::new);
     }
 
-    /**
-     * Marks fist item of the given combo-box as a selected value.
-     *
-     * @param <T> the type of elements in the combo-box
-     * @param comboBox the {@link JComboBox} object
-     */
-    public static <T> void selectFirstItem(final JComboBox<T> comboBox) {
-        if (comboBox.getModel().getSize() > 0) {
-            comboBox.setSelectedIndex(0);
-        }
-    }
-
-    /**
-     * Gets the selected item of the given combo-box.
-     *
-     * @param <T> the type of elements in the combo-box
-     * @param comboBox the {@link JComboBox} object
-     * @return the selected item
-     */
-    public static <T> T getSelectedItem(final JComboBox<T> comboBox) {
-        return comboBox.getItemAt(comboBox.getSelectedIndex());
-    }
-
-    /**
-     * Finds an item in the {@linkplain ComboBoxModel combo-box model} by the given predicate.
-     *
-     * @param <T> a type of elements in the combo-box
-     * @param model the given {@link ComboBoxModel} object
-     * @param predicate the condition for test items from the {@linkplain ComboBoxModel combo-box model}
-     * @return the {@link Optional} with the found item if any
-     */
-    public static <T> Optional<T> findComboBoxModelItem(final ComboBoxModel<T> model, final Predicate<T> predicate) {
-        for (int size = model.getSize(), i = 0; i < size; i++) {
-            T item = model.getElementAt(i);
-            if (predicate.test(item)) {
-                return Optional.of(item);
-            }
-        }
-        return Optional.empty();
-    }
-
-    /**
-     * Shows combo-box when multiple items are available, otherwise label will be shown with the value of single item.
-     *
-     * @param <T> the type of elements in the combo-box
-     * @param comboBox the {@link JComboBox} object
-     * @param label the {@link JLabel} object
-     */
-    public static <T> void showMultipleChoiceOrLabel(final JComboBox<T> comboBox,
-                                                     final JLabel label) {
-        final boolean singleItem = comboBox.getModel().getSize() == 1;
-        if (singleItem) {
-            label.setText(DBConnectorUIHelper.getSelectedItem(comboBox).toString());
-        }
-        label.setVisible(singleItem);
-        comboBox.setVisible(!singleItem);
+    private DBConnectorUIHelper() {
+        throw new UnsupportedOperationException();
     }
 
 }

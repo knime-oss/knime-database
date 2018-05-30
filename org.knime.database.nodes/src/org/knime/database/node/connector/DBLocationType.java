@@ -49,6 +49,9 @@
 package org.knime.database.node.connector;
 
 import java.util.Arrays;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * An enumeration with available database location types for database connector nodes.
@@ -60,26 +63,28 @@ public enum DBLocationType {
         /**
          * Unknown location.
          */
-        none,
+        NONE,
         /**
          * When database could be accessed as a file in a file system.
          */
-        file,
+        FILE,
         /**
          * For the in-memory databases.
          */
-        in_memory;
+        IN_MEMORY;
+
+    private static final Map<String, DBLocationType> LOCATION_MAP =
+        Arrays.stream(values()).collect(Collectors.toMap(DBLocationType::name, Function.identity()));
 
     /**
      * Finds {@linkplain DBLocationType database location types} if any, otherwise returns the
-     * {@linkplain DBLocationType#none none}.
+     * {@linkplain DBLocationType#NONE none}.
      *
      * @param name the database location as a {@link String}
      * @return the {@link DBLocationType} by the given name
      */
     public static DBLocationType findOrElseNone(final String name) {
-        return Arrays.stream(values()).filter(v -> v.name().equals(name)).findFirst().orElse(none);
-
+        return LOCATION_MAP.getOrDefault(name, NONE);
     }
 
 }

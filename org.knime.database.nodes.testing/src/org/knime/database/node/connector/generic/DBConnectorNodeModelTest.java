@@ -18,168 +18,48 @@
 
 package org.knime.database.node.connector.generic;
 
-import static org.hamcrest.Matchers.arrayWithSize;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.notNullValue;
-import static org.junit.Assert.assertThat;
+import static org.knime.database.node.TestConstants.TEST_DB_TYPE;
+import static org.knime.database.node.TestConstants.TEST_DIALECT;
+import static org.knime.database.node.TestConstants.TEST_DRIVER;
+import static org.knime.database.node.TestConstants.TEST_JDBC_URL;
 
-import java.util.Optional;
-
-import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
-import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObject;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.extension.h2.H2;
-import org.knime.database.node.connector.DBSessionSettings;
-import org.knime.database.node.testing.framework.NodeModelTest;
-import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.session.DBSession;
-import org.knime.database.session.DBSessionID;
-import org.knime.database.session.impl.DBSessionCache;
+import org.knime.database.node.connector.AbstractConnectorNodeModelTest;
 
-@SuppressWarnings({"javadoc"})
-public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel> {
-
-    @Rule
-    public TemporaryFolder m_nodeInternDir = new TemporaryFolder();
+@SuppressWarnings("javadoc")
+public class DBConnectorNodeModelTest extends AbstractConnectorNodeModelTest<DBConnectorNodeModel> {
 
     @Override
     protected NodeFactory<DBConnectorNodeModel> createNodeFactory() {
         return new DBConnectorNodeFactory();
     }
 
-    @Test
-    public void canCreateNode() throws Throwable {
-        // when
-        final PortObjectSpec[] configuredPrtSpecs = createNodeNoInputPorts();
+    @Override
+    protected void updateDialogSettings(final NodeSettingsWO settings) {
+        final DBConnectorSettings connectorSettings = new DBConnectorSettings();
+        connectorSettings.setDBType(TEST_DB_TYPE);
+        connectorSettings.setDialect(TEST_DIALECT);
+        connectorSettings.setDriver(TEST_DRIVER);
+        connectorSettings.setDBUrl(TEST_JDBC_URL);
+        connectorSettings.saveSettingsTo(settings);
 
-        // then
-        assertThat(configuredPrtSpecs, arrayWithSize(1));
-        assertThat(configuredPrtSpecs[0], notNullValue());
+        final SettingsModelAuthentication authentication = connectorSettings.getAuthenticationModel();
+        authentication.setValues(SettingsModelAuthentication.AuthenticationType.USER_PWD, null, "user", "password");
+        authentication.saveSettingsTo(settings);
     }
 
     @Test(expected = InvalidSettingsException.class)
     public void shouldThrowException_whenExecuteNodeBeforeConfig() throws Throwable {
         // given
-        createNodeNoInputPorts();
+        createNodeWithoutInputPorts();
 
         // when
         executeNode(new PortObject[0]);
-    }
-
-    @Test
-    public void canConfigureNode() throws Throwable {
-        // given
-        createNodeNoInputPorts();
-        final NodeSettings settings = new NodeSettings("node_settings");
-        openConfigureDialog(settings);
-
-        // when
-        updateDialogSettings(settings);
-        final PortObjectSpec[] actualPortSpec = closeConfiureDialog(settings, new PortObjectSpec[0]);
-
-        // then
-        assertThat(actualPortSpec, arrayWithSize(1));
-        assertThat(actualPortSpec[0], notNullValue());
-    }
-
-    private void updateDialogSettings(final NodeSettingsWO settings) {
-        final DBSessionSettings sessionSettings = new DBSessionSettings();
-        sessionSettings.setDBType(H2.DB_TYPE.getId());
-        sessionSettings.setDialect("h2");
-        sessionSettings.setDriver("H2 driver");
-        sessionSettings.setDBUrl("jdbc:h2:mem:test");
-        sessionSettings.saveSettingsTo(settings);
-
-        applyAuthentication(settings);
-    }
-
-    @Test
-    public void canExecuteNode() throws Throwable {
-        // given
-        canConfigureNode();
-
-        // when
-        final PortObject[] actualPorts = executeNode(new PortObject[0]);
-
-        // then
-        assertThat(actualPorts, arrayWithSize(1));
-        final DBSessionPortObject dbPortObject = (DBSessionPortObject)actualPorts[0];
-        final DBSessionID sessionID = dbPortObject.getSessionID();
-        assertDBSessionExists(sessionID);
-    }
-
-    @Test
-    public void canRestoreNode() throws Throwable {
-        // given
-        canConfigureNode();
-        final PortObject[] ports = executeNode(new PortObject[0]);
-        final DBSessionID sessionID = ((DBSessionPortObject)ports[0]).getSessionID();
-        assertDBSessionExists(sessionID);
-
-        saveNodeInternals(m_nodeInternDir.getRoot());
-        restartKNIME();
-        assertDBSessionIsNotPresent(sessionID);
-
-        // when
-        loadNodeInternals(m_nodeInternDir.getRoot());
-
-        // then
-        assertDBSessionExists(sessionID);
-    }
-
-    @Test
-    public void canResetNode() throws Throwable {
-        // given
-        canConfigureNode();
-        final PortObject[] ports = executeNode(new PortObject[0]);
-        final DBSessionID sessionID = ((DBSessionPortObject)ports[0]).getSessionID();
-        assertDBSessionExists(sessionID);
-
-        // when
-        resetNode(new PortObjectSpec[0]);
-
-        // then
-        assertDBSessionIsNotPresent(sessionID);
-    }
-
-    @Test
-    public void canDeleteNode() throws Throwable {
-        // given
-        canConfigureNode();
-        final PortObject[] ports = executeNode(new PortObject[0]);
-        final DBSessionID sessionID = ((DBSessionPortObject)ports[0]).getSessionID();
-        assertDBSessionExists(sessionID);
-
-        // when
-        deleteNode();
-
-        // then
-        assertDBSessionIsNotPresent(sessionID);
-    }
-
-    private void assertDBSessionIsNotPresent(final DBSessionID sessionID) {
-        final Optional<DBSession> session = DBSessionCache.getInstance().get(sessionID);
-        assertThat(session, equalTo(Optional.empty()));
-    }
-
-    private void assertDBSessionExists(final DBSessionID sessionID) {
-        final DBSession session = DBSessionCache.getInstance().get(sessionID).get();
-        assertThat(session.getID(), equalTo(sessionID));
-    }
-
-    private void applyAuthentication(final NodeSettingsWO settings) {
-        final SettingsModelAuthentication authentication =
-            new SettingsModelAuthentication(DBConnectorNodeModel.CONFIG_AUTHENTICATION, AuthenticationType.USER_PWD);
-        authentication.setValues(SettingsModelAuthentication.AuthenticationType.USER_PWD, null, "user", "password");
-        authentication.saveSettingsTo(settings);
     }
 
 }

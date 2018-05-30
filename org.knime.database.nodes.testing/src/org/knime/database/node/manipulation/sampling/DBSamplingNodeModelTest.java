@@ -123,7 +123,7 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
+            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
@@ -147,7 +147,7 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
+            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
@@ -178,7 +178,7 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
+            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
@@ -192,7 +192,7 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
     }
 
     private DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
+        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
     }
 
     private DBDataObject getDBDataObject() {

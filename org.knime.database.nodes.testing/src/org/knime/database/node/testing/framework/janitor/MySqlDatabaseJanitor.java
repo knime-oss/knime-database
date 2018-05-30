@@ -77,7 +77,7 @@ public class MySqlDatabaseJanitor extends AbstractDatabaseJanitor {
      */
     public MySqlDatabaseJanitor() {
         super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE,
-            DRIVER_NAME, DEFAULT_SCHEMA);
+                DRIVER_NAME, DEFAULT_SCHEMA);
     }
 
     @Override

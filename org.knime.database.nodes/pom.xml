@@ -12,18 +12,9 @@
     <version>0.9.0-SNAPSHOT</version>
     <packaging>eclipse-plugin</packaging>
 
-    <!-- Support for non Eclipse IDEs -->
-
     <properties>
         <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
     </properties>
-
-    <dependencies>
-        <dependency>
-            <groupId>org.knime</groupId>
-            <artifactId>org.knime.database</artifactId>
-        </dependency>
-    </dependencies>
 
     <build>
         <sourceDirectory>src/</sourceDirectory>
@@ -40,5 +31,13 @@
             </plugin>             
         </plugins>
     </build>
+
+    <!-- To support the non-Eclipse IDEs -->
+    <dependencies>
+        <dependency>
+            <groupId>org.knime</groupId>
+            <artifactId>org.knime.database</artifactId>
+        </dependency>
+    </dependencies>
 
 </project>

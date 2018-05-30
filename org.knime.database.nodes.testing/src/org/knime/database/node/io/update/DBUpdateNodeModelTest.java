@@ -86,7 +86,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         m_thrown.expectMessage("No valid database session provided via second input port");
 
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
     }
 
     @Test
@@ -100,7 +100,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         m_thrown.expectMessage("Configure node and enter a valid table name.");
 
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
     }
 
     private DataTableSpec getDataTableSpec() {
@@ -113,7 +113,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
         try {
-            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
         } catch (final InvalidSettingsException e) {
             // ignore invalid table name
         }
@@ -132,7 +132,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         m_thrown.expectMessage("No WHERE column selected!");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
     }
 
     @Test
@@ -141,7 +141,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
         try {
-            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
         } catch (final InvalidSettingsException e) {
             // ignore invalid table name
         }
@@ -160,7 +160,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         m_thrown.expectMessage("No SET column selected!");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
     }
 
     @Test
@@ -169,7 +169,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
         try {
-            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
         } catch (final InvalidSettingsException e) {
             // ignore invalid table name
         }
@@ -188,7 +188,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         m_thrown.expectMessage("SET and WHERE column list contains duplicate columns!");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
     }
 
     @SuppressWarnings("boxing")
@@ -198,7 +198,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
         try {
-            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
         } catch (final InvalidSettingsException e) {
             // ignore invalid table name
         }
@@ -230,7 +230,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(SESSION_ID)});
+            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));
@@ -256,7 +256,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (2, 'Anna')");
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(SESSION_ID)});
+        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
 
         // then
         assertThat(portObjects, arrayWithSize(2));

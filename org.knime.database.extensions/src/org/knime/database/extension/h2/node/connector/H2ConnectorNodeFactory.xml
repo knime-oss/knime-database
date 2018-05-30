@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<knimeNode icon="db_h2_connector.png" type="Source" 
-    xmlns="http://knime.org/node/v2.10" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<knimeNode icon="db_h2_connector.png" type="Source"
+    xmlns="http://knime.org/node/v2.10"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10">
-    <name>H2 DB Connector</name>
+    <name>H2 Connector</name>
     <shortDescription>Create a database connection to H2.</shortDescription>
     <fullDescription>
         <intro>
             This node creates a connection to a H2 database file via
-            its JDBC driver. You need to provide the path to the file or database name for the in-memory mode.
-            No username and password are required for H2 databases.<br />
+            its JDBC driver. You need to provide the path to the
+            database file or the name when using in-memory mode.
+            No username and password are required for H2 databases.
+            <br />
         </intro>
         <tab name="Connection settings">
             <option name="Database Dialect">
@@ -16,15 +19,15 @@
             </option>
             <option name="Driver Name">
                 Choose the registered database driver here.
-                Additional driver can be registered via KNIME's preference page (Database
-                Driver).
+                Additional drivers can be registered via KNIME's preference 
+                page "KNIME -> Databases (Labs)".
             </option>
             <option name="File">
                 The path to the H2 database file.
             </option>
             <option name="In-memory">
-                The in-memory H2 database name.                
-            </option>            
+                The in-memory H2 database name.
+            </option>
         </tab>
         <tab name="JDBC Parameters">
             <option name="">
@@ -40,7 +43,7 @@
                     properties.
                 </p>
             </option>
-        </tab>        
+        </tab>
     </fullDescription>
     <ports>
         <outPort index="0" name="Database Connection">Database Connection</outPort>

@@ -18,6 +18,11 @@
 
 package org.knime.database.node.testing.framework.helper;
 
+import static org.knime.database.node.TestConstants.TEST_DRIVER;
+import static org.knime.database.node.TestConstants.TEST_JDBC_URL;
+import static org.knime.database.node.TestConstants.TEST_SESSION_ID_OTHER;
+import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
+
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -42,26 +47,16 @@ import org.knime.database.session.impl.DBSessionCache;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 
 /**
- * H2 Database helper class to support Node Model testing.
+ * Database helper class to support <em>node model</em> testing.
  *
  * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public final class DBHelper {
 
-    /**
-     * Default Session ID for tests
-     */
-    public static final DBSessionID SESSION_ID = new DBSessionID("test_h2_session");
+    private static final DBDriverWrapper DRIVER = DBDriverRegistry.getInstance().getDriver(TEST_DRIVER).get();
 
-    /**
-     * Session ID for test different input session in node
-     */
-    public static final DBSessionID SESSION_ID_NOT_DEFAULT = new DBSessionID("test_h2_session1");
-
-    private static final String JDBC_URL = "jdbc:h2:mem:test";
-
-    private static final DBDriverWrapper DRIVER = DBDriverRegistry.getInstance().getDriver("H2 driver").get();
+    private static final String JDBC_URL_OTHER = "jdbc:h2:mem:test_2";
 
     private static Connection connection;
 
@@ -111,14 +106,14 @@ public final class DBHelper {
      * Register default DB Session for testing purposes.
      */
     public static synchronized void registerDefaultDBSession() {
-        registerDBSession(SESSION_ID, DBHelper.JDBC_URL);
+        registerDBSession(TEST_SESSION_ID, TEST_JDBC_URL);
     }
 
     /**
      * Register different than default DB Session for testing purposes.
      */
     public static synchronized void registerNonDefaultDBSession() {
-        registerDBSession(SESSION_ID_NOT_DEFAULT, "jdbc:h2:mem:test1");
+        registerDBSession(TEST_SESSION_ID_OTHER, JDBC_URL_OTHER);
     }
 
     private static synchronized void registerDBSession(final DBSessionID sessionId, final String jdbcUrl) {
@@ -136,13 +131,13 @@ public final class DBHelper {
      * @throws SQLException
      */
     public static synchronized void disposeDatabase() throws SQLException {
-        final Optional<DBSession> session = DBSessionCache.getInstance().get(SESSION_ID);
+        final Optional<DBSession> session = DBSessionCache.getInstance().get(TEST_SESSION_ID);
         if (session.isPresent() || connection != null) {
             try (Connection connection = getConnection(); Statement statement = connection.createStatement()) {
                 statement.execute("DROP ALL OBJECTS");
             }
         }
-        DBSessionCache.getInstance().destroy(SESSION_ID);
+        DBSessionCache.getInstance().destroy(TEST_SESSION_ID);
         connection = null;
     }
 
@@ -157,7 +152,7 @@ public final class DBHelper {
     private static synchronized Connection getConnection() throws SQLException {
         if (connection == null) {
             final Properties jdbcProperties = new Properties();
-            connection = DRIVER.getDriver().connect(JDBC_URL, jdbcProperties);
+            connection = DRIVER.getDriver().connect(TEST_JDBC_URL, jdbcProperties);
         }
         return connection;
     }

@@ -124,7 +124,7 @@ public class DBSorterNodeModelTest extends DBNodeModelTest<DBSorterNodeModel> {
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(SESSION_ID, getDBDataObject())});
+            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
 
         // then
         final SQLQuery sortedQuery = ((DBDataPortObject)portObjects[0]).getData().getQuery();
@@ -152,7 +152,7 @@ public class DBSorterNodeModelTest extends DBNodeModelTest<DBSorterNodeModel> {
     }
 
     private DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
+        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
     }
 
     private DBDataObject getDBDataObject() {

@@ -179,7 +179,7 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
         canConfigureNode();
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(SESSION_ID)});
+        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
 
         // then
         assertThat(portObjects, arrayWithSize(2));
@@ -196,7 +196,7 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
     }
 
     private DBSessionPortObjectSpec getDBSessionPortObjectSpec() {
-        return new DBSessionPortObjectSpec(SESSION_ID);
+        return new DBSessionPortObjectSpec(getSessionID());
     }
 
     private BufferedDataTable getBufferedDataTable() {

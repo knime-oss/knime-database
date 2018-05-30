@@ -79,19 +79,19 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
 
     /**
      * Creates a new database janitor.
-     *
+     * 
      * @param initialDatabase the name of the database to which the initial connection is made
      * @param host the database host
      * @param port the database port
      * @param username the user's name
      * @param password the password
-     * @param dialectName dialect name for connector's node combobox
      * @param databaseType database type for connector's node combobox
+     * @param dialectName dialect name for connector's node combobox
      * @param driverName database driver name for connector's node combobox
      * @param defaultSchema the schema where the database will use
      */
     protected AbstractDatabaseJanitor(final String initialDatabase, final String host, final int port,
-        final String username, final String password, final String dialectName, final String databaseType,
+        final String username, final String password, final String databaseType, final String dialectName,
         final String driverName, final String defaultSchema) {
         m_initialDatabase = initialDatabase;
         m_host = host;
@@ -263,8 +263,6 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     protected final String getDatabaseName() {
         return m_dbName;
     }
-
-
 
     /**
      * @return the databaseCreated

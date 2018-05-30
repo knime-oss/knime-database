@@ -46,28 +46,42 @@
  * History
  *   07.05.2018 (viktor): created
  */
-package org.knime.database.node.connector.h2;
+package org.knime.database.extension.postgres.node.connector;
 
-import org.knime.database.connection.DBConnectionParameters;
-import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeView;
 
 /**
- * Node Model class for the H2 Connector node.
+ * A node factory for the <em>PostreSQL database connector node</em>.
  *
  * @author Viktor Buria
  */
-class H2ConnectorNodeModel extends AbstractDBConnectorNodeModel<H2ConnectorSettings> {
+public class PostgreSQLConnectorNodeFactory extends NodeFactory<PostgreSQLConnectorNodeModel> {
 
-    /**
-     * Constructs a {@link H2ConnectorNodeModel} object.
-     */
-    H2ConnectorNodeModel() {
-        super(new H2ConnectorSettings());
+    @Override
+    public PostgreSQLConnectorNodeModel createNodeModel() {
+        return new PostgreSQLConnectorNodeModel();
     }
 
     @Override
-    protected DBConnectionParameters createConnectionParameters(final H2ConnectorSettings settings) {
-        return new DBConnectionParameters(settings.getDBUrl(), null, null);
+    protected int getNrNodeViews() {
+        return 0;
     }
 
+    @Override
+    public NodeView<PostgreSQLConnectorNodeModel> createNodeView(final int viewIndex,
+        final PostgreSQLConnectorNodeModel nodeModel) {
+        return null;
+    }
+
+    @Override
+    protected boolean hasDialog() {
+        return true;
+    }
+
+    @Override
+    protected NodeDialogPane createNodeDialogPane() {
+        return new PostgreSQLConnectorNodeDialog();
+    }
 }

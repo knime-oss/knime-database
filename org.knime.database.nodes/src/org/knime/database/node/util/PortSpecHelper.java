@@ -61,10 +61,10 @@ public final class PortSpecHelper {
     }
 
     /**
-     * Check a {@link PortObjectSpec} object to be instantiated from other class
+     * Check a {@link PortObjectSpec} object to be instantiated from other class.
      *
-     * @param spec
-     * @param clazz
+     * @param spec the {@linkplain PortObjectSpec port specification}
+     * @param clazz the class object to compare with the class of port specification
      * @return <code>true</code> when classes are not the same
      */
     public static boolean isClassNotEqual(final PortObjectSpec spec, final Class<? extends PortObjectSpec> clazz) {

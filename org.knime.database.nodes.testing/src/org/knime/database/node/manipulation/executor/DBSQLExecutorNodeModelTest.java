@@ -58,7 +58,7 @@ public class DBSQLExecutorNodeModelTest extends DBNodeModelTest<DBSQLExecutorNod
         registerDBSession();
         createNodeWithInputPorts();
 
-        connectToInPorts(new PortObjectSpec[]{new DBSessionPortObjectSpec(SESSION_ID)});
+        connectToInPorts(new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())});
 
         final NodeSettings settings = new NodeSettings("node_settings");
         setSettings(settings, true,
@@ -66,7 +66,7 @@ public class DBSQLExecutorNodeModelTest extends DBNodeModelTest<DBSQLExecutorNod
                 + "contactname varchar(20), country varchar(20))! \n " + "insert into CUSTOMER values(1,'a','a','b')!",
             "!");
 
-        final PortObjectSpec[] inPortSpecs = new PortObjectSpec[]{new DBSessionPortObjectSpec(SESSION_ID)};
+        final PortObjectSpec[] inPortSpecs = new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())};
 
         // when
         final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, inPortSpecs);
@@ -80,7 +80,7 @@ public class DBSQLExecutorNodeModelTest extends DBNodeModelTest<DBSQLExecutorNod
         // given
         canConfigureNode();
 
-        final PortObject[] inPorts = new PortObject[]{new DBSessionPortObject(SESSION_ID)};
+        final PortObject[] inPorts = new PortObject[]{new DBSessionPortObject(getSessionID())};
 
         // when
         final PortObject[] portObjects = executeNode(inPorts);
@@ -100,12 +100,12 @@ public class DBSQLExecutorNodeModelTest extends DBNodeModelTest<DBSQLExecutorNod
         registerDBSession();
         createNodeWithInputPorts();
 
-        connectToInPorts(new PortObjectSpec[]{new DBSessionPortObjectSpec(SESSION_ID)});
+        connectToInPorts(new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())});
 
         final NodeSettings settings = new NodeSettings("node_settings");
         setSettings(settings, multiLine, statement, separator);
 
-        closeConfiureDialog(settings, new PortObjectSpec[]{new DBSessionPortObjectSpec(SESSION_ID)});
+        closeConfiureDialog(settings, new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())});
     }
 
     @Test
@@ -117,7 +117,7 @@ public class DBSQLExecutorNodeModelTest extends DBNodeModelTest<DBSQLExecutorNod
         m_thrown.expectMessage("Syntax error in SQL statement");
 
         // when
-        executeNode(new PortObject[]{new DBSessionPortObject(SESSION_ID)});
+        executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
     }
 
     @Test
@@ -126,7 +126,7 @@ public class DBSQLExecutorNodeModelTest extends DBNodeModelTest<DBSQLExecutorNod
         configureSettings(true, "create table B(id int)! insert into b values(1)", "!");
 
         // when
-        executeNode(new PortObject[]{new DBSessionPortObject(SESSION_ID)});
+        executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
 
         final Object[][] dbResult = DBHelper.executeQuery("SELECT * FROM B");
         assertThat(dbResult, arrayWithSize(1));
@@ -139,7 +139,7 @@ public class DBSQLExecutorNodeModelTest extends DBNodeModelTest<DBSQLExecutorNod
         configureSettings(true, "\n! \ncreate table B(id int)! insert into b values(1) \n", "!");
 
         // when
-        executeNode(new PortObject[]{new DBSessionPortObject(SESSION_ID)});
+        executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
 
         final Object[][] dbResult = DBHelper.executeQuery("SELECT * FROM B");
         assertThat(dbResult, arrayWithSize(1));
@@ -152,7 +152,7 @@ public class DBSQLExecutorNodeModelTest extends DBNodeModelTest<DBSQLExecutorNod
         configureSettings(true, "\n!\n \ncreate table B(id int)!\n insert into b values(1) \n", "!\n");
 
         // when
-        executeNode(new PortObject[]{new DBSessionPortObject(SESSION_ID)});
+        executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
 
         final Object[][] dbResult = DBHelper.executeQuery("SELECT * FROM B");
         assertThat(dbResult, arrayWithSize(1));

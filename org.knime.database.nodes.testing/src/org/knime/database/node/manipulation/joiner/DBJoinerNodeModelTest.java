@@ -21,6 +21,7 @@ package org.knime.database.node.manipulation.joiner;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
+import static org.knime.database.node.TestConstants.TEST_SESSION_ID_OTHER;
 
 import java.sql.JDBCType;
 
@@ -115,7 +116,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
 
         // when
         closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(),
-            new DBDataPortObjectSpec(DBHelper.SESSION_ID_NOT_DEFAULT, getDBDataObject())});
+            new DBDataPortObjectSpec(TEST_SESSION_ID_OTHER, getDBDataObject())});
     }
 
     @Test
@@ -215,7 +216,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
 
         // when
         final PortObject[] portObjects = executeNode(new PortObject[]{
-            new DBDataPortObject(SESSION_ID, getDBDataObject()), new DBDataPortObject(SESSION_ID, getDBDataObject())});
+            new DBDataPortObject(getSessionID(), getDBDataObject()), new DBDataPortObject(getSessionID(), getDBDataObject())});
 
         // then
         final SQLQuery joinQuery = ((DBDataPortObject)portObjects[0]).getData().getQuery();
@@ -263,7 +264,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(SESSION_ID, getDBDataObject());
+        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

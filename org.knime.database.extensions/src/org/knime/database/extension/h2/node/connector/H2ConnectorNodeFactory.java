@@ -46,14 +46,14 @@
  * History
  *   07.05.2018 (viktor): created
  */
-package org.knime.database.node.connector.h2;
+package org.knime.database.extension.h2.node.connector;
 
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
 
 /**
- * Node Factory class for the H2 connector node.
+ * A node factory for the <em>H2 database connector node</em>.
  *
  * @author Viktor Buria
  */

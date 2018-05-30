@@ -9,15 +9,10 @@
             factory-class="org.knime.database.node.utility.tableselector.DBTableSelectorNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/database-connector"
             deprecated="false"
             factory-class="org.knime.database.node.connector.generic.DBConnectorNodeFactory">
       </node>
-      <node
-            category-path="/labs/db"
-            deprecated="false"
-            factory-class="org.knime.database.node.connector.h2.H2ConnectorNodeFactory">
-      </node>      
       <node
             category-path="/labs/db"
             deprecated="false"
@@ -95,6 +90,47 @@
       </node>
    </extension>
    <extension
+         point="org.knime.workbench.repository.categories">
+      <category
+            description="New database nodes category"
+            icon="icons/category_database.png"
+            level-id="db"
+            locked="true"
+            name="DB"
+            path="/labs">
+      </category>
+      <category
+            icon="icons/folder.gif"
+            level-id="database-io"
+            locked="true"
+            name="Read/Write"
+            path="/labs/db">
+      </category>      
+      <category
+            after="database-io"
+            icon="icons/folder.gif"
+            level-id="database-manipulation"
+            locked="true"
+            name="Manipulation"
+            path="/labs/db">
+      </category>
+      <category
+            after="database-io"
+            icon="icons/folder.gif"
+            level-id="database-connector"
+            locked="true"
+            name="Connector"
+            path="/labs/db">
+      </category>
+      <category
+            icon="icons/folder.gif"
+            level-id="database-utility"
+            locked="true"
+            name="Utility"
+            path="/labs/db">
+      </category>        
+   </extension>
+   <extension
          point="org.knime.core.PortType">
       <portType
             color="#ff4b4b"
@@ -123,16 +159,5 @@
             specClass="org.knime.database.port.DBDataPortObjectSpec"
             specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
       </portType>
-   </extension>
-   <extension
-         point="org.knime.workbench.repository.categories">
-      <category
-            description="New database nodes category"
-            icon="icons/category_database.png"
-            level-id="db"
-            locked="true"
-            name="DB"
-            path="/labs">
-      </category>
    </extension>
 </plugin>

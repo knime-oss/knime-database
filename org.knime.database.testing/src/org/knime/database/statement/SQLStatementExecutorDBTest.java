@@ -38,10 +38,14 @@ import org.knime.database.testing.framework.Database;
 
 /**
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 @SuppressWarnings("javadoc")
 public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
+
+    private static SQLCommand[] createSQLStatemens(final String[] stmts) {
+        return Arrays.stream(stmts).map(SQLCommand::new).toArray(SQLCommand[]::new);
+    }
 
     /**
      * Constructor for class SQLStatementExecutorDBTest.
@@ -53,7 +57,6 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
         super(testsetName, database);
     }
 
-    @SuppressWarnings("boxing")
     @Test
     public void canExecuteStatements() throws Exception {
         // given
@@ -64,7 +67,7 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
 
             session.getAgent(DBStructureManipulator.class).executeStatements(new ExecutionMonitor(), statements);
 
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery("SELECT * FROM A")) {
 
@@ -79,7 +82,6 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
         }
     }
 
-    @SuppressWarnings("boxing")
     @Test
     public void canExecuteStatements_withEmptyLinesInAStatement() throws Exception {
         // given
@@ -90,7 +92,7 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
 
             session.getAgent(DBStructureManipulator.class).executeStatements(new ExecutionMonitor(), statements);
 
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery("SELECT * FROM A")) {
 
@@ -103,10 +105,6 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
                 assertThat(rs.getInt(1), CoreMatchers.is(1));
             }
         }
-    }
-
-    private SQLCommand[] createSQLStatemens(final String[] stmts) {
-        return Arrays.stream(stmts).map(SQLCommand::new).toArray(SQLCommand[]::new);
     }
 
 }

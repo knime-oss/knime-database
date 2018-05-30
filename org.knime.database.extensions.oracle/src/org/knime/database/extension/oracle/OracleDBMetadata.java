@@ -53,7 +53,7 @@ public class OracleDBMetadata extends DefaultDBMetadata {
      * @param executionMonitor the {@link ExecutionMonitor} to consult about the cancellation of the metadata retrieval
      *            process.
      * @throws SQLException if an SQL error occurs.
-     * @throws CanceledExecutionException if the metadata retrieval process has been cancelled.
+     * @throws CanceledExecutionException if the metadata retrieval process has been canceled.
      */
     public OracleDBMetadata(final DBMetadataReader metadataReader, final ExecutionMonitor executionMonitor)
         throws SQLException, CanceledExecutionException {

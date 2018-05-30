@@ -105,7 +105,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void dropTable(final ExecutionMonitor executionMonitor, final DropTableParameters parameters)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection();
+        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
                 Statement statement = connection.createStatement();
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 AutoRollback autoRollback = new AutoRollback(connection)) {
@@ -129,7 +129,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void createTable(final ExecutionMonitor executionMonitor, final CreateTableParameters parameters)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection();
+        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 AutoRollback autoRollback = new AutoRollback(connection)) {
 
@@ -177,7 +177,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
         final SQLQuery sql) throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection();
+        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
                 Statement statement = connection.createStatement();
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 AutoRollback autoRollback = new AutoRollback(connection)) {
@@ -194,7 +194,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void executeStatements(final ExecutionMonitor executionMonitor, final SQLCommand... statements)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection();
+        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
                 Statement statement = connection.createStatement();
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 AutoRollback autoRollback = new AutoRollback(connection)) {

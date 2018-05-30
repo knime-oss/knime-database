@@ -52,10 +52,22 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
 
 /**
  *
- * @author Mor Kalla, KNIME AG, Zurich, Switzerland
+ * @author Mor Kalla
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings("javadoc")
 public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTest {
+
+    private static void assertSelectCount(final CloseableDBSession session, final SQLQuery distinctQuery,
+        final int expectedCount) throws SQLException {
+        final String countQuery = String.format("SELECT COUNT(*) FROM ( %s ) T", distinctQuery.getQuery());
+        try (Connection connection = session.getConnectionProvider().getConnection(null);
+                Statement stmt = connection.createStatement();
+                ResultSet rs = stmt.executeQuery(countQuery);) {
+            rs.next();
+            final int count = rs.getInt(1);
+            Assert.assertThat(count, Matchers.is(expectedCount));
+        }
+    }
 
     /**
      * Constructor for class PivotStatementGeneratorTest.
@@ -108,37 +120,33 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
             final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("users"));
 
             // when
-            final SQLQuery distinctQuery = dialect.dataManipulation().createDistinctSelectFromQuery(query, "name", "age");
+            final SQLQuery distinctQuery =
+                dialect.dataManipulation().createDistinctSelectFromQuery(query, "name", "age");
 
             // then
             assertSelectCount(session, distinctQuery, 4);
         }
     }
 
-    private void createTableAndInsertValues(final DBSession session) throws CanceledExecutionException, SQLException, ExecutionException, IOException {
+    private void createTableAndInsertValues(final DBSession session)
+        throws CanceledExecutionException, SQLException, ExecutionException, IOException {
         final DefaultDBTable table = new DefaultDBTable("users");
         final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};
-        final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
+        final CreateTableParameters tableParams =
+            CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
-        final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "distinct.csv");
-        final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+        final DataTableFromCSV dataTableFromCSV =
+            createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "distinct.csv");
+        final DefaultRowInput rowInput =
+            new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
         final InsertParameters insertParameters = new InsertParameters(3, false, rowInput, new String[]{"name", "age"});
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);
         final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
         Assert.assertThat(actualRowNumbers, Matchers.is(5));
-    }
-
-    private void assertSelectCount(final CloseableDBSession session, final SQLQuery distinctQuery, final int expectedCount) throws SQLException {
-        final String countQuery = String.format("SELECT COUNT(*) FROM ( %s ) T", distinctQuery.getQuery());
-        try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement(); ResultSet rs = stmt.executeQuery(countQuery);) {
-            rs.next();
-            final int count = rs.getInt(1);
-            Assert.assertThat(count, Matchers.is(expectedCount));
-        }
     }
 
 }

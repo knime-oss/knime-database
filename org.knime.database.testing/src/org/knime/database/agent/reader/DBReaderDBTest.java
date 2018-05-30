@@ -31,7 +31,7 @@ import org.mockito.MockitoAnnotations;
 
 /**
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 @SuppressWarnings({"javadoc", "static-access"})
 public class DBReaderDBTest extends AbstractDBTest {
@@ -85,7 +85,7 @@ public class DBReaderDBTest extends AbstractDBTest {
             + "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
         setDatabase(H2Database.builder().withInitialScript(initScript).build());
 
-        Mockito.when(m_dbConnectionManager.getConnection()).thenReturn(getDatabase().connect());
+        Mockito.when(m_dbConnectionManager.getConnection(m_executionMonitor)).thenReturn(getDatabase().connect());
 
         Mockito.when(m_session.getAgent(DBReader.class))
             .thenReturn(new DefaultDBReader(m_dbConnectionManager, attributeValues));

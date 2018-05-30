@@ -50,7 +50,6 @@ package org.knime.database.session.impl;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Map;
 import java.util.Objects;
@@ -63,6 +62,7 @@ import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentFactoryParameters;
 import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectFactory;
@@ -156,8 +156,8 @@ public class DefaultDBSession implements CloseableDBSession {
     }
 
     @Override
-    public Connection getConnection() throws SQLException {
-        return m_connectionManager.getConnection();
+    public ConnectionProvider getConnectionProvider() {
+        return m_connectionManager;
     }
 
     /**
@@ -190,7 +190,7 @@ public class DefaultDBSession implements CloseableDBSession {
         final String validationQuery = m_attributeValues.get(DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY);
         Throwable error = null;
         boolean valid = false;
-        try (Connection connection = getConnection()) {
+        try (Connection connection = m_connectionManager.getConnection(null)) {
             if (StringUtils.isBlank(validationQuery)) {
                 valid = connection.isValid(0);
             } else {

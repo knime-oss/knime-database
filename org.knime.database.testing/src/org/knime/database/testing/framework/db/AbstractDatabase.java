@@ -19,7 +19,22 @@ import org.knime.database.util.logger.DBLoggerHelper;
  * @author Viktor Buria, KNIME.com
  * @param <V>
  */
+@SuppressWarnings("javadoc")
 public abstract class AbstractDatabase<V extends DBValidator> implements Database<V> {
+
+    private static Properties cloneProperties(final Properties properties) {
+        final Properties clonedProperties = new Properties();
+        clonedProperties.putAll(properties);
+        return clonedProperties;
+    }
+
+    private static Connection createConnection(final DBDriverWrapper driver, final String url, final Properties jdbcProperties) throws SQLException {
+        return driver.getDriver().connect(url, jdbcProperties);
+    }
+
+    private static String getJanitorConnectionUrl(final DatabaseVO databaseVO) {
+        return databaseVO.getInitialUrl() == null ? databaseVO.getUrl() : databaseVO.getInitialUrl();
+    }
 
     private final DBType m_dbType;
 
@@ -49,16 +64,6 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
     }
 
     protected abstract void cleanDatabase(Connection connection) throws SQLException;
-
-    private String getJanitorConnectionUrl(final DatabaseVO databaseVO) {
-        return databaseVO.getInitialUrl() == null ? databaseVO.getUrl() : databaseVO.getInitialUrl();
-    }
-
-    private Properties cloneProperties(final Properties properties) {
-        final Properties clonedProperties = new Properties();
-        clonedProperties.putAll(properties);
-        return clonedProperties;
-    }
 
     @Override
     public DBType getDbType() {
@@ -90,17 +95,11 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         return m_dbValidator;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ConnectionProvider connectionProvider() throws SQLException {
-        return () -> connect();
+        return monitor -> connect();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized Connection connect() throws SQLException {
         checkDisposed();
@@ -109,13 +108,6 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         return connection;
     }
 
-    private Connection createConnection(final DBDriverWrapper driver, final String url, final Properties jdbcProperties) throws SQLException {
-        return driver.getDriver().connect(url, jdbcProperties);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized void reset() throws SQLException {
         checkDisposed();
@@ -123,9 +115,6 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         closeConnections();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized void dispose() throws SQLException {
         reset();

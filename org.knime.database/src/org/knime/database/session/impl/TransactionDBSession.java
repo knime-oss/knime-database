@@ -50,37 +50,74 @@ package org.knime.database.session.impl;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Objects;
 
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.monitored.MonitoredConnection;
 import org.knime.database.connection.transaction.TransactionConnection;
 import org.knime.database.connection.transaction.impl.TransactionalConnection;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 
 /**
+ * {@link DBSession} implementation that is to be used by nodes being executed as part of a transaction.
  *
+ * @author Noemi Balassa
  * @author Tobias Koetter
  */
 public abstract class TransactionDBSession implements CloseableDBSession {
 
+    private static class TransactionalConnectionProvider implements ConnectionProvider {
+        private final AttributeValueRepository m_attributeValues;
+
+        private final TransactionConnection m_transactionalConnection;
+
+        TransactionalConnectionProvider(final AttributeValueRepository attributeValues,
+            final TransactionConnection transactionalConnection) {
+            m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+            m_transactionalConnection = Objects.requireNonNull(transactionalConnection, "transactionalConnection");
+        }
+
+        @Override
+        public Connection getConnection(final ExecutionMonitor monitor) throws SQLException {
+            // The monitor may be different each time the method is called.
+            return monitor != null
+                && m_attributeValues.get(DBConnectionManager.ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED)
+                    ? new MonitoredConnection(m_transactionalConnection, monitor,
+                        m_attributeValues.get(DBConnectionManager.ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD))
+                    : m_transactionalConnection;
+        }
+    }
+
     private DBSession m_session;
 
-    private TransactionConnection m_transactionalConnection;
+    private final ConnectionProvider m_connectionProvider;
 
     /**
+     * Creates a {@link TransactionDBSession}.
+     *
      * @param session the original {@link DBSession} that should be wrapped in a transaction
      * @throws SQLException if a database error occurs.
      */
     public TransactionDBSession(final DBSession session) throws SQLException {
         m_session = session;
-        m_transactionalConnection = new TransactionalConnection(m_session.getConnection());
+        final TransactionalConnection connection =
+            new TransactionalConnection(m_session.getConnectionProvider().getConnection(null));
+        try {
+            m_connectionProvider = new TransactionalConnectionProvider(session.getAttributeValues(), connection);
+        } catch (Error | RuntimeException error) {
+            try (Connection connectionToClose = connection) {
+                throw error;
+            }
+        }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public Connection getConnection() {
-        return m_transactionalConnection;
+    public ConnectionProvider getConnectionProvider() {
+        return m_connectionProvider;
     }
 
 }

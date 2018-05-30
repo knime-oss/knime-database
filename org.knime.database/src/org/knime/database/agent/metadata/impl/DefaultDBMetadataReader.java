@@ -67,7 +67,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     @Override
     public DatabaseMetaData readDatabaseMetaData(final ExecutionMonitor exec)
         throws CanceledExecutionException, SQLException {
-        try (Connection connection = m_connectionProvider.getConnection();) {
+        try (Connection connection = m_connectionProvider.getConnection(exec);) {
             return connection.getMetaData();
         }
     }
@@ -78,7 +78,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         exec.checkCanceled();
         final SQLQuery forMetadataOnly = m_dialect.dataManipulation().forMetadataOnly(query);
         exec.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection();
+        try (Connection connection = m_connectionProvider.getConnection(exec);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
             exec.checkCanceled();
@@ -122,14 +122,14 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
      */
     @Override
     public String[] getSQLKeywords() throws SQLException {
-        try (Connection connection = m_connectionProvider.getConnection()) {
+        try (Connection connection = m_connectionProvider.getConnection(null)) {
             return connection.getMetaData().getSQLKeywords().split(",");
         }
     }
 
     @Override
     public String[] getFunctions() throws SQLException {
-        try (Connection connection = m_connectionProvider.getConnection()) {
+        try (Connection connection = m_connectionProvider.getConnection(null)) {
             DatabaseMetaData metaData = connection.getMetaData();
             return new StringBuilder(metaData.getNumericFunctions()).append(metaData.getStringFunctions())
                 .append(metaData.getSystemFunctions()).append(metaData.getTimeDateFunctions()).toString().split(",");

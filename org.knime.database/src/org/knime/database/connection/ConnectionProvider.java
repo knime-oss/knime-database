@@ -51,6 +51,8 @@ package org.knime.database.connection;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+import org.knime.core.node.ExecutionMonitor;
+
 /**
  * Interface for types that can provide a database connection.
  *
@@ -61,9 +63,11 @@ public interface ConnectionProvider {
     /**
      * Gets a database connection.
      *
+     * @param monitor the execution monitor to be assigned to the connection. Optional, may be {@code null} if not
+     *            available.
      * @return a {@link Connection} to the database.
      * @throws SQLException if a database error occurs.
      */
-    Connection getConnection() throws SQLException;
+    Connection getConnection(ExecutionMonitor monitor) throws SQLException;
 
 }

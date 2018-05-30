@@ -56,12 +56,15 @@ import java.util.Properties;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.attribute.AttributeGroup;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.impl.monitored.MonitoredConnection;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.util.closeable.AutoSetContextClassLoader;
 
@@ -86,6 +89,19 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
     public static final Attribute<Integer> ATTRIBUTE_POOL_SIZE;
 
     /**
+     * Attribute that indicates to attempt canceling JDBC statements upon node execution cancellation.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED;
+
+    /**
+     * Attribute that defines how frequently to check whether JDBC statement cancellation is to be attempted.
+     * <p>
+     * The time unit is milliseconds.
+     * </p>
+     */
+    public static final Attribute<Integer> ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD;
+
+    /**
      * Attribute that contains the query for validating that a connection is usable.
      */
     public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
@@ -99,6 +115,12 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
 
     private static final int DEFAULT_FETCH_SIZE = 10_000;
 
+    private static final int DEFAULT_STATEMENT_CANCELLATION_POLLING_PERIOD = 1_000;
+
+    private static final int MAXIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD = 5_000;
+
+    private static final int MINIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD = 100;
+
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder();
         ATTRIBUTE_FETCH_SIZE =
@@ -111,8 +133,20 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
         ATTRIBUTE_POOL_SIZE = builder.add(Accessibility.EDITABLE, "knime.db.connection.pool_size", DEFAULT_POOL_SIZE,
             "Connection pool size", "The size of the connection pool.<p><strong>Valid range:</strong> [1,)</p>",
             poolSize -> poolSize > 0);
-        ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, "knime.db.connection.validation_query", "",
-            "Connection validation query",
+        // Statement cancellation
+        ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED = builder
+            .setGroup(new AttributeGroup("knime.db.connection.statement.cancellation", "JDBC statment cancellation"))
+            .add(Accessibility.EDITABLE, "knime.db.connection.statement.cancellation.enabled", true, "Enable",
+                "Enables or disables JDBC statement cancellation attempts when node execution is canceled.");
+        ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD = builder.add(Accessibility.EDITABLE,
+            "knime.db.connection.statement.cancellation.polling_period", DEFAULT_STATEMENT_CANCELLATION_POLLING_PERIOD,
+            "Node cancellation polling interval",
+            "The amount of milliseconds to wait between two checking of whether the node execution has been canceled."
+                + "<p><strong>Valid range:</strong> [100, 5000]</p>",
+            value -> value >= MINIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD
+                && value <= MAXIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD);
+        ATTRIBUTE_VALIDATION_QUERY = builder.setGroup(null).add(Accessibility.EDITABLE,
+            "knime.db.connection.validation_query", "", "Connection validation query",
             "The query to be executed for validating that a connection is ready for use."
                 + "<br>If no query is specified KNIME calls the Connection.isValid() method to validate the connection."
                 + "<br>Only errors are checked, no result is required.");
@@ -136,6 +170,11 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
      */
     public static AttributeCollection getAttributes() {
         return ATTRIBUTES;
+    }
+
+    private static Connection addLogging(final Connection connection) {
+        // TODO (AP-5942): Placeholder for adding a wrapper that performs logging.
+        return Objects.requireNonNull(connection, "connection");
     }
 
     private final DBConnectionParameters m_connectionParameters;
@@ -201,21 +240,49 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
             + "org.apache.tomcat.jdbc.pool.interceptor.StatementFinalizer;"
             + "org.apache.tomcat.jdbc.pool.interceptor.StatementDecoratorInterceptor;"
             + "org.apache.tomcat.jdbc.pool.interceptor.ResetAbandonedTimer");
-
         return properties;
     }
 
     @Override
-    public Connection getConnection() throws SQLException {
-        try (AutoSetContextClassLoader setContextClassLoader =
-            new AutoSetContextClassLoader(m_driverWrapper.getClassLoader())) {
-            return m_dataSource.getConnection();
+    public Connection getConnection(final ExecutionMonitor monitor) throws SQLException {
+        final Connection connection = getConnection();
+        try {
+            return addMonitoring(connection, monitor);
+        } catch (Error | RuntimeException error) {
+            try (Connection connectionToClose = connection) {
+                throw error;
+            }
         }
     }
 
     @Override
     public void close() throws Exception {
         m_dataSource.close(true);
+    }
+
+    private Connection addMonitoring(final Connection connection, final ExecutionMonitor monitor) {
+        if (monitor == null || !m_attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED)) {
+            // Monitoring is only used for cancellation now.
+            // Do not wrap the connection if cancellation is not enabled or there is no monitor.
+            return connection;
+        }
+        return new MonitoredConnection(connection, monitor,
+            m_attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD));
+    }
+
+    private Connection getConnection() throws SQLException {
+        final Connection connection;
+        try (AutoSetContextClassLoader setContextClassLoader =
+            new AutoSetContextClassLoader(m_driverWrapper.getClassLoader())) {
+            connection = m_dataSource.getConnection();
+        }
+        try {
+            return addLogging(connection);
+        } catch (Error | RuntimeException error) {
+            try (Connection connectionToClose = connection) {
+                throw error;
+            }
+        }
     }
 
 }

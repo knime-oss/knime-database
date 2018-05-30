@@ -43,9 +43,9 @@ import org.mockito.junit.MockitoRule;
 
 /**
  *
- * @author Mor Kalla, KNIME AG, Zurich, Switzerland
+ * @author Mor Kalla
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings("javadoc")
 public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
     /**
@@ -67,7 +67,8 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
+                    Statement stmt = connection.createStatement()) {
                 stmt.execute("CREATE TABLE users (userid INTEGER )");
                 stmt.execute("INSERT INTO users VALUES(1)");
             }
@@ -99,7 +100,8 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
+                    Statement stmt = connection.createStatement()) {
                 if (MySQL.DB_TYPE.equals(getType())) {
                     stmt.execute("CREATE TABLE `users` (userid INTEGER )");
                     stmt.execute("INSERT INTO `users` VALUES(1)");
@@ -135,7 +137,8 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            try (Connection connection = session.getConnection(); Statement stmt = connection.createStatement()) {
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
+                    Statement stmt = connection.createStatement()) {
                 if (MySQL.DB_TYPE.equals(getType())) {
                     stmt.execute("CREATE TABLE `USers` (userid INTEGER )");
                     stmt.execute("INSERT INTO `USers` VALUES(1)");
@@ -152,14 +155,13 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
-
             final SQLQuery sqlQuery = session.getDialect().dataManipulation().createSelectStatement(null, "USers");
 
             converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
 
             // when
-            final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor, sqlQuery,
-                blobFactory, converterFactories);
+            final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor,
+                sqlQuery, blobFactory, converterFactories);
 
             // then
             Assert.assertThat(result, CoreMatchers.is("1"));

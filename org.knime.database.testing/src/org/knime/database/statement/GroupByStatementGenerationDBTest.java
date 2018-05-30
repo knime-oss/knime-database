@@ -65,13 +65,26 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
 
 /**
  *
- * @author Mor Kalla, KNIME AG, Zurich, Switzerland
+ * @author Mor Kalla
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings("javadoc")
 public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest {
 
     private static String createAggregationMethodColumnName(final String columnName, final DBAggregationFunction function) {
         return function.getColumnName() + "(" + columnName + ")";
+    }
+
+    private static Object[][] readDataWithNameReordering(final ResultSet rs, final int columnCount, final List<String> nameOrders) throws SQLException {
+        final Object[][] values = new Object[nameOrders.size()][columnCount];
+        while (rs.next()) {
+            final String name = rs.getString(1);
+            final int index = nameOrders.indexOf(name);
+            values[index][0] = rs.getString(1);
+            for (int j = 1; j < columnCount; j++) {
+                values[index][j] = rs.getInt(j + 1);
+            }
+        }
+        return values;
     }
 
     /**
@@ -112,7 +125,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -154,7 +167,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -201,7 +214,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -257,7 +270,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -308,7 +321,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -363,7 +376,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -395,25 +408,6 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         dbWriter.insert(executionMonitor, table, insertParameters);
         final int actualRowNumbers = getValidator().queryRowNumbers("dailyincome", "");
         Assert.assertThat(actualRowNumbers, Matchers.is(28));
-    }
-
-    private Object[][] readDataWithNameReordering(final ResultSet rs, final int columnCount, final List<String> nameOrders) throws SQLException {
-
-        final Object[][] values = new Object[nameOrders.size()][columnCount];
-
-        while (rs.next()) {
-
-            final String name = rs.getString(1);
-            final int index = nameOrders.indexOf(name);
-            values[index][0] = rs.getString(1);
-
-            for (int j = 1; j < columnCount; j++) {
-                values[index][j] = rs.getInt(j + 1);
-            }
-
-        }
-
-        return values;
     }
 
 }

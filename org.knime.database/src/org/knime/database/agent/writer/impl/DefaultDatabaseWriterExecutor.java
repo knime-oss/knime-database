@@ -57,7 +57,7 @@ public class DefaultDatabaseWriterExecutor {
      * @param dmlStatusSender the status and warning sender
      * @return DMLResult the result of execution
      * @throws SQLException if a database throws an exception
-     * @throws CanceledExecutionException if the user is cancelled the execution
+     * @throws CanceledExecutionException if the user canceled the execution
      * @throws ExecutionException if something else happen during execution
      */
     @SuppressWarnings("resource") // closed in DefaultDBWriter
@@ -102,7 +102,7 @@ public class DefaultDatabaseWriterExecutor {
      * @param dmlStatusSender the status sender
      * @return result of execution
      * @throws SQLException if a database throws an exception
-     * @throws CanceledExecutionException if the user is cancelled the execution
+     * @throws CanceledExecutionException if the user canceled the execution
      * @throws ExecutionException if something else happen during execution
      */
     protected DMLResult executeInSingleMode(final ExecutionData executionData, final FillProperties fillProperties,
@@ -158,7 +158,7 @@ public class DefaultDatabaseWriterExecutor {
      * @param dmlStatusSender the status sender
      * @return result of execution
      * @throws SQLException if a database throws an exception
-     * @throws CanceledExecutionException if the user is cancelled the execution
+     * @throws CanceledExecutionException if the user canceled the execution
      * @throws ExecutionException if something else happen during execution
      */
     protected DMLResult executeInBatchMode(final ExecutionData executionData, final FillProperties fillProperties,
@@ -311,7 +311,7 @@ public class DefaultDatabaseWriterExecutor {
      * @param dmlStatusSender the status and warning sender
      * @param dmlResult the result of execution
      * @throws SQLException if a database throw an exception
-     * @throws CanceledExecutionException if the user is cancelled the execution
+     * @throws CanceledExecutionException if the user canceled the execution
      */
     protected void executeLeftOverRows(final ExecutionData executionData, final BatchStatements batchStatements,
         final FillProperties fillProperties, final List<DataRow> cachedDataRows,
@@ -352,7 +352,7 @@ public class DefaultDatabaseWriterExecutor {
     }
 
     /**
-     * Rollbacks any changes if the "Fail on error" is checked or commits them otherwise.
+     * Rolls back any changes if the "Fail on error" is checked or commits them otherwise.
      *
      * @param executionData the properties of execution
      * @throws SQLException if a database throws an exception

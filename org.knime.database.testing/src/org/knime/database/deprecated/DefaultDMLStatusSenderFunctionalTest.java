@@ -88,7 +88,7 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
     public void canSendDMLStatusesWithValidWarnings_whenWarningListenerIsAvailable() throws Exception {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase());
-                Connection connection = session.getConnection();
+                Connection connection = session.getConnectionProvider().getConnection(null);
                 PreparedStatement ps1 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");
                 PreparedStatement ps2 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");) {
 

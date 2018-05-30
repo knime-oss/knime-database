@@ -59,9 +59,9 @@ import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 /**
  * Main entry point to work with a DB. Bundles all interfaces that are necessary to work with the DB.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
-public interface DBSession extends ConnectionProvider, DBTypeProvider {
+public interface DBSession extends DBTypeProvider {
     /**
      * Gets a database agent of the argument type.
      *
@@ -90,8 +90,17 @@ public interface DBSession extends ConnectionProvider, DBTypeProvider {
     AttributeValueRepository getAttributeValues();
 
     /**
-     * @return the {@link DBSQLDialect} that provides low-level methods for creating SQL statements and fragments
-     *         e.g.&nbsp;a select statement or delimiting identifiers.
+     * Gets the provider of database connections.
+     *
+     * @return a {@link ConnectionProvider} implementation.
+     */
+    ConnectionProvider getConnectionProvider();
+
+    /**
+     * Gets the {@link DBSQLDialect} that provides low-level methods for creating SQL statements and fragments
+     * e.g.&nbsp;a select statement or delimiting identifiers.
+     *
+     * @return a {@link DBSQLDialect} implementation.
      */
     DBSQLDialect getDialect();
 

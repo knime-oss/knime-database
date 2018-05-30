@@ -41,7 +41,7 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
         try (DBConnectionManager connectionManager =
             new DBConnectionManager(connectionParameters, attributeValues, database.getDriver());
                 // then
-                Connection connection = connectionManager.getConnection()) {
+                Connection connection = connectionManager.getConnection(null)) {
             assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
         }
     }
@@ -56,7 +56,7 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
             AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
         try (DBConnectionManager connectionManager =
             new DBConnectionManager(connectionParameters, attributeValues, database.getDriver());
-                Connection connection = connectionManager.getConnection();
+                Connection connection = connectionManager.getConnection(null);
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery(getValidator().getValidationQuery());
 

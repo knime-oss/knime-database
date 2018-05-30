@@ -74,7 +74,7 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
 
             // DBConnectionManager
 
-            try (Connection connection = session.getConnection()) {
+            try (Connection connection = session.getConnectionProvider().getConnection(null)) {
                 assertThat(connection, notNullValue());
                 assertThat(connection.getMetaData().getDatabaseProductName(),
                     is(getValidator().getDatabaseProductName()));

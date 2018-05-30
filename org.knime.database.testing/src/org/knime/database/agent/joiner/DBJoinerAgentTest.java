@@ -63,8 +63,21 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
  *
  * @author Mor Kalla
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings("javadoc")
 public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
+
+    private static Object[][] readDataWithReordering(final ResultSet rs) throws SQLException {
+        final Object[][] values = new Object[5][5];
+        while (rs.next()) {
+            final int index = rs.getInt(1) - 1;
+            values[index][0] = index + 1;
+            values[index][1] = rs.getString(2);
+            values[index][2] = rs.getString(3);
+            values[index][3] = rs.getInt(4);
+            values[index][4] = rs.getInt(5);
+        }
+        return values;
+    }
 
     @Rule
     public final ExpectedException m_thrown = ExpectedException.none();
@@ -111,7 +124,7 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery joinQuery = session.getAgent(DBJoiner.class).createJoinQuery(joinParameters);
 
             // then
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(joinQuery.getQuery())) {
 
@@ -157,7 +170,7 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery joinQuery = session.getAgent(DBJoiner.class).createJoinQuery(joinParameters);
 
             // then
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(joinQuery.getQuery())) {
 
@@ -206,7 +219,7 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
                     "[SQLITE_ERROR] SQL error or missing database (RIGHT and FULL OUTER JOINs are not currently supported)");
             }
 
-            try (Connection connection = session.getConnection();
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(joinedQuery.getQuery())) {
 
@@ -266,22 +279,6 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
         dbWriter.insert(executionMonitor, table, insertParameters);
         actualRowNumbers = getValidator().queryRowNumbers("orders", "");
         Assert.assertThat(actualRowNumbers, Matchers.is(6));
-    }
-
-    private Object[][] readDataWithReordering(final ResultSet rs) throws SQLException {
-
-        final Object[][] values = new Object[5][5];
-
-        while (rs.next()) {
-            final int index = rs.getInt(1) - 1;
-            values[index][0] = index + 1;
-            values[index][1] = rs.getString(2);
-            values[index][2] = rs.getString(3);
-            values[index][3] = rs.getInt(4);
-            values[index][4] = rs.getInt(5);
-        }
-
-        return values;
     }
 
 }

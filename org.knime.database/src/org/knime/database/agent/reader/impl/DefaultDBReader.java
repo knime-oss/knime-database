@@ -70,7 +70,7 @@ public class DefaultDBReader implements DBReader {
 
         exec.checkCanceled();
 
-        try (Connection connection = m_connectionProvider.getConnection();
+        try (Connection connection = m_connectionProvider.getConnection(exec);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(query.getQuery());
                 DBRowOutput result = readResult(exec, rs, blobFactory, converterFactories, 0)) {

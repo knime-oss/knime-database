@@ -133,7 +133,7 @@ public class DefaultDBWriter implements DBWriter {
     public DMLResult insert(final ExecutionMonitor exec, final DefaultDBTable table, final InsertParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
-        try (Connection connection = m_connectionProvider.getConnection()) {
+        try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
             exec.setMessage("Start writing rows in database...");
             final RowInput rowInput = params.getRowInput();
@@ -158,7 +158,7 @@ public class DefaultDBWriter implements DBWriter {
     public DMLResult update(final ExecutionMonitor exec, final DefaultDBTable table, final UpdateParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
-        try (Connection connection = m_connectionProvider.getConnection()) {
+        try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
             exec.setMessage("Start updating rows in database...");
             final RowInput rowInput = params.getRowInput();
@@ -187,7 +187,7 @@ public class DefaultDBWriter implements DBWriter {
     public DMLResult merge(final ExecutionMonitor exec, final DefaultDBTable table, final MergeParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
-        try (Connection connection = m_connectionProvider.getConnection()) {
+        try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
             exec.setMessage("Start merging rows in database...");
             final RowInput rowInput = params.getRowInput();
@@ -221,7 +221,7 @@ public class DefaultDBWriter implements DBWriter {
     public DMLResult delete(final ExecutionMonitor exec, final DefaultDBTable table, final DeleteParameters params)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
-        try (Connection connection = m_connectionProvider.getConnection()) {
+        try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
             exec.setMessage("Start deleting rows in database...");
             final RowInput rowInput = params.getRowInput();

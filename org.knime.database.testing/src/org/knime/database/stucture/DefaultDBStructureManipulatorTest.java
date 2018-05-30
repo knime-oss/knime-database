@@ -81,7 +81,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     public void setUp() throws SQLException {
         m_createTableParameters = CreateTableParameters
             .builder(new DefaultDBTable("dummy"), new DBColumn[]{new DBColumn("dummy", "number", false)}, new DBUniqueConstraint[0]).build();
-        when(m_connectionProvider.getConnection()).thenReturn(m_connection);
+        when(m_connectionProvider.getConnection(m_executionMonitor)).thenReturn(m_connection);
         when(m_dialect.dataDefinition()).thenReturn(m_ddlDialect);
         when(m_dialect.dataManipulation()).thenReturn(m_dmlDialect);
         m_parameters = new DropTableParameters(new DefaultDBTable("myTable"), false);

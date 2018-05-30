@@ -57,22 +57,24 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
         });
         putCreator(DBMetadataReader.class, parameters -> {
             final DBSession session = parameters.getSession();
-            return new DefaultDBMetadataReader(session, session.getDialect());
+            return new DefaultDBMetadataReader(session.getConnectionProvider(), session.getDialect());
         });
         putCreator(ParametrizedReader.class, parameters -> new DefaultParametrizedReader(parameters.getSession()));
         putCreator(DBReader.class, parameters -> {
             final DBSession session = parameters.getSession();
-            return new DefaultDBReader(session, session.getAttributeValues());
+            return new DefaultDBReader(session.getConnectionProvider(), session.getAttributeValues());
         });
         putCreator(DBSorter.class, parameters -> new DefaultDBSorter(parameters.getSession()));
         putCreator(DBStructureManipulator.class, parameters -> {
             final DBSession session = parameters.getSession();
-            return new DefaultDBStructureManipulator(session.getAttributeValues(), session, session.getDialect());
+            return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
+                session.getDialect());
         });
         putAttributes(DBWriter.class, DefaultDBWriter.ATTRIBUTES);
         putCreator(DBWriter.class, parameters -> {
             final DBSession session = parameters.getSession();
-            return new DefaultDBWriter(session, session.getAttributeValues(), session.getDialect());
+            return new DefaultDBWriter(session.getConnectionProvider(), session.getAttributeValues(),
+                session.getDialect());
         });
     }
 }

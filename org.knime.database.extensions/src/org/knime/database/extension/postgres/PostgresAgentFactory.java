@@ -47,7 +47,8 @@ public class PostgresAgentFactory extends AbstractDBAgentFactory {
         putAttributes(DBWriter.class, WRITER_ATTRIBUTES);
         putCreator(DBWriter.class, parameters -> {
             final DBSession session = parameters.getSession();
-            return new DefaultDBWriter(session, session.getAttributeValues(), session.getDialect());
+            return new DefaultDBWriter(session.getConnectionProvider(), session.getAttributeValues(),
+                session.getDialect());
         });
     }
 }

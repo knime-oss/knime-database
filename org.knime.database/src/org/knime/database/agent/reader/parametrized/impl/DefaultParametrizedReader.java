@@ -118,7 +118,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
      * @param session the database session object
      */
     public DefaultParametrizedReader(final DBSession session) {
-        m_connectionProvider = session;
+        m_connectionProvider = session.getConnectionProvider();
         m_attributeValues = session.getAttributeValues();
         m_dialect = session.getDialect();
     }
@@ -128,7 +128,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
         throws SQLException {
         final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query);
 
-        try (Connection connection = m_connectionProvider.getConnection();
+        try (Connection connection = m_connectionProvider.getConnection(null);
                 PreparedStatement stmt = connection.prepareStatement(metadataQuery.getQuery())) {
 
             final Map<Integer, KNIME2DBTypeConverter> columnIndexToConverterMap =
@@ -205,7 +205,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
         final Map<Integer, KNIME2DBTypeConverter> columnIndexToConverterMap =
             createColumnIndexToConverterMap(inputConfig);
         final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
-        try (Connection connection = m_connectionProvider.getConnection();
+        try (Connection connection = m_connectionProvider.getConnection(exec);
                 PreparedStatement stmt = connection.prepareStatement(outputConfig.getQuery().getQuery())) {
 
             long startRowIndex = 0;

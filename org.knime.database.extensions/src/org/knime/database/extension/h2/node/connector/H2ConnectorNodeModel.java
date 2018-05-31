@@ -59,9 +59,10 @@ public class H2ConnectorNodeModel extends FileDBConnectorNodeModel<H2ConnectorSe
 
     /**
      * Constructs a {@link H2ConnectorNodeModel} object.
+     * @param dbPath the file path to the db file to read from otherwise <code>null</code>
      */
-    public H2ConnectorNodeModel() {
-        super(new H2ConnectorSettings());
+    public H2ConnectorNodeModel(final String dbPath) {
+        super(new H2ConnectorSettings(dbPath));
     }
 
 }

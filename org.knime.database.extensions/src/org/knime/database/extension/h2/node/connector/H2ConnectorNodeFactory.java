@@ -48,8 +48,9 @@
  */
 package org.knime.database.extension.h2.node.connector;
 
+import org.knime.core.node.ContextAwareNodeFactory;
+import org.knime.core.node.NodeCreationContext;
 import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
 
 /**
@@ -57,11 +58,11 @@ import org.knime.core.node.NodeView;
  *
  * @author Viktor Buria
  */
-public class H2ConnectorNodeFactory extends NodeFactory<H2ConnectorNodeModel> {
+public class H2ConnectorNodeFactory extends ContextAwareNodeFactory<H2ConnectorNodeModel> {
 
     @Override
     public H2ConnectorNodeModel createNodeModel() {
-        return new H2ConnectorNodeModel();
+        return new H2ConnectorNodeModel(null);
     }
 
     @Override
@@ -82,5 +83,10 @@ public class H2ConnectorNodeFactory extends NodeFactory<H2ConnectorNodeModel> {
     @Override
     protected NodeDialogPane createNodeDialogPane() {
         return new H2ConnectorNodeDialog();
+    }
+
+    @Override
+    public H2ConnectorNodeModel createNodeModel(final NodeCreationContext context) {
+        return new H2ConnectorNodeModel(context.getUrl().toString());
     }
 }

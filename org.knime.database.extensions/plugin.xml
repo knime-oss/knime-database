@@ -254,7 +254,7 @@
    <extension
            point="org.knime.workbench.repository.registeredFileExtensions">
       <FileExtensionMapping
-              NodeFactory="org.knime.database.node.connector.h2.H2ConnectorNodeFactory">
+              NodeFactory="org.knime.database.extension.h2.node.connector.H2ConnectorNodeFactory">
          <FileExtension
                  extension=".h2"/>
          <FileExtension

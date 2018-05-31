@@ -41,7 +41,7 @@ public class H2PathConnectorNodeModelTest extends AbstractConnectorNodeModelTest
 
     @Override
     protected void updateDialogSettings(final NodeSettingsWO settings) {
-        final H2ConnectorSettings connectorSettings = new H2ConnectorSettings();
+        final H2ConnectorSettings connectorSettings = new H2ConnectorSettings(null);
         connectorSettings.setDialect(TEST_DIALECT);
         connectorSettings.setDriver(TEST_DRIVER);
 

@@ -60,6 +60,7 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
 
+import org.h2.util.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.util.pathresolve.ResolverUtil;
@@ -84,9 +85,6 @@ public class H2ConnectorSettings extends FileDBConnectorSettings {
     private static final DBSQLDialectFactory DEFAULT_DIALECT_FACTORY =
         DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DB_TYPE);
 
-    private static final DBDriverWrapper DEFAULT_DRIVER =
-        DBDriverRegistry.getInstance().getDrivers(DB_TYPE).stream().findFirst().orElse(null);
-
     private static final String DEFAULT_PATH = "";
 
     private static final String DEFAULT_IN_MEMORY_DATABASE_NAME = "temporary";
@@ -97,19 +95,28 @@ public class H2ConnectorSettings extends FileDBConnectorSettings {
 
     /**
      * Creates a {@link H2ConnectorSettings} object.
+     * @param dbPath the file path to the db file to read from otherwise <code>null</code>
      */
-    public H2ConnectorSettings() {
+    public H2ConnectorSettings(final String dbPath) {
         super("h2-connection");
 
         setDBType(DB_TYPE.getId());
 
         setDialect(DEFAULT_DIALECT_FACTORY.getName());
 
-        setDriver(DEFAULT_DRIVER == null ? null : DEFAULT_DRIVER.getDriverDefinition().getName());
+        final DBDriverWrapper defaultDriver =
+                DBDriverRegistry.getInstance().getDrivers(DB_TYPE).stream().findFirst().orElse(null);
+        setDriver(defaultDriver == null ? null : defaultDriver.getDriverDefinition().getName());
 
-        setPath(DEFAULT_PATH);
 
         setInMemoryDatabase(DEFAULT_IN_MEMORY_DATABASE_NAME);
+
+        if (!StringUtils.isNullOrEmpty(dbPath)) {
+            setLocation(DBLocationType.FILE);
+            setPath(dbPath);
+        } else {
+            setPath(DEFAULT_PATH);
+        }
 
         setDBUrl(createJdbcUrl());
     }
@@ -131,7 +138,7 @@ public class H2ConnectorSettings extends FileDBConnectorSettings {
      */
     @Override
     protected String createJdbcUrl() {
-        return (getLocation() == DBLocationType.FILE) ? createJdbcUrl(getPath())
+        return getLocation() == DBLocationType.FILE ? createJdbcUrl(getPath())
             : URL_PREFIX + "mem:" + getInMemoryDatabase();
     }
 

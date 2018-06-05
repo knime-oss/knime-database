@@ -63,7 +63,7 @@ import org.knime.core.node.util.ButtonGroupEnumInterface;
 public enum SamplingMethod implements ButtonGroupEnumInterface {
 
         /**
-         * Settings for sampling when take the first k value from database.
+         * Settings for sampling when take the first n value from database.
          */
         FIRST("Take from top", "Selecting samples from the beginning."),
 
@@ -109,7 +109,11 @@ public enum SamplingMethod implements ButtonGroupEnumInterface {
      * @return the {@link SamplingMethod}
      */
     public static SamplingMethod getMethod(final String actionCommand) {
-        return valueOf(actionCommand);
+        try {
+            return valueOf(actionCommand);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Sampling method: " + actionCommand + " not found");
+        }
     }
 
     @Override
@@ -119,6 +123,6 @@ public enum SamplingMethod implements ButtonGroupEnumInterface {
 
     @Override
     public boolean isDefault() {
-        return FIRST.equals(this);
+        return FIRST == this;
     }
 }

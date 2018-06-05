@@ -45,34 +45,17 @@
  */
 package org.knime.database.node.manipulation.sampling;
 
-import java.io.IOException;
-import java.sql.JDBCType;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.SortedMap;
-import java.util.TreeMap;
-
-import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.MissingCell;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
-import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBDataObject;
-import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.agent.reader.DBReader;
-import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
-import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.agent.sampling.DBSampling;
+import org.knime.database.agent.sampling.DBSamplingParameters;
+import org.knime.database.agent.sampling.DBSamplingResult;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.manipulation.sampling.method.CountMethod;
 import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
@@ -84,14 +67,6 @@ import org.knime.database.session.DBSession;
  * @author Mor Kalla
  */
 final class DBSamplingNodeModel extends DBDataNodeModel {
-
-    private static final double MAX_RELATIVE_FRACTION = 100.0;
-
-    private static final double STATUS_CALCULATION_NUMBER_OF_ROWS = 0.2;
-
-    private static final double STATUS_CALCULATING_LIMITS = 0.7;
-
-    private static final double STATUS_CREATING_QUERY = 0.9;
 
     private final DBSamplingNodeConfig m_config = new DBSamplingNodeConfig();
 
@@ -108,192 +83,36 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
     }
 
     private boolean isStratifiedMethod() {
-        return SamplingMethod.STRATIFIED
-            .equals(SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue()));
+        return SamplingMethod.STRATIFIED == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
     }
 
     @Override
     protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
         throws Exception {
-        return createDBDataObject(exec, session, data);
 
-    }
-
-    private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data)
-        throws CanceledExecutionException, SQLException, InvalidSettingsException, IOException {
-
-        final SamplingMethod samplingMethod = SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
-        final boolean useRandomSampling = SamplingMethod.RANDOM.equals(samplingMethod);
+        final boolean useRandomSampling =
+            SamplingMethod.RANDOM == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
 
         final CountMethod countMethod = CountMethod.getMethod(m_config.getCountMethod().getStringValue());
         final boolean absolute = CountMethod.ABSOLUTE.equals(countMethod);
 
-        final SQLQuery newQuery =
-            SamplingMethod.STRATIFIED.equals(samplingMethod) ? createStratifiedQuery(exec, session, data, absolute)
-                : createQuery(exec, session, data, useRandomSampling, absolute);
+        final DBSampling samplingAgent = session.getAgent(DBSampling.class);
+
+        final boolean useSeed = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED)
+            && m_config.getUseSeed().getBooleanValue();
+
+        final DBSamplingParameters parameters = new DBSamplingParameters(data.getQuery(), absolute,
+            m_config.getAbsoluteCount().getIntValue(), m_config.getRelativeFraction().getDoubleValue(),
+            isStratifiedMethod(), m_config.getClassColumnName().getStringValue(), useSeed,
+            Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
+
+        final DBSamplingResult result = samplingAgent.createQuery(exec, parameters);
+
+        result.getWarningMessage().ifPresent(this::setWarningMessage);
 
         exec.setMessage("Retrieving result specification.");
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
-    }
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, result.getQuery());
 
-    private SQLQuery createQuery(final ExecutionMonitor exec, final DBSession session, final DBDataObject data,
-        final boolean useRandomSampling, final boolean absolute)
-        throws CanceledExecutionException, SQLException, IOException {
-
-        long valueToLimit;
-        final DBSQLDialect dialect = session.getDialect();
-
-        if (!absolute) {
-            exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS, "Calculating number of rows.");
-
-            final SQLQuery countQuery = dialect.dataManipulation().createCountFromQuery(data.getQuery());
-
-            final ReaderFunction<Integer> counterFunction = rowOutput -> {
-                return rowOutput.hasNext() ? Integer.parseInt(rowOutput.next().getCell(0).toString()) : 0;
-            };
-
-            final int totalCount = session.getAgent(DBReader.class).readTable(counterFunction, exec, countQuery,
-                new BinaryObjectCellFactory(),
-                DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(JDBCType.INTEGER));
-
-            valueToLimit =
-                Math.round(m_config.getRelativeFraction().getDoubleValue() / MAX_RELATIVE_FRACTION * totalCount);
-
-            exec.setProgress(STATUS_CALCULATING_LIMITS, "Calculating limits.");
-            exec.checkCanceled();
-
-            if (valueToLimit >= totalCount) {
-                setWarningMessage("Input query does not contain more rows than requested. Node returns input query.");
-                return data.getQuery();
-            }
-        } else {
-            valueToLimit = m_config.getAbsoluteCount().getIntValue();
-        }
-
-        exec.setProgress(STATUS_CREATING_QUERY, "Creating query.");
-        exec.checkCanceled();
-
-        return createSamplingStatement(data.getQuery(), useRandomSampling, valueToLimit, dialect);
-    }
-
-    private SQLQuery createSamplingStatement(final SQLQuery query, final boolean useRandomSampling, final long count,
-        final DBSQLDialect dialect) {
-        return useRandomSampling ? dialect.dataManipulation().randomRows(query, count)
-            : dialect.dataManipulation().limitRows(query, count);
-    }
-
-    private SQLQuery createStratifiedQuery(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final boolean absolute)
-        throws SQLException, InvalidSettingsException, CanceledExecutionException, IOException {
-
-        exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS,
-            "Stratified sampling: calculating number of rows per class.");
-
-        final DBSQLDialect dialect = session.getDialect();
-
-        final SQLQuery classNamesAndCountQuery = dialect.dataManipulation().createStratifiedCountQuery(data.getQuery(),
-            m_config.getClassColumnName().getStringValue());
-
-        final SortedMap<Object, Long> classNamesAndCount = new TreeMap<>(getComparator());
-
-        final ReaderFunction<Integer> classCounterFunction = rowOutput -> {
-            int totalCount = 0;
-            while (rowOutput.hasNext()) {
-                DataRow row = rowOutput.next();
-                final Object classVal = (row.getCell(0) instanceof MissingCell) ? null : row.getCell(0).toString();
-                final long countVal = Long.parseLong(row.getCell(1).toString());
-                classNamesAndCount.put(classVal, countVal);
-                totalCount += countVal;
-            }
-            return totalCount;
-        };
-
-        final int totalCount = getTotalCount(exec, session, classNamesAndCountQuery, classCounterFunction);
-
-        exec.setProgress(STATUS_CALCULATING_LIMITS, "Stratified sampling: calculating limits.");
-
-        final double fraction;
-        final long absoluteCount;
-        if (absolute) {
-            fraction = m_config.getAbsoluteCount().getIntValue() / (double)totalCount;
-            absoluteCount = m_config.getAbsoluteCount().getIntValue();
-        } else {
-            fraction = m_config.getRelativeFraction().getDoubleValue() / MAX_RELATIVE_FRACTION;
-            absoluteCount = (long)(fraction * totalCount);
-        }
-
-        if (absoluteCount >= totalCount) {
-            setWarningMessage("Input query does not contain more rows than requested. Node returns input query.");
-            return data.getQuery();
-        }
-
-        final Map<Object, Long> classNamesAndLimits =
-            calculatingLimitsForStratifiedQuery(exec, absoluteCount, fraction, classNamesAndCount);
-
-        exec.setProgress(STATUS_CREATING_QUERY, "Stratified sampling: creating query.");
-
-        return dialect.dataManipulation().createStratifiedQuery(data.getQuery(),
-            m_config.getClassColumnName().getStringValue(), classNamesAndLimits);
-    }
-
-    private int getTotalCount(final ExecutionMonitor exec, final DBSession session,
-        final SQLQuery classNamesAndCountQuery, final ReaderFunction<Integer> classCounterFunction)
-        throws CanceledExecutionException, SQLException, IOException {
-
-        return session.getAgent(DBReader.class).readTable(classCounterFunction, exec, classNamesAndCountQuery,
-            new BinaryObjectCellFactory(),
-            DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(JDBCType.VARCHAR),
-            DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(JDBCType.INTEGER));
-    }
-
-    //TODO decide if null should be the first or the last value (different order different outcome)
-    private Comparator<Object> getComparator() {
-        return (o1, o2) -> {
-            if (o1 == null) {
-                return -1;
-            } else if (o2 == null) {
-                return 1;
-            } else {
-                return o1.toString().compareTo(o2.toString());
-            }
-        };
-    }
-
-    private Map<Object, Long> calculatingLimitsForStratifiedQuery(final ExecutionMonitor exec, final long absoluteCount,
-        final double fraction, final Map<Object, Long> classNamesAndCount) throws CanceledExecutionException {
-
-        final List<Object> classNames = new ArrayList<>(classNamesAndCount.keySet());
-
-        long sum = 0;
-        final Map<Object, Long> classNamesAndLimits = new LinkedHashMap<>(classNamesAndCount);
-        for (Object className : classNames) {
-            exec.checkCanceled();
-            final long classCount = classNamesAndCount.get(className);
-            final long valueToLimit = Math.min(Math.round(fraction * classCount), absoluteCount - sum);
-            sum += valueToLimit;
-            classNamesAndLimits.put(className, valueToLimit);
-        }
-
-        if (sum < absoluteCount) {
-            long addLimit = absoluteCount - sum;
-            for (Object className : classNames) {
-                exec.checkCanceled();
-                long classLimit = classNamesAndLimits.get(className);
-                long classCount = classNamesAndCount.get(className);
-                long diff = Math.min(addLimit, classCount - classLimit);
-                if (diff <= 0) {
-                    continue;
-                }
-                long newLimit = classLimit + diff;
-                classNamesAndLimits.put(className, newLimit);
-                addLimit -= diff;
-                if (addLimit <= 0) {
-                    break;
-                }
-            }
-        }
-        return classNamesAndLimits;
     }
 
     @Override

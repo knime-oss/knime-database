@@ -51,6 +51,7 @@ package org.knime.database.node.manipulation.sampling;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
@@ -73,6 +74,8 @@ public class DBSamplingNodeConfig implements DBNodeConfig {
 
     private static final int MAX_VALUE_RELATIVE_COUNT = 100;
 
+    private static final String DEFAULT_SEEDING_VALUE = "123456";
+
     private final SettingsModelString m_countMethod =
         new SettingsModelString("method", CountMethod.ABSOLUTE.toString());
 
@@ -85,7 +88,12 @@ public class DBSamplingNodeConfig implements DBNodeConfig {
     private final SettingsModelString m_samplingMethod =
         new SettingsModelString("samplingMethod", SamplingMethod.FIRST.toString());
 
-    private final SettingsModelString m_classColumnName = new SettingsModelString("class_column", null);
+    private final SettingsModelString m_classColumnName = new SettingsModelString("classColumn", null);
+
+    private final SettingsModelBoolean m_useSeed = new SettingsModelBoolean("useSeed", false);
+
+    private final SettingsModelString m_seedingValue =
+        new SettingsModelString("seedingValue", DEFAULT_SEEDING_VALUE);
 
     /**
      * Constructor for DBSamplingNodeConfig.
@@ -93,6 +101,8 @@ public class DBSamplingNodeConfig implements DBNodeConfig {
     public DBSamplingNodeConfig() {
         m_relativeFraction.setEnabled(false);
         m_classColumnName.setEnabled(false);
+        m_useSeed.setEnabled(false);
+        m_seedingValue.setEnabled(false);
     }
 
     /**
@@ -140,6 +150,24 @@ public class DBSamplingNodeConfig implements DBNodeConfig {
         return m_classColumnName;
     }
 
+    /**
+     * Gets the settings model for usage of seeding option.
+     *
+     * @return the {@link SettingsModelBoolean} for seeding option
+     */
+    public SettingsModelBoolean getUseSeed() {
+        return m_useSeed;
+    }
+
+    /**
+     * Gets the settings model for seeding number.
+     *
+     * @return the {@link SettingsModelString} for seeding number
+     */
+    public SettingsModelString getSeedValue() {
+        return m_seedingValue;
+    }
+
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_countMethod.saveSettingsTo(settings);
@@ -147,6 +175,8 @@ public class DBSamplingNodeConfig implements DBNodeConfig {
         m_relativeFraction.saveSettingsTo(settings);
         m_samplingMethod.saveSettingsTo(settings);
         m_classColumnName.saveSettingsTo(settings);
+        m_useSeed.saveSettingsTo(settings);
+        m_seedingValue.saveSettingsTo(settings);
     }
 
     @Override
@@ -156,6 +186,8 @@ public class DBSamplingNodeConfig implements DBNodeConfig {
         m_relativeFraction.validateSettings(settings);
         m_samplingMethod.validateSettings(settings);
         m_classColumnName.validateSettings(settings);
+        m_useSeed.validateSettings(settings);
+        m_seedingValue.validateSettings(settings);
     }
 
     @Override
@@ -165,6 +197,8 @@ public class DBSamplingNodeConfig implements DBNodeConfig {
         m_relativeFraction.loadSettingsFrom(settings);
         m_samplingMethod.loadSettingsFrom(settings);
         m_classColumnName.loadSettingsFrom(settings);
+        m_useSeed.loadSettingsFrom(settings);
+        m_seedingValue.loadSettingsFrom(settings);
     }
 
 }

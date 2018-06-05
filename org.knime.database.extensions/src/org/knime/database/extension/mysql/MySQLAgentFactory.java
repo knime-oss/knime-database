@@ -22,9 +22,14 @@ import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.impl.DBUnionFullJoiner;
-import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
+import org.knime.database.agent.sampling.DBSampling;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
+import org.knime.database.agent.sampling.impl.MySQLDBSampling;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
 
 /**
  * {@linkplain DBAgentFactory Agent factory} for the MySQL database.
@@ -33,10 +38,21 @@ import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
  */
 public class MySQLAgentFactory extends AbstractDBAgentFactory {
 
+    private static final AttributeCollection SAMPLING_ATTRIBUTES;
+
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBSampling.ATTRIBUTES);
+        builder.add(Accessibility.READ_ONLY, DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM, true);
+        builder.add(Accessibility.READ_ONLY, DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED, true);
+        SAMPLING_ATTRIBUTES = builder.build();
+    }
+
     /**
      * Constructs a {@link MySQLAgentFactory}.
      */
     public MySQLAgentFactory() {
+        putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
+        putCreator(DBSampling.class, parameters -> new MySQLDBSampling(parameters.getSession()));
         putCreator(DBMetadataProvider.class, parameters -> {
             final DBMetadataReader reader = parameters.getSession().getAgent(DBMetadataReader.class);
             return new DefaultDBMetadataProvider(executionMonitor -> new MySQLDBMetadata(reader, executionMonitor));

@@ -80,17 +80,19 @@ public class DefaultDBValidator implements DBValidator {
     }
 
     @Override
-    public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
-
-        final String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), whereClause);
-
-        try (Statement stmt = m_connection.createStatement(); ResultSet rs = stmt.executeQuery(query)) {
-            int count = 0;
-            while (rs.next()) {
-                count++;
+    public int queryRowNumbers(final String query) throws SQLException {
+        try (Statement stmt = m_connection.createStatement();
+                ResultSet rs = stmt.executeQuery("SELECT count(1) FROM (" + query + ") a")) {
+            if (rs.next()) {
+                return rs.getInt(1);
             }
-            return count;
+            return 0;
         }
+    }
+
+    @Override
+    public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
+        return queryRowNumbers(String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), whereClause));
     }
 
     @Override
@@ -99,7 +101,8 @@ public class DefaultDBValidator implements DBValidator {
     }
 
     @Override
-    public Object[][] executeQuery(final String query, final Comparator<Object[]> rowSorter, final String... returnColumns) throws SQLException {
+    public Object[][] executeQuery(final String query, final Comparator<Object[]> rowSorter,
+        final String... returnColumns) throws SQLException {
         final List<Object[]> result = executeQuery(query, rs -> {
 
             final List<String> dbColumns = getResultSetColumns(rs);
@@ -117,7 +120,9 @@ public class DefaultDBValidator implements DBValidator {
             return rows;
         });
 
-        result.sort(rowSorter);
+        if (rowSorter != null) {
+            result.sort(rowSorter);
+        }
         return result.toArray(new Object[result.size()][]);
     }
 
@@ -150,7 +155,7 @@ public class DefaultDBValidator implements DBValidator {
     }
 
     @Override
-    public <R> R executeQuery(final String query, final ResultSetFunction<R> function) throws SQLException {
+    public  <R> R executeQuery(final String query, final ResultSetFunction<R> function) throws SQLException {
         Objects.requireNonNull(query, "query");
         LOGGER.info("Validation query: " + query);
         try (Statement statement = getConnection().createStatement(); ResultSet rs = statement.executeQuery(query)) {

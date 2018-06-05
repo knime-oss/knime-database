@@ -25,21 +25,43 @@
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
             interface="org.knime.database.agent.joiner.DBJoiner"/>
+      <Agent
+            dbTypes="mysql"
+            factory="org.knime.database.extension.mysql.MySQLAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
       <!-- Postgres -->
       <Agent
             dbTypes="postgres"
             factory="org.knime.database.extension.postgres.PostgresAgentFactory"
             interface="org.knime.database.agent.writer.DBWriter"/>
+      <Agent
+            dbTypes="postgres"
+            factory="org.knime.database.extension.postgres.PostgresAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
       <!-- SQLite -->
       <Agent
             dbTypes="sqlite"
             factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
             interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
+      <Agent
+            dbTypes="sqlite"
+            factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
       <!-- H2 -->
       <Agent
             dbTypes="h2"
             factory="org.knime.database.extension.h2.H2AgentFactory"
             interface="org.knime.database.agent.joiner.DBJoiner"/>
+      <Agent
+            dbTypes="h2"
+            factory="org.knime.database.extension.h2.H2AgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/> 
+      <!-- MSSQL -->
+      <Agent
+            dbTypes="mssqlserver"
+            factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/> 
+           
    </extension>
 
    <!-- Dialects -->

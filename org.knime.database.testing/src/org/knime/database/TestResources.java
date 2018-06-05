@@ -41,6 +41,10 @@ public final class TestResources {
 
     public static final String DB_STATEMENT_GENERATION_CSV_PATH = CSV_DIR + "statement_generation/";
 
+    private static final String GENERAL = "general/";
+
+    public static final String GENERAL_PATH = CSV_DIR + FUNCTIONAL + GENERAL;
+
     public static final DBType DATABASE_TYPE_1 = DBTypeRegistry.getInstance().getUnregisteredDBType("DBTYPE_1");
 
     public static final DBType DATABASE_TYPE_2 = DBTypeRegistry.getInstance().getUnregisteredDBType("DBTYPE_2");

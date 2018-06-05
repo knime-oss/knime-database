@@ -13,6 +13,10 @@
             dbTypes="oracle"
             factory="org.knime.database.extension.oracle.OracleAgentFactory"
             interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
+      <Agent
+            dbTypes="oracle"
+            factory="org.knime.database.extension.oracle.OracleAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
     </extension>
 
     <!--************************** Driver Locators **************************-->

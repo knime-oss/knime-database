@@ -50,7 +50,6 @@ public interface DBValidator {
 
     @FunctionalInterface
     public interface DBValidatorSupplier<V extends DBValidator> {
-
         V createValidator(Connection connection) throws SQLException;
     }
 
@@ -72,6 +71,8 @@ public interface DBValidator {
      */
     Boolean hasTable(String tableName) throws SQLException;
 
+    int queryRowNumbers(String query) throws SQLException;
+
     int queryRowNumbers(String tableName, String whereClause) throws SQLException;
 
     String getDatabaseProductName() throws SQLException;
@@ -81,8 +82,8 @@ public interface DBValidator {
      *
      * @param query the SQL query to be executed
      * @param rowSorter the {@link Comparator} function reorder the output data
-     * @param columns the SELECT column names. All available columns will be used to produce an outcome in case of the empty
-     *            array.
+     * @param columns the SELECT column names. All available columns will be used to produce an outcome in case of the
+     *            empty array.
      * @return
      * @throws SQLException if database throw an exception
      */

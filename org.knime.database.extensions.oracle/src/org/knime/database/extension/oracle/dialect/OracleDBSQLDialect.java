@@ -43,7 +43,7 @@ import org.knime.database.model.DBSchemaObject;
 public class OracleDBSQLDialect extends SQL92DBSQLDialect {
     /**
      * {@link DBSQLDialectFactory} that produces {@link OracleDBSQLDialect} instances.
-     * 
+     *
      * @author Noemi Balassa
      */
     public static class Factory implements DBSQLDialectFactory {
@@ -103,14 +103,6 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
-     * Attribute that indicates the capability of database random function.
-     *
-     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
-     */
-    @SuppressWarnings("hiding")
-    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
-
-    /**
      * Attribute that contains the keyword between the table/view name or derived table and the correlation name in
      * table reference expressions.
      *
@@ -139,8 +131,6 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
-        ATTRIBUTE_CAPABILITY_RANDOM =
-            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD =
@@ -150,7 +140,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * The {@linkplain #getDescription() description} of the {@link OracleDBSQLDialect} instances.
-     * 
+     *
      * @see DBSQLDialectFactory#getDescription()
      * @see OracleDBSQLDialect.Factory#getDescription()
      */
@@ -158,7 +148,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * The {@linkplain #getName() name} of the {@link OracleDBSQLDialect} instances.
-     * 
+     *
      * @see DBSQLDialectFactory#getName()
      * @see OracleDBSQLDialect.Factory#getName()
      */
@@ -167,7 +157,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * Constructs an {@link OracleDBSQLDialect} object.
-     * 
+     *
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
     protected OracleDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
@@ -220,17 +210,6 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
             statement.append(" CASCADE CONSTRAINTS");
         }
         return new SQLQuery(statement.toString());
-    }
-
-    @Override
-    public SQLQuery limitRows(final SQLQuery query, final long count) {
-        return new SQLQuery(
-            "SELECT * FROM (" + query.getQuery() + ") " + getTempTableName() + " WHERE rownum <= " + count);
-    }
-
-    @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count) {
-        return limitRows(new SQLQuery(query.getQuery() + " ORDER BY dbms_random.value"), count);
     }
 
 }

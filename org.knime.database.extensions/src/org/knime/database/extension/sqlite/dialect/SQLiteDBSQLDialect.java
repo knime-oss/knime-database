@@ -39,7 +39,7 @@ import org.knime.database.model.DBSchemaObject;
 public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
     /**
      * {@link DBSQLDialectFactory} that produces {@link SQLiteDBSQLDialect} instances.
-     * 
+     *
      * @author Noemi Balassa
      */
     public static class Factory implements DBSQLDialectFactory {
@@ -99,14 +99,6 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
-     * Attribute that indicates the capability of database random function.
-     *
-     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
-     */
-    @SuppressWarnings("hiding")
-    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
-
-    /**
      * Attribute that contains the literal syntax for the {@code IF NOT EXISTS} condition for {@code CREATE TABLE}
      * statements. {@linkplain String#isEmpty() Empty} if the condition is not supported.
      *
@@ -144,8 +136,6 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, false);
-        ATTRIBUTE_CAPABILITY_RANDOM =
-            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.EDITABLE,
@@ -157,7 +147,7 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * The {@linkplain #getDescription() description} of the {@link SQLiteDBSQLDialect} instances.
-     * 
+     *
      * @see DBSQLDialectFactory#getDescription()
      * @see SQLiteDBSQLDialect.Factory#getDescription()
      */
@@ -165,7 +155,7 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * The {@linkplain #getName() name} of the {@link SQLiteDBSQLDialect} instances.
-     * 
+     *
      * @see DBSQLDialectFactory#getName()
      * @see SQLiteDBSQLDialect.Factory#getName()
      */
@@ -174,7 +164,7 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * Constructs a {@link SQLiteDBSQLDialect} object.
-     * 
+     *
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
     protected SQLiteDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
@@ -200,12 +190,6 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
     public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // SQLite does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false);
-    }
-
-    @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count) {
-        return new SQLQuery(
-            "SELECT * FROM (" + query.getQuery() + ") " + getTempTableName() + " ORDER BY RANDOM() LIMIT " + count);
     }
 
 }

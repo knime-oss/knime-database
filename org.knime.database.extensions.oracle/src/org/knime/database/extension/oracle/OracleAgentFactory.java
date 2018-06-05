@@ -20,9 +20,14 @@ package org.knime.database.extension.oracle;
 
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
-import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
+import org.knime.database.agent.sampling.DBSampling;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
+import org.knime.database.agent.sampling.impl.OracleDBSampling;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
 
 /**
  * {@linkplain DBAgentFactory Agent factory} for the Oracle database.
@@ -30,10 +35,21 @@ import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
  * @author Noemi Balassa
  */
 public class OracleAgentFactory extends AbstractDBAgentFactory {
+
+    private static final AttributeCollection SAMPLING_ATTRIBUTES;
+
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBSampling.ATTRIBUTES);
+        builder.add(Accessibility.READ_ONLY, DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM, true);
+        SAMPLING_ATTRIBUTES = builder.build();
+    }
+
     /**
      * Constructs a {@link OracleAgentFactory}.
      */
     public OracleAgentFactory() {
+        putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
+        putCreator(DBSampling.class, parameters -> new OracleDBSampling(parameters.getSession()));
         putCreator(DBMetadataProvider.class, parameters -> {
             final DBMetadataReader reader = parameters.getSession().getAgent(DBMetadataReader.class);
             return new DefaultDBMetadataProvider(executionMonitor -> new OracleDBMetadata(reader, executionMonitor));

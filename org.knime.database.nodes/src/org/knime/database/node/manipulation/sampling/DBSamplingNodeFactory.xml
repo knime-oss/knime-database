@@ -29,6 +29,9 @@
             Check this button if you want stratified sampling, i.e. the distribution of values in the selected 
             column is (approximately) retained in the output table. 
         </option>
+        <option name="Random seed">
+            Check this option if you want to provide a seed number for random sampling.
+        </option>
     </fullDescription>
     
     <ports>

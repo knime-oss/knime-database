@@ -35,6 +35,8 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.agent.reader.parametrized.ParametrizedReader;
 import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedReader;
+import org.knime.database.agent.sampling.DBSampling;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.sorter.DBSorter;
 import org.knime.database.agent.sorter.impl.DefaultDBSorter;
 import org.knime.database.agent.writer.DBWriter;
@@ -67,6 +69,8 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
             return new DefaultDBReader(session.getConnectionProvider(), session.getAttributeValues());
         });
         putCreator(DBSorter.class, parameters -> new DefaultDBSorter(parameters.getSession()));
+        putAttributes(DBSampling.class, DefaultDBSampling.ATTRIBUTES);
+        putCreator(DBSampling.class, parameters -> new DefaultDBSampling(parameters.getSession()));
         putCreator(DBStructureManipulator.class, parameters -> {
             final DBSession session = parameters.getSession();
             return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),

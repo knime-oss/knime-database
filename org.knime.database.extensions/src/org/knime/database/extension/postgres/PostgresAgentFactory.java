@@ -20,6 +20,9 @@ package org.knime.database.extension.postgres;
 
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.sampling.DBSampling;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
+import org.knime.database.agent.sampling.impl.PostgresDBSampling;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.attribute.AttributeCollection;
@@ -34,16 +37,24 @@ import org.knime.database.session.DBSession;
 public class PostgresAgentFactory extends AbstractDBAgentFactory {
     private static final AttributeCollection WRITER_ATTRIBUTES;
 
+    private static final AttributeCollection SAMPLING_ATTRIBUTES;
+
     static {
-        final AttributeCollection.Builder builder = AttributeCollection.builder();
+        AttributeCollection.Builder builder = AttributeCollection.builder();
         builder.add(Accessibility.HIDDEN, DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR, true);
         WRITER_ATTRIBUTES = builder.build();
+
+        builder = AttributeCollection.builder(DefaultDBSampling.ATTRIBUTES);
+        builder.add(Accessibility.READ_ONLY, DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM, true);
+        SAMPLING_ATTRIBUTES = builder.build();
     }
 
     /**
      * Constructs a {@link PostgresAgentFactory}.
      */
     public PostgresAgentFactory() {
+        putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
+        putCreator(DBSampling.class, parameters -> new PostgresDBSampling(parameters.getSession()));
         putAttributes(DBWriter.class, WRITER_ATTRIBUTES);
         putCreator(DBWriter.class, parameters -> {
             final DBSession session = parameters.getSession();

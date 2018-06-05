@@ -48,6 +48,10 @@
             dbTypes="default"
             factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
             interface="org.knime.database.agent.writer.DBWriter"/>
+      <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
    </extension>
 
    <!--************************** Data Converters **************************-->

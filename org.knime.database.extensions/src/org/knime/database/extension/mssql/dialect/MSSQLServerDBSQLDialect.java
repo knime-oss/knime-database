@@ -39,7 +39,7 @@ import org.knime.database.model.DBSchemaObject;
 public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     /**
      * {@link DBSQLDialectFactory} that produces {@link MSSQLServerDBSQLDialect} instances.
-     * 
+     *
      * @author Noemi Balassa
      */
     public static class Factory implements DBSQLDialectFactory {
@@ -99,14 +99,6 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
-     * Attribute that indicates the capability of database random function.
-     *
-     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
-     */
-    @SuppressWarnings("hiding")
-    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
-
-    /**
      * Attribute that contains the literal keyword or keyword for {@code CREATE [ { GLOBAL | LOCAL } TEMPORARY ] TABLE}
      * statements.
      *
@@ -135,8 +127,6 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
-        ATTRIBUTE_CAPABILITY_RANDOM =
-            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY =
@@ -146,7 +136,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * The {@linkplain #getDescription() description} of the {@link MSSQLServerDBSQLDialect} instances.
-     * 
+     *
      * @see DBSQLDialectFactory#getDescription()
      * @see MSSQLServerDBSQLDialect.Factory#getDescription()
      */
@@ -154,7 +144,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * The {@linkplain #getName() name} of the {@link MSSQLServerDBSQLDialect} instances.
-     * 
+     *
      * @see DBSQLDialectFactory#getName()
      * @see MSSQLServerDBSQLDialect.Factory#getName()
      */
@@ -163,7 +153,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * Constructs an {@link MSSQLServerDBSQLDialect} object.
-     * 
+     *
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
     protected MSSQLServerDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
@@ -208,17 +198,6 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // MS SQL Server does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false);
-    }
-
-    @Override
-    public SQLQuery limitRows(final SQLQuery query, final long count) {
-        return new SQLQuery("SELECT TOP " + count + " * FROM (" + query.getQuery() + ") " + getTempTableName());
-    }
-
-    @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count) {
-        return new SQLQuery(
-            "SELECT TOP " + count + " * FROM (" + query.getQuery() + ") " + getTempTableName() + " ORDER BY NEWID()");
     }
 
 }

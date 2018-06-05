@@ -48,8 +48,6 @@
  */
 package org.knime.database.dialect;
 
-import java.util.Map;
-
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.dialect.groupby.GroupByParameters;
@@ -107,56 +105,11 @@ public interface DBSQLDialect {
         SQLQuery createDeleteStatement(DBSchemaObject schemaObject, String... whereColumns);
 
         /**
-         * Creates a count query from original one.
-         *
-         * @param query the original query
-         * @return select with a count query
-         */
-        SQLQuery createCountFromQuery(SQLQuery query);
-
-        /**
-         * Returns a query with distinct values and occurrences from a column in the original query.
-         *
-         * @param query the original query
-         * @param column the name of the stratified column
-         * @return select with a stratified count query
-         */
-        SQLQuery createStratifiedCountQuery(SQLQuery query, String column);
-
-        /**
-         * Creates stratified query.
-         *
-         * @param query the original query
-         * @param column the name of the stratified column
-         * @param classValuesAndLimits the distinct values from column with occurrences
-         * @return with a stratified query
-         */
-        SQLQuery createStratifiedQuery(SQLQuery query, String column, Map<Object, Long> classValuesAndLimits);
-
-        /**
          * @param query the original query
          * @param columns the name of the columns to be added to the select list
          * @return select with distinct
          */
         SQLQuery createDistinctSelectFromQuery(SQLQuery query, String... columns);
-
-        /**
-         * Limit rows in the original query.
-         *
-         * @param query the original query to limit
-         * @param count the limit value
-         * @return a select with limited rows
-         */
-        SQLQuery limitRows(SQLQuery query, long count);
-
-        /**
-         * Limit rows with a random ordering if supported by the database.
-         *
-         * @param query the original query to limit
-         * @param count the limit value
-         * @return a select with random and limited rows
-         */
-        SQLQuery randomRows(SQLQuery query, long count);
 
         /**
          * @param groupByParameters - all parameters that need to create the group by statement
@@ -172,12 +125,33 @@ public interface DBSQLDialect {
         SQLPart selectAll();
 
         /**
-         * Creates a select all clause with given columns.
+         * Creates a select clause with given columns.
          *
          * @param columns the columns that should be selected
          * @return the {@link SQLPart} select clause with given columns
          */
         SQLPart selectColumns(String columns);
+
+        /**
+         * Creates a select clause with a count function.
+         *
+         * @return the {@link SQLPart} select clause with a count function
+         */
+        SQLPart selectCount();
+
+        /**
+         * Gets the count function as a {@code SQLPart}.
+         *
+         * @return the {@link SQLPart} with a count function
+         */
+        SQLPart getCountFunction();
+
+        /**
+         * Gets a group by clause.
+         *
+         * @return the {@link SQLPart} with a group by clause
+         */
+        SQLPart groupBy();
 
         /**
          * Creates an ORDER BY clause with columns and orders.

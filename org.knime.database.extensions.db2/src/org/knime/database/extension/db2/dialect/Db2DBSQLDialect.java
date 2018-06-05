@@ -44,7 +44,7 @@ import org.knime.database.model.DBSchemaObject;
 public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     /**
      * {@link DBSQLDialectFactory} that produces {@link Db2DBSQLDialect} instances.
-     * 
+     *
      * @author Noemi Balassa
      */
     public static class Factory implements DBSQLDialectFactory {
@@ -104,14 +104,6 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
-     * Attribute that indicates the capability of database random function.
-     *
-     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_RANDOM
-     */
-    @SuppressWarnings("hiding")
-    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
-
-    /**
      * Attribute that contains the literal syntax for the {@code IF NOT EXISTS} condition for {@code CREATE TABLE}
      * statements. {@linkplain String#isEmpty() Empty} if the condition is not supported.
      *
@@ -149,8 +141,6 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
-        ATTRIBUTE_CAPABILITY_RANDOM =
-            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS =
@@ -162,7 +152,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * The {@linkplain #getDescription() description} of the {@link Db2DBSQLDialect} instances.
-     * 
+     *
      * @see DBSQLDialectFactory#getDescription()
      * @see Db2DBSQLDialect.Factory#getDescription()
      */
@@ -170,7 +160,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * The {@linkplain #getName() name} of the {@link Db2DBSQLDialect} instances.
-     * 
+     *
      * @see DBSQLDialectFactory#getName()
      * @see Db2DBSQLDialect.Factory#getName()
      */
@@ -179,7 +169,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * Constructs an {@link Db2DBSQLDialect} object.
-     * 
+     *
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
     protected Db2DBSQLDialect(final DBSQLDialectParameters dialectParameters) {
@@ -249,16 +239,6 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // Db2 does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false);
-    }
-
-    @Override
-    public SQLQuery limitRows(final SQLQuery query, final long count) {
-        return new SQLQuery(query.getQuery() + "FETCH FIRST " + count + " ROWS ONLY");
-    }
-
-    @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count) {
-        return new SQLQuery(query.getQuery() + " ORDER BY rand() FETCH FIRST " + count + " ROWS ONLY");
     }
 
 }

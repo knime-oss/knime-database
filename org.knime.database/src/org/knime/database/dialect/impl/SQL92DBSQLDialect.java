@@ -144,11 +144,6 @@ public class SQL92DBSQLDialect
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
-     * Attribute that indicates the capability of database random function.
-     */
-    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_RANDOM;
-
-    /**
      * The {@linkplain AttributeGroup attribute group} {@linkplain AttributeGroup#getTitle() titled}
      * <i>Capabilities</i>.
      */
@@ -204,8 +199,7 @@ public class SQL92DBSQLDialect
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.capability.expression.case", false,
                 "CASE expressions", "Whether CASE expressions are allowed in generated statements.");
-        ATTRIBUTE_CAPABILITY_RANDOM = builder.add(Accessibility.READ_ONLY, "knime.db.dialect.sql.capability.random",
-            false, "Supports random", "Whether RANDOM sampling are allowed in generated statements.");
+
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING = builder.add(Accessibility.EDITABLE,
@@ -553,63 +547,6 @@ public class SQL92DBSQLDialect
         return new SQLQuery(query.toString());
     }
 
-    @Override
-    public SQLQuery createCountFromQuery(final SQLQuery query) {
-        return new SQLQuery("SELECT COUNT(1) FROM (" + query.getQuery() + ") " + getTempTableName());
-    }
-
-    @Override
-    public SQLQuery createStratifiedCountQuery(final SQLQuery query, final String column) {
-
-        final String quatedClassName = delimit(column);
-        final String tableName = getTempTableName();
-        return new SQLQuery("SELECT " + tableName + "." + quatedClassName + ", COUNT(1) FROM (" + query.getQuery()
-            + ") " + tableName + " GROUP BY " + tableName + "." + quatedClassName);
-
-    }
-
-    @Override
-    public SQLQuery createStratifiedQuery(final SQLQuery query, final String column,
-        final Map<Object, Long> classValuesAndLimits) {
-
-        final String tableName = getTempTableName();
-        final String delimitedColumn = delimit(column);
-
-        final StringBuilder resultQuery = new StringBuilder("SELECT * FROM (");
-        int counter = 0;
-        for (Map.Entry<Object, Long> classes : classValuesAndLimits.entrySet()) {
-            final Object className = classes.getKey();
-            final long valueToLimit = classes.getValue().longValue();
-
-            final String valueEqulation = className == null ? " is null" : "='" + className + "'";
-
-            final SQLQuery sql = new SQLQuery("SELECT * FROM (" + query + ") " + tableName + " WHERE " + tableName + "."
-                + delimitedColumn + valueEqulation);
-
-            SQLQuery limitQuery = randomRows(sql, valueToLimit);
-
-            resultQuery.append(limitQuery);
-
-            if (counter < classValuesAndLimits.size() - 1) {
-                resultQuery.append(") A \n UNION ALL SELECT * FROM (");
-            } else {
-                resultQuery.append(") A");
-            }
-            counter++;
-        }
-        return new SQLQuery(resultQuery.toString());
-    }
-
-    @Override
-    public SQLQuery limitRows(final SQLQuery query, final long count) {
-        return new SQLQuery("SELECT * FROM (" + query.getQuery() + ") " + getTempTableName() + " LIMIT " + count);
-    }
-
-    @Override
-    public SQLQuery randomRows(final SQLQuery query, final long count) {
-        return limitRows(query, count);
-    }
-
     /**
      * {@inheritDoc}
      *
@@ -694,6 +631,21 @@ public class SQL92DBSQLDialect
     @Override
     public SQLPart selectColumns(final String columns) {
         return new SQLPart("SELECT " + columns + " ");
+    }
+
+    @Override
+    public SQLPart selectCount() {
+        return new SQLPart("SELECT COUNT(1) ");
+    }
+
+    @Override
+    public SQLPart getCountFunction() {
+        return new SQLPart("COUNT(1) ");
+    }
+
+    @Override
+    public SQLPart groupBy() {
+        return new SQLPart("GROUP BY ");
     }
 
     @Override

@@ -54,6 +54,7 @@ import java.awt.Insets;
 
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
+import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
 import org.knime.core.data.DataTableSpec;
@@ -63,17 +64,21 @@ import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
 import org.knime.core.node.defaultnodesettings.DialogComponentColumnNameSelection;
 import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
+import org.knime.core.node.defaultnodesettings.DialogComponentString;
+import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelDoubleBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.node.manipulation.sampling.method.CountMethod;
 import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.session.DBSession;
 
 /**
  * Dialog class for database sampling node.
@@ -81,6 +86,8 @@ import org.knime.database.port.DBDataPortObjectSpec;
  * @author Mor Kalla
  */
 final class DBSamplingNodeDialog extends NodeDialogPane {
+
+    private static final int IDX_TEXT_FIELD = 1;
 
     private DialogComponentButtonGroup m_countComp;
 
@@ -92,10 +99,16 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
 
     private DialogComponentColumnNameSelection m_columnComp;
 
+    private DialogComponentBoolean m_useSeedComp;
+
+    private DialogComponentString m_seedValueComp;
+
     private final DBSamplingNodeConfig m_config = new DBSamplingNodeConfig();
 
+    private boolean m_supportsRandomSeed;
+
     /**
-     * Create query dialog.
+     * Constructs a {@link DBSamplingNodeDialog}.
      */
     @SuppressWarnings("unchecked")
     DBSamplingNodeDialog() {
@@ -107,15 +120,21 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         final SettingsModelIntegerBounded absoluteCount = m_config.getAbsoluteCount();
         final SettingsModelDoubleBounded relativeFraction = m_config.getRelativeFraction();
         final SettingsModelString classColumnName = m_config.getClassColumnName();
+        final SettingsModelBoolean useSeed = m_config.getUseSeed();
+        final SettingsModelString seedValue = m_config.getSeedValue();
 
         m_countComp = new DialogComponentButtonGroup(countMethod, null, true, CountMethod.values());
 
         m_absoluteComp = new DialogComponentNumber(absoluteCount, "", 50, 10);
         m_relativeComp = new DialogComponentNumber(relativeFraction, "", 10, 10);
 
-        m_samplingComp =
-            new DialogComponentButtonGroup(m_config.getSamplingMethod(), null, true, SamplingMethod.values());
+        m_samplingComp = new DialogComponentButtonGroup(samplingMethod, null, true, SamplingMethod.values());
         m_columnComp = new DialogComponentColumnNameSelection(classColumnName, null, 0, DataValue.class);
+
+        m_useSeedComp = new DialogComponentBoolean(useSeed, "Use random seed");
+
+        m_seedValueComp = new DialogComponentString(seedValue, "");
+        ((JTextField)m_seedValueComp.getComponentPanel().getComponent(IDX_TEXT_FIELD)).setColumns(14);
 
         countMethod.addChangeListener(e -> {
             boolean absolute = countMethod.getStringValue().equals(CountMethod.ABSOLUTE.name());
@@ -124,8 +143,21 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         });
 
         samplingMethod.addChangeListener(e -> {
-            classColumnName.setEnabled(
-                SamplingMethod.STRATIFIED.equals(SamplingMethod.getMethod(samplingMethod.getStringValue())));
+
+            final SamplingMethod selectedMethod = SamplingMethod.getMethod(samplingMethod.getStringValue());
+
+            classColumnName.setEnabled(SamplingMethod.STRATIFIED == selectedMethod);
+
+            if (m_supportsRandomSeed) {
+                final boolean isRandom = isRandom(selectedMethod);
+                useSeed.setEnabled(isRandom);
+                seedValue.setEnabled(isRandom && useSeed.getBooleanValue());
+            }
+
+        });
+
+        useSeed.addChangeListener(e -> {
+            seedValue.setEnabled(useSeed.getBooleanValue());
         });
 
         c.gridx = 0;
@@ -162,7 +194,18 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         c.gridx++;
         samplingPanel.add(m_columnComp.getComponentPanel(), c);
 
+        c.gridy++;
+        c.gridx--;
+        samplingPanel.add(m_useSeedComp.getComponentPanel(), c);
+
+        c.gridx++;
+        samplingPanel.add(m_seedValueComp.getComponentPanel(), c);
+
         super.addTab("Sampling Method", samplingPanel);
+    }
+
+    private static boolean isRandom(final SamplingMethod selectedMethod) {
+        return SamplingMethod.STRATIFIED == selectedMethod || SamplingMethod.RANDOM == selectedMethod;
     }
 
     @Override
@@ -182,9 +225,9 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         m_samplingComp.loadSettingsFrom(settings, dataSpec);
         m_columnComp.loadSettingsFrom(settings, dataSpec);
 
-        final boolean supportsRandom =
-            dataPortObject.getDBSession().getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_RANDOM);
+        final DBSession session = dataPortObject.getDBSession();
 
+        final boolean supportsRandom = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM);
         if (!supportsRandom) {
             m_samplingComp.setToolTipText("Connected database does not support random sampling");
             m_config.getSamplingMethod().setStringValue(SamplingMethod.FIRST.getActionCommand());
@@ -192,6 +235,25 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
             m_samplingComp.setToolTipText(null);
         }
         m_config.getSamplingMethod().setEnabled(supportsRandom);
+
+        m_supportsRandomSeed = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED);
+
+        final SettingsModelBoolean useSeed = m_config.getUseSeed();
+        final SettingsModelString seedValue = m_config.getSeedValue();
+
+        if (!m_supportsRandomSeed) {
+            m_useSeedComp.setToolTipText("Connected database does not support random seed sampling");
+            m_seedValueComp.setToolTipText("Connected database does not support random seed sampling");
+            useSeed.setBooleanValue(false);
+        } else {
+            m_useSeedComp.setToolTipText(null);
+            m_seedValueComp.setToolTipText(null);
+        }
+
+        final SamplingMethod selectedMethod = SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
+
+        useSeed.setEnabled(m_supportsRandomSeed && isRandom(selectedMethod));
+        seedValue.setEnabled(m_supportsRandomSeed && useSeed.getBooleanValue());
     }
 
     @Override
@@ -201,5 +263,7 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         m_relativeComp.saveSettingsTo(settings);
         m_samplingComp.saveSettingsTo(settings);
         m_columnComp.saveSettingsTo(settings);
+        m_useSeedComp.saveSettingsTo(settings);
+        m_seedValueComp.saveSettingsTo(settings);
     }
 }

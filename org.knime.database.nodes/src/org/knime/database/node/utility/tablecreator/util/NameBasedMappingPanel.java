@@ -117,7 +117,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
 
-        SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
+        final SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
         m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS,
             SQLTypeCellEditor.NO_RELATED_COLUMN);
 
@@ -142,7 +142,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
 
     @Override
     protected RowElement createRowElement() {
-        SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(StringCell.TYPE).getSQLType();
+        final SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(StringCell.TYPE).getSQLType();
 
         return new NameBasedMappingElement(NameBasedMappingElement.DEFAULT_NAME_PATTERN,
             NameBasedMappingElement.DEFAULT_IS_REGEX, sqlType.getName().toLowerCase(),
@@ -182,10 +182,10 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         menu.add(subMenu);
 
         // Store all data types used in the table and their corresponding row indices
-        Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
+        final Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
-            NameBasedMappingElement elem = (NameBasedMappingElement)getTableModel().getElement(i);
-            String type = elem.getSqlType();
+            final NameBasedMappingElement elem = (NameBasedMappingElement)getTableModel().getElement(i);
+            final String type = elem.getSqlType();
             List<Integer> indices = typeRowIdxMapping.get(type);
             if (indices == null) {
                 indices = new ArrayList<>();
@@ -219,7 +219,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         final JMenuItem item = new JMenuItem("Toggle not null options");
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
-                NameBasedMappingElement elem = (NameBasedMappingElement)getTableModel().getElement(row);
+                final NameBasedMappingElement elem = (NameBasedMappingElement)getTableModel().getElement(row);
                 getTableModel().setValueAt(!elem.isNotNull(), row, NameBasedMappingElement.COLUMN_IDX_NOT_NULL);
             }
         });
@@ -236,7 +236,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         final JMenuItem item = new JMenuItem("Toggle regex options");
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
-                NameBasedMappingElement elem = (NameBasedMappingElement)getTableModel().getElement(row);
+                final NameBasedMappingElement elem = (NameBasedMappingElement)getTableModel().getElement(row);
                 getTableModel().setValueAt(!elem.isRegex(), row, NameBasedMappingElement.COLUMN_IDX_REGEX);
             }
         });
@@ -253,7 +253,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         final JMenu subMenu = new JMenu("Set type to");
         menu.add(subMenu);
         for (int i = 0; i < m_sqlTypeEditor.getSize(); i++) {
-            SQLTypeUI type = m_sqlTypeEditor.getElementAt(i);
+            final SQLTypeUI type = m_sqlTypeEditor.getElementAt(i);
             final JMenuItem item = new JMenuItem(type.toString());
             item.addActionListener((final ActionEvent e) -> {
                 for (final int row : getTable().getSelectedRows()) {

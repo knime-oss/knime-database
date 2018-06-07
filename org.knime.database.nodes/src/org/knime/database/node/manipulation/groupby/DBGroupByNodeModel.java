@@ -149,7 +149,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
         m_aggregationFunction2Use = result.getAggregationFunction2Use();
 
-        int invalidColAggrCount = result.getInvalidColAggrs().size();
+        final int invalidColAggrCount = result.getInvalidColAggrs().size();
         if (invalidColAggrCount > 0) {
             setWarningMessage(invalidColAggrCount + "aggregation functions ignored due to incompatible columns.");
         }
@@ -212,7 +212,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
     private SQLQuery createQuery(final SQLQuery query, final DBSQLDialect.DataManipulationLanguage dmlDialect) {
 
         final SettingsModelBoolean addCountStar = m_config.getAddCountStar();
-        DefaultDBTable tableName = new DefaultDBTable("table_" + System.identityHashCode(this));
+        final DefaultDBTable tableName = new DefaultDBTable("table_" + System.identityHashCode(this));
         final List<String> groupByCols = m_config.getGroupByCols().getIncludeList();
 
         final ColumnNamePolicy columnNamePolicy =
@@ -292,7 +292,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         if (spec == null) {
             return new DataTableSpec("database", new DataColumnSpecCreator(columnName, type).createSpec());
         } else {
-            String newColumnName = DataTableSpec.getUniqueColumnName(spec, columnName);
+            final String newColumnName = DataTableSpec.getUniqueColumnName(spec, columnName);
             return new DataTableSpec("database", spec,
                 new DataTableSpec(new DataColumnSpecCreator(newColumnName, type).createSpec()));
         }

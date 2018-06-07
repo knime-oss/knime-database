@@ -100,7 +100,7 @@ public final class DBTypeConverterLocalDate
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final LocalDateValue localDateValue) throws SQLException {
-        LocalDate localDate = localDateValue.getLocalDate();
+        final LocalDate localDate = localDateValue.getLocalDate();
         stmt.setDate(parameterIndex, Date.valueOf(localDate));
     }
 

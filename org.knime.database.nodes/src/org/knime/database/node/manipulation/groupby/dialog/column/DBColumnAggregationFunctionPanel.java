@@ -81,9 +81,8 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  *
  * @author Mor Kalla
  */
-public class DBColumnAggregationFunctionPanel extends
-    AbstractDBAggregationPanel<DBAggregationFunction, DBColumnAggregationFunctionTableModel,
-    DBColumnAggregationFunctionRow, DataColumnSpec> {
+public class DBColumnAggregationFunctionPanel extends AbstractDBAggregationPanel<DBAggregationFunction,
+        DBColumnAggregationFunctionTableModel, DBColumnAggregationFunctionRow, DataColumnSpec> {
 
     /**
      * This field holds all columns of the input table.
@@ -210,7 +209,7 @@ public class DBColumnAggregationFunctionPanel extends
     }
 
     /**
-     *  Loads the settings.
+     * Loads the settings.
      *
      * @param settings the {@link NodeSettingsRO} to read from
      * @param functionProvider the {@link DBAggregationFunctionProvider} to get aggregation function
@@ -227,7 +226,7 @@ public class DBColumnAggregationFunctionPanel extends
     public void validate() throws InvalidSettingsException {
         final List<DBColumnAggregationFunctionRow> rows = getTableModel().getRows();
         for (final DBColumnAggregationFunctionRow row : rows) {
-            DBAggregationFunction function = row.getFunction();
+            final DBAggregationFunction function = row.getFunction();
             try {
                 function.validate();
             } catch (InvalidSettingsException e) {
@@ -272,7 +271,7 @@ public class DBColumnAggregationFunctionPanel extends
     }
 
     /**
-     *  Returns the aggregation function list for pop up menu based on selected items.
+     * Returns the aggregation function list for pop up menu based on selected items.
      *
      * @return a label list of all supported methods for the currently selected rows
      */
@@ -291,7 +290,8 @@ public class DBColumnAggregationFunctionPanel extends
 
     @Override
     protected DBColumnAggregationFunctionRow createRow(final DataColumnSpec colSpec) {
-        AggregationFunctionProvider<DBAggregationFunction> provider = getTableModel().getAggregationFunctionProvider();
+        final AggregationFunctionProvider<DBAggregationFunction> provider =
+            getTableModel().getAggregationFunctionProvider();
         final DBAggregationFunction defaultFunction;
         if (provider != null) {
             defaultFunction = provider.getDefaultFunction(colSpec.getType());

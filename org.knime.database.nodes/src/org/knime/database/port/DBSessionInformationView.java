@@ -75,7 +75,7 @@ public class DBSessionInformationView extends JPanel {
     DBSessionInformationView(final DBSessionInformation sessionInfo) {
         super(new GridBagLayout());
         super.setName("DB Session");
-        StringBuilder buf = new StringBuilder("<html><body>");
+        final StringBuilder buf = new StringBuilder("<html><body>");
         buf.append("<strong>Database Type:</strong>&nbsp;&nbsp;");
         buf.append("<tt>" + sessionInfo.getDBType().getName() + "</tt>");
         buf.append("<br/><br/>");

@@ -117,7 +117,7 @@ public class SelectedTableFilter implements SelectedElementFilter {
             return false;
         }
         if (object instanceof DBTable) {
-            DBTable table = (DBTable)object;
+            final DBTable table = (DBTable)object;
             return m_schemaName.equals(table.getSchemaName()) && m_tableName.equals(table.getName());
         }
         return false;

@@ -54,6 +54,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
 
 /**
+ * Implementation of {@link DBAggregationFunction} for database sum.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 3.2
@@ -65,17 +66,11 @@ public final class TotalDBAggregationFunction extends SimpleDBAggregationFunctio
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final TotalDBAggregationFunction INSTANCE = new TotalDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

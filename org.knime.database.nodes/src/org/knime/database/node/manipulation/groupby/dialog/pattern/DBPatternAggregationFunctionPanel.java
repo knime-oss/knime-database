@@ -272,7 +272,7 @@ public class DBPatternAggregationFunctionPanel extends
     public void validate() throws InvalidSettingsException {
         final List<DBPatternAggregationFunctionRow> rows = getTableModel().getRows();
         for (final DBPatternAggregationFunctionRow row : rows) {
-            DBAggregationFunction function = row.getFunction();
+            final DBAggregationFunction function = row.getFunction();
             try {
                 function.validate();
             } catch (InvalidSettingsException e) {

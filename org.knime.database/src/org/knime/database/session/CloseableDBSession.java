@@ -49,6 +49,7 @@
 package org.knime.database.session;
 
 /**
+ * Internal interface allows the closing of a {@link DBSession}.
  *
  * @author Viktor_Buria
  */

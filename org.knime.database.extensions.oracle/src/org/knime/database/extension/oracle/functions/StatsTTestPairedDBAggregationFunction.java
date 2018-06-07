@@ -60,6 +60,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectDBAggregationFunction;
 
 /**
+ * STATS_T_TEST_PAIRED aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -75,17 +76,11 @@ public final class StatsTTestPairedDBAggregationFunction extends AbstractColumnF
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new StatsTTestPairedDBAggregationFunction();
@@ -100,33 +95,21 @@ public final class StatsTTestPairedDBAggregationFunction extends AbstractColumnF
         super("Return Value: ", DEFAULT, RETURN_VALUES, "Second column: ", null, DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         String selectedParam = getSelectedParameter();
@@ -136,9 +119,6 @@ public final class StatsTTestPairedDBAggregationFunction extends AbstractColumnF
         return "TPaired" + "_" + selectedParam + "_" + getSelectedColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
@@ -154,9 +134,6 @@ public final class StatsTTestPairedDBAggregationFunction extends AbstractColumnF
             + "DF: Degree of freedom, " + "ONE_SIDED_SIG: One-tailed significance of t)";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Measures the significance of the difference between two means. " + getReturnDescription();

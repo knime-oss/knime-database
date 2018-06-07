@@ -129,7 +129,7 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
      */
     @Override
     public JPanel getSettingsPanel() {
-        JPanel panel = new JPanel();
+        final JPanel panel = new JPanel();
         if (m_numberParameterPanel == null) {
             m_numberParameterPanel =
                 new NumberParameterSettingsPanel(m_numberParameterSettings, m_numberParameterLabel);

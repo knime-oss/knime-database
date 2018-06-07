@@ -63,8 +63,9 @@ import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 
 /**
+ * The default implementation of {@link DBSessionInformation}.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public class DefaultDBSessionInformation implements DBSessionInformation {
 
@@ -81,6 +82,8 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     private final Map<String, ? extends Serializable> m_attributeValues;
 
     /**
+     * Constructs a {@link DefaultDBSessionInformation}.
+     *
      * @param type {@link DBType}
      * @param dialectName the name of the chosen {@link DBSQLDialect}.
      * @param driverDefinition {@link DBDriverDefinition}
@@ -95,6 +98,8 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     }
 
     /**
+     * Constructs a {@link DefaultDBSessionInformation}.
+     *
      * @param type {@link DBType}
      * @param dialectName the name of the chosen {@link DBSQLDialect}.
      * @param id the unique id of this session

@@ -76,16 +76,16 @@ public final class GuiHelper {
 
     public static Group createControlGroup(final Composite parent, final String label, final int columns,
         final int layoutStyle, final int widthHint) {
-        Group group = new Group(parent, SWT.NONE);
+        final Group group = new Group(parent, SWT.NONE);
         group.setText(label);
 
-        GridData gridData = new GridData(layoutStyle);
+        final GridData gridData = new GridData(layoutStyle);
         if (widthHint > 0) {
             gridData.widthHint = widthHint;
         }
         group.setLayoutData(gridData);
 
-        GridLayout gridLayout = new GridLayout(columns, false);
+        final GridLayout gridLayout = new GridLayout(columns, false);
         group.setLayout(gridLayout);
 
         return group;
@@ -104,7 +104,7 @@ public final class GuiHelper {
         final int style, final Object layoutData) {
         createLabel(parent, labelText);
 
-        Text text = new Text(parent, style);
+        final Text text = new Text(parent, style);
 
         if (value != null) {
             text.setText(value);
@@ -123,7 +123,7 @@ public final class GuiHelper {
 
     public static Combo createLabelCombo(final Composite parent, final String label, final String tooltip,
         final int style) {
-        Label labelControl = createLabel(parent, label);
+        final Label labelControl = createLabel(parent, label);
         if (tooltip != null) {
             labelControl.setToolTipText(tooltip);
         }
@@ -138,9 +138,9 @@ public final class GuiHelper {
     }
 
     public static Label createLabel(final Composite parent, final String label) {
-        Label textLabel = new Label(parent, SWT.NONE);
+        final Label textLabel = new Label(parent, SWT.NONE);
         textLabel.setText(label + ": ");
-        GridData gridData = new GridData(GridData.VERTICAL_ALIGN_BEGINNING);
+        final GridData gridData = new GridData(GridData.VERTICAL_ALIGN_BEGINNING);
 
         textLabel.setLayoutData(gridData);
         return textLabel;
@@ -148,7 +148,7 @@ public final class GuiHelper {
 
     public static Button createToolButton(final Composite parent, final String text,
         final SelectionListener selectionListener) {
-        Button button = new Button(parent, SWT.PUSH);
+        final Button button = new Button(parent, SWT.PUSH);
         button.setText(text);
         button.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
         if (selectionListener != null) {
@@ -158,12 +158,12 @@ public final class GuiHelper {
     }
 
     public static boolean confirmAction(final String title, final String message) {
-        Shell activeShell = Display.getDefault().getActiveShell();
-        MessageBox messageBox = new MessageBox(activeShell, SWT.ICON_QUESTION | SWT.YES | SWT.NO);
+        final Shell activeShell = Display.getDefault().getActiveShell();
+        final MessageBox messageBox = new MessageBox(activeShell, SWT.ICON_QUESTION | SWT.YES | SWT.NO);
 
         messageBox.setText(title);
         messageBox.setMessage(message);
-        int userSelection = messageBox.open();
+        final int userSelection = messageBox.open();
 
         return userSelection == SWT.YES;
     }
@@ -177,7 +177,7 @@ public final class GuiHelper {
     }
 
     public static Link createLink(final Composite parent, final String text, final SelectionListener listener) {
-        Link link = new Link(parent, SWT.NONE);
+        final Link link = new Link(parent, SWT.NONE);
         link.setText(text);
         link.addSelectionListener(listener);
         return link;

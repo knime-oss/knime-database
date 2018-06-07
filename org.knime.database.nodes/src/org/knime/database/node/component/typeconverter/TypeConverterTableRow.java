@@ -51,8 +51,9 @@ package org.knime.database.node.component.typeconverter;
 /**
  * This class contains representation of TypeConverter table row
  *
- * @author Viktor Buria, KNIME
  * @param <T> a type for conversion
+ *
+ * @author Viktor Buria
  */
 public class TypeConverterTableRow<T> implements Comparable<TypeConverterTableRow<T>> {
 
@@ -138,7 +139,7 @@ public class TypeConverterTableRow<T> implements Comparable<TypeConverterTableRo
             return false;
         }
         @SuppressWarnings("unchecked")
-        TypeConverterTableRow<T> other = (TypeConverterTableRow<T>)obj;
+        final TypeConverterTableRow<T> other = (TypeConverterTableRow<T>)obj;
         if (m_type == null) {
             if (other.m_type != null) {
                 return false;

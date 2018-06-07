@@ -79,12 +79,12 @@ public class KNIMEBasedMappingPanelTableModel extends TableCreatorTableModel {
         if (value == null) {
             return;
         }
-        KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getElement(rowIndex);
+        final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
             case KNIMEBasedMappingElement.COLUMN_IDX_KNIME_TYPE:
-                DataType knimeType = (DataType)value;
+                final DataType knimeType = (DataType)value;
                 elem.setKnimeType(knimeType);
-                SQLTypeUI sqlTypeUI =
+                final SQLTypeUI sqlTypeUI =
                     new SQLTypeUI(m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(knimeType).getSQLType());
                 setValueAt(sqlTypeUI, rowIndex, KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE);
                 break;
@@ -115,7 +115,7 @@ public class KNIMEBasedMappingPanelTableModel extends TableCreatorTableModel {
 
     @Override
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-        KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getElement(rowIndex);
+        final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
             case KNIMEBasedMappingElement.COLUMN_IDX_KNIME_TYPE:
                 return elem.getKnimeType();

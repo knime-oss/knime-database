@@ -116,7 +116,7 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        DBDialectUI other = (DBDialectUI)obj;
+        final DBDialectUI other = (DBDialectUI)obj;
         if (m_name == null) {
             if (other.m_name != null) {
                 return false;

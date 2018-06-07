@@ -29,7 +29,11 @@
         <module name="JavadocVariable">
             <property name="scope" value="package"/>
         </module>
-        <module name="JavadocStyle"/>
+        <module name="JavadocStyle">
+            <property name="checkEmptyJavadoc" value="true"/>
+        </module>
+        <module name="FinalLocalVariable"/>
+        <module name="Indentation"/>
         <module name="ConstantName"/>
         <module name="LocalFinalVariableName"/>
         <module name="LocalVariableName"/>

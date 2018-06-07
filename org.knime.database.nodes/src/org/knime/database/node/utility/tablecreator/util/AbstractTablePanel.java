@@ -225,7 +225,7 @@ abstract class AbstractTablePanel extends JPanel {
      */
     protected String getNewIdentifierForColumn(final int columnIndex) {
 
-        Set<String> nameHash = new HashSet<>();
+        final Set<String> nameHash = new HashSet<>();
         for (int idx = 0; idx < getTableModel().getRowCount(); idx++) {
             final String name = getTableModel().getValueAt(idx, columnIndex).toString();
             nameHash.add(name);
@@ -248,7 +248,7 @@ abstract class AbstractTablePanel extends JPanel {
      */
     protected void stopCellEditing() throws InvalidSettingsException {
         if (getTable().isEditing() && getTable().getCellEditor() != null) {
-            boolean success = getTable().getCellEditor().stopCellEditing();
+            final boolean success = getTable().getCellEditor().stopCellEditing();
             if (!success) {
                 throw new InvalidSettingsException("Some settings are invalid. Please check it again.");
             }
@@ -305,7 +305,7 @@ abstract class AbstractTablePanel extends JPanel {
      * Invokes actions if the add button is clicked. Subclass should override this method if another action is needed.
      */
     protected void onAddAction() {
-        RowElement elem = createRowElement();
+        final RowElement elem = createRowElement();
         addRowElement(elem);
     }
 
@@ -327,7 +327,7 @@ abstract class AbstractTablePanel extends JPanel {
      * needed.
      */
     protected void onRemoveAction() {
-        int[] selectedRows = getTable().getSelectedRows();
+        final int[] selectedRows = getTable().getSelectedRows();
         getTableModel().remove(selectedRows);
         if (getTableModel().isEmpty()) {
             setEnabledRemoveButton(false);
@@ -406,14 +406,18 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * @return <code>true</code> if the add button is enabled, otherwise <code>false</code>
+     * Gets {@code true} if the add button is enabled.
+     *
+     * @return {@code true} if the add button is enabled, otherwise {@code false}
      */
     protected boolean isEnabledAddButton() {
         return m_addButton.isEnabled();
     }
 
     /**
-     * @return <code>true</code> if the remove and removeAll button is enabled, otherwise <code>false</code>
+     * Gets {@code true} if the remove button is enabled.
+     *
+     * @return {@code true} if the remove and removeAll button is enabled, otherwise {@code false}
      */
     protected boolean isEnabledRemoveButton() {
         return m_removeButton.isEnabled() && m_removeAllButton.isEnabled();
@@ -614,7 +618,7 @@ abstract class AbstractTablePanel extends JPanel {
 
     private void activateSelectedIndexAndDisableOthers(final int index) {
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
-            boolean primaryKeyValue = (i == index);
+            final boolean primaryKeyValue = (i == index);
             setPrimaryKeyValueByRowIndex(i, primaryKeyValue);
         }
     }

@@ -112,7 +112,7 @@ public class DefaultDBJoiner implements DBJoiner {
 
         final String columnConnection = queryParameters.isMatchAllJoinOnColumns() ? "AND" : "OR";
 
-        DBJoinFromClauseParameters joinParameters =
+        final DBJoinFromClauseParameters joinParameters =
             new DBJoinFromClauseParameters(queryParameters.getLeftQuery(), queryParameters.getRightQuery(),
                 delimitedLeftTable, delimitedRightTable, queryParameters.getLeftJoinOnColumns(),
                 queryParameters.getRightJoinOnColumns(), queryParameters.getJoinType(), columnConnection);
@@ -164,11 +164,11 @@ public class DefaultDBJoiner implements DBJoiner {
         final DBJoinerColumnMappingParameters parameters) throws InvalidSettingsException {
 
         final List<String> columnsToFilter = parameters.getFilterColumns(tableIdentifier);
-        String[] selectedColumns = parameters.getColumns(tableIdentifier);
+        final String[] selectedColumns = parameters.getColumns(tableIdentifier);
 
         for (String column : selectedColumns) {
             if (!columnsToFilter.contains(column)) {
-                String newName = uniqueColumnName(column, leftMap.values(), rightMap.values(), parameters);
+                final String newName = uniqueColumnName(column, leftMap.values(), rightMap.values(), parameters);
                 storeNewName(leftMap, rightMap, TableIdentifier.TABLE_LEFT == tableIdentifier, column, newName);
             }
         }

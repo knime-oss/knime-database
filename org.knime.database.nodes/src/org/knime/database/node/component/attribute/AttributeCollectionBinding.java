@@ -162,7 +162,7 @@ public class AttributeCollectionBinding<K> {
                         m_attributes = attributeCollection == null ? Collections.emptySet()
                             : attributeCollection.getEditableAttributes();
                     } else {
-                        Collection<Attribute<?>> attributes = new HashSet<>();
+                        final Collection<Attribute<?>> attributes = new HashSet<>();
                         for (final AttributeCollection attributeCollection : attributeCollections) {
                             if (attributeCollection != null) {
                                 attributes.addAll(attributeCollection.getEditableAttributes());

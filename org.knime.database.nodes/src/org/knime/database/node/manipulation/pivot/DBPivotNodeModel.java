@@ -168,8 +168,9 @@ final class DBPivotNodeModel extends DBNodeModel {
                 try {
                     function.configure(tableSpec);
                 } catch (InvalidSettingsException e) {
-                    String message = String.format("Wrong aggregation function configuration '%s' of column '%s': %s",
-                        function.getLabel(), row.getColumnSpec().getName(), e.getMessage());
+                    final String message =
+                        String.format("Wrong aggregation function configuration '%s' of column '%s': %s",
+                            function.getLabel(), row.getColumnSpec().getName(), e.getMessage());
                     throw new InvalidSettingsException(message, e);
                 }
             }
@@ -241,7 +242,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
         final ColumnNamePolicy columnNamePolicy =
             ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
-        PivotParameters pivotParameters =
+        final PivotParameters pivotParameters =
             new PivotParameters(sqlQuery, groupByColumns, pivotElements, aggregationValues, (columnName, function,
                 pivotValues) -> createColumnName(columnName, function, pivotValues, columnNamePolicy));
 
@@ -266,7 +267,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         final ExecutionMonitor subExec = exec.createSubProgress(0.7);
         final List<String> pivotColumns = m_config.getPivotCols().getIncludeList();
         int counter = 1;
-        int listSize = pivotColumns.size();
+        final int listSize = pivotColumns.size();
         final DBSQLDialect.DataManipulationLanguage dmlDialect = session.getDialect().dataManipulation();
         for (String pivotColumn : pivotColumns) {
             subExec.setProgress(counter / (double)listSize, "Fetching unique values for column " + pivotColumn
@@ -280,7 +281,7 @@ final class DBPivotNodeModel extends DBNodeModel {
                 .filter(c -> pivotColumn.equals(c.getName())).map(DBColumn::getColumnType)
                 .map(typeConverterRegistry::getDB2KnimeDefaultConverter).findFirst().get();
 
-            DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
+            final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
 
             final Set<Object> values = readDistinctValuesFromDatabase(exec, dbReader, valueQuery, db2KnimeConverter);
             pivotElements.put(columnSpec, values);
@@ -315,8 +316,8 @@ final class DBPivotNodeModel extends DBNodeModel {
         for (int i = 0; i < m_aggregationFunction2Use.size(); i++) {
             exec.checkCanceled();
             final DBColumnAggregationFunctionRow aggregationFunction = m_aggregationFunction2Use.get(i);
-            String colName = aggregationFunction.getColumnSpec().getName();
-            DBAggregationFunction function = aggregationFunction.getFunction();
+            final String colName = aggregationFunction.getColumnSpec().getName();
+            final DBAggregationFunction function = aggregationFunction.getFunction();
             aggValues.add(new Pair<>(colName, function));
         }
         return aggValues;
@@ -347,7 +348,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         final List<Object> pivotValues, final ColumnNamePolicy columnNamePolicy) {
         final String values = pivotValues.stream().map(value -> value == null ? "?" : value).map(Object::toString)
             .collect(Collectors.joining("_"));
-        String method = function.getColumnName();
+        final String method = function.getColumnName();
         switch (columnNamePolicy) {
             case KEEP_ORIGINAL_NAME:
                 return values + "+" + columnName;

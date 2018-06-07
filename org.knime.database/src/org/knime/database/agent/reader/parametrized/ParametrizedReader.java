@@ -77,11 +77,12 @@ public interface ParametrizedReader {
     OutputConfig createDataOutputConfig(InputConfig inputConfig, SQLQuery query) throws SQLException;
 
     /**
-     * Reads data in loop for each input row from the <em>dataInput</em>
+     * Reads data in loop for each input row from the <em>dataInput</em>.
      *
      * @param exec the current {@link ExecutionContext}
      * @param inputConfig the input parameters object for the {@link ParametrizedReader}
      * @param dataInput the input data for a parameterized SQL statement
+     * @param outputConfig the output parameters object for the {@link ParametrizedReader}
      * @param dataOutput the data container for an output result
      * @param errorOutput the data container for errors
      * @throws CanceledExecutionException if operation has been canceled

@@ -112,7 +112,6 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
 
         exec.setMessage("Retrieving result specification.");
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, result.getQuery());
-
     }
 
     @Override

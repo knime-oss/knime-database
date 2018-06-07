@@ -60,6 +60,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectOptionalParameterAggregationFunction;
 
 /**
+ * STATS_F_TEST aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -76,17 +77,11 @@ public final class StatsFTestDBAggregationFunction
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new StatsFTestDBAggregationFunction();
@@ -102,41 +97,26 @@ public final class StatsFTestDBAggregationFunction
             DataValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return "F_TEST" + "_" + getSelectedParameter().subSequence(0, 4) + "_" + getSelectedColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DataValue.class);
@@ -153,9 +133,6 @@ public final class StatsFTestDBAggregationFunction
             + "TWO_SIDED_SID: Two-taled significance of f)";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Tests whether two variances are significantly different. "

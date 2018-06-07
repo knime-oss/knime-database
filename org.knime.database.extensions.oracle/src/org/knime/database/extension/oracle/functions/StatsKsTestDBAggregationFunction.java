@@ -60,6 +60,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectDBAggregationFunction;
 
 /**
+ * STATS_KS_TEST aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -74,17 +75,11 @@ public final class StatsKsTestDBAggregationFunction extends AbstractColumnFuncti
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new StatsKsTestDBAggregationFunction();
@@ -99,49 +94,31 @@ public final class StatsKsTestDBAggregationFunction extends AbstractColumnFuncti
         super("Return Value: ", DEFAULT, RETURN_VALUES, "Second column: ", null, DataValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return StringCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return "KS" + "_" + getSelectedParameter().subSequence(0, 3) + "_" + getSelectedColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DataValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Kolmogorov-Smirnov function that compares two samples "

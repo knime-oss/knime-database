@@ -158,9 +158,9 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
         @Override
         public void widgetSelected(final SelectionEvent event) {
-            TableItem[] selection = getTable().getSelection();
+            final TableItem[] selection = getTable().getSelection();
             if (selection != null && selection.length == 1) {
-                MutableDriverLocator driverLocator =
+                final MutableDriverLocator driverLocator =
                     m_driverLocators.computeIfAbsent(selection[0].getText(Column.NAME.ordinal()), driverName -> {
                         final IEclipsePreferences driverNode =
                             InstanceScope.INSTANCE.getNode(getDriverNodeQualifierPrefix().concat(driverName));
@@ -204,9 +204,9 @@ public class DatabaseDriverTableEditor extends TableEditor {
                         }
                         return locator;
                     });
-                DriverEditorDialog driverEditorDialog =
+                final DriverEditorDialog driverEditorDialog =
                     new DriverEditorDialog(Display.getDefault().getActiveShell(), driverLocator, null);
-                int buttonPressed = driverEditorDialog.open();
+                final int buttonPressed = driverEditorDialog.open();
                 if (buttonPressed == Window.OK) {
                     selection[0].setText(Column.DBTYPE.ordinal(), driverLocator.getDBType().getId());
                     selection[0].setText(Column.VERSION.ordinal(), driverLocator.getVersion());
@@ -278,15 +278,15 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     @Override
     public Composite getButtonComposite(final Composite parent) {
-        Composite buttonComposite = new Composite(parent, SWT.NULL);
-        GridLayout layout = new GridLayout();
+        final Composite buttonComposite = new Composite(parent, SWT.NULL);
+        final GridLayout layout = new GridLayout();
         layout.marginWidth = 0;
         buttonComposite.setLayout(layout);
         if (m_editButton == null) {
             m_editButton = createPushButton(buttonComposite, LABEL_EDIT);
             m_editButton.setEnabled(false);
             m_editButton.addSelectionListener(new EditListener());
-            Composite buttonBoxControl = super.getButtonComposite(buttonComposite);
+            final Composite buttonBoxControl = super.getButtonComposite(buttonComposite);
             buttonBoxControl.addDisposeListener(event -> {
                 m_editButton = null;
             });
@@ -308,10 +308,10 @@ public class DatabaseDriverTableEditor extends TableEditor {
      * @return the {@link String} of the selected jar or <code>null</code>
      */
     protected String selectNewJarFile() {
-        FileDialog dialog = new FileDialog(Display.getDefault().getActiveShell());
+        final FileDialog dialog = new FileDialog(Display.getDefault().getActiveShell());
         dialog.setFilterExtensions(new String[]{"*.jar", "*.zip"});
 
-        String fileName = dialog.open();
+        final String fileName = dialog.open();
 
         return fileName;
     }
@@ -351,11 +351,11 @@ public class DatabaseDriverTableEditor extends TableEditor {
      * @return Button
      */
     private Button createPushButton(final Composite parent, final String key) {
-        Button button = new Button(parent, SWT.PUSH);
+        final Button button = new Button(parent, SWT.PUSH);
         button.setText(key);
         button.setFont(parent.getFont());
-        GridData data = new GridData(GridData.FILL_HORIZONTAL);
-        int widthHint = convertHorizontalDLUsToPixels(button, IDialogConstants.BUTTON_WIDTH);
+        final GridData data = new GridData(GridData.FILL_HORIZONTAL);
+        final int widthHint = convertHorizontalDLUsToPixels(button, IDialogConstants.BUTTON_WIDTH);
         data.widthHint = Math.max(widthHint, button.computeSize(SWT.DEFAULT, SWT.DEFAULT, true).x);
         button.setLayoutData(data);
         return button;
@@ -372,7 +372,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     private void createHeader(final Table tableControl) {
         Arrays.stream(Column.values()).forEach(col -> {
-            TableColumn tc = new TableColumn(tableControl, SWT.LEFT);
+            final TableColumn tc = new TableColumn(tableControl, SWT.LEFT);
             tc.setText(col.getTitle());
             tc.setWidth(col.getWidth());
         });
@@ -391,7 +391,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     @Override
     protected void add() {
-        DriverEditorDialog driverEditorDialog = new DriverEditorDialog(Display.getDefault().getActiveShell(),
+        final DriverEditorDialog driverEditorDialog = new DriverEditorDialog(Display.getDefault().getActiveShell(),
             new MutableDriverLocator("", "", DBType.DEFAULT, "", "<protocol>://<host>:<port>/<database_name>", ""),
             m_driverNames);
         if (driverEditorDialog.open() == Window.OK) {
@@ -400,8 +400,8 @@ public class DatabaseDriverTableEditor extends TableEditor {
             m_driverLocators.put(driverName, driverLocator);
             m_driverNames.add(driverName);
             m_removedDriverNames.remove(driverName);
-            Table table = getTable();
-            TableItem tableItem = new TableItem(table, SWT.NONE);
+            final Table table = getTable();
+            final TableItem tableItem = new TableItem(table, SWT.NONE);
             tableItem.setText(new String[]{driverName, driverLocator.getDBType().getId(), driverLocator.getVersion()});
         }
 
@@ -510,7 +510,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     private void addDummyDefaultContent(final Table table) {
         for (int i = 0; i < 5; i++) {
-            TableItem itemName = new TableItem(table, SWT.NONE);
+            final TableItem itemName = new TableItem(table, SWT.NONE);
             itemName.setText(new String[]{"Default " + Column.NAME.getTitle() + i,
                 "Default " + Column.DBTYPE.getTitle() + i, "Default " + Column.VERSION.getTitle() + i});
         }

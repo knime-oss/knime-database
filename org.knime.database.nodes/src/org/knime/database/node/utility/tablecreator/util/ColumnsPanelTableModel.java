@@ -80,7 +80,7 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
         if (value == null) {
             return;
         }
-        ColumnElement elem = (ColumnElement)getElement(rowIndex);
+        final ColumnElement elem = (ColumnElement)getElement(rowIndex);
         switch (columnIndex) {
             case ColumnElement.COLUMN_IDX_COLUMN_NAME:
                 elem.setName(value.toString());
@@ -109,7 +109,7 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
 
     @Override
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-        ColumnElement elem = (ColumnElement)getElement(rowIndex);
+        final ColumnElement elem = (ColumnElement)getElement(rowIndex);
         switch (columnIndex) {
             case ColumnElement.COLUMN_IDX_COLUMN_NAME:
                 return elem.getName();

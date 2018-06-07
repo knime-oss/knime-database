@@ -92,6 +92,8 @@ public class SQLTextEditor {
     }
 
     /**
+     * Gets the editor panel.
+     *
      * @return the SQLEditor's {@link JPanel}}
      */
     public JPanel getEditorPanel() {
@@ -99,6 +101,8 @@ public class SQLTextEditor {
     }
 
     /**
+     * Gets the editor.
+     *
      * @return the instance of {@link RSyntaxTextArea}
      */
     public RSyntaxTextArea getEditor() {
@@ -215,8 +219,8 @@ public class SQLTextEditor {
         @Override
         public void searchEvent(final SearchEvent e) {
 
-            SearchEvent.Type type = e.getType();
-            SearchContext context = e.getSearchContext();
+            final SearchEvent.Type type = e.getType();
+            final SearchContext context = e.getSearchContext();
             final SearchResult result;
 
             switch (type) {

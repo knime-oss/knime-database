@@ -269,7 +269,7 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
 
     private static <F extends DBTypeConverterFactory> void addByID(final Map<String, F> map, final F factory) {
         final String id = factory.getID();
-        F existingFactory = map.get(id);
+        final F existingFactory = map.get(id);
         if (existingFactory != null) {
             throw new IllegalStateException("Failure to register converter factory " + factory.getClass().getName()
                 + " ID " + id + " already taken by converter factory " + existingFactory.getClass().getName());
@@ -314,7 +314,7 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
      */
     @Override
     public List<SQLType> getSqlTypes() {
-        List<SQLType> sqlTypes = new LinkedList<>();
+        final List<SQLType> sqlTypes = new LinkedList<>();
         sqlTypes.add(m_defaultKnime2Db.getSQLType());
         sqlTypes.addAll(m_db.keySet());
         return sqlTypes;
@@ -338,15 +338,15 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
     }
 
     private Map<DataType, List<SQLType>> addDefaultSqlTypeToMap(final Map<DataType, List<SQLType>> sqlTypesMap) {
-        DataType type = m_defaultKnime2Db.getSupportedKNIMEType();
-        SQLType sqlType = m_defaultKnime2Db.getSQLType();
+        final DataType type = m_defaultKnime2Db.getSupportedKNIMEType();
+        final SQLType sqlType = m_defaultKnime2Db.getSQLType();
         if (sqlTypesMap.containsKey(type)) {
-            List<SQLType> sqlTypes = sqlTypesMap.get(type);
+            final List<SQLType> sqlTypes = sqlTypesMap.get(type);
             if (!sqlTypes.contains(sqlType)) {
                 sqlTypes.add(sqlType);
             }
         } else {
-            List<SQLType> sqlTypes = new ArrayList<>();
+            final List<SQLType> sqlTypes = new ArrayList<>();
             sqlTypes.add(sqlType);
             sqlTypesMap.put(type, sqlTypes);
         }
@@ -381,7 +381,7 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
 
     @Override
     public Map<SQLType, DataType> getSQLTypesMapWithDefaultDataTypes() {
-        Map<SQLType, DataType> sqlTypesToDefaultDataTypes = new HashMap<>();
+        final Map<SQLType, DataType> sqlTypesToDefaultDataTypes = new HashMap<>();
         for (SQLType sqlType : getSqlTypes()) {
             sqlTypesToDefaultDataTypes.put(sqlType, getDB2KnimeDefaultConverter(sqlType).getKNIMEType());
         }
@@ -390,7 +390,7 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
 
     @Override
     public List<DB2KNIMETypeConverterFactory> getAvailableConverterFactories(final SQLType[] sqlTypes) {
-        List<DB2KNIMETypeConverterFactory> converters = getConverters(m_db, sqlTypes[0], m_defaultDb2Knime);
+        final List<DB2KNIMETypeConverterFactory> converters = getConverters(m_db, sqlTypes[0], m_defaultDb2Knime);
 
         Arrays.stream(sqlTypes).map(sqlType -> getConverters(m_db, sqlType, m_defaultDb2Knime)).reduce(converters,
             (l1, l2) -> {
@@ -406,7 +406,7 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
      */
     @Override
     public List<KNIME2DBTypeConverterFactory> getAvailableConverterFactories(final DataType[] dataTypes) {
-        List<KNIME2DBTypeConverterFactory> converters = getConverters(m_knime, dataTypes[0], m_defaultKnime2Db);
+        final List<KNIME2DBTypeConverterFactory> converters = getConverters(m_knime, dataTypes[0], m_defaultKnime2Db);
 
         Arrays.stream(dataTypes).map(dataType -> getConverters(m_knime, dataType, m_defaultKnime2Db)).reduce(converters,
             (l1, l2) -> {

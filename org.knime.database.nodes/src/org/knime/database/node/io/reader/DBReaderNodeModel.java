@@ -115,14 +115,14 @@ public class DBReaderNodeModel extends DBNodeModel {
 
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
 
-        DBDataObject dbDataObject = sessionSpec.getData();
+        final DBDataObject dbDataObject = sessionSpec.getData();
 
-        SettingsModelSQLToDataTypeConverter model = m_config.getTypeConverterModel();
+        final SettingsModelSQLToDataTypeConverter model = m_config.getTypeConverterModel();
 
-        SettingsModelSQLToDataTypeConverter clonedModel = model.cloneObject();
+        final SettingsModelSQLToDataTypeConverter clonedModel = model.cloneObject();
 
-        DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        Optional<String> warningMessage = clonedModel.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
+        final DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
+        final Optional<String> warningMessage = clonedModel.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
 
         if (warningMessage.isPresent()) {
             throw new InvalidSettingsException(warningMessage.get());
@@ -132,20 +132,20 @@ public class DBReaderNodeModel extends DBNodeModel {
             model.loadData(dbDataObject, dbTypeConverterRegistry);
         }
 
-        DataTableSpec dataTableSpec = createDataTableSpecFromConfigRows(dbTypeConverterRegistry);
+        final DataTableSpec dataTableSpec = createDataTableSpecFromConfigRows(dbTypeConverterRegistry);
 
         return new PortObjectSpec[]{dataTableSpec};
     }
 
     private DataTableSpec createDataTableSpecFromConfigRows(final DBTypeConverterRegistry dbTypeConverterRegistry)
         throws InvalidSettingsException {
-        List<TypeConverterTableRow<SQLType>> rows = m_config.getTypeConverterModel().getRows();
+        final List<TypeConverterTableRow<SQLType>> rows = m_config.getTypeConverterModel().getRows();
 
         DataTableSpec dataTableSpec = null;
         for (int i = 0; i < rows.size(); i++) {
-            TypeConverterTableRow<SQLType> row = rows.get(i);
-            String knimeTypeConverterId = row.getTypeConverterId();
-            Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
+            final TypeConverterTableRow<SQLType> row = rows.get(i);
+            final String knimeTypeConverterId = row.getTypeConverterId();
+            final Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
                 dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId);
             if (!db2KnimeConverter.isPresent()) {
                 throw new InvalidSettingsException(
@@ -228,8 +228,8 @@ public class DBReaderNodeModel extends DBNodeModel {
         final DBDataPortObject dbObject = (DBDataPortObject)inObjects[0];
         final PortObjectInput dbPortObject = new PortObjectInput(dbObject);
 
-        DataTableSpec spec = createDataTableSpecFromConfigRows(DefaultDBTypeConverterRegistry.getInstance());
-        BufferedDataTableRowOutput output = new BufferedDataTableRowOutput(exec.createDataContainer(spec));
+        final DataTableSpec spec = createDataTableSpecFromConfigRows(DefaultDBTypeConverterRegistry.getInstance());
+        final BufferedDataTableRowOutput output = new BufferedDataTableRowOutput(exec.createDataContainer(spec));
         createOperator().runFinal(new PortInput[]{dbPortObject}, new PortOutput[]{output}, exec);
         return new BufferedDataTable[]{output.getDataTable()};
     }

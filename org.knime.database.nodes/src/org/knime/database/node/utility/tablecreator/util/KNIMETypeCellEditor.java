@@ -174,7 +174,7 @@ public class KNIMETypeCellEditor extends DefaultCellEditor {
 
     @Override
     public Object getCellEditorValue() {
-        DataType newValue = (DataType)super.getCellEditorValue();
+        final DataType newValue = (DataType)super.getCellEditorValue();
         if (!newValue.equals(m_oldValue)) {
             m_dataTypeHash.add(newValue);
             m_dataTypeHash.remove(m_oldValue);

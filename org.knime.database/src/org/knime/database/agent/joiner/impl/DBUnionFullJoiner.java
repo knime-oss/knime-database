@@ -103,7 +103,7 @@ public class DBUnionFullJoiner extends DefaultDBJoiner {
 
     private SQLPart getFromClauseWithJoin(final DBJoinerQueryParameters queryParameters,
         final String delimitedLeftTable, final String delimitedRightTable, final JoinType joinType) {
-        DBJoinFromClauseParameters joinParameters =
+        final DBJoinFromClauseParameters joinParameters =
             getParameters(queryParameters, delimitedLeftTable, delimitedRightTable, joinType);
 
         final SQLPart fromClause = getDialect().dataManipulation().fromWithJoin(joinParameters);

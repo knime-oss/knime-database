@@ -144,7 +144,7 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
 
         final DataTableSpec tableSpec = (DataTableSpec)specs[0];
 
-        DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
+        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         try {
             loadSettingsForModel(settings);
             validateLoadedData(tableSpec, typeConverterRegistry);
@@ -186,7 +186,7 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
     private Optional<String> validateLoadedData(final DataTableSpec tableSpec,
         final DBTypeConverterRegistry typeConverterRegistry) throws InvalidSettingsException {
 
-        List<String> columnsChanged = new ArrayList<>();
+        final List<String> columnsChanged = new ArrayList<>();
 
         if (!getRows().isEmpty()) {
 
@@ -200,7 +200,7 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
                 if (getRows().contains(tableRow)) {
                     tableRow = getRows().get(getRows().indexOf(tableRow));
 
-                    Optional<KNIME2DBTypeConverterFactory> converter =
+                    final Optional<KNIME2DBTypeConverterFactory> converter =
                         typeConverterRegistry.getKNIME2DBConverter(tableRow.getTypeConverterId());
                     if (!converter.isPresent()) {
                         resetConverterIdForTableRow(tableRow);
@@ -209,19 +209,20 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
 
                 if (isDefaultConverterNeeded(tableRow)) {
                     columnsChanged.add(tableRow.getName());
-                    String defaultConverterId = typeConverterRegistry.getKnime2DBDefaultConverter(dataType).getID();
+                    final String defaultConverterId =
+                        typeConverterRegistry.getKnime2DBDefaultConverter(dataType).getID();
                     tableRow.setTypeConverterId(defaultConverterId);
                 }
                 elements.add(tableRow);
             }
 
-            List<String> removedColumns = createWarningMessageForDeletedRows(elements);
+            final List<String> removedColumns = createWarningMessageForDeletedRows(elements);
             columnsChanged.addAll(removedColumns);
 
             setRows(elements);
         }
 
-        String warningMessage = checkWarningMessages(columnsChanged);
+        final String warningMessage = checkWarningMessages(columnsChanged);
 
         return Optional.ofNullable(warningMessage);
     }
@@ -235,7 +236,7 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
     }
 
     private List<String> createWarningMessageForDeletedRows(final List<TypeConverterTableRow<DataType>> elements) {
-        List<String> removedColumns = new ArrayList<>();
+        final List<String> removedColumns = new ArrayList<>();
         for (TypeConverterTableRow<DataType> tableRow : getRows()) {
             if (!elements.contains(tableRow)) {
                 removedColumns.add(tableRow.getName());
@@ -258,12 +259,13 @@ public class SettingsModelDataToSQLTypeConverter extends SettingsModelTypeConver
     }
 
     private String getWarningMessage(final List<String> columnsChanged) {
-        String columnsChangedString = columnsChanged.stream().collect(Collectors.joining(", "));
+        final String columnsChangedString = columnsChanged.stream().collect(Collectors.joining(", "));
         return "The following columns changed: " + columnsChangedString;
     }
 
     private String getWarningMessageForUI(final List<String> columnsChanged, final int limitToShow) {
-        String columnsChangedString = columnsChanged.stream().limit(limitToShow).collect(Collectors.joining(", "));
+        final String columnsChangedString =
+            columnsChanged.stream().limit(limitToShow).collect(Collectors.joining(", "));
         return "The following columns changed: " + columnsChangedString + ", .... See logs for more.";
     }
 

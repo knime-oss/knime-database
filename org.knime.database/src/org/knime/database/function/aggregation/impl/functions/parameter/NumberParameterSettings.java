@@ -154,7 +154,7 @@ public class NumberParameterSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        NumberParameterSettings other = (NumberParameterSettings)obj;
+        final NumberParameterSettings other = (NumberParameterSettings)obj;
         if (m_number == null) {
             if (other.m_number != null) {
                 return false;

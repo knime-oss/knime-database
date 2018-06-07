@@ -249,17 +249,16 @@ public class DriverEditorDialog extends TrayDialog {
 
     @Override
     protected Control createContents(final Composite parent) {
-        Control ctl = super.createContents(parent);
-
+        final Control ctl = super.createContents(parent);
         return ctl;
     }
 
     @Override
     protected Control createDialogArea(final Composite parent) {
         final Composite rootComposite = (Composite)super.createDialogArea(parent);
-        GridData gridData = new GridData(GridData.FILL_BOTH);
+        final GridData gridData = new GridData(GridData.FILL_BOTH);
         rootComposite.setLayoutData(gridData);
-        TabFolder tabFolder = new TabFolder(rootComposite, SWT.NONE);
+        final TabFolder tabFolder = new TabFolder(rootComposite, SWT.NONE);
         tabFolder.setLayoutData(new GridData(GridData.FILL_BOTH));
         createDriverTab(tabFolder);
         //createJdbcPropertiesTab(tabFolder);
@@ -360,7 +359,7 @@ public class DriverEditorDialog extends TrayDialog {
     private int confirmCancel() {
         int response = SWT.YES;
         if (isContentChanged()) {
-            MessageBox messageBox = new MessageBox(getParentShell(), SWT.ICON_QUESTION | SWT.YES | SWT.NO);
+            final MessageBox messageBox = new MessageBox(getParentShell(), SWT.ICON_QUESTION | SWT.YES | SWT.NO);
             messageBox.setMessage("Data changed. Exit without saving?");
             messageBox.setText("KNIME - Driver editor dialog");
             response = messageBox.open();
@@ -369,31 +368,31 @@ public class DriverEditorDialog extends TrayDialog {
     }
 
     private void createAdvancedTab(final TabFolder tabFolder) {
-        TabItem tab = new TabItem(tabFolder, SWT.NONE);
+        final TabItem tab = new TabItem(tabFolder, SWT.NONE);
         tab.setText("Advanced");
         tab.setToolTipText("KNIME specific parameters");
-        Group knimePropsGroup = GuiHelper.createControlGroup(tabFolder, "", 4, -1, -1);
+        final Group knimePropsGroup = GuiHelper.createControlGroup(tabFolder, "", 4, -1, -1);
         m_knimePropertiesEditor = new DatabasePropertiesEditor("KNIME properties", "KNIME specific properties",
             knimePropsGroup, new Properties());
         tab.setControl(knimePropsGroup);
     }
 
     private void createDriverTab(final TabFolder tabFolder) {
-        Composite generalComposite = new Composite(tabFolder, SWT.NONE);
-        GridLayout gridLayout = new GridLayout(8, false);
+        final Composite generalComposite = new Composite(tabFolder, SWT.NONE);
+        final GridLayout gridLayout = new GridLayout(8, false);
         generalComposite.setLayout(gridLayout);
         createSettingsGroup(generalComposite);
-        TabItem generalTabItem = new TabItem(tabFolder, SWT.NONE);
+        final TabItem generalTabItem = new TabItem(tabFolder, SWT.NONE);
         generalTabItem.setText("Driver");
         generalTabItem.setToolTipText("General parameters");
         generalTabItem.setControl(generalComposite);
     }
 
     private void createJdbcPropertiesTab(final TabFolder tabFolder) {
-        TabItem tab = new TabItem(tabFolder, SWT.NONE);
+        final TabItem tab = new TabItem(tabFolder, SWT.NONE);
         tab.setText("JDBC Parameters");
         tab.setToolTipText("JDBC specific parameters");
-        Group jdbcPropsGroup = GuiHelper.createControlGroup(tabFolder, "", 4, -1, -1);
+        final Group jdbcPropsGroup = GuiHelper.createControlGroup(tabFolder, "", 4, -1, -1);
         m_jDbcPropertiesEditor =
             new DatabasePropertiesEditor("KNIME properties", "KNIME specific properties", jdbcPropsGroup, null);
         tab.setControl(jdbcPropsGroup);
@@ -401,10 +400,10 @@ public class DriverEditorDialog extends TrayDialog {
 
     private void createSettingsGroup(final Composite parent) {
         // Name
-        Label driverNameLabel = new Label(parent, SWT.NONE);
+        final Label driverNameLabel = new Label(parent, SWT.NONE);
         driverNameLabel.setText("Name:");
 
-        GridData driverNameLabelGridData = new GridData();
+        final GridData driverNameLabelGridData = new GridData();
         driverNameLabelGridData.horizontalSpan = 1;
         driverNameLabelGridData.horizontalAlignment = GridData.BEGINNING;
         driverNameLabel.setLayoutData(driverNameLabelGridData);
@@ -414,7 +413,7 @@ public class DriverEditorDialog extends TrayDialog {
         m_driverNameText.setEditable(newDriver);
         m_driverNameDecorator = new ControlDecoration(m_driverNameText, SWT.TOP | SWT.LEFT);
         m_driverNameDecorator.setImage(DECORATOR_IMAGE_REQUIRED);
-        GridData driverNameTextGridData = new GridData();
+        final GridData driverNameTextGridData = new GridData();
         driverNameTextGridData.horizontalSpan = HSPAN_DRIVER_NAME_TEXT_FIELD;
         driverNameTextGridData.horizontalAlignment = GridData.FILL;
         driverNameTextGridData.grabExcessHorizontalSpace = true;
@@ -426,31 +425,31 @@ public class DriverEditorDialog extends TrayDialog {
         }
 
         // Database type
-        Label comboLabel = new Label(parent, SWT.NONE);
+        final Label comboLabel = new Label(parent, SWT.NONE);
         comboLabel.setText("Database type:");
-        GridData comboLabelGridData = new GridData();
+        final GridData comboLabelGridData = new GridData();
         comboLabelGridData.horizontalSpan = 2;
         comboLabel.setLayoutData(comboLabelGridData);
 
         m_dbTypeCombo = new Combo(parent, SWT.NONE | SWT.READ_ONLY);
-        GridData dBTypeComboGridData = new GridData();
+        final GridData dBTypeComboGridData = new GridData();
         dBTypeComboGridData.horizontalSpan = 2;
         m_dbTypeCombo.setLayoutData(dBTypeComboGridData);
 
         m_dbTypeCombo.addModifyListener(m_generalModifyListener);
 
         // Description
-        Label driverDescLabel = new Label(parent, SWT.NONE);
+        final Label driverDescLabel = new Label(parent, SWT.NONE);
         driverDescLabel.setText("Description:");
 
-        GridData driverDescLabelGridData = new GridData();
+        final GridData driverDescLabelGridData = new GridData();
         driverDescLabelGridData.horizontalSpan = 1;
         driverDescLabelGridData.horizontalAlignment = GridData.BEGINNING;
         driverDescLabel.setLayoutData(driverDescLabelGridData);
 
         m_driverDescText = new Text(parent, SWT.BORDER | SWT.NONE);
 
-        GridData driverDescTextGridData = new GridData();
+        final GridData driverDescTextGridData = new GridData();
         driverDescTextGridData.horizontalSpan = 7;
         driverDescTextGridData.horizontalAlignment = GridData.FILL;
         driverDescTextGridData.grabExcessHorizontalSpace = true;
@@ -460,16 +459,16 @@ public class DriverEditorDialog extends TrayDialog {
         m_driverDescText.addModifyListener(m_generalModifyListener);
 
         // URL template
-        Label urlTemplateLabel = new Label(parent, SWT.NONE);
+        final Label urlTemplateLabel = new Label(parent, SWT.NONE);
         urlTemplateLabel.setText("URL template:");
-        GridData uRlTemplateLabelGridData = new GridData();
+        final GridData uRlTemplateLabelGridData = new GridData();
         uRlTemplateLabelGridData.horizontalSpan = 1;
         uRlTemplateLabelGridData.horizontalAlignment = GridData.BEGINNING;
         urlTemplateLabel.setLayoutData(uRlTemplateLabelGridData);
 
         m_driverURLText = new Text(parent, SWT.BORDER | SWT.NONE);
 
-        GridData driverURLTextGridData = new GridData();
+        final GridData driverURLTextGridData = new GridData();
         driverURLTextGridData.horizontalSpan = 7;
         driverURLTextGridData.horizontalAlignment = GridData.FILL;
         driverURLTextGridData.grabExcessHorizontalSpace = true;
@@ -496,7 +495,7 @@ public class DriverEditorDialog extends TrayDialog {
         }
 
         // Database type
-        DBType dBType = m_driverLocator.getDBType();
+        final DBType dBType = m_driverLocator.getDBType();
         final Collection<String> dbTypeIds = DBTypeRegistry.getInstance().getRegisteredDBTypes().stream()
             .map(DBType::getId).collect(Collectors.toCollection(TreeSet::new));
         final String dbTypeId = dBType == null ? null : dBType.getId();

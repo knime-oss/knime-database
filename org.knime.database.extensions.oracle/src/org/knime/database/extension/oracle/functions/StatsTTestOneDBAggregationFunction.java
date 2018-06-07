@@ -60,6 +60,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.parameter.AbstractNumberSelectFunctionDBAggregationFunction;
 
 /**
+ * STATS_T_TEST_ONE aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -75,17 +76,11 @@ public final class StatsTTestOneDBAggregationFunction extends AbstractNumberSele
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new StatsTTestOneDBAggregationFunction();
@@ -101,33 +96,21 @@ public final class StatsTTestOneDBAggregationFunction extends AbstractNumberSele
             RETURN_VALUES);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         String selectedFunction = getSelectedFunction();
@@ -137,9 +120,6 @@ public final class StatsTTestOneDBAggregationFunction extends AbstractNumberSele
         return "TOne" + "_" + getNumberParameter().toString() + "_" + selectedFunction;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
@@ -155,9 +135,6 @@ public final class StatsTTestOneDBAggregationFunction extends AbstractNumberSele
             + "DF: Degree of freedom, " + "ONE_SIDED_SIG: One-tailed significance of t)";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Measures the significance of the difference between the sample mean against a given constant mean. "

@@ -149,7 +149,7 @@ public class DataColumnFragment extends AbstractEditorFragment implements AutoCo
         final Enumeration<DataColumnSpec> columnsSpecs = m_dataColumnsModel.elements();
         while (columnsSpecs.hasMoreElements()) {
             final DataColumnSpec columnSpec = columnsSpecs.nextElement();
-            String name = columnSpec.getName().replace("$", "\\$");
+            final String name = columnSpec.getName().replace("$", "\\$");
             final String replacement = "$" + name + "$";
             final String description = "Data Column (" + columnSpec.getType() + ")";
             final ShorthandCompletion completion =

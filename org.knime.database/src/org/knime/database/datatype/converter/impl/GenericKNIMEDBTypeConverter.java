@@ -110,7 +110,7 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final DataCell value)
         throws SQLException {
-        Optional<DataCellSerializer<DataCell>> optional =
+        final Optional<DataCellSerializer<DataCell>> optional =
             DataTypeRegistry.getInstance().getSerializer(value.getClass());
         try (DBByteArrayOutStream bos = new DBByteArrayOutStream();
                 DBDataCellDataOutput cos = new DBDataCellDataOutput(bos)) {
@@ -188,7 +188,7 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
         @Override
         public void writeDataCell(final DataCell cell) throws IOException {
             writeUTF(cell.getClass().getName());
-            Optional<DataCellSerializer<DataCell>> cellSerializer =
+            final Optional<DataCellSerializer<DataCell>> cellSerializer =
                 DataTypeRegistry.getInstance().getSerializer(cell.getClass());
             if (cellSerializer.isPresent()) {
                 cellSerializer.get().serialize(cell, this);
@@ -229,10 +229,10 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
         }
 
         private DataCell readDataCellImpl() throws Exception {
-            String clName = readUTF();
-            Class<? extends DataCell> cellClass = DataTypeRegistry.getInstance().getCellClass(clName)
+            final String clName = readUTF();
+            final Class<? extends DataCell> cellClass = DataTypeRegistry.getInstance().getCellClass(clName)
                 .orElseThrow(() -> new IOException("No implementation for cell class '" + clName + "' found."));
-            Optional<DataCellSerializer<DataCell>> cellSerializer =
+            final Optional<DataCellSerializer<DataCell>> cellSerializer =
                 DataTypeRegistry.getInstance().getSerializer(cellClass);
             if (cellSerializer.isPresent()) {
                 return cellSerializer.get().deserialize(this);

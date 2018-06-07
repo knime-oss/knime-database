@@ -98,7 +98,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         for (int i = 0; i < columnCount; i++) {
             final int dbColIdx = i + 1;
             final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
-            String columnName = metaData.getColumnName(dbColIdx);
+            final String columnName = metaData.getColumnName(dbColIdx);
             dbCols[i] = new DefaultDBColumn(columnName, sqlType, metaData.getColumnTypeName(dbColIdx));
             final DB2KNIMETypeConverterFactory converter;
             if (converterFactories == null) {
@@ -130,7 +130,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     @Override
     public String[] getFunctions() throws SQLException {
         try (Connection connection = m_connectionProvider.getConnection(null)) {
-            DatabaseMetaData metaData = connection.getMetaData();
+            final DatabaseMetaData metaData = connection.getMetaData();
             return new StringBuilder(metaData.getNumericFunctions()).append(metaData.getStringFunctions())
                 .append(metaData.getSystemFunctions()).append(metaData.getTimeDateFunctions()).toString().split(",");
 

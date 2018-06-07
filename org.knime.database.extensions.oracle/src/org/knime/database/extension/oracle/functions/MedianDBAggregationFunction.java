@@ -61,6 +61,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
 
 /**
+ * MEDIAN aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -73,17 +74,11 @@ public final class MedianDBAggregationFunction extends SimpleDBAggregationFuncti
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final MedianDBAggregationFunction INSTANCE = new MedianDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;
@@ -94,9 +89,6 @@ public final class MedianDBAggregationFunction extends SimpleDBAggregationFuncti
         super(ID, "Computes the (interpolated) middle value, null values are ignored.", null, DataValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DurationValue.class) || type.isCompatible(LocalDateValue.class)

@@ -55,6 +55,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
 
 /**
+ * Implementation of {@link DBAggregationFunction} for database array aggregation.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  * @since 3.2
@@ -66,17 +67,11 @@ public final class ArrayAggDBAggregationFunction extends SimpleDBAggregationFunc
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final ArrayAggDBAggregationFunction INSTANCE = new ArrayAggDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

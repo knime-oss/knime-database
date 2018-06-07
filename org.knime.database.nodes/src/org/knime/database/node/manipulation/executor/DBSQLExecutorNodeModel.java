@@ -74,16 +74,34 @@ import org.knime.database.session.DBSession;
  */
 final class DBSQLExecutorNodeModel extends DBNodeModel implements FlowVariableProvider {
 
+    /**
+     * Config key for multiple statement option.
+     */
     static final String CFG_MULTIPLE_STATEMENT = "multipleStatement";
 
+    /**
+     * Config key for multiple statement separator option.
+     */
     static final String CFG_STATEMENT_SEPARATOR = "statementSeparator";
 
+    /**
+     * Config key for statement option.
+     */
     static final String CFG_STATEMENT = "statement";
 
+    /**
+     * Default value for multiple statement option.
+     */
     static final boolean DEFAULT_VALUE_MULTIPLE_STATEMENT = false;
 
+    /**
+     * Default value for multiple statement separator option.
+     */
     static final String DEFAULT_VALUE_STATEMENT_SEPARATOR = ";";
 
+    /**
+     * Default value for statement option.
+     */
     static final String DEFAULT_VALUE_STATEMENT = "";
 
     private final SettingsModelBoolean m_multipleStatement = createMultipleStatementColsModel();
@@ -92,14 +110,29 @@ final class DBSQLExecutorNodeModel extends DBNodeModel implements FlowVariablePr
 
     private final SettingsModelString m_statement = createStatementColsModel();
 
+    /**
+     * Creates a new settings model for multiple statement option.
+     *
+     * @return the {@link SettingsModelBoolean} object
+     */
     static SettingsModelBoolean createMultipleStatementColsModel() {
         return new SettingsModelBoolean(CFG_MULTIPLE_STATEMENT, DEFAULT_VALUE_MULTIPLE_STATEMENT);
     }
 
+    /**
+     * Creates a new settings model for statement separator option.
+     *
+     * @return the {@link SettingsModelString} object
+     */
     static SettingsModelString createStatementSeparatorColsModel() {
         return new SettingsModelString(CFG_STATEMENT_SEPARATOR, DEFAULT_VALUE_STATEMENT_SEPARATOR);
     }
 
+    /**
+     * Creates a new settings model for the statement.
+     *
+     * @return the {@link SettingsModelString} object
+     */
     static SettingsModelString createStatementColsModel() {
         return new SettingsModelString(CFG_STATEMENT, DEFAULT_VALUE_STATEMENT);
     }

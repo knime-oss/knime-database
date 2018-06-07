@@ -72,6 +72,8 @@ public class DoubleOrSingleClickMouseAdapter extends MouseAdapter {
     private final Runnable m_onSingleClick;
 
     /**
+     * Constructs a {@link DoubleOrSingleClickMouseAdapter}.
+     *
      * @param eventFilter predicate that filters the event to react to.
      * @param onDoubleClick the action to perform when a double click occurs.
      * @param onSingleClick the action to perform when a single click occurs.
@@ -93,7 +95,7 @@ public class DoubleOrSingleClickMouseAdapter extends MouseAdapter {
                 m_onDoubleClick.run();
             } else {
 
-                int delay = (int)Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
+                final int delay = (int)Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
                 final Timer timer = new Timer(delay, ae -> {
                     if (m_isDoubleClick) {
                         m_isDoubleClick = false;

@@ -74,7 +74,7 @@ public class NameBasedKeysPanelTableModel extends TableCreatorTableModel {
         if (value == null) {
             return;
         }
-        NameBasedKeysElement elem = (NameBasedKeysElement)getElement(rowIndex);
+        final NameBasedKeysElement elem = (NameBasedKeysElement)getElement(rowIndex);
         switch (columnIndex) {
             case NameBasedKeysElement.COLUMN_IDX_NAME_PATTERN:
                 elem.setNamePattern(value.toString());
@@ -100,7 +100,7 @@ public class NameBasedKeysPanelTableModel extends TableCreatorTableModel {
 
     @Override
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-        NameBasedKeysElement elem = (NameBasedKeysElement)getElement(rowIndex);
+        final NameBasedKeysElement elem = (NameBasedKeysElement)getElement(rowIndex);
         switch (columnIndex) {
             case NameBasedKeysElement.COLUMN_IDX_NAME_PATTERN:
                 return elem.getNamePattern();

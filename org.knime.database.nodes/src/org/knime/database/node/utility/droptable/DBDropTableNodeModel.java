@@ -108,7 +108,7 @@ public class DBDropTableNodeModel extends DBNodeModel {
 
         final DefaultDBTable tableName =
             new DefaultDBTable(m_config.getTableName().getTable(), m_config.getTableName().getSchema());
-        boolean cascade = m_config.getCascade().getBooleanValue();
+        final boolean cascade = m_config.getCascade().getBooleanValue();
         final boolean failIfNotExists = m_config.getFailIfNotExists().getBooleanValue();
         final DropTableParameters parameters = new DropTableParameters(tableName, cascade, failIfNotExists);
 

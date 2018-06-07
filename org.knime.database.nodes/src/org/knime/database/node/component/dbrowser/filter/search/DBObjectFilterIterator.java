@@ -87,7 +87,7 @@ public class DBObjectFilterIterator<D extends DBObject> implements Iterator<D>, 
 
     private D getNext() {
         while (m_iter.hasNext()) {
-            D nextElem = m_iter.next();
+            final D nextElem = m_iter.next();
             if (m_filter.filter(nextElem)) {
                 return m_creator.wrapElement(nextElem);
             }
@@ -109,7 +109,7 @@ public class DBObjectFilterIterator<D extends DBObject> implements Iterator<D>, 
      */
     @Override
     public D next() {
-        D next = m_next;
+        final D next = m_next;
         m_next = getNext();
         return next;
     }

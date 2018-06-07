@@ -101,7 +101,7 @@ public final class DBTypeConverterLocalTime
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final LocalTimeValue localTimeValue) throws SQLException {
-        LocalTime localTime = localTimeValue.getLocalTime();
+        final LocalTime localTime = localTimeValue.getLocalTime();
         stmt.setTime(parameterIndex, Time.valueOf(localTime));
     }
 
@@ -118,7 +118,7 @@ public final class DBTypeConverterLocalTime
      */
     @Override
     protected LocalTimeCell convertValue(final Time time) throws SQLException, IOException {
-        LocalTime localTime = time.toLocalTime();
+        final LocalTime localTime = time.toLocalTime();
         return (LocalTimeCell)LocalTimeCellFactory.create(localTime);
     }
 

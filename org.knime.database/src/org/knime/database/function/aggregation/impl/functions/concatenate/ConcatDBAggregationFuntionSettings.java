@@ -81,7 +81,7 @@ public class ConcatDBAggregationFuntionSettings {
      * @throws InvalidSettingsException if the settings are invalid
      */
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        String val = ((SettingsModelString)m_separator.createCloneWithValidatedValue(settings)).getStringValue();
+        final String val = ((SettingsModelString)m_separator.createCloneWithValidatedValue(settings)).getStringValue();
         if (val == null || val.trim().isEmpty()) {
             throw new InvalidSettingsException("Please specify the group separator");
         }
@@ -113,8 +113,7 @@ public class ConcatDBAggregationFuntionSettings {
      * @return a clone of this settings object
      */
     public ConcatDBAggregationFuntionSettings createClone() {
-        return new ConcatDBAggregationFuntionSettings(
-            m_separator.getStringValue());
+        return new ConcatDBAggregationFuntionSettings(m_separator.getStringValue());
     }
 
     /**
@@ -142,8 +141,7 @@ public class ConcatDBAggregationFuntionSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        ConcatDBAggregationFuntionSettings other =
-            (ConcatDBAggregationFuntionSettings)obj;
+        final ConcatDBAggregationFuntionSettings other = (ConcatDBAggregationFuntionSettings)obj;
         if (m_separator == null) {
             if (other.m_separator != null) {
                 return false;

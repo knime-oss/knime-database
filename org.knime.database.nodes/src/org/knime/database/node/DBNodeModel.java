@@ -67,6 +67,8 @@ import org.knime.core.node.port.PortType;
 public abstract class DBNodeModel extends NodeModel {
 
     /**
+     * Constructs a {@link DBNodeModel}.
+     *
      * @param inPortTypes an array of non-null in-port types
      * @param outPortTypes an array of non-null out-port types
      * @see NodeModel
@@ -75,9 +77,6 @@ public abstract class DBNodeModel extends NodeModel {
         super(inPortTypes, outPortTypes);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected final void loadInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
@@ -85,6 +84,8 @@ public abstract class DBNodeModel extends NodeModel {
     }
 
     /**
+     * Loads the additional settings.
+     *
      * @param nodeInternDir {@link File} to load internal information
      * @param exec {@link ExecutionMonitor} to provide progress
      * @throws IOException if an exception occurs
@@ -96,9 +97,6 @@ public abstract class DBNodeModel extends NodeModel {
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected final void saveInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
@@ -106,6 +104,8 @@ public abstract class DBNodeModel extends NodeModel {
     }
 
     /**
+     * Saves the additional settings.
+     *
      * @param nodeInternDir {@link File} to store internal information
      * @param exec {@link ExecutionMonitor} to provide progress
      * @throws IOException if an exception occurs
@@ -117,9 +117,6 @@ public abstract class DBNodeModel extends NodeModel {
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected final void reset() {
         resetInternal();
@@ -134,15 +131,14 @@ public abstract class DBNodeModel extends NodeModel {
         //overwrite if necessary
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected final void saveSettingsTo(final NodeSettingsWO settings) {
         saveSettingsToInternal(settings);
     }
 
     /**
+     * Saves the settings to internal.
+     *
      * @param settings {@link NodeSettingsWO} to write to
      * @see #saveSettingsTo(NodeSettingsWO)
      */
@@ -157,21 +153,22 @@ public abstract class DBNodeModel extends NodeModel {
     }
 
     /**
+     * Validates the settings.
+     *
      * @param settings {@link NodeSettingsRO} to read from
      * @throws InvalidSettingsException if the settings are invalid
      * @see #validateSettings(NodeSettingsRO)
      */
     protected abstract void validateSettingsInternal(NodeSettingsRO settings) throws InvalidSettingsException;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected final void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         loadValidatedSettingsFromInternal(settings);
     }
 
     /**
+     * Loads the validated settings from internal.
+     *
      * @param settings {@link NodeSettingsRO} to read from
      * @throws InvalidSettingsException if the settings are invalid
      * @see #loadValidatedSettingsFrom(NodeSettingsRO)

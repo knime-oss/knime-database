@@ -130,8 +130,8 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
         comboBox.addActionListener((final ActionEvent ev) -> {
             if (ev.getActionCommand().equals("comboBoxEdited")) {
-                Object item = comboBox.getEditor().getItem();
-                SQLTypeUI elem = new SQLTypeUI(item.toString().trim());
+                final Object item = comboBox.getEditor().getItem();
+                final SQLTypeUI elem = new SQLTypeUI(item.toString().trim());
                 m_table.setValueAt(elem, m_row, m_col);
                 addElement(m_relatedKey.toString(), elem);
             }
@@ -161,7 +161,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         final int row, final int column) {
         final ComboBoxModel<SQLTypeUI> comboBoxModel = getComboboxModelForRow(table, row, value);
         @SuppressWarnings("unchecked")
-        JComboBox<SQLTypeUI> comboBox = (JComboBox<SQLTypeUI>)getComponent();
+        final JComboBox<SQLTypeUI> comboBox = (JComboBox<SQLTypeUI>)getComponent();
         comboBox.setModel(comboBoxModel);
         comboBox.setSelectedItem(value);
         m_table = table;
@@ -294,10 +294,10 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      * Saves all SQL data types to StringHistory.
      */
     void saveSettings() {
-        String historyId = createHistoryId(m_dbIdentifier);
-        StringHistory sh = StringHistory.getInstance(historyId, STRING_HISTORY_MAX_ENTRY);
+        final String historyId = createHistoryId(m_dbIdentifier);
+        final StringHistory sh = StringHistory.getInstance(historyId, STRING_HISTORY_MAX_ENTRY);
         for (Entry<String, SQLTypeComboBoxModel> entry : m_comboBoxModels.entrySet()) {
-            String history = entry.getKey() + STRING_HISTORY_DELIMITER;
+            final String history = entry.getKey() + STRING_HISTORY_DELIMITER;
             final SQLTypeComboBoxModel model = entry.getValue();
             for (int i = 0; i < model.getSize(); i++) {
                 if (model.getElementAt(i).isManuallyAdded()) {
@@ -323,22 +323,22 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     private void loadItemsFromStringHistoryToModel() {
-        String historyId = createHistoryId(m_dbIdentifier);
-        String[] data = StringHistory.getInstance(historyId, STRING_HISTORY_MAX_ENTRY).getHistory();
+        final String historyId = createHistoryId(m_dbIdentifier);
+        final String[] data = StringHistory.getInstance(historyId, STRING_HISTORY_MAX_ENTRY).getHistory();
         for (String elem : data) {
-            String[] history = elem.split("\\" + STRING_HISTORY_DELIMITER);
+            final String[] history = elem.split("\\" + STRING_HISTORY_DELIMITER);
             addElement(history[0].trim(), new SQLTypeUI(history[1].trim()));
         }
     }
 
     private void loadItemsToModel(final DBTypeConverterRegistry dbTypeConverterRegistry) {
         if (m_relatedColumn == NO_RELATED_COLUMN) {
-            List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(dbTypeConverterRegistry.getSqlTypes());
+            final List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(dbTypeConverterRegistry.getSqlTypes());
             createNewModelOrAddItemsToExisting(DEFAULT_MODEL_KEY, sqlTypesUI);
         } else {
             for (Entry<DataType, List<SQLType>> entry : dbTypeConverterRegistry.getSqlTypesMap().entrySet()) {
-                List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(entry.getValue());
-                String dataKey = entry.getKey().toString();
+                final List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(entry.getValue());
+                final String dataKey = entry.getKey().toString();
                 createNewModelOrAddItemsToExisting(dataKey, sqlTypesUI);
             }
         }
@@ -359,7 +359,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     private void putModelToModelsMap(final String key, final List<SQLTypeUI> sqlTypesUI) {
-        SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(sqlTypesUI);
+        final SQLTypeComboBoxModel model = new SQLTypeComboBoxModel(sqlTypesUI);
         m_comboBoxModels.put(key, model);
     }
 
@@ -429,7 +429,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
                     // Determine where to insert element to keep model in sorted order
                     int index = 0;
                     for (; index < getSize(); index++) {
-                        SQLTypeUI elem = getElementAt(index);
+                        final SQLTypeUI elem = getElementAt(index);
                         if (elem.compareTo(sqlTypeUI) > 0) {
                             break;
                         }
@@ -447,12 +447,12 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public boolean stopCellEditing() {
-        JComboBox<SQLTypeUI> comboBox = (JComboBox<SQLTypeUI>)getComponent();
-        DefaultComboBoxModel<SQLTypeUI> comboBoxModel = (DefaultComboBoxModel)comboBox.getModel();
+        final JComboBox<SQLTypeUI> comboBox = (JComboBox<SQLTypeUI>)getComponent();
+        final DefaultComboBoxModel<SQLTypeUI> comboBoxModel = (DefaultComboBoxModel)comboBox.getModel();
 
-        String newValueString = comboBox.getEditor().getItem().toString();
-        SQLTypeUI newValue = new SQLTypeUI(newValueString);
-        int selectedIndex = comboBoxModel.getIndexOf(newValue);
+        final String newValueString = comboBox.getEditor().getItem().toString();
+        final SQLTypeUI newValue = new SQLTypeUI(newValueString);
+        final int selectedIndex = comboBoxModel.getIndexOf(newValue);
 
         if (selectedIndex == -1) {
             comboBox.addItem(newValue);

@@ -108,7 +108,7 @@ public final class DBTypeConverterDuration
      */
     @Override
     protected Duration readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
-        long durationLong = rs.getLong(columnIndex);
+        final long durationLong = rs.getLong(columnIndex);
         return Duration.ofSeconds(durationLong);
     }
 

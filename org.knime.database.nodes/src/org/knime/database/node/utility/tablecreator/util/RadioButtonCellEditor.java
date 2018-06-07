@@ -136,7 +136,7 @@ class RadioButtonCellEditor extends DefaultCellEditor implements ItemListener {
      * @param column the column of the cell being edited
      */
     private void updateRadioButtonGroup(final JTable table, final int row, final int column) {
-        TableCreatorTableModel model = (TableCreatorTableModel)table.getModel();
+        final TableCreatorTableModel model = (TableCreatorTableModel)table.getModel();
         for (int i = 0; i < model.getRowCount(); i++) {
             if (i != row) {
                 model.setValueAt(false, i, column);

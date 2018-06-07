@@ -193,7 +193,7 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
     }
 
     private void switchDatabaseLocation(final DBLocationType location) {
-        boolean useFile = (location == DBLocationType.FILE);
+        final boolean useFile = location == DBLocationType.FILE;
 
         m_dbFileButton.setSelected(useFile);
         m_dbFile.setEnabled(useFile);

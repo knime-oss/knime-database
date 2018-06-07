@@ -79,7 +79,7 @@ public class EmptyNodeFilter implements SearchFilter {
     @Override
     public boolean filter(final DBObject object) {
         if (object instanceof DBSchema) {
-            Iterator<DBColumnContainer> iterator = ((DBSchema)object).getColumnContainers().iterator();
+            final Iterator<DBColumnContainer> iterator = ((DBSchema)object).getColumnContainers().iterator();
             if (!iterator.hasNext()) {
                 return !m_removeEmptySchema;
             }

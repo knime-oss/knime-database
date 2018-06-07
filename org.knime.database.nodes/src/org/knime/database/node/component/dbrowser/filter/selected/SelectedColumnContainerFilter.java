@@ -117,7 +117,7 @@ public class SelectedColumnContainerFilter implements SelectedElementFilter {
             return false;
         }
         if (object instanceof DBColumnContainer) {
-            DBColumnContainer columnContainer = (DBColumnContainer)object;
+            final DBColumnContainer columnContainer = (DBColumnContainer)object;
             return m_schemaName.equals(columnContainer.getSchemaName())
                 && m_tableName.equals(columnContainer.getName());
         }

@@ -73,6 +73,8 @@ public final class OutputTableHelper {
     }
 
     /**
+     * Creates a table modification description for adding the status and warning columns.
+     *
      * @param inSpec input specification
      * @param statusColumn title of status columns
      * @param statuses after execution for every input row
@@ -102,7 +104,7 @@ public final class OutputTableHelper {
 
             @Override
             public DataCell getCell(final DataRow row) {
-                String message = warningMessages.get(m_rowCount++);
+                final String message = warningMessages.get(m_rowCount++);
                 return message == null ? new MissingCell(null) : new StringCell(message);
             }
         });

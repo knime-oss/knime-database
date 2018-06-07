@@ -57,6 +57,7 @@ import org.knime.database.node.DBNodeConfig;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 
 /**
+ * Configuration class for database drop table node.
  *
  * @author Viktor Buria
  */
@@ -69,6 +70,8 @@ public class DBDropTableConfig implements DBNodeConfig {
     private final SettingsModelBoolean m_failIfNotExists = new SettingsModelBoolean("failIfNotExists", false);
 
     /**
+     * Gets the settings model for table name.
+     *
      * @return the table name settings model.
      */
     public SettingsModelDBMetadata getTableName() {
@@ -76,6 +79,8 @@ public class DBDropTableConfig implements DBNodeConfig {
     }
 
     /**
+     * Gets the settings model for cascade.
+     *
      * @return the drop cascade model.
      */
     public SettingsModelBoolean getCascade() {
@@ -83,15 +88,14 @@ public class DBDropTableConfig implements DBNodeConfig {
     }
 
     /**
+     * Gets the settings model for fail if not exists.
+     *
      * @return the fail if not exists model.
      */
     public SettingsModelBoolean getFailIfNotExists() {
         return m_failIfNotExists;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_tableName.saveSettingsTo(settings);
@@ -99,9 +103,6 @@ public class DBDropTableConfig implements DBNodeConfig {
         m_failIfNotExists.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         final SettingsModelDBMetadata tableNameClone = m_tableName.createCloneWithValidatedValue(settings);
@@ -112,9 +113,6 @@ public class DBDropTableConfig implements DBNodeConfig {
         m_failIfNotExists.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_tableName.loadSettingsFrom(settings);

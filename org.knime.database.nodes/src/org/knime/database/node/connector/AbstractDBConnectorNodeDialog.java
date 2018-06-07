@@ -86,7 +86,7 @@ import org.knime.database.node.connector.domain.DBTypeUI;
  * inherited database connector dialog.
  * </p>
  *
- * @param <S> the type of a dialog settings object for the inherited database connector node.
+ * @param <S> the type of a session settings object for the inherited database connector node.
  * @author Viktor Buria
  */
 public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings> extends NodeDialogPane {
@@ -129,26 +129,36 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
     }
 
     /**
-     * @return the {@link DBTypeUI} representation of a chosen {@linkplain DBType database type}.
+     * Gets the chosen {@linkplain DBType database type}.
+     *
+     * @return the {@link DBTypeUI} representation of a {@linkplain DBType database type}.
      */
     protected abstract DBTypeUI getDBType();
 
     /**
-     * @return the {@link DBDialectUI} representation of a chosen {@linkplain DBSQLDialect database dialect}.
+     * Gets the chosen {@linkplain DBSQLDialect database dialect}.
+     *
+     * @return the {@link DBDialectUI} representation of a {@linkplain DBSQLDialect database dialect}.
      */
     protected abstract DBDialectUI getDialect();
 
     /**
-     * @return the {@link DBDriverUI} representation of a chosen {@linkplain DBDriverWrapper driver}.
+     * Gets the chosen {@linkplain DBDriverWrapper driver}.
+     *
+     * @return the {@link DBDriverUI} representation of a {@linkplain DBDriverWrapper driver}.
      */
     protected abstract DBDriverUI getDriver();
 
     /**
+     * Creates the panel for the connection settings tab.
+     *
      * @return the connection settings panel for a dialog.
      */
     protected abstract JPanel createConnectionSettingsTab();
 
     /**
+     * Gets the session settings of this database connector node.
+     *
      * @return a subclass of the {@link DBSessionSettings}.
      */
     protected S getSettings() {

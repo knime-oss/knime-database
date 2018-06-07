@@ -54,7 +54,7 @@ import org.knime.database.session.DBSessionInformation;
 /**
  * Factory class to create new {@link DBSession}s.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public final class DBSessionFactory {
 
@@ -63,11 +63,13 @@ public final class DBSessionFactory {
     }
 
     /**
+     * Creates a new {@link DBSession}.
+     *
      * @param sessionInfo {@link DBSessionInformation}
-     * @return new {@link DBSession}
+     * @return a {@link DBSession} object
      */
     public static DBSession create(final DBSessionInformation sessionInfo) {
-        //TODO: improve latter (Transactions, Other DBSession types)
+        //TODO: Improve later (transactions, other session types)
         return new DefaultDBSession(sessionInfo);
     }
 

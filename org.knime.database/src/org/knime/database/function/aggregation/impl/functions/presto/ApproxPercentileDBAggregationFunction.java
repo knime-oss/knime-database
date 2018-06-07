@@ -232,7 +232,7 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
-        DataTableSpec[] specs = (new DataTableSpec[]{spec});
+        final DataTableSpec[] specs = (new DataTableSpec[]{spec});
         m_useWeightComponent.loadSettingsFrom(settings, specs);
         m_weightComponent.loadSettingsFrom(settings, specs);
         m_weightModel.setEnabled(m_useWeightModel.getBooleanValue());
@@ -302,7 +302,7 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
      */
     @Override
     public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect) {
-        StringBuilder builder = new StringBuilder();
+        final StringBuilder builder = new StringBuilder();
         builder.append(getLabel());
         builder.append("(" + dialect.delimit(tableName) + "." + dialect.delimit(columnName) + ", ");
         if (m_useWeightModel.getBooleanValue()) {
@@ -321,7 +321,7 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
      */
     @Override
     public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
-        StringBuilder builder = new StringBuilder();
+        final StringBuilder builder = new StringBuilder();
         builder.append(getLabel());
         builder.append("((" + subQuery + "), ");
         if (m_useWeightModel.getBooleanValue()) {

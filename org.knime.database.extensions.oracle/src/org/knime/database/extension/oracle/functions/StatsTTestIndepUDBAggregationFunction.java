@@ -61,6 +61,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectOptionalParameterAggregationFunction;
 
 /**
+ * STATS_T_TEST_INDEPU aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -77,17 +78,11 @@ public final class StatsTTestIndepUDBAggregationFunction
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new StatsTTestIndepUDBAggregationFunction();
@@ -103,33 +98,21 @@ public final class StatsTTestIndepUDBAggregationFunction
             null, DataValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         String selectedParam = getSelectedParameter();
@@ -139,9 +122,6 @@ public final class StatsTTestIndepUDBAggregationFunction
         return "INDEPU" + "_" + selectedParam + "_" + getSelectedColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(StringValue.class);
@@ -157,9 +137,6 @@ public final class StatsTTestIndepUDBAggregationFunction
             + "DF: Degree of freedom, " + "ONE_SIDED_SIG: One-tailed significance of t)";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "tests whether the means are the same or different "

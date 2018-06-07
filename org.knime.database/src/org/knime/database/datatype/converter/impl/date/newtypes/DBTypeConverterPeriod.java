@@ -98,7 +98,7 @@ public final class DBTypeConverterPeriod extends AbstractBidirectionalDBTypeConv
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final PeriodValue periodValue) throws SQLException {
-        Period period = periodValue.getPeriod();
+        final Period period = periodValue.getPeriod();
         stmt.setString(parameterIndex, period.toString());
     }
 

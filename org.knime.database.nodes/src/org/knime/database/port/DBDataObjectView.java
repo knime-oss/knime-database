@@ -72,7 +72,7 @@ public class DBDataObjectView extends JPanel {
     public DBDataObjectView(final DBDataObject data) {
         super(new GridBagLayout());
         super.setName("DB Data");
-        StringBuilder buf = new StringBuilder("<html><body>");
+        final StringBuilder buf = new StringBuilder("<html><body>");
         buf.append("<strong>Query:</strong>&nbsp;&nbsp;");
         buf.append("<tt>" + data.getQuery().getQuery() + "</tt>");
         buf.append("<br/><br/>");

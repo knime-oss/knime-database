@@ -74,7 +74,7 @@ public class NamedBasedPanelTableModel extends TableCreatorTableModel {
             return;
         }
 
-        NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
+        final NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
             case NameBasedMappingElement.COLUMN_IDX_NAME_PATTERN:
                 elem.setNamePattern(value.toString());
@@ -100,7 +100,7 @@ public class NamedBasedPanelTableModel extends TableCreatorTableModel {
 
     @Override
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-        NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
+        final NameBasedMappingElement elem = (NameBasedMappingElement)getElement(rowIndex);
         switch (columnIndex) {
             case NameBasedMappingElement.COLUMN_IDX_NAME_PATTERN:
                 return elem.getNamePattern();

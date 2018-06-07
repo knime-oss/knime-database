@@ -57,22 +57,49 @@ import javax.swing.ImageIcon;
  */
 public enum CompletionType {
 
+        /**
+         * Completion type for database schemas.
+         */
         SCHEMA("icons/schema.png"),
 
+        /**
+         * Completion type for database tables.
+         */
         TABLE("icons/table.png"),
 
+        /**
+         * Completion type for database views.
+         */
         VIEW("icons/view.png"),
 
-        COLUMN("icons/column.png"),
-
+        /**
+         * Completion type for input database columns.
+         */
         DB_COLUMN("icons/column.png"),
 
+        /**
+         * Completion type for database columns from the metadata browser.
+         */
+        MDB_COLUMN("icons/column.png"),
+
+        /**
+         * Completion type for input data columns.
+         */
         DATA_COLUMN("icons/parameter.png"),
 
+        /**
+         * Completion type for flow variables.
+         */
         FLOW_VARIABLE("icons/variable.png"),
 
+        /**
+         * Completion type for SQL keywords.
+         */
         SQL_KEYWORD("icons/keyword.png"),
 
+        /**
+         * Completion type for SQL functions.
+         */
         SQL_FUNCTION("icons/function.png");
 
     private final ImageIcon m_icon;

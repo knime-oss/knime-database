@@ -60,6 +60,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.parameter.AbstractStringNumberSelectFunctionDBAggregationFunction;
 
 /**
+ * STATS_BINOMIAL_TEST aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -76,17 +77,11 @@ public final class StatsBinomialTestDBAggregationFunction
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new StatsBinomialTestDBAggregationFunction();
@@ -102,33 +97,21 @@ public final class StatsBinomialTestDBAggregationFunction
             "Return Value: ", DEFAULT, RETURN_VALUES);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         String function = getSelectedFunction();
@@ -143,9 +126,6 @@ public final class StatsBinomialTestDBAggregationFunction
         return "BINOM" + "_" + getStringParameter() + "_" + getNumberParameter().toString() + "_" + function;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DataValue.class);
@@ -167,9 +147,6 @@ public final class StatsBinomialTestDBAggregationFunction
             + " in the observed proportion or a smaller one)";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "This an exact probability test used for dichotomous variables, "

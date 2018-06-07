@@ -76,6 +76,7 @@ import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Widget;
 
 /**
+ * Child class of {@link Composite}.
  *
  * @author Tamas_Pacsay
  */
@@ -139,10 +140,10 @@ public class LibrarySelectorComposite extends Composite {
         final int style) {
         super(parent, style);
 
-        GridLayout gridLayout = new GridLayout(NUMBER_OF_GRIDLAYOUT_COLUMNS, false);
+        final GridLayout gridLayout = new GridLayout(NUMBER_OF_GRIDLAYOUT_COLUMNS, false);
         setLayout(gridLayout);
 
-        GridData librarySelectorCompositeGridData = new GridData();
+        final GridData librarySelectorCompositeGridData = new GridData();
         librarySelectorCompositeGridData.grabExcessVerticalSpace = true;
         setLayoutData(librarySelectorCompositeGridData);
 
@@ -152,15 +153,17 @@ public class LibrarySelectorComposite extends Composite {
     }
 
     /**
+     * Creates a {@link Composite} object.
+     *
      * @param parent - the parent composite
      */
     protected void createComposite(final Composite parent) {
-        Label filesLabel = new Label(parent, SWT.NONE);
+        final Label filesLabel = new Label(parent, SWT.NONE);
         filesLabel.setText("Classpath");
         filesLabel
             .setToolTipText(".jar or .zip archives and directories whose non-recursive child archives to include.");
 
-        GridData filesLabelGridData = new GridData();
+        final GridData filesLabelGridData = new GridData();
         filesLabelGridData.horizontalSpan = NUMBER_OF_GRIDLAYOUT_COLUMNS;
         filesLabelGridData.grabExcessHorizontalSpace = true;
         filesLabelGridData.horizontalAlignment = GridData.FILL;
@@ -168,7 +171,7 @@ public class LibrarySelectorComposite extends Composite {
 
         m_list = createListControl(parent);
 
-        GridData listGridData = new GridData(GridData.FILL_HORIZONTAL);
+        final GridData listGridData = new GridData(GridData.FILL_HORIZONTAL);
         listGridData.verticalAlignment = GridData.FILL;
         listGridData.horizontalSpan = NUMBER_OF_GRIDLAYOUT_COLUMNS - 1;
         listGridData.grabExcessHorizontalSpace = true;
@@ -176,7 +179,7 @@ public class LibrarySelectorComposite extends Composite {
         m_list.setLayoutData(listGridData);
 
         m_buttonBoxComposite = getButtonBoxComposite(parent);
-        GridData buttonBoxCompositeGridData = new GridData();
+        final GridData buttonBoxCompositeGridData = new GridData();
         buttonBoxCompositeGridData.verticalAlignment = GridData.BEGINNING;
         buttonBoxCompositeGridData.horizontalSpan = 1;
         buttonBoxCompositeGridData.grabExcessHorizontalSpace = false;
@@ -199,7 +202,7 @@ public class LibrarySelectorComposite extends Composite {
     private void addToLibrary(final String path) {
         if (path != null) {
             if (m_list.indexOf(path) == -1) {
-                int index = m_list.getSelectionIndex();
+                final int index = m_list.getSelectionIndex();
                 if (index >= 0) {
                     m_list.add(path, index + 1);
                 } else {
@@ -239,7 +242,7 @@ public class LibrarySelectorComposite extends Composite {
     }
 
     private String selectArchive() {
-        FileDialog dialog = new FileDialog(Display.getDefault().getActiveShell());
+        final FileDialog dialog = new FileDialog(Display.getDefault().getActiveShell());
         dialog.setFilterExtensions(new String[]{"*.jar", "*.zip"});
         if (m_lastDirectoryPath != null) {
             if (Files.isDirectory(Paths.get(m_lastDirectoryPath), LinkOption.NOFOLLOW_LINKS)) {
@@ -249,7 +252,7 @@ public class LibrarySelectorComposite extends Composite {
         String selectedPath = dialog.open();
         m_lastDirectoryPath = dialog.getFilterPath();
         if (selectedPath != null && m_list.indexOf(selectedPath) != -1) {
-            Status status = new Status(IStatus.ERROR, "Error", 0, "The file has already been added.", null);
+            final Status status = new Status(IStatus.ERROR, "Error", 0, "The file has already been added.", null);
             ErrorDialog.openError(Display.getCurrent().getActiveShell(), "Error", "The file was not added.", status);
             selectedPath = null;
         }
@@ -277,11 +280,11 @@ public class LibrarySelectorComposite extends Composite {
      * @return Button
      */
     private Button createPushButton(final Composite parentComposite, final String text) {
-        Button button = new Button(parentComposite, SWT.PUSH);
+        final Button button = new Button(parentComposite, SWT.PUSH);
         button.setText(text);
         button.setFont(getFont());
 
-        GridData pushButtonGridData = new GridData(GridData.FILL_HORIZONTAL);
+        final GridData pushButtonGridData = new GridData(GridData.FILL_HORIZONTAL);
         pushButtonGridData.horizontalSpan = 1;
 
         button.setLayoutData(pushButtonGridData);
@@ -297,7 +300,7 @@ public class LibrarySelectorComposite extends Composite {
         m_selectionListener = new SelectionAdapter() {
             @Override
             public void widgetSelected(final SelectionEvent event) {
-                Widget widget = event.widget;
+                final Widget widget = event.widget;
                 if (widget == m_addFileButton) {
                     addFile();
                 } else if (widget == m_addDirectoryButton) {
@@ -331,7 +334,7 @@ public class LibrarySelectorComposite extends Composite {
     private Composite getButtonBoxComposite(final Composite parent) {
         if (m_buttonBoxComposite == null) {
             m_buttonBoxComposite = new Composite(parent, SWT.NULL);
-            GridLayout buttonBoxCompositeLayout = new GridLayout(1, true);
+            final GridLayout buttonBoxCompositeLayout = new GridLayout(1, true);
             m_buttonBoxComposite.setLayout(buttonBoxCompositeLayout);
             createButtons(m_buttonBoxComposite);
             m_buttonBoxComposite.addDisposeListener(event -> {
@@ -392,7 +395,7 @@ public class LibrarySelectorComposite extends Composite {
      * Notifies that the Remove button has been pressed.
      */
     private void remove() {
-        int index = m_list.getSelectionIndex();
+        final int index = m_list.getSelectionIndex();
 
         if (index >= 0) {
             m_list.remove(index);
@@ -419,8 +422,8 @@ public class LibrarySelectorComposite extends Composite {
      *
      */
     protected void selectionChanged() {
-        int index = m_list.getSelectionIndex();
-        int size = m_list.getItemCount();
+        final int index = m_list.getSelectionIndex();
+        final int size = m_list.getItemCount();
         m_removeButton.setEnabled(index >= 0);
         m_upButton.setEnabled(size > 1 && index > 0);
         m_downButton.setEnabled(size > 1 && index >= 0 && index < size - 1);
@@ -441,10 +444,10 @@ public class LibrarySelectorComposite extends Composite {
      * @param up <code>true</code> if the item should move up, and <code>false</code> if it should move down
      */
     private void swap(final boolean up) {
-        int index = m_list.getSelectionIndex();
-        int target = index + (up ? -1 : 1);
+        final int index = m_list.getSelectionIndex();
+        final int target = index + (up ? -1 : 1);
         if (index > -1) {
-            String[] selection = m_list.getSelection();
+            final String[] selection = m_list.getSelection();
             Assert.isTrue(selection.length == 1);
             m_list.remove(index);
             m_list.add(selection[0], target);
@@ -462,6 +465,8 @@ public class LibrarySelectorComposite extends Composite {
     }
 
     /**
+     * Sets the enabled option.
+     *
      * @param enabled - sets enabled state according to this variable for all buttons
      * @param parent - the parent Composite
      */
@@ -503,12 +508,12 @@ public class LibrarySelectorComposite extends Composite {
      * @return the number of pixels
      */
     protected int convertHorizontalDLUsToPixels(final Control control, final int dlus) {
-        GC gc = new GC(control);
+        final GC gc = new GC(control);
         gc.setFont(control.getFont());
-        int averageWidth = gc.getFontMetrics().getAverageCharWidth();
+        final int averageWidth = gc.getFontMetrics().getAverageCharWidth();
         gc.dispose();
 
-        double horizontalDialogUnitSize = averageWidth * 0.25;
+        final double horizontalDialogUnitSize = averageWidth * 0.25;
 
         return (int)Math.round(dlus * horizontalDialogUnitSize);
     }

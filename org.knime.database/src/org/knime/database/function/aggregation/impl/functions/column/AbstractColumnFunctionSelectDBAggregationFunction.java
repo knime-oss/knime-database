@@ -108,7 +108,7 @@ public abstract class AbstractColumnFunctionSelectDBAggregationFunction extends 
 
     @Override
     public ColumnFuntionSettingsPanel getSettingsPanel() {
-        ColumnFuntionSettingsPanel settingsPanel = super.getSettingsPanel();
+        final ColumnFuntionSettingsPanel settingsPanel = super.getSettingsPanel();
         checkParameterPanel();
         settingsPanel.add(m_parameterSettingsPanel);
         return settingsPanel;

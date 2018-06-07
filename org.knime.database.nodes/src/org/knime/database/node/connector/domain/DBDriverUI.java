@@ -158,7 +158,7 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        DBDriverUI other = (DBDriverUI)obj;
+        final DBDriverUI other = (DBDriverUI)obj;
         if (m_name == null) {
             if (other.m_name != null) {
                 return false;

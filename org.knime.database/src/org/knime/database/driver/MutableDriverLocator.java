@@ -186,7 +186,7 @@ public class MutableDriverLocator implements DBDriverLocator {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        MutableDriverLocator other = (MutableDriverLocator)obj;
+        final MutableDriverLocator other = (MutableDriverLocator)obj;
         if (m_driverName == null) {
             if (other.m_driverName != null) {
                 return false;

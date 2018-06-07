@@ -120,13 +120,13 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
             "Append " + typeName.toLowerCase() + " status columns");
         m_typeSelector = new TypeConverterDialogComponent<>(m_config.getTypeConverter(), m_typeSelectorHelper);
 
-        JPanel settingsPanel = new JPanel(new GridLayout(1, 2));
+        final JPanel settingsPanel = new JPanel(new GridLayout(1, 2));
         settingsPanel.add(m_batchSize.getComponentPanel());
         settingsPanel.add(m_failOnError.getComponentPanel());
         settingsPanel.add(m_showStatuses.getComponentPanel());
 
         final JPanel panel = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
+        final GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
         c.gridy = 0;
         c.anchor = GridBagConstraints.NORTH;

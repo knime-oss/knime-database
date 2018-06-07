@@ -94,6 +94,8 @@ public class InputConfig {
     }
 
     /**
+     * Gets if append input columns.
+     *
      * @return the <em>append input columns</em> flag
      */
     public boolean isAppendInputColumns() {
@@ -101,6 +103,8 @@ public class InputConfig {
     }
 
     /**
+     * Gets if include empty results.
+     *
      * @return the <em>include empty results</em> flag
      */
     public boolean isIncludeEmptyResults() {
@@ -108,6 +112,8 @@ public class InputConfig {
     }
 
     /**
+     * Gets if reation all columns.
+     *
      * @return the <em>retain all columns</em> flag
      */
     public boolean isRetainAllColumns() {
@@ -115,6 +121,8 @@ public class InputConfig {
     }
 
     /**
+     * Gets if fail on exception.
+     *
      * @return the <em>fail if exception</em> flag
      */
     public boolean isFailIfException() {
@@ -122,6 +130,8 @@ public class InputConfig {
     }
 
     /**
+     * Gets the input data specification.
+     *
      * @return the {@link DataTableSpec} to define specification for input data
      */
     public DataTableSpec getInputDataSpec() {
@@ -129,6 +139,8 @@ public class InputConfig {
     }
 
     /**
+     * Gets the data columns.
+     *
      * @return the list of data column names for substitution
      */
     public List<String> getDataColumns() {

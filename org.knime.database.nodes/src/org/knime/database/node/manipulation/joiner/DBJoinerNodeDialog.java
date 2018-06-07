@@ -127,8 +127,8 @@ final class DBJoinerNodeDialog extends NodeDialogPane {
     }
 
     private JPanel createJoinerSettingsTab() {
-        JPanel p = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
+        final JPanel p = new JPanel(new GridBagLayout());
+        final GridBagConstraints c = new GridBagConstraints();
         c.fill = GridBagConstraints.HORIZONTAL;
         c.anchor = GridBagConstraints.NORTHWEST;
         c.insets = new Insets(2, 2, 2, 2);
@@ -153,18 +153,18 @@ final class DBJoinerNodeDialog extends NodeDialogPane {
     }
 
     private JPanel createJoinPredicateUIControls() {
-        JPanel p = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
+        final JPanel p = new JPanel(new GridBagLayout());
+        final GridBagConstraints c = new GridBagConstraints();
         c.fill = GridBagConstraints.HORIZONTAL;
         c.anchor = GridBagConstraints.NORTHWEST;
         c.insets = new Insets(2, 2, 2, 2);
         c.gridx = 0;
         c.gridy = 0;
-        JPanel matchButtonPanel = new JPanel(new FlowLayout());
+        final JPanel matchButtonPanel = new JPanel(new FlowLayout());
         matchButtonPanel.add(m_matchAllButton);
         matchButtonPanel.add(m_matchAnyButton);
         p.add(matchButtonPanel, c);
-        ButtonGroup group = new ButtonGroup();
+        final ButtonGroup group = new ButtonGroup();
         group.add(m_matchAllButton);
         group.add(m_matchAnyButton);
         c.gridx = 0;
@@ -184,9 +184,9 @@ final class DBJoinerNodeDialog extends NodeDialogPane {
                 }
             }
         };
-        JScrollPane scrollPane = new JScrollPane(m_columnPairs);
+        final JScrollPane scrollPane = new JScrollPane(m_columnPairs);
         m_columnPairs.setBackground(Color.white);
-        Component header = m_columnPairs.getHeaderView();
+        final Component header = m_columnPairs.getHeaderView();
         header.setPreferredSize(new Dimension(300, 20));
         scrollPane.setColumnHeaderView(header);
         scrollPane.setPreferredSize(new Dimension(300, 200));
@@ -197,8 +197,8 @@ final class DBJoinerNodeDialog extends NodeDialogPane {
     }
 
     private JPanel createJoinModeUIControls() {
-        JPanel p = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
+        final JPanel p = new JPanel(new GridBagLayout());
+        final GridBagConstraints c = new GridBagConstraints();
         c.fill = GridBagConstraints.HORIZONTAL;
         c.anchor = GridBagConstraints.NORTHWEST;
         c.insets = new Insets(2, 2, 2, 2);
@@ -210,8 +210,8 @@ final class DBJoinerNodeDialog extends NodeDialogPane {
     }
 
     private JComponent createColumnSelectionTab() {
-        JPanel p = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
+        final JPanel p = new JPanel(new GridBagLayout());
+        final GridBagConstraints c = new GridBagConstraints();
         c.fill = GridBagConstraints.HORIZONTAL;
         c.anchor = GridBagConstraints.NORTHWEST;
         c.insets = new Insets(2, 2, 2, 2);
@@ -230,8 +230,8 @@ final class DBJoinerNodeDialog extends NodeDialogPane {
     }
 
     private JPanel createDuplicateColumnHandlingUIControls() {
-        JPanel left = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
+        final JPanel left = new JPanel(new GridBagLayout());
+        final GridBagConstraints c = new GridBagConstraints();
         c.fill = GridBagConstraints.HORIZONTAL;
         c.anchor = GridBagConstraints.NORTHWEST;
         c.insets = new Insets(2, 2, 2, 2);
@@ -251,13 +251,13 @@ final class DBJoinerNodeDialog extends NodeDialogPane {
         left.add(m_suffix, c);
         m_appendSuffix.addChangeListener(e -> m_suffix.setEnabled(m_appendSuffix.isSelected()));
 
-        ButtonGroup duplicateColGroup = new ButtonGroup();
+        final ButtonGroup duplicateColGroup = new ButtonGroup();
         duplicateColGroup.add(m_filterDuplicates);
         duplicateColGroup.add(m_dontExecute);
         duplicateColGroup.add(m_appendSuffixAutomatic);
         duplicateColGroup.add(m_appendSuffix);
         left.setBorder(BorderFactory.createTitledBorder("Duplicate Column Handling"));
-        JPanel right = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        final JPanel right = new JPanel(new FlowLayout(FlowLayout.LEFT));
         right.setPreferredSize(new Dimension(100, 80));
         c.gridx = 0;
         c.gridy = 0;
@@ -265,7 +265,7 @@ final class DBJoinerNodeDialog extends NodeDialogPane {
         c.gridy++;
         right.add(m_removeRightJoinCols.getComponentPanel(), c);
         right.setBorder(BorderFactory.createTitledBorder("Joining Columns Handling"));
-        JPanel p = new JPanel(new GridLayout(1, 2));
+        final JPanel p = new JPanel(new GridLayout(1, 2));
         p.add(left);
         p.add(right);
         return p;

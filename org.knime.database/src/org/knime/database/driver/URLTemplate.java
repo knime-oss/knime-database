@@ -116,7 +116,7 @@ public class URLTemplate {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        URLTemplate other = (URLTemplate)obj;
+        final URLTemplate other = (URLTemplate)obj;
         if (m_name == null) {
             if (other.m_name != null) {
                 return false;

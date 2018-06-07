@@ -55,7 +55,7 @@ public class DefaultDMLStatusSender {
      * @param result - result for data row
      */
     public void sendStatusToListeners(final DataRow dataRow, final int result) {
-        DMLStatus[] dmlStatus = new DefaultDMLStatus[]{new DefaultDMLStatus(dataRow, result)};
+        final DMLStatus[] dmlStatus = new DefaultDMLStatus[]{new DefaultDMLStatus(dataRow, result)};
         sendStatusesToListeners(dmlStatus);
     }
 
@@ -67,7 +67,7 @@ public class DefaultDMLStatusSender {
      * @param warning - @{SQLException} exception from database
      */
     public void sendStatusToListeners(final DataRow dataRow, final int result, final SQLException warning) {
-        DMLStatus[] dmlStatus = new DefaultDMLStatus[]{new DefaultDMLStatus(dataRow, result, warning)};
+        final DMLStatus[] dmlStatus = new DefaultDMLStatus[]{new DefaultDMLStatus(dataRow, result, warning)};
         sendStatusesToListeners(dmlStatus);
     }
 
@@ -81,13 +81,13 @@ public class DefaultDMLStatusSender {
     public void sendStatusesToListeners(final List<DataRow> dataRows, final int[] results,
         final SQLException sqlException) {
 
-        int count = dataRows.size();
+        final int count = dataRows.size();
         if (results != null && results.length == count) {
-            Stack<SQLException> sqlExceptions = makeExceptionStack(sqlException);
-            DMLStatus[] dmlStatusArray = makeStatusForEveryRow(dataRows, results, sqlExceptions);
+            final Stack<SQLException> sqlExceptions = makeExceptionStack(sqlException);
+            final DMLStatus[] dmlStatusArray = makeStatusForEveryRow(dataRows, results, sqlExceptions);
             sendStatusesToListeners(dmlStatusArray);
         } else {
-            DMLStatus[] dmlStatusArray = makeDMLStatusesWithTheSameWarning(dataRows);
+            final DMLStatus[] dmlStatusArray = makeDMLStatusesWithTheSameWarning(dataRows);
             sendStatusesToListeners(dmlStatusArray);
         }
     }
@@ -101,7 +101,7 @@ public class DefaultDMLStatusSender {
     protected Stack<SQLException> makeExceptionStack(final SQLException sqlException) {
 
         if (sqlException != null) {
-            Stack<SQLException> sqlExceptions = new Stack<>();
+            final Stack<SQLException> sqlExceptions = new Stack<>();
             sqlException.forEach(ex -> {
                 sqlExceptions.add((SQLException)ex);
             });
@@ -121,7 +121,7 @@ public class DefaultDMLStatusSender {
     protected DMLStatus[] makeStatusForEveryRow(final List<DataRow> dataRows, final int[] results,
         final Stack<SQLException> sqlExceptions) {
 
-        DMLStatus[] dmlStatuses = new DefaultDMLStatus[dataRows.size()];
+        final DMLStatus[] dmlStatuses = new DefaultDMLStatus[dataRows.size()];
         int i = 0;
         for (DataRow row : dataRows) {
             if (results[i] == Statement.EXECUTE_FAILED) {
@@ -142,14 +142,14 @@ public class DefaultDMLStatusSender {
      * @return {@link DMLStatus} for current row
      */
     protected DMLStatus makeStatusWithRealOrFakeWarning(final DataRow row, final Stack<SQLException> sqlExceptions) {
-        DMLStatus dmlStatus;
-        if (sqlExceptions == null || sqlExceptions.isEmpty()) {
-            dmlStatus = new DefaultDMLStatus(row, Statement.EXECUTE_FAILED,
-                new SQLException("Something happened with this row while batch execution."));
-        } else {
-            dmlStatus = new DefaultDMLStatus(row, Statement.EXECUTE_FAILED, sqlExceptions.pop());
-        }
-        return dmlStatus;
+        final SQLException exception = isExceptionNullOrEmpty(sqlExceptions)
+            ? new SQLException("Something happened with this row while batch execution.") : sqlExceptions.pop();
+
+        return new DefaultDMLStatus(row, Statement.EXECUTE_FAILED, exception);
+    }
+
+    private static boolean isExceptionNullOrEmpty(final Stack<SQLException> sqlExceptions) {
+        return sqlExceptions == null || sqlExceptions.isEmpty();
     }
 
     /**
@@ -157,7 +157,7 @@ public class DefaultDMLStatusSender {
      * @return {@link DMLStatus} array to send
      */
     protected DMLStatus[] makeDMLStatusesWithTheSameWarning(final List<DataRow> dataRows) {
-        DMLStatus[] dmlStatuses = new DefaultDMLStatus[dataRows.size()];
+        final DMLStatus[] dmlStatuses = new DefaultDMLStatus[dataRows.size()];
         int i = 0;
         for (DataRow row : dataRows) {
             dmlStatuses[i] = (new DefaultDMLStatus(row, Statement.EXECUTE_FAILED,

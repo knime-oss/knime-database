@@ -145,7 +145,7 @@ public class DBType {
         if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
-        DBType other = (DBType)obj;
+        final DBType other = (DBType)obj;
         return m_id == null ? other.m_id == null : m_id.equals(other.m_id);
     }
 

@@ -125,7 +125,7 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
-        SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
+        final SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
         m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(getKey(), SQLTypeCellEditor.NO_RELATED_COLUMN);
 
         // Adapts column "Column Type"
@@ -145,7 +145,7 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     @Override
     protected void onRemoveAction() {
-        int[] selectedRows = getTable().getSelectedRows();
+        final int[] selectedRows = getTable().getSelectedRows();
 
         if (!columnsInKeys(selectedRows)) {
             super.onRemoveAction();
@@ -189,7 +189,7 @@ public class ColumnsPanel extends AbstractTablePanel {
     }
 
     private boolean isUserConfirmedKeyDeleting() {
-        int answer = JOptionPane.showConfirmDialog(SwingUtilities.getWindowAncestor(getTable()),
+        final int answer = JOptionPane.showConfirmDialog(SwingUtilities.getWindowAncestor(getTable()),
             "Do you really want to remove the selected columns? \n"
                 + "All keys that are associated with those columns will also be removed.",
             "Remove Columns Confirmation", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
@@ -197,7 +197,7 @@ public class ColumnsPanel extends AbstractTablePanel {
     }
 
     private void removeKeys(final int[] selectedRows) {
-        List<DBColumn> keysToRemove = IntStream.of(selectedRows)
+        final List<DBColumn> keysToRemove = IntStream.of(selectedRows)
             .mapToObj(rowIdx -> ((ColumnElement)getTableModel().getElement(rowIdx)).getDBColumn())
             .collect(Collectors.toList());
         removeKeysWithColumns(keysToRemove);
@@ -223,7 +223,7 @@ public class ColumnsPanel extends AbstractTablePanel {
 
     @Override
     protected void onRemoveAllAction() {
-        List<RowElement> keysElement = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS);
+        final List<RowElement> keysElement = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS);
         if (keysElement.isEmpty()) {
             super.onRemoveAllAction();
         } else if (isUserConfirmedAllKeysDeleting()) {
@@ -233,7 +233,7 @@ public class ColumnsPanel extends AbstractTablePanel {
     }
 
     private boolean isUserConfirmedAllKeysDeleting() {
-        int answer = JOptionPane.showConfirmDialog(SwingUtilities.getWindowAncestor(getTable()),
+        final int answer = JOptionPane.showConfirmDialog(SwingUtilities.getWindowAncestor(getTable()),
             "Do you really want to remove all columns? \n" + "All keys will also be removed.",
             "Remove Columns Confirmation", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
         return answer == JOptionPane.YES_OPTION;
@@ -242,7 +242,7 @@ public class ColumnsPanel extends AbstractTablePanel {
     @Override
     protected RowElement createRowElement() {
 
-        SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(StringCell.TYPE).getSQLType();
+        final SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(StringCell.TYPE).getSQLType();
 
         return new ColumnElement(getNewIdentifierForColumn(ColumnElement.COLUMN_IDX_COLUMN_NAME),
             sqlType.getName().toLowerCase());
@@ -295,10 +295,10 @@ public class ColumnsPanel extends AbstractTablePanel {
         menu.add(subMenu);
 
         // Store all data types used in the table and their corresponding row indices
-        Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
+        final Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
-            ColumnElement elem = (ColumnElement)getTableModel().getElement(i);
-            String type = elem.getType();
+            final ColumnElement elem = (ColumnElement)getTableModel().getElement(i);
+            final String type = elem.getType();
             List<Integer> indexes = typeRowIdxMapping.get(type);
             if (indexes == null) {
                 indexes = new ArrayList<>();
@@ -332,7 +332,7 @@ public class ColumnsPanel extends AbstractTablePanel {
         final JMenuItem item = new JMenuItem("Toggle not null options");
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
-                ColumnElement elem = (ColumnElement)getTableModel().getElement(row);
+                final ColumnElement elem = (ColumnElement)getTableModel().getElement(row);
                 getTableModel().setValueAt(!elem.isNotNull(), row, ColumnElement.COLUMN_IDX_NOT_NULL);
             }
         });
@@ -349,7 +349,7 @@ public class ColumnsPanel extends AbstractTablePanel {
         final JMenu subMenu = new JMenu("Set type to");
         menu.add(subMenu);
         for (int i = 0; i < m_sqlTypeEditor.getSize(); i++) {
-            SQLTypeUI type = m_sqlTypeEditor.getElementAt(i);
+            final SQLTypeUI type = m_sqlTypeEditor.getElementAt(i);
             final JMenuItem item = new JMenuItem(type.toString());
             item.addActionListener((final ActionEvent e) -> {
                 for (final int row : getTable().getSelectedRows()) {

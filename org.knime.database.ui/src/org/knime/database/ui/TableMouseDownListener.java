@@ -89,8 +89,8 @@ public class TableMouseDownListener implements Listener {
     @Override
     public void handleEvent(final Event event) {
 
-        Rectangle clientArea = m_table.getClientArea();
-        Point pointClicked = new Point(event.x, event.y);
+        final Rectangle clientArea = m_table.getClientArea();
+        final Point pointClicked = new Point(event.x, event.y);
         int index = m_table.getTopIndex();
 
         while (index < m_table.getItemCount()) {
@@ -98,7 +98,7 @@ public class TableMouseDownListener implements Listener {
             final TableItem item = m_table.getItem(index);
 
             for (int i = 0; i < m_table.getColumnCount(); i++) {
-                Rectangle actualTableItemBounds = item.getBounds(i);
+                final Rectangle actualTableItemBounds = item.getBounds(i);
                 if (actualTableItemBounds.contains(pointClicked)) {
                     final int column = i;
                     final Text text = new Text(m_table, SWT.NONE);

@@ -185,7 +185,7 @@ public class DefaultDBSampling implements DBSampling {
     protected DBSamplingResult createNormalQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters)
         throws CanceledExecutionException, SQLException, IOException {
 
-        long valueToLimit;
+        final long valueToLimit;
 
         if (!parameters.isAbsolute()) {
             exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS, "Calculating number of rows.");
@@ -213,7 +213,7 @@ public class DefaultDBSampling implements DBSampling {
         exec.checkCanceled();
 
         final SQLQuery originalQuery = parameters.getQuery();
-        SQLQuery newQuery;
+        final SQLQuery newQuery;
 
         if (parameters.isRandom()) {
             newQuery =
@@ -301,7 +301,7 @@ public class DefaultDBSampling implements DBSampling {
         final ReaderFunction<Integer> classCounterFunction = rowOutput -> {
             int totalCount = 0;
             while (rowOutput.hasNext()) {
-                DataRow row = rowOutput.next();
+                final DataRow row = rowOutput.next();
                 final Object classVal = (row.getCell(0) instanceof MissingCell) ? null : row.getCell(0).toString();
                 final long countVal = Long.parseLong(row.getCell(1).toString());
                 classNamesAndCount.put(classVal, countVal);
@@ -439,13 +439,13 @@ public class DefaultDBSampling implements DBSampling {
             long addLimit = absoluteCount - sum;
             for (Object className : classNames) {
                 exec.checkCanceled();
-                long classLimit = classNamesAndLimits.get(className);
-                long classCount = classNamesAndCount.get(className);
-                long diff = Math.min(addLimit, classCount - classLimit);
+                final long classLimit = classNamesAndLimits.get(className);
+                final long classCount = classNamesAndCount.get(className);
+                final long diff = Math.min(addLimit, classCount - classLimit);
                 if (diff <= 0) {
                     continue;
                 }
-                long newLimit = classLimit + diff;
+                final long newLimit = classLimit + diff;
                 classNamesAndLimits.put(className, newLimit);
                 addLimit -= diff;
                 if (addLimit <= 0) {

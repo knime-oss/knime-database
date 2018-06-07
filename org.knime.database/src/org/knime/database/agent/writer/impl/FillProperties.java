@@ -67,7 +67,7 @@ public class FillProperties {
         final Optional<String[]> columns, final Optional<KNIME2DBTypeConverterFactory[]> converterFactories) {
         m_attributeValues = attributeValues;
         m_rowInput = rowInput;
-        DataTableSpec dataTableSpec = m_rowInput.getDataTableSpec();
+        final DataTableSpec dataTableSpec = m_rowInput.getDataTableSpec();
         m_columnMapping = columns.isPresent() ? getColumnsDataSpecMapping(columns.get(), dataTableSpec)
             : IntStream.range(0, dataTableSpec.getNumColumns()).toArray();
         m_knime2DBConverters = getKnime2DBConverters(dataTableSpec, m_columnMapping,
@@ -96,12 +96,12 @@ public class FillProperties {
     }
 
     private int[] getColumnsDataSpecMapping(final String[] columns, final DataTableSpec dataTableSpec) {
-        int columnsLength = columns.length;
-        int[] columnsDataSpecMapping = new int[columnsLength];
-        String[] columnNamesInDataSpec = dataTableSpec.getColumnNames();
+        final int columnsLength = columns.length;
+        final int[] columnsDataSpecMapping = new int[columnsLength];
+        final String[] columnNamesInDataSpec = dataTableSpec.getColumnNames();
 
         for (int i = 0; i < columnsLength; i++) {
-            String columnName = columns[i];
+            final String columnName = columns[i];
             if (!dataTableSpec.containsName(columnName)) {
                 throw new RuntimeException("column not find");
             }
@@ -119,8 +119,8 @@ public class FillProperties {
     private KNIME2DBTypeConverter[] getKnime2DBConverters(final DataTableSpec dataTableSpec, final int[] columnMapping,
         final KNIME2DBTypeConverterFactory[] converterFactories) {
 
-        int columnLength = columnMapping.length;
-        KNIME2DBTypeConverter[] converters = new KNIME2DBTypeConverter[columnLength];
+        final int columnLength = columnMapping.length;
+        final KNIME2DBTypeConverter[] converters = new KNIME2DBTypeConverter[columnLength];
         for (int i = 0; i < columnLength; i++) {
             final DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
             converters[i] = converterFactories[i].getConverter(m_attributeValues, cspec.getType());
@@ -131,11 +131,11 @@ public class FillProperties {
     private KNIME2DBTypeConverterFactory[] getDefaultConverterFactoriesBy(final DataTableSpec dataTableSpec,
         final int[] columnMapping) {
 
-        int columnMappingLength = columnMapping.length;
-        KNIME2DBTypeConverterFactory[] converterFactories = new KNIME2DBTypeConverterFactory[columnMappingLength];
+        final int columnMappingLength = columnMapping.length;
+        final KNIME2DBTypeConverterFactory[] converterFactories = new KNIME2DBTypeConverterFactory[columnMappingLength];
         final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         for (int i = 0; i < columnMappingLength; i++) {
-            DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
+            final DataColumnSpec cspec = dataTableSpec.getColumnSpec(columnMapping[i]);
             converterFactories[i] = typeConverterRegistry.getConverters(cspec.getType())[0];
         }
         return converterFactories;

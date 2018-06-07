@@ -331,9 +331,9 @@ public class DBTableCreatorConfiguration {
      * @return the columns
      */
     public List<DBColumn> getColumns() {
-        List<DBColumn> columns = new ArrayList<>();
+        final List<DBColumn> columns = new ArrayList<>();
         for (RowElement el : getRowElements(CFG_COLUMNS_SETTINGS)) {
-            ColumnElement col = (ColumnElement)el;
+            final ColumnElement col = (ColumnElement)el;
             columns.add(col.getDBColumn());
         }
         return columns;
@@ -345,9 +345,9 @@ public class DBTableCreatorConfiguration {
      * @return the keys
      */
     public List<DBUniqueConstraint> getKeys() {
-        List<DBUniqueConstraint> keys = new ArrayList<>();
+        final List<DBUniqueConstraint> keys = new ArrayList<>();
         for (RowElement el : getRowElements(CFG_KEYS_SETTINGS)) {
-            KeyElement elem = (KeyElement)el;
+            final KeyElement elem = (KeyElement)el;
             keys.add(elem.getDBKey());
         }
         return keys;
@@ -387,8 +387,10 @@ public class DBTableCreatorConfiguration {
     }
 
     /**
+     * Gets {@code true} if the table spec is new.
+     *
      * @param spec the input {@link DataTableSpec}
-     * @return <code>true</code> if the given {@link DataTableSpec} is a new one, otherwise <code>false</code>
+     * @return {@code true} if the given {@link DataTableSpec} is a new one, otherwise {@code false}
      */
     public boolean isNewTableSpec(final DataTableSpec spec) {
         if ((spec == null) || (m_tableSpec != null && m_tableSpec.equalStructure(spec))) {
@@ -474,7 +476,7 @@ public class DBTableCreatorConfiguration {
     private void loadSettingsForRowElements(final String cfgKey, final NodeSettingsRO settings)
         throws InvalidSettingsException {
         final NodeSettingsRO root = settings.getNodeSettings(cfgKey);
-        List<RowElement> elements = m_tableMap.get(cfgKey);
+        final List<RowElement> elements = m_tableMap.get(cfgKey);
         elements.clear();
         for (String settingsKey : root.keySet()) {
             final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
@@ -497,12 +499,12 @@ public class DBTableCreatorConfiguration {
             case CFG_COLUMNS_SETTINGS:
                 return new ColumnElement(settings);
             case CFG_KEYS_SETTINGS:
-                KeyElement elem = new KeyElement(settings);
-                Set<ColumnElement> columns = new HashSet<>();
+                final KeyElement elem = new KeyElement(settings);
+                final Set<ColumnElement> columns = new HashSet<>();
                 for (DBColumn dbCol : elem.getColumns()) {
                     boolean isFound = false;
                     for (RowElement el : getRowElements(CFG_COLUMNS_SETTINGS)) {
-                        ColumnElement colElem = (ColumnElement)el;
+                        final ColumnElement colElem = (ColumnElement)el;
                         if (dbCol.getName().equalsIgnoreCase(colElem.getName())) {
                             columns.add(colElem);
                             isFound = true;
@@ -627,7 +629,8 @@ public class DBTableCreatorConfiguration {
             }
 
             if (!isMatched) { // No match on name-based and knime-based mapping, use default value
-                SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(colSpec.getType()).getSQLType();
+                final SQLType sqlType =
+                    m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(colSpec.getType()).getSQLType();
                 type = sqlType.getName().toLowerCase();
             }
 

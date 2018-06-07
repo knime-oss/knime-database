@@ -97,7 +97,7 @@ class ConvertToTypeCellEditor<CT> extends DefaultCellEditor {
 
         getComponent().removeAllItems();
 
-        DBTypeConverterFactory[] supportedConverters = m_typeSelectorHelper.getSupportedConverters(table, row);
+        final DBTypeConverterFactory[] supportedConverters = m_typeSelectorHelper.getSupportedConverters(table, row);
         Arrays.stream(supportedConverters).forEach(converter -> getComponent().addItem(converter.getID()));
 
         return super.getTableCellEditorComponent(table, value, isSelected, row, column);

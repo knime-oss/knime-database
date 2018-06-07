@@ -68,12 +68,16 @@ public interface DBSQLDialect {
      */
     interface DataDefinitionLanguage {
         /**
+         * Creates a CREATE TABLE statement.
+         *
          * @param parameters the parameters controlling the {@code CREATE TABLE} statement creation.
          * @return the {@link SQLQuery} that creates a new table
          */
         SQLQuery getCreateTableStatement(CreateTableParameters parameters);
 
         /**
+         * Creates a CREATE TABLE AS SELECT statement.
+         *
          * @param schemaObject the {@link DBSchemaObject} with the name of the table to create.
          * @param sql the {@link SQLQuery} that should be used to create the table
          * @return the array of {@link SQLQuery} statements that creates a table with the given name from the given SQL
@@ -98,6 +102,8 @@ public interface DBSQLDialect {
      */
     interface DataManipulationLanguage {
         /**
+         * Creates a DELETE statement.
+         *
          * @param schemaObject the schema object for which to create the statement.
          * @param whereColumns where columns in delete statement
          * @return the delete statement
@@ -105,6 +111,8 @@ public interface DBSQLDialect {
         SQLQuery createDeleteStatement(DBSchemaObject schemaObject, String... whereColumns);
 
         /**
+         * Creates a SELECT DISTINCT statement.
+         *
          * @param query the original query
          * @param columns the name of the columns to be added to the select list
          * @return select with distinct
@@ -112,6 +120,8 @@ public interface DBSQLDialect {
         SQLQuery createDistinctSelectFromQuery(SQLQuery query, String... columns);
 
         /**
+         * Creates a GROUP BY statement part.
+         *
          * @param groupByParameters - all parameters that need to create the group by statement
          * @return the group by statement
          */
@@ -170,6 +180,8 @@ public interface DBSQLDialect {
         SQLPart fromWithJoin(DBJoinFromClauseParameters parameters);
 
         /**
+         * Creates a INSERT statement.
+         *
          * @param schemaObject the schema object for which to create the statement.
          * @param columnNames column names where to insert
          * @return the insert statement
@@ -185,6 +197,8 @@ public interface DBSQLDialect {
         SQLQuery createPivotStatement(PivotParameters pivotParameters);
 
         /**
+         * Creates a SELECT statement.
+         *
          * @param schema the optional schema of the object.
          * @param name the name of the object.
          * @return the {@link SQLQuery} containing the select statement.
@@ -192,6 +206,8 @@ public interface DBSQLDialect {
         SQLQuery createSelectStatement(String schema, String name);
 
         /**
+         * Creates an UPDATE statement.
+         *
          * @param schemaObject the schema object for which to create the statement.
          * @param setColumns columns to set in update statement
          * @param whereColumns where columns in update statement
@@ -200,6 +216,8 @@ public interface DBSQLDialect {
         SQLQuery createUpdateStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns);
 
         /**
+         * Creates a MERGE statement.
+         *
          * @param schemaObject the schema object for which to create the statement.
          * @param setColumns columns to set in merge statement
          * @param whereColumns where columns in merge statement
@@ -270,6 +288,8 @@ public interface DBSQLDialect {
     String createFullName(DBSchemaObject schemaObject);
 
     /**
+     * Creates a full name for a schema object.
+     *
      * @param schema the optional schema of the object.
      * @param name the name of the object whose qualified or local name to produce.
      * @return the qualified name of object with {@code name} if the {@code schema} is specified, otherwise the object's

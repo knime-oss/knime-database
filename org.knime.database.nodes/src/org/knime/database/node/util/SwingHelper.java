@@ -117,7 +117,7 @@ public final class SwingHelper {
      */
     public static <T> Optional<T> findComboBoxModelItem(final ComboBoxModel<T> model, final Predicate<T> predicate) {
         for (int size = model.getSize(), i = 0; i < size; i++) {
-            T item = model.getElementAt(i);
+            final T item = model.getElementAt(i);
             if (predicate.test(item)) {
                 return Optional.of(item);
             }

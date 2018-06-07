@@ -58,6 +58,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 
 /**
+ * Database agent for reading.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -66,6 +67,9 @@ public interface DBReader {
     //constructor with DBConnection, KNIMEProperties
 
     /**
+     * Reads the table from database.
+     *
+     * @param <R> generic type for return value
      * @param readerFunction behavior that how reader should process the data
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param query the {@link SQLQuery} to execute
@@ -73,12 +77,12 @@ public interface DBReader {
      * @param converterFactories the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
      * @return R parameter, that given in the exact ReaderFunction
      * @throws CanceledExecutionException if the user has canceled the operation
-     * @throws SQLException
-     * @throws IOException
+     * @throws SQLException if something happens while reading from database
+     * @throws IOException if an I/O error occurs
      */
     <R> R readTable(ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
-        BinaryObjectCellFactory blobFactory, DB2KNIMETypeConverterFactory... converterFactories)
-        throws CanceledExecutionException, SQLException, IOException;
+            BinaryObjectCellFactory blobFactory, DB2KNIMETypeConverterFactory... converterFactories)
+            throws CanceledExecutionException, SQLException, IOException;
 
     //    RowOutput readBatchTable(ExecutionMonitor exec, SQLQuery queryWithWildcard, RowInput input,
     //        KNIME2DBTypeConverter[] knime2db, DB2KNIMETypeConverterFactory[] converter);

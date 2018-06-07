@@ -63,7 +63,7 @@ import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 
 /**
- * {@link DBSession} implementation that is to be used by nodes being executed as part of a transaction.
+ * {@link DBSession} implementation that supports a single transaction.
  *
  * @author Noemi Balassa
  * @author Tobias Koetter
@@ -97,7 +97,7 @@ public abstract class TransactionDBSession implements CloseableDBSession {
     private final ConnectionProvider m_connectionProvider;
 
     /**
-     * Creates a {@link TransactionDBSession}.
+     * Constructs a {@link TransactionDBSession}.
      *
      * @param session the original {@link DBSession} that should be wrapped in a transaction
      * @throws SQLException if a database error occurs.

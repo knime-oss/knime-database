@@ -52,6 +52,7 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 
 /**
+ * CORR_S aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -62,17 +63,11 @@ public final class CorrSDBAggregationFunction extends CorrKDBAggregationFunction
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new CorrSDBAggregationFunction();
@@ -86,17 +81,11 @@ public final class CorrSDBAggregationFunction extends CorrKDBAggregationFunction
         super();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Computes the Spearman's rho correlation coefficient. " + getReturnDescription();

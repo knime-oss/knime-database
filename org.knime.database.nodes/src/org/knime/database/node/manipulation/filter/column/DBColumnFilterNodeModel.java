@@ -123,7 +123,7 @@ final class DBColumnFilterNodeModel extends DBDataNodeModel {
             LOGGER.warn("All columns included return input query.");
             newQuery = data.getQuery();
         } else {
-            DBColumnFilterParameters params =
+            final DBColumnFilterParameters params =
                 new DBColumnFilterParameters(Arrays.asList(includeColumns), data.getQuery());
             newQuery = session.getAgent(DBColumnFilter.class).createColumnFilteringQuery(params);
         }

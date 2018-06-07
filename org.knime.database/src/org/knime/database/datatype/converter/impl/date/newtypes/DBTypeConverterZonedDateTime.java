@@ -109,8 +109,8 @@ public class DBTypeConverterZonedDateTime
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final ZonedDateTimeValue zonedDateTimevalue) throws SQLException {
-        Instant zonedDateTimeInstant = zonedDateTimevalue.getZonedDateTime().toInstant();
-        ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(zonedDateTimeInstant, m_timezone.toZoneId());
+        final Instant zonedDateTimeInstant = zonedDateTimevalue.getZonedDateTime().toInstant();
+        final ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(zonedDateTimeInstant, m_timezone.toZoneId());
         stmt.setTimestamp(parameterIndex, Timestamp.from(zonedDateTime.toInstant()));
     }
 
@@ -127,7 +127,7 @@ public class DBTypeConverterZonedDateTime
      */
     @Override
     protected ZonedDateTimeCell convertValue(final Timestamp timestamp) throws SQLException, IOException {
-        ZonedDateTime zonedDateTime = timestamp.toLocalDateTime().atZone(m_timezone.toZoneId());
+        final ZonedDateTime zonedDateTime = timestamp.toLocalDateTime().atZone(m_timezone.toZoneId());
         return (ZonedDateTimeCell)ZonedDateTimeCellFactory.create(zonedDateTime);
     }
 

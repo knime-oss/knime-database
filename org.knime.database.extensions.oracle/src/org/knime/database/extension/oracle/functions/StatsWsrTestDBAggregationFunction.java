@@ -60,6 +60,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectDBAggregationFunction;
 
 /**
+ * STATS_WSR_TEST aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -75,17 +76,11 @@ public final class StatsWsrTestDBAggregationFunction extends AbstractColumnFunct
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new StatsWsrTestDBAggregationFunction();
@@ -100,41 +95,26 @@ public final class StatsWsrTestDBAggregationFunction extends AbstractColumnFunct
         super("Return Value: ", DEFAULT, RETURN_VALUES, "Second column: ", null, DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return "WSR" + "_" + getSelectedParameter().subSequence(0, 3) + "_" + getSelectedColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
@@ -150,9 +130,6 @@ public final class StatsWsrTestDBAggregationFunction extends AbstractColumnFunct
             + "TWO_SIDED_SIG: Two-tailed significance of Z)";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Wilcoxon Signed Ranks test of paired samples to determine "

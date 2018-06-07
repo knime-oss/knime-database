@@ -232,7 +232,7 @@ class ColumnElement extends RowElement {
         if (!(obj instanceof ColumnElement)) {
             return false;
         }
-        ColumnElement other = (ColumnElement)obj;
+        final ColumnElement other = (ColumnElement)obj;
         if (m_column == null) {
             if (other.m_column != null) {
                 return false;

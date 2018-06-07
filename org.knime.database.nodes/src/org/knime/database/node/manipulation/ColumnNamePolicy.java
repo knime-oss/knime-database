@@ -74,6 +74,8 @@ public enum ColumnNamePolicy {
     }
 
     /**
+     * Gets the label of the column name policy.
+     *
      * @return the label of this column name policy
      */
     public String getLabel() {
@@ -81,6 +83,8 @@ public enum ColumnNamePolicy {
     }
 
     /**
+     * Gets a policy by label.
+     *
      * @param label the label of the {@link ColumnNamePolicy}
      * @return the {@link ColumnNamePolicy} with the given label
      */
@@ -94,6 +98,8 @@ public enum ColumnNamePolicy {
     }
 
     /**
+     * Gets all available labels for policy columns.
+     *
      * @return the labels of all available {@link ColumnNamePolicy} options
      */
     public static String[] getPolicyLabels() {
@@ -106,6 +112,8 @@ public enum ColumnNamePolicy {
     }
 
     /**
+     * Gets the default column name policy.
+     *
      * @return the default {@link ColumnNamePolicy}
      */
     public static ColumnNamePolicy getDefault() {

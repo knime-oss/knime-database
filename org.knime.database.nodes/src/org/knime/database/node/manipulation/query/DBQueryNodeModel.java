@@ -123,7 +123,7 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        String query = settings.getString(CFG_SQL_STATEMENT);
+        final String query = settings.getString(CFG_SQL_STATEMENT);
         if (query != null && !query.contains(TABLE_PLACEHOLDER)) {
             throw new InvalidSettingsException(
                 "Database view place holder (" + TABLE_PLACEHOLDER + ") must not be replaced.");

@@ -125,10 +125,10 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * Update the schema and table name in the settingsmodel.
      */
     protected void updateModel() {
-        String newSchema = m_panel.getSchema();
-        String newTable = m_panel.getTable();
+        final String newSchema = m_panel.getSchema();
+        final String newTable = m_panel.getTable();
 
-        SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
+        final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
         model.setValues(newSchema, newTable);
 
     }

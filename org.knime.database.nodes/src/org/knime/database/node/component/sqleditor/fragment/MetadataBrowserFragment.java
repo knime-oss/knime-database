@@ -180,10 +180,10 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
             for (DBSchema schema : metadata.getSchemas()) {
 
-                String schemaName = schema.getName();
+                final String schemaName = schema.getName();
 
                 final String replacement = m_dialect.delimit(schemaName);
-                ShorthandCompletion completion =
+                final ShorthandCompletion completion =
                     new ShorthandCompletion(completionProvider, schemaName, replacement, null);
                 completion.setIcon(CompletionType.SCHEMA.getIcon());
                 completions.add(completion);
@@ -233,13 +233,14 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
     private void addColumns(final Map<CompletionType, Set<Completion>> completionsMap,
         final CompletionProvider completionProvider, final Iterable<DBColumn> columns, final String parentName) {
-        final Set<Completion> completions = completionsMap.computeIfAbsent(CompletionType.COLUMN, k -> new HashSet<>());
+        final Set<Completion> completions =
+            completionsMap.computeIfAbsent(CompletionType.MDB_COLUMN, k -> new HashSet<>());
         if (columns != null) {
             for (DBColumn column : columns) {
                 final String replacement = m_dialect.delimit(column.getName());
                 final ShorthandCompletion completion = new ShorthandCompletion(completionProvider, column.getName(),
                     replacement, "( " + parentName + " )");
-                completion.setIcon(CompletionType.COLUMN.getIcon());
+                completion.setIcon(CompletionType.MDB_COLUMN.getIcon());
                 completions.add(completion);
             }
         }

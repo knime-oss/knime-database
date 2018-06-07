@@ -112,63 +112,81 @@ public class DBManipulationConfig implements DBNodeConfig {
     }
 
     /**
-     * @return the tableSelectorModel
+     * Gets the settings model for table selector.
+     *
+     * @return the {@link SettingsModelDBMetadata} for table selector
      */
     public SettingsModelDBMetadata getTableSelector() {
         return m_tableSelectorModel;
     }
 
     /**
-     * @return the whereColumns
+     * Gets the settings model for where columns.
+     *
+     * @return the {@link DataColumnSpecFilterConfiguration} for where columns
      */
     public DataColumnSpecFilterConfiguration getWhereColumns() {
         return m_whereColumnsAllowed ? m_whereColumns : null;
     }
 
     /**
-     * @return the setColumns
+     * Gets the settings model for set columns.
+     *
+     * @return the {@link DataColumnSpecFilterConfiguration} for set columns
      */
     public DataColumnSpecFilterConfiguration getSetColumns() {
         return m_setColumnsAllowed ? m_setColumns : null;
     }
 
     /**
-     * @return the batchSizeModel
+     * Gets the settings model for batch size.
+     *
+     * @return the {@link SettingsModelIntegerBounded} for batch size
      */
     public SettingsModelIntegerBounded getBatchSize() {
         return m_batchSizeModel;
     }
 
     /**
-     * @return the failOnErrorModel
+     * Gets the settings model for fail on error.
+     *
+     * @return the {@link SettingsModelBoolean} for fail on error
      */
     public SettingsModelBoolean getFailOnError() {
         return m_failOnErrorModel;
     }
 
     /**
-     * @return the showStatusModel
+     * Gets the settings model for show status.
+     *
+     * @return the {@link SettingsModelBoolean} for show status
      */
     public SettingsModelBoolean getShowStatus() {
         return m_showStatusModel;
     }
 
     /**
-     * @return the typeConverterModel
+     * Gets the settings model for type converter.
+     *
+     * @return the {@link SettingsModelDataToSQLTypeConverter} for type converter
      */
     public SettingsModelDataToSQLTypeConverter getTypeConverter() {
         return m_typeConverterModel;
     }
 
     /**
-     * @return the allowSetColumns
+     * Gets {@code true} if set columns are allowed.
+     *
+     * @return the allow set columns option
      */
     public boolean isSetColumnsAllowed() {
         return m_setColumnsAllowed;
     }
 
     /**
-     * @return the allowWhereColumns
+     * Gets {@code true} if where columns are allowed.
+     *
+     * @return the allow where columns option
      */
     public boolean isWhereColumnsAllowed() {
         return m_whereColumnsAllowed;

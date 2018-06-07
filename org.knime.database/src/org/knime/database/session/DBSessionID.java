@@ -72,6 +72,8 @@ public class DBSessionID {
     }
 
     /**
+     * Constructs a {@link DBSessionID}.
+     *
      * @param sessionID the unique {@link DBSession} id
      */
     public DBSessionID(final String sessionID) {
@@ -82,13 +84,17 @@ public class DBSessionID {
     }
 
     /**
-     * @return the sessionID
+     * Gets the session id.
+     *
+     * @return the session id
      */
     public String getID() {
         return m_sessionID;
     }
 
     /**
+     * Creates a new session id.
+     *
      * @return a unique id
      */
     private static String createID() {
@@ -117,6 +123,8 @@ public class DBSessionID {
     }
 
     /**
+     * Creates a new {@link DBSessionID} from the {@link ConfigRO}.
+     *
      * @param conf {@link ConfigRO} to read from
      * @return {@link DBSessionID}
      * @throws InvalidSettingsException if the {@link ConfigRO} does not contain a {@link DBSessionID}
@@ -126,6 +134,8 @@ public class DBSessionID {
     }
 
     /**
+     * Saves the session id to the given {@link ConfigWO}.
+     *
      * @param configWO {@link ConfigWO} to save the {@link DBSessionID}
      */
     public void saveToConfigWO(final ConfigWO configWO) {

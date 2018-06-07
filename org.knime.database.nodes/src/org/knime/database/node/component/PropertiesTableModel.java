@@ -128,7 +128,7 @@ public class PropertiesTableModel extends AbstractTableModel {
             if (getClass() != obj.getClass()) {
                 return false;
             }
-            TableRowData other = (TableRowData)obj;
+            final TableRowData other = (TableRowData)obj;
             if (m_name == null) {
                 if (other.m_name != null) {
                     return false;

@@ -117,14 +117,14 @@ public class DBSortItemPanel extends JPanel {
         m_combo = createComboBox(columns, selectedColumn);
 
         super.setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
-        JPanel comboPanel = new JPanel();
+        final JPanel comboPanel = new JPanel();
         comboPanel.setLayout(new BoxLayout(comboPanel, BoxLayout.Y_AXIS));
         comboPanel.add(m_combo);
         comboPanel.add(Box.createVerticalGlue());
 
-        JPanel buttonPanel = new JPanel();
+        final JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
-        ButtonGroup group = new ButtonGroup();
+        final ButtonGroup group = new ButtonGroup();
         group.add(m_radioButtonASC);
         group.add(m_radioButtonDESC);
         buttonPanel.add(m_radioButtonASC);
@@ -141,8 +141,8 @@ public class DBSortItemPanel extends JPanel {
 
     private JComboBox<DataColumnSpec> createComboBox(final Vector<DataColumnSpec> columns,
         final DataColumnSpec selectedColumn) {
-        JComboBox<DataColumnSpec> comboBox = new JComboBox<DataColumnSpec>(columns);
-        ColumnComboBoxRenderer renderer = new ColumnComboBoxRenderer();
+        final JComboBox<DataColumnSpec> comboBox = new JComboBox<DataColumnSpec>(columns);
+        final ColumnComboBoxRenderer renderer = new ColumnComboBoxRenderer();
         renderer.attachTo(comboBox);
         comboBox.setLightWeightPopupEnabled(false);
         comboBox.setSelectedItem(selectedColumn);
@@ -211,7 +211,7 @@ public class DBSortItemPanel extends JPanel {
         if (isColumnSelected()) {
             return getSelectedColumn().getName();
         } else {
-            ColumnComboBoxRenderer renderer = (ColumnComboBoxRenderer)m_combo.getRenderer();
+            final ColumnComboBoxRenderer renderer = (ColumnComboBoxRenderer)m_combo.getRenderer();
             return renderer.getDefaultValue();
         }
     }

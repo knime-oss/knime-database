@@ -608,10 +608,10 @@ public class SQL92DBSQLDialect
             .map(p -> createGroupByAggregationColumnName(tableName, p.getFirst(), p.getSecond(), groupByParameters))
             .collect(Collectors.joining(", "));
 
-        String columns = Stream.of(groupByColumnString, countStarColumnString, aggregationColumns)
+        final String columns = Stream.of(groupByColumnString, countStarColumnString, aggregationColumns)
             .filter(s -> !s.isEmpty()).collect(Collectors.joining(", "));
 
-        StringBuilder builder =
+        final StringBuilder builder =
             new StringBuilder("SELECT ").append(columns).append(" FROM (").append(query).append(')');
         asTable(builder, null, tableName);
         if (!groupByColumns.isEmpty()) {
@@ -619,7 +619,7 @@ public class SQL92DBSQLDialect
             builder.append(groupByColumnString);
         }
 
-        SQLQuery groupByQuery = new SQLQuery(builder.toString());
+        final SQLQuery groupByQuery = new SQLQuery(builder.toString());
         return groupByQuery;
     }
 
@@ -695,7 +695,7 @@ public class SQL92DBSQLDialect
         final String[] delimitedLeftJoinOn = delimitArray(joinParameters.getLeftJoinOnColumns());
         final String[] delimitedRightJoinOn = delimitArray(joinParameters.getRightJoinOnColumns());
 
-        StringBuilder joinPart = new StringBuilder();
+        final StringBuilder joinPart = new StringBuilder();
 
         for (int i = 0; i < delimitedLeftJoinOn.length; i++) {
             joinPart.append(delimitedTableLeft + "." + delimitedLeftJoinOn[i] + "=" + delimitedTableRight + "."
@@ -723,7 +723,7 @@ public class SQL92DBSQLDialect
         // Entry level limitations: A.2 63)
         // If the data types match, then this implementation requires only entry level support.
         final String wildcards = Arrays.stream(columnNames).map(v -> "?").collect(Collectors.joining(",", "(", ")"));
-        String columnNameString = Arrays.stream(columnNames).map(this::delimit).collect(Collectors.joining(", "));
+        final String columnNameString = Arrays.stream(columnNames).map(this::delimit).collect(Collectors.joining(", "));
         return new SQLQuery(
             "INSERT INTO " + createFullName(schemaObject) + " (" + columnNameString + ") VALUES " + wildcards);
     }
@@ -877,9 +877,9 @@ public class SQL92DBSQLDialect
         }
         deleteTheLastCommaFromStringBuilder(aggregationValueBuilder);
 
-        StringBuilder columnsGroupBy = new StringBuilder();
-        StringBuilder columnsGroupByOperator = new StringBuilder();
-        ArrayList<String> columnsGroupByOuterSelection = new ArrayList<>(groupByColumnsList.size());
+        final StringBuilder columnsGroupBy = new StringBuilder();
+        final StringBuilder columnsGroupByOperator = new StringBuilder();
+        final ArrayList<String> columnsGroupByOuterSelection = new ArrayList<>(groupByColumnsList.size());
 
         idx = 1;
         for (final String columnName : groupByColumnsList) {
@@ -891,7 +891,7 @@ public class SQL92DBSQLDialect
         }
         deleteTheLastCommaFromStringBuilder(columnsGroupByOperator);
 
-        StringBuilder innerStatement = new StringBuilder();
+        final StringBuilder innerStatement = new StringBuilder();
 
         idx = 1;
         for (PivotColumnData pivotData : pivotColumnDatas) {
@@ -907,7 +907,7 @@ public class SQL92DBSQLDialect
             final String identifier = "P_" + idx;
             asTable(innerStatement, null, identifier);
             idx++;
-            StringBuilder onStatement = new StringBuilder();
+            final StringBuilder onStatement = new StringBuilder();
             for (int i = 1; i < columnsGroupByOuterSelection.size() + 1; i++) {
                 if (i != 1) {
                     onStatement.append(" AND ");
@@ -935,8 +935,8 @@ public class SQL92DBSQLDialect
             final TriFunction<String, DBAggregationFunction, List<Object>, String> columnNameCreator =
                 pivotParameters.getColumnNameCreator();
             for (Pair<String, DBAggregationFunction> entry : aggValues) {
-                String columnName = entry.getFirst();
-                DBAggregationFunction aggMethod = entry.getSecond();
+                final String columnName = entry.getFirst();
+                final DBAggregationFunction aggMethod = entry.getSecond();
                 if (separate) {
                     caseStatement.append(", ");
                 } else {
@@ -964,13 +964,13 @@ public class SQL92DBSQLDialect
 
     private String createOuterGroupByStatement(final String query, final List<String> groupByColumnsList,
         final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues) {
-        StringBuilder outerGroupByStatement = new StringBuilder();
+        final StringBuilder outerGroupByStatement = new StringBuilder();
         for (String columnName : groupByColumnsList) {
             final String quotedColumnName = "T." + delimit(columnName);
             outerGroupByStatement.append(quotedColumnName).append(", ");
         }
         for (int i = 1; i < pivotColumnDatas.size() + 1; i++) {
-            String identifier = delimit("P_" + i);
+            final String identifier = delimit("P_" + i);
             for (int j = 1; j < aggValues.size() + 1; j++) {
                 outerGroupByStatement.append(identifier).append(".c").append(j).append(", ");
             }
@@ -982,15 +982,15 @@ public class SQL92DBSQLDialect
     private String createOuterSelectStatement(final String query, final List<String> groupByColumnsList,
         final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues,
         final PivotParameters pivotParameters) {
-        String groupbyColumns =
+        final String groupbyColumns =
             groupByColumnsList.stream().map(columnName -> "T." + delimit(columnName)).collect(Collectors.joining(", "));
-        StringBuilder outerSelectStatement = new StringBuilder(groupbyColumns);
+        final StringBuilder outerSelectStatement = new StringBuilder(groupbyColumns);
         final TriFunction<String, DBAggregationFunction, List<Object>, String> columnNameCreator =
             pivotParameters.getColumnNameCreator();
         int idx = 1;
         boolean separate = !groupbyColumns.isEmpty();
         for (PivotColumnData pivotColumnData : pivotColumnDatas) {
-            String identifier = delimit("P_" + idx);
+            final String identifier = delimit("P_" + idx);
             int j = 1;
             for (Pair<String, DBAggregationFunction> pair : aggValues) {
                 if (separate) {
@@ -998,9 +998,9 @@ public class SQL92DBSQLDialect
                 } else {
                     separate = true;
                 }
-                String pivotColName =
+                final String pivotColName =
                     columnNameCreator.apply(pair.getFirst(), pair.getSecond(), pivotColumnData.getValues());
-                String columnIdentifier = identifier + ".c" + j;
+                final String columnIdentifier = identifier + ".c" + j;
                 outerSelectStatement.append(columnIdentifier).append(" ").append(delimit(pivotColName));
                 j++;
             }
@@ -1039,11 +1039,13 @@ public class SQL92DBSQLDialect
     }
 
     /**
+     * Assembles the data for pivot queries.
+     *
      * @param pivotElements Columns and corresponding elements used as pivot
-     * @return A list of {@link PivotColumnData}s containing all combinations of values in pivot columns
+     * @return a list of {@link PivotColumnData} objects that contain all combinations of values in pivot columns
      */
     protected List<PivotColumnData> getPivotDataQueries(final Map<DataColumnSpec, Set<Object>> pivotElements) {
-        List<DataColumnSpec> columnSpecs = new LinkedList<>(pivotElements.keySet());
+        final List<DataColumnSpec> columnSpecs = new LinkedList<>(pivotElements.keySet());
         final List<PivotColumnData> pivotColumnDatas = new LinkedList<>();
         getPivotColumnData(pivotElements, columnSpecs, null, null, pivotColumnDatas);
         return pivotColumnDatas;
@@ -1081,7 +1083,7 @@ public class SQL92DBSQLDialect
 
     private StringBuilder getResultStatement(final String outerSelectStatement, final StringBuilder innerStatement,
         final String outerGroupByStatement) {
-        StringBuilder result = new StringBuilder();
+        final StringBuilder result = new StringBuilder();
         result.append(" SELECT ").append(outerSelectStatement).append(innerStatement);
         if (!outerGroupByStatement.isEmpty()) {
             result.append(" GROUP BY ").append(outerGroupByStatement);

@@ -51,14 +51,11 @@ package org.knime.database.node.util;
 import org.knime.core.node.port.PortObjectSpec;
 
 /**
+ * Static helper methods for working with port specifications.
  *
  * @author Viktor Buria
  */
 public final class PortSpecHelper {
-
-    private PortSpecHelper() {
-        throw new UnsupportedOperationException();
-    }
 
     /**
      * Check a {@link PortObjectSpec} object to be instantiated from other class.
@@ -69,6 +66,10 @@ public final class PortSpecHelper {
      */
     public static boolean isClassNotEqual(final PortObjectSpec spec, final Class<? extends PortObjectSpec> clazz) {
         return spec == null || clazz != spec.getClass();
+    }
+
+    private PortSpecHelper() {
+        throw new UnsupportedOperationException();
     }
 
 }

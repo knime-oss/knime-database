@@ -80,14 +80,14 @@ public class DefaultSearchFilter implements SearchFilter {
     @Override
     public boolean filter(final DBObject object) {
         if (object instanceof DBColumnContainer) {
-            DBColumnContainer container = (DBColumnContainer)object;
+            final DBColumnContainer container = (DBColumnContainer)object;
             if (!m_regex.matcher(container.getName()).matches()
                 && !m_regex.matcher(container.getSchemaName()).matches()) {
                 return false;
             }
         }
         if (object instanceof DBSchema) {
-            Iterator<DBColumnContainer> iterator = ((DBSchema)object).getColumnContainers().iterator();
+            final Iterator<DBColumnContainer> iterator = ((DBSchema)object).getColumnContainers().iterator();
             if (!m_regex.matcher(object.getName()).matches()) {
                 if (!iterator.hasNext()) {
                     return false;

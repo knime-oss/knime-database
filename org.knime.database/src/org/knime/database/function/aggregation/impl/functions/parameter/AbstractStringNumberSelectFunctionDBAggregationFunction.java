@@ -143,8 +143,8 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
      */
     @Override
     public JPanel getSettingsPanel() {
-        JPanel panel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
+        final JPanel panel = new JPanel(new GridBagLayout());
+        final GridBagConstraints gbc = new GridBagConstraints();
         gbc.anchor = GridBagConstraints.NORTHEAST;
         if (m_stringParameterPanel == null) {
             m_stringParameterPanel =

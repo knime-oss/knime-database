@@ -124,12 +124,12 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     }
 
     private JPanel createControlButtonPanel() {
-        JPanel buttonPanel = new JPanel(new FlowLayout());
-        JButton okButton = new JButton("OK");
+        final JPanel buttonPanel = new JPanel(new FlowLayout());
+        final JButton okButton = new JButton("OK");
         okButton.addActionListener(e -> executeOkCommand());
         buttonPanel.add(okButton, BorderLayout.EAST);
 
-        JButton cancelButton = new JButton("Cancel");
+        final JButton cancelButton = new JButton("Cancel");
         cancelButton.addActionListener(e -> closeDialog());
         buttonPanel.add(cancelButton, BorderLayout.WEST);
 
@@ -140,7 +140,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
      * execute ok command on dialog
      */
     public void executeOkCommand() {
-        DBObject selectedObj = m_panel.getSelectedObject();
+        final DBObject selectedObj = m_panel.getSelectedObject();
         if (selectedObj != null) {
             setSelectedObject(selectedObj);
             closeDialog();

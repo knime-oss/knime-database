@@ -205,7 +205,7 @@ class KeyElement extends RowElement {
      * @return a list of DBColumns converted from the given ColumnElements
      */
     private Set<DBColumn> convertColumnElementsToDBColumns(final Set<ColumnElement> elements) {
-        Set<DBColumn> columns = new LinkedHashSet<>();
+        final Set<DBColumn> columns = new LinkedHashSet<>();
         for (ColumnElement elem : elements) {
             columns.add(elem.getDBColumn());
         }
@@ -220,7 +220,7 @@ class KeyElement extends RowElement {
     String getColumnsString() {
         final StringBuilder builder = new StringBuilder();
 
-        List<DBColumn> columns = new ArrayList<>(getColumns());
+        final List<DBColumn> columns = new ArrayList<>(getColumns());
         Collections.sort(columns, new Comparator<DBColumn>() {
 
             @Override
@@ -246,7 +246,7 @@ class KeyElement extends RowElement {
 
             for (String settingsKey : cfg.keySet()) {
                 final String colName = cfg.getString(settingsKey);
-                DBColumn col = new DBColumn(colName, "", false);
+                final DBColumn col = new DBColumn(colName, "", false);
                 dbColumns.add(col);
             }
 
@@ -261,7 +261,7 @@ class KeyElement extends RowElement {
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addString(CFG_KEY_NAME, getName());
-        NodeSettingsWO cfg = settings.addNodeSettings(CFG_KEY_COLUMNS);
+        final NodeSettingsWO cfg = settings.addNodeSettings(CFG_KEY_COLUMNS);
         int idx = 0;
         for (DBColumn col : getColumns()) {
             cfg.addString(ColumnElement.DEFAULT_PREFIX + idx++, col.getName());

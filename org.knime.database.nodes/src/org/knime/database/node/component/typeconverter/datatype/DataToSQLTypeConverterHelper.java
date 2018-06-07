@@ -94,12 +94,12 @@ public class DataToSQLTypeConverterHelper implements TypeConverterHelper<DataTyp
     @Override
     public JMenu fillConvertToTypeMenu(final JMenu menu, final JTable table,
         final TypeConverterTableModel<DataType> tableModel) {
-        DataType[] dataTypes = getSelectedDataTypes(table, tableModel);
-        List<KNIME2DBTypeConverterFactory> converterFactories =
+        final DataType[] dataTypes = getSelectedDataTypes(table, tableModel);
+        final List<KNIME2DBTypeConverterFactory> converterFactories =
             m_typeConverterRegistry.getAvailableConverterFactories(dataTypes);
 
         for (KNIME2DBTypeConverterFactory converter : converterFactories) {
-            SQLType type = converter.getSQLType();
+            final SQLType type = converter.getSQLType();
 
             final JMenuItem item = new JMenuItem(type.toString());
             item.addActionListener((final ActionEvent e) -> {
@@ -114,7 +114,7 @@ public class DataToSQLTypeConverterHelper implements TypeConverterHelper<DataTyp
     }
 
     private DataType[] getSelectedDataTypes(final JTable table, final TypeConverterTableModel<DataType> tableModel) {
-        int[] selectedRowsIndexes = table.getSelectedRows();
+        final int[] selectedRowsIndexes = table.getSelectedRows();
 
         return IntStream.of(selectedRowsIndexes)
             .mapToObj(rowIndex -> tableModel.getElement(rowIndex).getType().getRawValue()).distinct()
@@ -128,7 +128,7 @@ public class DataToSQLTypeConverterHelper implements TypeConverterHelper<DataTyp
      */
     @Override
     public DBTypeConverterFactory[] getSupportedConverters(final JTable table, final int row) {
-        DataTypeUI dataType = (DataTypeUI)table.getValueAt(row, TypeConverterTableModel.COLUMN_TYPE_IDX);
+        final DataTypeUI dataType = (DataTypeUI)table.getValueAt(row, TypeConverterTableModel.COLUMN_TYPE_IDX);
         return m_typeConverterRegistry.getConverters(dataType.getRawValue());
     }
 
@@ -137,9 +137,10 @@ public class DataToSQLTypeConverterHelper implements TypeConverterHelper<DataTyp
      */
     @Override
     public TypeUI<SQLType> converterToCellValue(final String converterId) {
-        Optional<KNIME2DBTypeConverterFactory> converter = m_typeConverterRegistry.getKNIME2DBConverter(converterId);
+        final Optional<KNIME2DBTypeConverterFactory> converter =
+            m_typeConverterRegistry.getKNIME2DBConverter(converterId);
         if (converter.isPresent()) {
-            SQLType sqlType = converter.get().getSQLType();
+            final SQLType sqlType = converter.get().getSQLType();
             return new SQLTypeUI(sqlType);
         } else {
             throw new IllegalArgumentException(String.format("Converter [%s] doesn't exists", converterId));

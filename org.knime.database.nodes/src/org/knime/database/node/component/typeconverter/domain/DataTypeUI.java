@@ -116,7 +116,7 @@ public class DataTypeUI implements TypeUI<DataType> {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        DataTypeUI other = (DataTypeUI)obj;
+        final DataTypeUI other = (DataTypeUI)obj;
         if (m_dataType == null) {
             if (other.m_dataType != null) {
                 return false;

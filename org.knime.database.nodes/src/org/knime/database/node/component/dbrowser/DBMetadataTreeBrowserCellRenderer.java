@@ -109,7 +109,7 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
         final DefaultMutableTreeNode node = (DefaultMutableTreeNode)value;
         final StringBuilder html = new StringBuilder("<html>");
         if (node.getUserObject() instanceof DBObject) {
-            DBObject nodeObject = (DBObject)node.getUserObject();
+            final DBObject nodeObject = (DBObject)node.getUserObject();
             if (m_selectedElementFilter.filter(nodeObject)) {
                 html.append("<b>" + text + "</b>");
             } else {
@@ -136,7 +136,7 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
         String tooltip = "";
 
         if (obj instanceof DBObject) {
-            DBObject nodeObject = (DBObject)obj;
+            final DBObject nodeObject = (DBObject)obj;
             if (nodeObject instanceof DBSchema) {
                 nodeIcon = ICON_SCHEMA;
             } else if (nodeObject instanceof DBTable) {
@@ -144,8 +144,8 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
             } else if (nodeObject instanceof DBView) {
                 nodeIcon = ICON_VIEW;
             } else if (nodeObject instanceof DBColumn) {
-                SQLType sqlType = ((DBColumn)nodeObject).getColumnType();
-                DataType dataType = m_dataTypeMapping.getOrDefault(sqlType, DataType.getType(DataCell.class));
+                final SQLType sqlType = ((DBColumn)nodeObject).getColumnType();
+                final DataType dataType = m_dataTypeMapping.getOrDefault(sqlType, DataType.getType(DataCell.class));
                 tooltip = sqlType.getName();
                 if (dataType != null) {
                     nodeIcon = dataType.getIcon();

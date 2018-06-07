@@ -146,7 +146,7 @@ public class DBDriverWrapper implements DBDriverProperties {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        DBDriverWrapper other = (DBDriverWrapper)obj;
+        final DBDriverWrapper other = (DBDriverWrapper)obj;
         if (m_driverDefinition == null) {
             if (other.m_driverDefinition != null) {
                 return false;

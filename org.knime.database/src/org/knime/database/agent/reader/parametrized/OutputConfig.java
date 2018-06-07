@@ -48,12 +48,12 @@
  */
 package org.knime.database.agent.reader.parametrized;
 
+import java.util.Objects;
+
 import org.knime.core.data.DataTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.model.DBColumn;
-
-import java.util.Objects;
 
 /**
  * An output data configuration for the {@code ParametrizedReader}.
@@ -73,6 +73,7 @@ public class OutputConfig {
     /**
      * Constructs an oputput data configuration.
      *
+     * @param query the {@link SQLQuery} object
      * @param outputDataSpec the input data specification
      * @param dbColumns the array of database columns
      * @param convertersFactories the array of database to KNIME type converter factories
@@ -86,6 +87,8 @@ public class OutputConfig {
     }
 
     /**
+     * Gets the query.
+     *
      * @return the input {@link SQLQuery} object
      */
     public SQLQuery getQuery() {
@@ -93,6 +96,8 @@ public class OutputConfig {
     }
 
     /**
+     * Gets the output data specification.
+     *
      * @return the output data specification
      */
     public DataTableSpec getOutputDataSpec() {
@@ -100,6 +105,8 @@ public class OutputConfig {
     }
 
     /**
+     * Gets the DB columns.
+     *
      * @return the array of database columns
      */
     public DBColumn[] getDBColumns() {
@@ -107,6 +114,8 @@ public class OutputConfig {
     }
 
     /**
+     * Gets the converter factories.
+     *
      * @return the array of database to KNIME type converter factories
      */
     public DB2KNIMETypeConverterFactory[] getConverterFactories() {

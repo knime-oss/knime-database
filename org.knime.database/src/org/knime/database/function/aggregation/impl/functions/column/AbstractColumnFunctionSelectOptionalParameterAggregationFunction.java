@@ -116,7 +116,7 @@ public abstract class AbstractColumnFunctionSelectOptionalParameterAggregationFu
 
     @Override
     public ColumnFuntionSettingsPanel getSettingsPanel() {
-        ColumnFuntionSettingsPanel settingsPanel = super.getSettingsPanel();
+        final ColumnFuntionSettingsPanel settingsPanel = super.getSettingsPanel();
         verifySettingsPanel();
         settingsPanel.add(m_stringParameterSettingsPanel);
         return settingsPanel;

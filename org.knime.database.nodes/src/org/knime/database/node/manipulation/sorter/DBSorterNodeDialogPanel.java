@@ -96,7 +96,7 @@ class DBSorterNodeDialogPanel extends JPanel {
      * Constructs a new empty JPanel.
      */
     DBSorterNodeDialogPanel() {
-        BoxLayout boxLayout = new BoxLayout(this, BoxLayout.Y_AXIS);
+        final BoxLayout boxLayout = new BoxLayout(this, BoxLayout.Y_AXIS);
         super.setLayout(boxLayout);
         m_components = new Vector<DBSortItemPanel>();
     }
@@ -121,12 +121,12 @@ class DBSorterNodeDialogPanel extends JPanel {
 
         addSortItemsToComponents(spec, sortColumns, sortOrders);
 
-        Box buttonbox = Box.createHorizontalBox();
+        final Box buttonbox = Box.createHorizontalBox();
         buttonbox.setBorder(BorderFactory.createTitledBorder("Add columns"));
 
         final JSpinner spinner = createSpinner();
 
-        JButton addSortItemButton = new JButton("new columns");
+        final JButton addSortItemButton = new JButton("new columns");
         addSortItemButton.setEnabled(spinner.isEnabled());
         addSortItemButton.addActionListener(l -> buttonAction(spinner));
 
@@ -160,10 +160,10 @@ class DBSorterNodeDialogPanel extends JPanel {
 
     private DBSortItemPanel getSortItem(final DataTableSpec spec, final SortOrder[] sortOrders, final int counter,
         final Vector<DataColumnSpec> values, final String columnName) {
-        int columnIndex = spec.findColumnIndex(columnName);
+        final int columnIndex = spec.findColumnIndex(columnName);
 
         if (columnExists(columnIndex)) {
-            DataColumnSpec colspec = spec.getColumnSpec(columnIndex);
+            final DataColumnSpec colspec = spec.getColumnSpec(columnIndex);
             return new DBSortItemPanel(counter, values, colspec, sortOrders[counter]);
         } else if (columnName.equals(NOSORT.getName())) {
             return new DBSortItemPanel(counter, values, NOSORT, sortOrders[counter]);
@@ -182,14 +182,14 @@ class DBSorterNodeDialogPanel extends JPanel {
     }
 
     private Vector<DataColumnSpec> getComboBoxValues(final DataTableSpec spec) {
-        Vector<DataColumnSpec> values = new Vector<DataColumnSpec>();
+        final Vector<DataColumnSpec> values = new Vector<DataColumnSpec>();
         values.add(NOSORT);
         spec.stream().forEach(values::add);
         return values;
     }
 
     private JSpinner createSpinner() {
-        int maxColumnsToAdd = m_spec.getNumColumns() - m_components.size();
+        final int maxColumnsToAdd = m_spec.getNumColumns() - m_components.size();
 
         final JSpinner spinner = new JSpinner();
         final SpinnerNumberModel spinnerNumberModel;
@@ -204,10 +204,10 @@ class DBSorterNodeDialogPanel extends JPanel {
         spinner.setMaximumSize(new Dimension(50, 25));
         spinner.setPreferredSize(new Dimension(50, 25));
 
-        NumberEditor numberEditor = (NumberEditor)spinner.getEditor();
+        final NumberEditor numberEditor = (NumberEditor)spinner.getEditor();
         final JFormattedTextField spinnerTextfield = numberEditor.getTextField();
         // workaround to ensure same background color
-        Color backColor = spinnerTextfield.getBackground();
+        final Color backColor = spinnerTextfield.getBackground();
         // when spinner's text field is editable false
         spinnerTextfield.setEditable(false);
         spinnerTextfield.setBackground(backColor);

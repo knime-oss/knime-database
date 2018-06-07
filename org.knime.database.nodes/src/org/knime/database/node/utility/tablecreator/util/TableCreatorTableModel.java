@@ -193,7 +193,7 @@ abstract class TableCreatorTableModel extends AbstractTableModel {
         if (element == null) {
             return;
         }
-        int index = m_elements.size();
+        final int index = m_elements.size();
         if (m_elements.add(element)) {
             fireTableRowsInserted(index, index);
         }

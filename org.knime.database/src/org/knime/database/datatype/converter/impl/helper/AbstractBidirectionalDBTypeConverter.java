@@ -66,7 +66,7 @@ import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
  * Abstract implementation of the {@link DB2KNIMETypeConverter} interface for converter that convert between a KNIME and
  * database type and vice versa.
  *
- * @author Tobias Koetter, KNIME.com
+ * @author Tobias Koetter
  * @param <V> the {@link DataValue} type this converter supports
  * @param <C> the {@link DataCell} type this converter supports
  * @param <O> the Object type this converter supports
@@ -209,7 +209,7 @@ public abstract class AbstractBidirectionalDBTypeConverter<V extends DataValue, 
             return;
         }
         @SuppressWarnings("unchecked")
-        V value = (V)cell;
+        final V value = (V)cell;
         writeNonNullValue(stmt, parameterIndex, value);
     }
 

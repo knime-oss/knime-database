@@ -98,34 +98,45 @@ public final class CreateTableParameters {
     }
 
     /**
-     * @return table name to create
+     * Gets the table name.
+     *
+     * @return the {@link DefaultDBTable} object
      */
     public DefaultDBTable getTableName() {
         return m_table;
     }
 
     /**
-     * @return columns of the table
+     * Gets the columns of the table.
+     *
+     * @return the array of {@link DBColumn}
      */
     public DBColumn[] getColumns() {
         return m_columns;
     }
 
     /**
-     * @return the unique constraints of the table.
+     * Gets the unique constraints of the table.
+     *
+     * @return the array of {@link DBUniqueConstraint}
      */
     public DBUniqueConstraint[] getUniqueConstraints() {
         return m_uniqueConstraints;
     }
 
     /**
+     * Gets {@code true} if the table is temporary.
+     *
      * @return option to create temporary table
      */
     public boolean isTemporary() {
         return m_temporary;
     }
 
+    //TODO revise, if it not exists?
     /**
+     * Gets {@code true} if the table is not exists.
+     *
      * @return option to create the table only if it does not exist
      */
     public boolean isIfNotExists() {
@@ -133,6 +144,8 @@ public final class CreateTableParameters {
     }
 
     /**
+     * Gets the additional SQL statement to append to the statement.
+     *
      * @return additional SQL statement appended to the create table statement
      */
     public String getAdditionalSQLStatement() {
@@ -166,6 +179,8 @@ public final class CreateTableParameters {
         }
 
         /**
+         * Adds temporary option to the {@link Builder}.
+         *
          * @param temporary {@code boolean} indicator to create a temporary table.
          * @return this
          */
@@ -175,6 +190,8 @@ public final class CreateTableParameters {
         }
 
         /**
+         * Adds if not exists option to the {@link Builder}.
+         *
          * @param ifNotExists option to create the table only if it does not exist
          * @return this
          */
@@ -184,6 +201,8 @@ public final class CreateTableParameters {
         }
 
         /**
+         * Adds additional SQL statement option to the {@link Builder}.
+         *
          * @param sqlStatement additional SQL statement appended to the create table statement
          * @return this
          */
@@ -193,6 +212,8 @@ public final class CreateTableParameters {
         }
 
         /**
+         * Creates a new {@link CreateTableParameters} object.
+         *
          * @return immutable instance of {link@ CreateTableParameters}
          */
         public CreateTableParameters build() {

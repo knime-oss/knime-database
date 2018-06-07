@@ -51,8 +51,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 
 /**
- * Class that saves the settings of the
- * {@link StringParameterSettings}.
+ * Class that saves the settings of the {@link StringParameterSettings}.
  *
  * @author Ole Ostergaard
  * @since 3.4
@@ -139,9 +138,9 @@ public class StringParameterSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        StringParameterSettings other =
-            (StringParameterSettings)obj;
+        final StringParameterSettings other = (StringParameterSettings)obj;
         if (m_string == null) {
+
             if (other.m_string != null) {
                 return false;
             }

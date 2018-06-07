@@ -123,6 +123,19 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
     private DBDataPortObjectSpec m_dataPortOutputSpec;
 
     /**
+     * Constructs a {@link DBManipulationNodeModel}.
+     *
+     * @param config the given {@link DBManipulationConfig} to help save load and validate data.
+     * @param statusColumnPrefix prefix value for the additional columns (status + warning)
+     */
+    public DBManipulationNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {
+        super(new PortType[]{BufferedDataTable.TYPE, DBSessionPortObject.TYPE},
+            new PortType[]{BufferedDataTable.TYPE, DBDataPortObject.TYPE});
+        m_config = config;
+        m_typeName = statusColumnPrefix;
+    }
+
+    /**
      * Creates parameters for {@link DBWriter}.
      *
      * @param batchSize the setting from UI
@@ -149,18 +162,6 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
      */
     protected abstract DMLResult executeWriter(DBWriter writer, P params, DefaultDBTable table, ExecutionContext exec)
         throws Exception;
-
-    /**
-     * @param config the given {@link DBManipulationConfig} to help save load and validate data.
-     * @param statusColumnPrefix prefix value for the additional columns (status + warning)
-     *
-     */
-    public DBManipulationNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {
-        super(new PortType[]{BufferedDataTable.TYPE, DBSessionPortObject.TYPE},
-            new PortType[]{BufferedDataTable.TYPE, DBDataPortObject.TYPE});
-        m_config = config;
-        m_typeName = statusColumnPrefix;
-    }
 
     private String getStatusColumnName() {
         return m_typeName + "Status";

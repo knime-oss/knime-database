@@ -113,11 +113,11 @@ public class DBSearchFilterPanel extends JPanel {
         m_keyword.setToolTipText("Search using a keyword");
         m_keyword.addActionListener(e -> doSearch(metadataBrowser));
 
-        JButton searchButton = createSearchButton(metadataBrowser);
-        JButton resetButton = createResetButton(metadataBrowser);
+        final JButton searchButton = createSearchButton(metadataBrowser);
+        final JButton resetButton = createResetButton(metadataBrowser);
 
         final JLabel searchLabel = (labelText != null) ? new JLabel(labelText) : null;
-        JPanel searchPanel = createSearchPanel(searchLabel, searchButton, resetButton);
+        final JPanel searchPanel = createSearchPanel(searchLabel, searchButton, resetButton);
 
         setLayout(new BorderLayout());
         add(searchPanel, BorderLayout.NORTH);
@@ -125,14 +125,14 @@ public class DBSearchFilterPanel extends JPanel {
     }
 
     private JButton createResetButton(final DBMetadataBrowser metadataBrowser) {
-        JButton resetButton = new JButton("Reset");
+        final JButton resetButton = new JButton("Reset");
         resetButton.setToolTipText("Reset search results");
         resetButton.addActionListener(e -> doReset(metadataBrowser));
         return resetButton;
     }
 
     private JButton createSearchButton(final DBMetadataBrowser metadataBrowser) {
-        JButton searchButton = new JButton("Search");
+        final JButton searchButton = new JButton("Search");
         searchButton.setToolTipText("Apply search");
         searchButton.addActionListener(e -> doSearch(metadataBrowser));
         return searchButton;
@@ -140,10 +140,10 @@ public class DBSearchFilterPanel extends JPanel {
 
     private JPanel createSearchPanel(final JLabel label, final JButton searchButton, final JButton resetButton) {
 
-        JPanel panelForm = new JPanel(new GridBagLayout());
+        final JPanel panelForm = new JPanel(new GridBagLayout());
         panelForm.setBorder(new EmptyBorder(5, 5, 5, 10));
 
-        GridBagConstraints gbc = new GridBagConstraints();
+        final GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(0, 3, 0, 3);
         gbc.gridx = -1;
         gbc.gridy = 0;
@@ -180,7 +180,7 @@ public class DBSearchFilterPanel extends JPanel {
     private void doSearch(final DBMetadataBrowser metadataBrowser) {
         if (!m_keyword.getText().isEmpty()) {
             SearchFilter filter = null;
-            Pattern regex = Pattern.compile("^.*(" + Pattern.quote(m_keyword.getText()) + ").*$",
+            final Pattern regex = Pattern.compile("^.*(" + Pattern.quote(m_keyword.getText()) + ").*$",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
             switch (m_dropDownList.getSelectedIndex()) {
                 case ALL:

@@ -159,7 +159,7 @@ public class ColumnFuntionSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        org.knime.database.function.aggregation.impl.functions.column.ColumnFuntionSettings other =
+        final org.knime.database.function.aggregation.impl.functions.column.ColumnFuntionSettings other =
             (org.knime.database.function.aggregation.impl.functions.column.ColumnFuntionSettings)obj;
         if (m_column == null) {
             if (other.m_column != null) {

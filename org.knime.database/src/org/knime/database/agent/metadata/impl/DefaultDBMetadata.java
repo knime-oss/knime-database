@@ -77,20 +77,20 @@ public class DefaultDBMetadata implements DBMetadata {
      */
     protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException, CanceledExecutionException {
         try {
-            DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
+            final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
             m_databaseName = dbMetaData.getDatabaseProductName();
             try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
-                List<DBSchema> schemas = new ArrayList<>();
+                final List<DBSchema> schemas = new ArrayList<>();
                 while (rsSchemas.next()) {
-                    String schemaName = rsSchemas.getString("TABLE_SCHEM");
-                    List<DBColumnContainer> columnContainers = getTablesAndViews(schemaName, dbMetaData);
+                    final String schemaName = rsSchemas.getString("TABLE_SCHEM");
+                    final List<DBColumnContainer> columnContainers = getTablesAndViews(schemaName, dbMetaData);
                     schemas.add(new DefaultDBSchema(schemaName, columnContainers));
                 }
                 if (schemas.isEmpty()) {
                     try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
                         while (rsCatalogs.next()) {
-                            String catalogName = rsCatalogs.getString("TABLE_CAT");
-                            List<DBColumnContainer> columnContainers =
+                            final String catalogName = rsCatalogs.getString("TABLE_CAT");
+                            final List<DBColumnContainer> columnContainers =
                                 getTablesAndViewsFromCatalog(catalogName, dbMetaData);
                             schemas.add(new DefaultDBSchema(catalogName, columnContainers));
                         }
@@ -114,13 +114,13 @@ public class DefaultDBMetadata implements DBMetadata {
      */
     protected List<DBColumnContainer> getTablesAndViews(final String schemaName, final DatabaseMetaData dbMetaData)
         throws SQLException, CanceledExecutionException {
-        List<DBColumnContainer> columnContainers = new ArrayList<>();
+        final List<DBColumnContainer> columnContainers = new ArrayList<>();
 
         try (ResultSet rsTables = dbMetaData.getTables(null, schemaName, "%", DATABASE_TABLE_TYPE)) {
             while (rsTables.next()) {
                 m_executionMonitor.checkCanceled();
-                String tableName = rsTables.getString("TABLE_NAME");
-                DefaultDBTable table = new DefaultDBTable(tableName, schemaName);
+                final String tableName = rsTables.getString("TABLE_NAME");
+                final DefaultDBTable table = new DefaultDBTable(tableName, schemaName);
                 table.setMetadataReader(m_metadataReader);
                 columnContainers.add(table);
             }
@@ -129,8 +129,8 @@ public class DefaultDBMetadata implements DBMetadata {
         try (ResultSet rsViews = dbMetaData.getTables(null, schemaName, "%", DATABASE_VIEW_TYPE)) {
             while (rsViews.next()) {
                 m_executionMonitor.checkCanceled();
-                String viewName = rsViews.getString("TABLE_NAME");
-                DefaultDBView view = new DefaultDBView(viewName, schemaName);
+                final String viewName = rsViews.getString("TABLE_NAME");
+                final DefaultDBView view = new DefaultDBView(viewName, schemaName);
                 view.setMetadataReader(m_metadataReader);
                 columnContainers.add(view);
             }
@@ -150,13 +150,13 @@ public class DefaultDBMetadata implements DBMetadata {
      */
     protected List<DBColumnContainer> getTablesAndViewsFromCatalog(final String catalogName,
         final DatabaseMetaData dbMetaData) throws SQLException, CanceledExecutionException {
-        List<DBColumnContainer> columnContainers = new ArrayList<>();
+        final List<DBColumnContainer> columnContainers = new ArrayList<>();
 
         try (ResultSet rsTables = dbMetaData.getTables(catalogName, null, "%", DATABASE_TABLE_TYPE)) {
             while (rsTables.next()) {
                 m_executionMonitor.checkCanceled();
-                String tableName = rsTables.getString("TABLE_NAME");
-                DefaultDBTable table = new DefaultDBTable(tableName, catalogName);
+                final String tableName = rsTables.getString("TABLE_NAME");
+                final DefaultDBTable table = new DefaultDBTable(tableName, catalogName);
                 table.setMetadataReader(m_metadataReader);
                 columnContainers.add(table);
             }
@@ -166,8 +166,8 @@ public class DefaultDBMetadata implements DBMetadata {
         try (ResultSet rsViews = dbMetaData.getTables(catalogName, null, "%", DATABASE_VIEW_TYPE)) {
             while (rsViews.next()) {
                 m_executionMonitor.checkCanceled();
-                String viewName = rsViews.getString("TABLE_NAME");
-                DefaultDBView view = new DefaultDBView(viewName, catalogName);
+                final String viewName = rsViews.getString("TABLE_NAME");
+                final DefaultDBView view = new DefaultDBView(viewName, catalogName);
                 view.setMetadataReader(m_metadataReader);
                 columnContainers.add(view);
             }

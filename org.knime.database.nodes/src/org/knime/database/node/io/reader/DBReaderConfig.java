@@ -66,7 +66,9 @@ public class DBReaderConfig {
         new SettingsModelSQLToDataTypeConverter("DBReaderRowElements");
 
     /**
-     * @return the TypeSelector component model
+     * Gets the settings model for type converter.
+     *
+     * @return the {@link SettingsModelSQLToDataTypeConverter} for type converter
      */
     public SettingsModelSQLToDataTypeConverter getTypeConverterModel() {
         return m_typeConverterModel;
@@ -92,7 +94,7 @@ public class DBReaderConfig {
     }
 
     /**
-     *  Loads dialog specific settings from the {@code NodeSettingsRO}.
+     * Loads dialog specific settings from the {@code NodeSettingsRO}.
      *
      * @param settings the {@link NodeSettingsRO} read only interface to access Node settings
      * @param specs the input port specifications

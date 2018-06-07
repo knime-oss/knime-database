@@ -87,7 +87,7 @@ class DBSorterNodeDialog extends NodeDialogPane {
 
         if (settings.containsKey(DBSorterNodeModel.CFG_COLUMNS)) {
             try {
-                String[] columnsFromSetting = settings.getStringArray(DBSorterNodeModel.CFG_COLUMNS);
+                final String[] columnsFromSetting = settings.getStringArray(DBSorterNodeModel.CFG_COLUMNS);
                 if (columnsFromSetting != null) {
                     columns = Arrays.asList(columnsFromSetting);
                 }

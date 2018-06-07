@@ -229,7 +229,7 @@ public class DBDataPortObject extends DBSessionPortObject {
     private void loadTablePreview(final JComponent panel, final JPanel p, final JTextField cacheRows) {
         final AtomicInteger value = new AtomicInteger(100);
         try {
-            int v = Integer.parseInt(cacheRows.getText().trim());
+            final int v = Integer.parseInt(cacheRows.getText().trim());
             value.set(v);
         } catch (NumberFormatException nfe) {
             cacheRows.setText(Integer.toString(value.get()));

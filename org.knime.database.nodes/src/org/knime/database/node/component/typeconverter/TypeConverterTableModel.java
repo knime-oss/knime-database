@@ -148,10 +148,10 @@ public class TypeConverterTableModel<T> extends AbstractTableModel {
         if (value == null) {
             return;
         }
-        TypeConverterTableRow<T> elem = getElement(rowIndex);
+        final TypeConverterTableRow<T> elem = getElement(rowIndex);
 
         if (columnIndex == COLUMN_CONVERT_TO_TYPE_IDX) {
-            String typeConverterId = (String)value;
+            final String typeConverterId = (String)value;
             elem.setTypeConverterId(typeConverterId);
         }
 

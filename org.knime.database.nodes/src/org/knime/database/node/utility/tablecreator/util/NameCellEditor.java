@@ -83,7 +83,7 @@ class NameCellEditor extends DefaultCellEditor {
 
     @Override
     public boolean stopCellEditing() {
-        String name = ((JTextField)getComponent()).getText().trim();
+        final String name = ((JTextField)getComponent()).getText().trim();
 
         // Shows error message if the name is empty
         if (name == null || name.isEmpty()) {
@@ -93,7 +93,7 @@ class NameCellEditor extends DefaultCellEditor {
 
         // Shows error message if there is a duplicate name
         for (int idx = 0; idx < m_table.getModel().getRowCount(); idx++) {
-            String val = m_table.getModel().getValueAt(idx, m_columnIndex).toString();
+            final String val = m_table.getModel().getValueAt(idx, m_columnIndex).toString();
             if (m_rowIndex != idx && val.equalsIgnoreCase(name)) {
                 showErrorInfo("Duplicate Name Error", String.format("Duplicate name '%s' at row '%d'", name, idx));
 

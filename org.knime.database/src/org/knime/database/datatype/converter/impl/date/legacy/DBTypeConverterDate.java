@@ -135,7 +135,7 @@ public final class DBTypeConverterDate
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final DateAndTimeCell value) throws SQLException {
         final long corrDate = value.getUTCTimeInMillis() - m_tz.getOffset(value.getUTCTimeInMillis());
-        java.sql.Date date = new java.sql.Date(corrDate);
+        final java.sql.Date date = new java.sql.Date(corrDate);
         stmt.setDate(parameterIndex, date);
     }
 

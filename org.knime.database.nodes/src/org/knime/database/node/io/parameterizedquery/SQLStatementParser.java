@@ -102,7 +102,7 @@ public class SQLStatementParser {
         resultQuery = FlowVariableResolver.parse(resultQuery, m_variableProvider);
 
         // Parse the data column and replace with "?"
-        Pair<String, List<String>> r = parseDataColumns(dataSpec, resultQuery);
+        final Pair<String, List<String>> r = parseDataColumns(dataSpec, resultQuery);
 
         return new Pair<>(new SQLQuery(r.getFirst()), r.getSecond());
 

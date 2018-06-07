@@ -104,7 +104,7 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
         final TableColumnModel tableModel = m_table.getColumnModel();
         tableModel.getColumn(COLUMN_TYPE_IDX).setCellRenderer(new TypeCellRenderer());
 
-        TableColumn sqlTypeColumn = tableModel.getColumn(COLUMN_CONVERT_TO_TYPE_IDX);
+        final TableColumn sqlTypeColumn = tableModel.getColumn(COLUMN_CONVERT_TO_TYPE_IDX);
         sqlTypeColumn.setCellEditor(new ConvertToTypeCellEditor(typeConverterHelper));
         sqlTypeColumn.setCellRenderer(new ConvertToTypeCellRenderer(typeConverterHelper));
 
@@ -115,7 +115,7 @@ public class TypeConverterDialogComponent<T, CT> extends DialogComponent {
 
     /**
      * Set DB type converter registry
-     * 
+     *
      * @param typeConverterRegistry
      */
     public void setDBTypeConverterRegistry(final DBTypeConverterRegistry typeConverterRegistry) {

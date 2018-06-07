@@ -61,6 +61,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectDBAggregationFunction;
 
 /**
+ * STATS_CROSSTAB aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -76,17 +77,11 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new StatsCrosstabDBAggregationFunction();
@@ -101,41 +96,26 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
         super("Return value: ", DEFAULT, RETURN_VALUES, "Second column: ", null, DataValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return "XT" + "_" + getSelectedParameter().subSequence(0, 7) + "_" + getSelectedColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
@@ -153,9 +133,6 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
             + "COHENS_K: Cohen's Kappa)";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Crosstabulation is a method used to analyze two nominal variables. " + getReturnDescription();

@@ -151,7 +151,7 @@ public class KeysPanel extends AbstractTablePanel {
      */
     private void openDialog(final int rowIdx) {
         if (isThereAnyColumns()) {
-            ColumnsDialog dialog = new ColumnsDialog(SwingUtilities.getWindowAncestor(this), rowIdx);
+            final ColumnsDialog dialog = new ColumnsDialog(SwingUtilities.getWindowAncestor(this), rowIdx);
             dialog.initialize();
         }
     }
@@ -164,7 +164,7 @@ public class KeysPanel extends AbstractTablePanel {
      * @return true if columns are defined in Columns Tab, otherwise false
      */
     private boolean isThereAnyColumns() {
-        List<RowElement> colElems = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS);
+        final List<RowElement> colElems = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS);
         if (colElems.isEmpty()) {
             JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(getTable()),
                 String.format("No column is defined in '%s' tab.", ColumnsPanel.DEFAULT_TITLE), "Information",
@@ -197,9 +197,9 @@ public class KeysPanel extends AbstractTablePanel {
         }
 
         /* Only open dialog if dynamic settings is not selected */
-        int colIdx = getTable().columnAtPoint(ev.getPoint());
-        int rowIdx = getTable().rowAtPoint(ev.getPoint());
-        int rowCount = getTableModel().getRowCount();
+        final int colIdx = getTable().columnAtPoint(ev.getPoint());
+        final int rowIdx = getTable().rowAtPoint(ev.getPoint());
+        final int rowCount = getTableModel().getRowCount();
 
         // Make sure that the dialog is only opened when the user double clicks on
         // the right column and within the table
@@ -260,9 +260,9 @@ public class KeysPanel extends AbstractTablePanel {
         final JMenu subMenu = new JMenu("Select keys contain column");
         menu.add(subMenu);
 
-        Map<String, List<Integer>> columnKeyIdxMapping = new TreeMap<>();
+        final Map<String, List<Integer>> columnKeyIdxMapping = new TreeMap<>();
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
-            KeyElement key = (KeyElement)getTableModel().getElement(i);
+            final KeyElement key = (KeyElement)getTableModel().getElement(i);
             for (DBColumn col : key.getColumns()) {
                 final String colName = col.getName();
                 List<Integer> indices = columnKeyIdxMapping.get(colName);
@@ -317,7 +317,7 @@ public class KeysPanel extends AbstractTablePanel {
             final JPanel contentPanel = new JPanel(new BorderLayout());
             m_rowIdx = rowIdx;
             m_listModel = new DefaultListModel<>();
-            List<RowElement> colElems =
+            final List<RowElement> colElems =
                 new ArrayList<>(getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS));
             Collections.sort(colElems, new Comparator<RowElement>() {
                 @Override
@@ -343,7 +343,7 @@ public class KeysPanel extends AbstractTablePanel {
             // an existing key is selected, so select all columns that are
             // associated with that key
             if (rowIdx > -1) {
-                KeyElement selKey = (KeyElement)getTableModel().getElement(rowIdx);
+                final KeyElement selKey = (KeyElement)getTableModel().getElement(rowIdx);
                 selectedIndices = new int[selKey.getColumns().size()];
                 int idx = 0;
                 for (DBColumn col : selKey.getColumns()) {
@@ -391,7 +391,7 @@ public class KeysPanel extends AbstractTablePanel {
         }
 
         private void onOK() {
-            Set<ColumnElement> selectedColumns = new HashSet<>(m_list.getSelectedValuesList());
+            final Set<ColumnElement> selectedColumns = new HashSet<>(m_list.getSelectedValuesList());
 
             // No column is selected, show error popup
             if (selectedColumns.isEmpty()) {

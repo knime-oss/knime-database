@@ -148,7 +148,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
      */
     @Override
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        Config config = settings.getConfig(m_config);
+        final Config config = settings.getConfig(m_config);
         setValues(config.getString(SCHEMA, m_schema), config.getString(TABLE, m_table));
 
     }
@@ -158,7 +158,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
      */
     @Override
     protected void saveSettingsForModel(final NodeSettingsWO settings) {
-        Config config = settings.addConfig(m_config);
+        final Config config = settings.addConfig(m_config);
         config.addString(SCHEMA, m_schema);
         config.addString(TABLE, m_table);
     }
@@ -187,7 +187,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
     }
 
     private boolean setSchema(final String newValue) {
-        boolean sameValue;
+        final boolean sameValue;
         if (newValue == null) {
             sameValue = (m_schema == null);
         } else {
@@ -198,7 +198,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
     }
 
     private boolean setTable(final String newValue) {
-        boolean sameValue;
+        final boolean sameValue;
         if (newValue == null) {
             sameValue = (m_table == null);
         } else {

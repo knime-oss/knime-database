@@ -118,7 +118,7 @@ public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctio
         for (int i = 0, length = rows.size(); i < length; i++) {
             final NodeSettingsWO cfg = root.addNodeSettings("f_" + i);
             final DBColumnAggregationFunctionRow row = rows.get(i);
-            DataColumnSpec spec = row.getColumnSpec();
+            final DataColumnSpec spec = row.getColumnSpec();
             cfg.addString(CNFG_COL_NAMES, spec.getName());
             cfg.addDataType(CNFG_COL_TYPES, spec.getType());
             AbstractDBAggregationFunctionRow.saveFunction(cfg, row.getFunction());
@@ -154,7 +154,7 @@ public class DBColumnAggregationFunctionRow extends AbstractDBAggregationFunctio
             final String colName = cfg.getString(CNFG_COL_NAMES);
             final DataType colType = cfg.getDataType(CNFG_COL_TYPES);
             final DataColumnSpec colSpec = new DataColumnSpecCreator(colName, colType).createSpec();
-            DBAggregationFunction function =
+            final DBAggregationFunction function =
                 AbstractDBAggregationFunctionRow.loadFunction(tableSpec, functionProvider, cfg);
             final DBColumnAggregationFunctionRow aggrFunctionRow =
                 new DBColumnAggregationFunctionRow(colSpec, function);

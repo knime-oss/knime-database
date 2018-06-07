@@ -91,6 +91,8 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
             AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS);
 
     /**
+     * Constructs a {@link ServerDBConnectorNodeDialog}.
+     *
      * @param settings the connector settings
      * @param configurationPanel the {@linkplain ConfigurationPanel configuration panel}
      * @param remoteConnectionPanel the {@linkplain DatabaseServerLocationPanel database server location} panel

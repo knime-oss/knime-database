@@ -73,9 +73,6 @@ public abstract class DBDataNodeModel extends DBNodeModel {
         super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
@@ -85,6 +82,8 @@ public abstract class DBDataNodeModel extends DBNodeModel {
     }
 
     /**
+     * Configures the node.
+     *
      * @param session {@link DBSession}
      * @param dbDataObject {@link DBDataObject}
      * @return result {@link DBDataObject}
@@ -93,9 +92,6 @@ public abstract class DBDataNodeModel extends DBNodeModel {
     protected abstract DBDataObject configure(DBSession session, DBDataObject dbDataObject)
         throws InvalidSettingsException;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final DBDataPortObject sessionSpec = (DBDataPortObject)inObjects[0];
@@ -105,6 +101,8 @@ public abstract class DBDataNodeModel extends DBNodeModel {
     }
 
     /**
+     * Executes the node.
+     *
      * @param exec {@link ExecutionContext} to provide progress
      * @param session teh {@link DBSession}
      * @param data the input {@link DBDataObject}

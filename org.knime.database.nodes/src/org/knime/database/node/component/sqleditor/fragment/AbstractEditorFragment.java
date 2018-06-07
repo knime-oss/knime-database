@@ -95,6 +95,8 @@ abstract class AbstractEditorFragment {
     public abstract JPanel createPanel(Dimension preferredSize);
 
     /**
+     * Gets the function triggered by on value selection.
+     *
      * @return the function to be called on selecting value
      */
     protected Consumer<String> getOnValueSelection() {

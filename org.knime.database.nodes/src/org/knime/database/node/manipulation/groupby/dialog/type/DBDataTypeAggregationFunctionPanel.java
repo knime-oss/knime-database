@@ -84,11 +84,8 @@ import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunction
  *
  * @author Mor Kalla
  */
-public class DBDataTypeAggregationFunctionPanel extends
-      AbstractDBAggregationPanel<DBAggregationFunction,
-      DBDataTypeAggregationFunctionTableModel,
-      DBDataTypeAggregationFunctionRow,
-      DataType> {
+public class DBDataTypeAggregationFunctionPanel extends AbstractDBAggregationPanel<DBAggregationFunction,
+        DBDataTypeAggregationFunctionTableModel, DBDataTypeAggregationFunctionRow, DataType> {
 
     private final String m_key;
 
@@ -196,7 +193,7 @@ public class DBDataTypeAggregationFunctionPanel extends
     public void validate() throws InvalidSettingsException {
         final List<DBDataTypeAggregationFunctionRow> rows = getTableModel().getRows();
         for (final DBDataTypeAggregationFunctionRow row : rows) {
-            DBAggregationFunction function = row.getFunction();
+            final DBAggregationFunction function = row.getFunction();
             try {
                 function.validate();
             } catch (InvalidSettingsException e) {
@@ -256,7 +253,8 @@ public class DBDataTypeAggregationFunctionPanel extends
 
     @Override
     protected DBDataTypeAggregationFunctionRow createRow(final DataType type) {
-        AggregationFunctionProvider<DBAggregationFunction> provider = getTableModel().getAggregationFunctionProvider();
+        final AggregationFunctionProvider<DBAggregationFunction> provider =
+            getTableModel().getAggregationFunctionProvider();
         final DBAggregationFunction defaultFunction;
         if (provider != null) {
             defaultFunction = provider.getDefaultFunction(type);

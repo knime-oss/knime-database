@@ -69,7 +69,7 @@ public class PivotColumnData {
     private final List<Object> m_myVals;
 
     /**
-     * Constructor of class {@link PivotColumnData}.
+     * Constructs a {@link PivotColumnData}.
      *
      * @param dialect the {@link DBSQLDialect} to use for delimiting column names.
      * @param myCols List of {@link DataColumnSpec} holding pivot values
@@ -82,7 +82,9 @@ public class PivotColumnData {
     }
 
     /**
-     * @return String for pivot statement
+     * Creates a WHERE clause condition SQL part.
+     *
+     * @return a string SQL part for a pivot statement
      */
     public String getWhereClauseCondition() {
         final StringBuilder condition = new StringBuilder();
@@ -107,7 +109,9 @@ public class PivotColumnData {
     }
 
     /**
-     * @return List of values in pivot column
+     * Gets the column values.
+     *
+     * @return a list of values in pivot columns
      */
     public List<Object> getValues() {
         return m_myVals;

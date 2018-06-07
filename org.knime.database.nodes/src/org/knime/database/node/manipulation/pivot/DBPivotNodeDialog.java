@@ -209,7 +209,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
      * Synchronizes the available aggregation column list and the selected group and pivot columns.
      */
     private void changeColumnsInAggregation() {
-        List<String> colToExludeAggregation = new LinkedList<>();
+        final List<String> colToExludeAggregation = new LinkedList<>();
         colToExludeAggregation.addAll(m_config.getGroupByCols().getIncludeList());
         colToExludeAggregation.addAll(m_config.getPivotCols().getIncludeList());
         m_aggregationPanel.excludeColsChange(colToExludeAggregation);

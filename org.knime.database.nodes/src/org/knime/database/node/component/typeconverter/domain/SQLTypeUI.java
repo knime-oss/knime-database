@@ -116,7 +116,7 @@ public class SQLTypeUI implements TypeUI<SQLType> {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        SQLTypeUI other = (SQLTypeUI)obj;
+        final SQLTypeUI other = (SQLTypeUI)obj;
         if (m_sqlType == null) {
             if (other.m_sqlType != null) {
                 return false;

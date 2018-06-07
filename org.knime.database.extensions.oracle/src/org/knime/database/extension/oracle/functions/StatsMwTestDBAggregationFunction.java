@@ -60,6 +60,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectOptionalParameterAggregationFunction;
 
 /**
+ * STATS_MW_TEST aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4

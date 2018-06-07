@@ -112,8 +112,8 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
      */
     @SuppressWarnings("unchecked")
     DBSamplingNodeDialog() {
-        JPanel samplingPanel = new JPanel(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
+        final JPanel samplingPanel = new JPanel(new GridBagLayout());
+        final GridBagConstraints c = new GridBagConstraints();
 
         final SettingsModelString countMethod = m_config.getCountMethod();
         final SettingsModelString samplingMethod = m_config.getSamplingMethod();
@@ -137,7 +137,7 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
         ((JTextField)m_seedValueComp.getComponentPanel().getComponent(IDX_TEXT_FIELD)).setColumns(14);
 
         countMethod.addChangeListener(e -> {
-            boolean absolute = countMethod.getStringValue().equals(CountMethod.ABSOLUTE.name());
+            final boolean absolute = countMethod.getStringValue().equals(CountMethod.ABSOLUTE.name());
             absoluteCount.setEnabled(absolute);
             relativeFraction.setEnabled(!absolute);
         });
@@ -167,7 +167,7 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
 
         samplingPanel.add(m_countComp.getComponentPanel(), c);
 
-        JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        final JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         rightPanel.setPreferredSize(new Dimension(150, m_countComp.getComponentPanel().getPreferredSize().height));
         m_absoluteComp.getComponentPanel().setBorder(new EmptyBorder(1, 0, -4, 0));
         rightPanel.add(m_absoluteComp.getComponentPanel());
@@ -216,7 +216,7 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
             throw new NotConfigurableException("Wrong input port specifications");
         }
 
-        DBDataPortObjectSpec dataPortObject = ((DBDataPortObjectSpec)specs[0]);
+        final DBDataPortObjectSpec dataPortObject = ((DBDataPortObjectSpec)specs[0]);
         final DataTableSpec[] dataSpec = new DataTableSpec[]{dataPortObject.getData().getKNIMETableSpec()};
 
         m_countComp.loadSettingsFrom(settings, dataSpec);

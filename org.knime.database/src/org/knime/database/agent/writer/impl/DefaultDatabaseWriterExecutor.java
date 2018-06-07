@@ -64,11 +64,11 @@ public class DefaultDatabaseWriterExecutor {
     public DMLResult execute(final ExecutionData executionData, final FillProperties fillProperties,
         final DefaultDMLStatusSender dmlStatusSender)
         throws SQLException, CanceledExecutionException, ExecutionException {
-        Connection connection = executionData.getConnection();
+        final Connection connection = executionData.getConnection();
 
         try (AutoSetAutoCommit autoSetConnection = new AutoSetAutoCommit(connection, false)) {
 
-            DMLResult dmlResult;
+            final DMLResult dmlResult;
             if (executionData.isBatchMode()) {
                 dmlResult = executeInBatchMode(executionData, fillProperties, dmlStatusSender);
             } else {
@@ -79,16 +79,16 @@ public class DefaultDatabaseWriterExecutor {
 
             return dmlResult;
         } catch (SQLException e) {
-            return processErrorWhilePreparation(executionData, dmlStatusSender, e);
+            return processErrorWhilePreparation(executionData, e);
         }
     }
 
-    private DMLResult processErrorWhilePreparation(final ExecutionData executionData,
-        final DefaultDMLStatusSender dmlStatusSender, final SQLException e) throws SQLException {
+    private DMLResult processErrorWhilePreparation(final ExecutionData executionData, final SQLException e)
+        throws SQLException {
         if (executionData.isFailOnError()) {
             throw e;
         } else {
-            DefaultDMLResult dmlResult = new DefaultDMLResult();
+            final DefaultDMLResult dmlResult = new DefaultDMLResult();
             showAndStoreWarning("Error while preparation", dmlResult);
             return dmlResult;
         }
@@ -109,9 +109,9 @@ public class DefaultDatabaseWriterExecutor {
         final DefaultDMLStatusSender dmlStatusSender)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
-        DefaultDMLResult dmlResult = new DefaultDMLResult();
-        RowInput rowInput = fillProperties.getRowInput();
-        ExecutionMonitor exec = executionData.getExecutionMonitor();
+        final DefaultDMLResult dmlResult = new DefaultDMLResult();
+        final RowInput rowInput = fillProperties.getRowInput();
+        final ExecutionMonitor exec = executionData.getExecutionMonitor();
 
         DataRow row;
         try (PreparedStatement ps = executionData.createPreparedStatementFromStatement();
@@ -139,7 +139,7 @@ public class DefaultDatabaseWriterExecutor {
                     throw e;
                 } catch (SQLException e) {
                     dmlStatusSender.sendStatusToListeners(row, 0, e);
-                    String errorMsg = "Error while adding row #(" + row.getKey() + "), reason: " + e.getMessage();
+                    final String errorMsg = "Error while adding row #(" + row.getKey() + "), reason: " + e.getMessage();
                     handleErrors(executionData, e, errorMsg, dmlResult);
                 }
             }
@@ -165,20 +165,20 @@ public class DefaultDatabaseWriterExecutor {
         final DefaultDMLStatusSender dmlStatusSender)
         throws SQLException, CanceledExecutionException, ExecutionException {
 
-        DefaultDMLResult dmlResult = new DefaultDMLResult();
+        final DefaultDMLResult dmlResult = new DefaultDMLResult();
 
-        RowInput rowInput = fillProperties.getRowInput();
-        ExecutionMonitor exec = executionData.getExecutionMonitor();
-        int batchSize = executionData.getBatchSize();
+        final RowInput rowInput = fillProperties.getRowInput();
+        final ExecutionMonitor exec = executionData.getExecutionMonitor();
+        final int batchSize = executionData.getBatchSize();
 
         DataRow row;
-        List<DataRow> cachedDataRows = new ArrayList<>();
+        final List<DataRow> cachedDataRows = new ArrayList<>();
         int count = 0;
         try (PreparedStatement ps = executionData.createPreparedStatementFromStatement();
                 PreparedStatement psMergeInsert = executionData.isMultiStepMerge()
                     ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
 
-            BatchStatements batchStatements = new BatchStatements(ps, psMergeInsert);
+            final BatchStatements batchStatements = new BatchStatements(ps, psMergeInsert);
 
             while ((row = rowInput.poll()) != null) {
                 try {
@@ -206,8 +206,8 @@ public class DefaultDatabaseWriterExecutor {
                     rollBackOrCommitBasedOnFailOnError(executionData);
                     throw e;
                 } catch (SQLException e) {
-                    String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) + " - #"
-                        + count + ", reason: " + e.getMessage();
+                    final String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize())
+                        + " - #" + count + ", reason: " + e.getMessage();
                     handleErrors(executionData, e, errorMsg, dmlResult);
                 }
             }
@@ -242,12 +242,12 @@ public class DefaultDatabaseWriterExecutor {
         final DefaultDMLStatusSender dmlStatusSender) throws SQLException {
 
         int[] results = null;
-        PreparedStatement ps = batchStatements.getPreparedStatement();
+        final PreparedStatement ps = batchStatements.getPreparedStatement();
         try {
             results = ps.executeBatch();
 
             if (batchStatements.isMultiStepMerge()) {
-                PreparedStatement psInsert = batchStatements.getInsertForMergePreparedStatement();
+                final PreparedStatement psInsert = batchStatements.getInsertForMergePreparedStatement();
                 results = executeInsertForNonUpdatedRows(psInsert, fillProperties, cachedDataRows, results);
             }
 
@@ -276,10 +276,10 @@ public class DefaultDatabaseWriterExecutor {
         final FillProperties fillProperties, final List<DataRow> cachedDataRows, final int[] results)
         throws SQLException {
 
-        Set<DataCellGroup> alreadyInsertedRowsInThisBatch = new HashSet<>();
+        final Set<DataCellGroup> alreadyInsertedRowsInThisBatch = new HashSet<>();
         for (int i = 0; i < results.length; i++) {
             if (results[i] == 0) {
-                DataCellGroup currentRowDataCellGroup =
+                final DataCellGroup currentRowDataCellGroup =
                     getDataCellGroupFromWhereAndSetColumns(fillProperties, cachedDataRows, i);
                 if (alreadyInsertedRowsInThisBatch.add(currentRowDataCellGroup)) {
                     fillValuesToPreparedStatementWithMapping(psInsert, cachedDataRows.get(i), fillProperties);
@@ -293,8 +293,8 @@ public class DefaultDatabaseWriterExecutor {
     private DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final int currentRowIdx) {
 
-        int dataLenght = fillProperties.getColumnMapping().length;
-        DataCell[] dataCells = new DataCell[dataLenght];
+        final int dataLenght = fillProperties.getColumnMapping().length;
+        final DataCell[] dataCells = new DataCell[dataLenght];
         for (int j = 0; j < dataLenght; j++) {
             dataCells[j] = cachedDataRows.get(currentRowIdx).getCell(j);
         }
@@ -318,15 +318,15 @@ public class DefaultDatabaseWriterExecutor {
         final DefaultDMLStatusSender dmlStatusSender, final DefaultDMLResult dmlResult)
         throws SQLException, CanceledExecutionException {
 
-        int count = cachedDataRows.size();
+        final int count = cachedDataRows.size();
         try {
             executionData.getExecutionMonitor().checkCanceled();
             if (count != 0) {
                 executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows, dmlStatusSender);
             }
         } catch (SQLException sqlException) {
-            String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) + " - #" + count
-                + ", reason: " + sqlException.getMessage();
+            final String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) + " - #"
+                + count + ", reason: " + sqlException.getMessage();
             handleErrors(executionData, sqlException, errorMsg, dmlResult);
         }
     }
@@ -342,8 +342,8 @@ public class DefaultDatabaseWriterExecutor {
     protected void fillValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row,
         final FillProperties fillProperties) throws SQLException {
 
-        int[] columnMaping = fillProperties.getColumnMapping();
-        KNIME2DBTypeConverter[] knime2DBTypeConverters = fillProperties.getKnime2DBConverters();
+        final int[] columnMaping = fillProperties.getColumnMapping();
+        final KNIME2DBTypeConverter[] knime2DBTypeConverters = fillProperties.getKnime2DBConverters();
 
         for (int i = 0; i < columnMaping.length; i++) {
             final DataCell cell = row.getCell(columnMaping[i]);

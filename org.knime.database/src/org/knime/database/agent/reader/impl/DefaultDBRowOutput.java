@@ -132,10 +132,10 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     @Override
     public DataRow next() {
-        DataCell[] cells = new DataCell[m_db2KNIMETypeConverters.length];
+        final DataCell[] cells = new DataCell[m_db2KNIMETypeConverters.length];
         for (int i = 0; i < cells.length; i++) {
             try {
-                int dbIdx = i + 1;
+                final int dbIdx = i + 1;
                 cells[i] = m_db2KNIMETypeConverters[i].readValue(m_resultSet, dbIdx);
             } catch (SQLException | IOException ex) {
                 cells[i] = new MissingCell(ex.getMessage());

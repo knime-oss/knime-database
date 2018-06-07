@@ -138,8 +138,7 @@ public class SelectFunctionSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        SelectFunctionSettings other =
-            (SelectFunctionSettings)obj;
+        final SelectFunctionSettings other = (SelectFunctionSettings)obj;
         if (m_parameter == null) {
             if (other.m_parameter != null) {
                 return false;

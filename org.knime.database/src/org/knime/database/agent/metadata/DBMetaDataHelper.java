@@ -83,7 +83,7 @@ public final class DBMetaDataHelper {
         final int length = metaData.getColumnCount();
         DataTableSpec spec = null;
         for (int i = 0; i < length; i++) {
-            String columnName = metaData.getColumnName(i + 1);
+            final String columnName = metaData.getColumnName(i + 1);
             final DataType knimeType = converterFactories[i].getKNIMEType();
             spec = addNewColumnToTableSpec(spec, columnName, knimeType);
 
@@ -104,7 +104,7 @@ public final class DBMetaDataHelper {
         if (spec == null) {
             return new DataTableSpec("database", new DataColumnSpecCreator(columnName, type).createSpec());
         } else {
-            String newColumnName = DataTableSpec.getUniqueColumnName(spec, columnName);
+            final String newColumnName = DataTableSpec.getUniqueColumnName(spec, columnName);
             return new DataTableSpec("database", spec,
                 new DataTableSpec(new DataColumnSpecCreator(newColumnName, type).createSpec()));
         }
@@ -124,7 +124,7 @@ public final class DBMetaDataHelper {
         for (int i = 0; i < length; i++) {
             final String colName = metaData.getColumnName(i + 1);
             final String typeName = metaData.getColumnTypeName(i + 1);
-            JDBCType columnType = JDBCType.valueOf(metaData.getColumnType(i + 1));
+            final JDBCType columnType = JDBCType.valueOf(metaData.getColumnType(i + 1));
             cols[i] = new DefaultDBColumn(colName, columnType, typeName);
         }
         return cols;

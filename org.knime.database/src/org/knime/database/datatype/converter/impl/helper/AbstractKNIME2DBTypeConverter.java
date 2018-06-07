@@ -64,7 +64,7 @@ import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
  * Abstract implementation of the {@link DB2KNIMETypeConverter} interface for one to one converter e.g. converters that
  * convert between a single KNIME and database type.
  *
- * @author Tobias Koetter, KNIME.com
+ * @author Tobias Koetter
  * @param <V> the {@link DataValue} type this converter supports
  */
 public abstract class AbstractKNIME2DBTypeConverter<V extends DataValue> extends AbstractDBTypeConverterFactory
@@ -134,7 +134,7 @@ public abstract class AbstractKNIME2DBTypeConverter<V extends DataValue> extends
             stmt.setNull(parameterIndex, m_sqlType.getVendorTypeNumber());
         }
         @SuppressWarnings("unchecked")
-        V value = (V)cell;
+        final V value = (V)cell;
         writeNonNullValue(stmt, parameterIndex, value);
     }
 

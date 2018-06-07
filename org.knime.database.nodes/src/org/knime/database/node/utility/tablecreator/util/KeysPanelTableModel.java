@@ -81,7 +81,7 @@ public class KeysPanelTableModel extends TableCreatorTableModel {
             return;
         }
 
-        KeyElement elem = (KeyElement)getElement(rowIndex);
+        final KeyElement elem = (KeyElement)getElement(rowIndex);
         switch (columnIndex) {
             case KeyElement.COLUMN_IDX_KEY_NAME:
                 elem.setName(value.toString());
@@ -106,7 +106,7 @@ public class KeysPanelTableModel extends TableCreatorTableModel {
 
     @Override
     protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-        KeyElement elem = (KeyElement)getElement(rowIndex);
+        final KeyElement elem = (KeyElement)getElement(rowIndex);
         switch (columnIndex) {
             case KeyElement.COLUMN_IDX_KEY_NAME:
                 return elem.getName();

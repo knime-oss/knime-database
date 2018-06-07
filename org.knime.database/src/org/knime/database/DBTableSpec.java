@@ -51,17 +51,22 @@ package org.knime.database;
 import org.knime.database.model.DBColumn;
 
 /**
+ * Represents a database table specification.
  *
- * @author Tobias Koetter, KNIME
+ * @author Tobias Koetter
  */
 public interface DBTableSpec extends Iterable<DBColumn> {
 
     /**
+     * Gets the columns of the database table.
+     *
      * @return array of all {@link DBColumn}s this {@link DBDataObject} represents
      */
     DBColumn[] getColumns();
 
     /**
+     * Gets the number of columns of the database table.
+     *
      * @return the number of {@link DBColumn}s
      */
     int getColumnCount();

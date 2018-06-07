@@ -77,7 +77,9 @@ public final class DBSessionCache {
     }
 
     /**
-     * @return the instance
+     * Gets the singleton {@link DBSessionCache} instance.
+     *
+     * @return the only {@link DBSessionCache} instance.
      */
     public static DBSessionCache getInstance() {
         return INSTANCE;
@@ -110,8 +112,10 @@ public final class DBSessionCache {
     }
 
     /**
+     * Destroys the {@link DBSession} identified by the argument.
      *
-     * @param sessionID the unique {@link DBSessionID} that should be destroyed and removed from the cache
+     * @param sessionID the {@link DBSessionID} that identifies the {@link DBSession} that is to be destroyed and
+     *            removed from this cache
      */
     public void destroy(final DBSessionID sessionID) {
         get(sessionID).ifPresent(session -> {

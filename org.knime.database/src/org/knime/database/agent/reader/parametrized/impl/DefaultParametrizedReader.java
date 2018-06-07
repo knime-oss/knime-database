@@ -144,7 +144,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
             try (ResultSet rs = stmt.executeQuery()) {
                 final ResultSetMetaData metaData = rs.getMetaData();
 
-                int columnCount = metaData.getColumnCount();
+                final int columnCount = metaData.getColumnCount();
                 final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
                 for (int i = 0; i < columnCount; i++) {
                     final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(i + 1));

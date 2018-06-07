@@ -61,9 +61,11 @@ import org.knime.database.DBRowOutput;
 public interface ReaderFunction<R> {
 
     /**
+     * Applies this function to the given argument.
+     *
      * @param rowOutput the given row output from {@link DBReader}
      * @return the given R type
-     * @throws CanceledExecutionException
+     * @throws CanceledExecutionException if the user cancels the execution
      */
     R apply(DBRowOutput rowOutput) throws CanceledExecutionException;
 

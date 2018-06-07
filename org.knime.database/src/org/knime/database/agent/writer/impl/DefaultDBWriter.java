@@ -204,7 +204,7 @@ public class DefaultDBWriter implements DBWriter {
 
             final SQLQuery[] mergeQueries = dmlDialect.createMergeStatement(table, setColumns, whereColumns);
 
-            boolean multiStepMerge = mergeQueries.length > 1;
+            final boolean multiStepMerge = mergeQueries.length > 1;
 
             final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError,
                 mergeQueries[0], multiStepMerge ? mergeQueries[1] : null, m_attributeValues);

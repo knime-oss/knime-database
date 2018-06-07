@@ -194,8 +194,8 @@ class KNIMEBasedMappingElement extends RowElement {
         try {
             m_knimeType = settings.getDataType(CFG_KNIME_TYPE);
 
-            String sqlTypeString = settings.getString(CFG_SQL_TYPE);
-            boolean manuallyAdded = settings.getBoolean(CFG_IS_MANUAL_SQL_TYPE);
+            final String sqlTypeString = settings.getString(CFG_SQL_TYPE);
+            final boolean manuallyAdded = settings.getBoolean(CFG_IS_MANUAL_SQL_TYPE);
 
             m_sqlType = (manuallyAdded) ? new SQLTypeUI(sqlTypeString)
                 : new SQLTypeUI(JDBCType.valueOf(sqlTypeString.toUpperCase()));
@@ -210,9 +210,9 @@ class KNIMEBasedMappingElement extends RowElement {
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addDataType(CFG_KNIME_TYPE, getKnimeType());
 
-        SQLTypeUI sqlTypeUI = getSqlType();
-        boolean manuallyAdded = sqlTypeUI.isManuallyAdded();
-        String sqlTypeString = sqlTypeUI.toString();
+        final SQLTypeUI sqlTypeUI = getSqlType();
+        final boolean manuallyAdded = sqlTypeUI.isManuallyAdded();
+        final String sqlTypeString = sqlTypeUI.toString();
 
         settings.addString(CFG_SQL_TYPE, sqlTypeString);
         settings.addBoolean(CFG_IS_MANUAL_SQL_TYPE, manuallyAdded);

@@ -56,8 +56,9 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.AbstractDistinctDBAggregationFunction;
 
 /**
+ * VARIANCE aggregation function.
  *
- * @author Ole Ostergaard, KNIME.com,
+ * @author Ole Ostergaard, KNIME.com
  * @since 3.4
  */
 public final class VarianceDBAggregationFunction extends AbstractDistinctDBAggregationFunction {

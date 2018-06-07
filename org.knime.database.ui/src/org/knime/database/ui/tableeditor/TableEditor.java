@@ -159,7 +159,7 @@ public abstract class TableEditor extends FieldEditor {
 
     @Override
     protected void adjustForNumColumns(final int numColumns) {
-        Control control = getLabelControl();
+        final Control control = getLabelControl();
         ((GridData)control.getLayoutData()).horizontalSpan = numColumns;
         ((GridData)m_table.getLayoutData()).horizontalSpan = numColumns - 1;
     }
@@ -184,11 +184,11 @@ public abstract class TableEditor extends FieldEditor {
      * @return Button
      */
     private Button createPushButton(final Composite parent, final String key) {
-        Button button = new Button(parent, SWT.PUSH);
+        final Button button = new Button(parent, SWT.PUSH);
         button.setText(JFaceResources.getString(key));
         button.setFont(parent.getFont());
-        GridData data = new GridData(GridData.FILL_HORIZONTAL);
-        int widthHint = convertHorizontalDLUsToPixels(button, IDialogConstants.BUTTON_WIDTH);
+        final GridData data = new GridData(GridData.FILL_HORIZONTAL);
+        final int widthHint = convertHorizontalDLUsToPixels(button, IDialogConstants.BUTTON_WIDTH);
         data.widthHint = Math.max(widthHint, button.computeSize(SWT.DEFAULT, SWT.DEFAULT, true).x);
         button.setLayoutData(data);
         button.addSelectionListener(getSelectionListener());
@@ -202,7 +202,7 @@ public abstract class TableEditor extends FieldEditor {
         m_selectionListener = new SelectionAdapter() {
             @Override
             public void widgetSelected(final SelectionEvent event) {
-                Widget widget = event.widget;
+                final Widget widget = event.widget;
                 if (widget == m_addButton) {
                     add();
                 } else if (widget == m_removeButton) {
@@ -220,7 +220,7 @@ public abstract class TableEditor extends FieldEditor {
 
     @Override
     protected void doFillIntoGrid(final Composite parent, final int numColumns) {
-        Control control = getLabelControl(parent);
+        final Control control = getLabelControl(parent);
         GridData gd = new GridData();
         gd.horizontalSpan = numColumns;
         control.setLayoutData(gd);
@@ -248,7 +248,7 @@ public abstract class TableEditor extends FieldEditor {
         LOGGER.debug("getButtonComposite() : ");
         if (m_buttonComposite == null) {
             m_buttonComposite = new Composite(parent, SWT.NULL);
-            GridLayout layout = new GridLayout();
+            final GridLayout layout = new GridLayout();
             layout.marginWidth = 0;
             m_buttonComposite.setLayout(layout);
             createButtons(m_buttonComposite);
@@ -341,7 +341,7 @@ public abstract class TableEditor extends FieldEditor {
      */
     protected void remove() {
         setPresentsDefaultValue(false);
-        int index = m_table.getSelectionIndex();
+        final int index = m_table.getSelectionIndex();
         if (index != -1) {
             m_table.remove(index);
             m_table.select(index >= m_table.getItemCount() ? index - 1 : index);

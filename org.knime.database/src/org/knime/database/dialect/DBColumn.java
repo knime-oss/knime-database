@@ -144,7 +144,7 @@ public class DBColumn {
         if (!(other instanceof DBColumn)) {
             return false;
         }
-        DBColumn castOther = (DBColumn)other;
+        final DBColumn castOther = (DBColumn)other;
         return Objects.equals(m_name, castOther.m_name) && Objects.equals(m_type, castOther.m_type)
             && Objects.equals(m_notNull, castOther.m_notNull);
     }

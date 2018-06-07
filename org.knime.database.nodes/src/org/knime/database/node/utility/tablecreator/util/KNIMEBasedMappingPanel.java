@@ -120,7 +120,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
         // Adapts column "SQL-Type"
-        SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
+        final SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
         m_sqlTypeEditor =
             sqlTypeEditorContainer.getSqlTypeCellEditor(getKey(), KNIMEBasedMappingElement.COLUMN_IDX_KNIME_TYPE);
 
@@ -136,7 +136,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
 
                 @Override
                 protected void setValue(final Object value) {
-                    DataType dt = (DataType)value;
+                    final DataType dt = (DataType)value;
                     if (dt == null) {
                         setText("");
                     } else {
@@ -147,7 +147,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
             });
 
         // Adapts column "Not Null"
-        int colIdx = KNIMEBasedMappingElement.COLUMN_IDX_NOT_NULL;
+        final int colIdx = KNIMEBasedMappingElement.COLUMN_IDX_NOT_NULL;
         columnModel.getColumn(colIdx).setCellRenderer(
             new BooleanCellRenderer("Tick if the columns that have the selected knime type should be not null"));
         columnModel.getColumn(colIdx).setMinWidth(NOT_NULL_SIZE);
@@ -156,7 +156,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
 
     @Override
     protected RowElement createRowElement() {
-        DataType dataType = m_knimeTypeEditor.getNextItem();
+        final DataType dataType = m_knimeTypeEditor.getNextItem();
         if (dataType != null) {
             if (m_knimeTypeEditor.isItemAvailable()) {
                 setEnabledAddButton(false);
@@ -201,7 +201,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     @Override
     protected void onRemoveAction() {
         for (int idx : getTable().getSelectedRows()) {
-            KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(idx);
+            final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(idx);
             m_knimeTypeEditor.removeItemFromHash(elem.getKnimeType());
         }
         if (!isEnabledAddButton()) {
@@ -244,10 +244,10 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         menu.add(subMenu);
 
         // Store all data types used in the table and their corresponding row indices
-        Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
+        final Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
-            KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(i);
-            SQLTypeUI type = elem.getSqlType();
+            final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(i);
+            final SQLTypeUI type = elem.getSqlType();
             List<Integer> indices = typeRowIdxMapping.get(type.toString());
             if (indices == null) {
                 indices = new ArrayList<>();
@@ -281,7 +281,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         final JMenuItem item = new JMenuItem("Toggle not null options");
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
-                KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
+                final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
                 getTableModel().setValueAt(!elem.isNotNull(), row, KNIMEBasedMappingElement.COLUMN_IDX_NOT_NULL);
             }
         });
@@ -297,7 +297,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     private void createSetToTypeMenu(final JPopupMenu menu) {
         final JMenu subMenu = new JMenu("Set type to");
         menu.add(subMenu);
-        Set<String> typeHash = new HashSet<>();
+        final Set<String> typeHash = new HashSet<>();
         for (final int row : getTable().getSelectedRows()) {
             final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)getTableModel().getElement(row);
             final String modelKey = elem.getKnimeType().toString();

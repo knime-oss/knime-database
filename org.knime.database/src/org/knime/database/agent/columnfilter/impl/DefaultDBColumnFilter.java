@@ -78,10 +78,10 @@ public class DefaultDBColumnFilter implements DBColumnFilter {
 
     @Override
     public SQLQuery createColumnFilteringQuery(final DBColumnFilterParameters columnFilterParameters) {
-        DefaultDBTable dbTable = new DefaultDBTable(m_dialect.getTempTableName());
+        final DefaultDBTable dbTable = new DefaultDBTable(m_dialect.getTempTableName());
         final String table = m_dialect.delimitTable(dbTable);
         final String columns = getColumns(dbTable, columnFilterParameters.getFilteredColumn());
-        StringBuilder sb = new StringBuilder(m_dialect.dataManipulation().selectColumns(columns).getPart())
+        final StringBuilder sb = new StringBuilder(m_dialect.dataManipulation().selectColumns(columns).getPart())
             .append("FROM (").append(columnFilterParameters.getSourceQuery()).append(") ").append(table);
         return new SQLQuery(sb.toString());
     }

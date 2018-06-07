@@ -80,8 +80,8 @@ final class DBColumnFilterNodeDialogPane extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] ports)
         throws NotConfigurableException {
-        DBDataPortObjectSpec dataPortObject = (DBDataPortObjectSpec)ports[0];
-        DataTableSpec tableSpec = dataPortObject.getData().getKNIMETableSpec();
+        final DBDataPortObjectSpec dataPortObject = (DBDataPortObjectSpec)ports[0];
+        final DataTableSpec tableSpec = dataPortObject.getData().getKNIMETableSpec();
         m_config.getFilteredColumns().loadConfigurationInDialog(settings, tableSpec);
         m_panel.loadConfiguration(m_config.getFilteredColumns(), tableSpec);
     }

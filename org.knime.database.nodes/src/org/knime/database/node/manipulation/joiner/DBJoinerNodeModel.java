@@ -142,8 +142,8 @@ final class DBJoinerNodeModel extends DBNodeModel {
     @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec) throws Exception {
         exec.setMessage("Retrieving metadata from database");
-        DBDataPortObjectSpec dbObjectLeft = ((DBDataPortObject)inData[0]).getSpec();
-        DBDataPortObjectSpec dbObjectRight = ((DBDataPortObject)inData[1]).getSpec();
+        final DBDataPortObjectSpec dbObjectLeft = ((DBDataPortObject)inData[0]).getSpec();
+        final DBDataPortObjectSpec dbObjectRight = ((DBDataPortObject)inData[1]).getSpec();
         return new PortObject[]{createDbOutSpec(exec, dbObjectLeft, dbObjectRight)};
     }
 

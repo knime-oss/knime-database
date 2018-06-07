@@ -65,10 +65,12 @@ public class ErrorTreeNode {
     }
 
     /**
+     * Gets the tooltip's error message.
+     *
      * @return tooltip message to show exception
      */
     public String getTooltipMessage() {
-       return m_cause.getMessage();
+        return m_cause.getMessage();
     }
 
     /**

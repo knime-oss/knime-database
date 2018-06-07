@@ -152,7 +152,7 @@ public class DBDataTypeAggregationFunctionRow extends AbstractDBAggregationFunct
         for (String settingsKey : settingsKeys) {
             final NodeSettingsRO cfg = root.getNodeSettings(settingsKey);
             final DataType dataType = cfg.getDataType(CNFG_DATA_TYPE);
-            DBAggregationFunction function =
+            final DBAggregationFunction function =
                 AbstractDBAggregationFunctionRow.loadFunction(tableSpec, functionProvider, cfg);
             final DBDataTypeAggregationFunctionRow aggrFunctionRow =
                 new DBDataTypeAggregationFunctionRow(dataType, function);

@@ -169,9 +169,9 @@ public class DBTableSelectorPanel extends JPanel {
 
         m_dialog.open(selectedElementFilter);
 
-        DBObject selectedObject = m_dialog.getSelectedObject();
+        final DBObject selectedObject = m_dialog.getSelectedObject();
         if (selectedObject != null && selectionFilter.filter(selectedObject)) {
-            DBSchemaObject selObject = (DBSchemaObject)selectedObject;
+            final DBSchemaObject selObject = (DBSchemaObject)selectedObject;
             m_schemaField.setText(selObject.getSchemaName());
             m_tableField.setText(selObject.getName());
         }

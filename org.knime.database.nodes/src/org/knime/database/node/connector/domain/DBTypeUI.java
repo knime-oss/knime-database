@@ -115,7 +115,7 @@ public class DBTypeUI implements Comparable<DBTypeUI> {
         if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
-        DBTypeUI other = (DBTypeUI)obj;
+        final DBTypeUI other = (DBTypeUI)obj;
         return m_dbType.equals(other.m_dbType);
     }
 

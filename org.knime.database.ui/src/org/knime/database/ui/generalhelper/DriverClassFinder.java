@@ -221,10 +221,10 @@ public class DriverClassFinder implements IRunnableWithProgress {
                     if (ArchivePaths.hasJarOrZipFileExtension(path)) {
                         try (ZipInputStream stream = new ZipInputStream(new FileInputStream(path.toFile()))) {
                             for (ZipEntry entry = stream.getNextEntry(); entry != null; entry = stream.getNextEntry()) {
-                                String name = entry.getName();
+                                final String name = entry.getName();
                                 if (name.endsWith(CLASS_EXTENSION)) {
                                     try {
-                                        Class<?> type = classLoader.loadClass(
+                                        final Class<?> type = classLoader.loadClass(
                                             name.substring(0, name.indexOf(CLASS_EXTENSION)).replace('/', '.'));
                                         if (Driver.class.isAssignableFrom(type)
                                             && (type.getModifiers() & Modifier.ABSTRACT) == 0) {

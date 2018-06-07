@@ -74,15 +74,12 @@ import org.knime.database.session.DBSession;
 public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
 
     /**
-     *
+     * Constructs an {@link AbstractDBDataCreatorNodeModel}.
      */
     protected AbstractDBDataCreatorNodeModel() {
         super(new PortType[]{DBSessionPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)inSpecs[0];
@@ -92,15 +89,14 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
     }
 
     /**
+     * Configures the node.
+     *
      * @param session {@link DBSession} to use
-     * @return {@link DBDataObject} or <code>null</code> if not available
+     * @return {@link DBDataObject} or {@code null} if not available
      * @throws InvalidSettingsException if the settings are invalid
      */
     protected abstract DBDataObject configure(DBSession session) throws InvalidSettingsException;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final AbstractDBSessionPortObject sessionPortObject = (AbstractDBSessionPortObject)inObjects[0];
@@ -110,6 +106,8 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
     }
 
     /**
+     * Executes the node.
+     *
      * @param exec {@link ExecutionContext} to provide progress
      * @param session {@link DBSession} to use
      * @return {@link DBDataObject} representing the result of the db query
@@ -117,9 +115,6 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
      */
     protected abstract DBDataObject execute(ExecutionContext exec, DBSession session) throws Exception;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
@@ -127,9 +122,6 @@ public abstract class AbstractDBDataCreatorNodeModel extends DBNodeModel {
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {

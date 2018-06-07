@@ -148,7 +148,7 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
         final JMenuItem item = new JMenuItem("Toggle regex options");
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
-                NameBasedKeysElement elem = (NameBasedKeysElement)getTableModel().getElement(row);
+                final NameBasedKeysElement elem = (NameBasedKeysElement)getTableModel().getElement(row);
                 getTableModel().setValueAt(!elem.isRegex(), row, NameBasedKeysElement.COLUMN_IDX_REGEX);
             }
         });

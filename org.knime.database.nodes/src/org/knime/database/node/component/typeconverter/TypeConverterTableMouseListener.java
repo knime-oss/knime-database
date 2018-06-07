@@ -98,9 +98,9 @@ class TypeConverterTableMouseListener<T, CT> extends MouseAdapter {
 
     private void createAndShowContextMenu(final MouseEvent ev) {
         if (ev.isPopupTrigger()) {
-            JTable table = (JTable)ev.getSource();
+            final JTable table = (JTable)ev.getSource();
             @SuppressWarnings("unchecked")
-            TypeConverterTableModel<T> tableModel = (TypeConverterTableModel<T>)table.getModel();
+            final TypeConverterTableModel<T> tableModel = (TypeConverterTableModel<T>)table.getModel();
 
             final JPopupMenu menu = new JPopupMenu();
             menu.add(addSelectAllToMenu(table));
@@ -127,7 +127,7 @@ class TypeConverterTableMouseListener<T, CT> extends MouseAdapter {
         final JMenu subMenu = new JMenu("Select columns from type");
 
         // Store all data types used in the table and their corresponding row indexes
-        Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
+        final Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
         for (int i = 0; i < tableModel.getRowCount(); i++) {
             final String typeName = tableModel.getElement(i).getType().getName();
 

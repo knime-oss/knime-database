@@ -102,7 +102,7 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
         @SuppressWarnings("resource")
         @Override
         public DBDataPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in) throws IOException {
-            ZipEntry ze = in.getNextEntry();
+            final ZipEntry ze = in.getNextEntry();
             if (!ze.getName().equals(ZIP_ENTRY)) {
                 throw new IOException(String.format("Key \"%s\" does not match expected zip entry name", ze.getName()));
             }

@@ -80,6 +80,8 @@ public class DefaultDBReader implements DBReader {
     }
 
     /**
+     * Reads the result from the database.
+     *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param rs {@link ResultSet} to loop over
      * @param blobFactory {@link BinaryObjectCellFactory} to create binary cells in KNIME
@@ -87,7 +89,7 @@ public class DefaultDBReader implements DBReader {
      * @param startRowIndex the initial row index
      * @return {@link DBRowOutput} the result of the {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
-     * @throws SQLException
+     * @throws SQLException if something happens while reading from the database
      */
     protected DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs,
         final BinaryObjectCellFactory blobFactory, final DB2KNIMETypeConverterFactory[] converterFactories,
@@ -97,22 +99,24 @@ public class DefaultDBReader implements DBReader {
 
         rs.setFetchSize(m_attributeValues.get(DBConnectionManager.ATTRIBUTE_FETCH_SIZE));
 
-        ResultSetMetaData resultSetMetaData = rs.getMetaData();
-        DB2KNIMETypeConverter[] converters =
+        final ResultSetMetaData resultSetMetaData = rs.getMetaData();
+        final DB2KNIMETypeConverter[] converters =
             getConvertersFromConverterFactories(converterFactories, blobFactory, resultSetMetaData);
 
-        DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(resultSetMetaData, converterFactories);
-        DBColumn[] dbTableSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
+        final DataTableSpec knimeTableSpec =
+            DBMetaDataHelper.createKNIMETableSpec(resultSetMetaData, converterFactories);
+        final DBColumn[] dbTableSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
 
-        DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbTableSpec, rs, converters, startRowIndex);
+        final DBRowOutput dbRowoutput =
+            new DefaultDBRowOutput(knimeTableSpec, dbTableSpec, rs, converters, startRowIndex);
         return dbRowoutput;
     }
 
     private DB2KNIMETypeConverter[] getConvertersFromConverterFactories(
         final DB2KNIMETypeConverterFactory[] converterFactories, final BinaryObjectCellFactory blobFactory,
         final ResultSetMetaData resultSetMetaData) throws SQLException {
-        int converterArrayLength = converterFactories.length;
-        DB2KNIMETypeConverter[] converterArray = new DB2KNIMETypeConverter[converterArrayLength];
+        final int converterArrayLength = converterFactories.length;
+        final DB2KNIMETypeConverter[] converterArray = new DB2KNIMETypeConverter[converterArrayLength];
 
         for (int i = 0; i < converterArrayLength; i++) {
             converterArray[i] =

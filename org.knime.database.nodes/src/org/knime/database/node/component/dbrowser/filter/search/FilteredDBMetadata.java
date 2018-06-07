@@ -96,7 +96,7 @@ public class FilteredDBMetadata implements DBMetadata {
     }
 
     private Iterable<DBSchema> fetchSchemas() {
-        Iterable<DBSchema> schemas = m_metadata.getSchemas();
+        final Iterable<DBSchema> schemas = m_metadata.getSchemas();
         return new DBObjectFilterIterator<>(schemas, m_searchFilter, new ElementWrapper<DBSchema, DBSchema>() {
 
             @Override

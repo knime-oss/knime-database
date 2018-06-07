@@ -60,6 +60,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectDBAggregationFunction;
 
 /**
+ * CORR_K aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -75,17 +76,11 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new CorrKDBAggregationFunction();
@@ -99,33 +94,21 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
         super("Return value: ", DEFAULT, RETURN_VALUES, "Second column: ", null, DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         String parameter = getSelectedParameter();
@@ -142,9 +125,6 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
         return getLabel() + "_" + parameter + "_" + getSelectedColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
@@ -162,9 +142,6 @@ public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAg
             + "TWO_SIDED_SIG: Two-tailed significance of the correlation.)";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Computes the Kendall's tau-b correlation coefficient. " + getReturnDescription();

@@ -67,6 +67,8 @@ public class DBDataObject {
     private final DBTableSpec m_dbSpec;
 
     /**
+     * Constructs a {@link DBDataObject}.
+     *
      * @param query {@link SQLQuery}
      * @param knimeSpec {@link DataTableSpec}
      * @param dbSpec {@link DBColumnContainer}
@@ -79,6 +81,8 @@ public class DBDataObject {
     }
 
     /**
+     * Gets the query.
+     *
      * @return the {@link SQLQuery} of this {@link DBDataObject}
      */
     public SQLQuery getQuery() {
@@ -86,6 +90,8 @@ public class DBDataObject {
     }
 
     /**
+     * Gets the KNIME table specification.
+     *
      * @return the KNIME {@link DataTableSpec} that represents the result of the query
      * @see #getQuery()
      */
@@ -94,6 +100,8 @@ public class DBDataObject {
     }
 
     /**
+     * Gets the DB table specification.
+     *
      * @return the {@link DBTableSpec} that represents the result of the query
      */
     public DBTableSpec getDBTableSpec() {

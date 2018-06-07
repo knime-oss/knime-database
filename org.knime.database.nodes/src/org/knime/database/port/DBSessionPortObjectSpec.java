@@ -83,12 +83,12 @@ public class DBSessionPortObjectSpec extends AbstractDBSessionPortObject impleme
         @SuppressWarnings("resource")
         @Override
         public DBSessionPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in) throws IOException {
-            ZipEntry ze = in.getNextEntry();
+            final ZipEntry ze = in.getNextEntry();
             if (!ze.getName().equals(ZIP_ENTRY)) {
                 throw new IOException(String.format("Key \"%s\" does not match expected zip entry name", ze.getName()));
             }
             final ModelContentRO model = ModelContent.loadFromXML(new NonClosableInputStream.Zip(in));
-            DBSessionID sessionID;
+            final DBSessionID sessionID;
             try {
                 sessionID = DBSessionID.fromConfigRO(model);
                 return new DBSessionPortObjectSpec(sessionID);

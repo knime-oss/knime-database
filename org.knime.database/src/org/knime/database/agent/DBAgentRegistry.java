@@ -140,7 +140,7 @@ public final class DBAgentRegistry {
      */
     public DBAgentFactory getFactory(final DBType dbType, final Class<?> agentType) {
         final Map<Class<?>, DBAgentFactory> typeFactories = m_factories.getOrDefault(dbType, Collections.emptyMap());
-        DBAgentFactory factory = typeFactories.get(agentType);
+        final DBAgentFactory factory = typeFactories.get(agentType);
         return factory == null ? getDefaultFactory(agentType) : factory;
     }
 

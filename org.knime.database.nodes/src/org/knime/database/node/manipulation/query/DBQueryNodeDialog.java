@@ -85,7 +85,7 @@ public class DBQueryNodeDialog extends NodeDialogPane {
     private final AutoCompletionResolver m_completionResolver;
 
     /**
-     * Constructor for {@code DBQueryNodeDialog}
+     * Constructor for {@code DBQueryNodeDialog}.
      */
     DBQueryNodeDialog() {
         final JPanel mainPanel = new JPanel();

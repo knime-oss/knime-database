@@ -160,7 +160,7 @@ public class DBPatternAggregationFunctionRow extends AbstractDBAggregationFuncti
             final boolean isRegex = row.isRegex();
             cfg.addString(CNFG_INPUT_PATTERN, inputPattern);
             cfg.addBoolean(CNFG_IS_REGEX, isRegex);
-            DBAggregationFunction function = row.getFunction();
+            final DBAggregationFunction function = row.getFunction();
             AbstractDBAggregationFunctionRow.saveFunction(cfg, function);
         }
     }

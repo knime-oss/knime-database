@@ -176,7 +176,7 @@ public abstract class AbstractDBAggregationPanel<F extends AggregationFunction,
         final String menuTitle) {
 
         if (indexes != null && !indexes.isEmpty()) {
-            JMenuItem menuItem = createMenuItemThatSelectAllIndexes(indexes, menuTitle);
+            final JMenuItem menuItem = createMenuItemThatSelectAllIndexes(indexes, menuTitle);
             menu.add(menuItem);
         }
 
@@ -246,7 +246,7 @@ public abstract class AbstractDBAggregationPanel<F extends AggregationFunction,
     protected void changeAggregationMethod(final String methodId) {
 
         final int[] selectedRows = getSelectedRows();
-        AggregationFunctionProvider<F> provider = getTableModel().getAggregationFunctionProvider();
+        final AggregationFunctionProvider<F> provider = getTableModel().getAggregationFunctionProvider();
         if (provider != null) {
             getTableModel().setAggregationFunction(selectedRows, provider.getFunction(methodId));
             final Collection<Integer> idxs = new LinkedList<>();

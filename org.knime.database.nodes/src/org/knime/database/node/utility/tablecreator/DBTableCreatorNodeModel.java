@@ -73,7 +73,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("At least one column must be defined.");
         }
 
-        DefaultDBTable tableName = new DefaultDBTable(m_config.getTableName(), m_config.getSchema());
+        final DefaultDBTable tableName = new DefaultDBTable(m_config.getTableName(), m_config.getSchema());
 
         pushFlowVariables(tableName.getSchemaName(), tableName.getName());
         return new PortObjectSpec[]{inSpecs[0]};
@@ -85,18 +85,18 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
         exec.setMessage("Creating table");
         final DBSessionPortObject dbSpec = (DBSessionPortObject)inData[0];
 
-        DBSession session = dbSpec.getDBSession();
+        final DBSession session = dbSpec.getDBSession();
         final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
         final DBColumn[] columns = m_config.getColumns().toArray(new DBColumn[0]);
         final List<DBUniqueConstraint> keys = m_config.getKeys();
         final DBUniqueConstraint[] uniqueConstraints = keys.toArray(new DBUniqueConstraint[keys.size()]);
 
-        DefaultDBTable tableName = new DefaultDBTable(m_config.getTableName(), m_config.getSchema());
+        final DefaultDBTable tableName = new DefaultDBTable(m_config.getTableName(), m_config.getSchema());
 
-        CreateTableParameters tableParameters = CreateTableParameters.builder(tableName, columns, uniqueConstraints)
-            .withIfNotExists(!m_config.failIfTableExists()).withAdditionalSQLStatement(m_config.getAdditionalOptions())
-            .withTemporary(m_config.isTempTable()).build();
+        final CreateTableParameters tableParameters = CreateTableParameters
+            .builder(tableName, columns, uniqueConstraints).withIfNotExists(!m_config.failIfTableExists())
+            .withAdditionalSQLStatement(m_config.getAdditionalOptions()).withTemporary(m_config.isTempTable()).build();
 
         structureManipulator.createTable(exec, tableParameters);
         pushFlowVariables(tableName.getSchemaName(), tableName.getName());

@@ -138,8 +138,7 @@ public class BooleanFuntionSettings {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        BooleanFuntionSettings other =
-            (BooleanFuntionSettings)obj;
+        final BooleanFuntionSettings other = (BooleanFuntionSettings)obj;
         if (m_option == null) {
             if (other.m_option != null) {
                 return false;

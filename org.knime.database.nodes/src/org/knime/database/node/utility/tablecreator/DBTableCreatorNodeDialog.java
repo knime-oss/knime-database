@@ -71,7 +71,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         m_panel.setLayout(new BorderLayout());
         m_panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
 
-        SQLTypeEditorContainer sqlTypeEditorContainer = new SQLTypeEditorContainer();
+        final SQLTypeEditorContainer sqlTypeEditorContainer = new SQLTypeEditorContainer();
         m_config.updateSQLTypeEditorContainer(sqlTypeEditorContainer);
 
         m_columnsPanel = new ColumnsPanel(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS, m_config);
@@ -84,7 +84,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         m_dynamicTypePanel = createDynamicPanel();
         m_nameBasedKeysPanel = new NameBasedKeysPanel(DBTableCreatorConfiguration.CFG_NAME_BASED_KEYS, m_config);
 
-        JTabbedPane tabs = createTabbedPane(m_panel);
+        final JTabbedPane tabs = createTabbedPane(m_panel);
         m_panel.add(tabs);
         super.addTab("Table Creator Settings", m_panel);
     }
@@ -221,7 +221,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
     }
 
     private void addTabIfNotExists(final JTabbedPane tabbedPane, final JPanel panel, final String tabTitle) {
-        int idx = tabbedPane.indexOfComponent(panel);
+        final int idx = tabbedPane.indexOfComponent(panel);
         if (idx < 0) {
             tabbedPane.add(tabTitle, panel);
         }
@@ -233,7 +233,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
     }
 
     private void removeTabIfExists(final JTabbedPane tabbedPane, final JPanel panel) {
-        int idx;
+        final int idx;
         idx = tabbedPane.indexOfComponent(panel);
         if (idx > -1) {
             tabbedPane.remove(panel);
@@ -260,7 +260,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         final DBSessionPortObjectSpec spec = (DBSessionPortObjectSpec)specs[0];
         final DBSession session = spec.getDBSession();
         final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        String dbType = session.getDBType().getId();
+        final String dbType = session.getDBType().getId();
 
         m_config.setDBTypeConverterRegistry(typeConverterRegistry);
 

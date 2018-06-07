@@ -178,11 +178,8 @@ public class DatabasePropertiesEditor {
 
     public Properties getProperties() {
         final Properties propertiesEdited = new Properties();
-
-        TableItem[] items = m_table.getItems();
-
+        final TableItem[] items = m_table.getItems();
         Arrays.stream(items).forEach(item -> propertiesEdited.setProperty(item.getText(0), item.getText(1)));
-
         return propertiesEdited;
     }
 
@@ -192,7 +189,7 @@ public class DatabasePropertiesEditor {
      * @param parent the parent control
      */
     protected void createControl(final Composite parent) {
-        GridLayout layout = new GridLayout();
+        final GridLayout layout = new GridLayout();
         layout.numColumns = NO_OF_GRID_DATA_COLUMNS;
         layout.marginWidth = 0;
         layout.marginHeight = 0;
@@ -205,8 +202,8 @@ public class DatabasePropertiesEditor {
     }
 
     private void fillInProperties(final Properties propertiesEdited) {
-        TableColumn propertyNameColumn = new TableColumn(m_table, SWT.CENTER);
-        TableColumn propertyValueColumn = new TableColumn(m_table, SWT.CENTER);
+        final TableColumn propertyNameColumn = new TableColumn(m_table, SWT.CENTER);
+        final TableColumn propertyValueColumn = new TableColumn(m_table, SWT.CENTER);
 
         propertyNameColumn.setText("Property name");
         propertyValueColumn.setText("Property value");
@@ -216,7 +213,7 @@ public class DatabasePropertiesEditor {
 
         if (propertiesEdited != null && !propertiesEdited.isEmpty()) {
             propertiesEdited.forEach((propertyName, value) -> {
-                TableItem ti = new TableItem(m_table, SWT.NONE);
+                final TableItem ti = new TableItem(m_table, SWT.NONE);
                 ti.setText(new String[]{(String)propertyName, (String)value});
             });
         }
@@ -228,9 +225,9 @@ public class DatabasePropertiesEditor {
     protected void addPressed() {
         LOGGER.debug("addPressed()");
 
-        int selectedRow = m_table.getItemCount();
+        final int selectedRow = m_table.getItemCount();
 
-        TableItem item = new TableItem(m_table, SWT.NONE, selectedRow);
+        final TableItem item = new TableItem(m_table, SWT.NONE, selectedRow);
         item.setText(EMPTY_PROPERTY_TABLE_ROW);
 
         selectionChanged();
@@ -244,7 +241,7 @@ public class DatabasePropertiesEditor {
      * @param item the new row just created
      */
     protected void triggerTableCellEditForNewLineFirstColumn(final TableItem item) {
-        Event clickEvent = new Event();
+        final Event clickEvent = new Event();
         clickEvent.x = item.getBounds().x + item.getBounds().width / 2;
         clickEvent.y = item.getBounds().y + item.getBounds().height / 2;
 
@@ -269,11 +266,11 @@ public class DatabasePropertiesEditor {
      * @return Button
      */
     private Button createPushButton(final Composite parent, final String key) {
-        Button button = new Button(parent, SWT.PUSH);
+        final Button button = new Button(parent, SWT.PUSH);
         button.setText(JFaceResources.getString(key));
         button.setFont(parent.getFont());
 
-        GridData gridData = new GridData(SWT.FILL, SWT.NONE, true, false);
+        final GridData gridData = new GridData(SWT.FILL, SWT.NONE, true, false);
         button.setLayoutData(gridData);
         button.addSelectionListener(getSelectionListener());
         return button;
@@ -289,11 +286,11 @@ public class DatabasePropertiesEditor {
         LOGGER.debug("createButtonComposite() : ");
 
         m_buttonComposite = new Composite(parent, SWT.NULL);
-        GridLayout layout = new GridLayout();
+        final GridLayout layout = new GridLayout();
         layout.marginWidth = 0;
         m_buttonComposite.setLayout(layout);
 
-        GridData buttonCompositeGridData = new GridData();
+        final GridData buttonCompositeGridData = new GridData();
         buttonCompositeGridData.verticalAlignment = GridData.BEGINNING;
         m_buttonComposite.setLayoutData(buttonCompositeGridData);
 
@@ -325,8 +322,8 @@ public class DatabasePropertiesEditor {
             m_table.setHeaderVisible(true);
             m_table.setLinesVisible(true);
 
-            Display display = Display.getCurrent();
-            Color colorTitleBackground = display.getSystemColor(SWT.COLOR_LIST_BACKGROUND);
+            final Display display = Display.getCurrent();
+            final Color colorTitleBackground = display.getSystemColor(SWT.COLOR_LIST_BACKGROUND);
             m_table.setBackground(colorTitleBackground);
 
             m_table.setFont(parent.getFont());
@@ -362,7 +359,7 @@ public class DatabasePropertiesEditor {
                     selectionListener = new SelectionAdapter() {
                         @Override
                         public void widgetSelected(final SelectionEvent event) {
-                            Widget widget = event.widget;
+                            final Widget widget = event.widget;
                             if (widget == m_addButton) {
                                 addPressed();
                             } else if (widget == m_removeButton) {
@@ -398,7 +395,7 @@ public class DatabasePropertiesEditor {
     protected void removePressed() {
         LOGGER.debug("removePressed()");
 
-        int index = m_table.getSelectionIndex();
+        final int index = m_table.getSelectionIndex();
         if (index >= 0) {
             m_table.remove(index);
             m_table.select(index >= m_table.getItemCount() ? index - 1 : index);
@@ -425,7 +422,7 @@ public class DatabasePropertiesEditor {
      *
      */
     protected void selectionChanged() {
-        int index = m_table.getSelectionIndex();
+        final int index = m_table.getSelectionIndex();
 
         LOGGER.debug("selectionChanged() : index=" + index + " size=" + m_table.getItemCount());
         m_removeButton.setEnabled(index >= 0);
@@ -441,7 +438,6 @@ public class DatabasePropertiesEditor {
     }
 
     private void log(final String logEntry) {
-        //        System.out.println(logEntry);
         LOGGER.debug(logEntry);
     }
 }

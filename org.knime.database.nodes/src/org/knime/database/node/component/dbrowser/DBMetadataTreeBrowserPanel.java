@@ -211,7 +211,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     private JTree createTree() {
-        JTree tree = new JTree(m_root);
+        final JTree tree = new JTree(m_root);
         ToolTipManager.sharedInstance().registerComponent(tree);
         tree.setRootVisible(false);
         tree.setToggleClickCount(0);
@@ -233,7 +233,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     private boolean isOverNode(final MouseEvent e) {
-        int nodeIndex = m_tree.getRowForLocation(e.getX(), e.getY());
+        final int nodeIndex = m_tree.getRowForLocation(e.getX(), e.getY());
         return nodeIndex != -1;
     }
 
@@ -248,7 +248,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     private void toogleNode(final DefaultMutableTreeNode node) {
-        TreePath treePath = new TreePath(node.getPath());
+        final TreePath treePath = new TreePath(node.getPath());
         if (m_tree.isExpanded(treePath)) {
             m_tree.collapsePath(treePath);
         } else {
@@ -262,7 +262,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private void lazyLoadColumns(final DefaultMutableTreeNode node) {
 
-        DefaultMutableTreeNode infoNode = new DefaultMutableTreeNode("Fetching columns...", ALLOWS_CHILDREN);
+        final DefaultMutableTreeNode infoNode = new DefaultMutableTreeNode("Fetching columns...", ALLOWS_CHILDREN);
         node.add(infoNode);
         m_tree.expandPath(new TreePath(node.getPath()));
 
@@ -276,7 +276,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
              */
             @Override
             protected Void doInBackgroundWithContext() throws Exception {
-                DBColumnContainer table = (DBColumnContainer)node.getUserObject();
+                final DBColumnContainer table = (DBColumnContainer)node.getUserObject();
                 DefaultMutableTreeNode errorNode = null;
                 Iterable<DBColumn> columns = null;
                 try {
@@ -337,7 +337,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                 metadata = changeToFilteredMetadata(metadata, filter);
             }
 
-            Iterable<DBSchema> schemas = metadata.getSchemas();
+            final Iterable<DBSchema> schemas = metadata.getSchemas();
             final DefaultMutableTreeNode schemaNodes = new DefaultMutableTreeNode(LABEL_SCHEMA);
             schemaNodes.setAllowsChildren(true);
 
@@ -376,12 +376,12 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
         schemaName.setAllowsChildren(true);
 
-        DefaultMutableTreeNode tableNode = createChildrenNodes(LABEL_TABLE, schema.getTables());
+        final DefaultMutableTreeNode tableNode = createChildrenNodes(LABEL_TABLE, schema.getTables());
         if (tableNode.getChildCount() > 0) {
             schemaName.add(tableNode);
         }
 
-        DefaultMutableTreeNode viewNode = createChildrenNodes(LABEL_VIEW, schema.getViews());
+        final DefaultMutableTreeNode viewNode = createChildrenNodes(LABEL_VIEW, schema.getViews());
         if (viewNode.getChildCount() > 0) {
             schemaName.add(viewNode);
         }
@@ -391,11 +391,11 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     private DefaultMutableTreeNode createChildrenNodes(final DBObject parentNodeName,
         final Iterable<? extends DBColumnContainer> elements) {
 
-        DefaultMutableTreeNode parentNode = new DefaultMutableTreeNode(parentNodeName);
+        final DefaultMutableTreeNode parentNode = new DefaultMutableTreeNode(parentNodeName);
         parentNode.setAllowsChildren(true);
 
         for (final DBColumnContainer columnContainer : elements) {
-            DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(columnContainer);
+            final DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(columnContainer);
             if (columnContainer.isColumnsFetchedAlready()) {
                 addColumnsToNode(treeNode, columnContainer.getStoredColumns(m_executionMonitor));
             }
@@ -479,7 +479,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     private void expandSchemas() {
-        DefaultMutableTreeNode currentNode = m_root.getNextNode();
+        final DefaultMutableTreeNode currentNode = m_root.getNextNode();
 
         m_tree.expandPath(new TreePath(currentNode.getPath()));
         if (currentNode.getChildCount() == 1) {
@@ -488,7 +488,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     private void expandChildrenNodes(final DefaultMutableTreeNode parentNode) {
-        int currentLevel = parentNode.getLevel() + 1;
+        final int currentLevel = parentNode.getLevel() + 1;
         DefaultMutableTreeNode currentNode = parentNode.getNextNode();
         while (currentNode != null) {
             if (currentNode.getLevel() == currentLevel) {
@@ -507,7 +507,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
         final Enumeration<DefaultMutableTreeNode> e = m_root.depthFirstEnumeration();
         while (e.hasMoreElements() && selectedNode == null) {
-            DefaultMutableTreeNode node = e.nextElement();
+            final DefaultMutableTreeNode node = e.nextElement();
             if (node.getUserObject() instanceof DBObject) {
                 if (m_selectedElementFilter.filter((DBObject)node.getUserObject())) {
                     selectedNode = node;
@@ -536,11 +536,11 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
      * @return the selected object
      */
     public DBObject getSelectedObject() {
-        DefaultMutableTreeNode node = (DefaultMutableTreeNode)m_tree.getLastSelectedPathComponent();
+        final DefaultMutableTreeNode node = (DefaultMutableTreeNode)m_tree.getLastSelectedPathComponent();
         if (node == null) {
             return null;
         }
-        DBObject selectedObject = (DBObject)node.getUserObject();
+        final DBObject selectedObject = (DBObject)node.getUserObject();
         if (m_selectionFilter.filter(selectedObject)) {
             return selectedObject;
         }
@@ -554,9 +554,9 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
      */
     public void updateSelectedObject(final SelectedElementFilter selElementFilter) {
         m_selectedElementFilter = selElementFilter;
-        DefaultMutableTreeNode selectedNode = searchSelectedNode();
+        final DefaultMutableTreeNode selectedNode = searchSelectedNode();
         if (selectedNode != null) {
-            TreePath selectedNodePath = new TreePath(selectedNode.getPath());
+            final TreePath selectedNodePath = new TreePath(selectedNode.getPath());
             m_tree.expandPath(selectedNodePath);
             m_tree.setSelectionPath(selectedNodePath);
         } else {
@@ -594,7 +594,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
      * @return the JTextArea
      */
     private JTextArea initializeInfoMessage() {
-        JTextArea area = new JTextArea();
+        final JTextArea area = new JTextArea();
         area.setFont(new Font("Verdana", Font.ITALIC, 11));
         area.setOpaque(true);
         area.setWrapStyleWord(true);

@@ -61,6 +61,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnFunctionSelectDBAggregationFunction;
 
 /**
+ * STATS_ONE_WAY_ANOVA aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  * @since 3.4
@@ -77,17 +78,11 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new StatsOneWayAnovaDBAggregationFunction();
@@ -102,36 +97,24 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
         super("Return Value: ", DEFAULT, RETURN_VALUES, "Second column: ", null, DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
-        String selectedParameter;
+        final String selectedParameter;
         if (getSelectedParameter().length() < 14) {
             selectedParameter = getSelectedParameter();
         } else {
@@ -140,9 +123,6 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
         return "OWA" + "_" + selectedParameter + "_" + getSelectedColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DataValue.class);
@@ -161,9 +141,6 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
             + "F_RATIO: Ratio of the mean squares between to the mean squares within)";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "The one-way analysis of variance function tests "

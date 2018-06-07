@@ -130,10 +130,10 @@ public class DBPivotConfig implements DBNodeConfig {
         m_groupByCols.validateSettings(settings);
         m_pivotCols.validateSettings(settings);
 
-        SettingsModelString cloneSettings =
+        final SettingsModelString cloneSettings =
             (SettingsModelString)m_columnNamePolicy.createCloneWithValidatedValue(settings);
 
-        String label = (cloneSettings).getStringValue();
+        final String label = (cloneSettings).getStringValue();
         if (ColumnNamePolicy.getPolicy4Label(label) == null) {
             throw new InvalidSettingsException("Invalid column name policy");
         }

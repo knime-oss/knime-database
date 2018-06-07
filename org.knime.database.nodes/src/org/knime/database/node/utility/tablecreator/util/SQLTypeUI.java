@@ -115,7 +115,7 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        SQLTypeUI other = (SQLTypeUI)obj;
+        final SQLTypeUI other = (SQLTypeUI)obj;
         if (m_type == null) {
             if (other.m_type != null) {
                 return false;

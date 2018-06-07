@@ -88,9 +88,9 @@ public final class ConverterUIHelper {
 
         final List<TypeConverterTableRow<DataType>> rows = typeConverter.getRows();
         for (TypeConverterTableRow<DataType> row : rows) {
-            String converterId = row.getTypeConverterId();
+            final String converterId = row.getTypeConverterId();
 
-            Optional<KNIME2DBTypeConverterFactory> converter =
+            final Optional<KNIME2DBTypeConverterFactory> converter =
                 dbTypeConverterRegistry.getKNIME2DBConverter(converterId);
 
             if (!converter.isPresent()) {
@@ -139,7 +139,7 @@ public final class ConverterUIHelper {
     public static KNIME2DBTypeConverterFactory[] getConvertersForColumns(
         final SettingsModelDataToSQLTypeConverter typeConverter, final DBTypeConverterRegistry dbTypeConverterRegistry,
         final String[] columns) throws InvalidSettingsException {
-        HashMap<String, KNIME2DBTypeConverterFactory> converterMap =
+        final HashMap<String, KNIME2DBTypeConverterFactory> converterMap =
             getConverterMap(typeConverter, dbTypeConverterRegistry);
         return Arrays.stream(columns).map(c -> converterMap.get(c)).toArray(KNIME2DBTypeConverterFactory[]::new);
     }

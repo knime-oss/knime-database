@@ -138,7 +138,7 @@ public final class DBTypeConverterTimestamp
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final DateAndTimeValue value) throws SQLException {
         final long corrDate = value.getUTCTimeInMillis() - m_tz.getOffset(value.getUTCTimeInMillis());
-        java.sql.Timestamp timestamp = new java.sql.Timestamp(corrDate);
+        final java.sql.Timestamp timestamp = new java.sql.Timestamp(corrDate);
         stmt.setTimestamp(parameterIndex, timestamp);
     }
 

@@ -20,6 +20,7 @@ import java.util.concurrent.ExecutionException;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.SQLQuery;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
@@ -47,7 +48,7 @@ public class DBColumnFilterTest extends AbstractParametrizedDBTest {
         countTest(Arrays.asList(new String[]{"vendorid", "incomeday"}), 2);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = InvalidSettingsException.class)
     public void whenFilteringColumnListIsEmpty_thenThrowAnException() throws Exception {
         countTest(new ArrayList<>(), 3);
     }

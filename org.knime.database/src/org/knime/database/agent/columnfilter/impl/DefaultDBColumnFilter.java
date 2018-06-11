@@ -51,6 +51,7 @@ package org.knime.database.agent.columnfilter.impl;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.columnfilter.DBColumnFilter;
 import org.knime.database.agent.columnfilter.DBColumnFilterParameters;
@@ -77,7 +78,8 @@ public class DefaultDBColumnFilter implements DBColumnFilter {
     }
 
     @Override
-    public SQLQuery createColumnFilteringQuery(final DBColumnFilterParameters columnFilterParameters) {
+    public SQLQuery createColumnFilteringQuery(final DBColumnFilterParameters columnFilterParameters)
+        throws InvalidSettingsException {
         final DefaultDBTable dbTable = new DefaultDBTable(m_dialect.getTempTableName());
         final String table = m_dialect.delimitTable(dbTable);
         final String columns = getColumns(dbTable, columnFilterParameters.getFilteredColumn());
@@ -86,9 +88,10 @@ public class DefaultDBColumnFilter implements DBColumnFilter {
         return new SQLQuery(sb.toString());
     }
 
-    private String getColumns(final DefaultDBTable dbTable, final List<String> filteredColumnList) {
+    private String getColumns(final DefaultDBTable dbTable, final List<String> filteredColumnList)
+        throws InvalidSettingsException {
         if (filteredColumnList.isEmpty()) {
-            throw new IllegalArgumentException("filtered column list cannot be empty");
+            throw new InvalidSettingsException("Filtered column list cannot be empty");
         }
         final String table = m_dialect.delimitTable(dbTable);
         return filteredColumnList.stream().map(c -> String.format("%s.%s", table, m_dialect.delimit(c)))

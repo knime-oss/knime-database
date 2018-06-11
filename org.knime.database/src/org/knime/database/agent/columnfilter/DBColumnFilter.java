@@ -48,6 +48,7 @@
  */
 package org.knime.database.agent.columnfilter;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.SQLQuery;
 
 /**
@@ -64,6 +65,8 @@ public interface DBColumnFilter {
      *
      * @param columnFilterParameters the parameters, that holds necessary information for query creation.
      * @return the {@link SQLQuery} object that holds the joiner statement.
+     * @throws InvalidSettingsException in case of an eror in creating query
      */
-    SQLQuery createColumnFilteringQuery(DBColumnFilterParameters columnFilterParameters);
+    SQLQuery createColumnFilteringQuery(DBColumnFilterParameters columnFilterParameters)
+        throws InvalidSettingsException;
 }

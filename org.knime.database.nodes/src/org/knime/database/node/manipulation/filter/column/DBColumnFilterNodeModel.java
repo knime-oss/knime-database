@@ -55,7 +55,6 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
@@ -73,8 +72,6 @@ import org.knime.database.session.DBSession;
  * @author Gal Rubinstein
  */
 final class DBColumnFilterNodeModel extends DBDataNodeModel {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBColumnFilterNodeModel.class);
 
     /**
      * Stored filtered columns in node.
@@ -113,14 +110,15 @@ final class DBColumnFilterNodeModel extends DBDataNodeModel {
         m_includedColumnSpec.loadConfigurationInModel(settings);
     }
 
-    private static DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final String[] includeColumns) throws CanceledExecutionException, SQLException {
+    private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data, final String[] includeColumns)
+        throws CanceledExecutionException, SQLException, InvalidSettingsException {
         if (includeColumns == null || includeColumns.length == 0) {
-            throw new IllegalArgumentException("column include list cannot be empty.");
+            throw new InvalidSettingsException("Column include list cannot be empty.");
         }
         SQLQuery newQuery = null;
         if (includeColumns.length == data.getDBTableSpec().getColumns().length) {
-            LOGGER.warn("All columns included return input query.");
+            setWarningMessage("All columns included return input query.");
             newQuery = data.getQuery();
         } else {
             final DBColumnFilterParameters params =

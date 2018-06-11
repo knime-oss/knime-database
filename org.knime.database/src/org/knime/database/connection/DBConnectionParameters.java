@@ -75,13 +75,17 @@ public class DBConnectionParameters {
     }
 
     /**
-     * @return the JDBC connection URL of the database to which to connect
+     * Gets the JDBC connection URL of the database to which to connect.
+     *
+     * @return the JDBC connection URL as {@link String}
      */
     public String getJdbcUrl() {
         return m_jdbcUrl;
     }
 
     /**
+     * Gets the database user name.
+     *
      * @return the optional user name
      */
     public String getUserName() {
@@ -89,6 +93,8 @@ public class DBConnectionParameters {
     }
 
     /**
+     * Gets the database user password.
+     *
      * @return the optional password
      */
     public String getPassword() {

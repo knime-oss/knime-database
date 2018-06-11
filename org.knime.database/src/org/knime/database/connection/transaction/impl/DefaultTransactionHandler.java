@@ -42,7 +42,7 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
- * 
+ *
  * History
  *   Oct 11, 2017 (Viktor_Buria): created
  */
@@ -51,36 +51,23 @@ package org.knime.database.connection.transaction.impl;
 import org.knime.database.connection.transaction.TransactionHandler;
 
 /**
- * 
- * @author Viktor_Buria
+ * {@link TransactionHandler} implementation that handles commit or rollback operations for transactional database
+ * operations.
+ *
+ * @author Viktor Buria
  */
 public class DefaultTransactionHandler implements TransactionHandler {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void commit() {
-        // TK_TODO Auto-generated method stub
-
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void commitBatch() {
-        // TK_TODO Auto-generated method stub
-
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void rollback() {
-        // TK_TODO Auto-generated method stub
-
     }
 
 }

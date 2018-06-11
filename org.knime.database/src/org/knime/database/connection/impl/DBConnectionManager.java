@@ -72,6 +72,7 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.util.closeable.AutoSetContextClassLoader;
 
 /**
+ * Database connections coordinator to originate and provide databse connections.
  *
  * @author Viktor Buria
  */

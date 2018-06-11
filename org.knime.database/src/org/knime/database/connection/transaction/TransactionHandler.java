@@ -51,7 +51,7 @@ package org.knime.database.connection.transaction;
 /**
  * Interface that allows to control the commit behavior on batch level e.g. to allow for fault tolerant DB manipulation
  * methods such as trying to write as many rows as possible instead of failing at the first error.
- * 
+ *
  * @author Tobias Koetter, KNIME
  */
 public interface TransactionHandler {
@@ -59,17 +59,17 @@ public interface TransactionHandler {
     //for now two implementations one that issues a commit in commitBatch and one that ignores the call
 
     /**
-     *
+     * Handles database commits.
      */
     void commit();
 
     /**
-     *
+     * Handles database commits in batch mode.
      */
     void commitBatch();
 
     /**
-     *
+     * Handles database rolling-back.
      */
     void rollback();
 }

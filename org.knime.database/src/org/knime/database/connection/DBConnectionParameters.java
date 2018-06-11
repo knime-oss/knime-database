@@ -62,9 +62,11 @@ public class DBConnectionParameters {
     private final String m_password;
 
     /**
-     * @param jdbcUrl
-     * @param userName
-     * @param password
+     * Constructs a {@link DBConnectionParameters}.
+     *
+     * @param jdbcUrl the database connection URL as {@link String}.
+     * @param userName the name of a database user.
+     * @param password the password of a database user.
      */
     public DBConnectionParameters(final String jdbcUrl, final String userName, final String password) {
         m_jdbcUrl = jdbcUrl;

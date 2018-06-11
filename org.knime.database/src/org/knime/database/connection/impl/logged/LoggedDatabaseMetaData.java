@@ -44,28 +44,41 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 17, 2017 (Viktor): created
+ *   May 09, 2018 (Viktor_Buria): created
  */
-package net.sf.log4jdbc;
+package org.knime.database.connection.impl.logged;
 
-public class SpyLogFactory {
-    /**
-     * Do not allow instantiation. Access is through static method.
-     */
-    private SpyLogFactory() {
-    }
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import org.knime.database.connection.impl.AbstractDatabaseMetaDataWrapper;
+
+/**
+ * {@link DatabaseMetaData} wrapper that add logger for JDBC operations.
+ *
+ * @author Viktor Buria
+ */
+public class LoggedDatabaseMetaData extends AbstractDatabaseMetaDataWrapper {
+
+    private final LoggedConnection m_connection;
 
     /**
-     * The logging system of choice.
-     */
-    private static final SpyLogDelegator logger = new KNIMELogDelegator();
-
-    /**
-     * Get the default logger for logging to the logger.
+     * Constructs a {@link LoggedDatabaseMetaData}.
      *
-     * @return the default SpyLogDelegator for logging to the logger.
+     * @param connection the {@link LoggedConnection} object that produces the metadata.
+     * @param databaseMetaData the {@link DatabaseMetaData} object to wrap.
      */
-    public static SpyLogDelegator getSpyLogDelegator() {
-        return logger;
+    public LoggedDatabaseMetaData(final LoggedConnection connection, final DatabaseMetaData databaseMetaData) {
+        super(connection, databaseMetaData);
+        m_connection = connection;
     }
+
+    // Abstract
+
+    @Override
+    protected ResultSet wrap(final ResultSet resultSet) throws SQLException {
+        return m_connection.wrap(resultSet.getStatement(), resultSet);
+    }
+
 }

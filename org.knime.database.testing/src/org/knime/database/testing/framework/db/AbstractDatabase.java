@@ -8,11 +8,14 @@ import java.util.Properties;
 
 import org.knime.database.DBType;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.impl.logged.LoggedConnection;
+import org.knime.database.connection.logger.JDBCLogger;
+import org.knime.database.connection.logger.JDBCLoggerConfig;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.DBValidator.DBValidatorSupplier;
 import org.knime.database.testing.framework.Database;
-import org.knime.database.util.logger.DBLoggerHelper;
 
 /**
  *
@@ -22,13 +25,16 @@ import org.knime.database.util.logger.DBLoggerHelper;
 @SuppressWarnings("javadoc")
 public abstract class AbstractDatabase<V extends DBValidator> implements Database<V> {
 
+    private static final JDBCLogger JDBC_LOGGER = new JDBCLogger(new JDBCLoggerConfig(true));
+
     private static Properties cloneProperties(final Properties properties) {
         final Properties clonedProperties = new Properties();
         clonedProperties.putAll(properties);
         return clonedProperties;
     }
 
-    private static Connection createConnection(final DBDriverWrapper driver, final String url, final Properties jdbcProperties) throws SQLException {
+    private static Connection createConnection(final DBDriverWrapper driver, final String url,
+        final Properties jdbcProperties) throws SQLException {
         return driver.getDriver().connect(url, jdbcProperties);
     }
 
@@ -52,7 +58,10 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
     private boolean m_disposed = false;
 
-    protected AbstractDatabase(final DatabaseVO databaseVO, final DBValidatorSupplier<V> dbValidatorSupplier) throws SQLException {
+    private final DBConnectionParameters m_connectionParameters;
+
+    protected AbstractDatabase(final DatabaseVO databaseVO, final DBValidatorSupplier<V> dbValidatorSupplier)
+        throws SQLException {
         final DBDriverWrapper driver = databaseVO.getDriver();
         final Properties jdbcProperties = cloneProperties(databaseVO.getJdbcProperties());
         m_dbType = databaseVO.getDbType();
@@ -61,6 +70,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         m_jdbcProperties = jdbcProperties;
         m_janitorConnection = createConnection(driver, getJanitorConnectionUrl(databaseVO), jdbcProperties);
         m_dbValidator = dbValidatorSupplier.createValidator(m_janitorConnection);
+        m_connectionParameters = new DBConnectionParameters(m_url, getUrl(), getPassword());
     }
 
     protected abstract void cleanDatabase(Connection connection) throws SQLException;
@@ -103,7 +113,8 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
     @Override
     public synchronized Connection connect() throws SQLException {
         checkDisposed();
-        final Connection connection = DBLoggerHelper.wrapToConnectionSpy(createConnection(m_driver, m_url, m_jdbcProperties));
+        final Connection connection = new LoggedConnection(createConnection(m_driver, m_url, m_jdbcProperties),
+            m_connectionParameters, JDBC_LOGGER);
         m_openConnections.add(connection);
         return connection;
     }
@@ -160,7 +171,8 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
          * @param jdbcProperties
          * @param initialScript
          */
-        public DatabaseVO(final DBType dbType, final DBDriverWrapper driver, final String url, final Properties jdbcProperties, final String initialScript) {
+        public DatabaseVO(final DBType dbType, final DBDriverWrapper driver, final String url,
+            final Properties jdbcProperties, final String initialScript) {
             m_dbType = dbType;
             m_driver = driver;
             m_url = url;

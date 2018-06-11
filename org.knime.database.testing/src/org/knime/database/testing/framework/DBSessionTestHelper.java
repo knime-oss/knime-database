@@ -18,13 +18,16 @@
 
 package org.knime.database.testing.framework;
 
+import static java.lang.Boolean.TRUE;
+
 import java.io.Serializable;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
 import org.knime.database.DBType;
 import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverWrapper;
@@ -69,6 +72,12 @@ public final class DBSessionTestHelper {
         }
     }
 
+    private static final Map<String, Serializable> SESSION_ATTRIBUTES = new HashMap<>();
+    static {
+        SESSION_ATTRIBUTES.put(DBConnectionManager.ATTRIBUTE_JDBC_LOGGER_ENABLED.getId(), TRUE);
+        SESSION_ATTRIBUTES.put(DBConnectionManager.ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS.getId(), TRUE);
+    }
+
     private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();
 
     private DBSessionTestHelper() {
@@ -77,7 +86,7 @@ public final class DBSessionTestHelper {
 
     @SuppressWarnings("javadoc")
     public static CloseableDBSession createDBSession(final Database<?> database) throws Exception {
-        return createDBSession(database, Collections.emptyMap());
+        return createDBSession(database, SESSION_ATTRIBUTES);
     }
 
     @SuppressWarnings("javadoc")

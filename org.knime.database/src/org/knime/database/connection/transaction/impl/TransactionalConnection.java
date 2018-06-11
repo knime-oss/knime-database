@@ -80,7 +80,9 @@ public class TransactionalConnection implements TransactionConnection {
     private Connection m_connection;
 
     /**
-     * @param connection
+     * Constructs a {@link TransactionalConnection}.
+     *
+     * @param connection the connection to be wrapped by the the Transactional one.
      */
     public TransactionalConnection(final Connection connection) {
         m_connection = connection;

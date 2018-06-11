@@ -44,26 +44,54 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 17, 2017 (viktor): created
+ *   May 09, 2018 (Viktor_Buria): created
  */
-package org.knime.database.util.logger;
+package org.knime.database.connection.impl.logged;
 
-import java.sql.Connection;
+import java.sql.Array;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Objects;
 
-import net.sf.log4jdbc.ConnectionSpy;
+import org.knime.database.connection.impl.AbstractResultSetWrapper;
 
 /**
+ * {@link ResultSet} wrapper that add logger for JDBC operations.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
-public final class DBLoggerHelper {
+public class LoggedResultSet extends AbstractResultSetWrapper {
 
-    private DBLoggerHelper() {
-        throw new UnsupportedOperationException();
+    private static Statement requireMonitoredStatement(final Statement statement) {
+        if (statement != null && !(statement instanceof LoggedStatement)
+            && !(statement instanceof LoggedPreparedStatement) && !(statement instanceof LoggedCallableStatement)) {
+            throw new IllegalArgumentException("statement must be a monitored statement");
+        }
+        return statement;
     }
 
-    public static Connection wrapToConnectionSpy(final Connection connection) {
-        return connection instanceof ConnectionSpy ? connection : new ConnectionSpy(connection);
+    private final LoggedConnection m_connection;
+
+    /**
+     * Constructs a {@link LoggedResultSet}.
+     *
+     * @param connection the {@link LoggedConnection} object that indirectly or directly produces the result set.
+     * @param statement the {@link Statement} object that produces the result set. May be {@code null}.
+     * @param resultSet the {@link ResultSet} object to wrap.
+     * @throws IllegalArgumentException if {@code statement} is not {@code null} and not an instance of either
+     *             {@link LoggedConnection}, {@link LoggedPreparedStatement}, or {@link LoggedCallableStatement}.
+     */
+    public LoggedResultSet(final LoggedConnection connection, final Statement statement, final ResultSet resultSet) {
+        super(requireMonitoredStatement(statement), resultSet);
+        m_connection = Objects.requireNonNull(connection, "connection");
+    }
+
+    // Abstract
+
+    @Override
+    protected Array wrap(final Array array) throws SQLException {
+        return m_connection.wrap(array);
     }
 
 }

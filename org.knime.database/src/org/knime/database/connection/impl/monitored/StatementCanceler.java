@@ -150,6 +150,14 @@ public class StatementCanceler implements AutoCloseable {
 
     private final Future<?> m_future;
 
+    /**
+     * Constructs a {link StatementCanceler}.
+     *
+     * @param statement the SQL {@link Statement}.
+     * @param monitor the {@link ExecutionMonitor}.
+     * @param pollingPeriod the time interval in milliseconds that defines, how frequently to check the cancellation
+     *            state.
+     */
     StatementCanceler(final Statement statement, final ExecutionMonitor monitor, final int pollingPeriod) {
         m_canceler = new Canceler(statement, monitor, pollingPeriod);
         m_future = STATEMENT_CANCELER_EXECUTOR.submit(m_canceler);

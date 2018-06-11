@@ -64,7 +64,10 @@ import org.knime.database.attribute.AttributeGroup;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.impl.logged.LoggedConnection;
 import org.knime.database.connection.impl.monitored.MonitoredConnection;
+import org.knime.database.connection.logger.JDBCLogger;
+import org.knime.database.connection.logger.JDBCLoggerConfig;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.util.closeable.AutoSetContextClassLoader;
 
@@ -87,6 +90,16 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
      * Attribute that contains the connection pool size.
      */
     public static final Attribute<Integer> ATTRIBUTE_POOL_SIZE;
+
+    /**
+     * Attribute that enables or disables logger for JDBC operations.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_JDBC_LOGGER_ENABLED;
+
+    /**
+     * Attribute that enables or disables ERROR logging for JDBC operations.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS;
 
     /**
      * Attribute that indicates to attempt canceling JDBC statements upon node execution cancellation.
@@ -133,6 +146,13 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
         ATTRIBUTE_POOL_SIZE = builder.add(Accessibility.EDITABLE, "knime.db.connection.pool_size", DEFAULT_POOL_SIZE,
             "Connection pool size", "The size of the connection pool.<p><strong>Valid range:</strong> [1,)</p>",
             poolSize -> poolSize > 0);
+        // JDBC logger
+        ATTRIBUTE_JDBC_LOGGER_ENABLED =
+            builder.setGroup(new AttributeGroup("knime.db.connection.logger", "JDBC logger")).add(
+                Accessibility.EDITABLE, "knime.db.connection.logger.enabled", false, "Enable",
+                "Enables or disables logger for JDBC operrations.");
+        ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS = builder.add(Accessibility.HIDDEN, "knime.db.connection.logger.log.errors",
+            false, "Log errors", "Enables or disables ERROR logging for JDBC operrations.");
         // Statement cancellation
         ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED = builder
             .setGroup(new AttributeGroup("knime.db.connection.statement.cancellation", "JDBC statment cancellation"))
@@ -172,11 +192,6 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
         return ATTRIBUTES;
     }
 
-    private static Connection addLogging(final Connection connection) {
-        // TODO (AP-5942): Placeholder for adding a wrapper that performs logging.
-        return Objects.requireNonNull(connection, "connection");
-    }
-
     private final DBConnectionParameters m_connectionParameters;
 
     private final AttributeValueRepository m_attributeValues;
@@ -185,6 +200,8 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
 
     private final DataSource m_dataSource;
 
+    private final JDBCLogger m_jdbcLogger;
+
     /**
      * Constructs a {@link DBConnectionManager} object.
      *
@@ -192,7 +209,7 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
      *            parameters.
      * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
      *            values}.
-     * @param driverWrapper
+     * @param driverWrapper the wrapper class that associates driver information with the driver class.
      */
     public DBConnectionManager(final DBConnectionParameters connectionParameters,
         final AttributeValueRepository attributeValues, final DBDriverWrapper driverWrapper) {
@@ -204,6 +221,7 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
             final PoolProperties properties = createPoolProperties();
             m_dataSource = new DataSource(properties);
         }
+        m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(m_attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
     }
 
     private PoolProperties createPoolProperties() {
@@ -283,6 +301,14 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
                 throw error;
             }
         }
+    }
+
+    private Connection addLogging(final Connection connection) {
+        if (!m_attributeValues.get(ATTRIBUTE_JDBC_LOGGER_ENABLED)) {
+            // Do not wrap the connection if JDBC logger is not enabled.
+            return connection;
+        }
+        return new LoggedConnection(connection, m_connectionParameters, m_jdbcLogger);
     }
 
 }

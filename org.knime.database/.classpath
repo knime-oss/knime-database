@@ -4,7 +4,6 @@
 	<classpathentry exported="true" kind="lib" path="lib/tomcatJDBC/tomcat-jdbc-9.0.2.jar" sourcepath="lib/tomcatJDBC/tomcat-jdbc-9.0.2-sources.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/tomcatJDBC/tomcat-juli-9.0.2.jar" sourcepath="lib/tomcatJDBC/tomcat-juli-9.0.2-sources.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/schemacrawler/schemacrawler-14.16.01.jar"/>
-	<classpathentry exported="true" kind="lib" path="lib/log4jdbc/log4jdbc4-1.2.jar"/>
 	<classpathentry kind="con" path="org.eclipse.pde.core.requiredPlugins"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-1.8"/>
 	<classpathentry kind="output" path="bin"/>

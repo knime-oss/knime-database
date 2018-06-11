@@ -204,7 +204,7 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
 
         final String location = config.getString(KEY_DB_LOCATION);
         if (DBLocationType.findOrElseNone(location) == DBLocationType.NONE) {
-            throw new InvalidSettingsException("Database location" + location + "cannot be found.");
+            throw new InvalidSettingsException("Database location " + location + " cannot be found.");
         }
         config.getString(KEY_DB_PATH);
         config.getString(KEY_IN_MEMORY_DATABASE_NAME);

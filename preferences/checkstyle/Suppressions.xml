@@ -2,7 +2,6 @@
 <!DOCTYPE suppressions PUBLIC "-//Puppy Crawl//DTD Suppressions 1.0//EN" "http://www.puppycrawl.com/dtds/suppressions_1_0.dtd">
 <suppressions>    
     <suppress checks=".*" files=".+\.(?:png|svg)$"/>
-    <suppress checks=".*" files="src[\\/]net[\\/]sf[\\/]log4jdbc[\\/].*"/>
 
     <suppress checks="ParameterNumber" files="[\\/]DefaultDBAgent\.java$"/>
 
@@ -23,7 +22,6 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]metadata[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]ddl[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]writer[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]connection[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]datatype[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/]groupby[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/]pivot[\\/].+\.java$"/>

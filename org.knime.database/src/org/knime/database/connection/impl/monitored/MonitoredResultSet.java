@@ -76,7 +76,7 @@ public class MonitoredResultSet extends AbstractResultSetWrapper {
     private final MonitoredConnection m_connection;
 
     /**
-     * Constructs a {@link MonitoredConnection}.
+     * Constructs a {@link MonitoredResultSet}.
      *
      * @param connection the {@link MonitoredConnection} object that indirectly or directly produces the result set.
      * @param statement the {@link Statement} object that produces the result set. May be {@code null}.

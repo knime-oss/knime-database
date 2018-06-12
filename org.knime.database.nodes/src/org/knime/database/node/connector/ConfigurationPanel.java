@@ -72,7 +72,6 @@ import javax.swing.SwingConstants;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.node.component.SingleItemAsTextComboBox;
 import org.knime.database.node.connector.domain.DBDialectUI;
 import org.knime.database.node.connector.domain.DBDriverUI;
 import org.knime.database.node.connector.domain.DBTypeUI;
@@ -112,9 +111,9 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
 
     private final JComboBox<DBTypeUI> m_dbType = new JComboBox<>();
 
-    private final SingleItemAsTextComboBox<DBDialectUI> m_dialect = new SingleItemAsTextComboBox<>();
+    private final JComboBox<DBDialectUI> m_dialect = new JComboBox<>();
 
-    private final SingleItemAsTextComboBox<DBDriverUI> m_driver = new SingleItemAsTextComboBox<>();
+    private final JComboBox<DBDriverUI> m_driver = new JComboBox<>();
 
     /**
      * Constructs a database {@linkplain ConfigurationPanel configuration panel}.
@@ -164,7 +163,7 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
      * @return the current {@linkplain DBDialectUI database dialect}
      */
     public DBDialectUI getDialect() {
-        return m_dialect.getSelectedItem();
+        return (DBDialectUI)m_dialect.getSelectedItem();
     }
 
     /**
@@ -173,7 +172,7 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
      * @return the current {@linkplain DBDriverUI database driver}
      */
     public DBDriverUI getDriver() {
-        return m_driver.getSelectedItem();
+        return (DBDriverUI)m_driver.getSelectedItem();
     }
 
     private void initializePanel(final String title) {
@@ -210,7 +209,7 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
         m_gbc.ipadx = 10;
         m_gbc.weightx = 1;
         m_gbc.fill = GridBagConstraints.NONE;
-        add(m_dialect.getComponentPanel(), m_gbc);
+        add(m_dialect, m_gbc);
         // line: Driver Name
         final JLabel driverLabel = new JLabel("Driver Name:", SwingConstants.LEFT);
         m_gbc.gridy++;
@@ -226,7 +225,7 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
         m_gbc.weightx = 1;
         m_gbc.insets = INSETS_FIELD;
         m_gbc.fill = GridBagConstraints.HORIZONTAL;
-        add(m_driver.getComponentPanel(), m_gbc);
+        add(m_driver, m_gbc);
 
         m_driver.setRenderer(new DriverComboBoxToolTipRenderer());
     }
@@ -267,7 +266,7 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
         });
 
         addDriverActionListener(event -> {
-            final DBDriverUI driverUI = m_driver.getSelectedItem();
+            final DBDriverUI driverUI = (DBDriverUI)m_driver.getSelectedItem();
             m_driver.setToolTipText(driverUI.getToolTip());
         });
     }
@@ -287,7 +286,7 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
     private void refreshDrivers() {
         final DBDriverUI[] drivers = m_availableDriversFunction.apply(getDBType());
         m_driver.setModel(new DefaultComboBoxModel<>(drivers));
-        m_driver.selectFirstItem();
+        SwingHelper.selectFirstItem(m_driver);
     }
 
     //********************** Save / Load Settings **********************
@@ -339,13 +338,14 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
                 if (m_dbType.getModel().getSize() == 0) {
                     throw new NotConfigurableException(DATABASE_TYPES_NOT_AVAILABLE);
                 }
-                m_dbType.setSelectedIndex(0);
+                SwingHelper.selectFirstItem(m_dbType);
             }
         }
 
         // SQL Dialects
         final String dialectName = settings.getDialect();
-        final Optional<DBDialectUI> dialect = m_dialect.findItem(item -> item.getName().equals(dialectName));
+        final Optional<DBDialectUI> dialect =
+            findComboBoxModelItem(m_dialect.getModel(), item -> item.getName().equals(dialectName));
         if (dialect.isPresent()) {
             m_dialect.setSelectedItem(dialect.get());
         } else {
@@ -354,11 +354,12 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
 
         // Drivers
         final String driverName = settings.getDriver();
-        final Optional<DBDriverUI> driver = m_driver.findItem(item -> item.getName().equals(driverName));
+        final Optional<DBDriverUI> driver =
+            findComboBoxModelItem(m_driver.getModel(), item -> item.getName().equals(driverName));
         if (driver.isPresent()) {
             m_driver.setSelectedItem(driver.get());
         } else {
-            m_driver.selectFirstItem();
+            SwingHelper.selectFirstItem(m_driver);
         }
     }
 

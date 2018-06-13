@@ -90,6 +90,8 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
 
     private static final String DATABASE_TYPES_NOT_AVAILABLE = "Database types are not available.";
 
+    private static final String MESSAGE_SELECT_DATABASE_TYPE = "Please select a database type.";
+
     private static final String MESSAGE_SELECT_DATABASE_DIALECT = "Please select a database dialect.";
 
     private static final String MESSAGE_SELECT_DRIVER_NAME = "Please select a driver name.";
@@ -298,7 +300,11 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
      * @throws InvalidSettingsException if settings are invalid
      */
     public void saveSettingsTo(final S settings) throws InvalidSettingsException {
-        settings.setDBType(getDBType().getId());
+        final DBTypeUI dbType = getDBType();
+        if (dbType == null) {
+            throw new InvalidSettingsException(MESSAGE_SELECT_DATABASE_TYPE);
+        }
+        settings.setDBType(dbType.getId());
 
         final DBDialectUI dialect = getDialect();
         if (dialect == null) {

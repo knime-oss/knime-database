@@ -49,10 +49,8 @@
 package org.knime.database.node.connector.file;
 
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_PANEL;
-import static org.knime.database.node.util.SwingHelper.actionListener;
 
 import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 
 import javax.swing.JPanel;
 
@@ -65,9 +63,6 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.node.connector.AbstractDBConnectorNodeDialog;
 import org.knime.database.node.connector.ConfigurationPanel;
-import org.knime.database.node.connector.domain.DBDialectUI;
-import org.knime.database.node.connector.domain.DBDriverUI;
-import org.knime.database.node.connector.domain.DBTypeUI;
 
 /**
  * An abstract node dialog to change the <em>file-based database connector node</em> {@linkplain FileDBConnectorSettings
@@ -78,8 +73,6 @@ import org.knime.database.node.connector.domain.DBTypeUI;
  */
 public abstract class FileDBConnectorNodeDialog<S extends FileDBConnectorSettings>
     extends AbstractDBConnectorNodeDialog<S> {
-
-    private final ConfigurationPanel<S> m_configurationPanel;
 
     private final DatabaseFileLocationPanel<S> m_locationPanel;
 
@@ -92,59 +85,40 @@ public abstract class FileDBConnectorNodeDialog<S extends FileDBConnectorSetting
      */
     protected FileDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
         final DatabaseFileLocationPanel<S> locationPanel) {
-        super(settings);
-
-        m_configurationPanel = configurationPanel;
-        m_configurationPanel.addDialectActionListener(actionListener(this::updateDialectAttributesBinding));
-        m_configurationPanel.addDriverActionListener(actionListener(this::updateDriverAttributesBinding));
+        super(settings, configurationPanel);
 
         m_locationPanel = locationPanel;
         final String[] pathModelKey = new String[]{getSettings().getConfigName(), FileDBConnectorSettings.KEY_DB_PATH};
         final FlowVariableModel pathModel = createFlowVariableModel(pathModelKey, FlowVariable.Type.STRING);
         m_locationPanel.initialize(pathModel);
 
-        initialize();
+        initializeConnectionSettingsPanel();
     }
 
-    @Override
-    protected DBTypeUI getDBType() {
-        return m_configurationPanel.getDBType();
-    }
+    //********************** Connection Settings Tab **********************
 
-    @Override
-    protected DBDialectUI getDialect() {
-        return m_configurationPanel.getDialect();
-    }
-
-    @Override
-    protected DBDriverUI getDriver() {
-        return m_configurationPanel.getDriver();
-    }
-
-    @Override
-    protected JPanel createConnectionSettingsTab() {
-        final JPanel panel = new JPanel(new GridBagLayout());
+    /**
+     * Initializes the panel of the <em>Connection Settings</em> tab.
+     */
+    protected void initializeConnectionSettingsPanel() {
+        final JPanel panel = getConnectionSettingsPanel();
         final GridBagConstraints gbc = new GridBagConstraints();
         // connection
         gbc.gridy = 0;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = INSETS_PANEL;
-        panel.add(m_configurationPanel, gbc);
+        panel.add(getConfigurationPanel(), gbc);
         // location
         gbc.gridy++;
         gbc.anchor = GridBagConstraints.LINE_START;
-        //gbc.fill = GridBagConstraints.NONE;
         panel.add(m_locationPanel, gbc);
-
-        return panel;
     }
 
     //********************** Save / Load Settings **********************
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        m_configurationPanel.saveSettingsTo(getSettings());
         m_locationPanel.saveSettingsTo(getSettings());
 
         super.saveSettingsTo(settings);
@@ -155,7 +129,6 @@ public abstract class FileDBConnectorNodeDialog<S extends FileDBConnectorSetting
         throws NotConfigurableException {
         super.loadSettingsFrom(settings, specs);
 
-        m_configurationPanel.loadSettingsFrom(getSettings(), specs);
         m_locationPanel.loadSettingsFrom(getSettings(), specs);
     }
 

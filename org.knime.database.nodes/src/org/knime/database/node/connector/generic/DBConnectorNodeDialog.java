@@ -49,10 +49,8 @@
 package org.knime.database.node.connector.generic;
 
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_PANEL;
-import static org.knime.database.node.util.SwingHelper.actionListener;
 
 import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 
 import javax.swing.JPanel;
 
@@ -65,9 +63,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.node.connector.AbstractDBConnectorNodeDialog;
-import org.knime.database.node.connector.domain.DBDialectUI;
-import org.knime.database.node.connector.domain.DBDriverUI;
-import org.knime.database.node.connector.domain.DBTypeUI;
 
 /**
  * A node dialog to change the <em>generic database connector node</em>.
@@ -75,8 +70,6 @@ import org.knime.database.node.connector.domain.DBTypeUI;
  * @author Viktor Buria
  */
 class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSettings> {
-
-    private final ConnectionPanel m_connectionPanel;
 
     private final SettingsModelAuthentication m_modelAuthentication = getSettings().getAuthenticationModel();
 
@@ -88,59 +81,36 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
      * Constructs a {@link DBConnectorNodeDialog} object.
      */
     DBConnectorNodeDialog() {
-        super(new DBConnectorSettings());
+        super(new DBConnectorSettings(), new ConnectionPanel());
 
-        m_connectionPanel = new ConnectionPanel();
-
-        m_connectionPanel.addDBTypeActionListener(actionListener(this::updateAgentAttributesBinding));
-        m_connectionPanel.addDialectActionListener(actionListener(this::updateDialectAttributesBinding));
-        m_connectionPanel.addDriverActionListener(actionListener(this::updateDriverAttributesBinding));
-
-        initialize();
-    }
-
-    @Override
-    protected DBTypeUI getDBType() {
-        return m_connectionPanel.getDBType();
-    }
-
-    @Override
-    protected DBDialectUI getDialect() {
-        return m_connectionPanel.getDialect();
-    }
-
-    @Override
-    protected DBDriverUI getDriver() {
-        return m_connectionPanel.getDriver();
+        initializeConnectionSettingsPanel();
     }
 
     //********************** Connection Settings Tab **********************
 
-    @Override
-    protected JPanel createConnectionSettingsTab() {
-        final JPanel panel = new JPanel(new GridBagLayout());
+    /**
+     * Initializes the panel of the <em>Connection Settings</em> tab.
+     */
+    protected void initializeConnectionSettingsPanel() {
+        final JPanel panel = getConnectionSettingsPanel();
         final GridBagConstraints gbc = new GridBagConstraints();
-        // first line
+        // connection
         gbc.gridy = 0;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = INSETS_PANEL;
-        panel.add(m_connectionPanel, gbc);
-        // second line
+        panel.add(getConfigurationPanel(), gbc);
+        // authentication
         gbc.gridy++;
         gbc.anchor = GridBagConstraints.LINE_START;
         gbc.fill = GridBagConstraints.NONE;
         panel.add(m_componentAuthentication.getComponentPanel(), gbc);
-
-        return panel;
     }
 
     //********************** Save / Load Settings **********************
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        m_connectionPanel.saveSettingsTo(getSettings());
-
         m_componentAuthentication.saveSettingsTo(settings);
 
         super.saveSettingsTo(settings);
@@ -150,8 +120,6 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         super.loadSettingsFrom(settings, specs);
-
-        m_connectionPanel.loadSettingsFrom(getSettings(), specs);
 
         m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
     }

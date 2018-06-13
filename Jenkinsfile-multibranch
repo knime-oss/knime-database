@@ -1,8 +1,9 @@
 node {
+
+    def BUILD_FAILURE_EMAILS = env.KNIME_BUILD_FAILURE_EMAILS
+
     try {
         def mvnHome
-
-        def BUILD_FAILURE_EMAILS = env.KNIME_BUILD_FAILURE_EMAILS
         
         def IN_MEMORY_ONLY = env.KNIME_IN_MEMORY_ONLY ?: "false"
         def DB2_ENABLE = env.KNIME_DB2_ENABLE ?: 'true'

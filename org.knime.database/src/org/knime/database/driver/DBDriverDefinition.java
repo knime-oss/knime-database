@@ -70,18 +70,18 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
      * @author Noemi Balassa
      */
     public enum Origin {
-        /**
-         * The {@link DBDriverWrapper} originates from node configuration (or test case).
-         */
-        CONFIG,
-        /**
-         * The {@link DBDriverWrapper} originates from an extension.
-         */
-        EXTENSION,
-        /**
-         * The {@link DBDriverWrapper} originates from user preferences.
-         */
-        USER
+            /**
+             * The {@link DBDriverWrapper} originates from node configuration (or test case).
+             */
+            CONFIG,
+            /**
+             * The {@link DBDriverWrapper} originates from an extension.
+             */
+            EXTENSION,
+            /**
+             * The {@link DBDriverWrapper} originates from user preferences.
+             */
+            USER
     }
 
     /**
@@ -230,6 +230,11 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
      * <p>
      * Very similar to {@link #equals(Object)}, but only those fields are required to be equal that are listed as
      * {@link Field} arguments.
+     * </p>
+     * <p>
+     * <strong>Warning!</strong> The method is used extensively by the driver registry and session, changes may cause
+     * severe errors.
+     * </p>
      *
      * @param object the object to test.
      * @param field a mandatory field to be chosen as the basis of the comparison.
@@ -247,8 +252,9 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
         }
         final DBDriverDefinition other = (DBDriverDefinition)object;
         final Set<Field> fieldSet = EnumSet.of(Objects.requireNonNull(field, "field"), fields);
-        return (!fieldSet.contains(Field.DB_TYPE)
-            || (m_dbType == null ? other.m_dbType == null : m_dbType.equals(other.m_dbType)))
+        return (!fieldSet.contains(Field.DB_TYPE) || (m_dbType == null ? other.m_dbType == null
+            // ATTENTION! Do not remove DBType.DEFAULT.equals(m_dbType).
+            : DBType.DEFAULT.equals(m_dbType) || m_dbType.equals(other.m_dbType)))
             && (!fieldSet.contains(Field.DRIVER_CLASS)
                 || (m_driverClass == null ? other.m_driverClass == null : m_driverClass.equals(other.m_driverClass)))
             && (!fieldSet.contains(Field.NAME) || (m_name == null ? other.m_name == null : m_name.equals(other.m_name)))
@@ -258,7 +264,7 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
 
     @Override
     public String toString() {
-        return "[name=" + m_name + ", version=" + m_version + ", driverClass=" + m_driverClass
-            + ", dbType=" + m_dbType + ", description=" + m_description + ", origin=" + m_origin + "]";
+        return "[name=" + m_name + ", version=" + m_version + ", driverClass=" + m_driverClass + ", dbType=" + m_dbType
+            + ", description=" + m_description + ", origin=" + m_origin + "]";
     }
 }

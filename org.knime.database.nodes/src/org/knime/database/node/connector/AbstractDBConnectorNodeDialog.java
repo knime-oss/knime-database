@@ -48,6 +48,9 @@
  */
 package org.knime.database.node.connector;
 
+import static org.knime.database.node.util.SwingHelper.actionListener;
+
+import java.awt.GridBagLayout;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -63,12 +66,10 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.DBType;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.impl.DBConnectionManager;
-import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.component.attribute.AttributeCollectionBinding;
@@ -80,13 +81,8 @@ import org.knime.database.node.connector.domain.DBTypeUI;
 
 /**
  * Abstract class for database connector nodes to extend.
- * <p>
- * <strong>IMPORTANT!</strong><br>
- * You must call the {@linkplain AbstractDBConnectorNodeDialog#initialize() initialize()} method to initialize an
- * inherited database connector dialog.
- * </p>
  *
- * @param <S> the type of a session settings object for the inherited database connector node.
+ * @param <S> the type of the dialog settings instance the descendant implementation uses.
  * @author Viktor Buria
  */
 public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings> extends NodeDialogPane {
@@ -107,71 +103,33 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
     private final S m_settings;
 
-    private AttributeTablePanel m_jdbcParametersPanel;
+    private final ConfigurationPanel<S> m_configurationPanel;
 
-    private AttributeTablePanel m_advancedPanel;
+    private final JPanel m_connectionSettingsPanel;
+
+    private final AttributeTablePanel m_jdbcParametersPanel;
+
+    private final AttributeTablePanel m_advancedPanel;
 
     private final DisplayedAttributeRepository m_attributeRepository = new DisplayedAttributeRepository();
 
-    private AttributeCollectionBinding<Map<Class<?>, DBAgentFactory>> m_agentAttributesBinding;
+    private final AttributeCollectionBinding<Map<Class<?>, DBAgentFactory>> m_agentAttributesBinding;
 
-    private AttributeCollectionBinding<DBSQLDialectFactory> m_dialectAttributesBinding;
+    private final AttributeCollectionBinding<DBSQLDialectFactory> m_dialectAttributesBinding;
 
-    private AttributeCollectionBinding<DBDriverWrapper> m_driverAttributesBinding;
+    private final AttributeCollectionBinding<DBDriverWrapper> m_driverAttributesBinding;
 
     /**
      * Constructs a {@link AbstractDBConnectorNodeDialog}.
      *
      * @param settings the dialog settings
+     * @param configurationPanel the UI panel for performing the essential configuration of the database connection.
      */
-    protected AbstractDBConnectorNodeDialog(final S settings) {
+    protected AbstractDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel) {
         m_settings = settings;
-    }
+        m_configurationPanel = configurationPanel;
 
-    /**
-     * Gets the chosen {@linkplain DBType database type}.
-     *
-     * @return the {@link DBTypeUI} representation of a {@linkplain DBType database type}.
-     */
-    protected abstract DBTypeUI getDBType();
-
-    /**
-     * Gets the chosen {@linkplain DBSQLDialect database dialect}.
-     *
-     * @return the {@link DBDialectUI} representation of a {@linkplain DBSQLDialect database dialect}.
-     */
-    protected abstract DBDialectUI getDialect();
-
-    /**
-     * Gets the chosen {@linkplain DBDriverWrapper driver}.
-     *
-     * @return the {@link DBDriverUI} representation of a {@linkplain DBDriverWrapper driver}.
-     */
-    protected abstract DBDriverUI getDriver();
-
-    /**
-     * Creates the panel for the connection settings tab.
-     *
-     * @return the connection settings panel for a dialog.
-     */
-    protected abstract JPanel createConnectionSettingsTab();
-
-    /**
-     * Gets the session settings of this database connector node.
-     *
-     * @return a subclass of the {@link DBSessionSettings}.
-     */
-    protected S getSettings() {
-        return m_settings;
-    }
-
-    /**
-     * Initializes a connector dialog node.
-     *
-     * This method must be called explicitly by any database connector dialog.
-     */
-    protected void initialize() {
-
+        // Create attribute bindings.
         m_agentAttributesBinding = m_attributeRepository.bind(this::getAgentFactories,
             factories -> factories == null ? null
                 : factories.entrySet().stream().map(entry -> entry.getValue().getAttributes(entry.getKey()))
@@ -183,7 +141,14 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         m_driverAttributesBinding = m_attributeRepository.bind(this::getSelectedDriver,
             driver -> driver == null ? null : Collections.singleton(driver.getAttributes()));
 
-        addTab(TAB_CONNECTION_SETTINGS, createConnectionSettingsTab());
+        // Add action listeners to the configuration panel.
+        m_configurationPanel.addDBTypeActionListener(actionListener(m_agentAttributesBinding::update));
+        m_configurationPanel.addDialectActionListener(actionListener(m_dialectAttributesBinding::update));
+        m_configurationPanel.addDriverActionListener(actionListener(m_driverAttributesBinding::update));
+
+        // Add dialog tabs.
+        m_connectionSettingsPanel = new JPanel(new GridBagLayout());
+        addTab(TAB_CONNECTION_SETTINGS, m_connectionSettingsPanel);
 
         m_jdbcParametersPanel = createJdbcParametersPanel();
         addTab(TAB_JDBC_PARAMETERS, m_jdbcParametersPanel);
@@ -192,40 +157,50 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         addTab(TAB_ADVANCED, m_advancedPanel);
     }
 
+    /**
+     * Gets the session settings of this database connector node.
+     *
+     * @return a subclass of the {@link DBSessionSettings}.
+     */
+    protected S getSettings() {
+        return m_settings;
+    }
+
+    //********************** Attribute Bindings **********************
+
     private Map<Class<?>, DBAgentFactory> getAgentFactories() {
-        final DBTypeUI dbTypeUI = getDBType();
+        final DBTypeUI dbTypeUI = m_configurationPanel.getDBType();
         return dbTypeUI == null ? null : DBAgentRegistry.getInstance().getFactories(dbTypeUI.getDbType());
     }
 
     private DBSQLDialectFactory getSelectedDialect() {
-        final DBDialectUI dialectUI = getDialect();
+        final DBDialectUI dialectUI = m_configurationPanel.getDialect();
         return dialectUI == null ? null : dialectUI.getDialectFactory();
     }
 
     private DBDriverWrapper getSelectedDriver() {
-        final DBDriverUI driverUI = getDriver();
+        final DBDriverUI driverUI = m_configurationPanel.getDriver();
         return driverUI == null ? null : driverUI.getDriver();
     }
 
+    //********************** Connection Settings Tab **********************
+
     /**
-     * Updates the agent attributes binding.
+     * Gets the database configuration panel.
+     *
+     * @return the current {@link ConfigurationPanel}
      */
-    protected void updateAgentAttributesBinding() {
-        m_agentAttributesBinding.update();
+    protected ConfigurationPanel<S> getConfigurationPanel() {
+        return m_configurationPanel;
     }
 
     /**
-     * Updates the dialect attributes binding.
+     * Gets the panel of the <em>Connection Settings</em> tab.
+     *
+     * @return the connection settings {@linkplain JPanel panel} for a dialog.
      */
-    protected void updateDialectAttributesBinding() {
-        m_dialectAttributesBinding.update();
-    }
-
-    /**
-     * Updates the driver attributes binding.
-     */
-    protected void updateDriverAttributesBinding() {
-        m_driverAttributesBinding.update();
+    protected JPanel getConnectionSettingsPanel() {
+        return m_connectionSettingsPanel;
     }
 
     //********************** JDBC Parameters Tab **********************
@@ -245,15 +220,7 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-
-        final DBTypeUI dbTypeUI = getDBType();
-        m_settings.setDBType(dbTypeUI != null ? dbTypeUI.getId() : null);
-
-        final DBDialectUI dialectUI = getDialect();
-        m_settings.setDialect(dialectUI != null ? dialectUI.getName() : null);
-
-        final DBDriverUI driverUI = getDriver();
-        m_settings.setDriver(driverUI != null ? driverUI.getName() : null);
+        m_configurationPanel.saveSettingsTo(m_settings);
 
         // Non-short-circuiting.
         if (!m_jdbcParametersPanel.stopTableCellEditing() | !m_advancedPanel.stopTableCellEditing()) {
@@ -272,6 +239,8 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         throws NotConfigurableException {
         try {
             m_settings.loadValidatedSettingsFrom(settings);
+
+            m_configurationPanel.loadSettingsFrom(getSettings(), specs);
 
             // Attributes
             m_attributeRepository.refreshBindings();

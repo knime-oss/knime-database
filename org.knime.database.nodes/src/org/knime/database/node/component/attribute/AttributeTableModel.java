@@ -186,51 +186,37 @@ public class AttributeTableModel extends AbstractTableModel {
         return m_rows.get(row).getValueType(column);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getRowCount() {
         return m_rowCount;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getColumnCount() {
         return COLUMN_COUNT;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName(final int column) {
         return COLUMN_HEADER_NAMES.get(column);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Object getValueAt(final int rowIndex, final int columnIndex) {
         return m_rows.get(rowIndex).getValueAt(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setValueAt(final Object value, final int rowIndex, final int columnIndex) {
         if (columnIndex == 1) {
             m_rows.get(rowIndex).setValueAt(value, columnIndex);
+            // Label
+            fireTableCellUpdated(rowIndex, 0);
+            // Value
+            fireTableCellUpdated(rowIndex, 1);
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCellEditable(final int rowIndex, final int columnIndex) {
         return m_rows.get(rowIndex).isEditable(columnIndex);

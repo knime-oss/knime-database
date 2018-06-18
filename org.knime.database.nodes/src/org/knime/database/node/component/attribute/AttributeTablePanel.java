@@ -76,6 +76,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.JTableHeader;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.attribute.Attribute;
@@ -182,7 +183,9 @@ public class AttributeTablePanel extends JPanel {
             m_attributeTables.add(table);
             final JPanel panel = new PreferredHeightPanel(new BorderLayout());
             panel.setBorder(border);
-            panel.add(table.getTableHeader(), BorderLayout.NORTH);
+            final JTableHeader header = table.getTableHeader();
+            header.setReorderingAllowed(false);
+            panel.add(header, BorderLayout.NORTH);
             panel.add(table, BorderLayout.CENTER);
             return panel;
         }

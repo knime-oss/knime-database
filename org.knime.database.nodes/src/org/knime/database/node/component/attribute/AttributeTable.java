@@ -128,7 +128,6 @@ public class AttributeTable extends JTable {
         private static final Border BORDER_NO_FOCUS = new EmptyBorder(1, 1, 1, 1);
 
         BooleanAttributeRenderer() {
-            super();
             setHorizontalAlignment(SwingConstants.CENTER);
             setBorderPainted(true);
         }
@@ -143,7 +142,7 @@ public class AttributeTable extends JTable {
             final boolean hasFocus, final int row, final int column) {
             if (selected) {
                 setForeground(table.getSelectionForeground());
-                super.setBackground(table.getSelectionBackground());
+                setBackground(table.getSelectionBackground());
             } else {
                 setForeground(table.getForeground());
                 setBackground(table.getBackground());
@@ -240,28 +239,18 @@ public class AttributeTable extends JTable {
         defaultRenderersByColumnClass.put(Number.class, LAZY_NUMBER_ATTRIBUTE_RENDERER);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public TableCellEditor getCellEditor(final int row, final int column) {
         return getDefaultEditor(m_dataModel.getCellClass(row, column));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public TableCellRenderer getCellRenderer(final int row, final int column) {
         return getDefaultRenderer(m_dataModel.getCellClass(row, column));
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @SuppressWarnings("hiding")
     @Override
-    public void setModel(final TableModel dataModel) {
+    public void setModel(@SuppressWarnings("hiding") final TableModel dataModel) {
         if (!(Objects.requireNonNull(dataModel, "dataModel") instanceof AttributeTableModel)) {
             throw new IllegalArgumentException("dataModel must be for attributes.");
         }

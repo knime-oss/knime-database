@@ -36,7 +36,6 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
@@ -53,7 +52,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla
  */
-@SuppressWarnings({"javadoc", "unchecked"})
+@SuppressWarnings("javadoc")
 public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends AbstractParametrizedDBTest {
 
     private static final int BATCH_SIZE = 1;
@@ -89,10 +88,10 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
 
             final DataTableFromCSV dataTableFromCSV =
                 createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insertWithPrimaryKeyDuplication.csv");
-            final DefaultRowInput rowInput =
-                new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            final InputData inputData = dataTableFromCSV.getInputDataForWriter();
+            final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
             final InsertParameters insertParameters =
-                new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[]{"userid", "username"});
+                new InsertParameters(uiParameters, inputData, new String[]{"userid", "username"});
 
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
@@ -123,10 +122,11 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
 
             final DataTableFromCSV dataTableFromCSV =
                 createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insertInvalidColumn.csv");
-            final DefaultRowInput rowInput =
-                new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            final InputData inputData = dataTableFromCSV.getInputDataForWriter();
+            final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
+
             final InsertParameters insertParameters =
-                new InsertParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput, new String[]{"userid", "asd", "username"});
+                new InsertParameters(uiParameters, inputData, new String[]{"userid", "asd", "username"});
 
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
@@ -157,12 +157,17 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
 
             final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
             final DataTableSpec dataTableSpec = dataTableFromCSV.getDataTableSpec();
+
+            final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
+
             Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
             Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0), dataRowList.get(1))
                 .thenThrow(InterruptedException.class);
 
+            final InputData inputData = new InputData(m_rowInput, -1L);
+
             final DeleteParameters deleteParameters =
-                new DeleteParameters(BATCH_SIZE, FAIL_ON_ERROR, m_rowInput, new String[]{"userid", "username"});
+                new DeleteParameters(uiParameters, inputData, new String[]{"userid", "username"});
             // when
             try {
                 dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -190,14 +195,14 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
 
             final DataTableFromCSV dataTableFromCSV =
                 createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "update.csv");
-            final DefaultRowInput rowInput =
-                new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            final InputData inputData = dataTableFromCSV.getInputDataForWriter();
+            final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
 
             Mockito.doAnswer(canceledExecutionExceptionAfterASpecifiedNumberOfCalls(calledOnCurrentThread(), 2))
                 .when(m_executionMonitor).checkCanceled();
 
-            final UpdateParameters updateParameters = new UpdateParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput,
-                new String[]{"username"}, new String[]{"userid"});
+            final UpdateParameters updateParameters =
+                new UpdateParameters(uiParameters, inputData, new String[]{"username"}, new String[]{"userid"});
 
             // when
             try {
@@ -229,11 +234,11 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
 
             final DataTableFromCSV dataTableFromCSV =
                 createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "mergeUser.csv");
-            final DefaultRowInput rowInput =
-                new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+            final InputData inputData = dataTableFromCSV.getInputDataForWriter();
+            final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
 
-            final MergeParameters mergeParameters = new MergeParameters(BATCH_SIZE, FAIL_ON_ERROR, rowInput,
-                new String[]{"userid"}, new String[]{"username"});
+            final MergeParameters mergeParameters =
+                new MergeParameters(uiParameters, inputData, new String[]{"userid"}, new String[]{"username"});
 
             // when
             dbWriter.merge(m_executionMonitor, table, mergeParameters);

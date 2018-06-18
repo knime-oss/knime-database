@@ -48,47 +48,44 @@
  */
 package org.knime.database.agent.writer;
 
-import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 
 /**
- * Container for all information to merge data into a DB.
+ *Container for all information to merge data in the DB.
  *
- * @author Tobias Koetter, KNIME
+ * @author Mor Kalla
  */
 public class MergeParameters extends UpdateParameters {
 
     /**
-     * Constructor for class MergeParameters.
+     * Constructs a {@link MergeParameters} object with empty converters.
      *
-     * @param batchSize
-     * @param failOnError
-     * @param rowInput
-     * @param setColumns
-     * @param whereColumns
-     * @param listeners
+     * @param uiParameters the {@link UIParameters} object
+     * @param inputData the {@link InputData} object
+     * @param setColumns the set columns for the merge statement
+     * @param whereColumns the where columns for the merge statement
+     * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
-    public MergeParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final String[] setColumns, final String[] whereColumns, final DMLStatusListener... listeners) {
-        super(batchSize, failOnError, rowInput, setColumns, whereColumns, listeners);
+    public MergeParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
+        final String[] whereColumns, final DMLStatusListener... listeners) {
+        super(uiParameters, inputData, setColumns, whereColumns, listeners);
     }
 
     /**
-     * Constructor for class MergeParameters.
+     * Constructs a {@link MergeParameters} object.
      *
-     * @param batchSize
-     * @param failOnError
-     * @param rowInput
-     * @param setColumns
-     * @param whereColumns
-     * @param converterFactories
-     * @param listeners
+     * @param uiParameters the {@link UIParameters} object
+     * @param inputData the {@link InputData} object
+     * @param setColumns the set columns for the merge statement
+     * @param whereColumns the where columns for the merge statement
+     * @param converterFactories the converter factories
+     * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
-    public MergeParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final String[] setColumns, final String[] whereColumns, final KNIME2DBTypeConverterFactory[] converterFactories,
+    public MergeParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
+        final String[] whereColumns, final KNIME2DBTypeConverterFactory[] converterFactories,
         final DMLStatusListener... listeners) {
-        super(batchSize, failOnError, rowInput, setColumns, whereColumns, converterFactories, listeners);
+        super(uiParameters, inputData, setColumns, whereColumns, converterFactories, listeners);
     }
 
 }

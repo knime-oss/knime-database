@@ -49,9 +49,10 @@
 package org.knime.database.node.io.writer;
 
 import org.knime.core.node.ExecutionContext;
-import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
+import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
@@ -78,10 +79,10 @@ public class DBWriterNodeModel extends DBManipulationNodeModel<InsertParameters>
     }
 
     @Override
-    protected InsertParameters createParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
+    protected InsertParameters createParameters(final UIParameters uiParameters, final InputData inputData,
         final String[] setColumns, final String[] whereColumns, final KNIME2DBTypeConverterFactory[] converters,
         final DMLStatusListener statusListener) {
-        return new InsertParameters(batchSize, failOnError, rowInput, setColumns, converters, statusListener);
+        return new InsertParameters(uiParameters, inputData, setColumns, converters, statusListener);
     }
 
     @Override

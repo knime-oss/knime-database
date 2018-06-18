@@ -60,22 +60,30 @@ import org.knime.core.data.DataRow;
 public interface DMLStatus {
 
     /**
+     * Gets the number of rows affected by the opration.
+     *
      * @return the number of rows affected by the operation
      */
     int getNoOfRowsAffected();
 
     /**
+     * Gets the row.
+     *
      * @return the input {@link DataRow} that contained the values for the operation
      */
     DataRow getRow();
 
     /**
-     * @return the warning
+     * Gets the warning.
+     *
+     * @return the {@link SQLException} object
      */
     SQLException getWarning();
 
     /**
-     * @return if the status has warning
+     * Gets if the status has warning or not.
+     *
+     * @return {@code true} if the status has warning
      */
     boolean hasWarning();
 

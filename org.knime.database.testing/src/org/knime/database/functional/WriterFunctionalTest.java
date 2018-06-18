@@ -32,8 +32,10 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DeleteParameters;
+import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.MergeParameters;
+import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
@@ -58,7 +60,7 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
  *
  * @author Mor Kalla
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings("javadoc")
 public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
     public WriterFunctionalTest(final String testName, final Database<?> database) {
@@ -79,13 +81,20 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
 
             final CreateTableParameters tableParameters = CreateTableParameters
-                .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
+                .builder(table, dbColumns,
+                    new DBUniqueConstraint[]{
+                        new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
                 .build();
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
             structureManipulator.createTable(executionMonitor, tableParameters);
 
-            final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
-            final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput(), new String[]{"userid", "username"});
+            final ExecuteParameters executeParameters =
+                makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
+
+            final UIParameters uiParameters = new UIParameters(3, false);
+            final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
+            final InsertParameters insertParameters =
+                new InsertParameters(uiParameters, inputData, new String[]{"userid", "username"});
 
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
@@ -93,14 +102,17 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             dbWriter.insert(executionMonitor, table, insertParameters);
 
             // then
-            final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
-            final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+            final Map<Integer, List<String>> readedData =
+                readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+            final List<Integer> userIdColumnData =
+                readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
             if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
-                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Monica", "Sarah"));
+                Assert.assertThat(userNameColumnData,
+                    Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Monica", "Sarah"));
 
             } else if (Postgres.DB_TYPE.equals(getType())) {
 
@@ -110,7 +122,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             } else {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
-                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "John", "Monica", "Sarah"));
+                Assert.assertThat(userNameColumnData,
+                    Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "John", "Monica", "Sarah"));
 
             }
 
@@ -129,21 +142,27 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "update.csv");
+
+            final UIParameters uiParameters = new UIParameters(3, false);
+            final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
             final UpdateParameters updateParameters =
-                new UpdateParameters(3, false, executeParameters.getRowInput(), new String[]{"username"}, new String[]{"userid"});
+                new UpdateParameters(uiParameters, inputData, new String[]{"username"}, new String[]{"userid"});
 
             // when
             dbWriter.update(executionMonitor, table, updateParameters);
 
             // then
-            final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
-            final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+            final Map<Integer, List<String>> readedData =
+                readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+            final List<Integer> userIdColumnData =
+                readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
             if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
-                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Emma", "Mia"));
+                Assert.assertThat(userNameColumnData,
+                    Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Emma", "Mia"));
 
             } else if (Postgres.DB_TYPE.equals(getType())) {
 
@@ -153,27 +172,37 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             } else {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
-                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia"));
+                Assert.assertThat(userNameColumnData,
+                    Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia"));
 
             }
 
         }
     }
 
-    private void createTableAndInsertData(final CloseableDBSession session, final ExecutionMonitor executionMonitor, final DefaultDBTable table)
+    private static void createTableAndInsertData(final CloseableDBSession session,
+        final ExecutionMonitor executionMonitor, final DefaultDBTable table)
         throws CanceledExecutionException, SQLException, IOException, ExecutionException {
         final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
         final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
         final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
 
-        final CreateTableParameters tableParameters = CreateTableParameters
-            .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
-            .build();
+        final CreateTableParameters tableParameters =
+            CreateTableParameters
+                .builder(table, dbColumns,
+                    new DBUniqueConstraint[]{
+                        new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
+                .build();
         final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
         structureManipulator.createTable(executionMonitor, tableParameters);
 
-        final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
-        final InsertParameters insertParameters = new InsertParameters(3, false, executeParameters.getRowInput(), new String[]{"userid", "username"});
+        final ExecuteParameters executeParameters =
+            makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
+        final UIParameters uiParameters = new UIParameters(3, false);
+        final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
+
+        final InsertParameters insertParameters =
+            new InsertParameters(uiParameters, inputData, new String[]{"userid", "username"});
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);
@@ -192,14 +221,20 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "delete.csv");
-            final DeleteParameters deleteParameters = new DeleteParameters(2, false, executeParameters.getRowInput(), new String[]{"username", "userid"});
+            final UIParameters uiParameters = new UIParameters(2, false);
+            final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
+
+            final DeleteParameters deleteParameters =
+                new DeleteParameters(uiParameters, inputData, new String[]{"username", "userid"});
 
             // when
             dbWriter.delete(executionMonitor, table, deleteParameters);
 
             // then
-            final Map<Integer, List<String>> readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
-            final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+            final Map<Integer, List<String>> readedData =
+                readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+            final List<Integer> userIdColumnData =
+                readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
             Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 8));
@@ -222,8 +257,10 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "merge.csv");
+            final UIParameters uiParameters = new UIParameters(2, false);
+            final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
             final MergeParameters mergeParameters =
-                new MergeParameters(2, false, executeParameters.getRowInput(), new String[]{"username"}, new String[]{"userid"});
+                new MergeParameters(uiParameters, inputData, new String[]{"username"}, new String[]{"userid"});
 
             // when
             dbWriter.merge(executionMonitor, table, mergeParameters);
@@ -231,21 +268,24 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             // then
             final Map<Integer, List<String>> readedData;
             if (Postgres.DB_TYPE.equals(getType())) {
-                readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\" ORDER BY \"userid\"");
+                readedData = readData(session, executionMonitor,
+                    "SELECT \"userid\", \"username\" FROM \"user1\" ORDER BY \"userid\"");
             } else {
                 readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
             }
-            final List<Integer> userIdColumnData = readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+            final List<Integer> userIdColumnData =
+                readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
             Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8, 11));
-            Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Emma", "Tiffany", "Gabriel", "Mia", "Sarah", "Chris"));
+            Assert.assertThat(userNameColumnData,
+                Matchers.contains("John", "Sarah", "Monica", "Emma", "Tiffany", "Gabriel", "Mia", "Sarah", "Chris"));
 
         }
     }
 
-    private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor, final String sqlSelectStmt)
-        throws CanceledExecutionException, SQLException, IOException {
+    private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor,
+        final String sqlSelectStmt) throws CanceledExecutionException, SQLException, IOException {
 
         final DBReader dbReader = session.getAgent(DBReader.class);
 
@@ -254,7 +294,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
         final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
-        final DBDataObject dbDataOBject = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, sqlQuery);
+        final DBDataObject dbDataOBject =
+            session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, sqlQuery);
 
         final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
         final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
@@ -293,7 +334,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         return dbReader.readTable(function, executionMonitor, sqlQuery, blobFactory, converterFactories);
     }
 
-    private ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {
+    private static ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {
 
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(path);
         final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();

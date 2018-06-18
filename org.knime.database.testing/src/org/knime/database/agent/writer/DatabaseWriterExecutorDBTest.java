@@ -104,7 +104,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false,
             new SQLQuery("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"), m_attributeValues);
 
-        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput);
+        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput, -1L);
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
@@ -134,7 +134,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true,
             new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
 
-        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput);
+        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput, -1L);
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
@@ -169,7 +169,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true,
             new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
 
-        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput);
+        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput, -1L);
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 

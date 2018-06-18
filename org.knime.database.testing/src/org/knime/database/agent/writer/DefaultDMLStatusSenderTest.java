@@ -19,7 +19,7 @@
 package org.knime.database.agent.writer;
 
 import static org.junit.Assert.assertEquals;
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -42,7 +42,7 @@ import org.mockito.junit.MockitoRule;
 
 /**
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 @SuppressWarnings("javadoc")
 public class DefaultDMLStatusSenderTest {

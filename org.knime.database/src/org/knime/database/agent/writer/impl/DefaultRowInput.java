@@ -26,8 +26,9 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.streamable.RowInput;
 
 /**
+ * Default implementation of {@link RowInput}.
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public class DefaultRowInput extends RowInput {
 
@@ -38,27 +39,21 @@ public class DefaultRowInput extends RowInput {
     private Iterator<DataRow> m_iterator;
 
     /**
-     * Constructor for class DefaultRowInput.
-     * 
-     * @param dataTableSpec
-     * @param dataRowList
+     * Constructs a {@link DefaultRowInput} object.
+     *
+     * @param dataTableSpec {@link DataTableSpec} object
+     * @param dataRowList the list of {@link DataRow}
      */
     public DefaultRowInput(final DataTableSpec dataTableSpec, final List<DataRow> dataRowList) {
         m_dataTableSpec = dataTableSpec;
         m_dataRowList = dataRowList;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataTableSpec getDataTableSpec() {
         return m_dataTableSpec;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataRow poll() throws InterruptedException {
         if (m_iterator == null) {
@@ -71,9 +66,6 @@ public class DefaultRowInput extends RowInput {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
         //TODO implement me

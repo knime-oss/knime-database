@@ -32,8 +32,10 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DeleteParameters;
+import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.MergeParameters;
+import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
@@ -82,9 +84,11 @@ public class DefaultDBWriter implements DBWriter {
     private final DefaultDatabaseWriterExecutor m_writerExecutor;
 
     /**
-     * @param connectionProvider
-     * @param attributeValues
-     * @param dialect the {@link DBSQLDialect} to use for statement creation.
+     * Constructs a {@link DefaultDBWriter} object with the default database writer executor.
+     *
+     * @param connectionProvider the {@link ConnectionProvider} object
+     * @param attributeValues the {@link AttributeValueRepository} object
+     * @param dialect the {@link DBSQLDialect} to use for statement creation
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final AttributeValueRepository attributeValues,
         final DBSQLDialect dialect) {
@@ -93,10 +97,12 @@ public class DefaultDBWriter implements DBWriter {
     }
 
     /**
-     * @param connectionProvider
-     * @param attributeValues
-     * @param dialect the {@link DBSQLDialect} to use for statement creation.
-     * @param writerExecutor
+     * Constructs a {@link DefaultDBWriter} object.
+     *
+     * @param connectionProvider the {@link ConnectionProvider} object
+     * @param attributeValues the {@link AttributeValueRepository} object
+     * @param dialect the {@link DBSQLDialect} to use for statement creation
+     * @param writerExecutor the {@link DefaultDatabaseWriterExecutor} object
      */
     public DefaultDBWriter(final ConnectionProvider connectionProvider, final AttributeValueRepository attributeValues,
         final DBSQLDialect dialect, final DefaultDatabaseWriterExecutor writerExecutor) {
@@ -107,25 +113,31 @@ public class DefaultDBWriter implements DBWriter {
     }
 
     /**
-     * @param rowInput
-     * @param converterFactories
-     * @return a new FillProperties
+     * Gets the fill properties.
+     *
+     * @param rowInput the {@link RowInput} object
+     * @param rowCount the row count
+     * @param converterFactories the converter factories
+     * @return a new {@link FillProperties} object
      */
-    protected FillProperties getFillProperties(final RowInput rowInput,
+    protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount,
         final KNIME2DBTypeConverterFactory[] converterFactories) {
-        return new FillProperties(m_attributeValues, rowInput, Optional.empty(),
+        return new FillProperties(m_attributeValues, rowInput, rowCount, Optional.empty(),
             Optional.ofNullable(converterFactories));
     }
 
     /**
-     * @param rowInput
+     * Gets the fill properties.
+     *
+     * @param rowInput the {@link RowInput} object
+     * @param rowCount the row count
      * @param columns only where columns, or set and where columns combined
-     * @param converterFactories
-     * @return a new FillProperties
+     * @param converterFactories the converter factories
+     * @return a new {@link FillProperties} object
      */
-    protected FillProperties getFillProperties(final RowInput rowInput, final String[] columns,
+    protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount, final String[] columns,
         final KNIME2DBTypeConverterFactory[] converterFactories) {
-        return new FillProperties(m_attributeValues, rowInput, Optional.ofNullable(columns),
+        return new FillProperties(m_attributeValues, rowInput, rowCount, Optional.ofNullable(columns),
             Optional.ofNullable(converterFactories));
     }
 
@@ -136,12 +148,14 @@ public class DefaultDBWriter implements DBWriter {
         try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
             exec.setMessage("Start writing rows in database...");
-            final RowInput rowInput = params.getRowInput();
-            final boolean failOnError = params.failOnError();
-            final int batchSize = params.batchSize();
+            final InputData inputData = params.getInputData();
+            final UIParameters uiParameters = params.getUIParameters();
+            final boolean failOnError = uiParameters.isFailOnError();
+            final int batchSize = uiParameters.getBatchSize();
             final String[] columns = params.setColumns();
 
-            final FillProperties fillProperties = getFillProperties(rowInput, columns, params.getConverterFactories());
+            final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
+                columns, params.getConverterFactories());
 
             final SQLQuery insertStmt = m_dialect.dataManipulation().createInsertStatement(table, columns);
             final ExecutionData executionData =
@@ -161,15 +175,17 @@ public class DefaultDBWriter implements DBWriter {
         try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
             exec.setMessage("Start updating rows in database...");
-            final RowInput rowInput = params.getRowInput();
-            final boolean failOnError = params.failOnError();
-            final int batchSize = params.batchSize();
+            final InputData inputData = params.getInputData();
+            final UIParameters uiParameters = params.getUIParameters();
+            final boolean failOnError = uiParameters.isFailOnError();
+            final int batchSize = uiParameters.getBatchSize();
 
             final String[] setColumns = params.setColumns();
             final String[] whereColumns = params.whereColumns();
             final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
             final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
-            final FillProperties fillProperties = getFillProperties(rowInput, columns, converters);
+            final FillProperties fillProperties =
+                getFillProperties(inputData.getRowInput(), inputData.getRowCount(), columns, converters);
 
             final SQLQuery stmtUpdate =
                 m_dialect.dataManipulation().createUpdateStatement(table, setColumns, whereColumns);
@@ -190,15 +206,17 @@ public class DefaultDBWriter implements DBWriter {
         try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
             exec.setMessage("Start merging rows in database...");
-            final RowInput rowInput = params.getRowInput();
-            final boolean failOnError = params.failOnError();
-            final int batchSize = params.batchSize();
+            final InputData inputData = params.getInputData();
+            final UIParameters uiParameters = params.getUIParameters();
+            final boolean failOnError = uiParameters.isFailOnError();
+            final int batchSize = uiParameters.getBatchSize();
 
             final String[] setColumns = params.setColumns();
             final String[] whereColumns = params.whereColumns();
             final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
             final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
-            final FillProperties fillProperties = getFillProperties(rowInput, columns, converters);
+            final FillProperties fillProperties =
+                getFillProperties(inputData.getRowInput(), inputData.getRowCount(), columns, converters);
 
             final DBSQLDialect.DataManipulationLanguage dmlDialect = m_dialect.dataManipulation();
 
@@ -224,13 +242,15 @@ public class DefaultDBWriter implements DBWriter {
         try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
             exec.setMessage("Start deleting rows in database...");
-            final RowInput rowInput = params.getRowInput();
-            final boolean failOnError = params.failOnError();
-            final int batchSize = params.batchSize();
+            final InputData inputData = params.getInputData();
+            final UIParameters uiParameters = params.getUIParameters();
+            final boolean failOnError = uiParameters.isFailOnError();
+            final int batchSize = uiParameters.getBatchSize();
 
             final String[] whereColumns = params.whereColumns();
             final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
-            final FillProperties fillProperties = getFillProperties(rowInput, whereColumns, converters);
+            final FillProperties fillProperties =
+                getFillProperties(inputData.getRowInput(), inputData.getRowCount(), whereColumns, converters);
 
             final SQLQuery deleteStmt = m_dialect.dataManipulation().createDeleteStatement(table, whereColumns);
             final ExecutionData executionData =
@@ -245,8 +265,10 @@ public class DefaultDBWriter implements DBWriter {
     }
 
     /**
-     * @param statuses status listeners to add
-     * @return the status sender
+     * Gets the status sender object.
+     *
+     * @param statuses the status listeners to add
+     * @return the {@link DefaultDMLStatusSender} object
      */
     public DefaultDMLStatusSender getStatusSender(final List<DMLStatusListener> statuses) {
         final DefaultDMLStatusSender sender = new DefaultDMLStatusSender();

@@ -83,7 +83,7 @@ public class DefaultDatabaseWriterExecutor {
         }
     }
 
-    private DMLResult processErrorWhilePreparation(final ExecutionData executionData, final SQLException e)
+    private static DMLResult processErrorWhilePreparation(final ExecutionData executionData, final SQLException e)
         throws SQLException {
         if (executionData.isFailOnError()) {
             throw e;
@@ -111,7 +111,10 @@ public class DefaultDatabaseWriterExecutor {
 
         final DefaultDMLResult dmlResult = new DefaultDMLResult();
         final RowInput rowInput = fillProperties.getRowInput();
+        final long rowCount = fillProperties.getRowCount();
         final ExecutionMonitor exec = executionData.getExecutionMonitor();
+
+        long count = 0;
 
         DataRow row;
         try (PreparedStatement ps = executionData.createPreparedStatementFromStatement();
@@ -120,9 +123,14 @@ public class DefaultDatabaseWriterExecutor {
 
             while ((row = rowInput.poll()) != null) {
                 try {
+
+                    setProgress(rowCount, exec, count);
+
                     exec.checkCanceled();
                     fillValuesToPreparedStatementWithMapping(ps, row, fillProperties);
                     int result = ps.executeUpdate();
+
+                    count++;
 
                     if (executionData.isMultiStepMerge() && result == 0 && psMergeInsert != null) {
                         fillValuesToPreparedStatementWithMapping(psMergeInsert, row, fillProperties);
@@ -150,6 +158,14 @@ public class DefaultDatabaseWriterExecutor {
         return dmlResult;
     }
 
+    private static void setProgress(final long rowCount, final ExecutionMonitor exec, final long count) {
+        if (hasValidRowCount(rowCount)) {
+            exec.setProgress(1.0 * count / rowCount, "Writing row #" + count);
+        } else {
+            exec.setMessage("Writing row #" + count);
+        }
+    }
+
     /**
      * Iterates through rows and execute in batch mode.
      *
@@ -166,10 +182,12 @@ public class DefaultDatabaseWriterExecutor {
         throws SQLException, CanceledExecutionException, ExecutionException {
 
         final DefaultDMLResult dmlResult = new DefaultDMLResult();
-
-        final RowInput rowInput = fillProperties.getRowInput();
         final ExecutionMonitor exec = executionData.getExecutionMonitor();
         final int batchSize = executionData.getBatchSize();
+        final RowInput rowInput = fillProperties.getRowInput();
+        final long rowCount = fillProperties.getRowCount();
+        final double batchCount = Math.ceil(rowCount / (double)batchSize);
+        long currentBatch = 0;
 
         DataRow row;
         final List<DataRow> cachedDataRows = new ArrayList<>();
@@ -190,8 +208,12 @@ public class DefaultDatabaseWriterExecutor {
 
                     if (batchSize == count) {
                         try {
+
+                            setBatchProgress(exec, rowCount, batchCount, currentBatch);
                             executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows,
                                 dmlStatusSender);
+                            currentBatch++;
+
                             if (executionData.getAttributeValues()
                                 .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR)) {
                                 commitIfNotFailOnError(executionData);
@@ -212,6 +234,7 @@ public class DefaultDatabaseWriterExecutor {
                 }
             }
 
+            setBatchProgress(exec, rowCount, batchCount, currentBatch);
             executeLeftOverRows(executionData, batchStatements, fillProperties, cachedDataRows, dmlStatusSender,
                 dmlResult);
 
@@ -222,7 +245,20 @@ public class DefaultDatabaseWriterExecutor {
         return dmlResult;
     }
 
-    private void commitIfNotFailOnError(final ExecutionData executionData) throws SQLException {
+    private static void setBatchProgress(final ExecutionMonitor exec, final long rowCount, final double batchCount,
+        final long currentBatch) {
+        if (hasValidRowCount(rowCount)) {
+            exec.setProgress(currentBatch / batchCount, "Writing batch #" + currentBatch);
+        } else {
+            exec.setMessage("Writing batch #" + currentBatch);
+        }
+    }
+
+    private static boolean hasValidRowCount(final long rowCount) {
+        return rowCount > 0;
+    }
+
+    private static void commitIfNotFailOnError(final ExecutionData executionData) throws SQLException {
         if (!executionData.isFailOnError()) {
             executionData.getConnection().commit();
         }
@@ -290,7 +326,7 @@ public class DefaultDatabaseWriterExecutor {
         return results;
     }
 
-    private DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties,
+    private static DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final int currentRowIdx) {
 
         final int dataLenght = fillProperties.getColumnMapping().length;
@@ -404,7 +440,7 @@ public class DefaultDatabaseWriterExecutor {
         }
     }
 
-    private void showAndStoreWarning(final String errorMsg, final DefaultDMLResult dmlResult) {
+    private static void showAndStoreWarning(final String errorMsg, final DefaultDMLResult dmlResult) {
         LOGGER.info(errorMsg);
         dmlResult.addWarning(errorMsg);
     }
@@ -430,21 +466,27 @@ public class DefaultDatabaseWriterExecutor {
         }
 
         /**
-         * @return the preparedStatement
+         * Gets the prepared statement.
+         *
+         * @return the {@link PreparedStatement} object
          */
         public PreparedStatement getPreparedStatement() {
             return m_preparedStatement;
         }
 
         /**
-         * @return the insertMergeStatement
+         * Gets the insert prepared statement for merge statement.
+         *
+         * @return the {@link PreparedStatement} object
          */
         public PreparedStatement getInsertForMergePreparedStatement() {
             return m_insertMergeStatement;
         }
 
         /**
-         * @return true if manual merge needed
+         * Gets if manual merge needed or not.
+         *
+         * @return {@code true} if manual merge needed
          */
         public boolean isMultiStepMerge() {
             return m_insertMergeStatement != null;

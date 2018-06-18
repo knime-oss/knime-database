@@ -48,55 +48,51 @@
  */
 package org.knime.database.agent.writer;
 
-import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 
 /**
- * Container for all information to insert data into a DB.
+ * Container for all information to insert data in the DB.
  *
- * @author Tobias Koetter, KNIME
+ * @author Mor Kalla
  */
 public class InsertParameters extends WriterParameters {
 
     private String[] m_setColumns;
 
     /**
-     * Constructor for class InsertParameters.
+     * Constructs a {@link InsertParameters} object with empty converters.
      *
-     * @param batchSize
-     * @param failOnError
-     * @param rowInput
-     * @param setColumns
-     * @param listeners
+     * @param uiParameters the {@link UIParameters} object
+     * @param inputData the {@link InputData} object
+     * @param setColumns the columns to insert
+     * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
-    public InsertParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final String[] setColumns, final DMLStatusListener... listeners) {
-        super(batchSize, failOnError, rowInput, null, listeners);
-        m_setColumns = setColumns;
-    }
-
-    /**
-     * Constructor for class InsertParameters.
-     *
-     * @param batchSize
-     * @param failOnError
-     * @param rowInput
-     * @param setColumns
-     * @param converterFactories
-     * @param listeners
-     */
-    public InsertParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final String[] setColumns, final KNIME2DBTypeConverterFactory[] converterFactories,
+    public InsertParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
         final DMLStatusListener... listeners) {
-        super(batchSize, failOnError, rowInput, converterFactories, listeners);
+        super(uiParameters, inputData, null, listeners);
         m_setColumns = setColumns;
     }
 
     /**
-     * @return the name of the columns that should be used in the SET part of the statement e.g. to identify the rows to
-     *         update
-     * @see #getRowInput()
+     * Constructs a {@link InsertParameters} object.
+     *
+     * @param uiParameters the {@link UIParameters} object
+     * @param inputData the {@link InputData} object
+     * @param setColumns the columns to insert
+     * @param converterFactories the converter factories
+     * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
+     */
+    public InsertParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
+        final KNIME2DBTypeConverterFactory[] converterFactories, final DMLStatusListener... listeners) {
+        super(uiParameters, inputData, converterFactories, listeners);
+        m_setColumns = setColumns;
+    }
+
+    /**
+     * Gets the columns for the insert statement.
+     *
+     * @return the name of the columns that should be used in the insert statement e.g. to identify the rows to update
      */
     public String[] setColumns() {
         return m_setColumns;

@@ -48,55 +48,52 @@
  */
 package org.knime.database.agent.writer;
 
-import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 
 /**
- * Container for information necessary to identify the rows to delete.
+ * Container for all information to delete data in the DB.
  *
- * @author Tobias Koetter, KNIME
+ * @author Mor Kalla
  */
 public class DeleteParameters extends WriterParameters {
 
     private String[] m_whereColumns;
 
     /**
-     * Constructor for class DeleteParameters.
+     * Constructs a {@link DeleteParameters} object with empty converters.
      *
-     * @param batchSize
-     * @param failOnError
-     * @param rowInput
-     * @param whereColumns
-     * @param listeners
+     * @param uiParameters the {@link UIParameters} object
+     * @param inputData the {@link InputData} object
+     * @param whereColumns the where columns for the delete statement
+     * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
-    public DeleteParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final String[] whereColumns, final DMLStatusListener... listeners) {
-        super(batchSize, failOnError, rowInput, null, listeners);
-        m_whereColumns = whereColumns;
-    }
-
-    /**
-     * Constructor for class DeleteParameters.
-     *
-     * @param batchSize
-     * @param failOnError
-     * @param rowInput
-     * @param whereColumns
-     * @param converterFactories
-     * @param listeners
-     */
-    public DeleteParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final String[] whereColumns, final KNIME2DBTypeConverterFactory[] converterFactories,
+    public DeleteParameters(final UIParameters uiParameters, final InputData inputData, final String[] whereColumns,
         final DMLStatusListener... listeners) {
-        super(batchSize, failOnError, rowInput, converterFactories, listeners);
+        super(uiParameters, inputData, null, listeners);
         m_whereColumns = whereColumns;
     }
 
     /**
+     * Constructs a {@link DeleteParameters} object.
+     *
+     * @param uiParameters the {@link UIParameters} object
+     * @param inputData the {@link InputData} object
+     * @param whereColumns the where columns for the delete statement
+     * @param converterFactories the converter factories
+     * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
+     */
+    public DeleteParameters(final UIParameters uiParameters, final InputData inputData, final String[] whereColumns,
+        final KNIME2DBTypeConverterFactory[] converterFactories, final DMLStatusListener... listeners) {
+        super(uiParameters, inputData, converterFactories, listeners);
+        m_whereColumns = whereColumns;
+    }
+
+    /**
+     * Gets the where columns for the delete statement.
+     *
      * @return the name of the columns that should be used in the WHERE part of the statement e.g. to identify the rows
      *         to delete
-     * @see #getRowInput()
      */
     public String[] whereColumns() {
         return m_whereColumns;

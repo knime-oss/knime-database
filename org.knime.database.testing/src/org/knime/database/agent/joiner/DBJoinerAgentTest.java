@@ -44,8 +44,9 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
-import org.knime.database.agent.writer.impl.DefaultRowInput;
+import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
@@ -254,10 +255,11 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
         manipulator.createTable(executionMonitor, tableParams);
         DataTableFromCSV dataTableFromCSV =
             createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "customer.csv");
-        DefaultRowInput rowInput =
-            new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-        InsertParameters insertParameters =
-            new InsertParameters(3, false, rowInput, new String[]{"customer_id", "customer_name", "customer_country"});
+        final UIParameters uiParameters = new UIParameters(3, false);
+        InputData inputData = dataTableFromCSV.getInputDataForWriter();
+
+        InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
+            new String[]{"customer_id", "customer_name", "customer_country"});
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);
@@ -272,9 +274,9 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
         manipulator.createTable(executionMonitor, tableParams);
 
         dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "order.csv");
-        rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
+        inputData = dataTableFromCSV.getInputDataForWriter();
         insertParameters =
-            new InsertParameters(3, false, rowInput, new String[]{"order_id", "customer_id", "order_amount"});
+            new InsertParameters(uiParameters, inputData, new String[]{"order_id", "customer_id", "order_amount"});
 
         dbWriter.insert(executionMonitor, table, insertParameters);
         actualRowNumbers = getValidator().queryRowNumbers("orders", "");

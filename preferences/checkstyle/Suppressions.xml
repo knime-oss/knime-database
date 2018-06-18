@@ -21,7 +21,6 @@
     <!-- database project -->
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]metadata[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]ddl[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]agent[\\/]writer[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]datatype[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/]groupby[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/]pivot[\\/].+\.java$"/>

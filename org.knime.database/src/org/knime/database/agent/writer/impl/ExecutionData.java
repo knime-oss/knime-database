@@ -52,13 +52,13 @@ public class ExecutionData {
     private final SQLQuery m_statement;
 
     /**
-     * Constructor for class ExecutionData.
+     * Constructs a {@link ExecutionData} object.
      *
-     * @param connection
-     * @param exec
-     * @param batchSize
-     * @param failOnError
-     * @param statement
+     * @param connection {@link Connection} object from the connection pool
+     * @param exec {@link ExecutionMonitor} object from the node
+     * @param batchSize the size of the batch, 1 if it's a single mode
+     * @param failOnError the fail on error option from the node
+     * @param statement the {@link SQLQuery} object
      * @param attributeValues the settings {@linkplain AttributeValueRepository attribute values}.
      */
     public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
@@ -73,14 +73,14 @@ public class ExecutionData {
     }
 
     /**
-     * Constructor for class ExecutionData.
+     * Constructs a {@link ExecutionData} object for merge operation with merge statement.
      *
-     * @param connection
-     * @param exec
-     * @param batchSize
-     * @param failOnError
-     * @param statement
-     * @param insertForMergeStatement
+     * @param connection {@link Connection} object from the connection pool
+     * @param exec {@link ExecutionMonitor} object from the node
+     * @param batchSize the size of the batch, 1 if it's a single mode
+     * @param failOnError the fail on error option from the node
+     * @param statement the {@link SQLQuery} object
+     * @param insertForMergeStatement the {@link SQLQuery} object if manual merge is needed
      * @param attributeValues the settings {@linkplain AttributeValueRepository attribute values}.
      */
     public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
@@ -105,15 +105,19 @@ public class ExecutionData {
     }
 
     /**
-     * @return the statement
+     * Gets the statement.
+     *
+     * @return the {@link SQLQuery} object
      */
     public SQLQuery getStatement() {
         return m_statement;
     }
 
     /**
-     * @return a new prepared statement from statement
-     * @throws SQLException
+     * Gets the prepared statement from the statement.
+     *
+     * @return a new {@link PreparedStatement} object from statement
+     * @throws SQLException if something happens in the database
      */
     public PreparedStatement createPreparedStatementFromStatement() throws SQLException {
         LOGGER.debug("Create SQL statement as prepareStatement: " + getStatement());
@@ -121,15 +125,19 @@ public class ExecutionData {
     }
 
     /**
-     * @return the statement
+     * Gets the additional insert statement for merge operation.
+     *
+     * @return the {@link SQLQuery} object
      */
     public SQLQuery getInsertMergeStatement() {
         return m_insertForMergeStatement;
     }
 
     /**
-     * @return a new prepared statement from insert statement for merge
-     * @throws SQLException
+     * Gets the prepared statement from the insert for merge statement.
+     *
+     * @return a new {@link PreparedStatement} from insert statement for merge
+     * @throws SQLException if something happens in the database
      */
     public PreparedStatement createInsertPreparedStatementFromInsertForMergeStatement() throws SQLException {
         LOGGER.debug("Create SQL statement for merge insert as prepareStatement: " + getStatement());
@@ -137,50 +145,64 @@ public class ExecutionData {
     }
 
     /**
-     * @return the connection
+     * Gets the connection.
+     *
+     * @return the {@link Connection}
      */
     public Connection getConnection() {
         return m_connection;
     }
 
     /**
-     * @return the execution monitor
+     * Gets the execution monitor.
+     *
+     * @return the {@link ExecutionMonitor} object
      */
     public ExecutionMonitor getExecutionMonitor() {
         return m_exec;
     }
 
     /**
-     * @return the batchSize
+     * Gets the batch size.
+     *
+     * @return the batch size
      */
     public int getBatchSize() {
         return m_batchSize;
     }
 
     /**
-     * @return the failOnError
+     * Gets the fail on error option.
+     *
+     * @return {@code true} if database should fail in case of error
      */
     public boolean isFailOnError() {
         return m_failOnError;
     }
 
     /**
-     * @return if it's batch mode or not
+     * Gets if the execution is in the batch mode.
+     *
+     * @return {@code true} if it's batch mode
      */
     public boolean isBatchMode() {
         return m_batchSize > 1;
     }
 
     /**
-     * @return the connection's auto commit value
-     * @throws SQLException
+     * Gets if the connection is in auto commit mode or not.
+     *
+     * @return {@code true} if the connection is use autocommit
+     * @throws SQLException if something happens in the database
      */
     public boolean getAutoCommit() throws SQLException {
         return m_connection.getAutoCommit();
     }
 
     /**
-     * @return true if manual merge needed
+     * Gets if manual merge is needed or not.
+     *
+     * @return {@code true} if manual merge needed
      */
     public boolean isMultiStepMerge() {
         return m_insertForMergeStatement != null;

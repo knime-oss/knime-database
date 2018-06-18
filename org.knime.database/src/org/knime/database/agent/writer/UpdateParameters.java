@@ -48,13 +48,13 @@
  */
 package org.knime.database.agent.writer;
 
-import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 
 /**
+ * Container for all information to update data in the DB.
  *
- * @author Tobias Koetter, KNIME
+ * @author Mor Kalla
  */
 public class UpdateParameters extends WriterParameters {
 
@@ -63,54 +63,54 @@ public class UpdateParameters extends WriterParameters {
     private String[] m_whereColumns;
 
     /**
-     * Constructor for class UpdateParameters.
+     * Constructs a {@link UpdateParameters} object with empty converters.
      *
-     * @param batchSize
-     * @param failOnError
-     * @param rowInput
-     * @param setColumns
-     * @param whereColumns
-     * @param listeners
+     * @param uiParameters the {@link UIParameters} object
+     * @param inputData the {@link InputData} object
+     * @param setColumns the set columns for the update statement
+     * @param whereColumns the where columns for the update statement
+     * @param listeners the {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
-    public UpdateParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final String[] setColumns, final String[] whereColumns, final DMLStatusListener... listeners) {
-        super(batchSize, failOnError, rowInput, null, listeners);
+    public UpdateParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
+        final String[] whereColumns, final DMLStatusListener... listeners) {
+        super(uiParameters, inputData, null, listeners);
         m_setColumns = setColumns;
         m_whereColumns = whereColumns;
     }
 
     /**
-     * Constructor for class UpdateParameters.
+     * Constructs a {@link UpdateParameters} object.
      *
-     * @param batchSize
-     * @param failOnError
-     * @param rowInput
-     * @param setColumns
-     * @param whereColumns
-     * @param converterFactories
-     * @param listeners
+     * @param uiParameters the {@link UIParameters} object
+     * @param inputData the {@link InputData} object
+     * @param setColumns the set columns for the update statement
+     * @param whereColumns the where columns for the update statement
+     * @param converterFactories the converter factories
+     * @param listeners the {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
-    public UpdateParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
-        final String[] setColumns, final String[] whereColumns, final KNIME2DBTypeConverterFactory[] converterFactories,
+    public UpdateParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
+        final String[] whereColumns, final KNIME2DBTypeConverterFactory[] converterFactories,
         final DMLStatusListener... listeners) {
-        super(batchSize, failOnError, rowInput, converterFactories, listeners);
+        super(uiParameters, inputData, converterFactories, listeners);
         m_setColumns = setColumns;
         m_whereColumns = whereColumns;
     }
 
     /**
+     * Gets the set columns for the update statement.
+     *
      * @return the name of the columns that should be used in the SET part of the statement e.g. to identify the rows to
      *         update
-     * @see #getRowInput()
      */
     public String[] setColumns() {
         return m_setColumns;
     }
 
     /**
+     * Gets the where columns for the update statement.
+     *
      * @return the name of the columns that should be used in the WHERE part of the statement e.g. to identify the rows
      *         to update
-     * @see #getRowInput()
      */
     public String[] whereColumns() {
         return m_whereColumns;

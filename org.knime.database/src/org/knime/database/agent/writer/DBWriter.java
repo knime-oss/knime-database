@@ -66,11 +66,13 @@ public interface DBWriter {
     //constructor with DBConnection, TransactionHandler, KNIMEProperties
 
     /**
+     * Inserts data into the database.
+     *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param table the {@link DefaultDBTable} that describes the table where rows should be inserted
      * @param params {@link InsertParameters}
      * @return {@link DMLResult} with information about the query execution
-     * @throws SQLException
+     * @throws SQLException if something happens while inserting data
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
@@ -78,11 +80,13 @@ public interface DBWriter {
         throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
+     * Updates data in the database.
+     *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param table the {@link DefaultDBTable} that describes the table where rows should be updated
      * @param params {@link UpdateParameters}
      * @return {@link DMLResult} with information about the query execution
-     * @throws SQLException
+     * @throws SQLException if something happens while updating data
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
@@ -90,11 +94,13 @@ public interface DBWriter {
         throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
+     * Merges data in the database.
+     *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param table the {@link DefaultDBTable} that describes the table where rows should be merged
      * @param params {@link MergeParameters}
      * @return {@link DMLResult} with information about the query execution
-     * @throws SQLException
+     * @throws SQLException if something happens while merging data
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
@@ -102,11 +108,13 @@ public interface DBWriter {
         throws SQLException, CanceledExecutionException, ExecutionException;
 
     /**
+     * Deletes data from the database.
+     *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param table the {@link DefaultDBTable} that describes the table where rows should be deleted
      * @param params {@link DeleteParameters}
      * @return {@link DMLResult} with information about the query execution
-     * @throws SQLException
+     * @throws SQLException if something happens while deleting data
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */

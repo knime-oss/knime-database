@@ -58,61 +58,55 @@ import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
 /**
  * Main container for all information to write and manipulate data in a DB.
  *
- * @author Tobias Koetter, KNIME
+ * @author Mor Kalla
  */
 public class WriterParameters {
 
-    private final int m_batchSize;
+    private final UIParameters m_uiParameters;
 
-    private final boolean m_failOnError;
-
-    private final RowInput m_rowInput;
+    private final InputData m_inputData;
 
     private final List<DMLStatusListener> m_listeners;
 
     private final KNIME2DBTypeConverterFactory[] m_converterFactories;
 
     /**
-     * Constructor for class WriterParameters.
+     * Constructs a {@link WriterParameters} object.
      *
-     * @param batchSize
-     * @param failOnError
-     * @param rowInput
-     * @param converterFactories
+     * @param uiParameters the {@link UIParameters} object
+     * @param inputData the {@link InputData} object
+     * @param converterFactories the converter factories
      * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
-    public WriterParameters(final int batchSize, final boolean failOnError, final RowInput rowInput,
+    public WriterParameters(final UIParameters uiParameters, final InputData inputData,
         final KNIME2DBTypeConverterFactory[] converterFactories, final DMLStatusListener... listeners) {
-        m_batchSize = batchSize;
-        m_failOnError = failOnError;
-        m_rowInput = rowInput;
+        m_uiParameters = uiParameters;
+        m_inputData = inputData;
         m_converterFactories = converterFactories;
         m_listeners = Arrays.asList(listeners);
     }
 
     /**
-     * @return the batch size to use when write to the DB or 1 if batching sholdn't be used
+     * Gets the UI parameters.
+     *
+     * @return the UI parameters
      */
-    public int batchSize() {
-        return m_batchSize;
+    public UIParameters getUIParameters() {
+        return m_uiParameters;
     }
 
     /**
-     * @return true if the DB operation should fail if an error occurs otherwise the operation will continue and try to
-     *         update as many rows as possible
+     * Gets the input data.
+     *
+     * @return the {@link InputData} with the {@link RowInput} and the size of the input
      */
-    public boolean failOnError() {
-        return m_failOnError;
+    public InputData getInputData() {
+        return m_inputData;
     }
 
     /**
-     * @return the {@link RowInput} with the rows that contain the information which rows to manipulate
-     */
-    public RowInput getRowInput() {
-        return m_rowInput;
-    }
-
-    /**
+     * Gets the dml status listeners.
+     *
      * @return the list of {@link DMLStatusListener}
      */
     public List<DMLStatusListener> getListeners() {
@@ -120,6 +114,8 @@ public class WriterParameters {
     }
 
     /**
+     * Gets the converter factories.
+     *
      * @return the array of {@link KNIME2DBTypeConverterFactory}
      */
     public KNIME2DBTypeConverterFactory[] getConverterFactories() {

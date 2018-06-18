@@ -32,16 +32,16 @@ import org.knime.database.agent.writer.impl.dml.DefaultDMLStatus;
 /**
  * This is the default Status and Warning Sender implementation for DBWriter.
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public class DefaultDMLStatusSender {
 
     private final List<DMLStatusListener> m_dmlStatusListenerList = new ArrayList<>();
 
     /**
-     * add a @{DMLStatusListener} to listeners
+     * Adds a @{DMLStatusListener} to listeners.
      *
-     * @param statusListener
+     * @param statusListener the {@link DMLStatusListener} object to add
      */
     public void addStatusListener(final DMLStatusListener statusListener) {
         m_dmlStatusListenerList.add(statusListener);
@@ -49,10 +49,10 @@ public class DefaultDMLStatusSender {
     }
 
     /**
-     * send a single status to listeners
+     * Sends a single status to listeners.
      *
-     * @param dataRow - current data row
-     * @param result - result for data row
+     * @param dataRow the current data row
+     * @param result the result for data row
      */
     public void sendStatusToListeners(final DataRow dataRow, final int result) {
         final DMLStatus[] dmlStatus = new DefaultDMLStatus[]{new DefaultDMLStatus(dataRow, result)};
@@ -60,11 +60,11 @@ public class DefaultDMLStatusSender {
     }
 
     /**
-     * send a single status to listeners
+     * Sends a single status to listeners.
      *
-     * @param dataRow - current data row
-     * @param result - result for data row
-     * @param warning - @{SQLException} exception from database
+     * @param dataRow the current data row
+     * @param result the result for data row
+     * @param warning the {@link SQLException} object from database
      */
     public void sendStatusToListeners(final DataRow dataRow, final int result, final SQLException warning) {
         final DMLStatus[] dmlStatus = new DefaultDMLStatus[]{new DefaultDMLStatus(dataRow, result, warning)};
@@ -72,7 +72,7 @@ public class DefaultDMLStatusSender {
     }
 
     /**
-     * send statuses to listeners based on results and exception
+     * Sends statuses to listeners based on results and exception.
      *
      * @param dataRows - data rows that was executed by batch
      * @param results - result array from database
@@ -93,10 +93,10 @@ public class DefaultDMLStatusSender {
     }
 
     /**
-     * iterate through sql exceptions and make a stack
+     * Iterates through the SQL exceptions and creates a stack.
      *
-     * @param sqlException - original exception from database
-     * @return stack of @{SQLException}
+     * @param sqlException the {@link SQLException} from database
+     * @return stack of @{link SQLException}s
      */
     protected Stack<SQLException> makeExceptionStack(final SQLException sqlException) {
 
@@ -113,9 +113,11 @@ public class DefaultDMLStatusSender {
     }
 
     /**
-     * @param dataRows - data rows that was executed by batch
-     * @param results - result array from database
-     * @param sqlExceptions - sql exception stack from the original sql exception
+     * Creates a status for every row for the input list.
+     *
+     * @param dataRows the data rows that was executed by batch
+     * @param results the result array from database
+     * @param sqlExceptions the SQL exception stack from the original SQL exception
      * @return {@link DMLStatus} array to send
      */
     protected DMLStatus[] makeStatusForEveryRow(final List<DataRow> dataRows, final int[] results,
@@ -135,10 +137,10 @@ public class DefaultDMLStatusSender {
     }
 
     /**
-     * create @{DMLStatus} for the current row, based on sql exceptions
+     * Creates @{DMLStatus} for the current row, based on SQL exceptions.
      *
-     * @param row - current data row
-     * @param sqlExceptions - sql exception stack from the original sql exception
+     * @param row the current data row
+     * @param sqlExceptions the SQL exception stack from the original SQL exception
      * @return {@link DMLStatus} for current row
      */
     protected DMLStatus makeStatusWithRealOrFakeWarning(final DataRow row, final Stack<SQLException> sqlExceptions) {
@@ -153,7 +155,9 @@ public class DefaultDMLStatusSender {
     }
 
     /**
-     * @param dataRows - data rows that was executed by batch
+     * Creates the DML statuses with the same warning message.
+     *
+     * @param dataRows the data rows that was executed by batch
      * @return {@link DMLStatus} array to send
      */
     protected DMLStatus[] makeDMLStatusesWithTheSameWarning(final List<DataRow> dataRows) {
@@ -168,7 +172,9 @@ public class DefaultDMLStatusSender {
     }
 
     /**
-     * @param dmlStatuses - @{DMLStatus} array to send
+     * Sends the statuses to listeners.
+     *
+     * @param dmlStatuses the @{DMLStatus} array to send
      */
     public void sendStatusesToListeners(final DMLStatus[] dmlStatuses) {
         for (DMLStatusListener listener : m_dmlStatusListenerList) {

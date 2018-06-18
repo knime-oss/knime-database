@@ -23,26 +23,24 @@ import java.util.Arrays;
 import org.knime.core.data.DataCell;
 
 /**
+ * The container object for data cells.
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public class DataCellGroup {
 
     private DataCell[] m_dataCells;
 
     /**
-     * Constructor for class DefaultDBWriter.DataCellGroup.
-     * 
-     * @param dataCells
+     * Constructs a {@link DataCellGroup} object.
+     *
+     * @param dataCells the {@link DataCell}s
      *
      */
     public DataCellGroup(final DataCell[] dataCells) {
         m_dataCells = dataCells;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {
@@ -61,9 +59,6 @@ public class DataCellGroup {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         return Arrays.hashCode(m_dataCells);

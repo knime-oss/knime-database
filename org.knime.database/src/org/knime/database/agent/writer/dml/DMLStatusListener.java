@@ -51,6 +51,7 @@ package org.knime.database.agent.writer.dml;
 import java.util.function.Consumer;
 
 /**
+ * A listener for DML statuses.
  *
  * @author Tobias Koetter, KNIME
  */

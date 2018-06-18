@@ -89,6 +89,8 @@ import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.InputData;
+import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.WriterParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
@@ -123,31 +125,17 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
     private DBDataPortObjectSpec m_dataPortOutputSpec;
 
     /**
-     * Constructs a {@link DBManipulationNodeModel}.
-     *
-     * @param config the given {@link DBManipulationConfig} to help save load and validate data.
-     * @param statusColumnPrefix prefix value for the additional columns (status + warning)
-     */
-    public DBManipulationNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {
-        super(new PortType[]{BufferedDataTable.TYPE, DBSessionPortObject.TYPE},
-            new PortType[]{BufferedDataTable.TYPE, DBDataPortObject.TYPE});
-        m_config = config;
-        m_typeName = statusColumnPrefix;
-    }
-
-    /**
      * Creates parameters for {@link DBWriter}.
      *
-     * @param batchSize the setting from UI
-     * @param failOnError the setting from UI
-     * @param rowInput the {@link RowInput}
+     * @param uiParameters the setting from UI
+     * @param inputData the {@link InputData} object
      * @param setColumns the UI selected set columns
      * @param whereColumns the UI selected where columns
      * @param converters the selected {@link KNIME2DBTypeConverterFactory}s from UI
      * @param statusListener the instance of {@link DMLStatusListener} to handle result of database manipulation
      * @return the created {@link WriterParameters} to work with {@link DBWriter}
      */
-    protected abstract P createParameters(int batchSize, boolean failOnError, RowInput rowInput, String[] setColumns,
+    protected abstract P createParameters(UIParameters uiParameters, InputData inputData, String[] setColumns,
         String[] whereColumns, KNIME2DBTypeConverterFactory[] converters, DMLStatusListener statusListener);
 
     /**
@@ -162,6 +150,20 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
      */
     protected abstract DMLResult executeWriter(DBWriter writer, P params, DefaultDBTable table, ExecutionContext exec)
         throws Exception;
+
+    /**
+     * Constructs a {@link DBManipulationNodeModel} object.
+     *
+     * @param config the given {@link DBManipulationConfig} to help save load and validate data.
+     * @param statusColumnPrefix prefix value for the additional columns (status + warning)
+     *
+     */
+    public DBManipulationNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {
+        super(new PortType[]{BufferedDataTable.TYPE, DBSessionPortObject.TYPE},
+            new PortType[]{BufferedDataTable.TYPE, DBDataPortObject.TYPE});
+        m_config = config;
+        m_typeName = statusColumnPrefix;
+    }
 
     private String getStatusColumnName() {
         return m_typeName + "Status";
@@ -288,12 +290,12 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         }
     }
 
-    private boolean hasInvalidIncludedColumn(final FilterResult setFilters, final FilterResult whereFilters) {
+    private static boolean hasInvalidIncludedColumn(final FilterResult setFilters, final FilterResult whereFilters) {
         return (setFilters != null && setFilters.getRemovedFromIncludes().length != 0)
             || (whereFilters != null && whereFilters.getRemovedFromIncludes().length != 0);
     }
 
-    private boolean hasDuplicateColumns(final FilterResult setFilters, final List<String> includedSetColumns,
+    private static boolean hasDuplicateColumns(final FilterResult setFilters, final List<String> includedSetColumns,
         final FilterResult whereFilters, final List<String> includedWhereColumns) {
         return whereFilters != null && setFilters != null
             && !Collections.disjoint(includedSetColumns, includedWhereColumns);
@@ -307,7 +309,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
     @Override
     public StreamableOperator createStreamableOperator(final PartitionInfo partitionInfo,
         final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        return createOperator();
+        final long invalidInputSizeForStreaming = -1;
+        return createOperator(invalidInputSizeForStreaming);
     }
 
     @Override
@@ -324,13 +327,13 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         final PortObjectOutput dbDataOutput = new PortObjectOutput();
 
-        createOperator().runFinal(new PortInput[]{dataInput, sessionPortInput},
+        createOperator(inTable.size()).runFinal(new PortInput[]{dataInput, sessionPortInput},
             new PortOutput[]{dataOutput, dbDataOutput}, exec);
 
         return new PortObject[]{dataOutput.getDataTable(), dbDataOutput.getPortObject()};
     }
 
-    private StreamableOperator createOperator() {
+    private StreamableOperator createOperator(final long size) {
         return new StreamableOperator() {
             @Override
             public void runFinal(final PortInput[] inputPorts, final PortOutput[] outputPorts,
@@ -340,7 +343,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
                 LOGGER.debug("Preparing for a database manipulation");
 
-                final RowInput dataInput = (RowInput)inputPorts[0]; // input data port
+                final RowInput rowInput = (RowInput)inputPorts[0]; // input data port
 
                 final PortObjectInput sessionPortInput = (PortObjectInput)inputPorts[1]; // database session input port
 
@@ -352,9 +355,11 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
                 final DefaultDBTable table =
                     new DefaultDBTable(m_config.getTableSelector().getTable(), m_config.getTableSelector().getSchema());
-                final DataTableSpec inSpec = dataInput.getDataTableSpec();
+                final DataTableSpec inSpec = rowInput.getDataTableSpec();
+                final InputData inputData = new InputData(rowInput, size);
                 final int batchSize = m_config.getBatchSize().getIntValue();
                 final boolean failOnError = m_config.getFailOnError().getBooleanValue();
+                final UIParameters uiParameters = new UIParameters(batchSize, failOnError);
 
                 final String[] includedWhereColumns = m_config.isWhereColumnsAllowed()
                     ? m_config.getWhereColumns().applyTo(inSpec).getIncludes() : new String[0];
@@ -367,8 +372,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
                 final DMLStatusListener statusListener = new StreamingDMLStatusListener(dataOutput, isShowStatus());
 
-                final P params = createParameters(batchSize, failOnError, dataInput, includedSetColumns,
-                    includedWhereColumns, converters, statusListener);
+                final P params = createParameters(uiParameters, inputData, includedSetColumns, includedWhereColumns,
+                    converters, statusListener);
 
                 final DMLResult result = executeWriter(session.getAgent(DBWriter.class), params, table, exec);
 

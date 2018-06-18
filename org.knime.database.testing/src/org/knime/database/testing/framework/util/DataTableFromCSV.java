@@ -38,6 +38,8 @@ import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.IntCell.IntCellFactory;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.data.def.StringCell.StringCellFactory;
+import org.knime.database.agent.writer.InputData;
+import org.knime.database.agent.writer.impl.DefaultRowInput;
 
 import au.com.bytecode.opencsv.CSVReader;
 
@@ -89,7 +91,8 @@ public final class DataTableFromCSV {
             while ((data = reader.readNext()) != null) {
                 final DataCell[] dataCells = new DataCell[data.length];
                 for (int i = 0; i < data.length; i++) {
-                    dataCells[i] = "null".equals(data[i]) ? new MissingCell(null) : cellFactories[i].createCell(data[i]);
+                    dataCells[i] =
+                        "null".equals(data[i]) ? new MissingCell(null) : cellFactories[i].createCell(data[i]);
                 }
                 dataRowList.add(new DefaultRow(cnt.toString(), dataCells));
                 cnt++;
@@ -158,4 +161,9 @@ public final class DataTableFromCSV {
         return m_cellFactoryList.stream().toArray(FromSimpleString[]::new);
     }
 
+    public InputData getInputDataForWriter() {
+        final List<DataRow> dataRows = getDataRows();
+        final DefaultRowInput rowInput = new DefaultRowInput(getDataTableSpec(), dataRows);
+        return new InputData(rowInput, dataRows.size());
+    }
 }

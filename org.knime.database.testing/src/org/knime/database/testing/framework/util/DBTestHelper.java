@@ -26,7 +26,9 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
+import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -60,7 +62,8 @@ public final class DBTestHelper {
      */
     public static void createTable(final DBSession session, final DefaultDBTable table, final DBColumn... columns)
         throws CanceledExecutionException, SQLException {
-        final CreateTableParameters tableParams = CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
+        final CreateTableParameters tableParams =
+            CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
         session.getAgent(DBStructureManipulator.class).createTable(EXECUTION_MONITOR, tableParams);
     }
 
@@ -75,9 +78,11 @@ public final class DBTestHelper {
      * @throws CanceledExecutionException if operation has been canceled by user
      * @throws ExecutionException
      */
-    public static void insertData(final DBSession session, final DefaultDBTable table, final RowInput rowInput, final String[] setColumns)
-        throws SQLException, CanceledExecutionException, ExecutionException {
-        final InsertParameters insertParameters = new InsertParameters(10, true, rowInput, setColumns);
+    public static void insertData(final DBSession session, final DefaultDBTable table, final RowInput rowInput,
+        final String[] setColumns) throws SQLException, CanceledExecutionException, ExecutionException {
+
+        final InsertParameters insertParameters =
+            new InsertParameters(new UIParameters(10, true), new InputData(rowInput, -1L), setColumns);
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(EXECUTION_MONITOR, table, insertParameters);

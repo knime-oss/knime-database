@@ -24,15 +24,16 @@ import java.util.List;
 import org.knime.database.agent.writer.dml.DMLResult;
 
 /**
+ * The default implementation of {@link DMLResult}.
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public class DefaultDMLResult implements DMLResult {
 
     private List<String> m_warning;
 
     /**
-     * Constructor for class DefaultDMLResult.
+     * Constructs a {@link DefaultDMLResult} object.
      *
      */
     public DefaultDMLResult() {
@@ -40,23 +41,19 @@ public class DefaultDMLResult implements DMLResult {
     }
 
     /**
-     * @param warning
+     * Adds a warning to the result.
+     *
+     * @param warning the warning to add
      */
     public void addWarning(final String warning) {
         m_warning.add(warning);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String[] getWarnings() {
         return m_warning.stream().toArray(String[]::new);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasWarnings() {
         return m_warning.size() != 0;

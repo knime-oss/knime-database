@@ -29,7 +29,6 @@ import java.util.concurrent.ExecutionException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.ddl.DBStructureManipulator;
-import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -41,7 +40,6 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
  *
  * @author Mor Kalla
  */
-
 @SuppressWarnings("javadoc")
 public final class DBWriterTestHelper {
 
@@ -49,24 +47,52 @@ public final class DBWriterTestHelper {
         throw new UnsupportedOperationException();
     }
 
-    public static void insertData(final ExecutionMonitor executionMonitor, final DefaultDBTable table, final DBWriter dbWriter, final String path,
-        final int batchSize, final boolean failOnError) throws SQLException, CanceledExecutionException, ExecutionException, IOException {
+    /**
+     *
+     * @param executionMonitor the {@link ExecutionMonitor} object
+     * @param table the {@link DefaultDBTable} object
+     * @param dbWriter the {@link DBWriter} object
+     * @param path the file path to read from
+     * @param batchSize the batch size
+     * @param failOnError the fail on error option
+     * @throws SQLException if something happens during execution in the database
+     * @throws CanceledExecutionException if the user cancels
+     * @throws ExecutionException if there is a problem while polling rows
+     * @throws IOException if something happens while reading data
+     */
+    public static void insertData(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
+        final DBWriter dbWriter, final String path, final int batchSize, final boolean failOnError)
+        throws SQLException, CanceledExecutionException, ExecutionException, IOException {
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(path);
-        final DefaultRowInput rowInput = new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
-        final InsertParameters insertParameters = new InsertParameters(batchSize, failOnError, rowInput, new String[]{"userid", "username"});
+        final InputData inputData = dataTableFromCSV.getInputDataForWriter();
+        final UIParameters uiParameters = new UIParameters(batchSize, failOnError);
+        final InsertParameters insertParameters =
+            new InsertParameters(uiParameters, inputData, new String[]{"userid", "username"});
         dbWriter.insert(executionMonitor, table, insertParameters);
     }
 
-    public static void createTable(final DBSession session, final ExecutionMonitor executionMonitor, final DefaultDBTable table)
-        throws CanceledExecutionException, SQLException {
+    /**
+     * Creates a table.
+     *
+     * @param session the {@link DBSession} object
+     * @param executionMonitor the {@link ExecutionMonitor} object
+     * @param table the {@link DefaultDBTable} object
+     * @throws CanceledExecutionException if the user cancels
+     * @throws SQLException if something happens in the database
+     */
+    public static void createTable(final DBSession session, final ExecutionMonitor executionMonitor,
+        final DefaultDBTable table) throws CanceledExecutionException, SQLException {
 
         final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
         final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
         final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
 
-        final CreateTableParameters tableParameters = CreateTableParameters
-            .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
-            .build();
+        final CreateTableParameters tableParameters =
+            CreateTableParameters
+                .builder(table, dbColumns,
+                    new DBUniqueConstraint[]{
+                        new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
+                .build();
 
         final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
         structureManipulator.createTable(executionMonitor, tableParameters);

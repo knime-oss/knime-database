@@ -33,7 +33,7 @@ import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverte
 /**
  * This is a container for filling statements DBWriter.
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public class FillProperties {
 
@@ -45,28 +45,34 @@ public class FillProperties {
 
     private final RowInput m_rowInput;
 
+    private final long m_rowCount;
+
     /**
-     * Default Constructor for class ConverterProperties
+     * Constructs a {@link FillProperties} object with empty converters and columns.
      *
-     * @param attributeValues
-     * @param rowInput
+     * @param attributeValues {@link AttributeValueRepository} object for the session
+     * @param rowInput {@link RowInput} object
+     * @param rowCount the size of the rows
      */
-    public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput) {
-        this(attributeValues, rowInput, Optional.empty(), Optional.empty());
+    public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput,
+        final long rowCount) {
+        this(attributeValues, rowInput, rowCount, Optional.empty(), Optional.empty());
     }
 
     /**
-     * Constructor for class ConverterProperties.
+     * Constructs a {@link FillProperties} object.
      *
-     * @param attributeValues
-     * @param rowInput
-     * @param columns
-     * @param converterFactories
+     * @param attributeValues {@link AttributeValueRepository} object for the session
+     * @param rowInput {@link RowInput} object
+     * @param rowCount the size of the rows
+     * @param columns the columns to work with
+     * @param converterFactories the converter factories for the columns
      */
-    public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput,
+    public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput, final long rowCount,
         final Optional<String[]> columns, final Optional<KNIME2DBTypeConverterFactory[]> converterFactories) {
         m_attributeValues = attributeValues;
         m_rowInput = rowInput;
+        m_rowCount = rowCount;
         final DataTableSpec dataTableSpec = m_rowInput.getDataTableSpec();
         m_columnMapping = columns.isPresent() ? getColumnsDataSpecMapping(columns.get(), dataTableSpec)
             : IntStream.range(0, dataTableSpec.getNumColumns()).toArray();
@@ -75,27 +81,42 @@ public class FillProperties {
     }
 
     /**
-     * @return the columnMapping
+     * Gets the column mapping.
+     *
+     * @return the column mapping
      */
     public int[] getColumnMapping() {
         return m_columnMapping;
     }
 
     /**
-     * @return the knime2DBConverterArray
+     * Gets the converters.
+     *
+     * @return the {@link KNIME2DBTypeConverter} objects.
      */
     public KNIME2DBTypeConverter[] getKnime2DBConverters() {
         return m_knime2DBConverters;
     }
 
     /**
-     * @return the rowInput
+     * Gets the row input.
+     *
+     * @return the {@link RowInput} object.
      */
     public RowInput getRowInput() {
         return m_rowInput;
     }
 
-    private int[] getColumnsDataSpecMapping(final String[] columns, final DataTableSpec dataTableSpec) {
+    /**
+     * Gets the row count.
+     *
+     * @return the row count
+     */
+    public long getRowCount() {
+        return m_rowCount;
+    }
+
+    private static int[] getColumnsDataSpecMapping(final String[] columns, final DataTableSpec dataTableSpec) {
         final int columnsLength = columns.length;
         final int[] columnsDataSpecMapping = new int[columnsLength];
         final String[] columnNamesInDataSpec = dataTableSpec.getColumnNames();
@@ -128,7 +149,7 @@ public class FillProperties {
         return converters;
     }
 
-    private KNIME2DBTypeConverterFactory[] getDefaultConverterFactoriesBy(final DataTableSpec dataTableSpec,
+    private static KNIME2DBTypeConverterFactory[] getDefaultConverterFactoriesBy(final DataTableSpec dataTableSpec,
         final int[] columnMapping) {
 
         final int columnMappingLength = columnMapping.length;

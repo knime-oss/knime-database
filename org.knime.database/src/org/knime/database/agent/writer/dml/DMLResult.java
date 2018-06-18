@@ -50,18 +50,22 @@ package org.knime.database.agent.writer.dml;
 
 /**
  * Container for results of a DML operation e.g. insert, update or delete.
- * 
+ *
  * @author Tobias Koetter, KNIME
  */
 public interface DMLResult {
 
     /**
+     * Gets the warnings.
+     *
      * @return an array of warnings that occurred during execution
      */
     String[] getWarnings();
 
     /**
-     * @return <code>true</code> if warnings occurred
+     * Gets if the result has warnings or not.
+     *
+     * @return {@code true} if warnings occurred
      */
     boolean hasWarnings();
 

@@ -28,6 +28,7 @@ import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.sampling.impl.SQLiteDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.session.DBSession;
 
 /**
  * {@linkplain DBAgentFactory Agent factory} for the SQLite database.
@@ -51,8 +52,9 @@ public class SQLiteAgentFactory extends AbstractDBAgentFactory {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new SQLiteDBSampling(parameters.getSession()));
         putCreator(DBMetadataProvider.class, parameters -> {
-            final DBMetadataReader reader = parameters.getSession().getAgent(DBMetadataReader.class);
-            return new DefaultDBMetadataProvider(executionMonitor -> new SQLiteDBMetadata(reader, executionMonitor));
+            final DBSession session = parameters.getSession();
+            return new DefaultDBMetadataProvider(
+                executionMonitor -> new SQLiteDBMetadata(session.getAgent(DBMetadataReader.class), executionMonitor));
         });
     }
 }

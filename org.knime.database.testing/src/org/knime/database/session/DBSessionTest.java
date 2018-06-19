@@ -66,7 +66,7 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
             final DBConnectionParameters connectionParameters = sessionInformation.getConnectionParameters();
             assertThat(connectionParameters, notNullValue());
             assertThat(connectionParameters.getJdbcUrl(), is(database.getUrl()));
-            assertThat(connectionParameters.getUserName(), is(database.getUser()));
+            assertThat(connectionParameters.getUser(), is(database.getUser()));
             assertThat(connectionParameters.getPassword(), is(database.getPassword()));
 
             final AttributeValueRepository attributeValues = session.getAttributeValues();

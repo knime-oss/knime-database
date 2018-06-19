@@ -49,6 +49,10 @@
 package org.knime.database.node.connector;
 
 import static java.util.Objects.requireNonNull;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPES_ARE_NOT_AVAILABLE;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALECT_IS_NOT_SELECTED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPE_IS_NOT_SELETCED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_SELECTED;
 import static org.knime.database.node.connector.DBConnectorUIHelper.DB_TYPE_DEFAULT;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
@@ -87,14 +91,6 @@ import org.knime.database.node.util.SwingHelper;
 public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
 
     private static final long serialVersionUID = -8346714035109561362L;
-
-    private static final String DATABASE_TYPES_NOT_AVAILABLE = "Database types are not available.";
-
-    private static final String MESSAGE_SELECT_DATABASE_TYPE = "Please select a database type.";
-
-    private static final String MESSAGE_SELECT_DATABASE_DIALECT = "Please select a database dialect.";
-
-    private static final String MESSAGE_SELECT_DRIVER_NAME = "Please select a driver name.";
 
     /**
      * Constraints used for laying the panel out.
@@ -302,19 +298,19 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
     public void saveSettingsTo(final S settings) throws InvalidSettingsException {
         final DBTypeUI dbType = getDBType();
         if (dbType == null) {
-            throw new InvalidSettingsException(MESSAGE_SELECT_DATABASE_TYPE);
+            throw new InvalidSettingsException(DATABASE_TYPE_IS_NOT_SELETCED);
         }
         settings.setDBType(dbType.getId());
 
         final DBDialectUI dialect = getDialect();
         if (dialect == null) {
-            throw new InvalidSettingsException(MESSAGE_SELECT_DATABASE_DIALECT);
+            throw new InvalidSettingsException(DATABASE_DIALECT_IS_NOT_SELECTED);
         }
         settings.setDialect(dialect.getName());
 
         final DBDriverUI driver = getDriver();
         if (driver == null) {
-            throw new InvalidSettingsException(MESSAGE_SELECT_DRIVER_NAME);
+            throw new InvalidSettingsException(DATABASE_DRIVER_IS_NOT_SELECTED);
         }
         settings.setDriver(driver.getName());
     }
@@ -342,7 +338,7 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
                 m_dbType.setSelectedItem(DB_TYPE_DEFAULT);
             } else {
                 if (m_dbType.getModel().getSize() == 0) {
-                    throw new NotConfigurableException(DATABASE_TYPES_NOT_AVAILABLE);
+                    throw new NotConfigurableException(DATABASE_TYPES_ARE_NOT_AVAILABLE);
                 }
                 SwingHelper.selectFirstItem(m_dbType);
             }

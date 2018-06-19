@@ -72,7 +72,6 @@ import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.DBSessionInternalsSerializer;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -93,8 +92,6 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBConnectorNodeModel.class);
 
     private static final DBSessionID DUMMY_SESSION_ID = new DBSessionID();
-
-    private static final DBSessionInternalsSerializer DB_SESSION_SERIALIZER = new DBSessionInternalsSerializer();
 
     private final S m_settings;
 
@@ -125,6 +122,60 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
      */
     protected S getSettings() {
         return m_settings;
+    }
+
+    @Override
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        return new PortObjectSpec[]{new DBSessionPortObjectSpec(DUMMY_SESSION_ID)};
+    }
+
+    @Override
+    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
+        if (m_sessionInfo == null) {
+            m_sessionInfo = createSessionInfo();
+        }
+        final DBSessionID sessionID = registerSession();
+        return new PortObject[]{new DBSessionPortObject(sessionID)};
+    }
+
+    @Override
+    protected final void resetInternal() {
+        destroySession();
+    }
+
+    @Override
+    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
+        m_settings.saveSettingsTo(settings);
+    }
+
+    @Override
+    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        m_settings.validateSettings(settings);
+    }
+
+    @Override
+    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        m_settings.loadValidatedSettingsFrom(settings);
+    }
+
+    @Override
+    protected void saveAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
+        throws IOException, CanceledExecutionException {
+        if (m_sessionInfo != null) {
+            DBSessionInternalsSerializer.saveToInternals(m_sessionInfo, nodeInternDir);
+        }
+    }
+
+    @Override
+    protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
+        throws IOException, CanceledExecutionException {
+        m_sessionInfo = DBSessionInternalsSerializer.loadFromInternals(nodeInternDir, getCredentialsProvider());
+        registerSession();
+    }
+
+    @Override
+    protected final void onDispose() {
+        destroySession();
     }
 
     /**
@@ -178,62 +229,9 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         });
 
         final DBConnectionParameters connectionParameters = createConnectionParameters(m_settings);
+
         return new DefaultDBSessionInformation(dbType, dialectName, sessionID, driver.getDriverDefinition(),
             connectionParameters, m_settings.getAttributeValues());
-    }
-
-    @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        return new PortObjectSpec[]{new DBSessionPortObjectSpec(DUMMY_SESSION_ID)};
-    }
-
-    @Override
-    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        if (m_sessionInfo == null) {
-            m_sessionInfo = createSessionInfo();
-        }
-        final DBSessionID sessionID = registerSession();
-        return new PortObject[]{new DBSessionPortObject(sessionID)};
-    }
-
-    @Override
-    protected final void resetInternal() {
-        destroySession();
-    }
-
-    @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_settings.saveSettingsTo(settings);
-    }
-
-    @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_settings.validateSettings(settings);
-    }
-
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_settings.loadValidatedSettingsFrom(settings);
-    }
-
-    @Override
-    protected void saveAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
-        throws IOException, CanceledExecutionException {
-        if (m_sessionInfo != null) {
-            DB_SESSION_SERIALIZER.saveToInternals(m_sessionInfo, nodeInternDir);
-        }
-    }
-
-    @Override
-    protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
-        throws IOException, CanceledExecutionException {
-        m_sessionInfo = DB_SESSION_SERIALIZER.loadFromInternals(nodeInternDir);
-        registerSession();
-    }
-
-    @Override
-    protected final void onDispose() {
-        destroySession();
     }
 
     /**

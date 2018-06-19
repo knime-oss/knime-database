@@ -46,7 +46,7 @@
  * History
  *   Nov 9, 2017 (Viktor_Buria): created
  */
-package org.knime.database.node;
+package org.knime.database.node.connector;
 
 import java.io.File;
 import java.io.IOException;
@@ -63,6 +63,8 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
+import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
@@ -75,12 +77,13 @@ import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 
 /**
- * This class provide functionality to save and restore a {@link DBSessionInformation} from the Node internals
+ * Save and restore of Serializer This class provide functionality to save and restore a {@link DBSessionInformation}
+ * from the Node internals.
  *
  * @author Viktor Buria
  *
  */
-public class DBSessionInternalsSerializer {
+public final class DBSessionInternalsSerializer {
 
     /**
      * The name of the database session XML file.
@@ -113,16 +116,21 @@ public class DBSessionInternalsSerializer {
 
     private static final String KEY_DB_PASSWORD = "dbPassword";
 
+    private static final String KEY_AUTHENTICATION_TYPE = "authenticationType";
+
+    private static final String KEY_CREDENTIALS = "credentials";
+
     private static final String ENCRYPTION_KEY = "c-rH4Tkyk";
 
     /**
-     * Save DB Session to Internals
+     * Stores database session configuration to the node internals.
      *
      * @param sessionInfo the {@link DBSessionInformation} to store
      * @param nodeInternDir a folder for internal configurations
-     * @throws IOException
+     * @throws IOException if any I/O issue has accrued
      */
-    public void saveToInternals(final DBSessionInformation sessionInfo, final File nodeInternDir) throws IOException {
+    public static void saveToInternals(final DBSessionInformation sessionInfo, final File nodeInternDir)
+        throws IOException {
         final NodeSettings settings = new NodeSettings("db_session");
 
         final ConfigWO sessionConfig = settings.addConfig(CONFIG_SESSION_INFO);
@@ -135,8 +143,21 @@ public class DBSessionInternalsSerializer {
 
         final DBConnectionParameters connectionParameters = sessionInfo.getConnectionParameters();
         sessionConfig.addString(KEY_DB_URL, connectionParameters.getJdbcUrl());
-        sessionConfig.addString(KEY_DB_USER, connectionParameters.getUserName());
-        sessionConfig.addPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, connectionParameters.getPassword());
+
+        if (connectionParameters instanceof DBAuthorizationParameters) {
+            final DBAuthorizationParameters authParameters = (DBAuthorizationParameters)connectionParameters;
+            sessionConfig.addString(KEY_AUTHENTICATION_TYPE, authParameters.getAuthenticationType().name());
+
+            if (authParameters.getAuthenticationType() == AuthenticationType.CREDENTIALS) {
+                sessionConfig.addString(KEY_CREDENTIALS, authParameters.getCredential());
+            } else {
+                sessionConfig.addString(KEY_DB_USER, connectionParameters.getUser());
+                sessionConfig.addPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, connectionParameters.getPassword());
+            }
+        } else {
+            sessionConfig.addString(KEY_DB_USER, connectionParameters.getUser());
+            sessionConfig.addPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, connectionParameters.getPassword());
+        }
 
         final DBDriverDefinition driverDefinition = sessionInfo.getDriverDefinition();
         final ConfigWO driverConfig = settings.addConfig(CONFIG_DRIVER_DEFINITION);
@@ -154,13 +175,15 @@ public class DBSessionInternalsSerializer {
     }
 
     /**
-     * Load DB Session from internals
+     * Restores a database session configuration from the node internals.
      *
      * @param nodeInternDir a folder for internal configurations
+     * @param credentialsProvider the {@link CredentialsProvider} for accessing credential variables for a workflow
      * @return restored {@link DBSessionInformation} object
-     * @throws IOException
+     * @throws IOException if any I/O issue has accrued
      */
-    public DBSessionInformation loadFromInternals(final File nodeInternDir) throws IOException {
+    public static DBSessionInformation loadFromInternals(final File nodeInternDir,
+        final CredentialsProvider credentialsProvider) throws IOException {
         final NodeSettingsRO settings;
         final File sessionFile = new File(nodeInternDir, FILE_DB_SESSION);
         try (InputStream inStream = Files.newInputStream(sessionFile.toPath())) {
@@ -170,15 +193,27 @@ public class DBSessionInternalsSerializer {
         try {
             final ConfigRO sessionConfig = settings.getConfig(CONFIG_SESSION_INFO);
             final DBSessionID sessionId = new DBSessionID(sessionConfig.getString(KEY_SESSION_ID));
+
             final String dbTypeId = StringUtils.stripToEmpty(sessionConfig.getString(KEY_DB_TYPE_ID));
             // Try fixing the obviously corrupted (empty) database type configurations.
             final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
                 : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
+
             final String dialectName = sessionConfig.getString(KEY_DB_DIALECT_NAME);
+
             final String dbUrl = sessionConfig.getString(KEY_DB_URL);
-            final String user = sessionConfig.getString(KEY_DB_USER);
-            final String password = sessionConfig.getPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY);
-            final DBConnectionParameters connectionParameters = new DBConnectionParameters(dbUrl, user, password);
+            final String user = sessionConfig.getString(KEY_DB_USER, null);
+            final String password = sessionConfig.getPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, null);
+            DBConnectionParameters connectionParameters = new DBConnectionParameters(dbUrl, user, password);
+
+            if (credentialsProvider != null) {
+                final String authType = sessionConfig.getString(KEY_AUTHENTICATION_TYPE, null);
+                if (authType != null) {
+                    final String credential = sessionConfig.getString(KEY_CREDENTIALS, null);
+                    connectionParameters = new DBAuthorizationParameters(credentialsProvider, connectionParameters,
+                        AuthenticationType.valueOf(authType), credential);
+                }
+            }
 
             final ConfigRO driverConfig = settings.getConfig(CONFIG_DRIVER_DEFINITION);
             final String driverName = driverConfig.getString(KEY_DRIVER_NAME);
@@ -196,6 +231,10 @@ public class DBSessionInternalsSerializer {
         } catch (InvalidSettingsException e) {
             throw new IOException(e);
         }
+    }
+
+    private DBSessionInternalsSerializer() {
+        throw new UnsupportedOperationException();
     }
 
 }

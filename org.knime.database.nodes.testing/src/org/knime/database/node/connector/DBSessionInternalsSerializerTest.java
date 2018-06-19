@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node;
+package org.knime.database.node.connector;
 
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
@@ -56,8 +56,6 @@ public class DBSessionInternalsSerializerTest {
             driverDefinition, connectionParameters, Collections.emptyMap());
     }
 
-    private final DBSessionInternalsSerializer m_sessionSerializer = new DBSessionInternalsSerializer();
-
     private File m_nodeInternDir;
 
     @Before
@@ -76,7 +74,7 @@ public class DBSessionInternalsSerializerTest {
         final DBSessionInformation sessionInfo = creatDBSessionInfo();
 
         // when
-        m_sessionSerializer.saveToInternals(sessionInfo, m_nodeInternDir);
+        DBSessionInternalsSerializer.saveToInternals(sessionInfo, m_nodeInternDir);
 
         // then
         final File file = new File(m_nodeInternDir, DBSessionInternalsSerializer.FILE_DB_SESSION);
@@ -90,7 +88,7 @@ public class DBSessionInternalsSerializerTest {
         canSaveToInternals();
 
         // when
-        final DBSessionInformation sessionInfo = m_sessionSerializer.loadFromInternals(m_nodeInternDir);
+        final DBSessionInformation sessionInfo = DBSessionInternalsSerializer.loadFromInternals(m_nodeInternDir, null);
 
         // then
         final DBSessionInformation expectedSession = creatDBSessionInfo();

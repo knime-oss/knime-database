@@ -48,10 +48,16 @@
  */
 package org.knime.database.node.connector.file;
 
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_IN_THE_IN_MEMORY_MODE;
+
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObject;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
+import org.knime.database.node.connector.ConnectorMessages;
 import org.knime.database.node.connector.DBLocationType;
 
 /**
@@ -63,10 +69,6 @@ import org.knime.database.node.connector.DBLocationType;
  */
 public abstract class FileDBConnectorNodeModel<S extends FileDBConnectorSettings>
     extends AbstractDBConnectorNodeModel<S> {
-
-    private static final String MESSAGE_DATA_IS_IN_MEMORY_DATABASE =
-        "Data is stored only in memory and will become unavailable when the connector node is reset"
-            + " or the application is closed.";
 
     /**
      * Constructs a {@link FileDBConnectorNodeModel} object.
@@ -83,9 +85,20 @@ public abstract class FileDBConnectorNodeModel<S extends FileDBConnectorSettings
     }
 
     @Override
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        final DBLocationType location = getSettings().getLocation();
+        if (location == DBLocationType.FILE && StringUtils.isBlank(getSettings().getPath())) {
+            setWarningMessage(ConnectorMessages.DATABASE_PATH_IS_NOT_DEFINED);
+        } else if (location == DBLocationType.IN_MEMORY && StringUtils.isBlank(getSettings().getInMemoryDatabase())) {
+            setWarningMessage(ConnectorMessages.IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED);
+        }
+        return super.configure(inSpecs);
+    }
+
+    @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         if (getSettings().getLocation() == DBLocationType.IN_MEMORY) {
-            setWarningMessage(MESSAGE_DATA_IS_IN_MEMORY_DATABASE);
+            setWarningMessage(DATABASE_IN_THE_IN_MEMORY_MODE);
         }
 
         return super.execute(inObjects, exec);

@@ -181,7 +181,7 @@ public class JDBCLogger {
         message.append(loggable.getConnectionID()).append(". Connection opened for URL ");
         message.append(parameters.getJdbcUrl());
 
-        final String userName = parameters.getUserName();
+        final String userName = parameters.getUser();
         if (StringUtils.isNotBlank(userName)) {
             message.append(" and user ").append(userName);
         }

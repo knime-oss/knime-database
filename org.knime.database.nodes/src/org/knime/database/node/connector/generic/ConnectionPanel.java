@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.connector.generic;
 
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_URL_IS_NOT_DEFINED;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
 import static org.knime.database.node.util.SwingHelper.actionListener;
@@ -80,8 +81,6 @@ import org.knime.database.node.connector.DBConnectorUIHelper;
 public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
 
     private static final long serialVersionUID = -3201985722005208948L;
-
-    private static final String MESSAGE_MISSING_DATABASE_URL = "Please provide a Database URL.";
 
     /** Keeps the history of all database URLs. */
     private static final StringHistory DATABASE_URLS =
@@ -145,7 +144,7 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
     public void saveSettingsTo(final DBConnectorSettings settings) throws InvalidSettingsException {
         final String url = (String)m_dbUrl.getEditor().getItem();
         if (StringUtils.isBlank(url)) {
-            throw new InvalidSettingsException(MESSAGE_MISSING_DATABASE_URL);
+            throw new InvalidSettingsException(DATABASE_URL_IS_NOT_DEFINED);
         }
         settings.setDBUrl(url);
         DATABASE_URLS.add(url);

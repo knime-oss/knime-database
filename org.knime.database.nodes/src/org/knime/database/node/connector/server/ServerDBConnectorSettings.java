@@ -74,6 +74,8 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
 
     private static final String KEY_DB_NAME = "database_name";
 
+    private static final String DEFAULT_HOST = "localhost";
+
     private final SettingsModelAuthentication m_authentication =
         new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.NONE);
 
@@ -100,6 +102,7 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
      */
     protected ServerDBConnectorSettings(final String configName) {
         m_configName = configName;
+        m_host = DEFAULT_HOST;
     }
 
     /**

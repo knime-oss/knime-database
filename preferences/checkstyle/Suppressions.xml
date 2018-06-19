@@ -42,7 +42,6 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]utility[\\/]tableselector[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]util[\\/](?:ConverterUIHelper)\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]port[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/](?:DBSessionInternalsSerializer)\.java$"/>
 
     <!-- database nodes testing project -->
     <suppress checks="Javadoc.*"

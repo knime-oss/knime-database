@@ -48,9 +48,17 @@
  */
 package org.knime.database.node.connector.server;
 
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_HOST_IS_NOT_DEFINED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PORT_IS_NOT_DEFINED;
+
+import org.apache.commons.lang3.StringUtils;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
+import org.knime.database.node.connector.DBAuthorizationParameters;
 
 /**
  * The abstract model class for the server-based database connector nodes.
@@ -60,6 +68,8 @@ import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
  */
 public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSettings>
     extends AbstractDBConnectorNodeModel<S> {
+
+    private static final int DATABASE_PORT_MAX_VALUE = 0xFFFF;
 
     /**
      * Creates a {@link ServerDBConnectorNodeModel} object.
@@ -73,8 +83,25 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
     @Override
     protected DBConnectionParameters createConnectionParameters(final S sessionSettings) {
         final SettingsModelAuthentication authentication = getSettings().getAuthenticationModel();
-        return new DBConnectionParameters(sessionSettings.getDBUrl(),
+
+        final DBConnectionParameters parameters = new DBConnectionParameters(sessionSettings.getDBUrl(),
             authentication.getUserName(getCredentialsProvider()), authentication.getPassword(getCredentialsProvider()));
+
+        return new DBAuthorizationParameters(getCredentialsProvider(), parameters,
+            authentication.getAuthenticationType(), authentication.getCredential());
+    }
+
+    @Override
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        final int port = getSettings().getPort();
+        if (StringUtils.isBlank(getSettings().getHost())) {
+            setWarningMessage(DATABASE_HOST_IS_NOT_DEFINED);
+        } else if (port < 0 || port > DATABASE_PORT_MAX_VALUE) {
+            setWarningMessage(DATABASE_PORT_IS_NOT_DEFINED);
+        } else if (StringUtils.isBlank(getSettings().getDatabaseName())) {
+            setWarningMessage(DATABASE_NAME_IS_NOT_DEFINED);
+        }
+        return super.configure(inSpecs);
     }
 
 }

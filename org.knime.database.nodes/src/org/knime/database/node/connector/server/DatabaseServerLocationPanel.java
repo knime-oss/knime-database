@@ -48,6 +48,10 @@
  */
 package org.knime.database.node.connector.server;
 
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_HOST_IS_NOT_DEFINED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PORT_IS_NOT_DEFINED;
+
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -75,14 +79,8 @@ import org.knime.core.node.util.StringHistoryPanel;
 public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> extends JPanel {
     private static final long serialVersionUID = 5107567313142629692L;
 
-    private static final String MESSAGE_ENTER_DATABSE_HOST = "Please enter a valid database host.";
-
-    private static final String MESSAGE_ENTER_DATABSE_PORT = "Please enter a valid database port.";
-
-    private static final String MESSAGE_ENTER_DATABSE_NAME = "Please enter a valid database name.";
-
     /**
-     * An editable drop-down list for entering the hostname.
+     * An editable drop-down list for entering the host name.
      */
     private final StringHistoryPanel m_hostname = new StringHistoryPanel(this.getClass().getName() + "_hostname");
 
@@ -174,7 +172,7 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
         // host
         final String host = m_hostname.getSelectedString();
         if (StringUtils.isBlank(host)) {
-            throw new InvalidSettingsException(MESSAGE_ENTER_DATABSE_HOST);
+            throw new InvalidSettingsException(DATABASE_HOST_IS_NOT_DEFINED);
         }
         settings.setHost(host);
         m_hostname.commitSelectedToHistory();
@@ -182,14 +180,14 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
         // port
         final int port = (Integer)m_port.getValue();
         if (port < 0 || port > 0xFFFF) {
-            throw new InvalidSettingsException(MESSAGE_ENTER_DATABSE_PORT);
+            throw new InvalidSettingsException(DATABASE_PORT_IS_NOT_DEFINED);
         }
         settings.setPort(port);
 
         // database name
         final String database = m_databaseName.getSelectedString();
         if (StringUtils.isBlank(database)) {
-            throw new InvalidSettingsException(MESSAGE_ENTER_DATABSE_NAME);
+            throw new InvalidSettingsException(DATABASE_NAME_IS_NOT_DEFINED);
         }
         settings.setDatabaseName(database);
         m_databaseName.commitSelectedToHistory();

@@ -48,6 +48,11 @@
  */
 package org.knime.database.node.connector;
 
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALECT_IS_NOT_FOUND;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_FOUND;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPE_IS_NOT_FOUND;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_URL_IS_NOT_DEFINED;
+
 import java.io.Serializable;
 import java.net.URL;
 import java.util.Collection;
@@ -73,20 +78,11 @@ import org.knime.database.node.DBNodeConfig;
 import org.knime.database.node.component.attribute.Attributes;
 
 /**
- * DTO to exchange the database session settings between the Database Connector's dialog and the model
- * entities.
+ * DTO to exchange the database session settings between the Database Connector's dialog and the model entities.
  *
  * @author Viktor Buria
  */
 public class DBSessionSettings implements DBNodeConfig {
-
-    private static final String MESSAGE_DB_TYPE_NOT_FOUND = "Please choose a valid database type.";
-
-    private static final String MESSAGE_DIALECT_NOT_FOUND = "Please choose a valid SQL dialect.";
-
-    private static final String MESSAGE_DRIVER_NOT_FOUND = "Could not find the driver \"%s\".";
-
-    private static final String MESSAGE_URL_IS_INVALID = "Please enter a valid URL.";
 
     private static final String CONFIG_SESSION_INFO = "session_info";
 
@@ -254,23 +250,22 @@ public class DBSessionSettings implements DBNodeConfig {
         final Optional<DBType> dbType =
             dbTypeId.isEmpty() ? Optional.empty() : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId);
         if (!dbType.isPresent()) {
-            throw new InvalidSettingsException(MESSAGE_DB_TYPE_NOT_FOUND);
+            throw new InvalidSettingsException(String.format(DATABASE_TYPE_IS_NOT_FOUND, dbTypeId));
         }
 
         final String dialect = m_dialect;
         if (StringUtils.isBlank(dialect)
             || !DBSQLDialectRegistry.getInstance().getFactory(dbType.get(), dialect).isPresent()) {
-            throw new InvalidSettingsException(MESSAGE_DIALECT_NOT_FOUND);
+            throw new InvalidSettingsException(String.format(DATABASE_DIALECT_IS_NOT_FOUND, dialect));
         }
 
         final String driver = m_driver;
         if (StringUtils.isBlank(driver) || !DBDriverRegistry.getInstance().getDriver(driver).isPresent()) {
-            throw new InvalidSettingsException(String.format(MESSAGE_DRIVER_NOT_FOUND, driver));
+            throw new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driver));
         }
 
-        final String dbUrl = m_dbUrl;
-        if (StringUtils.isBlank(dbUrl)) {
-            throw new InvalidSettingsException(MESSAGE_URL_IS_INVALID);
+        if (StringUtils.isBlank(m_dbUrl)) {
+            throw new InvalidSettingsException(DATABASE_URL_IS_NOT_DEFINED);
         }
     }
 

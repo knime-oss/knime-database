@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.connector.file;
 
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PATH_IS_NOT_DEFINED;
+import static org.knime.database.node.connector.ConnectorMessages.IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
 
@@ -80,10 +82,6 @@ import org.knime.database.node.connector.server.ServerDBConnectorSettings;
  * @author Viktor Buria
  */
 public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extends JPanel {
-
-    private static final String MESSAGE_ENTER_PATH = "Please enter a valid database path.";
-
-    private static final String MESSAGE_ENTER_IN_MEMORY_DB_NAME = "Please enter a valid in-memory database path.";
 
     private static final long serialVersionUID = 5107567313142629692L;
 
@@ -220,13 +218,13 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
         if (m_dbFileButton.isSelected()) {
 
             if (StringUtils.isBlank(path)) {
-                throw new InvalidSettingsException(MESSAGE_ENTER_PATH);
+                throw new InvalidSettingsException(DATABASE_PATH_IS_NOT_DEFINED);
             }
             location = DBLocationType.FILE;
         } else {
 
             if (StringUtils.isBlank(inMemoryDatabase)) {
-                throw new InvalidSettingsException(MESSAGE_ENTER_IN_MEMORY_DB_NAME);
+                throw new InvalidSettingsException(IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED);
             }
             location = DBLocationType.IN_MEMORY;
         }

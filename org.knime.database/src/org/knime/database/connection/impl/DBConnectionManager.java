@@ -230,7 +230,7 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
         properties.setDbProperties(m_attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES));
         properties.setDriverClassName(m_driverWrapper.getDriverDefinition().getDriverClass());
         properties.setUrl(m_connectionParameters.getJdbcUrl());
-        properties.setUsername(m_connectionParameters.getUserName());
+        properties.setUsername(m_connectionParameters.getUser());
         properties.setPassword(m_connectionParameters.getPassword());
         properties.setJmxEnabled(false);
         properties.setTestWhileIdle(false);

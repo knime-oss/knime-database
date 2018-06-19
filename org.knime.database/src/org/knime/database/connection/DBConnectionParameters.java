@@ -48,6 +48,8 @@
  */
 package org.knime.database.connection;
 
+import java.util.Objects;
+
 /**
  * Database connection manager parameters.
  *
@@ -57,7 +59,7 @@ public class DBConnectionParameters {
 
     private final String m_jdbcUrl;
 
-    private final String m_userName;
+    private final String m_user;
 
     private final String m_password;
 
@@ -65,12 +67,12 @@ public class DBConnectionParameters {
      * Constructs a {@link DBConnectionParameters}.
      *
      * @param jdbcUrl the database connection URL as {@link String}.
-     * @param userName the name of a database user.
+     * @param user the name of a database user.
      * @param password the password of a database user.
      */
-    public DBConnectionParameters(final String jdbcUrl, final String userName, final String password) {
-        m_jdbcUrl = jdbcUrl;
-        m_userName = userName;
+    public DBConnectionParameters(final String jdbcUrl, final String user, final String password) {
+        m_jdbcUrl = Objects.requireNonNull(jdbcUrl, "jdbcUrl");
+        m_user = user;
         m_password = password;
     }
 
@@ -88,8 +90,8 @@ public class DBConnectionParameters {
      *
      * @return the optional user name
      */
-    public String getUserName() {
-        return m_userName;
+    public String getUser() {
+        return m_user;
     }
 
     /**

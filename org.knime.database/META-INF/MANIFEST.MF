@@ -8,7 +8,7 @@ Bundle-ClassPath: knime-db-core.jar,
  lib/tomcatJDBC/tomcat-jdbc-9.0.2.jar,
  lib/tomcatJDBC/tomcat-juli-9.0.2.jar
 Bundle-Vendor: KNIME AG
-Require-Bundle: org.apache.commons.lang3;bundle-version="[3.2.1,4.0.0)",
+Require-Bundle: org.apache.commons.lang3;bundle-version="[3.3.1,4.0.0)",
  org.knime.base;bundle-version="[3.6.0,4.0.0)",
  org.knime.time;bundle-version="[3.6.0,4.0.0)",
  org.knime.core.pmml;bundle-version="[3.6.0,4.0.0]"

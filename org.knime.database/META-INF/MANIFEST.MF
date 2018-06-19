@@ -4,7 +4,6 @@ Bundle-Name: KNIME databases core functionality
 Bundle-SymbolicName: org.knime.database;singleton:=true
 Bundle-Version: 0.9.0.qualifier
 Bundle-ClassPath: knime-db-core.jar,
- lib/schemacrawler/schemacrawler-14.16.01.jar,
  lib/tomcatJDBC/tomcat-jdbc-9.0.2.jar,
  lib/tomcatJDBC/tomcat-juli-9.0.2.jar
 Bundle-Vendor: KNIME AG

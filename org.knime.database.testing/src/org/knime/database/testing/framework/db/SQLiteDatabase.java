@@ -8,6 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import org.knime.core.node.NodeLogger;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.testing.framework.DBProperties;
@@ -19,6 +20,8 @@ import org.knime.database.testing.framework.validator.DefaultDBValidator;
  */
 @SuppressWarnings("javadoc")
 public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(SQLiteDatabase.class);
 
     private static final DBProperties PROPERTIES = new DBProperties(SQLite.DB_TYPE);
 
@@ -32,7 +35,8 @@ public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement(); ResultSet rs = statement.executeQuery(PROPERTIES.get(DBProperties.SCRIPT_RESET_DB));) {
+        try (Statement statement = connection.createStatement();
+                ResultSet rs = statement.executeQuery(PROPERTIES.get(DBProperties.SCRIPT_RESET_DB));) {
             while (rs.next()) {
                 statement.execute(rs.getString(1));
             }
@@ -50,7 +54,8 @@ public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
         @Override
         public SQLiteDatabase build() throws SQLException {
             final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(getDbType());
-            return new SQLiteDatabase(new DatabaseVO(getDbType(), driver, DB_URL_PREFIX, getJdbcProperties(), getInitialScript()));
+            return new SQLiteDatabase(
+                new DatabaseVO(getDbType(), driver, DB_URL_PREFIX, getJdbcProperties(), getInitialScript()));
         }
 
     }

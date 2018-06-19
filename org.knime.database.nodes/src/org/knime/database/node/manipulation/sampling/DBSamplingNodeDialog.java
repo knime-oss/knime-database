@@ -193,15 +193,14 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
 
         c.gridx++;
         samplingPanel.add(m_columnComp.getComponentPanel(), c);
-
         c.gridy++;
         c.gridx--;
         samplingPanel.add(m_useSeedComp.getComponentPanel(), c);
 
         c.gridx++;
         samplingPanel.add(m_seedValueComp.getComponentPanel(), c);
-
         super.addTab("Sampling Method", samplingPanel);
+
     }
 
     private static boolean isRandom(final SamplingMethod selectedMethod) {

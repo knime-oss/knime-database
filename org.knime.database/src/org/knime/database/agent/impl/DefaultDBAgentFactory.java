@@ -22,6 +22,9 @@ import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.columnfilter.DBColumnFilter;
 import org.knime.database.agent.columnfilter.impl.DefaultDBColumnFilter;
+import org.knime.database.agent.binning.DBBinner;
+import org.knime.database.agent.binning.impl.CaseSupportedDBBinner;
+import org.knime.database.agent.binning.impl.DefaultDBBinner;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.joiner.DBJoiner;
@@ -41,6 +44,7 @@ import org.knime.database.agent.sorter.DBSorter;
 import org.knime.database.agent.sorter.impl.DefaultDBSorter;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.session.DBSession;
 
 /**
@@ -84,5 +88,10 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
                 session.getDialect());
         });
         putCreator(DBColumnFilter.class, parameters -> new DefaultDBColumnFilter(parameters.getSession()));
+        putCreator(DBBinner.class, parameters -> {
+            final DBSession session = parameters.getSession();
+            return session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE)
+                ? new CaseSupportedDBBinner(session) :  new DefaultDBBinner(session);
+        });
     }
 }

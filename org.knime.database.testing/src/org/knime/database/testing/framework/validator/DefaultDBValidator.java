@@ -10,10 +10,12 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.extension.h2.H2DriverLocator;
@@ -126,6 +128,27 @@ public class DefaultDBValidator implements DBValidator {
         return result.toArray(new Object[result.size()][]);
     }
 
+    @Override
+    public boolean hasOnlyGivenColumns(final String query, final String... columns) throws SQLException {
+        return executeQuery(query, (ResultSetFunction<Boolean>)rs -> {
+
+            final ResultSetMetaData metadata = rs.getMetaData();
+            final int columnCount = metadata.getColumnCount();
+            if (columnCount != columns.length) {
+                return false;
+            }
+
+            final List<String> allColumns = Arrays.stream(columns).collect(Collectors.toList());
+            for (int i = 1; i <= columnCount; i++) {
+                if (!allColumns.contains(metadata.getColumnName(i))) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+    }
+
     private List<String> getResultSetColumns(final ResultSet rs) throws SQLException {
         final ResultSetMetaData metaData = rs.getMetaData();
         final List<String> dbColumns = new ArrayList<>();
@@ -155,7 +178,7 @@ public class DefaultDBValidator implements DBValidator {
     }
 
     @Override
-    public  <R> R executeQuery(final String query, final ResultSetFunction<R> function) throws SQLException {
+    public <R> R executeQuery(final String query, final ResultSetFunction<R> function) throws SQLException {
         Objects.requireNonNull(query, "query");
         LOGGER.info("Validation query: " + query);
         try (Statement statement = getConnection().createStatement(); ResultSet rs = statement.executeQuery(query)) {

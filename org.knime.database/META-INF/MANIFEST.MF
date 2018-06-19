@@ -10,12 +10,16 @@ Bundle-ClassPath: knime-db-core.jar,
 Bundle-Vendor: KNIME AG
 Require-Bundle: org.knime.core;bundle-version="[3.0.0,4.0.0)",
  org.knime.time;bundle-version="3.5.0",
- org.apache.commons.lang3;bundle-version="3.2.1"
+ org.apache.commons.lang3;bundle-version="3.2.1",
+ org.knime.core.pmml;bundle-version="[3.2.0,4.0.0)",
+ org.jpmml;bundle-version="[1.1.0,2.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
 Export-Package: org.knime.database,
  org.knime.database.agent,
  org.knime.database.agent.columnfilter,
+ org.knime.database.agent.binning,
+ org.knime.database.agent.binning.impl,
  org.knime.database.agent.ddl,
  org.knime.database.agent.ddl.impl,
  org.knime.database.agent.joiner,

@@ -100,6 +100,16 @@ public interface DBValidator {
     <R> R executeQuery(String query, DefaultDBValidator.ResultSetFunction<R> resultParser) throws SQLException;
 
     /**
+     * Validates the columns from database.
+     *
+     * @param query the query to run
+     * @param columns expected columns inside the query
+     * @return the {@code true} if only the given columns are in the query
+     * @throws SQLException if an error happens during the query running
+     */
+    boolean hasOnlyGivenColumns(String query, String... columns) throws SQLException;
+
+    /**
      * Represents a functional interface to convert a <code>ResultSet</code> values into a proper format.
      *
      * @author Viktor Buria, KNIME

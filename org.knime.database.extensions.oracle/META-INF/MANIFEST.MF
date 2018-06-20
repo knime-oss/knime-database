@@ -12,5 +12,4 @@ Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
 Export-Package: org.knime.database.extension.oracle,
  org.knime.database.extension.oracle.dialect,
- org.knime.database.extension.oracle.driver,
  org.knime.database.extension.oracle.functions

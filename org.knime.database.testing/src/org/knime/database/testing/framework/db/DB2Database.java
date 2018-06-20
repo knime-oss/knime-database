@@ -98,8 +98,12 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
     }
 
     public static class DB2DriverLocator extends AbstractDriverLocator {
+        
         public static final Attribute<Properties> ATTRIBUTE_JDBC_PROPERTIES;
-
+        
+        /**
+         * Attribute that contains the query for validating that a connection is usable.
+         */
         public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
 
         private static final AttributeCollection ATTRIBUTES;

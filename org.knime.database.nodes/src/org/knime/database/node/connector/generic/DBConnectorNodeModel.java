@@ -90,13 +90,16 @@ class DBConnectorNodeModel extends AbstractDBConnectorNodeModel<DBConnectorSetti
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         if (StringUtils.isBlank(getSettings().getDBType())) {
-            setWarningMessage(DATABASE_TYPE_IS_NOT_SELETCED);
-        } else if (StringUtils.isBlank(getSettings().getDialect())) {
-            setWarningMessage(DATABASE_DIALECT_IS_NOT_SELECTED);
-        } else if (StringUtils.isBlank(getSettings().getDriver())) {
-            setWarningMessage(DATABASE_DRIVER_IS_NOT_SELECTED);
-        } else if (StringUtils.isBlank(getSettings().getDBUrl())) {
-            setWarningMessage(ConnectorMessages.DATABASE_URL_IS_NOT_DEFINED);
+            throw new InvalidSettingsException(DATABASE_TYPE_IS_NOT_SELETCED);
+        }
+        if (StringUtils.isBlank(getSettings().getDialect())) {
+            throw new InvalidSettingsException(DATABASE_DIALECT_IS_NOT_SELECTED);
+        }
+        if (StringUtils.isBlank(getSettings().getDriver())) {
+            throw new InvalidSettingsException(DATABASE_DRIVER_IS_NOT_SELECTED);
+        }
+        if (StringUtils.isBlank(getSettings().getDBUrl())) {
+            throw new InvalidSettingsException(ConnectorMessages.DATABASE_URL_IS_NOT_DEFINED);
         }
         return super.configure(inSpecs);
     }

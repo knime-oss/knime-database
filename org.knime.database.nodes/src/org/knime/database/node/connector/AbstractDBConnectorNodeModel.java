@@ -73,7 +73,6 @@ import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -90,8 +89,6 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
 public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> extends DBNodeModel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBConnectorNodeModel.class);
-
-    private static final DBSessionID DUMMY_SESSION_ID = new DBSessionID();
 
     private final S m_settings;
 
@@ -126,7 +123,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        return new PortObjectSpec[]{new DBSessionPortObjectSpec(DUMMY_SESSION_ID)};
+        return new PortObjectSpec[]{null};
     }
 
     @Override

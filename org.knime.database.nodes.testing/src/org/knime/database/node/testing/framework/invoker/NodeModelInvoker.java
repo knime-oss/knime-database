@@ -38,8 +38,6 @@ import org.knime.core.node.workflow.ExecutionEnvironment;
 @SuppressWarnings("javadoc")
 public class NodeModelInvoker extends ObjectInvoker<NodeModel> {
 
-    private static final String METHOD_CONFIGURE_MODEL = "configureModel";
-
     private static final String METHOD_EXECUTE_MODEL = "executeModel";
 
     /**
@@ -64,22 +62,23 @@ public class NodeModelInvoker extends ObjectInvoker<NodeModel> {
     }
 
     public void saveInternals(final File nodeInternDir, final ExecutionMonitor exec) throws Throwable {
-        invokeMethod("saveInternals", new Class[]{File.class, ExecutionMonitor.class}, new Object[]{nodeInternDir, exec});
+        invokeMethod("saveInternals", new Class[]{File.class, ExecutionMonitor.class},
+            new Object[]{nodeInternDir, exec});
     }
 
     public void loadInternals(final File nodeInternDir, final ExecutionMonitor exec) throws Throwable {
-        invokeMethod("loadInternals", new Class[]{File.class, ExecutionMonitor.class}, new Object[]{nodeInternDir, exec});
+        invokeMethod("loadInternals", new Class[]{File.class, ExecutionMonitor.class},
+            new Object[]{nodeInternDir, exec});
     }
 
     public PortObjectSpec[] configureModel(final PortObjectSpec[] inSpecs) throws Throwable {
-        return requireNonNullElements(invokeMethod(METHOD_CONFIGURE_MODEL, new Class[]{PortObjectSpec[].class}, new Object[]{inSpecs}),
-                METHOD_CONFIGURE_MODEL);
+        return invokeMethod("configureModel", new Class[]{PortObjectSpec[].class}, new Object[]{inSpecs});
     }
 
     public PortObject[] executeModel(final PortObject[] rawData, final ExecutionContext exec) throws Throwable {
         return requireNonNullElements(invokeMethod(METHOD_EXECUTE_MODEL,
-            new Class[]{PortObject[].class, ExecutionEnvironment.class, ExecutionContext.class}, new Object[]{rawData, ExecutionEnvironment.DEFAULT, exec}),
-                METHOD_EXECUTE_MODEL);
+            new Class[]{PortObject[].class, ExecutionEnvironment.class, ExecutionContext.class},
+            new Object[]{rawData, ExecutionEnvironment.DEFAULT, exec}), METHOD_EXECUTE_MODEL);
     }
 
     public void resetModel() throws Throwable {
@@ -96,7 +95,8 @@ public class NodeModelInvoker extends ObjectInvoker<NodeModel> {
 
     private <T> T[] requireNonNullElements(final T[] elements, final String methodName) {
         for (final T element : elements) {
-            Objects.requireNonNull(element, "A result of the " + methodName + " method must not contains NULL elements!");
+            Objects.requireNonNull(element,
+                "A result of the " + methodName + " method must not contains NULL elements!");
         }
         return elements;
     }

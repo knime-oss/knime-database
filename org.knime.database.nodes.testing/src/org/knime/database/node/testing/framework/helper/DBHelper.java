@@ -20,8 +20,8 @@ package org.knime.database.node.testing.framework.helper;
 
 import static org.knime.database.node.TestConstants.TEST_DRIVER;
 import static org.knime.database.node.TestConstants.TEST_JDBC_URL;
-import static org.knime.database.node.TestConstants.TEST_SESSION_ID_OTHER;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
+import static org.knime.database.node.TestConstants.TEST_SESSION_ID_OTHER;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -60,10 +60,6 @@ public final class DBHelper {
 
     private static Connection connection;
 
-    private DBHelper() {
-        throw new UnsupportedOperationException();
-    }
-
     public static synchronized void execute(final String sql) throws SQLException {
         Objects.requireNonNull(sql, "sql string must not be empty");
         try (Statement statement = getConnection().createStatement()) {
@@ -98,7 +94,7 @@ public final class DBHelper {
     public static synchronized Boolean hasDbTable(final String name) throws SQLException {
         return executeQuery(String.format("SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE UPPER(TABLE_NAME) like '%s'",
             name.toUpperCase()), rs -> {
-                return Boolean.valueOf(rs.next());
+                return rs.next();
             });
     }
 
@@ -157,4 +153,7 @@ public final class DBHelper {
         return connection;
     }
 
+    private DBHelper() {
+        throw new UnsupportedOperationException();
+    }    
 }

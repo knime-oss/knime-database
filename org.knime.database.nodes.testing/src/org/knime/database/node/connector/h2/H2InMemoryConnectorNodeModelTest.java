@@ -26,11 +26,10 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.extension.h2.node.connector.H2ConnectorNodeFactory;
 import org.knime.database.extension.h2.node.connector.H2ConnectorNodeModel;
 import org.knime.database.extension.h2.node.connector.H2ConnectorSettings;
-import org.knime.database.node.connector.AbstractConnectorNodeModelTest;
 import org.knime.database.node.connector.DBLocationType;
 
 @SuppressWarnings("javadoc")
-public class H2InMemoryConnectorNodeModelTest extends AbstractConnectorNodeModelTest<H2ConnectorNodeModel> {
+public class H2InMemoryConnectorNodeModelTest extends H2ConnectorNodeModelTest {
 
     @Override
     protected NodeFactory<H2ConnectorNodeModel> createNodeFactory() {

@@ -56,38 +56,60 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.port.PortObject;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.port.PortType;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.node.AbstractDBDataCreatorNodeModel;
+import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.port.AbstractDBSessionPortObject;
+import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
+ * A node model for the <em>database table selector</em> node.
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBTableSelectorNodeModel extends AbstractDBDataCreatorNodeModel {
+public class DBTableSelectorNodeModel extends DBNodeModel {
 
     private final SettingsModelDBMetadata m_model = createModel();
 
+    /**
+     * Creates settings model for a database schema and a table name.
+     *
+     * @return the {@link SettingsModelDBMetadata}
+     */
     static SettingsModelDBMetadata createModel() {
         return new SettingsModelDBMetadata("dbTable");
     }
 
     /**
-     * {@inheritDoc}
+     * Constructs an {@link DBTableSelectorNodeModel}.
      */
+    public DBTableSelectorNodeModel() {
+        super(new PortType[]{DBSessionPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
+    }
+
     @Override
-    protected DBDataObject configure(final DBSession session) throws InvalidSettingsException {
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         if ((m_model.getTable() == null) || m_model.getTable().isEmpty()) {
             throw new InvalidSettingsException("No table or view defined");
         }
+        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)inSpecs[0];
+        final DBSession session = sessionSpec.getDBSession();
+        final DBDataObject data;
         try {
-            return createDBDataObject(new ExecutionMonitor(), session);
+            data = createDBDataObject(new ExecutionMonitor(), session);
         } catch (CanceledExecutionException | SQLException e) {
             throw new InvalidSettingsException(e);
         }
+        return new PortObjectSpec[]{new DBDataPortObjectSpec(session.getID(), data)};
     }
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session)
@@ -98,33 +120,24 @@ public class DBTableSelectorNodeModel extends AbstractDBDataCreatorNodeModel {
         return data;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSession session) throws Exception {
-        return createDBDataObject(exec, session);
+    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
+        final AbstractDBSessionPortObject sessionPortObject = (AbstractDBSessionPortObject)inObjects[0];
+        final DBSession session = sessionPortObject.getDBSession();
+        final DBDataObject data = createDBDataObject(exec, session);
+        return new PortObject[]{new DBDataPortObject(session.getID(), data)};
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_model.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_model.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_model.loadSettingsFrom(settings);

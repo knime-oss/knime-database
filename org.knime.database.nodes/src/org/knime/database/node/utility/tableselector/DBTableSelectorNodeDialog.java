@@ -53,21 +53,19 @@ import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 
 /**
+ * A node dialog for the <em>database table selector</em> node.
  *
  * @author Tobias Koetter, KNIME
  */
 public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
 
-    private final SettingsModelDBMetadata m_model = DBTableSelectorNodeModel.createModel();
-
-    private final DBTableSelectorDialogComponent m_comp;
-
     /**
-     * Constructor.
+     * Constructs a {@link DBTableSelectorNodeDialog}.
      */
     public DBTableSelectorNodeDialog() {
-        m_comp = new DBTableSelectorDialogComponent(m_model, 0, true, "DB Table Selector", "Select a table",
-            "Database Metadata Browser");
-        addDialogComponent(m_comp);
+        final SettingsModelDBMetadata model = DBTableSelectorNodeModel.createModel();
+        final DBTableSelectorDialogComponent tableSelector = new DBTableSelectorDialogComponent(model, 0, true,
+            "DB Table Selector", "Select a table", "Database Metadata Browser");
+        addDialogComponent(tableSelector);
     }
 }

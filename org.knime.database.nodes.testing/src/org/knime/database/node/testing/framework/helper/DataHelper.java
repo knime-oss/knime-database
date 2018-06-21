@@ -39,10 +39,6 @@ import org.knime.database.model.impl.DefaultDBColumn;
 
 public final class DataHelper {
 
-    private DataHelper() {
-        throw new UnsupportedOperationException();
-    }
-
     /***************************** DataTableSpec *****************************/
 
     public static DataTableSpecBuilder dataTableSpecBulder() {
@@ -65,7 +61,8 @@ public final class DataHelper {
         }
 
         public DataTableSpec build() {
-            return new DataTableSpec(m_names.toArray(new String[m_names.size()]), m_dataTypes.toArray(new DataType[m_dataTypes.size()]));
+            return new DataTableSpec(m_names.toArray(new String[m_names.size()]),
+                m_dataTypes.toArray(new DataType[m_dataTypes.size()]));
         }
     }
 
@@ -96,8 +93,8 @@ public final class DataHelper {
         }
 
         public DBDataObject build() {
-            final DataTableSpec knimeSpec =
-                new DataTableSpec(m_names.toArray(new String[m_names.size()]), m_dataTypes.toArray(new DataType[m_dataTypes.size()]));
+            final DataTableSpec knimeSpec = new DataTableSpec(m_names.toArray(new String[m_names.size()]),
+                m_dataTypes.toArray(new DataType[m_dataTypes.size()]));
 
             final DBColumn[] columns = new DBColumn[m_names.size()];
             for (int i = 0; i < columns.length; i++) {
@@ -111,7 +108,8 @@ public final class DataHelper {
 
     /***************************** BufferedDataTable *****************************/
 
-    public static BufferedDataTableBuilder bufferedDataTableBuilder(final DataTableSpec spec, final ExecutionContext context) {
+    public static BufferedDataTableBuilder bufferedDataTableBuilder(final DataTableSpec spec,
+        final ExecutionContext context) {
         return new BufferedDataTableBuilder(spec, context);
     }
 
@@ -128,7 +126,7 @@ public final class DataHelper {
             m_spec = spec;
             m_context = context;
         }
-
+        
         public BufferedDataTableBuilder withRow(final DataCell... row) {
             m_dataRows.add(new DefaultRow(String.valueOf(m_counter++), row));
             return this;
@@ -136,10 +134,14 @@ public final class DataHelper {
 
         public BufferedDataTable build() {
             final BufferedDataContainer container = m_context.createDataContainer(m_spec);
-            m_dataRows.forEach(row -> container.addRowToTable(row));
+            m_dataRows.forEach(container::addRowToTable);
             container.close();
             return container.getTable();
         }
+    }
+
+    private DataHelper() {
+        throw new UnsupportedOperationException();
     }
 
 }

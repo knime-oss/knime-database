@@ -25,13 +25,9 @@ import org.knime.core.node.config.base.ConfigStringEntry;
 
 /**
  *
- * @author Mor Kalla, KNIME.com
+ * @author Mor Kalla
  */
 public final class SettingsHelper {
-
-    private SettingsHelper() {
-        throw new UnsupportedOperationException();
-    }
 
     /**
      * Add column selection configurations to given {@code NodeSettings}.
@@ -59,4 +55,8 @@ public final class SettingsHelper {
         }
     }
 
+    private SettingsHelper() {
+        throw new UnsupportedOperationException();
+    }
+    
 }

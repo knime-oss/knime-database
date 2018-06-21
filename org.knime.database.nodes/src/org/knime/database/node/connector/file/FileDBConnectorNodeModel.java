@@ -88,9 +88,10 @@ public abstract class FileDBConnectorNodeModel<S extends FileDBConnectorSettings
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         final DBLocationType location = getSettings().getLocation();
         if (location == DBLocationType.FILE && StringUtils.isBlank(getSettings().getPath())) {
-            setWarningMessage(ConnectorMessages.DATABASE_PATH_IS_NOT_DEFINED);
-        } else if (location == DBLocationType.IN_MEMORY && StringUtils.isBlank(getSettings().getInMemoryDatabase())) {
-            setWarningMessage(ConnectorMessages.IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED);
+            throw new InvalidSettingsException(ConnectorMessages.DATABASE_PATH_IS_NOT_DEFINED);
+        }
+        if (location == DBLocationType.IN_MEMORY && StringUtils.isBlank(getSettings().getInMemoryDatabase())) {
+            throw new InvalidSettingsException(ConnectorMessages.IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED);
         }
         return super.configure(inSpecs);
     }

@@ -95,11 +95,13 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         final int port = getSettings().getPort();
         if (StringUtils.isBlank(getSettings().getHost())) {
-            setWarningMessage(DATABASE_HOST_IS_NOT_DEFINED);
-        } else if (port < 0 || port > DATABASE_PORT_MAX_VALUE) {
-            setWarningMessage(DATABASE_PORT_IS_NOT_DEFINED);
-        } else if (StringUtils.isBlank(getSettings().getDatabaseName())) {
-            setWarningMessage(DATABASE_NAME_IS_NOT_DEFINED);
+            throw new InvalidSettingsException(DATABASE_HOST_IS_NOT_DEFINED);
+        }
+        if (port < 0 || port > DATABASE_PORT_MAX_VALUE) {
+            throw new InvalidSettingsException(DATABASE_PORT_IS_NOT_DEFINED);
+        }
+        if (StringUtils.isBlank(getSettings().getDatabaseName())) {
+            throw new InvalidSettingsException(DATABASE_NAME_IS_NOT_DEFINED);
         }
         return super.configure(inSpecs);
     }

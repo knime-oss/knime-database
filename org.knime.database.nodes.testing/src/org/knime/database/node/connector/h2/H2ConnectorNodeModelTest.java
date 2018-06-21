@@ -16,14 +16,13 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node.connector;
+package org.knime.database.node.connector.h2;
 
 import static org.hamcrest.Matchers.arrayWithSize;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.Assert.assertThat;
-
-import java.util.Optional;
+import static org.knime.database.node.testing.framework.helper.SessionHelper.assertSessionIsNotPresent;
+import static org.knime.database.node.testing.framework.helper.SessionHelper.assertSessionIsPresent;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -32,15 +31,13 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.extension.h2.node.connector.H2ConnectorNodeModel;
 import org.knime.database.node.testing.framework.NodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
-import org.knime.database.session.impl.DBSessionCache;
 
 @SuppressWarnings("javadoc")
-public abstract class AbstractConnectorNodeModelTest<M extends AbstractDBConnectorNodeModel<?>>
-    extends NodeModelTest<M> {
+public abstract class H2ConnectorNodeModelTest extends NodeModelTest<H2ConnectorNodeModel> {
 
     @Rule
     public TemporaryFolder m_nodeInternalsFolder = new TemporaryFolder();
@@ -52,7 +49,7 @@ public abstract class AbstractConnectorNodeModelTest<M extends AbstractDBConnect
 
         // then
         assertThat(configuredPortObjectsSpec, arrayWithSize(1));
-        assertThat(configuredPortObjectsSpec[0], notNullValue());
+        assertThat(configuredPortObjectsSpec[0], nullValue());
     }
 
     @Test
@@ -68,7 +65,7 @@ public abstract class AbstractConnectorNodeModelTest<M extends AbstractDBConnect
 
         // then
         assertThat(actualPortSpec, arrayWithSize(1));
-        assertThat(actualPortSpec[0], notNullValue());
+        assertThat(actualPortSpec[0], nullValue());
     }
 
     protected abstract void updateDialogSettings(NodeSettingsWO settings);
@@ -135,16 +132,6 @@ public abstract class AbstractConnectorNodeModelTest<M extends AbstractDBConnect
 
         // then
         assertSessionIsNotPresent(sessionID);
-    }
-
-    private void assertSessionIsNotPresent(final DBSessionID sessionID) {
-        final Optional<DBSession> session = DBSessionCache.getInstance().get(sessionID);
-        assertThat(session, equalTo(Optional.empty()));
-    }
-
-    private void assertSessionIsPresent(final DBSessionID sessionID) {
-        final DBSession session = DBSessionCache.getInstance().get(sessionID).get();
-        assertThat(session.getID(), equalTo(sessionID));
     }
 
 }

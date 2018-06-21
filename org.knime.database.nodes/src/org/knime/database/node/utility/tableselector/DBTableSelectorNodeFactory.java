@@ -53,47 +53,33 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
 
 /**
+ * A node factory for the <em>database table selector</em> node.
  *
  * @author Tobias Koetter, KNIME
  */
 public class DBTableSelectorNodeFactory extends NodeFactory<DBTableSelectorNodeModel> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBTableSelectorNodeModel createNodeModel() {
         return new DBTableSelectorNodeModel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBTableSelectorNodeModel> createNodeView(final int viewIndex,
         final DBTableSelectorNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected NodeDialogPane createNodeDialogPane() {
         return new DBTableSelectorNodeDialog();

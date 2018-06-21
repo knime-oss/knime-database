@@ -50,17 +50,19 @@ public class DBProperties {
 
     public static final String SCRIPT_RESET_DB = "script.reset_db";
 
-    public static final String IN_MEMORY_ONLY = "databases.in_memory_only";
+    private static final String PREFIX = "knime.database.";
+
+    static final String IN_MEMORY_ONLY = PREFIX + "in_memory_only";
 
     private static final Map<DBType, String> DB_TYPE_TO_PREFIX = new HashMap<>();
     static {
-        DB_TYPE_TO_PREFIX.put(H2.DB_TYPE, "h2.");
-        DB_TYPE_TO_PREFIX.put(SQLite.DB_TYPE, "sqlite.");
-        DB_TYPE_TO_PREFIX.put(MySQL.DB_TYPE, "mysql.");
-        DB_TYPE_TO_PREFIX.put(Postgres.DB_TYPE, "postgres.");
-        DB_TYPE_TO_PREFIX.put(Oracle.DB_TYPE, "oracle.");
-        DB_TYPE_TO_PREFIX.put(MSSQLServer.DB_TYPE, "mssql_server.");
-        DB_TYPE_TO_PREFIX.put(Db2.DB_TYPE, "db2.");
+        DB_TYPE_TO_PREFIX.put(H2.DB_TYPE, PREFIX + "h2.");
+        DB_TYPE_TO_PREFIX.put(SQLite.DB_TYPE, PREFIX + "sqlite.");
+        DB_TYPE_TO_PREFIX.put(MySQL.DB_TYPE, PREFIX + "mysql.");
+        DB_TYPE_TO_PREFIX.put(Postgres.DB_TYPE, PREFIX + "postgres.");
+        DB_TYPE_TO_PREFIX.put(MSSQLServer.DB_TYPE, PREFIX + "mssql_server.");
+        DB_TYPE_TO_PREFIX.put(Oracle.DB_TYPE, PREFIX + "oracle.");
+        DB_TYPE_TO_PREFIX.put(Db2.DB_TYPE, PREFIX + "db2.");
     }
 
     private static final String PROPERTIES_FILE = "/databases.properties";

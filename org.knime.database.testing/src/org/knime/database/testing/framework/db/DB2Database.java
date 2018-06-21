@@ -13,18 +13,15 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Objects;
 import java.util.Properties;
 
-import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.AbstractDriverLocator;
-import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
@@ -36,22 +33,10 @@ import org.knime.database.testing.framework.validator.DB2Validator;
  *
  * @author Viktor Buria
  */
-@SuppressWarnings({"javadoc"})
+@SuppressWarnings("javadoc")
 public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DB2Database.class);
-
     private static final DBProperties PROPERTIES = new DBProperties(Db2.DB_TYPE);
-
-    // Register IBM Db2 driver
-    static {
-        if (Boolean.valueOf(PROPERTIES.get(DBProperties.ENABLE))) {
-            final String[] driverFiles = {PROPERTIES.get(DBProperties.DRIVER_PATH)};
-            final DB2DriverLocator driverLocator = new DB2DriverLocator(driverFiles);
-            LOGGER.info("Registering " + driverLocator.getDriverName() + ": " + driverLocator.toString());
-            DBDriverRegistry.getInstance().register(Collections.singleton(driverLocator));
-        }
-    }
 
     public static DB2Builder builder() {
         return new DB2Builder();
@@ -79,7 +64,8 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         private String m_database = PROPERTIES.get(DATABASE);
 
         private DB2Builder() {
-            super(Db2.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
+            super(Db2.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST),
+                Integer.parseInt(PROPERTIES.get(PORT)));
         }
 
         public DB2Builder withDatabase(final String database) {
@@ -98,9 +84,9 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
     }
 
     public static class DB2DriverLocator extends AbstractDriverLocator {
-        
+
         public static final Attribute<Properties> ATTRIBUTE_JDBC_PROPERTIES;
-        
+
         /**
          * Attribute that contains the query for validating that a connection is usable.
          */
@@ -109,17 +95,20 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         private static final AttributeCollection ATTRIBUTES;
 
         static {
-            final AttributeCollection.Builder builder = AttributeCollection.builder(DBConnectionManager.getAttributes());
+            final AttributeCollection.Builder builder =
+                AttributeCollection.builder(DBConnectionManager.getAttributes());
             final Properties properties = new Properties();
             properties.put("retrieveMessagesFromServerOnGetMessage", "true");
-            ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_JDBC_PROPERTIES, properties);
-            ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "VALUES 0");
+            ATTRIBUTE_JDBC_PROPERTIES =
+                builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_JDBC_PROPERTIES, properties);
+            ATTRIBUTE_VALIDATION_QUERY =
+                builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "VALUES 0");
             ATTRIBUTES = builder.build();
         }
 
         private final String[] m_driverFiles;
 
-        DB2DriverLocator(final String[] driverFiles) {
+        public DB2DriverLocator(final String[] driverFiles) {
             super(ATTRIBUTES);
             m_driverFiles = driverFiles;
         }
@@ -151,8 +140,9 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
         @Override
         public String toString() {
-            return "DB2DriverLocator [getDBType()=" + getDBType() + ", getDriverName()=" + getDriverName() + ", getDriverFiles()="
-                + Arrays.toString(getDriverFiles()) + ", getDriverClassName()=" + getDriverClassName() + "]";
+            return "DB2DriverLocator [getDBType()=" + getDBType() + ", getDriverName()=" + getDriverName()
+                + ", getDriverFiles()=" + Arrays.toString(getDriverFiles()) + ", getDriverClassName()="
+                + getDriverClassName() + "]";
         }
     }
 }

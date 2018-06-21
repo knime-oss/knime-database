@@ -1,18 +1,24 @@
 node {
 
-    def BUILD_FAILURE_EMAILS = env.KNIME_BUILD_FAILURE_EMAILS
+    def SEND_EMAIL = env."knime.database.email.send" ?: 'true'
+    def BUILD_FAILURE_EMAILS = env."knime.database.email.build_failure"
 
     try {
         def mvnHome
-        
-        def IN_MEMORY_ONLY = env.KNIME_IN_MEMORY_ONLY ?: "false"
-        def DB2_ENABLE = env.KNIME_DB2_ENABLE ?: 'true'
-        def DB2_DRIVER = env.KNIME_DB2_DRIVER ?: '/opt/db-drivers/db2/db2jcc4.jar'
+
+        // Default testing parameters
+        def IN_MEMORY_ONLY = env."knime.database.in_memory_only" ?: 'false'
+        def ORACLE_ENABLE = env."knime.database.oracle.enable" ?: 'true'
+        def DB2_ENABLE = env."knime.database.db2.enable" ?: 'true'
+
+        // Validation preset
+        def VALIDATION_SKIP = "-Dcheckstyle.skip=true -Dmaven.javadoc.skip=true -Dspotbugs.skip=true"
+        def VALIDATION_ENABLE = "-Dcheckstyle.skip=false -Dmaven.javadoc.skip=false -Dspotbugs.skip=false"
 
         // Disable concurrent builds
         properties([disableConcurrentBuilds()])
-       
-        stage('Preparation') {
+
+        stage('Checkout') {
             // Get some code from a GitHub repository
             checkout scm
 
@@ -32,50 +38,50 @@ node {
             }
 
             // Get the Maven tool.
-            // ** NOTE: This 'M3' Maven tool must be configured in the global configuration.           
+            // ** NOTE: This 'M3' Maven tool must be configured in the global configuration.
             mvnHome = tool 'M3'
         }
 
         stage('Validation & Compilation') {
             // Run compilation and source code validation
             if (isUnix()) {
-                sh "'${mvnHome}/bin/mvn' clean compile -Dcheckstyle.skip=false -Dmaven.javadoc.skip=false -Dspotbugs.skip=false"
+                sh "'${mvnHome}/bin/mvn' clean compile ${VALIDATION_ENABLE}"
             } else {
-                bat(/"${mvnHome}\bin\mvn" clean compile -Dcheckstyle.skip=false -Dmaven.javadoc.skip=false -Dspotbugs.skip=false/)
+                bat(/"${mvnHome}\bin\mvn" clean compile "${VALIDATION_ENABLE}"/)
             }
         }
 
-       
         stage('Testing') {
             // Set virtual display ID
             env.DISPLAY = ':1'
 
             try {
-                // Set verification parameters
+                // Testing parameters. Parameters from the databases-default.properties could be overriding
+                // by adding environment variables.
                 def testParams = [
-                    "databases.in_memory_only=${IN_MEMORY_ONLY}", 
-                    "db2.enable=${DB2_ENABLE}",
-                    "db2.driver.path=${DB2_DRIVER}"
+                    "knime.database.in_memory_only=${IN_MEMORY_ONLY}",
+                    "knime.database.oracle.enable=${ORACLE_ENABLE}",
+                    "knime.database.db2.enable=${DB2_ENABLE}"
                 ]
-                echo "Verification parameters: ${testParams}"
+                echo "Testing parameters: ${testParams}"
 
                 // Run verification
                 withEnv(testParams) {
                     if (isUnix()) {
-                        sh "'${mvnHome}/bin/mvn' --offline verify -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true -Dspotbugs.skip=true"
+                        sh "'${mvnHome}/bin/mvn' verify --offline ${VALIDATION_SKIP}"
                     } else {
-                        bat(/"${mvnHome}\bin\mvn" --offline verify -Dcheckstyle.skip=true -Dmaven.javadoc.skip=true -Dspotbugs.skip=true/)
+                        bat(/"${mvnHome}\bin\mvn" verify --offline "${VALIDATION_SKIP}"/)
                     }
                 }
             } finally {
                 junit '**/target/surefire-reports/TEST-*.xml'
             }
         }
-        
+
     } catch (any) {
         currentBuild.result = 'FAILURE'
 
-        if (BUILD_FAILURE_EMAILS?.trim()) {
+        if (SEND_EMAIL && BUILD_FAILURE_EMAILS?.trim()) {
             emailext(
                 body: '${DEFAULT_CONTENT}',
                 mimeType: 'text/html',

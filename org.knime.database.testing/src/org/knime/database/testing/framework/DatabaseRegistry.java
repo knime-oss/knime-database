@@ -24,7 +24,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
+import org.knime.database.driver.DBDriverLocator;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.db2.Db2;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.mssql.MSSQLServer;
@@ -37,16 +40,35 @@ import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.db.MSSQLServerDatabase;
 import org.knime.database.testing.framework.db.MySQLDatabase;
 import org.knime.database.testing.framework.db.OracleDatabase;
+import org.knime.database.testing.framework.db.OracleDatabase.OracleDriverLocator;
 import org.knime.database.testing.framework.db.PostgresDatabase;
 import org.knime.database.testing.framework.db.SQLiteDatabase;
 
 public final class DatabaseRegistry {
 
-    private static Database<?>[] supportedDatabases;
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseRegistry.class);
 
-    private DatabaseRegistry() {
-        throw new UnsupportedOperationException();
+    // Register IBM Db2 and Oracle drivers
+    static {
+        if (!isInMemoryOnly()) {
+            final List<DBDriverLocator> driverLocators = new ArrayList<>();
+            if (isEnabled(Oracle.DB_TYPE)) {
+                final String[] driverFiles = getDriverPaths(Oracle.DB_TYPE);
+                final DBDriverLocator driverLocator = new OracleDriverLocator(driverFiles);
+                driverLocators.add(driverLocator);
+                LOGGER.info("Registering " + driverLocator.getDriverName() + ": " + driverLocator.toString());
+            }
+            if (isEnabled(Db2.DB_TYPE)) {
+                final String[] driverFiles = getDriverPaths(Db2.DB_TYPE);
+                final DBDriverLocator driverLocator = new DB2Database.DB2DriverLocator(driverFiles);
+                driverLocators.add(driverLocator);
+                LOGGER.info("Registering " + driverLocator.getDriverName() + ": " + driverLocator.toString());
+            }
+            DBDriverRegistry.getInstance().register(driverLocators);
+        }
     }
+
+    private static Database<?>[] supportedDatabases;
 
     public static synchronized Database<?>[] getSupportedDatabases() throws SQLException {
         if (supportedDatabases != null) {
@@ -77,7 +99,7 @@ public final class DatabaseRegistry {
                 databases.add(DB2Database.builder().build());
             }
         }
-        supportedDatabases = databases.toArray(new Database<?>[databases.size()]);
+        supportedDatabases = databases.toArray(new Database<?>[0]);
 
         return supportedDatabases;
     }
@@ -88,6 +110,14 @@ public final class DatabaseRegistry {
 
     private static Boolean isInMemoryOnly() {
         return Boolean.valueOf(DBProperties.get(IN_MEMORY_ONLY, null));
+    }
+
+    private static String[] getDriverPaths(final DBType dbType) {
+        return new String[]{DBProperties.get(DBProperties.DRIVER_PATH, dbType)};
+    }
+
+    private DatabaseRegistry() {
+        throw new UnsupportedOperationException();
     }
 
 }

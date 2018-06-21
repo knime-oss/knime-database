@@ -13,17 +13,14 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Objects;
 
-import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.AbstractDriverLocator;
-import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
@@ -38,19 +35,7 @@ import org.knime.database.testing.framework.validator.OracleDBValidator;
 @SuppressWarnings("javadoc")
 public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(OracleDatabase.class);
-
     private static final DBProperties PROPERTIES = new DBProperties(Oracle.DB_TYPE);
-
-    // Register Oracle driver
-    static {
-        if (Boolean.valueOf(PROPERTIES.get(DBProperties.ENABLE))) {
-            final String[] driverFiles = {PROPERTIES.get(DBProperties.DRIVER_PATH)};
-            final OracleDriverLocator driverLocator = new OracleDriverLocator(driverFiles);
-            LOGGER.info("Registering " + driverLocator.getDriverName() + ": " + driverLocator.toString());
-            DBDriverRegistry.getInstance().register(Collections.singleton(driverLocator));
-        }
-    }
 
     public static OracleBuilder builder() {
         return new OracleBuilder();

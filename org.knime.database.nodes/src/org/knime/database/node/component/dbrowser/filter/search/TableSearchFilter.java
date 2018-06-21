@@ -89,9 +89,6 @@ public class TableSearchFilter implements SearchFilter {
         m_option = Objects.requireNonNull(filterOption, "filterOption");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean filter(final DBObject object) {
         if (object instanceof DBTable) {

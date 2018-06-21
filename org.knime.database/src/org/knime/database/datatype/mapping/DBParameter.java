@@ -91,9 +91,6 @@ public class DBParameter implements Destination.ConsumerParameters<DBDestination
         return dbParameter;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return "DBParameter(" + m_columnIndex + ")";

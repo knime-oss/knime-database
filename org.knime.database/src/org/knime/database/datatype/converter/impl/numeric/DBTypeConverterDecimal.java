@@ -92,17 +92,11 @@ public final class DBTypeConverterDecimal extends AbstractDB2KNIMETypeConverter<
         super("decimalConverter", "Decimal converter", DoubleCell.TYPE, JDBCType.DECIMAL);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected BigDecimal readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getBigDecimal(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DoubleCell convertValue(final BigDecimal o) {
         return new DoubleCell(o.doubleValue());

@@ -120,9 +120,6 @@ public class ColumnsPanel extends AbstractTablePanel {
             config.getRowElements(key), config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
         final SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
@@ -140,9 +137,6 @@ public class ColumnsPanel extends AbstractTablePanel {
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void onRemoveAction() {
         final int[] selectedRows = getTable().getSelectedRows();

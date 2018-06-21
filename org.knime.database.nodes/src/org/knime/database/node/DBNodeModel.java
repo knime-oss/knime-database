@@ -144,9 +144,6 @@ public abstract class DBNodeModel extends NodeModel {
      */
     protected abstract void saveSettingsToInternal(NodeSettingsWO settings);
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected final void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         validateSettingsInternal(settings);

@@ -66,17 +66,11 @@ public final class ArbitraryDBAggregationFunction extends SimpleDBAggregationFun
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final ArbitraryDBAggregationFunction INSTANCE = new ArbitraryDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

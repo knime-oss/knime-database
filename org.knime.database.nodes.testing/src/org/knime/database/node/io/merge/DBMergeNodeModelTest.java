@@ -58,9 +58,6 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
     @Rule
     public final ExpectedException m_thrown = ExpectedException.none();
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected NodeFactory<DBMergeNodeModel> createNodeFactory() {
         return new DBMergeNodeFactory();

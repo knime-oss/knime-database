@@ -96,17 +96,11 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
         return m_metadata;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Optional<Timestamp> getTimestamp() {
         return Optional.ofNullable(m_timestamp);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Optional<DBMetadata> getMetadata() {
         return Optional.ofNullable(m_metadata);

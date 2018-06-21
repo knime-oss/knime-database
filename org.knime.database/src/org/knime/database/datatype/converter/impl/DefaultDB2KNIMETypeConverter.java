@@ -72,17 +72,11 @@ public class DefaultDB2KNIMETypeConverter extends AbstractDB2KNIMETypeConverter<
         super("defaultLegacyFromStringConverter", "Default converter (legacy)", StringCell.TYPE, JDBCType.OTHER);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Object readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getObject(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected StringCell convertValue(final Object o) {
         return new StringCell(o.toString());

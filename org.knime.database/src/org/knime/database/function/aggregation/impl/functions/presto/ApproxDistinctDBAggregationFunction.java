@@ -67,17 +67,11 @@ public final class ApproxDistinctDBAggregationFunction extends SimpleDBAggregati
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final ApproxDistinctDBAggregationFunction INSTANCE = new ApproxDistinctDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

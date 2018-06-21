@@ -177,9 +177,6 @@ public class DefaultDBMetadata implements DBMetadata {
         return columnContainers;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDatabaseName() {
         return m_databaseName;
@@ -195,9 +192,6 @@ public class DefaultDBMetadata implements DBMetadata {
         m_databaseName = databaseName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Iterable<DBSchema> getSchemas() {
         return m_schemas;

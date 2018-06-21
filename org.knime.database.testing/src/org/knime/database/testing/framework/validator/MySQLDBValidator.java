@@ -39,9 +39,6 @@ public class MySQLDBValidator extends DefaultDBValidator {
         super(connection);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
 

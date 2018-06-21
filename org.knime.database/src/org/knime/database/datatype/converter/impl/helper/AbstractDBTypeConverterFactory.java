@@ -105,25 +105,16 @@ public abstract class AbstractDBTypeConverterFactory implements DBTypeConverterF
         m_deprecated = deprecated;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getID() {
         return m_id;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
         return m_name;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return m_description;
@@ -137,9 +128,6 @@ public abstract class AbstractDBTypeConverterFactory implements DBTypeConverterF
         return m_priority;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isDeprecated() {
         return m_deprecated;

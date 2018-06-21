@@ -73,9 +73,6 @@ public class ErrorTreeNode {
         return m_cause.getMessage();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return "Error fetching columns (for details see tooltip)";

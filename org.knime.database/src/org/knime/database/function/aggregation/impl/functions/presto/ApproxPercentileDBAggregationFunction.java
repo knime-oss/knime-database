@@ -112,50 +112,32 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
     /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new ApproxPercentileDBAggregationFunction();
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Returns the approximate (optionally weighted) percentile for all input values using the optional "
@@ -165,17 +147,11 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
             + "for all input rows.";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasOptionalSettings() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Component getSettingsPanel() {
         final JPanel rootPanel = new JPanel(new GridBagLayout());
@@ -212,9 +188,6 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
         return rootPanel;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_useWeightModel.loadSettingsFrom(settings);
@@ -226,9 +199,6 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
         m_accuracyModel.loadSettingsFrom(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
@@ -245,9 +215,6 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_useWeightModel.saveSettingsTo(settings);
@@ -259,9 +226,6 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
         m_accuracyModel.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_useWeightModel.validateSettings(settings);
@@ -273,33 +237,21 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
         m_accuracyModel.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() throws InvalidSettingsException {
         // nothing to do
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         // nothing to do
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect) {
         final StringBuilder builder = new StringBuilder();
@@ -316,9 +268,6 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
         return builder.toString();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
         final StringBuilder builder = new StringBuilder();
@@ -335,9 +284,6 @@ public class ApproxPercentileDBAggregationFunction implements DBAggregationFunct
         return builder.toString();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return getId();

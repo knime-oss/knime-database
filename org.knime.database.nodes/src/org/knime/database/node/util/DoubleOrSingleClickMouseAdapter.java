@@ -85,7 +85,6 @@ public class DoubleOrSingleClickMouseAdapter extends MouseAdapter {
         m_onSingleClick = Objects.requireNonNull(onSingleClick, "onSingleClick");
     }
 
-    /** {@inheritDoc} */
     @Override
     public final void mouseClicked(final MouseEvent e) {
 

@@ -92,9 +92,6 @@ public final class DBTypeConverterPeriod extends AbstractBidirectionalDBTypeConv
         super("periodConverter", "Period converter", PeriodCellFactory.TYPE, JDBCType.VARCHAR, -1);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final PeriodValue periodValue) throws SQLException {
@@ -102,17 +99,11 @@ public final class DBTypeConverterPeriod extends AbstractBidirectionalDBTypeConv
         stmt.setString(parameterIndex, period.toString());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected String readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getString(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PeriodCell convertValue(final String period) throws SQLException, IOException {
         return (PeriodCell)PeriodCellFactory.create(period);

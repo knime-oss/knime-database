@@ -65,17 +65,12 @@ public final class AvgDistinctDBAggregationFunction extends AbstractDistinctDBAg
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public String getId() {
             return LABEL + AbstractDistinctDBAggregationFunction.LABEL_POSTIX;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new AvgDistinctDBAggregationFunction();
@@ -93,41 +88,26 @@ public final class AvgDistinctDBAggregationFunction extends AbstractDistinctDBAg
         super(distinct);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return LABEL;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Returns the average of the (distinct) values.";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected String getFunction() {
         return "AVG";

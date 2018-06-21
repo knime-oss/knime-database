@@ -38,17 +38,11 @@ public final class StdDevPopDBAggregationFunction extends SimpleDBAggregationFun
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final StdDevPopDBAggregationFunction INSTANCE = new StdDevPopDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

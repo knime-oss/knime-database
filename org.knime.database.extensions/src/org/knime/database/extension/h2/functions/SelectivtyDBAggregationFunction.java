@@ -66,17 +66,11 @@ public final class SelectivtyDBAggregationFunction extends SimpleDBAggregationFu
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final SelectivtyDBAggregationFunction INSTANCE = new SelectivtyDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

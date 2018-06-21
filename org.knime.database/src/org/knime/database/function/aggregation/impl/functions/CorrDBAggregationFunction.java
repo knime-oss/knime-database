@@ -66,17 +66,12 @@ public final class CorrDBAggregationFunction extends AbstractColumnDBAggregation
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new CorrDBAggregationFunction();
@@ -90,41 +85,26 @@ public final class CorrDBAggregationFunction extends AbstractColumnDBAggregation
         super("Second column: ", null, DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Computes the correlation coefficient for the two columns per group.";

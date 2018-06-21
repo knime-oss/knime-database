@@ -87,17 +87,11 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
             m_supportedValueClass = compatibleClasses;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return m_name;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new GroupConcatDBAggregationFunction(m_name, m_function, m_supportedValueClass);
@@ -115,16 +109,12 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
         public StringAggregationFactory() {
             m_factory = new Factory("STRING_AGG", StringValue.class);
         }
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public String getId() {
             return m_factory.getId();
         }
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public DBAggregationFunction createInstance() {
             return m_factory.createInstance();
@@ -168,33 +158,21 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
         m_supportedValueClass = compatibleClasses;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return getLabel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return m_name;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return StringCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "An aggregate function that returns a single string representing the argument value concatenated "
@@ -202,25 +180,16 @@ public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggr
             + "settings dialog.";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return getLabel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(m_supportedValueClass);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected String getFunction() {
         return m_function;

@@ -96,17 +96,11 @@ public class DBObjectFilterIterator<D extends DBObject> implements Iterator<D>, 
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() {
         return m_next != null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public D next() {
         final D next = m_next;
@@ -114,9 +108,6 @@ public class DBObjectFilterIterator<D extends DBObject> implements Iterator<D>, 
         return next;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Iterator<D> iterator() {
         return this;

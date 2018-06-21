@@ -39,17 +39,12 @@ public class RegrInterceptDBAggregationFunction extends AbstractColumnDBAggregat
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new RegrInterceptDBAggregationFunction();
@@ -63,41 +58,26 @@ public class RegrInterceptDBAggregationFunction extends AbstractColumnDBAggregat
         super("X column: ", null, DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "The function regr_intercept(Y, X) returns the y-intercept of the least-squares-fit linear equation "

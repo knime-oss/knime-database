@@ -66,9 +66,6 @@ public class AutoSetContextClassLoader implements AutoCloseable {
         Thread.currentThread().setContextClassLoader(classLoader);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
         Thread.currentThread().setContextClassLoader(m_originalClassLoader);

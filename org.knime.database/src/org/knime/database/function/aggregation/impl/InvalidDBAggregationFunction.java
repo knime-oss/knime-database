@@ -79,9 +79,6 @@ public class InvalidDBAggregationFunction extends SimpleDBAggregationFunction im
         return m_dbIdentifier;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getErrorMessage() {
         return getDescription();

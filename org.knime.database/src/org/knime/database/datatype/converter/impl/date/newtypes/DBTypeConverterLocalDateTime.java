@@ -94,9 +94,6 @@ public final class DBTypeConverterLocalDateTime
         super("localDateTimeConverter", "LocalDateTime converter", LocalDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final LocalDateTimeValue localDateTimeValue) throws SQLException {
@@ -104,17 +101,11 @@ public final class DBTypeConverterLocalDateTime
         stmt.setTimestamp(parameterIndex, Timestamp.valueOf(localDateTime));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Timestamp readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getTimestamp(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected LocalDateTimeCell convertValue(final Timestamp timestamp) throws SQLException, IOException {
         return (LocalDateTimeCell)LocalDateTimeCellFactory.create(timestamp.toLocalDateTime());

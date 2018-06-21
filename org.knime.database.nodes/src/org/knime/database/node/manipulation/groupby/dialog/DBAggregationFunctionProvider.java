@@ -95,9 +95,6 @@ public class DBAggregationFunctionProvider implements AggregationFunctionProvide
         return compatible;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBAggregationFunction getFunction(final String id) {
         return m_aggregationFunctions.getFunction(id);

@@ -91,17 +91,11 @@ public final class DBTypeConverterReal extends AbstractDB2KNIMETypeConverter<Dou
         super("realConverter", "Real converter", DoubleCell.TYPE, JDBCType.REAL);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Float readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getFloat(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DoubleCell convertValue(final Float o) {
         return new DoubleCell(o);

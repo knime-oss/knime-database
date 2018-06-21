@@ -59,41 +59,26 @@ import org.knime.core.node.NodeView;
  */
 public class DBDropTableNodeFactory extends NodeFactory<DBDropTableNodeModel> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBDropTableNodeModel createNodeModel() {
         return new DBDropTableNodeModel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected int getNrNodeViews() {
         return 0;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NodeView<DBDropTableNodeModel> createNodeView(final int viewIndex, final DBDropTableNodeModel nodeModel) {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean hasDialog() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected NodeDialogPane createNodeDialogPane() {
         return new DBDropTableNodeDialog();

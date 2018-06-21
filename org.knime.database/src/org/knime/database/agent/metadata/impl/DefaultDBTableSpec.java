@@ -88,25 +88,16 @@ public class DefaultDBTableSpec implements DBTableSpec {
         m_columns = Objects.requireNonNull(columns, "columns");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBColumn[] getColumns() {
         return m_columns;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Iterator<DBColumn> iterator() {
         return Arrays.stream(m_columns).iterator();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getColumnCount() {
         return m_columns.length;

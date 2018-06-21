@@ -57,22 +57,12 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
         return m_settings;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @since 3.1
-     */
     @Override
     public String getSQLFragment(final String tableName, final String colName, final DBSQLDialect dialect) {
         return getFunction() + "(" + tableName + "." + dialect.delimit(colName) + ", "
             + quoteSeparator(getSettings().getSeparator()) + ")";
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @since 3.1
-     */
     @Override
     public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
         return getFunction() + "((" + subQuery + "), " + quoteSeparator(getSettings().getSeparator()) + ")";
@@ -93,17 +83,11 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
         return "'" + separator + "'";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasOptionalSettings() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Component getSettingsPanel() {
         if (m_settingsPanel == null) {
@@ -112,17 +96,11 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
         return m_settingsPanel;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.loadSettingsFrom(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
@@ -133,33 +111,21 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_settings.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() throws InvalidSettingsException {
         //nothing to validate
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         //nothing to check or do

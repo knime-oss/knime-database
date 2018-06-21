@@ -118,18 +118,12 @@ public class DBDataPortObject extends DBSessionPortObject {
      */
     public static class Serializer extends PortObjectSerializer<DBDataPortObject> {
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public void savePortObject(final DBDataPortObject portObject, final PortObjectZipOutputStream out,
             final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
             //nothing to save
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBDataPortObject loadPortObject(final PortObjectZipInputStream in, final PortObjectSpec spec,
             final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
@@ -160,25 +154,16 @@ public class DBDataPortObject extends DBSessionPortObject {
         return m_data;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getSummary() {
         return "Connection id " + getSessionInformation().getID();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBDataPortObjectSpec getSpec() {
         return new DBDataPortObjectSpec(getSessionID(), getData());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public JComponent[] getViews() {
         return new JComponent[]{tablePreviewView(), new DBDataSpecificationView(m_data), getDBSessionInfoView(),
@@ -208,7 +193,6 @@ public class DBDataPortObject extends DBSessionPortObject {
         //store the NodeContext to explicitly set the NodeContext when the fetch rows button is pressed
         final NodeContext nodeContext = NodeContext.getContext();
         b.addActionListener(new ActionListener() {
-            /** {@inheritDoc} */
             @Override
             public void actionPerformed(final ActionEvent e) {
                 //explicitly set the NodeContext to get the current workflow user that is used in Kerberos secured
@@ -244,7 +228,6 @@ public class DBDataPortObject extends DBSessionPortObject {
                 return getDataTable(value.get());
             }
 
-            /** {@inheritDoc} */
             @Override
             protected void doneWithContext() {
                 DataTable dt = null;
@@ -256,7 +239,6 @@ public class DBDataPortObject extends DBSessionPortObject {
 
                 @SuppressWarnings("serial")
                 final BufferedDataTableView dataView2 = new BufferedDataTableView(dt) {
-                    /** {@inheritDoc} */
                     @Override
                     public String getName() {
                         return "Table Preview";

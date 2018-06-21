@@ -129,9 +129,6 @@ public class NumberParameterSettings {
         return new NumberParameterSettings(getMin(), getMax(), getParameter());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -140,9 +137,6 @@ public class NumberParameterSettings {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {

@@ -115,9 +115,6 @@ public class DBDropTableNodeDialog extends NodeDialogPane {
         addTab(" Settings ", rootPanel);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -126,9 +123,6 @@ public class DBDropTableNodeDialog extends NodeDialogPane {
         m_failIfNotExistsComp.loadSettingsFrom(settings, specs);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_tableNameComp.saveSettingsTo(settings);

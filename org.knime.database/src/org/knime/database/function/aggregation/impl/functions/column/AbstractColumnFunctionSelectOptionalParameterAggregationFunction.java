@@ -122,18 +122,12 @@ public abstract class AbstractColumnFunctionSelectOptionalParameterAggregationFu
         return settingsPanel;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         super.loadValidatedSettings(settings);
         m_stringParameterSettings.loadSettingsFrom(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
@@ -142,9 +136,6 @@ public abstract class AbstractColumnFunctionSelectOptionalParameterAggregationFu
         m_stringParameterSettingsPanel.loadSettingsFrom(settings, spec);
     }
 
-    /**
-     *
-     */
     private void verifySettingsPanel() {
         if (m_stringParameterSettingsPanel == null) {
             m_stringParameterSettingsPanel =

@@ -67,17 +67,11 @@ public final class CountIfDBAggregationFunction extends SimpleDBAggregationFunct
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final CountIfDBAggregationFunction INSTANCE = new CountIfDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

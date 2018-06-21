@@ -58,9 +58,6 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
     @Rule
     public final ExpectedException m_thrown = ExpectedException.none();
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected NodeFactory<DBDeleteNodeModel> createNodeFactory() {
         return new DBDeleteNodeFactory();

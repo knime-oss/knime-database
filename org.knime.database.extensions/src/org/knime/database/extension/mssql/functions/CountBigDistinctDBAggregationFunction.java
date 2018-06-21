@@ -67,17 +67,12 @@ public class CountBigDistinctDBAggregationFunction extends AbstractDistinctDBAgg
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public String getId() {
             return LABEL + AbstractDistinctDBAggregationFunction.LABEL_POSTIX;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new CountBigDistinctDBAggregationFunction();
@@ -95,41 +90,26 @@ public class CountBigDistinctDBAggregationFunction extends AbstractDistinctDBAgg
         super(distinct);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return LongCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected String getFunction() {
         return "COUNT";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return LABEL;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DataValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Counts the number of (distinct) returned values.";

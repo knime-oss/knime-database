@@ -99,34 +99,22 @@ public abstract class AbstractKNIME2DBTypeConverter<V extends DataValue> extends
         m_sqlType = sqlType;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public KNIME2DBTypeConverter getConverter(final AttributeValueRepository attributeValues,
         final DataType knimeType) {
         return this;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getSupportedKNIMEType() {
         return m_knimeType;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SQLType getSQLType() {
         return m_sqlType;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void writeValue(final PreparedStatement stmt, final int parameterIndex, final DataCell cell)
         throws SQLException {

@@ -38,17 +38,11 @@ public final class VariancePopDBAggregationFunction extends SimpleDBAggregationF
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final VariancePopDBAggregationFunction INSTANCE = new VariancePopDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

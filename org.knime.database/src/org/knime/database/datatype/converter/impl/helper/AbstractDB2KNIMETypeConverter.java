@@ -137,34 +137,22 @@ public abstract class AbstractDB2KNIMETypeConverter<C extends DataCell, O extend
         m_sqlType = sqlType;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DB2KNIMETypeConverter getConverter(final AttributeValueRepository attributeValues,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
         return this;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getKNIMEType() {
         return m_knimeType;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SQLType getSupportedSQLType() {
         return m_sqlType;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataCell readValue(final ResultSet rs, final int idx) throws SQLException, IOException {
         final O o = readObject(rs, idx);

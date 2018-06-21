@@ -86,22 +86,12 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
         m_settings = new ColumnFuntionSettings(defaultColName);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @since 3.1
-     */
     @Override
     public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect) {
         return getLabel() + "(" + dialect.delimit(tableName) + "." + dialect.delimit(columnName) + ", "
             + dialect.delimit(tableName) + "." + dialect.delimit(getSelectedColumnName()) + getExtraFragment() + ")";
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @since 3.1
-     */
     @Override
     public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
         return getLabel() + "((" + subQuery + "), " + dialect.delimit(tableName) + "."
@@ -118,9 +108,6 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
         return "";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return getLabel() + "_" + getSelectedColumnName();
@@ -133,17 +120,11 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
         return m_settings.getColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasOptionalSettings() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ColumnFuntionSettingsPanel getSettingsPanel() {
         if (m_settingsPanel == null) {
@@ -152,50 +133,32 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
         return m_settingsPanel;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.loadSettingsFrom(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
         getSettingsPanel().loadSettingsFrom(settings, spec);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_settings.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() throws InvalidSettingsException {
         m_settings.validate();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         if (!spec.containsName(getSelectedColumnName())) {

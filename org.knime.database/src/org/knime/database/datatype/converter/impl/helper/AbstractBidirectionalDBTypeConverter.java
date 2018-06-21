@@ -164,43 +164,28 @@ public abstract class AbstractBidirectionalDBTypeConverter<V extends DataValue, 
         super(id, name, description, knimeType, sqlType, priority, deprecated);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public KNIME2DBTypeConverter getConverter(final AttributeValueRepository attributeValues,
         final DataType knimeType) {
         return this;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DB2KNIMETypeConverter getConverter(final AttributeValueRepository attributeValues,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
         return this;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getSupportedKNIMEType() {
         return super.getKNIMEType();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SQLType getSQLType() {
         return super.getSupportedSQLType();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void writeValue(final PreparedStatement stmt, final int parameterIndex, final DataCell cell)
         throws SQLException {

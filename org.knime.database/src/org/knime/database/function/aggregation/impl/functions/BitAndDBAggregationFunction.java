@@ -65,17 +65,11 @@ public final class BitAndDBAggregationFunction extends SimpleDBAggregationFuncti
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final BitAndDBAggregationFunction INSTANCE = new BitAndDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

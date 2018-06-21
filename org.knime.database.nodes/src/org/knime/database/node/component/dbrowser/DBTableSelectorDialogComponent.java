@@ -133,9 +133,6 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void updateComponent() {
         final PortObjectSpec spec = getLastTableSpec(m_portIdx);
@@ -156,36 +153,25 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
         getComponentPanel().updateUI();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void validateSettingsBeforeSave() throws InvalidSettingsException {
         updateModel();
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void checkConfigurabilityBeforeLoad(final PortObjectSpec[] specs) throws NotConfigurableException {
         // nothing to do
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
+
     @Override
     protected void setEnabledComponents(final boolean enabled) {
         m_panel.setEnabled(enabled);
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setToolTipText(final String text) {
         m_panel.setToolTipText(text);

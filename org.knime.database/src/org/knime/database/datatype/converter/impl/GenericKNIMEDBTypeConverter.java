@@ -104,9 +104,6 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
         return converter;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final DataCell value)
         throws SQLException {
@@ -127,17 +124,11 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected InputStream readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getBinaryStream(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DataCell convertValue(final InputStream bis) throws SQLException, IOException {
         final Class<? extends DataCell> cellClass = getKNIMEType().getCellClass();
@@ -182,9 +173,6 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
             super(output);
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public void writeDataCell(final DataCell cell) throws IOException {
             writeUTF(cell.getClass().getName());
@@ -216,7 +204,6 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
             m_loader = loader;
         }
 
-        /** {@inheritDoc} */
         @Override
         public DataCell readDataCell() throws IOException {
             try {
@@ -240,7 +227,6 @@ public class GenericKNIMEDBTypeConverter extends AbstractBidirectionalDBTypeConv
             return (DataCell)readObject();
         }
 
-        /** {@inheritDoc} */
         @Override
         protected Class<?> resolveClass(final ObjectStreamClass desc) throws IOException, ClassNotFoundException {
             if (m_loader != null) {

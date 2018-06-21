@@ -83,9 +83,6 @@ public class DBDropTableNodeModel extends DBNodeModel {
         super(new PortType[]{DBSessionPortObject.TYPE}, new PortType[]{DBSessionPortObject.TYPE});
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         if (PortSpecHelper.isClassNotEqual(inSpecs[0], DBSessionPortObjectSpec.class)) {
@@ -95,9 +92,6 @@ public class DBDropTableNodeModel extends DBNodeModel {
         return inSpecs;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         exec.setMessage("Droping table");
@@ -125,33 +119,21 @@ public class DBDropTableNodeModel extends DBNodeModel {
         return inObjects;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         m_config.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.loadValidatedSettingsFrom(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void reset() {
         // nothing to reset

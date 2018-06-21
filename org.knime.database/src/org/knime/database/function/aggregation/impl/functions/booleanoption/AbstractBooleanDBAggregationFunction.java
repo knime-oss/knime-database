@@ -87,17 +87,11 @@ public abstract class AbstractBooleanDBAggregationFunction implements DBAggregat
         return m_settings.isSelected();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasOptionalSettings() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Component getSettingsPanel() {
         if (m_settingsPanel == null) {
@@ -106,17 +100,11 @@ public abstract class AbstractBooleanDBAggregationFunction implements DBAggregat
         return m_settingsPanel;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.loadSettingsFrom(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
@@ -127,33 +115,21 @@ public abstract class AbstractBooleanDBAggregationFunction implements DBAggregat
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_settings.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() throws InvalidSettingsException {
         //nothing to validate
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         //nothing to check or do

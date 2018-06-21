@@ -86,34 +86,22 @@ public class SettingsModelDBMetadata extends SettingsModel {
         m_config = configName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("unchecked")
     @Override
     protected SettingsModelDBMetadata createClone() {
         return new SettingsModelDBMetadata(m_config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected String getModelTypeID() {
         return "SMID_dbmetadata";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected String getConfigName() {
         return m_config;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsForDialog(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -127,25 +115,16 @@ public class SettingsModelDBMetadata extends SettingsModel {
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsForDialog(final NodeSettingsWO settings) throws InvalidSettingsException {
         saveSettingsForModel(settings);
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         final Config config = settings.getConfig(m_config);
@@ -153,9 +132,6 @@ public class SettingsModelDBMetadata extends SettingsModel {
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void saveSettingsForModel(final NodeSettingsWO settings) {
         final Config config = settings.addConfig(m_config);
@@ -163,9 +139,6 @@ public class SettingsModelDBMetadata extends SettingsModel {
         config.addString(TABLE, m_table);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return getClass().getSimpleName() + " ('" + m_config + "')";
@@ -226,9 +199,6 @@ public class SettingsModelDBMetadata extends SettingsModel {
         return m_table;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void prependChangeListener(final ChangeListener l) {
         super.prependChangeListener(l);

@@ -91,17 +91,11 @@ public final class DBTypeConverterSmallInt extends AbstractDB2KNIMETypeConverter
         super("smallIntConverter", "Smallint converter", IntCell.TYPE, JDBCType.SMALLINT);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Short readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getShort(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected IntCell convertValue(final Short o) {
         return new IntCell(o);

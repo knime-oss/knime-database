@@ -90,17 +90,11 @@ public final class DBTypeConverterBit extends AbstractDB2KNIMETypeConverter<Bool
         super("bitConverter", "Bit converter", BooleanCell.TYPE, JDBCType.BIT);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Boolean readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getBoolean(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected BooleanCell convertValue(final Boolean b) {
         return b ? BooleanCell.TRUE : BooleanCell.FALSE;

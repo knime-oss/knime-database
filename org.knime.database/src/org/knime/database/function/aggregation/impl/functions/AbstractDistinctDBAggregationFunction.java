@@ -69,17 +69,11 @@ public abstract class AbstractDistinctDBAggregationFunction extends AbstractBool
         super("distinct", distinct);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return getLabel() + LABEL_POSTIX;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         if (isSelected()) {
@@ -94,22 +88,12 @@ public abstract class AbstractDistinctDBAggregationFunction extends AbstractBool
      */
     protected abstract String getFunction();
 
-    /**
-     * {@inheritDoc}
-     *
-     * @since 3.1
-     */
     @Override
     public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect) {
         return getFunction() + "(" + (isSelected() ? "DISTINCT " : "") + dialect.delimit(tableName) + "."
             + dialect.delimit(columnName) + ")";
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @since 3.1
-     */
     @Override
     public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
         return getFunction() + "(" + (isSelected() ? "DISTINCT (" : "") + subQuery + (isSelected() ? ")" : "") + ")";

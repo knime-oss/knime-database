@@ -118,9 +118,6 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBAggregationFunctionSet getAggregationFunctions(final DBType dbType) {
         final Map<String, DBAggregationFunctionFactory> factories = m_dbTypeToFactories.getOrDefault(dbType,

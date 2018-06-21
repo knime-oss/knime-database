@@ -88,26 +88,17 @@ public final class DBTypeConverterLong extends AbstractBidirectionalDBTypeConver
         super("longConverter", "Long converter", LongCell.TYPE, JDBCType.BIGINT);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int idx, final LongValue value)
         throws SQLException {
         stmt.setLong(idx, value.getLongValue());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Long readObject(final ResultSet rs, final int idx) throws SQLException {
         return rs.getLong(idx);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected LongCell convertValue(final Long l) {
         return new LongCell(l);

@@ -116,9 +116,6 @@ public class ConcatDBAggregationFuntionSettings {
         return new ConcatDBAggregationFuntionSettings(m_separator.getStringValue());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -127,9 +124,6 @@ public class ConcatDBAggregationFuntionSettings {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {

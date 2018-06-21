@@ -117,9 +117,6 @@ public class DBSessionPortObjectSpec extends AbstractDBSessionPortObject impleme
         super(sessionID);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public JComponent[] getViews() {
         return new JComponent[]{getDBSessionInfoView()};

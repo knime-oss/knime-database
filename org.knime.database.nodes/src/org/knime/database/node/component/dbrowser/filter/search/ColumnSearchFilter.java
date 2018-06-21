@@ -73,9 +73,6 @@ public class ColumnSearchFilter implements SearchFilter {
         m_regex = Objects.requireNonNull(regex, "regex");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean filter(final DBObject object) {
         if (object instanceof DBColumn) {

@@ -89,26 +89,17 @@ public final class DBTypeConverterDouble extends AbstractBidirectionalDBTypeConv
         super("doubleConverter", "Double converter", DoubleCell.TYPE, JDBCType.DOUBLE);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final DoubleValue value)
         throws SQLException {
         stmt.setDouble(parameterIndex, value.getDoubleValue());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Double readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getDouble(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DoubleCell convertValue(final Double o) {
         return new DoubleCell(o);

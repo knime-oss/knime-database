@@ -154,9 +154,6 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
         m_data = Objects.requireNonNull(data, "data");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public JComponent[] getViews() {
         return new JComponent[]{new DBDataSpecificationView(m_data), getDBSessionInfoView(), getDBDataObjectView()};

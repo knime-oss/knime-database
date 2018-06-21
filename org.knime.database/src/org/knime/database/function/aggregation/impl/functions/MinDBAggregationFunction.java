@@ -65,17 +65,11 @@ public final class MinDBAggregationFunction extends SimpleDBAggregationFunction 
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final MinDBAggregationFunction INSTANCE = new MinDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

@@ -38,17 +38,11 @@ public final class VarSampDBAggregationFunction extends SimpleDBAggregationFunct
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final VarSampDBAggregationFunction INSTANCE = new VarSampDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

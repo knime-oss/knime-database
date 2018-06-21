@@ -103,9 +103,6 @@ public final class DBTypeConverterTimestamp
         m_tz = tz;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DB2KNIMETypeConverter getConverter(final AttributeValueRepository attributeValues,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
@@ -114,26 +111,17 @@ public final class DBTypeConverterTimestamp
         return this;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Timestamp readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getTimestamp(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DateAndTimeCell convertValue(final Timestamp o) {
         final long corrDate = o.getTime() + m_tz.getOffset(o.getTime());
         return new DateAndTimeCell(corrDate, true, false, false);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final DateAndTimeValue value) throws SQLException {
@@ -142,9 +130,6 @@ public final class DBTypeConverterTimestamp
         stmt.setTimestamp(parameterIndex, timestamp);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isDeprecated() {
         return true;

@@ -121,18 +121,12 @@ public abstract class AbstractColumnFunctionSelectDBAggregationFunction extends 
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         super.loadValidatedSettings(settings);
         m_parameterSettings.loadSettingsFrom(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
@@ -141,18 +135,12 @@ public abstract class AbstractColumnFunctionSelectDBAggregationFunction extends 
         m_parameterSettingsPanel.loadSettingsFrom(settings, spec);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         super.saveSettingsTo(settings);
         m_parameterSettings.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         super.validateSettings(settings);

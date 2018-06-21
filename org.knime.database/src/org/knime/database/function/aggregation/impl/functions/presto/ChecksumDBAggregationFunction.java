@@ -67,17 +67,11 @@ public final class ChecksumDBAggregationFunction extends SimpleDBAggregationFunc
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final ChecksumDBAggregationFunction INSTANCE = new ChecksumDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

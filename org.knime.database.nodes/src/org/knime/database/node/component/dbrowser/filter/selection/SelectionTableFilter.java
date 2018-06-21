@@ -70,9 +70,6 @@ public class SelectionTableFilter implements SelectionFilter {
         m_isViewEnabled = viewEnabled;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean filter(final DBObject object) {
         if (object instanceof DBTable) {
@@ -92,9 +89,6 @@ public class SelectionTableFilter implements SelectionFilter {
         return m_isViewEnabled;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getErrorMessage() {
         return m_isViewEnabled ? "Please select a table or a view." : "Please select a table.";

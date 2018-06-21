@@ -103,9 +103,6 @@ public class DBTypeConverterZonedDateTime
         m_timezone = timezone;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final ZonedDateTimeValue zonedDateTimevalue) throws SQLException {
@@ -114,17 +111,11 @@ public class DBTypeConverterZonedDateTime
         stmt.setTimestamp(parameterIndex, Timestamp.from(zonedDateTime.toInstant()));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Timestamp readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getTimestamp(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected ZonedDateTimeCell convertValue(final Timestamp timestamp) throws SQLException, IOException {
         final ZonedDateTime zonedDateTime = timestamp.toLocalDateTime().atZone(m_timezone.toZoneId());

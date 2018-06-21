@@ -114,6 +114,11 @@
             <property name="format" value="[^\x00-\x7F]"/>
             <property name="message" value="non-ASCII character"/>
         </module>
+        <module name="Regexp">
+            <property name="format" value="/\*\*[\s\*]*\{@inheritDoc\s*\}[\s\*]*\*/"/>
+            <property name="illegalPattern" value="true"/>
+            <property name="message" value="Javadoc comment that only inherits."/>
+        </module>
     </module>
     <!--module name="JavadocPackage">
         <property name="allowLegacy" value="true"/>

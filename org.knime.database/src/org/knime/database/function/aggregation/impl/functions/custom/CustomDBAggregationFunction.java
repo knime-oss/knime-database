@@ -72,17 +72,12 @@ public class CustomDBAggregationFunction implements DBAggregationFunction {
 
     /** Factory for {@link CustomDBAggregationFunction}. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new CustomDBAggregationFunction();
@@ -104,65 +99,41 @@ public class CustomDBAggregationFunction implements DBAggregationFunction {
         m_settings = settings;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return m_settings.getResultColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DataType.getType(DataCell.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "This function allows you to call any custom function by defining the sql fragment.";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DataValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getSQLFragment(final String tableName, final String colName, final DBSQLDialect dialect) {
         return m_settings.getSQLFragment(tableName, colName, dialect);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
         return m_settings.getSQLFragment4SubQuery(tableName, subQuery, dialect);
@@ -175,17 +146,11 @@ public class CustomDBAggregationFunction implements DBAggregationFunction {
         return m_settings;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasOptionalSettings() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public CustomDBAggregationFuntionSettingsPanel getSettingsPanel() {
         if (m_settingsPanel == null) {
@@ -194,50 +159,32 @@ public class CustomDBAggregationFunction implements DBAggregationFunction {
         return m_settingsPanel;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.loadSettingsFrom(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
         getSettingsPanel().loadSettingsFrom(settings, spec);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_settings.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() throws InvalidSettingsException {
         m_settings.validate();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         m_settings.configure(spec);

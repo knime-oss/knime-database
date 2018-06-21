@@ -89,26 +89,17 @@ public final class DBTypeConverterString extends AbstractBidirectionalDBTypeConv
         super("stringConverter", "String converter", StringCell.TYPE, JDBCType.VARCHAR);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final StringValue value)
         throws SQLException {
         stmt.setString(parameterIndex, value.getStringValue());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected String readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getString(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected StringCell convertValue(final String o) {
         return new StringCell(o);

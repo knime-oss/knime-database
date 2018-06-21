@@ -66,17 +66,12 @@ public final class ChecksumDBAggregationFunction extends AbstractDistinctDBAggre
 
     /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public String getId() {
             return LABEL + AbstractDistinctDBAggregationFunction.LABEL_POSTIX;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new ChecksumDBAggregationFunction();
@@ -91,41 +86,26 @@ public final class ChecksumDBAggregationFunction extends AbstractDistinctDBAggre
         super(distinct);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return IntCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return LABEL;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(IntValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Returns the checksum of the values in a group. " + "Null values are ignored.";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected String getFunction() {
         return LABEL;

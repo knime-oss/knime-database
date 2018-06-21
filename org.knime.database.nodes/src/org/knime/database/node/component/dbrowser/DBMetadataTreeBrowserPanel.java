@@ -271,9 +271,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private void fetchColumnsAndUpdateNode(final DefaultMutableTreeNode node, final DefaultMutableTreeNode infoNode) {
         m_columnFetchingWorker = new SwingWorkerWithContext<Void, Void>() {
-            /**
-             * {@inheritDoc}
-             */
+
             @Override
             protected Void doInBackgroundWithContext() throws Exception {
                 final DBColumnContainer table = (DBColumnContainer)node.getUserObject();
@@ -427,7 +425,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
         m_refreshWorker = new SwingWorkerWithContext<Void, Void>() {
 
-            /** {@inheritDoc} */
             @Override
             protected Void doInBackgroundWithContext() {
                 try {
@@ -448,9 +445,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                 return null;
             }
 
-            /**
-             * {@inheritDoc}
-             */
             @Override
             protected void doneWithContext() {
                 m_refresh.setEnabled(true);

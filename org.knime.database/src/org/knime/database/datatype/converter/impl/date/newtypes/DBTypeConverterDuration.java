@@ -93,9 +93,6 @@ public final class DBTypeConverterDuration
         super("durationConverter", "Duration converter", DurationCellFactory.TYPE, JDBCType.NUMERIC);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final DurationValue durationValue) throws SQLException {
@@ -103,18 +100,12 @@ public final class DBTypeConverterDuration
         stmt.setLong(parameterIndex, duration.getSeconds());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Duration readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         final long durationLong = rs.getLong(columnIndex);
         return Duration.ofSeconds(durationLong);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DurationCell convertValue(final Duration duration) throws SQLException, IOException {
         return (DurationCell)DurationCellFactory.create(duration);

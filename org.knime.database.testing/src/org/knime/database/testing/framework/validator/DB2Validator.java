@@ -21,9 +21,6 @@ public class DB2Validator extends DefaultDBValidator {
         super(connection);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getValidationQuery() {
         return DB2Database.DB2DriverLocator.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();

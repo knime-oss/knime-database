@@ -73,92 +73,57 @@ public abstract class NoSettingsDBAggregationFunction implements DBAggregationFu
             dialect);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @since 3.1
-     */
     @Override
     public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
         return getLabel() + "(" + subQuery + ")";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return getLabel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return getLabel();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasOptionalSettings() {
         return false;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Component getSettingsPanel() {
         return null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
         //nothing to do
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         //nothing to do
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         //nothing to do
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         //nothing to do
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() throws InvalidSettingsException {
         //nothing to validate
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         //nothing to do

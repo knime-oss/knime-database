@@ -118,9 +118,6 @@ public class DriverClassFinder implements IRunnableWithProgress {
         return m_driverClassVersions;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void run(final IProgressMonitor progressMonitor) throws InvocationTargetException, InterruptedException {
         try {

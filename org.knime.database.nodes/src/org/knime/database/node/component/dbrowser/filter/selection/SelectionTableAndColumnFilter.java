@@ -67,17 +67,11 @@ public class SelectionTableAndColumnFilter extends SelectionTableFilter {
         super(viewEnabled);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean filter(final DBObject object) {
         return super.filter(object) || (object instanceof DBColumn);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getErrorMessage() {
         return "Please select a table/view or a column.";

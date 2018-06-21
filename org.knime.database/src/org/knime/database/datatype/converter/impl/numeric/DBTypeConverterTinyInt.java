@@ -91,17 +91,11 @@ public final class DBTypeConverterTinyInt extends AbstractDB2KNIMETypeConverter<
         super("tinyintConverter", "Tinyint converter", IntCell.TYPE, JDBCType.TINYINT);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Byte readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getByte(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected IntCell convertValue(final Byte o) {
         return new IntCell(o);

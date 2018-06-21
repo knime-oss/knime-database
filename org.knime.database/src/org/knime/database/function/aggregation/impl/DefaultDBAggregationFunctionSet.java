@@ -73,17 +73,11 @@ public class DefaultDBAggregationFunctionSet implements DBAggregationFunctionSet
         m_functions = Collections.unmodifiableMap(Objects.requireNonNull(functions, "functions"));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Collection<DBAggregationFunction> getFunctions() {
         return m_functions.values();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DBAggregationFunction getFunction(final String id) {
         DBAggregationFunction function = m_functions.get(id);

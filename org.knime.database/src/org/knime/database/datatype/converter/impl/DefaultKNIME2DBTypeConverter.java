@@ -76,18 +76,12 @@ public class DefaultKNIME2DBTypeConverter extends AbstractKNIME2DBTypeConverter<
             JDBCType.VARCHAR);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public KNIME2DBTypeConverter getConverter(final AttributeValueRepository attributeValues,
         final DataType knimeType) {
         return super.getConverter(attributeValues, knimeType);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final DataValue value)
         throws SQLException {

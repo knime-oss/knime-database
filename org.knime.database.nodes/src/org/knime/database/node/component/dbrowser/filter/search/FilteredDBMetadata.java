@@ -79,17 +79,11 @@ public class FilteredDBMetadata implements DBMetadata {
         m_schemas = fetchSchemas();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDatabaseName() {
         return m_metadata.getDatabaseName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Iterable<DBSchema> getSchemas() {
         return m_schemas;

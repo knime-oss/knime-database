@@ -108,9 +108,6 @@ public class SelectedColumnContainerFilter implements SelectedElementFilter {
         return m_tableName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean filter(final DBObject object) {
         if (m_tableName.isEmpty()) {

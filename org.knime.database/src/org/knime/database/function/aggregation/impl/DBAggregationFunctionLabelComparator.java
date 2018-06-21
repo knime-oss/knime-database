@@ -74,9 +74,6 @@ public final class DBAggregationFunctionLabelComparator implements Comparator<DB
         m_ascending = manipulator;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int compare(final DBAggregationFunction o1, final DBAggregationFunction o2) {
         if (o1 == o2) {

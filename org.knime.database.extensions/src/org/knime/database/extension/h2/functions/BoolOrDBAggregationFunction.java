@@ -66,17 +66,11 @@ public final class BoolOrDBAggregationFunction extends SimpleDBAggregationFuncti
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final BoolOrDBAggregationFunction INSTANCE = new BoolOrDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

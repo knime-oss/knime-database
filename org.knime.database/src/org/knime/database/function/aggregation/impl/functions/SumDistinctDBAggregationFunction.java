@@ -63,17 +63,12 @@ public final class SumDistinctDBAggregationFunction extends AbstractDistinctDBAg
     private static final String LABEL = "SUM";
     /**Factory for parent class.*/
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public String getId() {
             return LABEL + AbstractDistinctDBAggregationFunction.LABEL_POSTIX;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new SumDistinctDBAggregationFunction();
@@ -91,40 +86,26 @@ public final class SumDistinctDBAggregationFunction extends AbstractDistinctDBAg
         super(distinct);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return LABEL;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return originalType;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Returns the sum of the (distinct) values.";
     }
-    /**
-     * {@inheritDoc}
-     */
+
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected String getFunction() {
         return "SUM";

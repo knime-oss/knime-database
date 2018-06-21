@@ -65,17 +65,11 @@ public final class BitXOrDBAggregationFunction extends SimpleDBAggregationFuncti
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final BitXOrDBAggregationFunction INSTANCE = new BitXOrDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

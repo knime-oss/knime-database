@@ -73,9 +73,6 @@ public class EmptyNodeFilter implements SearchFilter {
         m_removeEmptySchema = Objects.requireNonNull(removeEmptySchema, "removeEmptySchema");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean filter(final DBObject object) {
         if (object instanceof DBSchema) {

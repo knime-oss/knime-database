@@ -65,17 +65,11 @@ public final class FirstDBAggregationFunction extends SimpleDBAggregationFunctio
     public static final class Factory implements DBAggregationFunctionFactory {
         private static final FirstDBAggregationFunction INSTANCE = new FirstDBAggregationFunction();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return INSTANCE;

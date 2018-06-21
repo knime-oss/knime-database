@@ -150,9 +150,6 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         dataConverterFactory.getDB2KnimeFactory().ifPresent(this::add);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void add(final KNIME2DBTypeConverterFactory... factories) {
         for (KNIME2DBTypeConverterFactory factory : factories) {
@@ -161,9 +158,6 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void add(final DB2KNIMETypeConverterFactory... factories) {
         for (DB2KNIMETypeConverterFactory factory : factories) {
@@ -172,25 +166,16 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Optional<KNIME2DBTypeConverterFactory> getKNIME2DBConverter(final String id) {
         return Optional.ofNullable(m_knimeByID.get(id));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Optional<DB2KNIMETypeConverterFactory> getDB2KNIMEConverter(final String id) {
         return Optional.ofNullable(m_dbByID.get(id));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public KNIME2DBTypeConverterFactory[] getConverters(final DataTableSpec dataTableSpec) {
         if (dataTableSpec == null) {
@@ -205,18 +190,12 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         return converter;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public KNIME2DBTypeConverterFactory[] getConverters(final DataType knimeType) {
         final List<KNIME2DBTypeConverterFactory> factories = getConverters(m_knime, knimeType, m_defaultKnime2Db);
         return factories.toArray(new KNIME2DBTypeConverterFactory[0]);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DB2KNIMETypeConverterFactory[] getConverters(final SQLType type) {
         final List<DB2KNIMETypeConverterFactory> factories = getConverters(m_db, type, m_defaultDb2Knime);
@@ -239,17 +218,11 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DB2KNIMETypeConverterFactory getDB2KnimeDefaultConverter(final SQLType sqlType) {
         return getConverters(sqlType)[0];
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DB2KNIMETypeConverterFactory[] getConverters(final DBTableSpec dbTableSpec) {
         final List<DB2KNIMETypeConverterFactory> factories = new ArrayList<>();
@@ -259,9 +232,6 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         return factories.toArray(new DB2KNIMETypeConverterFactory[0]);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public KNIME2DBTypeConverterFactory getKnime2DBDefaultConverter(final DataType knimeType) {
         return getConverters(knimeType)[0];
@@ -309,9 +279,6 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<SQLType> getSqlTypes() {
         final List<SQLType> sqlTypes = new LinkedList<>();
@@ -320,9 +287,6 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         return sqlTypes;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Map<DataType, List<SQLType>> getSqlTypesMap() {
         final Map<DataType, List<SQLType>> sqlTypesMap = new HashMap<>();
@@ -401,9 +365,6 @@ public final class DefaultDBTypeConverterRegistry implements DBTypeConverterRegi
         return converters;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<KNIME2DBTypeConverterFactory> getAvailableConverterFactories(final DataType[] dataTypes) {
         final List<KNIME2DBTypeConverterFactory> converters = getConverters(m_knime, dataTypes[0], m_defaultKnime2Db);

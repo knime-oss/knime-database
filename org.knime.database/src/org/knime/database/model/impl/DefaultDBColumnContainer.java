@@ -69,41 +69,26 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
         m_metadataReader = metadataReader;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
         return m_tableName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getSchemaName() {
         return m_schemaName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return getName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isColumnsFetchedAlready() {
         return m_columns != null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized Iterable<DBColumn> getStoredColumns(final ExecutionMonitor executionMonitor) {
         return m_columns;

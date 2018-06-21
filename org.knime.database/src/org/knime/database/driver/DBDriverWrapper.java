@@ -121,9 +121,6 @@ public class DBDriverWrapper implements DBDriverProperties {
         return m_driver.getClass().getClassLoader();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -132,9 +129,6 @@ public class DBDriverWrapper implements DBDriverProperties {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {
@@ -157,17 +151,11 @@ public class DBDriverWrapper implements DBDriverProperties {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return "DBDriverWrapper [m_driverDefinition=" + m_driverDefinition + ", m_driver=" + m_driver + "]";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public URLTemplates getURLTemplates() {
         return m_urlTemplates;

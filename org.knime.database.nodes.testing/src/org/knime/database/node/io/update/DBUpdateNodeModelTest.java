@@ -58,9 +58,6 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
     @Rule
     public final ExpectedException m_thrown = ExpectedException.none();
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected NodeFactory<DBUpdateNodeModel> createNodeFactory() {
         return new DBUpdateNodeFactory();

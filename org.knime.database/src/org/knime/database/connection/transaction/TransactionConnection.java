@@ -60,15 +60,9 @@ public interface TransactionConnection extends Connection {
 
     //Constructor: should accept a real connection object
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     void commit() throws SQLException;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     void rollback() throws SQLException;
 }

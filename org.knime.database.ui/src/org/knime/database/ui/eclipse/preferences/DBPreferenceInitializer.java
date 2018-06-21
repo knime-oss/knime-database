@@ -11,9 +11,6 @@ import org.knime.database.ui.DatabaseUIPlugin;
  */
 public class DBPreferenceInitializer extends AbstractPreferenceInitializer {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void initializeDefaultPreferences() {
         final IPreferenceStore store = DatabaseUIPlugin.getInstance().getPreferenceStore();

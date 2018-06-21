@@ -89,27 +89,18 @@ public class DBTypeConverterBinary
         m_cellFactory = cellFactory;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DB2KNIMETypeConverter getConverter(final AttributeValueRepository attributeValues,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
         return new DBTypeConverterBinary(cellFactory);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final BinaryObjectDataValue value) throws SQLException {
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataCell readValue(final ResultSet rs, final int idx) throws SQLException, IOException {
         if (!m_readString) {
@@ -137,17 +128,11 @@ public class DBTypeConverterBinary
         return m_cellFactory.create(stringVal.getBytes(StandardCharsets.UTF_8));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected InputStream readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getBinaryStream(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DataCell convertValue(final InputStream o) throws IOException {
         return m_cellFactory.create(o);

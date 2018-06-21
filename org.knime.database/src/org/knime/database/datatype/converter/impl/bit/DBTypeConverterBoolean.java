@@ -92,25 +92,16 @@ public final class DBTypeConverterBoolean
         super("booleanConverter", "Boolean converter", BooleanCell.TYPE, JDBCType.BOOLEAN);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Boolean readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getBoolean(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected BooleanCell convertValue(final Boolean b) {
         return b ? BooleanCell.TRUE : BooleanCell.FALSE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final BooleanValue value)
         throws SQLException {

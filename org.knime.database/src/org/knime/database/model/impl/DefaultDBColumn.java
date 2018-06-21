@@ -81,33 +81,21 @@ public class DefaultDBColumn implements DBColumn {
         m_columnTypeName = columnTypeName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
         return m_name;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnTypeName() {
         return m_columnTypeName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SQLType getColumnType() {
         return m_columnType;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return getName();

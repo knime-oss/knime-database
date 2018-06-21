@@ -101,9 +101,6 @@ public final class DBTypeConverterTime
         m_tz = tz;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DB2KNIMETypeConverter getConverter(final AttributeValueRepository attributeValues,
         final BinaryObjectCellFactory cellFactory, final ResultSetMetaData meta, final int colIdx) throws SQLException {
@@ -112,26 +109,17 @@ public final class DBTypeConverterTime
         return this;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Time readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getTime(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected DateAndTimeCell convertValue(final Time o) {
         final long corrDate = o.getTime() + m_tz.getOffset(o.getTime());
         return new DateAndTimeCell(corrDate, true, false, false);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final DateAndTimeCell value) throws SQLException {

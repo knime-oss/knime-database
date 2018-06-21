@@ -113,9 +113,6 @@ public class SelectFunctionSettings {
         return new SelectFunctionSettings(getParameter());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -124,9 +121,6 @@ public class SelectFunctionSettings {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {

@@ -130,17 +130,11 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
             + m_numberParameterSettings.getParameter() + ", '" + m_selectFunctionSettings.getParameter() + "')";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasOptionalSettings() {
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public JPanel getSettingsPanel() {
         final JPanel panel = new JPanel(new GridBagLayout());
@@ -168,9 +162,6 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
         return panel;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_stringParameterSettings.loadSettingsFrom(settings);
@@ -178,9 +169,6 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
         m_selectFunctionSettings.loadSettingsFrom(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
@@ -190,9 +178,6 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
         m_selectFunctionPanel.loadSettingsFrom(settings, spec);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
         m_stringParameterSettings.saveSettingsTo(settings);
@@ -200,9 +185,6 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
         m_selectFunctionSettings.saveSettingsTo(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_stringParameterSettings.validateSettings(settings);
@@ -210,17 +192,11 @@ public abstract class AbstractStringNumberSelectFunctionDBAggregationFunction im
         m_selectFunctionSettings.validateSettings(settings);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() throws InvalidSettingsException {
         //nothing to do
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void configure(final DataTableSpec spec) throws InvalidSettingsException {
         //nothing to do

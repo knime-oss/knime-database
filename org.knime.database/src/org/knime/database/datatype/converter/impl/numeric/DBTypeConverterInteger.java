@@ -92,25 +92,16 @@ public final class DBTypeConverterInteger extends AbstractBidirectionalDBTypeCon
         super("intConverter", "Integer converter", IntCell.TYPE, JDBCType.INTEGER);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Integer readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getInt(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected IntCell convertValue(final Integer i) {
         return new IntCell(i);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex, final IntValue value)
         throws SQLException {

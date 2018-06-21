@@ -45,25 +45,16 @@ public class DefaultDBSchema implements DBSchema {
         m_columnContainers = columnContainers;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
         return m_name;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Iterable<DBColumnContainer> getColumnContainers() {
         return m_columnContainers;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return getName();

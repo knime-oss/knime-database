@@ -66,17 +66,12 @@ public final class VarPDBAggregationFunction extends AbstractDistinctDBAggregati
 
     /** Factory for the parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public String getId() {
             return LABEL + AbstractDistinctDBAggregationFunction.LABEL_POSTIX;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new VarPDBAggregationFunction();
@@ -91,41 +86,26 @@ public final class VarPDBAggregationFunction extends AbstractDistinctDBAggregati
         super(distinct);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return LABEL;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DoubleValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "Returns the statistical variance for the population for all values";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected String getFunction() {
         return LABEL;

@@ -95,9 +95,6 @@ public final class DBTypeConverterLocalTime
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final LocalTimeValue localTimeValue) throws SQLException {
@@ -105,17 +102,11 @@ public final class DBTypeConverterLocalTime
         stmt.setTime(parameterIndex, Time.valueOf(localTime));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Time readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getTime(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected LocalTimeCell convertValue(final Time time) throws SQLException, IOException {
         final LocalTime localTime = time.toLocalTime();

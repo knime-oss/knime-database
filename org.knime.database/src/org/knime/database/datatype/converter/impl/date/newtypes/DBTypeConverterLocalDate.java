@@ -94,9 +94,6 @@ public final class DBTypeConverterLocalDate
         super("localDateConverter", "LocalDate converter", LocalDateCellFactory.TYPE, JDBCType.DATE);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void writeNonNullValue(final PreparedStatement stmt, final int parameterIndex,
         final LocalDateValue localDateValue) throws SQLException {
@@ -104,17 +101,11 @@ public final class DBTypeConverterLocalDate
         stmt.setDate(parameterIndex, Date.valueOf(localDate));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Date readObject(final ResultSet rs, final int columnIndex) throws SQLException, IOException {
         return rs.getDate(columnIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected LocalDateCell convertValue(final Date date) throws SQLException, IOException {
         return (LocalDateCell)LocalDateCellFactory.create(date.toLocalDate());

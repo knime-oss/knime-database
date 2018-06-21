@@ -82,9 +82,6 @@ public class SimpleDBAggregationFunction extends NoSettingsDBAggregationFunction
         m_compatibleClasses = (Class<DataValue>)compatibleClasses;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         if (m_type == null) {
@@ -93,25 +90,16 @@ public class SimpleDBAggregationFunction extends NoSettingsDBAggregationFunction
         return m_type;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return m_name;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(m_compatibleClasses);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return m_description;

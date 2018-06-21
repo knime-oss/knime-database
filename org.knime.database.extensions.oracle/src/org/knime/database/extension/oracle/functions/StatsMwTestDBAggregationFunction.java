@@ -77,17 +77,12 @@ public final class StatsMwTestDBAggregationFunction
 
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
-        /**
-         * {@inheritDoc}
-         */
+
         @Override
         public String getId() {
             return ID;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public DBAggregationFunction createInstance() {
             return new StatsMwTestDBAggregationFunction();
@@ -103,41 +98,26 @@ public final class StatsMwTestDBAggregationFunction
             DataValue.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataType getType(final DataType originalType) {
         return DoubleCell.TYPE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getLabel() {
         return getId();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getId() {
         return ID;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getColumnName() {
         return "F_TEST" + "_" + getSelectedParameter().subSequence(0, 4) + "_" + getSelectedColumnName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCompatible(final DataType type) {
         return type.isCompatible(DataValue.class);
@@ -153,9 +133,6 @@ public final class StatsMwTestDBAggregationFunction
             + "ONE_SIDED_SIG: One-tailed significance of Z, " + "TWO_SIDED_SIG: Two-tailed significance of Z)";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getDescription() {
         return "A Mann Whitney test compares two independent samples"

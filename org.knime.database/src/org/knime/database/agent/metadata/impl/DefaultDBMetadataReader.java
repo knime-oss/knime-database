@@ -137,4 +137,9 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         }
     }
 
+    @Override
+    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final String schemaName, final String tableName)
+        throws CanceledExecutionException, SQLException {
+        return getDBDataObject(exec, m_dialect.dataManipulation().createSelectStatement(schemaName, tableName));
+    }
 }

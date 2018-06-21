@@ -72,10 +72,10 @@ public interface DBMetadataReader {
     String[] getSQLKeywords() throws SQLException;
 
     /**
-     *  Gets all type of functions from database.
+     * Gets all type of functions from database.
      *
      * @return the array of SQL functions
-     * @throws SQLException
+     * @throws SQLException on database metadata analysis failure
      */
     String[] getFunctions() throws SQLException;
 
@@ -106,5 +106,18 @@ public interface DBMetadataReader {
      * @throws SQLException
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query) throws CanceledExecutionException, SQLException;
+
+    /**
+     * Generates a {@link DBDataObject} based on a schema and table name
+     *
+     * @param exec {@link ExecutionContext} to provide progress
+     * @param tableName the name of the table to base the object on
+     * @param schemaName the schema name to base the object on.
+     * @return the {@link DBDataObject} for the given {@link SQLQuery}
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException on database metadata analysis failure
+     */
+    DBDataObject getDBDataObject(ExecutionMonitor exec, String schemaName, String tableName)
+        throws CanceledExecutionException, SQLException;
 
 }

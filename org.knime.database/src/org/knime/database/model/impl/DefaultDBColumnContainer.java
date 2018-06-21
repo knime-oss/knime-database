@@ -24,7 +24,6 @@ import java.util.Arrays;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBDataObject;
-import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
@@ -110,14 +109,11 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
         return m_columns;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Iterable<DBColumn> fetchColumns(final ExecutionMonitor executionMonitor)
         throws SQLException, CanceledExecutionException {
         DBDataObject dbDataObject = null;
-        dbDataObject = m_metadataReader.getDBDataObject(executionMonitor, new SQLQuery("SELECT * FROM " + getName()));
+        dbDataObject = m_metadataReader.getDBDataObject(executionMonitor, m_schemaName, m_tableName);
         m_columns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
         return m_columns;
     }

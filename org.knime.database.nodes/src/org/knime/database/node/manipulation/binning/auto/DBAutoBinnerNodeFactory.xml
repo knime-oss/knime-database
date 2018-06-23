@@ -4,8 +4,7 @@
     <name>DB Auto-Binner</name>
 
     <shortDescription>
-        This node allows to group numeric data in
-        intervals - called bins.
+        This node allows to group numeric data in equidistant intervals - called bins.
     </shortDescription>
 
     <fullDescription>
@@ -23,12 +22,10 @@
                 columns in the
                 exclude list are omitted by the node.
                 <br />
-                <b>Please note, that if the underlaying database does
-                    not support "CASE" statements,
-                    only one column will
-                    be selectable.</b>
+                <b>Please note, that if the underlying database does not support "CASE" statements, only one column will
+                    be selectable. You can enable "CASE" support in the Advanced tab of the DB Connector node</b>
             </option>
-            <option name="Number of bins">The number of bins to create</option>
+            <option name="Number of bins">The number of equidistant bins to create.</option>
             <option name="Bin Naming:">
                 Use
                 <b>Numbered</b>

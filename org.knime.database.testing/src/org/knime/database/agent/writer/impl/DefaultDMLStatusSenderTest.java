@@ -16,13 +16,12 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.agent.writer;
+package org.knime.database.agent.writer.impl;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
@@ -33,7 +32,6 @@ import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.database.agent.writer.dml.DMLStatus;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.agent.writer.impl.DefaultDMLStatusSender;
 import org.knime.database.agent.writer.impl.dml.DefaultDMLStatus;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -90,7 +88,8 @@ public class DefaultDMLStatusSenderTest {
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
         dmlStatusSender.addStatusListener(m_firstDMLStatusListener);
         dmlStatusSender.addStatusListener(m_secondDMLStatusListener);
-        final DMLStatus[] dmlStatuses = new DMLStatus[]{new DefaultDMLStatus(m_dataRow, 3), new DefaultDMLStatus(m_dataRow, 3)};
+        final DMLStatus[] dmlStatuses =
+            new DMLStatus[]{new DefaultDMLStatus(m_dataRow, 3), new DefaultDMLStatus(m_dataRow, 3)};
 
         // when
         dmlStatusSender.sendStatusesToListeners(dmlStatuses);
@@ -129,7 +128,8 @@ public class DefaultDMLStatusSenderTest {
     }
 
     @Test
-    public void canSendDMLStatusesWithSameWarning_whenWarningListenerIsAvailable_andResultsLenghtNotEqualsToDataRowsLenght() {
+    public void
+        canSendDMLStatusesWithSameWarning_whenWarningListenerIsAvailable_andResultsLenghtNotEqualsToDataRowsLenght() {
         // given
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
         dmlStatusSender.addStatusListener(m_firstDMLStatusListener);
@@ -153,7 +153,8 @@ public class DefaultDMLStatusSenderTest {
     }
 
     @Test
-    public void canSendDMLStatusesWithSameWarningForFailedRows_whenWarningListenerIsAvailable_andExceptionsArrayIsNull() {
+    public void
+        canSendDMLStatusesWithSameWarningForFailedRows_whenWarningListenerIsAvailable_andExceptionsArrayIsNull() {
         // given
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
         dmlStatusSender.addStatusListener(m_firstDMLStatusListener);

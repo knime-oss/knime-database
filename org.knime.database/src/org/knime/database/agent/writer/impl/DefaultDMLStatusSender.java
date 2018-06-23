@@ -103,7 +103,8 @@ public class DefaultDMLStatusSender {
         if (sqlException != null) {
             final Stack<SQLException> sqlExceptions = new Stack<>();
             sqlException.forEach(ex -> {
-                sqlExceptions.add((SQLException)ex);
+                sqlExceptions
+                    .add(ex instanceof SQLException ? (SQLException)ex : new SQLException(ex.getMessage(), ex));
             });
             return sqlExceptions;
 
@@ -124,14 +125,10 @@ public class DefaultDMLStatusSender {
         final Stack<SQLException> sqlExceptions) {
 
         final DMLStatus[] dmlStatuses = new DefaultDMLStatus[dataRows.size()];
-        int i = 0;
-        for (DataRow row : dataRows) {
-            if (results[i] == Statement.EXECUTE_FAILED) {
-                dmlStatuses[i] = makeStatusWithRealOrFakeWarning(row, sqlExceptions);
-            } else {
-                dmlStatuses[i] = new DefaultDMLStatus(row, results[i]);
-            }
-            i++;
+        for (int i = 0; i < dataRows.size(); i++) {
+            final DataRow row = dataRows.get(i);
+            dmlStatuses[i] = (results[i] == Statement.EXECUTE_FAILED)
+                ? makeStatusWithRealOrFakeWarning(row, sqlExceptions) : new DefaultDMLStatus(row, results[i]);
         }
         return dmlStatuses;
     }
@@ -144,13 +141,13 @@ public class DefaultDMLStatusSender {
      * @return {@link DMLStatus} for current row
      */
     protected DMLStatus makeStatusWithRealOrFakeWarning(final DataRow row, final Stack<SQLException> sqlExceptions) {
-        final SQLException exception = isExceptionNullOrEmpty(sqlExceptions)
+        final SQLException exception = isEmpty(sqlExceptions)
             ? new SQLException("Something happened with this row while batch execution.") : sqlExceptions.pop();
 
         return new DefaultDMLStatus(row, Statement.EXECUTE_FAILED, exception);
     }
 
-    private static boolean isExceptionNullOrEmpty(final Stack<SQLException> sqlExceptions) {
+    private static boolean isEmpty(final Stack<SQLException> sqlExceptions) {
         return sqlExceptions == null || sqlExceptions.isEmpty();
     }
 
@@ -176,7 +173,7 @@ public class DefaultDMLStatusSender {
      *
      * @param dmlStatuses the @{DMLStatus} array to send
      */
-    public void sendStatusesToListeners(final DMLStatus[] dmlStatuses) {
+    protected void sendStatusesToListeners(final DMLStatus[] dmlStatuses) {
         for (DMLStatusListener listener : m_dmlStatusListenerList) {
             listener.accept(dmlStatuses);
         }

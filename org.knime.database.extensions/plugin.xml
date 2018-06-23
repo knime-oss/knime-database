@@ -260,12 +260,12 @@
    <extension
          point="org.knime.workbench.repository.nodes">
       <node
-            category-path="/labs/db/database-connector"
+            category-path="/labs/db/connector"
             deprecated="false"
             factory-class="org.knime.database.extension.h2.node.connector.H2ConnectorNodeFactory">
       </node>
       <node
-            category-path="/labs/db/database-connector"
+            category-path="/labs/db/connector"
             deprecated="false"
             factory-class="org.knime.database.extension.postgres.node.connector.PostgreSQLConnectorNodeFactory">
       </node>

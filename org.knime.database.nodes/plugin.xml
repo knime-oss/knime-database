@@ -4,107 +4,107 @@
    <extension
          point="org.knime.workbench.repository.nodes">
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.utility.tableselector.DBTableSelectorNodeFactory">
       </node>
       <node
-            category-path="/labs/db/database-connector"
+            category-path="/labs/db/connector"
             deprecated="false"
             factory-class="org.knime.database.node.connector.generic.DBConnectorNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/io"
             deprecated="false"
             factory-class="org.knime.database.node.io.reader.DBReaderNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/io"
             deprecated="false"
             factory-class="org.knime.database.node.io.writer.DBWriterNodeFactory">
       </node>      
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/utility"
             deprecated="false"
             factory-class="org.knime.database.node.utility.tablecreator.DBTableCreatorNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/utility"
             deprecated="false"
             factory-class="org.knime.database.node.utility.droptable.DBDropTableNodeFactory">
       </node>      
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.pivot.DBPivotNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.groupby.DBGroupByNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.query.DBQueryNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.io.parameterizedquery.ParameterizedDBQueryNodeFactory">
       </node>      
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/io"
             deprecated="false"
             factory-class="org.knime.database.node.io.delete.DBDeleteNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/io"
             deprecated="false"
             factory-class="org.knime.database.node.io.update.DBUpdateNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/io"
             deprecated="false"
             factory-class="org.knime.database.node.io.merge.DBMergeNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.sampling.DBSamplingNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.joiner.DBJoinerNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/utility"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.executor.DBSQLExecutorNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.sorter.DBSorterNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.filter.column.DBColumnFilterNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.binning.auto.DBAutoBinnerNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.binning.numeric.DBNumericBinnerNodeFactory">
       </node>
       <node
-            category-path="/labs/db"
+            category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.binning.apply.DBApplyBinnerNodeFactory">
       </node>
@@ -121,30 +121,28 @@
       </category>
       <category
             icon="icons/folder.gif"
-            level-id="database-io"
+            level-id="io"
             locked="true"
             name="Read/Write"
             path="/labs/db">
       </category>      
       <category
-            after="database-io"
             icon="icons/folder.gif"
-            level-id="database-manipulation"
+            level-id="query"
             locked="true"
-            name="Manipulation"
+            name="Query"
             path="/labs/db">
       </category>
       <category
-            after="database-io"
             icon="icons/folder.gif"
-            level-id="database-connector"
+            level-id="connector"
             locked="true"
             name="Connector"
             path="/labs/db">
       </category>
       <category
             icon="icons/folder.gif"
-            level-id="database-utility"
+            level-id="utility"
             locked="true"
             name="Utility"
             path="/labs/db">

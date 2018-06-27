@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="./db_query.png" type="Source"
     xmlns="http://knime.org/node/v2.8" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-    <name>Parameterized DB Query</name>
+    <name>Parameterized DB Query Reader</name>
 
     <shortDescription>
         This node runs SQL queries in the connected

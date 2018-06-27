@@ -49,7 +49,7 @@
             factory-class="org.knime.database.node.manipulation.query.DBQueryNodeFactory">
       </node>
       <node
-            category-path="/labs/db/query"
+            category-path="/labs/db/io"
             deprecated="false"
             factory-class="org.knime.database.node.io.parameterizedquery.ParameterizedDBQueryNodeFactory">
       </node>      

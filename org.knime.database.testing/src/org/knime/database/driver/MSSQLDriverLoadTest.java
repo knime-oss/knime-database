@@ -19,6 +19,7 @@
 package org.knime.database.driver;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
@@ -35,7 +36,7 @@ import org.knime.database.testing.framework.AbstractTest;
 public class MSSQLDriverLoadTest extends AbstractTest {
 
     @Test
-    public void canLoadMySQLDriver() {
+    public void canLoadMSSQLDriver() {
         // when
         final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(MSSQLServer.DB_TYPE);
 
@@ -46,10 +47,10 @@ public class MSSQLDriverLoadTest extends AbstractTest {
         assertThat(driverWrapper.getDriver(), notNullValue());
         final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
         assertThat(driverDefinition.getName(), containsString("MSSQL Server"));
-        assertThat(driverDefinition.getVersion(), is(new Version(1, 3, 0)));
+        assertThat(driverDefinition.getVersion(), greaterThanOrEqualTo(new Version(1, 3, 0)));
         assertThat(driverDefinition.getDriverClass(), is("net.sourceforge.jtds.jdbc.Driver"));
         assertThat(driverDefinition.getDBType(), is(MSSQLServer.DB_TYPE));
-        assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
+        assertThat(driverDefinition.getDescription(), notNullValue());
     }
 
 }

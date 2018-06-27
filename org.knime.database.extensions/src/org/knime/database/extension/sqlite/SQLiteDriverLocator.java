@@ -49,7 +49,7 @@ public class SQLiteDriverLocator extends AbstractDriverLocator {
 
     @Override
     public String[] getDriverFiles() {
-        return new String[]{"lib/sqlite-jdbc-3.21.0.jar"};
+        return new String[]{"lib/sqlite/sqlite-jdbc-3.23.1.jar"};
     }
 
     @Override

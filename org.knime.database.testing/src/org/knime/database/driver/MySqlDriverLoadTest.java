@@ -19,13 +19,12 @@
 package org.knime.database.driver;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.lessThan;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
 
-import java.util.List;
-
-import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.extension.mysql.MySQL;
@@ -35,21 +34,37 @@ import org.knime.database.testing.framework.AbstractTest;
 public class MySqlDriverLoadTest extends AbstractTest {
 
     @Test
-    public void canLoadH2Driver() {
+    public void canLoadMySQL5Driver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(MySQL.DB_TYPE);
+        final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver("MySQL 5 driver").get();
 
         // then
-        assertThat(driverWrappers, Matchers.hasSize(1));
-        final DBDriverWrapper driverWrapper = driverWrappers.get(0);
         assertThat(driverWrapper, notNullValue());
         assertThat(driverWrapper.getDriver(), notNullValue());
         final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-        assertThat(driverDefinition.getName(), containsString("MySQL"));
-        assertThat(driverDefinition.getVersion(), is(new Version(5, 1, 0)));
-        assertThat(driverDefinition.getDriverClass(), is("com.mysql.jdbc.Driver"));
         assertThat(driverDefinition.getDBType(), is(MySQL.DB_TYPE));
-        assertThat(driverDefinition.getDescription(), Matchers.notNullValue());
+        assertThat(driverDefinition.getName(), containsString("MySQL 5"));
+        assertThat(driverDefinition.getVersion(), greaterThanOrEqualTo(new Version(5, 1, 0)));
+        assertThat(driverDefinition.getVersion(), lessThan(new Version(6, 0, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("com.mysql.jdbc.Driver"));
+        assertThat(driverDefinition.getDescription(), notNullValue());
+    }
+
+    @Test
+    public void canLoadMySQL8Driver() {
+        // when
+        final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver("MySQL 8 driver").get();
+
+        // then
+        assertThat(driverWrapper, notNullValue());
+        assertThat(driverWrapper.getDriver(), notNullValue());
+        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        assertThat(driverDefinition.getDBType(), is(MySQL.DB_TYPE));
+        assertThat(driverDefinition.getName(), containsString("MySQL 8"));
+        assertThat(driverDefinition.getVersion(), greaterThanOrEqualTo(new Version(8, 0, 0)));
+        assertThat(driverDefinition.getVersion(), lessThan(new Version(9, 0, 0)));
+        assertThat(driverDefinition.getDriverClass(), is("com.mysql.cj.jdbc.Driver"));
+        assertThat(driverDefinition.getDescription(), notNullValue());
     }
 
 }

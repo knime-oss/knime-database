@@ -81,8 +81,10 @@
       <Driver locator="org.knime.database.extension.h2.H2DriverLocator"/>
       <!-- SQLite -->
       <Driver locator="org.knime.database.extension.sqlite.SQLiteDriverLocator"/>
-      <!-- MySQL -->
-      <Driver locator="org.knime.database.extension.mysql.MySQLDriverLocator"/>
+      <!-- MySQL 5 -->
+      <Driver locator="org.knime.database.extension.mysql.driver.MySQL5DriverLocator"/>
+      <!-- MySQL 8 -->
+      <Driver locator="org.knime.database.extension.mysql.driver.MySQL8DriverLocator"/>
       <!-- Postgres -->
       <Driver locator="org.knime.database.extension.postgres.PostgresDriverLocator"/>
       <!-- MSSQL Server -->

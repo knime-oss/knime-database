@@ -40,7 +40,6 @@ import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.oracle.Oracle;
-import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -67,10 +66,11 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
-            final org.knime.database.dialect.DBColumn[] dbColumns =
-                new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
+            final org.knime.database.dialect.DBColumn[] dbColumns = new DBColumn[]{
+                new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
 
-            final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
+            final CreateTableParameters tableParameters =
+                CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             // when
@@ -97,7 +97,9 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
                 new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true)};
 
             final CreateTableParameters tableParameters = CreateTableParameters
-                .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("pk01", Collections.singleton(dbColumns[0]), true)}).build();
+                .builder(table, dbColumns,
+                    new DBUniqueConstraint[]{new DBUniqueConstraint("pk01", Collections.singleton(dbColumns[0]), true)})
+                .build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             // when
@@ -112,11 +114,10 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             getValidator().verifyMetadata(metadata -> {
                 try (ResultSet rs = metadata.getPrimaryKeys(null, null, tableWithPK)) {
                     assertThat(rs.next(), is(TRUE));
-                    final String expectedPrimaryKey = SQLite.DB_TYPE.equals(getType()) ? "\"pk01\"" : "pk01";
-                    assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(), is(expectPKNames.getOrDefault(getType(), expectedPrimaryKey)));
+                    assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(),
+                        is(expectPKNames.getOrDefault(getType(), "pk01")));
                     assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));
-                    final String expectedColumnName = SQLite.DB_TYPE.equals(getType()) ? "\"userid\"" : "userid";
-                    assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is(expectedColumnName));
+                    assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is("userid"));
                     assertThat(rs.next(), is(FALSE));
                 }
             });
@@ -168,7 +169,8 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             final org.knime.database.dialect.DBColumn[] dbColumns =
                 new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", true)};
 
-            final CreateTableParameters.Builder builder = CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]);
+            final CreateTableParameters.Builder builder =
+                CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]);
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             structureManipulator.createTable(executionMonitor, builder.build());
@@ -194,9 +196,11 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             final DefaultDBTable table = new DefaultDBTable(oldUserTable, "");
-            final DBColumn[] dbColumns = new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
+            final DBColumn[] dbColumns = new DBColumn[]{new DBColumn("userid", "INTEGER", false),
+                new DBColumn("username", "varchar(20)", false)};
 
-            final CreateTableParameters tableParameters = CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
+            final CreateTableParameters tableParameters =
+                CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             structureManipulator.createTable(executionMonitor, tableParameters);
@@ -206,8 +210,9 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final DefaultDBTable newTable = new DefaultDBTable(newUserTable, "");
 
-            final String queryString = MySQL.DB_TYPE.equals(getType()) ? "SELECT `userid`, `username` FROM `" + oldUserTable + "`"
-                : "SELECT \"userid\", \"username\" FROM \"" + oldUserTable + "\"";
+            final String queryString =
+                MySQL.DB_TYPE.equals(getType()) ? "SELECT `userid`, `username` FROM `" + oldUserTable + "`"
+                    : "SELECT \"userid\", \"username\" FROM \"" + oldUserTable + "\"";
 
             final SQLQuery query = new SQLQuery(queryString);
 

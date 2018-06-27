@@ -67,7 +67,7 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
 
     @Override
     public String[] getDriverFiles() {
-        return new String[]{"lib/jtds-1.3.1.jar"};
+        return new String[]{"lib/jtds/jtds-1.3.1.jar"};
     }
 
     @Override

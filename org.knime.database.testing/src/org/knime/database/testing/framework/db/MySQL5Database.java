@@ -23,15 +23,15 @@ import org.knime.database.testing.framework.validator.MySQLDBValidator;
  * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
-public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
+public final class MySQL5Database extends AbstractDatabase<DefaultDBValidator> {
 
     private static final DBProperties PROPERTIES = new DBProperties(MySQL.DB_TYPE);
 
-    public static MySqlBuilder builder() {
-        return new MySqlBuilder();
+    public static MySQLBuilder builder() {
+        return new MySQLBuilder();
     }
 
-    private MySQLDatabase(final DatabaseVO databaseVO) throws SQLException {
+    private MySQL5Database(final DatabaseVO databaseVO) throws SQLException {
         super(databaseVO, MySQLDBValidator::new);
     }
 
@@ -42,30 +42,33 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
         }
     }
 
-    public static final class MySqlBuilder extends AbstractRemoteBuilder<MySqlBuilder, MySQLDatabase> {
+    public static final class MySQLBuilder extends AbstractRemoteBuilder<MySQLBuilder, MySQL5Database> {
 
         private static final String DB_URL_PREFIX = "jdbc:mysql://";
 
         private String m_database = PROPERTIES.get(DATABASE);
 
-        @SuppressWarnings("boxing")
-        private MySqlBuilder() {
-            super(MySQL.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST), Integer.parseInt(PROPERTIES.get(PORT)));
+        private MySQLBuilder() {
+            super(MySQL.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST),
+                Integer.parseInt(PROPERTIES.get(PORT)));
             withJdbcProperty("useSSL", "false");
             withJdbcProperty("allowMultiQueries", "true");
         }
 
-        public MySqlBuilder withDatabase(final String database) {
+        public MySQLBuilder withDatabase(final String database) {
             Objects.requireNonNull(database);
             m_database = database;
             return this;
         }
 
         @Override
-        public MySQLDatabase build() throws SQLException {
-            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(getDbType());
+        public MySQL5Database build() throws SQLException {
+            final String driverName = "MySQL 5 driver";
+            final DBDriverWrapper driver =
+                Objects.requireNonNull(DRIVER_REGISTRY.getDriver(driverName).get(), "Can't find the " + driverName);
             final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
-            return new MySQLDatabase(new DatabaseVO(getDbType(), driver, url, getJdbcProperties(), getInitialScript()));
+            return new MySQL5Database(
+                new DatabaseVO(getDbType(), driver, url, getJdbcProperties(), getInitialScript()));
         }
 
     }

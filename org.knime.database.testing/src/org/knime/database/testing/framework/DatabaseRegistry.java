@@ -38,10 +38,10 @@ import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.testing.framework.db.DB2Database;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.db.MSSQLServerDatabase;
-import org.knime.database.testing.framework.db.MySQLDatabase;
+import org.knime.database.testing.framework.db.MySQL5Database;
 import org.knime.database.testing.framework.db.OracleDatabase;
 import org.knime.database.testing.framework.db.OracleDatabase.OracleDriverLocator;
-import org.knime.database.testing.framework.db.PostgresDatabase;
+import org.knime.database.testing.framework.db.PostgreSQLDatabase;
 import org.knime.database.testing.framework.db.SQLiteDatabase;
 
 public final class DatabaseRegistry {
@@ -84,10 +84,10 @@ public final class DatabaseRegistry {
         }
         if (!isInMemoryOnly()) {
             if (isEnabled(MySQL.DB_TYPE)) {
-                databases.add(MySQLDatabase.builder().build());
+                databases.add(MySQL5Database.builder().build());
             }
             if (isEnabled(Postgres.DB_TYPE)) {
-                databases.add(PostgresDatabase.builder().build());
+                databases.add(PostgreSQLDatabase.builder().build());
             }
             if (isEnabled(Oracle.DB_TYPE)) {
                 databases.add(OracleDatabase.builder().build());

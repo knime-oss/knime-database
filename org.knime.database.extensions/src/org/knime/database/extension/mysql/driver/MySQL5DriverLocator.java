@@ -16,26 +16,20 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.mysql;
+package org.knime.database.extension.mysql.driver;
 
-import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
-
-import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.impl.DBConnectionManager;
-import org.knime.database.driver.AbstractDriverLocator;
-import org.knime.database.driver.URLTemplate;
-import org.knime.database.driver.URLTemplates;
 
 /**
- * This class contains a MySQL driver definition. The definition will be used by Eclipse extensions API to create a
+ * This class contains the MySQL 5 driver definition. The definition will be used by Eclipse extensions API to create a
  * database driver instance.
  *
- * @author Viktor Buria, KNIME AG, Zurich, Switzerland
+ * @author Viktor Buria
  */
-public class MySQLDriverLocator extends AbstractDriverLocator {
+public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
     /**
      * Attribute that contains the query for validating that a connection is usable.
      */
@@ -54,20 +48,20 @@ public class MySQLDriverLocator extends AbstractDriverLocator {
     }
 
     /**
-     * Default Constructor.
+     * Constructs a {@link MySQL5DriverLocator}.
      */
-    public MySQLDriverLocator() {
+    public MySQL5DriverLocator() {
         super(ATTRIBUTES);
     }
 
     @Override
     public String getDriverName() {
-        return "MySQL driver";
+        return "MySQL 5 driver";
     }
 
     @Override
     public String[] getDriverFiles() {
-        return new String[]{"lib/mysql-connector-java-5.1.39-bin.jar"};
+        return new String[]{"lib/mysql5/mysql-connector-java-5.1.46.jar"};
     }
 
     @Override
@@ -75,13 +69,4 @@ public class MySQLDriverLocator extends AbstractDriverLocator {
         return "com.mysql.jdbc.Driver";
     }
 
-    @Override
-    public DBType getDBType() {
-        return MySQL.DB_TYPE;
-    }
-
-    @Override
-    public URLTemplates getURLTemplates() {
-        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:mysql://<host>:3306/<database_name>"));
-    }
 }

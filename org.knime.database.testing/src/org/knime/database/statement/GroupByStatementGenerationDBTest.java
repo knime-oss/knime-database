@@ -141,7 +141,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(3));
-                assertThat(metadata.getColumnName(2), CoreMatchers.containsString("countStarColumnName"));
+                assertThat(metadata.getColumnLabel(2), CoreMatchers.containsString("countStarColumnName"));
             }
         }
     }
@@ -186,7 +186,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(2));
-                assertFalse(metadata.getColumnName(2).contains("countStarColumnName"));
+                assertFalse(metadata.getColumnLabel(2).contains("countStarColumnName"));
             }
         }
     }
@@ -235,8 +235,8 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(4));
-                assertThat(metadata.getColumnName(2), CoreMatchers.containsString("countStarColumnName"));
-                assertThat(metadata.getColumnName(4), CoreMatchers.containsString("incomeamount"));
+                assertThat(metadata.getColumnLabel(2), CoreMatchers.containsString("countStarColumnName"));
+                assertThat(metadata.getColumnLabel(4), CoreMatchers.containsString("incomeamount"));
 
                 final Object[][] values =
                     readDataWithNameReordering(rs, columnCount, Arrays.asList("JOHNS", "SPIKE", "FREDS"));
@@ -294,7 +294,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(2));
-                assertThat(metadata.getColumnName(2), CoreMatchers.containsString("incomeamount"));
+                assertThat(metadata.getColumnLabel(2), CoreMatchers.containsString("incomeamount"));
 
                 rs.next();
                 assertThat(rs.getInt(1), CoreMatchers.is(900));
@@ -347,8 +347,8 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(3));
-                assertFalse(metadata.getColumnName(2).contains("countStarColumnName"));
-                assertThat(metadata.getColumnName(3), CoreMatchers.containsString("incomeamount"));
+                assertFalse(metadata.getColumnLabel(2).contains("countStarColumnName"));
+                assertThat(metadata.getColumnLabel(3), CoreMatchers.containsString("incomeamount"));
 
                 final Object[][] values =
                     readDataWithNameReordering(rs, columnCount, Arrays.asList("JOHNS", "SPIKE", "FREDS"));
@@ -405,8 +405,8 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(3));
-                assertFalse(metadata.getColumnName(2).contains("countStarColumnName"));
-                assertThat(metadata.getColumnName(3), CoreMatchers.containsString("incomeamount"));
+                assertFalse(metadata.getColumnLabel(2).contains("countStarColumnName"));
+                assertThat(metadata.getColumnLabel(3), CoreMatchers.containsString("incomeamount"));
 
                 final Object[][] values =
                     readDataWithNameReordering(rs, columnCount, Arrays.asList(null, "JOHNS", "SPIKE", "FREDS"));

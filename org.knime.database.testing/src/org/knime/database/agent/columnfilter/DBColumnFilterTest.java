@@ -75,7 +75,7 @@ public class DBColumnFilterTest extends AbstractParametrizedDBTest {
                 final ResultSetMetaData metadata = rs.getMetaData();
                 final int columnCount = metadata.getColumnCount();
                 for (int i = 1; i <= columnCount; i++) {
-                    final String columnName = metadata.getColumnName(i);
+                    final String columnName = metadata.getColumnLabel(i);
                     assertThat(columnList.stream().filter(cn -> columnName.toLowerCase().contains(cn)).count(),
                         equalTo(1L));
                 }

@@ -140,7 +140,7 @@ public class DefaultDBValidator implements DBValidator {
 
             final List<String> allColumns = Arrays.stream(columns).collect(Collectors.toList());
             for (int i = 1; i <= columnCount; i++) {
-                if (!allColumns.contains(metadata.getColumnName(i))) {
+                if (!allColumns.contains(metadata.getColumnLabel(i))) {
                     return false;
                 }
             }

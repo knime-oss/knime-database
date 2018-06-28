@@ -143,7 +143,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(7));
-                assertThat(metadata.getColumnName(3), CoreMatchers.is("WED+AVG(incomeamount)"));
+                assertThat(metadata.getColumnLabel(3), CoreMatchers.is("WED+AVG(incomeamount)"));
             }
         }
     }
@@ -192,7 +192,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(1));
-                assertThat(metadata.getColumnName(1), CoreMatchers.is("NULL"));
+                assertThat(metadata.getColumnLabel(1), CoreMatchers.is("NULL"));
             }
         }
     }
@@ -242,7 +242,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(1));
-                assertThat(metadata.getColumnName(1), CoreMatchers.containsString("vendorid"));
+                assertThat(metadata.getColumnLabel(1), CoreMatchers.containsString("vendorid"));
             }
         }
     }

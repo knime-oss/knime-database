@@ -98,7 +98,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         for (int i = 0; i < columnCount; i++) {
             final int dbColIdx = i + 1;
             final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
-            final String columnName = metaData.getColumnName(dbColIdx);
+            final String columnName = metaData.getColumnLabel(dbColIdx);
             dbCols[i] = new DefaultDBColumn(columnName, sqlType, metaData.getColumnTypeName(dbColIdx));
             final DB2KNIMETypeConverterFactory converter;
             if (converterFactories == null) {

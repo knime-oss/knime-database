@@ -43,7 +43,7 @@ public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(DBConnectionManager.getAttributes());
         ATTRIBUTE_VALIDATION_QUERY =
-            builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
+            builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");        
         ATTRIBUTES = builder.build();
     }
 

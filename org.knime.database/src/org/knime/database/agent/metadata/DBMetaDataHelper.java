@@ -83,7 +83,7 @@ public final class DBMetaDataHelper {
         final int length = metaData.getColumnCount();
         DataTableSpec spec = null;
         for (int i = 0; i < length; i++) {
-            final String columnName = metaData.getColumnName(i + 1);
+            final String columnName = metaData.getColumnLabel(i + 1);
             final DataType knimeType = converterFactories[i].getKNIMEType();
             spec = addNewColumnToTableSpec(spec, columnName, knimeType);
 
@@ -122,7 +122,7 @@ public final class DBMetaDataHelper {
         final int length = metaData.getColumnCount();
         final DBColumn[] cols = new DBColumn[length];
         for (int i = 0; i < length; i++) {
-            final String colName = metaData.getColumnName(i + 1);
+            final String colName = metaData.getColumnLabel(i + 1);
             final String typeName = metaData.getColumnTypeName(i + 1);
             final JDBCType columnType = JDBCType.valueOf(metaData.getColumnType(i + 1));
             cols[i] = new DefaultDBColumn(colName, columnType, typeName);

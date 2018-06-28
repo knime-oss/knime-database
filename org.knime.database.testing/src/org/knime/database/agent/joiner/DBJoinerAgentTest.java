@@ -134,7 +134,7 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(2));
-                assertThat(metadata.getColumnName(2), CoreMatchers.containsString("incomeday"));
+                assertThat(metadata.getColumnLabel(2), CoreMatchers.containsString("incomeday"));
             }
         }
     }
@@ -229,7 +229,7 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(5));
-                assertThat(metadata.getColumnName(4), CoreMatchers.containsString("order_id"));
+                assertThat(metadata.getColumnLabel(4), CoreMatchers.containsString("order_id"));
 
                 final Object[][] values = readDataWithReordering(rs);
 

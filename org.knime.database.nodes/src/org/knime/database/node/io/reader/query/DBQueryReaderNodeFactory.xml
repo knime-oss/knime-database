@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
+<knimeNode type="Source" icon="./db_query_reader.png">
+    <name>DB Query Reader</name>
+
+    <shortDescription>
+        Executes an entered SQL query and returns the result as KNIME data table.
+    </shortDescription>
+
+    <fullDescription>
+        <intro>
+            Executes an entered SQL query and returns the result as KNIME data table.
+        </intro>
+
+        <option name="SQL Statement">
+            Enter new database statement (Query).
+            This node supports complex queries, but may not
+            be used for anything but queries, and <b>does not support
+            multiple statements</b> which, for some vendors, 
+            will cause an error.  
+        </option>
+
+        <option name="Database Metadata Browser">
+            By clicking on an entity it shows contained elements.
+            Double clicking
+            any of the entries will insert
+            the respective
+            identifier at
+            the current cursor position (replacing the selection, if
+            any).
+            <i>Search</i>
+            . To reset the search filter click
+            <i>Reset</i>
+            .
+        </option>
+
+        <option name="Flow Variable List">
+            The list contains the flow variables that
+            are currently available at the
+            node input. Double clicking
+            any of the entries will insert
+            the respective
+            identifier at
+            the current cursor position (replacing the selection, if
+            any).
+        </option>
+
+    </fullDescription>
+
+    <ports>
+        <inPort index="0" name="Database Connection">Connection to database (Database
+            Connectors)</inPort>
+        <outPort index="0" name="KNIME table">KNIME data table created by the
+            SQL query
+        </outPort>
+    </ports>
+</knimeNode>

@@ -19,9 +19,11 @@ package org.knime.database.agent.reader.impl;
 
 import java.io.IOException;
 import java.sql.Connection;
+import java.sql.JDBCType;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.sql.Statement;
 
 import org.knime.core.data.DataTableSpec;
@@ -38,6 +40,8 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
 import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.model.DBColumn;
 
 /**
@@ -46,6 +50,8 @@ import org.knime.database.model.DBColumn;
  * @author Mor Kalla
  */
 public class DefaultDBReader implements DBReader {
+
+    private static final DBTypeConverterRegistry CONVERTER_REGISTRY = DefaultDBTypeConverterRegistry.getInstance();
 
     private final AttributeValueRepository m_attributeValues;
 
@@ -100,11 +106,16 @@ public class DefaultDBReader implements DBReader {
         rs.setFetchSize(m_attributeValues.get(DBConnectionManager.ATTRIBUTE_FETCH_SIZE));
 
         final ResultSetMetaData resultSetMetaData = rs.getMetaData();
+
+        final DB2KNIMETypeConverterFactory[] newConverterFactories = converterFactories.length != 0 ? converterFactories
+            : getDefaultConvertersFactories(resultSetMetaData);
+
         final DB2KNIMETypeConverter[] converters =
-            getConvertersFromConverterFactories(converterFactories, blobFactory, resultSetMetaData);
+            getConvertersFromConverterFactories(newConverterFactories, blobFactory, resultSetMetaData);
 
         final DataTableSpec knimeTableSpec =
-            DBMetaDataHelper.createKNIMETableSpec(resultSetMetaData, converterFactories);
+            DBMetaDataHelper.createKNIMETableSpec(resultSetMetaData, newConverterFactories);
+
         final DBColumn[] dbTableSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
 
         final DBRowOutput dbRowoutput =
@@ -112,18 +123,29 @@ public class DefaultDBReader implements DBReader {
         return dbRowoutput;
     }
 
+    private static DB2KNIMETypeConverterFactory[] getDefaultConvertersFactories(
+        final ResultSetMetaData resultSetMetaData) throws SQLException {
+        final int converterCount = resultSetMetaData.getColumnCount();
+
+        final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[converterCount];
+        for (int i = 0; i < converterCount; i++) {
+            final int columnIndex = i + 1;
+            final SQLType type = JDBCType.valueOf(resultSetMetaData.getColumnType(columnIndex));
+            converterFactories[i] = CONVERTER_REGISTRY.getDB2KnimeDefaultConverter(type);
+        }
+        return converterFactories;
+    }
+
     private DB2KNIMETypeConverter[] getConvertersFromConverterFactories(
         final DB2KNIMETypeConverterFactory[] converterFactories, final BinaryObjectCellFactory blobFactory,
         final ResultSetMetaData resultSetMetaData) throws SQLException {
-        final int converterArrayLength = converterFactories.length;
-        final DB2KNIMETypeConverter[] converterArray = new DB2KNIMETypeConverter[converterArrayLength];
+        final int converterCount = converterFactories.length;
 
-        for (int i = 0; i < converterArrayLength; i++) {
-            converterArray[i] =
+        final DB2KNIMETypeConverter[] converters = new DB2KNIMETypeConverter[converterCount];
+        for (int i = 0; i < converterCount; i++) {
+            converters[i] =
                 converterFactories[i].getConverter(m_attributeValues, blobFactory, resultSetMetaData, i + 1);
         }
-
-        return converterArray;
+        return converters;
     }
-
 }

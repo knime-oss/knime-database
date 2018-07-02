@@ -48,17 +48,31 @@
  */
 package org.knime.database.port;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
 
+import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTextPane;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
 
+import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
+import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
+import org.fife.ui.rtextarea.CaretStyle;
+import org.fife.ui.rtextarea.ConfigurableCaret;
+import org.fife.ui.rtextarea.RTextArea;
+import org.fife.ui.rtextarea.RTextScrollPane;
 import org.knime.database.DBDataObject;
 
 /**
+ * Display component for DB data (DB Query) tab.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -67,25 +81,47 @@ public class DBDataObjectView extends JPanel {
     private static final long serialVersionUID = 1L;
 
     /**
+     * Constructor for {@link DBDataObjectView}.
+     *
      * @param data {@link DBDataObject}
      */
     public DBDataObjectView(final DBDataObject data) {
         super(new GridBagLayout());
-        super.setName("DB Data");
-        final StringBuilder buf = new StringBuilder("<html><body>");
-        buf.append("<strong>Query:</strong>&nbsp;&nbsp;");
-        buf.append("<tt>" + data.getQuery().getQuery() + "</tt>");
-        buf.append("<br/><br/>");
+        super.setName("DB Query");
+        //editor setup
+        final RSyntaxTextArea editor = new RSyntaxTextArea(RTextArea.OVERWRITE_MODE);
+        editor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_SQL);
+        editor.setText(data.getQuery().getQuery());
+        editor.setEditable(false);
+        editor.setLineWrap(true);
+        final ConfigurableCaret caret = new ConfigurableCaret(CaretStyle.VERTICAL_LINE_STYLE);
+        caret.setVisible(false);
+        editor.setCaret(caret);
+        editor.setHighlightCurrentLine(false);
+        editor.setBorder(new LineBorder(Color.BLACK, 1));
+        //editor scroll panel setup
+        final RTextScrollPane editorScrollPane = new RTextScrollPane(editor);
+        editorScrollPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        editorScrollPane.setPreferredSize(new Dimension(300, 300));
+        editorScrollPane.setFoldIndicatorEnabled(false);
+        editorScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        editorScrollPane.setLineNumbersEnabled(false);
+        //copy to clipboard button setup
+        final JButton copyToClipboard = new JButton("Copy SQL to clipboard");
+        copyToClipboard.addActionListener(event -> {
+            final StringSelection selection = new StringSelection(data.getQuery().getQuery());
+            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
+        });
+        copyToClipboard.setToolTipText("Copy SQL to clipboard");
+        final JPanel copyToClipboardPanel = new JPanel(new BorderLayout());
+        copyToClipboardPanel.setBorder(new EmptyBorder(20, 1, 15, 15));
+        copyToClipboardPanel.add(copyToClipboard, BorderLayout.EAST);
+        //all query display related panels join together here.
+        final JPanel queryOutputOuterPanel = new JPanel(new BorderLayout());
+        queryOutputOuterPanel.add(editorScrollPane, BorderLayout.CENTER);
+        queryOutputOuterPanel.add(copyToClipboardPanel, BorderLayout.SOUTH);
 
-        //TODO: Show more information
-
-        buf.append("</body></html>");
-        final JTextPane textArea = new JTextPane();
-        textArea.setContentType("text/html");
-        textArea.setEditable(false);
-        textArea.setText(buf.toString());
-        textArea.setCaretPosition(0);
-        final JScrollPane jsp = new JScrollPane(textArea);
+        final JScrollPane jsp = new JScrollPane(queryOutputOuterPanel);
         jsp.setPreferredSize(new Dimension(300, 300));
         final GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;

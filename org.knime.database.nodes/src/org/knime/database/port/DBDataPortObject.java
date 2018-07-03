@@ -55,6 +55,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -143,19 +144,20 @@ public class DBDataPortObject extends DBSessionPortObject {
     private final DBDataObject m_data;
 
     /**
+     * Constructs a {@link DBDataPortObject}.
+     *
      * @param sessionID {@link DBSessionID}
      * @param data {@link DBDataObject}
      */
     public DBDataPortObject(final DBSessionID sessionID, final DBDataObject data) {
         super(sessionID);
-        if (data == null) {
-            throw new NullPointerException("data must not be null");
-        }
-        m_data = data;
+        m_data = Objects.requireNonNull(data, "data");
     }
 
     /**
-     * @return the data
+     * Gets database data object.
+     *
+     * @return the {@link DBDataObject}
      */
     public DBDataObject getData() {
         return m_data;
@@ -182,7 +184,8 @@ public class DBDataPortObject extends DBSessionPortObject {
      */
     @Override
     public JComponent[] getViews() {
-        return new JComponent[]{tablePreviewView(), getDBSessionInfoView(), new DBDataObjectView(m_data)};
+        return new JComponent[]{tablePreviewView(), new DBDataSpecificationView(m_data), getDBSessionInfoView(),
+            new DBDataObjectView(m_data)};
     }
 
     private JPanel tablePreviewView() {
@@ -274,9 +277,6 @@ public class DBDataPortObject extends DBSessionPortObject {
         }.execute();
     }
 
-    /**
-     * @return data from database based on query in @{link DBDataObject}
-     */
     private DataTable getDataTable(final int cacheNoRows) {
         try {
             final DBReader reader = getDBSession().getAgent(DBReader.class);

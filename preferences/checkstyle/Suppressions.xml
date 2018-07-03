@@ -40,7 +40,6 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]groupby[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]pivot[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]util[\\/](?:ConverterUIHelper)\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]port[\\/].+\.java$"/>
 
     <!-- database nodes testing project -->
     <suppress checks="Javadoc.*"

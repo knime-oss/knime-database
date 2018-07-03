@@ -56,15 +56,18 @@ import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DBSessionCache;
 
 /**
+ * Abstract class for database session port objects.
  *
  * @author Tobias Koetter, KNIME
  */
-public class AbstractDBSessionPortObject {
+public abstract class AbstractDBSessionPortObject {
 
     private final DBSessionID m_sessionID;
 
     /**
-     * @param sessionID the unique db session id
+     * Constructs an {@link AbstractDBSessionPortObject}.
+     *
+     * @param sessionID the unique {@linkplain DBSessionID database session ID}
      */
     public AbstractDBSessionPortObject(final DBSessionID sessionID) {
         Objects.requireNonNull(sessionID, "sessionID must not be null");
@@ -72,13 +75,17 @@ public class AbstractDBSessionPortObject {
     }
 
     /**
-     * @return the sessionID
+     * Gets a database session ID.
+     *
+     * @return the {@link DBSessionID}
      */
     public DBSessionID getSessionID() {
         return m_sessionID;
     }
 
     /**
+     * Gets a database session information object.
+     *
      * @return the {@link DBSessionInformation}
      */
     public DBSessionInformation getSessionInformation() {
@@ -86,14 +93,19 @@ public class AbstractDBSessionPortObject {
     }
 
     /**
-     * @return <code>true</code> when DB session was created, otherwise <code>false</code>
+     * Checks if database session exists.
+     *
+     * @return {@code true} when DB session was created, otherwise {@code false}.
      */
     public boolean isSessionExists() {
         return DBSessionCache.getInstance().get(m_sessionID).isPresent();
     }
 
     /**
+     * Gets an existing database session.
+     *
      * @return the {@link DBSession}
+     * @throws IllegalStateException if database session couldn't be found by session ID.
      */
     public DBSession getDBSession() {
         return DBSessionCache.getInstance().get(m_sessionID).orElseThrow(
@@ -101,6 +113,8 @@ public class AbstractDBSessionPortObject {
     }
 
     /**
+     * Gets a database session information view.
+     *
      * @return {@link DBSessionInformationView}
      */
     protected DBSessionInformationView getDBSessionInfoView() {

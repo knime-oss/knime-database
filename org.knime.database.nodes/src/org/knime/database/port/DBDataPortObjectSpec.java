@@ -144,13 +144,14 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
     private final DBDataObject m_data;
 
     /**
-     * @param sessionID {@link DBSessionInformation}
-     * @param data {@link DBDataObject}
+     * Constructs a {@link DBDataPortObjectSpec}.
+     *
+     * @param sessionID the {@linkplain DBSessionInformation database session information}
+     * @param data the {@linkplain DBDataObject database object}
      */
     public DBDataPortObjectSpec(final DBSessionID sessionID, final DBDataObject data) {
         super(sessionID);
-        Objects.requireNonNull(data, "data must not be null");
-        m_data = data;
+        m_data = Objects.requireNonNull(data, "data");
     }
 
     /**
@@ -158,18 +159,22 @@ public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
      */
     @Override
     public JComponent[] getViews() {
-        return new JComponent[]{getDBSessionInfoView(), getDBDataObjectView()};
+        return new JComponent[]{new DBDataSpecificationView(m_data), getDBSessionInfoView(), getDBDataObjectView()};
     }
 
     /**
-     * @return the data
+     * Gets a database data object.
+     *
+     * @return the {@link DBDataObject}
      */
     public DBDataObject getData() {
         return m_data;
     }
 
     /**
-     * @return {@link DBDataObjectView}
+     * Gets a database data view.
+     *
+     * @return the {@link DBDataObjectView}
      */
     protected DBDataObjectView getDBDataObjectView() {
         return new DBDataObjectView(getData());

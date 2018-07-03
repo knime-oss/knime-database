@@ -109,7 +109,9 @@ public class DBSessionPortObjectSpec extends AbstractDBSessionPortObject impleme
     }
 
     /**
-     * @param sessionID the unique db session id
+     * Constructs a {@link DBSessionPortObjectSpec}.
+     *
+     * @param sessionID the unique {@linkplain DBSessionID database session ID}
      */
     public DBSessionPortObjectSpec(final DBSessionID sessionID) {
         super(sessionID);

@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 26, 2017 (Viktor_Buria): created
+ *   Sep 26, 2017 (Viktor Buria): created
  */
 package org.knime.database.connection.impl;
 
@@ -58,9 +58,6 @@ import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.attribute.Attribute;
-import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.attribute.AttributeGroup;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.DBConnectionParameters;
@@ -72,130 +69,19 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.util.closeable.AutoSetContextClassLoader;
 
 /**
- * Database connections coordinator to originate and provide databse connections.
+ * Database connections coordinator to originate and provide database connections.
  *
  * @author Viktor Buria
  */
-public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
-    /**
-     * Attribute that defines the fetch size to be applied to data retrieval operations.
-     */
-    public static final Attribute<Integer> ATTRIBUTE_FETCH_SIZE;
+public class DBConnectionManager extends DBConnectionManagerAttributes implements ConnectionProvider, AutoCloseable {
 
-    /**
-     * Attribute that contains the JDBC properties.
-     */
-    public static final Attribute<Properties> ATTRIBUTE_JDBC_PROPERTIES;
+    private static final int MILLISECONDS_IN_SECOND = 1000;
 
-    /**
-     * Attribute that contains the connection pool size.
-     */
-    public static final Attribute<Integer> ATTRIBUTE_POOL_SIZE;
+    private static final int DEFAULT_VALIDATION_INTERVAL = 30 * MILLISECONDS_IN_SECOND;
 
-    /**
-     * Attribute that enables or disables logger for JDBC operations.
-     */
-    public static final Attribute<Boolean> ATTRIBUTE_JDBC_LOGGER_ENABLED;
-
-    /**
-     * Attribute that enables or disables ERROR logging for JDBC operations.
-     */
-    public static final Attribute<Boolean> ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS;
-
-    /**
-     * Attribute that indicates to attempt canceling JDBC statements upon node execution cancellation.
-     */
-    public static final Attribute<Boolean> ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED;
-
-    /**
-     * Attribute that defines how frequently to check whether JDBC statement cancellation is to be attempted.
-     * <p>
-     * The time unit is milliseconds.
-     * </p>
-     */
-    public static final Attribute<Integer> ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD;
-
-    /**
-     * Attribute that contains the query for validating that a connection is usable.
-     */
-    public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
-
-    /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of} {@link DBConnectionManager}.
-     */
-    private static final AttributeCollection ATTRIBUTES;
-
-    private static final int DEFAULT_POOL_SIZE = 10;
-
-    private static final int DEFAULT_FETCH_SIZE = 10_000;
-
-    private static final int DEFAULT_STATEMENT_CANCELLATION_POLLING_PERIOD = 1_000;
-
-    private static final int MAXIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD = 5_000;
-
-    private static final int MINIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD = 100;
-
-    static {
-        final AttributeCollection.Builder builder = AttributeCollection.builder();
-        ATTRIBUTE_FETCH_SIZE =
-            builder.add(Accessibility.EDITABLE, "knime.db.connection.jdbc.fetch_size", DEFAULT_FETCH_SIZE, "Fetch size",
-                "Hint for the JDBC driver about the number of rows that should be fetched from the"
-                    + " database when more rows are needed.<p><strong>Valid range:</strong> [0,)</p>",
-                fetchSize -> fetchSize >= 0);
-        ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE, "knime.db.connection.jdbc.properties",
-            new Properties(), "JDBC Parameters", null);
-        ATTRIBUTE_POOL_SIZE = builder.add(Accessibility.EDITABLE, "knime.db.connection.pool_size", DEFAULT_POOL_SIZE,
-            "Connection pool size", "The size of the connection pool.<p><strong>Valid range:</strong> [1,)</p>",
-            poolSize -> poolSize > 0);
-        // JDBC logger
-        ATTRIBUTE_JDBC_LOGGER_ENABLED =
-            builder.setGroup(new AttributeGroup("knime.db.connection.logger", "JDBC logger")).add(
-                Accessibility.EDITABLE, "knime.db.connection.logger.enabled", false, "Enable",
-                "Enables or disables logger for JDBC operrations.");
-        ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS = builder.add(Accessibility.HIDDEN, "knime.db.connection.logger.log.errors",
-            false, "Log errors", "Enables or disables ERROR logging for JDBC operrations.");
-        // Statement cancellation
-        ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED = builder
-            .setGroup(new AttributeGroup("knime.db.connection.statement.cancellation", "JDBC statment cancellation"))
-            .add(Accessibility.EDITABLE, "knime.db.connection.statement.cancellation.enabled", true, "Enable",
-                "Enables or disables JDBC statement cancellation attempts when node execution is canceled.");
-        ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD = builder.add(Accessibility.EDITABLE,
-            "knime.db.connection.statement.cancellation.polling_period", DEFAULT_STATEMENT_CANCELLATION_POLLING_PERIOD,
-            "Node cancellation polling interval",
-            "The amount of milliseconds to wait between two checking of whether the node execution has been canceled."
-                + "<p><strong>Valid range:</strong> [100, 5000]</p>",
-            value -> value >= MINIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD
-                && value <= MAXIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD);
-        ATTRIBUTE_VALIDATION_QUERY = builder.setGroup(null).add(Accessibility.EDITABLE,
-            "knime.db.connection.validation_query", "", "Connection validation query",
-            "The query to be executed for validating that a connection is ready for use."
-                + "<br>If no query is specified KNIME calls the Connection.isValid() method to validate the connection."
-                + "<br>Only errors are checked, no result is required.");
-        ATTRIBUTES = builder.build();
-    }
-
-    private static final int DEFAULT_VALIDATION_INTERVAL = 30_000;
-
-    private static final int DEFAULT_MAX_WAIT = 10_000;
-
-    private static final int DEFAULT_MIN_EVICTABLE_IDLE_TIME = 30_000;
-
-    private static final int DEFAULT_TIME_BETWEEN_EVICTION_RUNS = 30_000;
-
-    private static final int DEFAULT_REMOVE_ABANDONED_TIMEOUT_IN_SEC = 60;
-
-    /**
-     * Gets the {@linkplain Attribute attributes} of {@link DBConnectionManager}.
-     *
-     * @return an {@link AttributeCollection} with the {@linkplain Attribute attributes} of {@link DBConnectionManager}.
-     */
-    public static AttributeCollection getAttributes() {
-        return ATTRIBUTES;
-    }
+    private static final int DEFAULT_TIME_BETWEEN_EVICTION_RUN = 5 * MILLISECONDS_IN_SECOND;
 
     private final DBConnectionParameters m_connectionParameters;
-
-    private final AttributeValueRepository m_attributeValues;
 
     private final DBDriverWrapper m_driverWrapper;
 
@@ -214,29 +100,56 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
      */
     public DBConnectionManager(final DBConnectionParameters connectionParameters,
         final AttributeValueRepository attributeValues, final DBDriverWrapper driverWrapper) {
+        super(attributeValues);
         m_connectionParameters = Objects.requireNonNull(connectionParameters, "connectionParameters");
-        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
         m_driverWrapper = driverWrapper;
         try (AutoSetContextClassLoader setContextClassLoader =
             new AutoSetContextClassLoader(driverWrapper.getClassLoader())) {
             final PoolProperties properties = createPoolProperties();
             m_dataSource = new DataSource(properties);
         }
-        m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(m_attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
+        m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
     }
 
     private PoolProperties createPoolProperties() {
+        final AttributeValueRepository attributeValues = getAttributeValues();
         final PoolProperties properties = new PoolProperties();
-        properties.setDbProperties(m_attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES));
+        properties.setDbProperties(attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES));
         properties.setDriverClassName(m_driverWrapper.getDriverDefinition().getDriverClass());
         properties.setUrl(m_connectionParameters.getJdbcUrl());
         properties.setUsername(m_connectionParameters.getUser());
         properties.setPassword(m_connectionParameters.getPassword());
+
+        // Register a connection pool without JMX.
         properties.setJmxEnabled(false);
-        properties.setTestWhileIdle(false);
+
+        // Disable timeout for awaiting an active connection from a connection pool.
+        properties.setMaxWait(Integer.MAX_VALUE);
+
+        // Disable abandoned connections check.
+        properties.setRemoveAbandoned(false);
+        // Logging of abandoned Connections adds overhead for every Connection borrow
+        // because a stack trace has to be generated.
+        properties.setLogAbandoned(false);
+
+        // Connection pool eviction
+        properties.setTestWhileIdle(attributeValues.get(ATTRIBUTE_EVICTION_ENABLED));
+        properties
+            .setMinEvictableIdleTimeMillis(attributeValues.get(ATTRIBUTE_EVICTABLE_IDLE_TIME) * MILLISECONDS_IN_SECOND);
+        properties.setTimeBetweenEvictionRunsMillis(DEFAULT_TIME_BETWEEN_EVICTION_RUN);
+
+        // Validate connection before getting from a pool.
         properties.setTestOnConnect(true);
         properties.setTestOnBorrow(true);
-        final String validationQuery = m_attributeValues.get(ATTRIBUTE_VALIDATION_QUERY);
+
+        // Pool size attributes
+        properties.setInitialSize(1);
+        // Set the minIdle to 1 to ensure that the single connection that we create is alive as long as possible.
+        properties.setMinIdle(1);
+        properties.setMaxActive(attributeValues.get(ATTRIBUTE_POOL_SIZE));
+
+        // Validation query
+        final String validationQuery = attributeValues.get(ATTRIBUTE_VALIDATION_QUERY);
         if (StringUtils.isBlank(validationQuery)) {
             // Explicitly set the validation query to null in order to use the driver provided isValid() method.
             // An implementation detail of the used connection pool.
@@ -245,20 +158,11 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
             properties.setValidationQuery(validationQuery);
         }
         properties.setValidationInterval(DEFAULT_VALIDATION_INTERVAL);
-        properties.setTimeBetweenEvictionRunsMillis(DEFAULT_TIME_BETWEEN_EVICTION_RUNS);
-        properties.setMaxActive(m_attributeValues.get(ATTRIBUTE_POOL_SIZE));
-        properties.setMaxIdle(m_attributeValues.get(ATTRIBUTE_POOL_SIZE));
-        properties.setInitialSize(1);
-        properties.setMaxWait(DEFAULT_MAX_WAIT);
-        properties.setRemoveAbandonedTimeout(DEFAULT_REMOVE_ABANDONED_TIMEOUT_IN_SEC);
-        properties.setMinEvictableIdleTimeMillis(DEFAULT_MIN_EVICTABLE_IDLE_TIME);
-        properties.setMinIdle(1);
-        properties.setLogAbandoned(true);
-        properties.setRemoveAbandoned(true);
+
+        // Interceptors
         properties.setJdbcInterceptors("org.apache.tomcat.jdbc.pool.interceptor.ConnectionState;"
             + "org.apache.tomcat.jdbc.pool.interceptor.StatementFinalizer;"
-            + "org.apache.tomcat.jdbc.pool.interceptor.StatementDecoratorInterceptor;"
-            + "org.apache.tomcat.jdbc.pool.interceptor.ResetAbandonedTimer");
+            + "org.apache.tomcat.jdbc.pool.interceptor.StatementDecoratorInterceptor");
         return properties;
     }
 
@@ -280,13 +184,14 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
     }
 
     private Connection addMonitoring(final Connection connection, final ExecutionMonitor monitor) {
-        if (monitor == null || !m_attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED)) {
+        final AttributeValueRepository attributeValues = getAttributeValues();
+        if (monitor == null || !attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED)) {
             // Monitoring is only used for cancellation now.
             // Do not wrap the connection if cancellation is not enabled or there is no monitor.
             return connection;
         }
         return new MonitoredConnection(connection, monitor,
-            m_attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD));
+            attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD));
     }
 
     private Connection getConnection() throws SQLException {
@@ -305,7 +210,7 @@ public class DBConnectionManager implements ConnectionProvider, AutoCloseable {
     }
 
     private Connection addLogging(final Connection connection) {
-        if (!m_attributeValues.get(ATTRIBUTE_JDBC_LOGGER_ENABLED)) {
+        if (!getAttributeValues().get(ATTRIBUTE_JDBC_LOGGER_ENABLED)) {
             // Do not wrap the connection if JDBC logger is not enabled.
             return connection;
         }

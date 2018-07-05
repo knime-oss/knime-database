@@ -195,8 +195,7 @@ final class DBGroupByNodeModel extends DBNodeModel {
         final DBDataObject data = inSpec.getData();
 
         handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
-        final SQLQuery newQuery =
-            createQuery(data.getQuery(), session.getDialect().dataManipulation());
+        final SQLQuery newQuery = createQuery(data.getQuery(), session.getDialect().dataManipulation());
 
         handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
         final DBDataObject newData = getDBDataObject(inSpec, newQuery, checkRetrieveMetadata, exec);

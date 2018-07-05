@@ -38,6 +38,8 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.agent.reader.parametrized.ParametrizedReader;
 import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedReader;
+import org.knime.database.agent.rowfilter.DBRowFilter;
+import org.knime.database.agent.rowfilter.impl.DefaultDBRowFilter;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.sorter.DBSorter;
@@ -88,6 +90,7 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
                 session.getDialect());
         });
         putCreator(DBColumnFilter.class, parameters -> new DefaultDBColumnFilter(parameters.getSession()));
+        putCreator(DBRowFilter.class, parameters -> new DefaultDBRowFilter(parameters.getSession()));
         putCreator(DBBinner.class, parameters -> {
             final DBSession session = parameters.getSession();
             return session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE)

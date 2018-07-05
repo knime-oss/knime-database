@@ -15,6 +15,12 @@ Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
 Export-Package: org.knime.database,
  org.knime.database.agent,
+ org.knime.database.agent.columnfilter,
+ org.knime.database.agent.rowfilter,
+ org.knime.database.agent.rowfilter.filter.registry,
+ org.knime.database.agent.rowfilter.filter.panel,
+ org.knime.database.agent.rowfilter.filter.factory,
+ org.knime.database.agent.rowfilter.type.validator,
  org.knime.database.agent.binning,
  org.knime.database.agent.binning.impl,
  org.knime.database.agent.columnfilter,

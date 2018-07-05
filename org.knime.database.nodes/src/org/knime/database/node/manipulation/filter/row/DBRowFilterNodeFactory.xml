@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
+<knimeNode icon="./db_row_filter.png" type="Manipulator">
+    <name>DB Row Filter</name>
+
+    <shortDescription>
+        The DB Row Filter allows rows to be excluded from
+        the input
+        database table.
+    </shortDescription>
+
+    <fullDescription>
+        <intro>
+            This node allows rows to be filtered from the input
+            database
+            table so that the SQL result will only contain the
+            remaining rows.Within the dialog, an SQL WHERE clause is
+            interactively created
+            by adding and grouping conditions.
+        </intro>
+
+        <option name="Conditions">
+            This list contains the conditions.
+        </option>
+
+        <option name="Add Condition">
+            Add condition to the list. If a logical
+            operator is selected it will be added to that, if a
+            condition is selected it will be added to the parent logical
+            operator.
+        </option>
+
+        <option name="Group">
+            Create a new logical operator and put the
+            selected condition below.
+        </option>
+
+        <option name="Ungroup">
+            Delete the selected logical operator and put
+            the conditions from it to the parent logical operator.
+        </option>
+
+        <option name="Delete">
+            Delete the selected element from the list.
+        </option>
+
+    </fullDescription>
+
+    <ports>
+        <inPort index="0" name="DB Data">
+            Table in database to apply
+            filtering
+        </inPort>
+        <outPort index="0" name="DB Data">
+            Table in the database with
+            filtered rows
+        </outPort>
+    </ports>
+</knimeNode>

@@ -113,6 +113,11 @@
             deprecated="false"
             factory-class="org.knime.database.node.io.reader.query.DBQueryReaderNodeFactory">
       </node>
+      <node
+            category-path="/labs/db/query"
+            deprecated="false"
+            factory-class="org.knime.database.node.manipulation.filter.row.DBRowFilterNodeFactory">
+       </node>
    </extension>
    <extension
          point="org.knime.workbench.repository.categories">

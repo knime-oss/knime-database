@@ -62,11 +62,11 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
 
     private final String m_defaultSchema;
 
-    private final String m_dialectName;
+    private final String m_dialectId;
 
     private final String m_databaseType;
 
-    private final String m_driverName;
+    private final String m_driverId;
 
     private String m_dbName;
 
@@ -85,14 +85,14 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
      * @param port the database port
      * @param username the user's name
      * @param password the password
-     * @param databaseType database type for connector's node combobox
-     * @param dialectName dialect name for connector's node combobox
-     * @param driverName database driver name for connector's node combobox
+     * @param databaseType the database type for connector's node combobox
+     * @param dialectId the dialect ID for connector's node combobox
+     * @param driverId the database driver ID for connector's node combobox
      * @param defaultSchema the schema where the database will use
      */
     protected AbstractDatabaseJanitor(final String initialDatabase, final String host, final int port,
-        final String username, final String password, final String databaseType, final String dialectName,
-        final String driverName, final String defaultSchema) {
+        final String username, final String password, final String databaseType, final String dialectId,
+        final String driverId, final String defaultSchema) {
         m_initialDatabase = initialDatabase;
         m_host = host;
         m_port = port;
@@ -100,9 +100,9 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
         m_password = password;
         m_dbName = "knime_testing_" + m_dateFormat.format(new Date()) + "_" + Integer.toHexString(RAND.nextInt()) + "_"
             + KNIMEConstants.VERSION.replace('.', '_').replace("_v\\d+$", "");
-        m_dialectName = dialectName;
+        m_dialectId = dialectId;
         m_databaseType = databaseType;
-        m_driverName = driverName;
+        m_driverId = driverId;
         m_defaultSchema = defaultSchema.isEmpty() ? m_dbName : defaultSchema;
         m_variablePrefix = getDBType().getId() + ".";
     }
@@ -113,7 +113,7 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
      * @param dbName the database's name
      * @return a JDBC URL
      */
-    protected abstract String getJDBCUrl(String dbName);
+    protected abstract String getJdbcUrl(String dbName);
 
     /**
      * @return the variablePrefix
@@ -137,10 +137,10 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
         flowVariables.add(new FlowVariable(variablePrefix + "port", m_port));
         flowVariables.add(new FlowVariable(variablePrefix + "username", m_username));
         flowVariables.add(new FlowVariable(variablePrefix + "password", m_password));
-        flowVariables.add(new FlowVariable(variablePrefix + "jdbc-url", getJDBCUrl(m_dbName)));
-        flowVariables.add(new FlowVariable(variablePrefix + "dialect-name", m_dialectName));
+        flowVariables.add(new FlowVariable(variablePrefix + "jdbc-url", getJdbcUrl(m_dbName)));
+        flowVariables.add(new FlowVariable(variablePrefix + "dialect-id", m_dialectId));
         flowVariables.add(new FlowVariable(variablePrefix + "database-type", m_databaseType));
-        flowVariables.add(new FlowVariable(variablePrefix + "driver-name", m_driverName));
+        flowVariables.add(new FlowVariable(variablePrefix + "driver-id", m_driverId));
         flowVariables.add(new FlowVariable(variablePrefix + "default-schema", m_defaultSchema));
         return flowVariables;
     }
@@ -214,7 +214,7 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
         throws SQLException {
         final Driver driver = getDriver();
         final Properties props = getProperties(username, password);
-        return driver.connect(getJDBCUrl(dbName), props);
+        return driver.connect(getJdbcUrl(dbName), props);
     }
 
     /**

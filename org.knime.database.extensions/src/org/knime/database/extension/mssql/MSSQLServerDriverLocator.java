@@ -61,8 +61,13 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
+    public String getDriverId() {
+        return "jTDS for Microsoft SQL Server";
+    }
+
+    @Override
     public String getDriverName() {
-        return "MSSQL Server driver";
+        return "jTDS for Microsoft SQL Server";
     }
 
     @Override

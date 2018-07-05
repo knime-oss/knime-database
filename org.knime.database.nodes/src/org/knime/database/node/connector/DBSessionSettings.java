@@ -92,7 +92,7 @@ public class DBSessionSettings implements DBNodeConfig {
 
     private static final String KEY_DB_DIALECT = "db_dialect";
 
-    private static final String KEY_DB_DRIVER = "driver_name";
+    private static final String KEY_DB_DRIVER = "db_driver";
 
     private static final String KEY_DB_URL = "db_url";
 
@@ -134,36 +134,36 @@ public class DBSessionSettings implements DBNodeConfig {
     }
 
     /**
-     * Gets the current {@linkplain DBSQLDialect#getName() database dialect name}.
+     * Gets the current {@linkplain DBSQLDialect#getId() database dialect ID}.
      *
-     * @return a name of the {@link DBSQLDialect}
+     * @return a ID of the {@link DBSQLDialect}
      */
     public String getDialect() {
         return m_dialect;
     }
 
     /**
-     * Sets the current {@linkplain DBSQLDialect#getName() database dialect name}.
+     * Sets the current {@linkplain DBSQLDialect#getId() database dialect ID}.
      *
-     * @param dialect the new database dialect name
+     * @param dialect the new database dialect ID
      */
     public void setDialect(final String dialect) {
         m_dialect = dialect;
     }
 
     /**
-     * Gets the current {@linkplain DBDriverDefinition#getName() database driver name}.
+     * Gets the current {@linkplain DBDriverDefinition#getId() database driver ID}.
      *
-     * @return a name of the current database driver
+     * @return a ID of the current database driver
      */
     public String getDriver() {
         return m_driver;
     }
 
     /**
-     * Sets the current {@linkplain DBDriverDefinition#getName() database driver name}.
+     * Sets the current {@linkplain DBDriverDefinition#getId() database driver ID}.
      *
-     * @param driver the new database driver name
+     * @param driver the new database driver ID
      */
     public void setDriver(final String driver) {
         this.m_driver = driver;

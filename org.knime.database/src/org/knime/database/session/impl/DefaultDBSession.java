@@ -119,11 +119,11 @@ public class DefaultDBSession implements CloseableDBSession {
 
         final DBType dbType = sessionInfo.getDBType();
 
-        final String dialectName = sessionInfo.getDialectName();
+        final String dialectId = sessionInfo.getDialectId();
         final DBSQLDialectRegistry dialectRegistry = DBSQLDialectRegistry.getInstance();
         final DBSQLDialectFactory dialectFactory =
-            DBSQLDialect.NAME_DEFAULT.equals(dialectName) ? dialectRegistry.getDefaultFactoryFor(dbType)
-                : dialectRegistry.getFactory(dbType, dialectName).orElse(dialectRegistry.getDefaultFactoryFor(dbType));
+            DBSQLDialect.ID_DEFAULT.equals(dialectId) ? dialectRegistry.getDefaultFactoryFor(dbType)
+                : dialectRegistry.getFactory(dbType, dialectId).orElse(dialectRegistry.getDefaultFactoryFor(dbType));
         final DBSessionReference sessionReference = new DefaultDBSessionReference(this);
         m_dialect = dialectFactory.createDialect(new DBSQLDialectFactoryParameters(sessionReference));
 

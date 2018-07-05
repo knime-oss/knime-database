@@ -96,7 +96,7 @@ public class SQLServerDatabaseJanitor extends AbstractDatabaseJanitor {
     }
 
     @Override
-    protected String getJDBCUrl(final String dbName) {
+    protected String getJdbcUrl(final String dbName) {
         return "jdbc:jtds:sqlserver://" + DB_HOST + ":" + DB_PORT + ";databasename=" + dbName;
     }
 

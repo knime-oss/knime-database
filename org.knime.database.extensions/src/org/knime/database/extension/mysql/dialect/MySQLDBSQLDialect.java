@@ -45,7 +45,7 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
     public static class Factory implements DBSQLDialectFactory {
         @Override
         public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
-            return new MySQLDBSQLDialect(
+            return new MySQLDBSQLDialect(this,
                 new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
         }
 
@@ -57,6 +57,11 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
         @Override
         public String getDescription() {
             return DESCRIPTION;
+        }
+
+        @Override
+        public String getId() {
+            return ID;
         }
 
         @Override
@@ -166,12 +171,21 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
+     * The {@linkplain #getId() ID} of the {@link MySQLDBSQLDialect} instances.
+     *
+     * @see DBSQLDialectFactory#getId()
+     * @see MySQLDBSQLDialect.Factory#getId()
+     */
+    @SuppressWarnings("hiding")
+    public static final String ID = "mysql";
+
+    /**
      * The {@linkplain #getDescription() description} of the {@link MySQLDBSQLDialect} instances.
      *
      * @see DBSQLDialectFactory#getDescription()
      * @see MySQLDBSQLDialect.Factory#getDescription()
      */
-    static final String DESCRIPTION = "MySQL SQL dialect";
+    static final String DESCRIPTION = "MySQL";
 
     /**
      * The {@linkplain #getName() name} of the {@link MySQLDBSQLDialect} instances.
@@ -179,26 +193,16 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
      * @see DBSQLDialectFactory#getName()
      * @see MySQLDBSQLDialect.Factory#getName()
      */
-    @SuppressWarnings("hiding")
-    static final String NAME = "mysql";
+    static final String NAME = "MySQL";
 
     /**
      * Constructs a {@link MySQLDBSQLDialect} object.
      *
+     * @param factory the factory that produces the instance.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    protected MySQLDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
-        super(dialectParameters);
-    }
-
-    @Override
-    public String getDescription() {
-        return DESCRIPTION;
-    }
-
-    @Override
-    public String getName() {
-        return NAME;
+    protected MySQLDBSQLDialect(final DBSQLDialectFactory factory, final DBSQLDialectParameters dialectParameters) {
+        super(factory, dialectParameters);
     }
 
     @Override

@@ -129,7 +129,7 @@ public class OracleDatabaseJanitor extends AbstractDatabaseJanitor {
     }
 
     @Override
-    protected String getJDBCUrl(final String dbName) {
+    protected String getJdbcUrl(final String dbName) {
         return "jdbc:oracle:thin:@" + DB_HOST + ":1521/xe";
     }
 

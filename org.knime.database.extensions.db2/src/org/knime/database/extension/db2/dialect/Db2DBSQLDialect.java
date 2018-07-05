@@ -50,7 +50,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     public static class Factory implements DBSQLDialectFactory {
         @Override
         public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
-            return new Db2DBSQLDialect(
+            return new Db2DBSQLDialect(this,
                 new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
         }
 
@@ -62,6 +62,11 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         @Override
         public String getDescription() {
             return DESCRIPTION;
+        }
+
+        @Override
+        public String getId() {
+            return ID;
         }
 
         @Override
@@ -151,12 +156,21 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
+     * The {@linkplain #getId() ID} of the {@link Db2DBSQLDialect} instances.
+     *
+     * @see DBSQLDialectFactory#getId()
+     * @see Db2DBSQLDialect.Factory#getId()
+     */
+    @SuppressWarnings("hiding")
+    public static final String ID = "db2";
+
+    /**
      * The {@linkplain #getDescription() description} of the {@link Db2DBSQLDialect} instances.
      *
      * @see DBSQLDialectFactory#getDescription()
      * @see Db2DBSQLDialect.Factory#getDescription()
      */
-    static final String DESCRIPTION = "IBM Db2 dialect";
+    static final String DESCRIPTION = "IBM Db2";
 
     /**
      * The {@linkplain #getName() name} of the {@link Db2DBSQLDialect} instances.
@@ -164,26 +178,15 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
      * @see DBSQLDialectFactory#getName()
      * @see Db2DBSQLDialect.Factory#getName()
      */
-    @SuppressWarnings("hiding")
-    static final String NAME = "db2";
+    static final String NAME = "IBM Db2";
 
     /**
      * Constructs an {@link Db2DBSQLDialect} object.
-     *
+     * @param factory the factory that produces the instance.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    protected Db2DBSQLDialect(final DBSQLDialectParameters dialectParameters) {
-        super(dialectParameters);
-    }
-
-    @Override
-    public String getDescription() {
-        return DESCRIPTION;
-    }
-
-    @Override
-    public String getName() {
-        return NAME;
+    protected Db2DBSQLDialect(final DBSQLDialectFactory factory, final DBSQLDialectParameters dialectParameters) {
+        super(factory, dialectParameters);
     }
 
     @Override

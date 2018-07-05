@@ -43,8 +43,13 @@ public class PostgresDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
+    public String getDriverId() {
+        return "PostgreSQL";
+    }
+
+    @Override
     public String getDriverName() {
-        return "PostgreSQL driver";
+        return "PostgreSQL";
     }
 
     @Override

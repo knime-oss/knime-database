@@ -160,7 +160,7 @@ public class PostgreSQLDatabaseJanitor extends AbstractDatabaseJanitor {
     }
 
     @Override
-    protected String getJDBCUrl(final String dbName) {
+    protected String getJdbcUrl(final String dbName) {
         return "jdbc:postgresql://" + DB_HOST + ":" + DB_PORT + "/" + dbName
             + "?ssl=true&sslfactory=org.postgresql.ssl.NonValidatingFactory";
     }

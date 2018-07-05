@@ -152,21 +152,21 @@ public class DriverEditorDialog extends TrayDialog {
     private LibrarySelectorComposite m_librarySelectorComposite;
 
     /**
-     * The names of the stored drivers (possibly {@linkplain Set#isEmpty() empty}) when a new one is edited, or
+     * The IDs of the stored drivers (possibly {@linkplain Set#isEmpty() empty}) when a new one is edited, or
      * {@code null} if the edited driver has already been stored.
      */
-    private final Set<String> m_driverNames;
+    private final Set<String> m_driverIds;
 
     /**
      * @param shell the parent object
      * @param driverLocator the data to create / edit
-     * @param driverNames the names of the stored drivers for a new one, or {@code null} if a stored driver is edited.
+     * @param driverIds the IDs of the stored drivers for a new one, or {@code null} if a stored driver is edited.
      */
     public DriverEditorDialog(final Shell shell, final MutableDriverLocator driverLocator,
-        final Set<String> driverNames) {
+        final Set<String> driverIds) {
         super(shell);
         m_driverLocator = driverLocator;
-        m_driverNames = driverNames;
+        m_driverIds = driverIds;
     }
 
     /**
@@ -302,6 +302,7 @@ public class DriverEditorDialog extends TrayDialog {
         }
 
         final MutableDriverLocator driverLocator = m_driverLocator;
+        driverLocator.setDriverId(m_driverNameText.getText());
         driverLocator.setDriverName(m_driverNameText.getText());
         final DBType dbType =
             DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText());
@@ -337,8 +338,8 @@ public class DriverEditorDialog extends TrayDialog {
                 m_driverNameDecorator.setImage(DECORATOR_IMAGE_REQUIRED);
             }
             m_driverNameDecorator.show();
-        } else if (m_driverNames != null && m_driverNames.contains(name)) {
-            m_driverNameDecorator.setDescriptionText("A driver with the same name already exists.");
+        } else if (m_driverIds != null && m_driverIds.contains(name)) {
+            m_driverNameDecorator.setDescriptionText("A driver with the same ID (name) already exists.");
             if (m_driverNameDecorator.getImage() != DECORATOR_IMAGE_ERROR) {
                 m_driverNameDecorator.setImage(DECORATOR_IMAGE_ERROR);
             }
@@ -409,7 +410,7 @@ public class DriverEditorDialog extends TrayDialog {
         driverNameLabel.setLayoutData(driverNameLabelGridData);
 
         m_driverNameText = new Text(parent, SWT.BORDER | SWT.NONE);
-        final boolean newDriver = m_driverNames != null;
+        final boolean newDriver = m_driverIds != null;
         m_driverNameText.setEditable(newDriver);
         m_driverNameDecorator = new ControlDecoration(m_driverNameText, SWT.TOP | SWT.LEFT);
         m_driverNameDecorator.setImage(DECORATOR_IMAGE_REQUIRED);
@@ -490,8 +491,9 @@ public class DriverEditorDialog extends TrayDialog {
     }
 
     private void fillControlsFromDataMember() {
-        if (m_driverLocator.getDriverName() != null) {
-            m_driverNameText.setText(m_driverLocator.getDriverName());
+        final String driverId = m_driverLocator.getDriverId();
+        if (driverId != null) {
+            m_driverNameText.setText(driverId);
         }
 
         // Database type

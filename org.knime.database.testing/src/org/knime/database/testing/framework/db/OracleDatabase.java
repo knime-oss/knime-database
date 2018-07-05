@@ -111,8 +111,13 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
         }
 
         @Override
+        public String getDriverId() {
+            return "Oracle ojdbc7";
+        }
+
+        @Override
         public String getDriverName() {
-            return "Oracle ojdbc7 driver";
+            return "Oracle ojdbc7";
         }
 
         @Override
@@ -133,8 +138,8 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 
         @Override
         public String toString() {
-            return "OracleDriverLocator [getDBType()=" + getDBType() + ", getDriverName()=" + getDriverName()
-                + ", getDriverFiles()=" + Arrays.toString(getDriverFiles()) + ", getDriverClassName()="
+            return "OracleDriverLocator [dbType=" + getDBType() + ", driverId=" + getDriverId() + ", driverName="
+                + getDriverName() + ", driverFiles=" + Arrays.toString(getDriverFiles()) + ", driverClassName="
                 + getDriverClassName() + "]";
         }
     }

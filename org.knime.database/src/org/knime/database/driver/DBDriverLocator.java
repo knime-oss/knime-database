@@ -57,17 +57,30 @@ import org.knime.database.DBTypeProvider;
  */
 public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
     /**
+     * Gets the ID of the database driver.
+     *
+     * @return the ID of the database driver
+     */
+    String getDriverId();
+
+    /**
+     * Gets the name of the database driver.
+     *
      * @return the name of the database driver
      */
     String getDriverName();
 
     /**
+     * Gets the relative path of the driver files.
+     *
      * @return the relative path of the driver files
      */
     String[] getDriverFiles();
 
     /**
-     * @return The name of the driver class
+     * Gets the name of the driver class.
+     *
+     * @return the name of the driver class
      */
     String getDriverClassName();
 }

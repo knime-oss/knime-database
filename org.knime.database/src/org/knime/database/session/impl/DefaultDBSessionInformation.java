@@ -74,7 +74,7 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
 
     private final DBSessionID m_id;
 
-    private final String m_dialectName;
+    private final String m_dialectId;
 
     private final DBDriverDefinition m_driverDefinition;
 
@@ -102,17 +102,17 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * Constructs a {@link DefaultDBSessionInformation}.
      *
      * @param type {@link DBType}
-     * @param dialectName the name of the chosen {@link DBSQLDialect}.
+     * @param dialectId the ID of the chosen {@link DBSQLDialect}.
      * @param id the unique id of this session
      * @param driverDefinition {@link DBDriverDefinition}
      * @param connectionParameters {@link DBConnectionParameters}
      * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      */
-    public DefaultDBSessionInformation(final DBType type, final String dialectName, final DBSessionID id,
+    public DefaultDBSessionInformation(final DBType type, final String dialectId, final DBSessionID id,
         final DBDriverDefinition driverDefinition, final DBConnectionParameters connectionParameters,
         final Map<String, ? extends Serializable> attributeValues) {
         m_type = Objects.requireNonNull(type, "type");
-        m_dialectName = Objects.requireNonNull(dialectName, "dialectName");
+        m_dialectId = Objects.requireNonNull(dialectId, "dialectId");
         m_id = Objects.requireNonNull(id, "id");
         m_driverDefinition = Objects.requireNonNull(driverDefinition, "driverDefinition");
         m_connectionParameters = Objects.requireNonNull(connectionParameters, "connectionParameters");
@@ -126,8 +126,8 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     }
 
     @Override
-    public String getDialectName() {
-        return m_dialectName;
+    public String getDialectId() {
+        return m_dialectId;
     }
 
     @Override

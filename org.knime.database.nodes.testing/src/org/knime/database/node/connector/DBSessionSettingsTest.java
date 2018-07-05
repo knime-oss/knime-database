@@ -88,10 +88,10 @@ public class DBSessionSettingsTest {
     }
 
     @Test(expected = InvalidSettingsException.class)
-    public void shouldThrowException_whenDriverNameIsInvalid() throws InvalidSettingsException {
+    public void shouldThrowException_whenDriverIdIsInvalid() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
-        sessionSettings.setDriver("invalid driver");
+        sessionSettings.setDriver("driver ID is invalid");
 
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);

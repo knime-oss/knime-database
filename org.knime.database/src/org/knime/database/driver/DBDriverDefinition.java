@@ -99,6 +99,10 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
              */
             DRIVER_CLASS,
             /**
+             * The {@link DBDriverDefinition#getId() ID} field.
+             */
+            ID,
+            /**
              * The {@link DBDriverDefinition#getName() name} field.
              */
             NAME,
@@ -114,6 +118,8 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
 
     private final String m_driverClass;
 
+    private final String m_id;
+
     private final String m_name;
 
     private final Origin m_origin;
@@ -121,15 +127,19 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
     private final Version m_version;
 
     /**
-     * @param name - the name of the configuration
+     * Constructs a {@link DBDriverDefinition}.
+     *
+     * @param id the ID of the database driver
+     * @param name the name of the database driver
      * @param version the version of the database driver
      * @param driverClass the interface driver class
      * @param dbType the database flavor
      * @param description the driver description
      * @param origin the {@linkplain Origin origin} of the driver definition.
      */
-    public DBDriverDefinition(final String name, final Version version, final String driverClass, final DBType dbType,
-        final String description, final Origin origin) {
+    public DBDriverDefinition(final String id, final String name, final Version version, final String driverClass,
+        final DBType dbType, final String description, final Origin origin) {
+        m_id = Validate.notEmpty(id);
         m_name = Validate.notEmpty(name);
         m_version = Objects.requireNonNull(version, "version");
         m_driverClass = Validate.notEmpty(driverClass);
@@ -146,19 +156,35 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
             result = this.m_version.compareTo(other.m_version);
             if (result == 0) {
                 result = this.m_name.compareTo(other.m_name);
+                if (result == 0) {
+                    result = this.m_id.compareTo(other.m_id);
+                }
             }
         }
         return result;
     }
 
     /**
-     * @return the unique name of the driver
+     * Gets the ID of the driver.
+     *
+     * @return the ID of the driver
+     */
+    public String getId() {
+        return m_id;
+    }
+
+    /**
+     * Gets the name of the driver.
+     *
+     * @return the name of the driver
      */
     public String getName() {
         return m_name;
     }
 
     /**
+     * Gets the driver {@link Version}.
+     *
      * @return the driver {@link Version}
      */
     public Version getVersion() {
@@ -166,6 +192,8 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
     }
 
     /**
+     * Gets the Java class that implements {@link Driver}.
+     *
      * @return the Java class that implements {@link Driver}
      */
     public String getDriverClass() {
@@ -178,7 +206,9 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
     }
 
     /**
-     * @return the description
+     * Gets the description of the driver.
+     *
+     * @return the description of the driver
      */
     public String getDescription() {
         return m_description;
@@ -195,7 +225,7 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
 
     @Override
     public int hashCode() {
-        return Objects.hash(m_dbType, m_driverClass, m_name, m_version);
+        return Objects.hash(m_dbType, m_driverClass, m_id, m_version);
     }
 
     /**
@@ -221,7 +251,7 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
         final DBDriverDefinition other = (DBDriverDefinition)object;
         return (m_dbType == null ? other.m_dbType == null : m_dbType.equals(other.m_dbType))
             && (m_driverClass == null ? other.m_driverClass == null : m_driverClass.equals(other.m_driverClass))
-            && (m_name == null ? other.m_name == null : m_name.equals(other.m_name))
+            && (m_id == null ? other.m_id == null : m_id.equals(other.m_id))
             && (m_version == null ? other.m_version == null : m_version.equals(other.m_version));
     }
 
@@ -255,16 +285,15 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
         return (!fieldSet.contains(Field.DB_TYPE) || (m_dbType == null ? other.m_dbType == null
             // ATTENTION! Do not remove DBType.DEFAULT.equals(m_dbType).
             : DBType.DEFAULT.equals(m_dbType) || m_dbType.equals(other.m_dbType)))
-            && (!fieldSet.contains(Field.DRIVER_CLASS)
-                || (m_driverClass == null ? other.m_driverClass == null : m_driverClass.equals(other.m_driverClass)))
-            && (!fieldSet.contains(Field.NAME) || (m_name == null ? other.m_name == null : m_name.equals(other.m_name)))
-            && (!fieldSet.contains(Field.VERSION)
-                || (m_version == null ? other.m_version == null : m_version.equals(other.m_version)));
+            && (!fieldSet.contains(Field.DRIVER_CLASS) || Objects.equals(m_driverClass, other.m_driverClass))
+            && (!fieldSet.contains(Field.ID) || Objects.equals(m_id, other.m_id))
+            && (!fieldSet.contains(Field.NAME) || Objects.equals(m_name, other.m_name))
+            && (!fieldSet.contains(Field.VERSION) || Objects.equals(m_version, other.m_version));
     }
 
     @Override
     public String toString() {
-        return "[name=" + m_name + ", version=" + m_version + ", driverClass=" + m_driverClass + ", dbType=" + m_dbType
-            + ", description=" + m_description + ", origin=" + m_origin + "]";
+        return "[id=" + m_id + ", name=" + m_name + ", version=" + m_version + ", driverClass=" + m_driverClass
+            + ", dbType=" + m_dbType + ", description=" + m_description + ", origin=" + m_origin + "]";
     }
 }

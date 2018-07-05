@@ -39,7 +39,7 @@ public final class TestConstants {
      * A database driver for the <em>node model</em> tests.
      */
     //TODO AP-9393: Replace the value of this constant by the driver's static ID constant.
-    public static final String TEST_DRIVER = "H2 driver";
+    public static final String TEST_DRIVER = "H2";
 
     /**
      * A JDBC URL for the <em>node model</em> tests.

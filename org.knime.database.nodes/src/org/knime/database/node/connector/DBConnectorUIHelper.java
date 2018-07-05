@@ -138,7 +138,7 @@ public final class DBConnectorUIHelper {
      */
     public static DBDialectUI[] getNonDefaultDBDialects(final DBTypeUI dbTypeUI) {
         return Arrays.stream(getDBDialects(dbTypeUI))
-            .filter(d -> !SQL92DBSQLDialect.NAME.equals(d.getDialectFactory().getName())).toArray(DBDialectUI[]::new);
+            .filter(d -> !SQL92DBSQLDialect.ID.equals(d.getDialectFactory().getId())).toArray(DBDialectUI[]::new);
     }
 
     /**

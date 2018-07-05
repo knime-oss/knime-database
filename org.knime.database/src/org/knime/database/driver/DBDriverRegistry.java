@@ -143,7 +143,8 @@ public final class DBDriverRegistry {
                         extensionDrivers.put(wrapper.getDriverDefinition(), wrapper);
                     }
                 } catch (final Throwable throwable) {
-                    LOGGER.error("Failed to load database driver \"" + locator.getDriverName() + "\" from extension "
+                    LOGGER.error("Failed to load database driver (" + locator.getDriverId() + ") \""
+                        + locator.getDriverName() + "\" from extension "
                         + configuration.getDeclaringExtension().getNamespaceIdentifier() + '.');
                 }
             });
@@ -178,7 +179,9 @@ public final class DBDriverRegistry {
                     userDrivers.put(wrapper.getDriverDefinition(), wrapper);
                 }
             } catch (Throwable throwable) {
-                LOGGER.error("Failed to register driver \"" + locator.getDriverName() + "\".", throwable);
+                LOGGER.error(
+                    "Failed to register driver (" + locator.getDriverId() + ") \"" + locator.getDriverName() + "\".",
+                    throwable);
             }
         }
         setUserDrivers(userDrivers);
@@ -195,15 +198,15 @@ public final class DBDriverRegistry {
     }
 
     /**
-     * Gets the registered driver with the provided name.
+     * Gets the registered driver with the provided id.
      *
-     * @param name the name of registered driver.
+     * @param id the ID of the registered driver.
      * @return the registered {@link DBDriverWrapper} instance or {@linkplain Optional#isPresent() none} if not found.
      */
-    public Optional<DBDriverWrapper> getDriver(final String name) {
-        Optional<Map.Entry<DBDriverDefinition, DBDriverWrapper>> entry = getDriver(m_userDrivers, name);
+    public Optional<DBDriverWrapper> getDriver(final String id) {
+        Optional<Map.Entry<DBDriverDefinition, DBDriverWrapper>> entry = getDriver(m_userDrivers, id);
         if (!entry.isPresent()) {
-            entry = getDriver(m_extensionDrivers, name);
+            entry = getDriver(m_extensionDrivers, id);
         }
         return entry.map(Map.Entry::getValue);
     }
@@ -326,8 +329,8 @@ public final class DBDriverRegistry {
     }
 
     private Optional<Map.Entry<DBDriverDefinition, DBDriverWrapper>>
-        getDriver(final Map<DBDriverDefinition, DBDriverWrapper> map, final String name) {
-        return map.entrySet().stream().filter(entry -> name.equals(entry.getKey().getName())).findFirst();
+        getDriver(final Map<DBDriverDefinition, DBDriverWrapper> map, final String id) {
+        return map.entrySet().stream().filter(entry -> id.equals(entry.getKey().getId())).findFirst();
     }
 
     private List<DBDriverWrapper> getSortedUniqueDrivers(final DBType type) {
@@ -352,7 +355,7 @@ public final class DBDriverRegistry {
         return new ArrayList<>(sortedMap.values());
     }
 
-    private DBDriverWrapper getClosestVersionWithDifferentName(final DBDriverDefinition definition) {
+    private DBDriverWrapper getClosestVersionWithDifferentId(final DBDriverDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         final NavigableSet<DBDriverDefinition> filteredDefinitions =
             addDefinitions(new TreeSet<>(), d -> definition.equals(d, Field.DB_TYPE, Field.DRIVER_CLASS));
@@ -370,8 +373,8 @@ public final class DBDriverRegistry {
         }
         LOGGER.warnWithFormat(
             definition.getVersion().equals(found.getVersion())
-                ? "Driver with a different name but the same definition as %s found: %s"
-                : "Driver with a different name and version but the same driver class as %s found: %s",
+                ? "Driver with a different ID but the same definition as %s found: %s"
+                : "Driver with a different ID and version but the same driver class as %s found: %s",
             definition, found);
         return getWrapper(found);
     }
@@ -386,11 +389,11 @@ public final class DBDriverRegistry {
 
     /**
      * Gets the {@link DBDriverWrapper} with the closest version definition to the argument's. The database type, driver
-     * class, and driver definition name must be the same. The closest lower version number is only chosen if there is
-     * no higher. If no driver fulfilling these requirements is found then the search is attempted again so that only
-     * the database type and driver class must be the same.
+     * class, and driver definition ID must be the same. The closest lower version number is only chosen if there is no
+     * higher. If no driver fulfilling these requirements is found then the search is attempted again so that only the
+     * database type and driver class must be the same.
      * <p>
-     * If no driver is found, but other drivers with the same name are registered, then an error message that lists them
+     * If no driver is found, but other drivers with the same ID are registered, then an error message that lists them
      * is logged.
      * </p>
      *
@@ -400,14 +403,14 @@ public final class DBDriverRegistry {
     private DBDriverWrapper getClosestVersion(final DBDriverDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         final NavigableSet<DBDriverDefinition> filteredDefinitions =
-            addDefinitions(new TreeSet<>(), d -> definition.equals(d, Field.DB_TYPE, Field.DRIVER_CLASS, Field.NAME));
+            addDefinitions(new TreeSet<>(), d -> definition.equals(d, Field.DB_TYPE, Field.DRIVER_CLASS, Field.ID));
         if (filteredDefinitions.isEmpty()) {
-            addDefinitions(filteredDefinitions, d -> definition.equals(d, Field.NAME));
+            addDefinitions(filteredDefinitions, d -> definition.equals(d, Field.ID));
             if (!filteredDefinitions.isEmpty()) {
-                LOGGER.errorWithFormat("Driver(s) of the same name but different definition found: %s",
+                LOGGER.errorWithFormat("Driver(s) of the same ID but different definition found: %s",
                     filteredDefinitions);
             }
-            return getClosestVersionWithDifferentName(definition);
+            return getClosestVersionWithDifferentId(definition);
         }
         DBDriverDefinition found = filteredDefinitions.ceiling(definition);
         if (found == null) {

@@ -139,7 +139,7 @@ public class SQLiteDatabaseJanitor extends AbstractDatabaseJanitor {
     }
 
     @Override
-    protected String getJDBCUrl(final String dbName) {
+    protected String getJdbcUrl(final String dbName) {
         return "jdbc:sqlite:" + m_tempDir.resolve(dbName);
     }
 

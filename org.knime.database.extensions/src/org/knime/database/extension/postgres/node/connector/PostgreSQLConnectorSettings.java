@@ -81,9 +81,9 @@ public class PostgreSQLConnectorSettings extends ServerDBConnectorSettings {
 
         setDBType(DB_TYPE.getId());
 
-        setDialect(DEFAULT_DIALECT_FACTORY.getName());
+        setDialect(DEFAULT_DIALECT_FACTORY.getId());
 
-        setDriver(DEFAULT_DRIVER == null ? null : DEFAULT_DRIVER.getDriverDefinition().getName());
+        setDriver(DEFAULT_DRIVER == null ? null : DEFAULT_DRIVER.getDriverDefinition().getId());
 
         setPort(DEFAULT_PORT);
     }

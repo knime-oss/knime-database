@@ -63,9 +63,9 @@ public final class MySQL5Database extends AbstractDatabase<DefaultDBValidator> {
 
         @Override
         public MySQL5Database build() throws SQLException {
-            final String driverName = "MySQL 5 driver";
+            final String driverId = "MySQL 5";
             final DBDriverWrapper driver =
-                Objects.requireNonNull(DRIVER_REGISTRY.getDriver(driverName).get(), "Can't find the " + driverName);
+                Objects.requireNonNull(DRIVER_REGISTRY.getDriver(driverId).get(), "Can't find a driver by ID " + driverId);
             final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
             return new MySQL5Database(
                 new DatabaseVO(getDbType(), driver, url, getJdbcProperties(), getInitialScript()));

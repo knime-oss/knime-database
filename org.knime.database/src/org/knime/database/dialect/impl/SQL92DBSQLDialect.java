@@ -102,7 +102,7 @@ public class SQL92DBSQLDialect
     public static class Factory implements DBSQLDialectFactory {
         @Override
         public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
-            return new SQL92DBSQLDialect(
+            return new SQL92DBSQLDialect(this,
                 new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
         }
 
@@ -114,6 +114,11 @@ public class SQL92DBSQLDialect
         @Override
         public String getDescription() {
             return DESCRIPTION;
+        }
+
+        @Override
+        public String getId() {
+            return ID;
         }
 
         @Override
@@ -223,12 +228,20 @@ public class SQL92DBSQLDialect
     }
 
     /**
+     * The {@linkplain #getId() ID} of the {@link SQL92DBSQLDialect} instances.
+     *
+     * @see DBSQLDialectFactory#getId()
+     * @see SQL92DBSQLDialect.Factory#getId()
+     */
+    public static final String ID = "sql92";
+
+    /**
      * The {@linkplain #getDescription() description} of the {@link SQL92DBSQLDialect} instances.
      *
      * @see DBSQLDialectFactory#getDescription()
      * @see SQL92DBSQLDialect.Factory#getDescription()
      */
-    static final String DESCRIPTION = "SQL-92 dialect";
+    static final String DESCRIPTION = "SQL-92";
 
     /**
      * The {@linkplain #getName() name} of the {@link SQL92DBSQLDialect} instances.
@@ -236,7 +249,9 @@ public class SQL92DBSQLDialect
      * @see DBSQLDialectFactory#getName()
      * @see SQL92DBSQLDialect.Factory#getName()
      */
-    public static final String NAME = "sql92";
+    static final String NAME = "SQL-92";
+
+    private final DBSQLDialectFactory m_factory;
 
     /**
      * The parameters that control statement creation.
@@ -249,9 +264,11 @@ public class SQL92DBSQLDialect
     /**
      * Constructs a {@link SQL92DBSQLDialect} object.
      *
+     * @param factory the factory that produces the instance.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    protected SQL92DBSQLDialect(final DBSQLDialectParameters dialectParameters) {
+    protected SQL92DBSQLDialect(final DBSQLDialectFactory factory, final DBSQLDialectParameters dialectParameters) {
+        m_factory = Objects.requireNonNull(factory, "factory");
         m_parameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
     }
 
@@ -281,12 +298,17 @@ public class SQL92DBSQLDialect
 
     @Override
     public String getDescription() {
-        return DESCRIPTION;
+        return m_factory.getDescription();
+    }
+
+    @Override
+    public String getId() {
+        return m_factory.getId();
     }
 
     @Override
     public String getName() {
-        return NAME;
+        return m_factory.getName();
     }
 
     // Utility

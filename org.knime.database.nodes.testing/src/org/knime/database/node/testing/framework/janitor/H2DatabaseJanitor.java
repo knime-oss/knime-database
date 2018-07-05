@@ -140,7 +140,7 @@ public class H2DatabaseJanitor extends AbstractDatabaseJanitor {
     }
 
     @Override
-    protected String getJDBCUrl(final String dbName) {
+    protected String getJdbcUrl(final String dbName) {
         return "jdbc:h2:" + m_tempDir.resolve(dbName);
     }
 

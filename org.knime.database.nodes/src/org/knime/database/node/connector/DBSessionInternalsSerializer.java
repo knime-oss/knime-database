@@ -100,7 +100,9 @@ public final class DBSessionInternalsSerializer {
 
     private static final String KEY_DB_TYPE_ID = "dbTypeId";
 
-    private static final String KEY_DB_DIALECT_NAME = "dbDialectName";
+    private static final String KEY_DB_DIALECT_ID = "dialectId";
+
+    private static final String KEY_DRIVER_ID = "driverId";
 
     private static final String KEY_DRIVER_NAME = "driverName";
 
@@ -139,7 +141,7 @@ public final class DBSessionInternalsSerializer {
         final DBType dbType = sessionInfo.getDBType();
         sessionConfig.addString(KEY_DB_TYPE_ID, dbType.getId());
 
-        sessionConfig.addString(KEY_DB_DIALECT_NAME, sessionInfo.getDialectName());
+        sessionConfig.addString(KEY_DB_DIALECT_ID, sessionInfo.getDialectId());
 
         final DBConnectionParameters connectionParameters = sessionInfo.getConnectionParameters();
         sessionConfig.addString(KEY_DB_URL, connectionParameters.getJdbcUrl());
@@ -161,6 +163,7 @@ public final class DBSessionInternalsSerializer {
 
         final DBDriverDefinition driverDefinition = sessionInfo.getDriverDefinition();
         final ConfigWO driverConfig = settings.addConfig(CONFIG_DRIVER_DEFINITION);
+        driverConfig.addString(KEY_DRIVER_ID, driverDefinition.getId());
         driverConfig.addString(KEY_DRIVER_NAME, driverDefinition.getName());
         driverConfig.addString(KEY_DRIVER_VERSION, driverDefinition.getVersion().toString());
         driverConfig.addString(KEY_DRIVER_CLASS, driverDefinition.getDriverClass());
@@ -199,7 +202,7 @@ public final class DBSessionInternalsSerializer {
             final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
                 : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
 
-            final String dialectName = sessionConfig.getString(KEY_DB_DIALECT_NAME);
+            final String dialectId = sessionConfig.getString(KEY_DB_DIALECT_ID);
 
             final String dbUrl = sessionConfig.getString(KEY_DB_URL);
             final String user = sessionConfig.getString(KEY_DB_USER, null);
@@ -216,18 +219,19 @@ public final class DBSessionInternalsSerializer {
             }
 
             final ConfigRO driverConfig = settings.getConfig(CONFIG_DRIVER_DEFINITION);
+            final String driverId = driverConfig.getString(KEY_DRIVER_ID);
             final String driverName = driverConfig.getString(KEY_DRIVER_NAME);
             final Version driverVersion = new Version(driverConfig.getString(KEY_DRIVER_VERSION));
             final String driverClass = driverConfig.getString(KEY_DRIVER_CLASS);
             final String driverDescription = driverConfig.getString(KEY_DRIVER_DESCRIPTION);
-            final DBDriverDefinition driverDefinition = new DBDriverDefinition(driverName, driverVersion, driverClass,
-                dbType, driverDescription, Origin.CONFIG);
+            final DBDriverDefinition driverDefinition = new DBDriverDefinition(driverId, driverName, driverVersion,
+                driverClass, dbType, driverDescription, Origin.CONFIG);
 
             final Map<String, Serializable> attributeValues = new HashMap<>();
             Attributes.loadAttributeValues(attributeValues, settings.getConfig(CONFIG_ATTRIBUTES));
 
-            return new DefaultDBSessionInformation(dbType, dialectName, sessionId, driverDefinition,
-                connectionParameters, attributeValues);
+            return new DefaultDBSessionInformation(dbType, dialectId, sessionId, driverDefinition, connectionParameters,
+                attributeValues);
         } catch (InvalidSettingsException e) {
             throw new IOException(e);
         }

@@ -102,11 +102,11 @@ public class H2ConnectorSettings extends FileDBConnectorSettings {
 
         setDBType(DB_TYPE.getId());
 
-        setDialect(DEFAULT_DIALECT_FACTORY.getName());
+        setDialect(DEFAULT_DIALECT_FACTORY.getId());
 
         final DBDriverWrapper defaultDriver =
                 DBDriverRegistry.getInstance().getDrivers(DB_TYPE).stream().findFirst().orElse(null);
-        setDriver(defaultDriver == null ? null : defaultDriver.getDriverDefinition().getName());
+        setDriver(defaultDriver == null ? null : defaultDriver.getDriverDefinition().getId());
 
 
         setInMemoryDatabase(DEFAULT_IN_MEMORY_DATABASE_NAME);

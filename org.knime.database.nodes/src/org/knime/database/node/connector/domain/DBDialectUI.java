@@ -61,10 +61,6 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
 
     private final DBSQLDialectFactory m_dialectFactory;
 
-    private final String m_name;
-
-    private final String m_description;
-
     /**
      * Constructs a {@link DBDialectUI}.
      *
@@ -72,8 +68,6 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
      */
     public DBDialectUI(final DBSQLDialectFactory dialectFactory) {
         m_dialectFactory = Objects.requireNonNull(dialectFactory, "dialectFactory");
-        m_name = Objects.requireNonNull(dialectFactory.getName(), "dialectFactory.name");
-        m_description = Objects.requireNonNull(dialectFactory.getDescription(), "dialectFactory.description");
     }
 
     /**
@@ -86,23 +80,23 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
     }
 
     /**
-     * Gets the {@linkplain DBSQLDialectFactory#getName() name} of the {@link DBSQLDialectFactory} this
-     * {@link DBDialectUI} represents.
+     * Gets the {@linkplain DBSQLDialectFactory#getId() ID} of the {@link DBSQLDialectFactory} this {@link DBDialectUI}
+     * represents.
      *
-     * @return the {@link DBSQLDialectFactory} {@linkplain DBSQLDialectFactory#getName() name}.
+     * @return the {@link DBSQLDialectFactory} {@linkplain DBSQLDialectFactory#getId() ID}.
      */
-    public String getName() {
-        return m_name;
+    public String getId() {
+        return m_dialectFactory.getId();
     }
 
     @Override
     public String toString() {
-        return m_description;
+        return m_dialectFactory.getName();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(m_name);
+        return Objects.hash(m_dialectFactory.getId());
     }
 
     @Override
@@ -110,26 +104,18 @@ public class DBDialectUI implements Comparable<DBDialectUI> {
         if (this == obj) {
             return true;
         }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
         final DBDialectUI other = (DBDialectUI)obj;
-        if (m_name == null) {
-            if (other.m_name != null) {
-                return false;
-            }
-        } else if (!m_name.equals(other.m_name)) {
-            return false;
-        }
-        return true;
+        return getId().equals(other.getId());
     }
 
     @Override
     public int compareTo(final DBDialectUI object) {
-        return m_name.compareTo(object.getName());
+        final int nameDiff = toString().compareTo(object.toString());
+        // The name is the same, order by ID.
+        return nameDiff == 0 ? getId().compareTo(object.getId()) : nameDiff;
     }
 
 }

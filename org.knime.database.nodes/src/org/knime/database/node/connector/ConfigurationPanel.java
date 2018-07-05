@@ -49,10 +49,10 @@
 package org.knime.database.node.connector;
 
 import static java.util.Objects.requireNonNull;
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPES_ARE_NOT_AVAILABLE;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALECT_IS_NOT_SELECTED;
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPE_IS_NOT_SELETCED;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_SELECTED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPES_ARE_NOT_AVAILABLE;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPE_IS_NOT_SELETCED;
 import static org.knime.database.node.connector.DBConnectorUIHelper.DB_TYPE_DEFAULT;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
@@ -306,13 +306,13 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
         if (dialect == null) {
             throw new InvalidSettingsException(DATABASE_DIALECT_IS_NOT_SELECTED);
         }
-        settings.setDialect(dialect.getName());
+        settings.setDialect(dialect.getId());
 
         final DBDriverUI driver = getDriver();
         if (driver == null) {
             throw new InvalidSettingsException(DATABASE_DRIVER_IS_NOT_SELECTED);
         }
-        settings.setDriver(driver.getName());
+        settings.setDriver(driver.getId());
     }
 
     /**
@@ -347,7 +347,7 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
         // SQL Dialects
         final String dialectName = settings.getDialect();
         final Optional<DBDialectUI> dialect =
-            findComboBoxModelItem(m_dialect.getModel(), item -> item.getName().equals(dialectName));
+            findComboBoxModelItem(m_dialect.getModel(), item -> item.getId().equals(dialectName));
         if (dialect.isPresent()) {
             m_dialect.setSelectedItem(dialect.get());
         } else {
@@ -355,9 +355,9 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
         }
 
         // Drivers
-        final String driverName = settings.getDriver();
+        final String driverId = settings.getDriver();
         final Optional<DBDriverUI> driver =
-            findComboBoxModelItem(m_driver.getModel(), item -> item.getName().equals(driverName));
+            findComboBoxModelItem(m_driver.getModel(), item -> item.getId().equals(driverId));
         if (driver.isPresent()) {
             m_driver.setSelectedItem(driver.get());
         } else {

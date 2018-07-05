@@ -102,7 +102,7 @@ public final class DBSessionTestHelper {
         final DBConnectionParameters connectionParameters =
             new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
 
-        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, DBSQLDialect.NAME_DEFAULT,
+        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, DBSQLDialect.ID_DEFAULT,
             createSessionID(database, attributeValues), driverDefinition, connectionParameters, attributeValues);
 
         final CloseableDBSession session = (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));

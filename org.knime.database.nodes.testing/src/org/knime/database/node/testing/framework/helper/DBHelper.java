@@ -115,7 +115,7 @@ public final class DBHelper {
     private static synchronized void registerDBSession(final DBSessionID sessionId, final String jdbcUrl) {
         final DBDriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
         final DBConnectionParameters connectionParameters = new DBConnectionParameters(jdbcUrl, "", "");
-        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.NAME_DEFAULT,
+        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.ID_DEFAULT,
             sessionId, driverDefinition, connectionParameters, Collections.emptyMap());
 
         DBSessionCache.getInstance().getOrCreate(sessionInfo);

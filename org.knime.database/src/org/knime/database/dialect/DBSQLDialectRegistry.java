@@ -88,7 +88,7 @@ public final class DBSQLDialectRegistry {
     private final DBSQLDialectFactory m_fallbackFactory = new SQL92DBSQLDialect.Factory();
 
     private final Map<String, DBSQLDialectFactory> m_fallbackFactoryOnly =
-        Collections.singletonMap(m_fallbackFactory.getName(), m_fallbackFactory);
+        Collections.singletonMap(m_fallbackFactory.getId(), m_fallbackFactory);
 
     private final Map<DBType, Map<String, DBSQLDialectFactory>> m_factories;
 
@@ -98,7 +98,7 @@ public final class DBSQLDialectRegistry {
         dbTypeToFactories.put(DBType.DEFAULT, new TreeMap<>(m_fallbackFactoryOnly));
         // Register the extensions
         final DBSQLDialectFactory fallbackFactory = m_fallbackFactory;
-        final String fallbackFactoryName = fallbackFactory.getName();
+        final String fallbackFactoryId = fallbackFactory.getId();
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE_FACTORY,
             DBSQLDialectFactory.class, (factory, configuration) -> {
                 for (final DBType dbType : DBTypes.parseDBTypesAttribute(configuration)) {
@@ -107,14 +107,14 @@ public final class DBSQLDialectRegistry {
                             // Sorted map so that the default factory remains the same
                             // as long as extensions do not change.
                             final Map<String, DBSQLDialectFactory> map = new TreeMap<>();
-                            map.put(fallbackFactoryName, fallbackFactory);
+                            map.put(fallbackFactoryId, fallbackFactory);
                             return map;
                         });
-                    final String name = factory.getName();
-                    if (fallbackFactoryName.equals(factory.getName()) || factories.putIfAbsent(name, factory) != null) {
+                    final String id = factory.getId();
+                    if (fallbackFactoryId.equals(id) || factories.putIfAbsent(id, factory) != null) {
                         LOGGER.warnWithFormat(
-                            "Duplicate dialect called \"%s\" for %s. The factory %s is not registered. Extension: %s",
-                            name, dbType, factory.getClass(),
+                            "Duplicate dialect with ID \"%s\" for %s. The factory %s is not registered. Extension: %s",
+                            id, dbType, factory.getClass(),
                             configuration.getDeclaringExtension().getNamespaceIdentifier());
                     }
                 }
@@ -148,18 +148,18 @@ public final class DBSQLDialectRegistry {
     }
 
     /**
-     * Gets the registered {@link DBSQLDialect} for a database type {@linkplain DBSQLDialect#getName() with the
-     * specified name}.
+     * Gets the registered {@link DBSQLDialect} for a database type {@linkplain DBSQLDialect#getId() with the
+     * specified ID}.
      *
      * @param databaseType the {@linkplain DBType database type} to retrieve the {@linkplain DBSQLDialectFactory dialect
      *            factory} for.
-     * @param name the name of the {@link DBSQLDialect} to get.
+     * @param id the ID of the {@link DBSQLDialect} to get.
      * @return an {@link Optional} that either contains the {@link DBSQLDialectFactory}
-     *         {@linkplain DBSQLDialectFactory#getName() identified by} {@code name} or is {@linkplain Optional#empty()
+     *         {@linkplain DBSQLDialectFactory#getId() identified by} {@code id} or is {@linkplain Optional#empty()
      *         empty} when no such instance is registered for {@code databaseType}.
      */
-    public Optional<DBSQLDialectFactory> getFactory(final DBType databaseType, final String name) {
+    public Optional<DBSQLDialectFactory> getFactory(final DBType databaseType, final String id) {
         return Optional.ofNullable(m_factories
-            .getOrDefault(Objects.requireNonNull(databaseType, "databaseType"), m_fallbackFactoryOnly).get(name));
+            .getOrDefault(Objects.requireNonNull(databaseType, "databaseType"), m_fallbackFactoryOnly).get(id));
     }
 }

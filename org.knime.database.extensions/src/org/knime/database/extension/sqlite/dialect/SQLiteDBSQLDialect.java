@@ -45,7 +45,7 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
     public static class Factory implements DBSQLDialectFactory {
         @Override
         public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
-            return new SQLiteDBSQLDialect(
+            return new SQLiteDBSQLDialect(this,
                 new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
         }
 
@@ -57,6 +57,11 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
         @Override
         public String getDescription() {
             return DESCRIPTION;
+        }
+
+        @Override
+        public String getId() {
+            return ID;
         }
 
         @Override
@@ -146,12 +151,21 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
+     * The {@linkplain #getId() ID} of the {@link SQLiteDBSQLDialect} instances.
+     *
+     * @see DBSQLDialectFactory#getId()
+     * @see SQLiteDBSQLDialect.Factory#getId()
+     */
+    @SuppressWarnings("hiding")
+    public static final String ID = "sqlite";
+
+    /**
      * The {@linkplain #getDescription() description} of the {@link SQLiteDBSQLDialect} instances.
      *
      * @see DBSQLDialectFactory#getDescription()
      * @see SQLiteDBSQLDialect.Factory#getDescription()
      */
-    static final String DESCRIPTION = "SQLite SQL dialect";
+    static final String DESCRIPTION = "SQLite";
 
     /**
      * The {@linkplain #getName() name} of the {@link SQLiteDBSQLDialect} instances.
@@ -159,26 +173,16 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
      * @see DBSQLDialectFactory#getName()
      * @see SQLiteDBSQLDialect.Factory#getName()
      */
-    @SuppressWarnings("hiding")
-    static final String NAME = "sqlite";
+    static final String NAME = "SQLite";
 
     /**
      * Constructs a {@link SQLiteDBSQLDialect} object.
      *
+     * @param factory the factory that produces the instance.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    protected SQLiteDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
-        super(dialectParameters);
-    }
-
-    @Override
-    public String getDescription() {
-        return DESCRIPTION;
-    }
-
-    @Override
-    public String getName() {
-        return NAME;
+    protected SQLiteDBSQLDialect(final DBSQLDialectFactory factory, final DBSQLDialectParameters dialectParameters) {
+        super(factory, dialectParameters);
     }
 
     @Override

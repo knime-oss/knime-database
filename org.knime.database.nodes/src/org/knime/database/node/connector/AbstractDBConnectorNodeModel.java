@@ -197,37 +197,37 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         final String settingsDialect = m_settings.getDialect();
         final Optional<DBSQLDialectFactory> dialectFactory =
             DBSQLDialectRegistry.getInstance().getFactory(dbType, settingsDialect);
-        final String dialectName;
+        final String dialectId;
         if (dialectFactory.isPresent()) {
-            dialectName = dialectFactory.get().getName();
+            dialectId = dialectFactory.get().getId();
         } else {
-            dialectName = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getName();
+            dialectId = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getId();
             if (StringUtils.isNotEmpty(settingsDialect)) {
                 setWarningMessage("The selected SQL dialect could not be found and the default is used instead.");
                 LOGGER.warnWithFormat(
                     "The selected SQL dialect [%s] could not be found and the default [%s] is used instead.",
-                    settingsDialect, dialectName);
+                    settingsDialect, dialectId);
             }
         }
 
-        final String sessionsDriver = m_settings.getDriver();
+        final String sessionDriver = m_settings.getDriver();
         final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
-        final DBDriverWrapper driver = driverRegistry.getDriver(sessionsDriver).orElseGet(() -> {
+        final DBDriverWrapper driver = driverRegistry.getDriver(sessionDriver).orElseGet(() -> {
             final DBDriverWrapper substitute = driverRegistry.getLatestDriver(dbType);
-            if (StringUtils.isNotEmpty(sessionsDriver)) {
+            if (StringUtils.isNotEmpty(sessionDriver)) {
                 setWarningMessage("The selected driver could not be found and the latest "
                     + "for the chosen database type is used instead.");
                 // TODO: There seems to be a logic error here. Is it not possible to have no driver at all, anymore?
                 LOGGER.warnWithFormat(
-                    "The selected driver [%s] could not be found and the latest [%s] is used instead.", sessionsDriver,
-                    substitute.getDriverDefinition().getName());
+                    "The selected driver [%s] could not be found and the latest [%s] is used instead.", sessionDriver,
+                    substitute.getDriverDefinition().getId());
             }
             return substitute;
         });
 
         final DBConnectionParameters connectionParameters = createConnectionParameters(m_settings);
 
-        return new DefaultDBSessionInformation(dbType, dialectName, sessionID, driver.getDriverDefinition(),
+        return new DefaultDBSessionInformation(dbType, dialectId, sessionID, driver.getDriverDefinition(),
             connectionParameters, m_settings.getAttributeValues());
     }
 

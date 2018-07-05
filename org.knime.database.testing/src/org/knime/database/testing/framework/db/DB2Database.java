@@ -119,8 +119,13 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         }
 
         @Override
+        public String getDriverId() {
+            return "IBM Db2";
+        }
+
+        @Override
         public String getDriverName() {
-            return "IBM Db2 driver";
+            return "IBM Db2";
         }
 
         @Override
@@ -140,8 +145,8 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
         @Override
         public String toString() {
-            return "DB2DriverLocator [getDBType()=" + getDBType() + ", getDriverName()=" + getDriverName()
-                + ", getDriverFiles()=" + Arrays.toString(getDriverFiles()) + ", getDriverClassName()="
+            return "DB2DriverLocator [dbType=" + getDBType() + ", driverId=" + getDriverId() + ", driverName="
+                + getDriverName() + ", driverFiles=" + Arrays.toString(getDriverFiles()) + ", driverClassName="
                 + getDriverClassName() + "]";
         }
     }

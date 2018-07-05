@@ -81,7 +81,7 @@ public class DBDriverWrapper implements DBDriverProperties {
     public DBDriverWrapper(final DBDriverLocator locator, final Driver driver, final Origin origin) {
         Objects.requireNonNull(locator, "locator");
         Objects.requireNonNull(driver, "driver");
-        m_driverDefinition = new DBDriverDefinition(locator.getDriverName(),
+        m_driverDefinition = new DBDriverDefinition(locator.getDriverId(), locator.getDriverName(),
             new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0), locator.getDriverClassName(),
             locator.getDBType(), "", origin);
         m_driver = driver;

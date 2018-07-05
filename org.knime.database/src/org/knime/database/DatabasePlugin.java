@@ -81,6 +81,8 @@ public class DatabasePlugin extends Plugin {
 
     private static final String PREFERENCE_KEY_DRIVER_CLASS = "driver_class";
 
+    private static final String PREFERENCE_KEY_NAME = "name";
+
     private static final String PREFERENCE_KEY_URL_TEMPLATE = "url_template";
 
     private static final String PREFERENCE_KEY_VERSION = "version";
@@ -152,7 +154,8 @@ public class DatabasePlugin extends Plugin {
                     final String dbTypeId = StringUtils.stripToEmpty(driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""));
                     final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
                         : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
-                    final MutableDriverLocator locator = new MutableDriverLocator(driverNodeName,
+                    final MutableDriverLocator locator = new MutableDriverLocator(driverNodeName, // ID
+                        driverNode.get(PREFERENCE_KEY_NAME, driverNodeName), // The ID if the name is missing.
                         driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, ""), dbType,
                         driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""), driverNode.get(PREFERENCE_KEY_URL_TEMPLATE, ""),
                         driverNode.get(PREFERENCE_KEY_VERSION, ""));

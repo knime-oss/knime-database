@@ -246,14 +246,14 @@ public interface DBSQLDialect {
     }
 
     /**
-     * The accompanying description for the {@linkplain #NAME_DEFAULT default} abstract dialect.
+     * The accompanying description for the {@linkplain #ID_DEFAULT default} abstract dialect.
      */
     String DESCRIPTION_DEFAULT = "Find automatically";
 
     /**
      * The name of the default abstract dialect.
      */
-    String NAME_DEFAULT = "default";
+    String ID_DEFAULT = "default";
 
     /**
      * Creates a new derived column expression that assigns a column name to the argument expression.
@@ -366,9 +366,16 @@ public interface DBSQLDialect {
     String getDescription();
 
     /**
-     * Gets the unique name of this dialect.
+     * Gets the unique identifier of this dialect.
      *
-     * @return the name that identifies this dialect.
+     * @return the unique ID of this dialect.
+     */
+    String getId();
+
+    /**
+     * Gets the short name of this dialect.
+     *
+     * @return the short name of this dialect.
      */
     String getName();
 

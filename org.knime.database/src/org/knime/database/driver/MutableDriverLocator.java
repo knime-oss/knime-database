@@ -31,12 +31,14 @@ import org.knime.database.connection.impl.DBConnectionManager;
 
 /**
  *
- * equals() / hashCode() uses m_driverName ONLY as this uniquely identifies the driver
+ * equals() / hashCode() uses m_driverId ONLY as this uniquely identifies the driver
  *
  * @author Tamas_Pacsay
  */
 public class MutableDriverLocator implements DBDriverLocator {
     private static final URLTemplates NO_URL_TEMPLATES = new URLTemplates();
+
+    private String m_driverId;
 
     private String m_driverName;
 
@@ -57,6 +59,7 @@ public class MutableDriverLocator implements DBDriverLocator {
     /**
      * Constructor for class MutableDriverLocator.
      *
+     * @param driverId the ID of the driver.
      * @param driverName the name of the driver.
      * @param driverClassName the name of the {@link java.sql.Driver Driver} class.
      * @param dbType the database type of the driver.
@@ -64,14 +67,20 @@ public class MutableDriverLocator implements DBDriverLocator {
      * @param urlTemplate the URL template of the driver.
      * @param version the version of the driver.
      */
-    public MutableDriverLocator(final String driverName, final String driverClassName, final DBType dbType,
-        final String description, final String urlTemplate, final String version) {
+    public MutableDriverLocator(final String driverId, final String driverName, final String driverClassName,
+        final DBType dbType, final String description, final String urlTemplate, final String version) {
+        m_driverId = driverId;
         m_driverName = driverName;
         m_driverClassName = driverClassName;
         m_dbType = dbType;
         m_driverDescription = description;
         m_urlTemplate = urlTemplate;
         m_version = version == null ? "" : version;
+    }
+
+    @Override
+    public String getDriverId() {
+        return m_driverId;
     }
 
     @Override
@@ -130,6 +139,15 @@ public class MutableDriverLocator implements DBDriverLocator {
     }
 
     /**
+     * Sets the ID of the database driver.
+     *
+     * @param driverId the new ID of the database driver.
+     */
+    public void setDriverId(final String driverId) {
+        m_driverId = driverId;
+    }
+
+    /**
      * Sets the name of the database driver.
      *
      * @param driverName the new name of the driver.
@@ -169,10 +187,7 @@ public class MutableDriverLocator implements DBDriverLocator {
 
     @Override
     public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_driverName == null) ? 0 : m_driverName.hashCode());
-        return result;
+        return Objects.hash(m_driverId);
     }
 
     @Override
@@ -180,21 +195,11 @@ public class MutableDriverLocator implements DBDriverLocator {
         if (this == obj) {
             return true;
         }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
         final MutableDriverLocator other = (MutableDriverLocator)obj;
-        if (m_driverName == null) {
-            if (other.m_driverName != null) {
-                return false;
-            }
-        } else if (!m_driverName.equals(other.m_driverName)) {
-            return false;
-        }
-        return true;
+        return Objects.equals(m_driverId, other.m_driverId);
     }
 
     @Override

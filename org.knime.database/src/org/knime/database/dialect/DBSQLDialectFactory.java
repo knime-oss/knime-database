@@ -72,9 +72,16 @@ public interface DBSQLDialectFactory extends AttributeOrigin {
     String getDescription();
 
     /**
-     * Gets the unique name of the dialect this factory produces.
+     * Gets the unique identifier of the dialect this factory produces.
      *
-     * @return the name that identifies the produced dialect.
+     * @return the unique ID of the produced dialect, never {@code null} or blank.
+     */
+    String getId();
+
+    /**
+     * Gets the short name of the dialect this factory produces.
+     *
+     * @return the short name of the produced dialect, never {@code null} or blank.
      */
     String getName();
 }

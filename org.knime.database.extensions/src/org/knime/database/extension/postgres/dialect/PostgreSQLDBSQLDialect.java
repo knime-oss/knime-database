@@ -45,7 +45,7 @@ public class PostgreSQLDBSQLDialect extends SQL92DBSQLDialect {
     public static class Factory implements DBSQLDialectFactory {
         @Override
         public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
-            return new PostgreSQLDBSQLDialect(
+            return new PostgreSQLDBSQLDialect(this,
                 new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
         }
 
@@ -57,6 +57,11 @@ public class PostgreSQLDBSQLDialect extends SQL92DBSQLDialect {
         @Override
         public String getDescription() {
             return DESCRIPTION;
+        }
+
+        @Override
+        public String getId() {
+            return ID;
         }
 
         @Override
@@ -135,12 +140,21 @@ public class PostgreSQLDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
+     * The {@linkplain #getId() ID} of the {@link PostgreSQLDBSQLDialect} instances.
+     *
+     * @see DBSQLDialectFactory#getId()
+     * @see PostgreSQLDBSQLDialect.Factory#getId()
+     */
+    @SuppressWarnings("hiding")
+    public static final String ID = "postgres";
+
+    /**
      * The {@linkplain #getDescription() description} of the {@link PostgreSQLDBSQLDialect} instances.
      *
      * @see DBSQLDialectFactory#getDescription()
      * @see PostgreSQLDBSQLDialect.Factory#getDescription()
      */
-    static final String DESCRIPTION = "PostgreSQL dialect";
+    static final String DESCRIPTION = "PostgreSQL";
 
     /**
      * The {@linkplain #getName() name} of the {@link PostgreSQLDBSQLDialect} instances.
@@ -148,26 +162,17 @@ public class PostgreSQLDBSQLDialect extends SQL92DBSQLDialect {
      * @see DBSQLDialectFactory#getName()
      * @see PostgreSQLDBSQLDialect.Factory#getName()
      */
-    @SuppressWarnings("hiding")
-    static final String NAME = "postgres";
+    static final String NAME = "PostgreSQL";
 
     /**
      * Constructs an {@link PostgreSQLDBSQLDialect} object.
      *
+     * @param factory the factory that produces the instance.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    protected PostgreSQLDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
-        super(dialectParameters);
-    }
-
-    @Override
-    public String getDescription() {
-        return DESCRIPTION;
-    }
-
-    @Override
-    public String getName() {
-        return NAME;
+    protected PostgreSQLDBSQLDialect(final DBSQLDialectFactory factory,
+        final DBSQLDialectParameters dialectParameters) {
+        super(factory, dialectParameters);
     }
 
     @Override

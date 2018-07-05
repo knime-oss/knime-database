@@ -67,8 +67,6 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
 
     private final DBDriverWrapper m_driver;
 
-    private final String m_name;
-
     private final List<String> m_urlTemplates;
 
     private final String m_toolTip;
@@ -81,7 +79,6 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
     public DBDriverUI(final DBDriverWrapper driver) {
         Objects.requireNonNull(driver, "driver must not be null");
         m_driver = driver;
-        m_name = driver.getDriverDefinition().getName();
         m_urlTemplates = Collections.unmodifiableList(
             m_driver.getURLTemplates().getAll().stream().map(URLTemplate::getTemplate).collect(Collectors.toList()));
         m_toolTip = buildToolTip(driver.getDriverDefinition());
@@ -108,12 +105,12 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
     }
 
     /**
-     * Gets the driver name.
+     * Gets the driver ID.
      *
-     * @return the name of driver
+     * @return the ID of the driver
      */
-    public String getName() {
-        return m_name;
+    public String getId() {
+        return m_driver.getDriverDefinition().getId();
     }
 
     /**
@@ -136,15 +133,12 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
 
     @Override
     public String toString() {
-        return m_name;
+        return m_driver.getDriverDefinition().getName();
     }
 
     @Override
     public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
-        return result;
+        return Objects.hash(m_driver.getDriverDefinition().getId());
     }
 
     @Override
@@ -152,26 +146,18 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
         if (this == obj) {
             return true;
         }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
         final DBDriverUI other = (DBDriverUI)obj;
-        if (m_name == null) {
-            if (other.m_name != null) {
-                return false;
-            }
-        } else if (!m_name.equals(other.m_name)) {
-            return false;
-        }
-        return true;
+        return Objects.equals(getId(), other.getId());
     }
 
     @Override
     public int compareTo(final DBDriverUI object) {
-        return m_name.compareTo(object.getName());
+        final int nameDiff = toString().compareTo(object.toString());
+        // The name is the same, order by ID.
+        return nameDiff == 0 ? getId().compareTo(object.getId()) : nameDiff;
     }
 
 }

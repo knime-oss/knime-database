@@ -55,8 +55,13 @@ public class MySQL8DriverLocator extends AbstractMySQLDriverLocator {
     }
 
     @Override
+    public String getDriverId() {
+        return "MySQL 8";
+    }
+
+    @Override
     public String getDriverName() {
-        return "MySQL 8 driver";
+        return "MySQL 8";
     }
 
     @Override

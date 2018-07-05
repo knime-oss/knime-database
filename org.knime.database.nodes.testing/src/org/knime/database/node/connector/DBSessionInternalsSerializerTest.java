@@ -49,10 +49,10 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
 public class DBSessionInternalsSerializerTest {
 
     private static DBSessionInformation creatDBSessionInfo() {
-        final DBDriverDefinition driverDefinition = new DBDriverDefinition("test driver", new Version(2, 0, 0),
-            "driver.class", H2.DB_TYPE, "driver description", Origin.CONFIG);
+        final DBDriverDefinition driverDefinition = new DBDriverDefinition("test driver", "test driver",
+            new Version(2, 0, 0), "driver.class", H2.DB_TYPE, "driver description", Origin.CONFIG);
         final DBConnectionParameters connectionParameters = new DBConnectionParameters("url", "user", "password");
-        return new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.NAME_DEFAULT, new DBSessionID("session_id"),
+        return new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.ID_DEFAULT, new DBSessionID("session_id"),
             driverDefinition, connectionParameters, Collections.emptyMap());
     }
 
@@ -94,7 +94,7 @@ public class DBSessionInternalsSerializerTest {
         final DBSessionInformation expectedSession = creatDBSessionInfo();
         assertThat(sessionInfo.getID(), equalTo(expectedSession.getID()));
         assertThat(sessionInfo.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
-        assertThat(sessionInfo.getDialectName(), samePropertyValuesAs(expectedSession.getDialectName()));
+        assertThat(sessionInfo.getDialectId(), samePropertyValuesAs(expectedSession.getDialectId()));
         assertThat(sessionInfo.getConnectionParameters(),
             samePropertyValuesAs(expectedSession.getConnectionParameters()));
         assertThat(sessionInfo.getAttributeValues(), is(equalTo(expectedSession.getAttributeValues())));

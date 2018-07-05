@@ -96,7 +96,7 @@ public class MySqlDatabaseJanitor extends AbstractDatabaseJanitor {
     }
 
     @Override
-    protected String getJDBCUrl(final String dbName) {
+    protected String getJdbcUrl(final String dbName) {
         return "jdbc:mysql://" + DB_HOST + ":" + DB_PORT + "/" + dbName;
     }
 }

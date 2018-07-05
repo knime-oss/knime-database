@@ -76,7 +76,7 @@ public interface DBSessionInformation extends DBTypeProvider {
      *
      * @return the name of the chosen {@link DBSQLDialect}.
      */
-    String getDialectName();
+    String getDialectId();
 
     /**
      * Gets the {@link DBDriverDefinition}.

@@ -55,8 +55,13 @@ public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
     }
 
     @Override
+    public String getDriverId() {
+        return "MySQL 5";
+    }
+
+    @Override
     public String getDriverName() {
-        return "MySQL 5 driver";
+        return "MySQL 5";
     }
 
     @Override

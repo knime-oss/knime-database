@@ -45,7 +45,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     public static class Factory implements DBSQLDialectFactory {
         @Override
         public DBSQLDialect createDialect(final DBSQLDialectFactoryParameters parameters) {
-            return new MSSQLServerDBSQLDialect(
+            return new MSSQLServerDBSQLDialect(this,
                 new DBSQLDialectParameters(Objects.requireNonNull(parameters, "parameters").getSessionReference()));
         }
 
@@ -57,6 +57,11 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
         @Override
         public String getDescription() {
             return DESCRIPTION;
+        }
+
+        @Override
+        public String getId() {
+            return ID;
         }
 
         @Override
@@ -135,12 +140,21 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     /**
+     * The {@linkplain #getId() ID} of the {@link MSSQLServerDBSQLDialect} instances.
+     *
+     * @see DBSQLDialectFactory#getId()
+     * @see MSSQLServerDBSQLDialect.Factory#getId()
+     */
+    @SuppressWarnings("hiding")
+    public static final String ID = "mssqlserver";
+
+    /**
      * The {@linkplain #getDescription() description} of the {@link MSSQLServerDBSQLDialect} instances.
      *
      * @see DBSQLDialectFactory#getDescription()
      * @see MSSQLServerDBSQLDialect.Factory#getDescription()
      */
-    static final String DESCRIPTION = "Microsoft SQL Server SQL dialect";
+    static final String DESCRIPTION = "Microsoft SQL Server";
 
     /**
      * The {@linkplain #getName() name} of the {@link MSSQLServerDBSQLDialect} instances.
@@ -148,26 +162,16 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
      * @see DBSQLDialectFactory#getName()
      * @see MSSQLServerDBSQLDialect.Factory#getName()
      */
-    @SuppressWarnings("hiding")
-    static final String NAME = "mssqlserver";
+    static final String NAME = "Microsoft SQL Server";
 
     /**
      * Constructs an {@link MSSQLServerDBSQLDialect} object.
-     *
+     * @param factory the factory that produces the instance.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */
-    protected MSSQLServerDBSQLDialect(final DBSQLDialectParameters dialectParameters) {
-        super(dialectParameters);
-    }
-
-    @Override
-    public String getDescription() {
-        return DESCRIPTION;
-    }
-
-    @Override
-    public String getName() {
-        return NAME;
+    protected MSSQLServerDBSQLDialect(final DBSQLDialectFactory factory,
+        final DBSQLDialectParameters dialectParameters) {
+        super(factory, dialectParameters);
     }
 
     @Override

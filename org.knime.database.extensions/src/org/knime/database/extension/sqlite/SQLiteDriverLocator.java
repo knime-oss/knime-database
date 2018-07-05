@@ -43,8 +43,13 @@ public class SQLiteDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
+    public String getDriverId() {
+        return "SQLite";
+    }
+
+    @Override
     public String getDriverName() {
-        return "SQLite driver";
+        return "SQLite";
     }
 
     @Override

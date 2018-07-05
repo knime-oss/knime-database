@@ -56,13 +56,13 @@ public final class DatabaseRegistry {
                 final String[] driverFiles = getDriverPaths(Oracle.DB_TYPE);
                 final DBDriverLocator driverLocator = new OracleDriverLocator(driverFiles);
                 driverLocators.add(driverLocator);
-                LOGGER.info("Registering " + driverLocator.getDriverName() + ": " + driverLocator.toString());
+                LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator.toString());
             }
             if (isEnabled(Db2.DB_TYPE)) {
                 final String[] driverFiles = getDriverPaths(Db2.DB_TYPE);
                 final DBDriverLocator driverLocator = new DB2Database.DB2DriverLocator(driverFiles);
                 driverLocators.add(driverLocator);
-                LOGGER.info("Registering " + driverLocator.getDriverName() + ": " + driverLocator.toString());
+                LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator.toString());
             }
             DBDriverRegistry.getInstance().register(driverLocators);
         }

@@ -21,15 +21,15 @@ import java.io.IOException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.MissingCell;
 import org.knime.core.data.RowKey;
-import org.knime.core.data.def.DefaultRow;
+import org.knime.core.data.convert.map.MappingFramework;
+import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBRowOutput;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
+import org.knime.database.datatype.mapping.DBParameter;
+import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.model.DBColumn;
 
 /**
@@ -41,21 +41,21 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBRowOutput.class);
 
-    private final DataTableSpec m_knimeTableSpec;
+    private boolean m_beforeNext;
 
     private final DBColumn[] m_dbTableSpec;
 
-    private final ResultSet m_resultSet;
+    private final DataTableSpec m_knimeTableSpec;
 
-    private final DB2KNIMETypeConverter[] m_db2KNIMETypeConverters;
+    private final ProductionPath[] m_paths;
 
     private long m_rowIndex;
 
-    private boolean m_rowReadSinceLastHasNext = true;
+    private final DBSource m_dbSource;
 
-    private boolean m_hasNext = false;
+    private DBParameter[] m_parameters;
 
-    private boolean m_connectionAlreadyClosed = false;
+    private boolean m_resultSetClosed;
 
     /**
      * Constructs the {@code DefaultDBRowOutput} object.
@@ -63,11 +63,12 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param dataTableSpec the data table specification
      * @param dbTableSpec the array of {@linkplain DBColumn database columns}
      * @param resultSet the {@link ResultSet} to iterate throw
-     * @param db2KNIMETypeConverters the array of database to KNIME type converters
+     * @param paths the array of {@link ProductionPath}s
+     * @param parameter {@link DBParameter} that need to be in sync with the {@link ProductionPath}s
      */
     public DefaultDBRowOutput(final DataTableSpec dataTableSpec, final DBColumn[] dbTableSpec,
-        final ResultSet resultSet, final DB2KNIMETypeConverter[] db2KNIMETypeConverters) {
-        this(dataTableSpec, dbTableSpec, resultSet, db2KNIMETypeConverters, 0);
+        final ResultSet resultSet, final ProductionPath[] paths, final DBParameter[] parameter) {
+        this(dataTableSpec, dbTableSpec, resultSet, paths, parameter, 0);
     }
 
     /**
@@ -76,83 +77,79 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param dataTableSpec the data table specification
      * @param dbTableSpec the array of {@linkplain DBColumn database columns}
      * @param resultSet the {@link ResultSet} to iterate throw
-     * @param db2KNIMETypeConverters the array of database to KNIME type converters
-     * @param rowIndex the initial row index wich must be greater then or equal to 0
+     * @param paths the array of {@link ProductionPath}s
+     * @param parameters {@link DBParameter}s that need to be in sync with the {@link ProductionPath}s
+     * @param rowIndex the initial row index which must be greater then or equal to 0
      */
     public DefaultDBRowOutput(final DataTableSpec dataTableSpec, final DBColumn[] dbTableSpec,
-        final ResultSet resultSet, final DB2KNIMETypeConverter[] db2KNIMETypeConverters, final long rowIndex) {
+        final ResultSet resultSet, final ProductionPath[] paths, final DBParameter[] parameters, final long rowIndex) {
         m_knimeTableSpec = dataTableSpec;
         m_dbTableSpec = dbTableSpec;
-        m_resultSet = resultSet;
-        m_db2KNIMETypeConverters = db2KNIMETypeConverters;
-
+        m_dbSource = new DBSource(resultSet);
+        m_paths = paths;
+        m_parameters = parameters;
+        if (m_paths.length != m_parameters.length) {
+            throw new IllegalArgumentException("Production paths and parameters should have the same length");
+        }
         if (rowIndex < 0) {
-            throw new IllegalArgumentException("The rowIndex argument must be greater then or equl to 0.");
+            throw new IllegalArgumentException("The rowIndex argument must be greater then or equal to 0.");
         }
         m_rowIndex = rowIndex;
     }
 
     @Override
     public void close() throws IOException {
-        if (!m_connectionAlreadyClosed) {
+        if (!m_resultSetClosed) {
             closeResultSet();
         }
     }
 
     @Override
     public boolean hasNext() {
-        boolean hasNext;
-
-        if (m_connectionAlreadyClosed) {
+        if (m_resultSetClosed) {
             return false;
         }
 
-        try {
-            if (m_rowReadSinceLastHasNext) {
-                m_hasNext = m_resultSet.next();
-                hasNext = m_hasNext;
-                m_rowReadSinceLastHasNext = false;
-
-                if (!hasNext) {
-                    closeResultSet();
-                }
-
-            } else {
-                hasNext = m_hasNext;
-            }
-
-        } catch (SQLException e) {
-            hasNext = false;
-            closeResultSet();
+        if (m_beforeNext) {
+            return true;
         }
 
-        return hasNext;
-
+        try {
+            final boolean hasNext = m_dbSource.next();
+            if (hasNext) {
+                m_beforeNext = true;
+            } else {
+                closeResultSet();
+            }
+            return hasNext;
+        } catch (SQLException e) {
+            LOGGER.error("Exception checking for more rows from database: " + e.getMessage(), e);
+            closeResultSet();
+            return false;
+        }
     }
 
     @Override
     public DataRow next() {
-        final DataCell[] cells = new DataCell[m_db2KNIMETypeConverters.length];
-        for (int i = 0; i < cells.length; i++) {
-            try {
-                final int dbIdx = i + 1;
-                cells[i] = m_db2KNIMETypeConverters[i].readValue(m_resultSet, dbIdx);
-            } catch (SQLException | IOException ex) {
-                cells[i] = new MissingCell(ex.getMessage());
-                LOGGER.error("Exception reading value in column " + i + " of row" + m_rowIndex, ex);
-            }
+        final DataRow result;
+        try {
+            result = MappingFramework.map(RowKey.createRowKey(m_rowIndex++), m_dbSource, m_paths, m_parameters, null);
+        } catch (final Exception exception) {
+            LOGGER.error("Exception reading data row: " + exception.getMessage(), exception);
+            throw new IllegalStateException(exception);
         }
-        m_rowReadSinceLastHasNext = true;
-        return new DefaultRow(RowKey.createRowKey(m_rowIndex++), cells);
+        // Advance only if successful
+        m_beforeNext = false;
+        return result;
     }
 
     private void closeResultSet() {
         try {
-            m_resultSet.close();
-        } catch (SQLException ex) {
+            m_dbSource.close();
+        } catch (IOException ex) {
             LOGGER.warn("SQL Exception while closing result set: " + ex.getMessage(), ex);
         } finally {
-            m_connectionAlreadyClosed = true;
+            m_resultSetClosed = true;
         }
     }
 

@@ -20,11 +20,11 @@ package org.knime.database.node.io.writer;
 
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_NAME;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE_CONVERT_ID;
 import static org.mockito.Mockito.mock;
+
+import java.sql.SQLType;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -40,6 +40,9 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBDataObject;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
+import org.knime.database.node.datatype.mapping.SettingsModelDataTypeMapping;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
@@ -70,7 +73,8 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
         m_thrown.expectMessage("Wrong input port specifications");
 
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBDataPortObjectSpec(new DBSessionID("Any ID"), mock(DBDataObject.class))});
+        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(),
+            new DBDataPortObjectSpec(new DBSessionID("Any ID"), mock(DBDataObject.class))});
     }
 
     @Test
@@ -139,7 +143,8 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
 
         // when
         updateDialogSettings(settings);
-        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
+        final PortObjectSpec[] portObjectSpec =
+            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));
@@ -154,22 +159,13 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
 
         settings.addBoolean("failOnError", true);
 
-        // Type Converter table...
-        final Config elements = settings.addConfig("converterElements");
+        SettingsHelper.addConfigForColumnSelection(settings, "setColumns", new String[]{"USERNAME", "USERID"},
+            new String[]{});
 
-        // USERID
-        final Config row0 = elements.addConfig("row_0");
-        row0.addString(KEY_NAME, "USERID");
-        IntCell.TYPE.save(row0.addConfig(KEY_TYPE));
-        row0.addString(KEY_TYPE_CONVERT_ID, "intConverter");
-
-        // USERNAME
-        final Config row1 = elements.addConfig("row_1");
-        row1.addString(KEY_NAME, "USERNAME");
-        StringCell.TYPE.save(row1.addConfig(KEY_TYPE));
-        row1.addString(KEY_TYPE_CONVERT_ID, "stringConverter");
-
-        SettingsHelper.addConfigForColumnSelection(settings, "setColumns", new String[]{"USERNAME", "USERID"}, new String[]{});
+        final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
+            new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        assertThat(typeMappingSettingsModel.getDataTypeMappingConfiguration(), notNullValue());
+        typeMappingSettingsModel.saveSettingsTo(settings);
     }
 
     @Test
@@ -179,11 +175,13 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
         canConfigureNode();
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
+        final PortObject[] portObjects =
+            executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
 
         // then
         assertThat(portObjects, arrayWithSize(2));
-        final Object[][] dbResult = DBHelper.executeQuery("SELECT USERID, USERNAME FROM PUBLIC.USER_TABLE order by USERID");
+        final Object[][] dbResult =
+            DBHelper.executeQuery("SELECT USERID, USERNAME FROM PUBLIC.USER_TABLE order by USERID");
         assertThat(dbResult, arrayWithSize(2));
         assertThat(dbResult[0][0], equalTo(1));
         assertThat(dbResult[0][1], equalTo("John"));
@@ -200,8 +198,8 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
     }
 
     private BufferedDataTable getBufferedDataTable() {
-        return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), getContext()).withRow(new IntCell(1), new StringCell("John"))
-            .withRow(new IntCell(2), new StringCell("Anna")).build();
+        return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), getContext())
+            .withRow(new IntCell(1), new StringCell("John")).withRow(new IntCell(2), new StringCell("Anna")).build();
     }
 
 }

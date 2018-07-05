@@ -50,15 +50,15 @@ package org.knime.database.agent.reader.parametrized.impl;
 
 import java.io.IOException;
 import java.sql.Connection;
-import java.sql.JDBCType;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataColumnSpec;
@@ -67,7 +67,9 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.RowKey;
 import org.knime.core.data.append.AppendedColumnRow;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
+import org.knime.core.data.convert.map.ConsumptionPath;
+import org.knime.core.data.convert.map.MappingFramework;
+import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.JoinedRow;
 import org.knime.core.data.def.StringCell;
@@ -79,7 +81,9 @@ import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.util.UniqueNameGenerator;
 import org.knime.database.DBRowOutput;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.impl.DataRowMappingConfiguration;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
+import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.agent.reader.impl.DefaultDBRowOutput;
 import org.knime.database.agent.reader.parametrized.InputConfig;
 import org.knime.database.agent.reader.parametrized.OutputConfig;
@@ -87,15 +91,14 @@ import org.knime.database.agent.reader.parametrized.ParametrizedReader;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.impl.DBConnectionManager;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverter;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
-import org.knime.database.datatype.converter.KNIME2DBTypeConverter;
-import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBParameter;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.database.datatype.mapping.ExternalDataTableSpec;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.session.DBSession;
+import org.knime.database.util.DataRows;
 
 /**
  * Default implementation for the {@code ParametrizedReader} interface.
@@ -124,59 +127,53 @@ public class DefaultParametrizedReader implements ParametrizedReader {
     }
 
     @Override
-    public OutputConfig createDataOutputConfig(final InputConfig inputConfig, final SQLQuery query)
+    public OutputConfig createDataOutputConfig(final InputConfig inputConfig,
+        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration,
+        final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration, final SQLQuery query)
         throws SQLException {
         final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query);
-
         try (Connection connection = m_connectionProvider.getConnection(null);
-                PreparedStatement stmt = connection.prepareStatement(metadataQuery.getQuery())) {
-
-            final Map<Integer, KNIME2DBTypeConverter> columnIndexToConverterMap =
-                createColumnIndexToConverterMap(inputConfig);
-
-            // fulfill the "?" parameters by NULL values
+                PreparedStatement statement = connection.prepareStatement(metadataQuery.getQuery())) {
+            final DataRowMappingConfiguration inputDataRowMappingConfiguration =
+                createDataRowMappingConfiguration(inputConfig, inputDataTypeMappingConfiguration);
+            // Fill the "?" parameters with NULL values
             int index = 1;
-            for (Map.Entry<Integer, KNIME2DBTypeConverter> entry : columnIndexToConverterMap.entrySet()) {
-                final KNIME2DBTypeConverter converter = entry.getValue();
-                stmt.setNull(index++, converter.getSQLType().getVendorTypeNumber());
+            for (final ConsumptionPath consumptionPath : inputDataRowMappingConfiguration.getConsumptionPaths()) {
+                statement.setNull(index++,
+                    ((SQLType)consumptionPath.m_consumerFactory.getDestinationType()).getVendorTypeNumber());
             }
-
-            try (ResultSet rs = stmt.executeQuery()) {
+            try (ResultSet rs = statement.executeQuery()) {
                 final ResultSetMetaData metaData = rs.getMetaData();
-
-                final int columnCount = metaData.getColumnCount();
-                final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
-                for (int i = 0; i < columnCount; i++) {
-                    final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(i + 1));
-                    converterFactories[i] =
-                        DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(sqlType);
-                }
-
-                DataTableSpec outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(metaData, converterFactories);
-
+                final DBColumn[] dbColSpec = DBMetaDataHelper.createDBTableSpec(metaData);
+                final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
+                final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
+                final ProductionPath[] productionPaths =
+                    outputDataTypeMappingConfiguration.getProductionPathsFor(externalDataTableSpec);
+                DataTableSpec outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
                 outputDataSpec = appendInputColumns(inputConfig, outputDataSpec);
-
                 final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(metaData);
-
-                return new OutputConfig(query, outputDataSpec, dbColumns, converterFactories);
+                return new OutputConfig(query, outputDataSpec, dbColumns, productionPaths);
             }
         }
     }
 
     private DataTableSpec appendInputColumns(final InputConfig inputConfig, final DataTableSpec outputDataSpec) {
-
         DataTableSpec result = outputDataSpec;
-
         if (inputConfig.isAppendInputColumns()) {
-
             // Create out DataTableSpec for input table
             final DataTableSpec newInSpec;
             if (inputConfig.isRetainAllColumns()) {
                 newInSpec = inputConfig.getInputDataSpec();
             } else {
-                final DataColumnSpec[] inColSpecs = new DataColumnSpec[inputConfig.getDataColumns().size()];
-                for (int i = 0; i < inColSpecs.length; i++) {
-                    inColSpecs[i] = inputConfig.getInputDataSpec().getColumnSpec(inputConfig.getDataColumns().get(i));
+                // Every input column is added only once, even if they will be used multiple times as parameters.
+                // The input columns are listed in the order they are first encountered in the mapping.
+                final Set<String> uniqueColumnNames = new LinkedHashSet<>();
+                inputConfig.getDataColumns().forEach(uniqueColumnNames::add);
+                final DataColumnSpec[] inColSpecs = new DataColumnSpec[uniqueColumnNames.size()];
+                int i = 0;
+                final DataTableSpec dataTableSpec = inputConfig.getInputDataSpec();
+                for (final String columnName : uniqueColumnNames) {
+                    inColSpecs[i++] = dataTableSpec.getColumnSpec(columnName);
                 }
                 newInSpec = new DataTableSpec(inColSpecs);
             }
@@ -198,65 +195,53 @@ public class DefaultParametrizedReader implements ParametrizedReader {
     }
 
     @Override
-    public void readData(final ExecutionMonitor exec, final InputConfig inputConfig, final RowInput dataInput,
-        final OutputConfig outputConfig, final RowOutput dataOutput, final RowOutput errorOutput)
-        throws CanceledExecutionException, SQLException, InterruptedException {
-
-        final Map<Integer, KNIME2DBTypeConverter> columnIndexToConverterMap =
-            createColumnIndexToConverterMap(inputConfig);
-        final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
+    public void readData(final ExecutionMonitor exec, final InputConfig inputConfig,
+        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration, final RowInput dataInput,
+        final OutputConfig outputConfig, final RowOutput dataOutput, final RowOutput errorOutput) throws Exception {
+        final DataRowMappingConfiguration inputDataRowMappingConfiguration =
+            createDataRowMappingConfiguration(inputConfig, inputDataTypeMappingConfiguration);
+        // Consumption (input) paths and cell mapping
+        final int[] inputCellIndices = inputDataRowMappingConfiguration.getCellIndices();
+        final int[] uniqueInputCellIndices = inputDataRowMappingConfiguration.getUniqueCellIndices();
+        final ConsumptionPath[] consumptionPaths = inputDataRowMappingConfiguration.getConsumptionPaths();
+        final DBParameter[] inputDataTypeMappingParameters = DBParameter.createDefault(consumptionPaths.length);
+        // Production (output) paths
+        final ProductionPath[] productionPaths = outputConfig.getProductionPaths();
+        final DBParameter[] outputDataTypeMappingParameters = DBParameter.createDefault(productionPaths.length);
         try (Connection connection = m_connectionProvider.getConnection(exec);
-                PreparedStatement stmt = connection.prepareStatement(outputConfig.getQuery().getQuery())) {
-
+                DBDestination destination =
+                    new DBDestination(connection.prepareStatement(outputConfig.getQuery().getQuery()))) {
             long startRowIndex = 0;
             long dataCounter = 1;
             DataRow inputRow;
             while ((inputRow = dataInput.poll()) != null) {
-
                 showProgress(exec, dataCounter, startRowIndex);
-
                 exec.checkCanceled();
-
                 try {
-                    // Prepare statement for execution by fulfilling parameters
-                    int index = 1;
-                    for (Map.Entry<Integer, KNIME2DBTypeConverter> entry : columnIndexToConverterMap.entrySet()) {
-                        final KNIME2DBTypeConverter converter = entry.getValue();
-                        converter.writeValue(stmt, index++, inputRow.getCell(entry.getKey()));
-                    }
-
-                    try (ResultSet rs = stmt.executeQuery()) {
-
+                    // Prepare statement for execution by filling in the parameters
+                    MappingFramework.map(DataRows.transform(inputRow, inputCellIndices), destination, consumptionPaths,
+                        inputDataTypeMappingParameters);
+                    try (ResultSet rs = destination.getPreparedStatment().executeQuery()) {
                         exec.checkCanceled();
-
                         rs.setFetchSize(m_attributeValues.get(DBConnectionManager.ATTRIBUTE_FETCH_SIZE));
-
-                        final DB2KNIMETypeConverter[] converters = getConvertersFromConverterFactories(
-                            outputConfig.getConverterFactories(), blobFactory, rs.getMetaData());
-
-                        try (DBRowOutput inputRowResult = new DefaultDBRowOutput(outputConfig.getOutputDataSpec(),
-                            outputConfig.getDBColumns(), rs, converters, startRowIndex)) {
-
-                            final DataCell[] inputCells = columnIndexToConverterMap.keySet().stream()
-                                .map(inputRow::getCell).toArray(DataCell[]::new);
-
-                            startRowIndex =
-                                readInputRowResult(exec, inputConfig, inputRow, inputRowResult, inputCells, dataOutput);
+                        try (DBRowOutput inputRowResult =
+                            new DefaultDBRowOutput(outputConfig.getOutputDataSpec(), outputConfig.getDBColumns(), rs,
+                                productionPaths, outputDataTypeMappingParameters, startRowIndex)) {
+                            startRowIndex = readInputRowResult(exec, inputConfig, inputRow, inputRowResult,
+                                DataRows.transform(inputRow, uniqueInputCellIndices), dataOutput);
                         } catch (IOException e) {
                             LOGGER.warn("A DBRowOutput object cannot be closed.", e);
                         }
                     }
-
                     dataCounter++;
-                } catch (SQLException ex) {
-                    LOGGER.debug("SQLException: " + ex.getMessage());
-
+                } catch (final Exception exception) {
+                    LOGGER.debug("Exception: " + exception.getMessage());
                     if (!inputConfig.isFailIfException()) {
                         final AppendedColumnRow appendedRow =
-                            new AppendedColumnRow(inputRow, new StringCell(ex.getMessage()));
+                            new AppendedColumnRow(inputRow, new StringCell(exception.getMessage()));
                         errorOutput.push(appendedRow);
                     } else {
-                        throw ex;
+                        throw exception;
                     }
                 }
             }
@@ -271,42 +256,15 @@ public class DefaultParametrizedReader implements ParametrizedReader {
         }
     }
 
-    private Map<Integer, KNIME2DBTypeConverter> createColumnIndexToConverterMap(final InputConfig inputConfig) {
-        final Map<Integer, KNIME2DBTypeConverter> result = new LinkedHashMap<>();
-
-        final DataTableSpec paramsSpec = inputConfig.getInputDataSpec();
-        final DBTypeConverterRegistry typeRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        for (String dataColumn : inputConfig.getDataColumns()) {
-
-            final int columnIndex = paramsSpec.findColumnIndex(dataColumn);
-
-            final DataType colDataType = paramsSpec.getColumnSpec(columnIndex).getType();
-
-            final KNIME2DBTypeConverterFactory converterFactory = typeRegistry.getKnime2DBDefaultConverter(colDataType);
-            final KNIME2DBTypeConverter converter = converterFactory.getConverter(m_attributeValues, colDataType);
-
-            result.put(columnIndex, converter);
-        }
-
-        return result;
-    }
-
-    private DB2KNIMETypeConverter[] getConvertersFromConverterFactories(
-        final DB2KNIMETypeConverterFactory[] converterFactories, final BinaryObjectCellFactory blobFactory,
-        final ResultSetMetaData resultSetMetaData) throws SQLException {
-
-        final DB2KNIMETypeConverter[] converterArray = new DB2KNIMETypeConverter[converterFactories.length];
-
-        for (int i = 0; i < converterFactories.length; i++) {
-            converterArray[i] =
-                converterFactories[i].getConverter(m_attributeValues, blobFactory, resultSetMetaData, i + 1);
-        }
-
-        return converterArray;
+    private DataRowMappingConfiguration createDataRowMappingConfiguration(final InputConfig inputConfig,
+        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration) {
+        final List<String> columnNames = inputConfig.getDataColumns();
+        return new DataRowMappingConfiguration(inputConfig.getInputDataSpec(),
+            columnNames.toArray(new String[columnNames.size()]), inputDataTypeMappingConfiguration);
     }
 
     private long readInputRowResult(final ExecutionMonitor exec, final InputConfig inputConfig, final DataRow inputRow,
-        final DBRowOutput inputRowResult, final DataCell[] inputCells, final RowOutput dataOutput)
+        final DBRowOutput inputRowResult, final DataRow destinationInputRow, final RowOutput dataOutput)
         throws CanceledExecutionException {
         exec.setMessage("Reading rows from database...");
         try {
@@ -321,7 +279,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
                     if (inputConfig.isRetainAllColumns()) {
                         inRow = new DefaultRow(dataRow.getKey(), inputRow);
                     } else {
-                        inRow = new DefaultRow(dataRow.getKey(), inputCells);
+                        inRow = new DefaultRow(dataRow.getKey(), destinationInputRow);
                     }
 
                     final JoinedRow joinedRow = new JoinedRow(inRow, dataRow);
@@ -346,7 +304,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
                 if (inputConfig.isRetainAllColumns()) {
                     inRow = new DefaultRow(rowKey, inputRow);
                 } else {
-                    inRow = new DefaultRow(rowKey, inputCells);
+                    inRow = new DefaultRow(rowKey, destinationInputRow);
                 }
 
                 final DataRow emptyDbRows = new DefaultRow(rowKey, cells);

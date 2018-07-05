@@ -21,9 +21,6 @@ package org.knime.database.node.io.reader;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_NAME;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE_CONVERT_ID;
 
 import java.sql.JDBCType;
 
@@ -38,7 +35,6 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
-import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBDataObject;
@@ -79,29 +75,11 @@ public class DBReaderNodeModelTest extends DBNodeModelTest<DBReaderNodeModel> {
         openConfigureDialog(settings);
 
         // when
-        updateDialogSettings(settings);
         final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(1));
         assertThat(portObjectSpec[0], Matchers.instanceOf(DataTableSpec.class));
-    }
-
-    private void updateDialogSettings(final NodeSettings settings) {
-        // Type Converter table...
-        final Config elements = settings.addConfig("DBReaderRowElements");
-
-        // USERID
-        final Config row0 = elements.addConfig("row_0");
-        row0.addString(KEY_NAME, "USERID");
-        row0.addString(KEY_TYPE, JDBCType.INTEGER.getName());
-        row0.addString(KEY_TYPE_CONVERT_ID, "intConverter");
-
-        // USERNAME
-        final Config row1 = elements.addConfig("row_1");
-        row1.addString(KEY_NAME, "USERNAME");
-        row1.addString(KEY_TYPE, JDBCType.VARCHAR.getName());
-        row1.addString(KEY_TYPE_CONVERT_ID, "stringConverter");
     }
 
     @Test

@@ -51,6 +51,7 @@ package org.knime.database.agent.binning.impl;
 import java.io.IOException;
 import java.sql.JDBCType;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -60,7 +61,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import org.dmg.pmml.DerivedFieldDocument.DerivedField;
 import org.dmg.pmml.DiscretizeBinDocument.DiscretizeBin;
@@ -69,7 +69,6 @@ import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.MissingCell;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.def.DoubleCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -82,9 +81,8 @@ import org.knime.database.agent.binning.DBBinnerMaps;
 import org.knime.database.agent.binning.DBBinnerParameters;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.session.DBSession;
 
@@ -366,14 +364,12 @@ public class DefaultDBBinner implements DBBinner {
             return maxMinMap;
         };
 
-        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-
-        final DB2KNIMETypeConverterFactory[] db2KnimeConverters = IntStream.range(0, includeCols.length * 2)
-            .mapToObj(i -> typeConverterRegistry.getDB2KnimeDefaultConverter(JDBCType.DOUBLE))
-            .toArray(DB2KNIMETypeConverterFactory[]::new);
-
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = DBTypeMappingRegistry.getInstance()
+            .newExternalToKnimeMappingConfiguration(new Pair<>(JDBCType.INTEGER, DoubleCell.TYPE),
+                new Pair<>(JDBCType.DOUBLE, DoubleCell.TYPE), new Pair<>(JDBCType.NUMERIC, DoubleCell.TYPE),
+                new Pair<>(JDBCType.BIGINT, DoubleCell.TYPE), new Pair<>(JDBCType.DECIMAL, DoubleCell.TYPE));
         return m_session.getAgent(DBReader.class).readTable(readerFunction, exec, new SQLQuery(minMaxQuery.toString()),
-            new BinaryObjectCellFactory(), db2KnimeConverters);
+            dataTypeMappingConfiguration);
     }
 
 }

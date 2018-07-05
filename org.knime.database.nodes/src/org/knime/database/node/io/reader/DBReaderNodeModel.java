@@ -51,13 +51,9 @@ package org.knime.database.node.io.reader;
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
 import java.sql.SQLType;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.DataType;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
+import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -76,15 +72,14 @@ import org.knime.core.node.streamable.PortOutput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.database.DBDataObject;
+import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.component.typeconverter.TypeConverterTableRow;
-import org.knime.database.node.component.typeconverter.sqltype.SettingsModelSQLToDataTypeConverter;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -98,7 +93,10 @@ public class DBReaderNodeModel extends DBNodeModel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBReaderNodeModel.class);
 
-    private final DBReaderConfig m_config = new DBReaderConfig();
+    private DataTableSpec m_dataTableSpec;
+
+    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
+        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
     /**
      * Default Constructor.
@@ -117,46 +115,27 @@ public class DBReaderNodeModel extends DBNodeModel {
 
         final DBDataObject dbDataObject = sessionSpec.getData();
 
-        final SettingsModelSQLToDataTypeConverter model = m_config.getTypeConverterModel();
+        // FIXME (9742): Validate?
+        //final Optional<String> warningMessage = ....validateLoadedData(dbDataObject, dbTypeConverterRegistry);
 
-        final SettingsModelSQLToDataTypeConverter clonedModel = model.cloneObject();
+        //if (warningMessage.isPresent()) {
+        //    throw new InvalidSettingsException(warningMessage.get());
+        //}
 
-        final DBTypeConverterRegistry dbTypeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        final Optional<String> warningMessage = clonedModel.validateLoadedData(dbDataObject, dbTypeConverterRegistry);
+        //if (model.isEmpty()) {
+        //    model.loadData(dbDataObject, dbTypeConverterRegistry);
+        //}
 
-        if (warningMessage.isPresent()) {
-            throw new InvalidSettingsException(warningMessage.get());
-        }
-
-        if (model.isEmpty()) {
-            model.loadData(dbDataObject, dbTypeConverterRegistry);
-        }
-
-        final DataTableSpec dataTableSpec = createDataTableSpecFromConfigRows(dbTypeConverterRegistry);
-
+        final DataTableSpec dataTableSpec = createDataTableSpecFromConfigRows(dbDataObject.getDBTableSpec());
+        m_dataTableSpec = dataTableSpec;
         return new PortObjectSpec[]{dataTableSpec};
     }
 
-    private DataTableSpec createDataTableSpecFromConfigRows(final DBTypeConverterRegistry dbTypeConverterRegistry)
+    private DataTableSpec createDataTableSpecFromConfigRows(final DBTableSpec tableSpec)
         throws InvalidSettingsException {
-        final List<TypeConverterTableRow<SQLType>> rows = m_config.getTypeConverterModel().getRows();
-
-        DataTableSpec dataTableSpec = null;
-        for (int i = 0; i < rows.size(); i++) {
-            final TypeConverterTableRow<SQLType> row = rows.get(i);
-            final String knimeTypeConverterId = row.getTypeConverterId();
-            final Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
-                dbTypeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterId);
-            if (!db2KnimeConverter.isPresent()) {
-                throw new InvalidSettingsException(
-                    String.format("Converter [%s] doesn't exist.", knimeTypeConverterId));
-            }
-            final DataType type = db2KnimeConverter.get().getKNIMEType();
-            dataTableSpec = DBMetaDataHelper.addNewColumnToTableSpec(dataTableSpec, row.getName(), type);
-
-        }
-
-        return dataTableSpec;
+        final ProductionPath[] productionPaths = m_outputTypeMappingModel.getDataTypeMappingConfiguration()
+            .getProductionPathsFor(tableSpec.toExternalDataTableSpec());
+        return DBMetaDataHelper.createKNIMETableSpec(tableSpec, productionPaths);
     }
 
     @Override
@@ -174,24 +153,6 @@ public class DBReaderNodeModel extends DBNodeModel {
                 assert inputPorts.length == 1 : "An input port must be provided.";
 
                 LOGGER.debug("Preparing to read from database");
-
-                final List<String> knimeTypeConverterIds = m_config.getTypeConverterModel().getRows().stream()
-                    .map(row -> row.getTypeConverterId()).collect(Collectors.toList());
-
-                final int knimeTypeConverterIdsSize = knimeTypeConverterIds.size();
-                final DB2KNIMETypeConverterFactory[] converters =
-                    new DB2KNIMETypeConverterFactory[knimeTypeConverterIdsSize];
-                final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-                for (int i = 0; i < knimeTypeConverterIdsSize; i++) {
-                    final Optional<DB2KNIMETypeConverterFactory> db2KnimeConverter =
-                        typeConverterRegistry.getDB2KNIMEConverter(knimeTypeConverterIds.get(i));
-                    if (db2KnimeConverter.isPresent()) {
-                        converters[i] = db2KnimeConverter.get();
-                    } else {
-                        throw new IllegalStateException(
-                            "Converter with id '" + knimeTypeConverterIds.get(i) + "' doesn't exist.");
-                    }
-                }
 
                 final RowOutput rowOutput = (RowOutput)outputPorts[0]; // data output port
                 exec.setMessage("Execute query...");
@@ -215,8 +176,11 @@ public class DBReaderNodeModel extends DBNodeModel {
 
                 final DBSession session = dbDataPortObject.getDBSession();
 
+                final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                    m_outputTypeMappingModel.getDataTypeMappingConfiguration();
+
                 session.getAgent(DBReader.class).readTable(function, exec, dbDataPortObject.getData().getQuery(),
-                    new BinaryObjectCellFactory(exec), converters);
+                    dataTypeMappingConfiguration);
 
                 rowOutput.close();
             }
@@ -227,26 +191,25 @@ public class DBReaderNodeModel extends DBNodeModel {
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final DBDataPortObject dbObject = (DBDataPortObject)inObjects[0];
         final PortObjectInput dbPortObject = new PortObjectInput(dbObject);
-
-        final DataTableSpec spec = createDataTableSpecFromConfigRows(DefaultDBTypeConverterRegistry.getInstance());
-        final BufferedDataTableRowOutput output = new BufferedDataTableRowOutput(exec.createDataContainer(spec));
+        final BufferedDataTableRowOutput output =
+            new BufferedDataTableRowOutput(exec.createDataContainer(m_dataTableSpec));
         createOperator().runFinal(new PortInput[]{dbPortObject}, new PortOutput[]{output}, exec);
         return new BufferedDataTable[]{output.getDataTable()};
     }
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_config.saveSettingsTo(settings);
+        m_outputTypeMappingModel.saveSettingsTo(settings);
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-
+        m_outputTypeMappingModel.validateSettings(settings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadSettingsForModel(settings);
+        m_outputTypeMappingModel.loadSettingsFrom(settings);
     }
 
 }

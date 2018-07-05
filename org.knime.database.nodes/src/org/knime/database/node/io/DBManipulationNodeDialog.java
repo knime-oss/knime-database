@@ -56,11 +56,12 @@ import java.awt.GridLayout;
 import java.sql.SQLType;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
@@ -70,11 +71,8 @@ import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
-import org.knime.database.node.component.typeconverter.TypeConverterDialogComponent;
-import org.knime.database.node.component.typeconverter.TypeConverterHelper;
-import org.knime.database.node.component.typeconverter.datatype.DataToSQLTypeConverterHelper;
+import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
@@ -98,9 +96,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
 
     private final DialogComponentBoolean m_showStatuses;
 
-    private final TypeConverterHelper<DataType, SQLType> m_typeSelectorHelper = new DataToSQLTypeConverterHelper();
-
-    private final TypeConverterDialogComponent<DataType, SQLType> m_typeSelector;
+    private final DialogComponentDataTypeMapping<SQLType> m_inputTypeMappingComponent;
 
     /**
      * Creates new dialog.
@@ -118,7 +114,6 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_failOnError = new DialogComponentBoolean(m_config.getFailOnError(), "Fail on error");
         m_showStatuses = new DialogComponentBoolean(m_config.getShowStatus(),
             "Append " + typeName.toLowerCase() + " status columns");
-        m_typeSelector = new TypeConverterDialogComponent<>(m_config.getTypeConverter(), m_typeSelectorHelper);
 
         final JPanel settingsPanel = new JPanel(new GridLayout(1, 2));
         settingsPanel.add(m_batchSize.getComponentPanel());
@@ -140,8 +135,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         if (m_config.isSetColumnsAllowed()) {
             m_setColumnsPanel = new DataColumnSpecFilterPanel();
             final JPanel setColumnPanel = new JPanel(new GridLayout(1, 1));
-            m_setColumnsPanel.setBorder(BorderFactory.createTitledBorder(
-                " Select the columns to " + typeName.toLowerCase() + " (SET in SQL) "));
+            m_setColumnsPanel.setBorder(BorderFactory
+                .createTitledBorder(" Select the columns to " + typeName.toLowerCase() + " (SET in SQL) "));
             setColumnPanel.add(m_setColumnsPanel);
 
             c.gridy++;
@@ -151,8 +146,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         if (m_config.isWhereColumnsAllowed()) {
             m_whereColumnsPanel = new DataColumnSpecFilterPanel();
             final JPanel whereColumnPanel = new JPanel(new GridLayout(1, 1));
-            m_whereColumnsPanel.setBorder(BorderFactory.createTitledBorder(
-                " Select identification columns (WHERE in SQL) "));
+            m_whereColumnsPanel
+                .setBorder(BorderFactory.createTitledBorder(" Select identification columns (WHERE in SQL) "));
             whereColumnPanel.add(m_whereColumnsPanel);
 
             c.gridy++;
@@ -160,24 +155,24 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         }
 
         final JScrollPane scroll = new JScrollPane(panel);
-        super.addTab("Settings", scroll);
+        addTab("Settings", scroll);
 
-        final JPanel converterPanel = new JPanel(new GridBagLayout());
-        c.gridx = 0;
-        c.gridy = 0;
-        c.anchor = GridBagConstraints.NORTH;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        converterPanel.add(m_typeSelector.getComponentPanel(), c);
-
-        super.addTab("Converters", converterPanel);
+        final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
+        typeMappingBox.add(Box.createHorizontalGlue());
+        final DialogComponentDataTypeMapping<SQLType> inputTypeMappingComponent =
+            new DialogComponentDataTypeMapping<SQLType>(m_config.getInputTypeMapping());
+        m_inputTypeMappingComponent = inputTypeMappingComponent;
+        typeMappingBox.add(inputTypeMappingComponent.getComponentPanel());
+        typeMappingBox.add(Box.createHorizontalGlue());
+        addTab("Converters", typeMappingBox);
     }
 
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
-        if (isClassNotEqual(specs[0], DataTableSpec.class) || isClassNotEqual(specs[1],
-            DBSessionPortObjectSpec.class)) {
+        if (isClassNotEqual(specs[0], DataTableSpec.class)
+            || isClassNotEqual(specs[1], DBSessionPortObjectSpec.class)) {
             throw new NotConfigurableException("Wrong input port specifications");
         }
 
@@ -187,7 +182,6 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
             throw new NotConfigurableException("No input table or columns found");
         }
 
-        m_typeSelector.setDBTypeConverterRegistry(DefaultDBTypeConverterRegistry.getInstance());
         m_tableSelector.loadSettingsFrom(settings, specs);
 
         if (m_config.isWhereColumnsAllowed()) {
@@ -202,7 +196,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_batchSize.loadSettingsFrom(settings, specs);
         m_failOnError.loadSettingsFrom(settings, specs);
         m_showStatuses.loadSettingsFrom(settings, specs);
-        m_typeSelector.loadSettingsFrom(settings, specs);
+        m_inputTypeMappingComponent.loadSettingsFrom(settings, specs);
     }
 
     @Override
@@ -221,7 +215,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_batchSize.saveSettingsTo(settings);
         m_failOnError.saveSettingsTo(settings);
         m_showStatuses.saveSettingsTo(settings);
-        m_typeSelector.saveSettingsTo(settings);
+        m_inputTypeMappingComponent.saveSettingsTo(settings);
     }
 
 }

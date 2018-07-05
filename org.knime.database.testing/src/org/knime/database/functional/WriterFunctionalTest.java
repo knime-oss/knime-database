@@ -20,7 +20,6 @@ import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
@@ -38,9 +37,7 @@ import org.knime.database.agent.writer.MergeParameters;
 import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
-import org.knime.database.datatype.converter.impl.character.DBTypeConverterString;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -104,8 +101,9 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             // then
             final Map<Integer, List<String>> readedData =
                 readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+            // FIXME (AP-9742): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
-                readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+                readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
             if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
@@ -154,8 +152,9 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             // then
             final Map<Integer, List<String>> readedData =
                 readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+            // FIXME (AP-9742): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
-                readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+                readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
             if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
@@ -233,8 +232,9 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             // then
             final Map<Integer, List<String>> readedData =
                 readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+            // FIXME (AP-9742): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
-                readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
+                readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
             Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 8));
@@ -292,13 +292,11 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         final String correctedStmt = MySQL.DB_TYPE.equals(getType()) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
 
         final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
-        final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
 
         final DBDataObject dbDataOBject =
             session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, sqlQuery);
 
         final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
-        final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
         final Map<Integer, List<String>> readDataMap = new HashMap<>();
 
@@ -315,9 +313,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         // readDataMap.put(i, new ArrayList<>());
         // }
 
-        converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
-        converterFactories[1] = new DBTypeConverterString.Factory().getDB2KnimeFactory().get();
-
         readDataMap.put(0, new ArrayList<>());
         readDataMap.put(1, new ArrayList<>());
 
@@ -331,7 +326,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             return readDataMap;
         };
 
-        return dbReader.readTable(function, executionMonitor, sqlQuery, blobFactory, converterFactories);
+        return dbReader.readTable(function, executionMonitor, sqlQuery,
+            DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
     }
 
     private static ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {

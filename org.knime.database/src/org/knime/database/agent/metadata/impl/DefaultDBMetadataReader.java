@@ -28,18 +28,17 @@ import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.DataType;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
+import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
@@ -54,6 +53,23 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     private final ConnectionProvider m_connectionProvider;
 
     private final DBSQLDialect m_dialect;
+
+    private static Pair<DBColumn[], DataTableSpec> getDBAndKNIMETableSpec(final ResultSet rs,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) throws SQLException {
+        final ResultSetMetaData metaData = rs.getMetaData();
+        final int columnCount = metaData.getColumnCount();
+        final DBColumn[] dbCols = new DBColumn[columnCount];
+        for (int i = 0; i < columnCount; i++) {
+            final int dbColIdx = i + 1;
+            final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
+            final String columnName = metaData.getColumnLabel(dbColIdx);
+            dbCols[i] = new DefaultDBColumn(columnName, sqlType, metaData.getColumnTypeName(dbColIdx));
+        }
+        final DBTableSpec tableSpec = new DefaultDBTableSpec(dbCols);
+        final DataTableSpec spec = DBMetaDataHelper.createKNIMETableSpec(tableSpec,
+            dataTypeMappingConfiguration.getProductionPathsFor(tableSpec.toExternalDataTableSpec()));
+        return new Pair<>(dbCols, spec);
+    }
 
     /**
      * @param connectionProvider
@@ -75,6 +91,14 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query)
         throws CanceledExecutionException, SQLException {
+        return getDBDataObject(exec, query,
+            DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration());
+    }
+
+    @Override
+    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        throws CanceledExecutionException, SQLException {
         exec.checkCanceled();
         final SQLQuery forMetadataOnly = m_dialect.dataManipulation().forMetadataOnly(query);
         exec.checkCanceled();
@@ -82,37 +106,10 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
             exec.checkCanceled();
-            final Pair<DBColumn[], DataTableSpec> specs = getDBAndKNIMETableSpec(rs, null);
+            final Pair<DBColumn[], DataTableSpec> specs = getDBAndKNIMETableSpec(rs, dataTypeMappingConfiguration);
             exec.checkCanceled();
             return new DBDataObject(query, specs.getSecond(), new DefaultDBTableSpec(specs.getFirst()));
         }
-    }
-
-    private Pair<DBColumn[], DataTableSpec> getDBAndKNIMETableSpec(final ResultSet rs,
-        final DB2KNIMETypeConverterFactory[] converterFactories) throws SQLException {
-        final ResultSetMetaData metaData = rs.getMetaData();
-        final int columnCount = metaData.getColumnCount();
-        final DBColumn[] dbCols = new DBColumn[columnCount];
-        DataTableSpec spec = null;
-        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        for (int i = 0; i < columnCount; i++) {
-            final int dbColIdx = i + 1;
-            final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
-            final String columnName = metaData.getColumnLabel(dbColIdx);
-            dbCols[i] = new DefaultDBColumn(columnName, sqlType, metaData.getColumnTypeName(dbColIdx));
-            final DB2KNIMETypeConverterFactory converter;
-            if (converterFactories == null) {
-                //TODO decide if we using only the default
-                converter = typeConverterRegistry.getConverters(sqlType)[0];
-            } else {
-                converter = converterFactories[i];
-            }
-
-            final DataType newType = converter.getKNIMEType();
-            spec = DBMetaDataHelper.addNewColumnToTableSpec(spec, columnName, newType);
-
-        }
-        return new Pair<>(dbCols, spec);
     }
 
     /**

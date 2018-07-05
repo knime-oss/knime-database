@@ -19,9 +19,9 @@ package org.knime.database.agent.writer.impl;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
 import org.apache.commons.lang3.ArrayUtils;
@@ -44,7 +44,7 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
 
@@ -117,13 +117,12 @@ public class DefaultDBWriter implements DBWriter {
      *
      * @param rowInput the {@link RowInput} object
      * @param rowCount the row count
-     * @param converterFactories the converter factories
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return a new {@link FillProperties} object
      */
     protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount,
-        final KNIME2DBTypeConverterFactory[] converterFactories) {
-        return new FillProperties(m_attributeValues, rowInput, rowCount, Optional.empty(),
-            Optional.ofNullable(converterFactories));
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+        return new FillProperties(m_attributeValues, rowInput, rowCount, null, dataTypeMappingConfiguration);
     }
 
     /**
@@ -132,13 +131,12 @@ public class DefaultDBWriter implements DBWriter {
      * @param rowInput the {@link RowInput} object
      * @param rowCount the row count
      * @param columns only where columns, or set and where columns combined
-     * @param converterFactories the converter factories
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return a new {@link FillProperties} object
      */
     protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount, final String[] columns,
-        final KNIME2DBTypeConverterFactory[] converterFactories) {
-        return new FillProperties(m_attributeValues, rowInput, rowCount, Optional.ofNullable(columns),
-            Optional.ofNullable(converterFactories));
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+        return new FillProperties(m_attributeValues, rowInput, rowCount, columns, dataTypeMappingConfiguration);
     }
 
     @Override
@@ -155,7 +153,7 @@ public class DefaultDBWriter implements DBWriter {
             final String[] columns = params.setColumns();
 
             final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
-                columns, params.getConverterFactories());
+                columns, params.getDataTypeMappingConfiguration());
 
             final SQLQuery insertStmt = m_dialect.dataManipulation().createInsertStatement(table, columns);
             final ExecutionData executionData =
@@ -183,9 +181,8 @@ public class DefaultDBWriter implements DBWriter {
             final String[] setColumns = params.setColumns();
             final String[] whereColumns = params.whereColumns();
             final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-            final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
-            final FillProperties fillProperties =
-                getFillProperties(inputData.getRowInput(), inputData.getRowCount(), columns, converters);
+            final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
+                columns, params.getDataTypeMappingConfiguration());
 
             final SQLQuery stmtUpdate =
                 m_dialect.dataManipulation().createUpdateStatement(table, setColumns, whereColumns);
@@ -214,9 +211,8 @@ public class DefaultDBWriter implements DBWriter {
             final String[] setColumns = params.setColumns();
             final String[] whereColumns = params.whereColumns();
             final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-            final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
-            final FillProperties fillProperties =
-                getFillProperties(inputData.getRowInput(), inputData.getRowCount(), columns, converters);
+            final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
+                columns, params.getDataTypeMappingConfiguration());
 
             final DBSQLDialect.DataManipulationLanguage dmlDialect = m_dialect.dataManipulation();
 
@@ -248,9 +244,8 @@ public class DefaultDBWriter implements DBWriter {
             final int batchSize = uiParameters.getBatchSize();
 
             final String[] whereColumns = params.whereColumns();
-            final KNIME2DBTypeConverterFactory[] converters = params.getConverterFactories();
-            final FillProperties fillProperties =
-                getFillProperties(inputData.getRowInput(), inputData.getRowCount(), whereColumns, converters);
+            final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
+                whereColumns, params.getDataTypeMappingConfiguration());
 
             final SQLQuery deleteStmt = m_dialect.dataManipulation().createDeleteStatement(table, whereColumns);
             final ExecutionData executionData =

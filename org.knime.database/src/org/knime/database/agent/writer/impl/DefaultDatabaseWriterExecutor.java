@@ -30,6 +30,9 @@ import java.util.concurrent.ExecutionException;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
+import org.knime.core.data.convert.map.ConsumptionPath;
+import org.knime.core.data.convert.map.MappingException;
+import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
@@ -37,7 +40,9 @@ import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.impl.dml.DefaultDMLResult;
-import org.knime.database.datatype.converter.KNIME2DBTypeConverter;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBParameter;
+import org.knime.database.util.DataRows;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
 
 /**
@@ -117,43 +122,53 @@ public class DefaultDatabaseWriterExecutor {
         long count = 0;
 
         DataRow row;
-        try (PreparedStatement ps = executionData.createPreparedStatementFromStatement();
-                PreparedStatement psMergeInsert = executionData.isMultiStepMerge()
-                    ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
+        try (DBDestination ps = new DBDestination(executionData.createPreparedStatementFromStatement());
+                DBDestination psMergeInsert = executionData.isMultiStepMerge()
+                    ? new DBDestination(executionData.createInsertPreparedStatementFromInsertForMergeStatement())
+                    : null) {
+            try {
+                while ((row = rowInput.poll()) != null) {
+                    try {
 
-            while ((row = rowInput.poll()) != null) {
-                try {
+                        setProgress(rowCount, exec, count);
 
-                    setProgress(rowCount, exec, count);
+                        exec.checkCanceled();
+                        fillValuesToDBDestinationWithMapping(ps, row, fillProperties);
+                        int result = ps.getPreparedStatment().executeUpdate();
 
-                    exec.checkCanceled();
-                    fillValuesToPreparedStatementWithMapping(ps, row, fillProperties);
-                    int result = ps.executeUpdate();
+                        count++;
 
-                    count++;
+                        if (executionData.isMultiStepMerge() && result == 0 && psMergeInsert != null) {
+                            fillValuesToDBDestinationWithMapping(psMergeInsert, row, fillProperties);
+                            result = psMergeInsert.getPreparedStatment().executeUpdate();
+                        }
 
-                    if (executionData.isMultiStepMerge() && result == 0 && psMergeInsert != null) {
-                        fillValuesToPreparedStatementWithMapping(psMergeInsert, row, fillProperties);
-                        result = psMergeInsert.executeUpdate();
+                        dmlStatusSender.sendStatusToListeners(row, result);
+                        if (executionData.getAttributeValues()
+                            .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR)) {
+                            commitIfNotFailOnError(executionData);
+                        }
+                    } catch (CanceledExecutionException e) {
+                        rollBackOrCommitBasedOnFailOnError(executionData);
+                        throw e;
+                    } catch (SQLException e) {
+                        dmlStatusSender.sendStatusToListeners(row, 0, e);
+                        final String errorMsg =
+                            "Error while adding row #(" + row.getKey() + "), reason: " + e.getMessage();
+                        handleErrors(executionData, e, errorMsg, dmlResult);
                     }
-
-                    dmlStatusSender.sendStatusToListeners(row, result);
-                    if (executionData.getAttributeValues()
-                        .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR)) {
-                        commitIfNotFailOnError(executionData);
-                    }
-                } catch (CanceledExecutionException e) {
-                    rollBackOrCommitBasedOnFailOnError(executionData);
-                    throw e;
-                } catch (SQLException e) {
-                    dmlStatusSender.sendStatusToListeners(row, 0, e);
-                    final String errorMsg = "Error while adding row #(" + row.getKey() + "), reason: " + e.getMessage();
-                    handleErrors(executionData, e, errorMsg, dmlResult);
                 }
+            } catch (final MappingException mappingException) {
+                final Throwable cause = mappingException.getCause();
+                throw cause == null ? mappingException : cause;
             }
-        } catch (InterruptedException e) {
+        } catch (Error | RuntimeException | CanceledExecutionException | ExecutionException | SQLException error) {
+            throw error;
+        } catch (final InterruptedException e) {
             rollBackOrCommitBasedOnFailOnError(executionData);
             throw new ExecutionException(e);
+        } catch (final Throwable throwable) {
+            throw new RuntimeException(throwable);
         }
         return dmlResult;
     }
@@ -192,55 +207,63 @@ public class DefaultDatabaseWriterExecutor {
         DataRow row;
         final List<DataRow> cachedDataRows = new ArrayList<>();
         int count = 0;
-        try (PreparedStatement ps = executionData.createPreparedStatementFromStatement();
-                PreparedStatement psMergeInsert = executionData.isMultiStepMerge()
-                    ? executionData.createInsertPreparedStatementFromInsertForMergeStatement() : null) {
+        try (DBDestination ps = new DBDestination(executionData.createPreparedStatementFromStatement());
+                DBDestination psMergeInsert = executionData.isMultiStepMerge()
+                    ? new DBDestination(executionData.createInsertPreparedStatementFromInsertForMergeStatement())
+                    : null) {
+            try {
+                final BatchStatements batchStatements = new BatchStatements(ps, psMergeInsert);
 
-            final BatchStatements batchStatements = new BatchStatements(ps, psMergeInsert);
+                while ((row = rowInput.poll()) != null) {
+                    try {
+                        exec.checkCanceled();
+                        fillValuesToDBDestinationWithMapping(ps, row, fillProperties);
+                        cachedDataRows.add(row);
+                        ps.getPreparedStatment().addBatch();
+                        count++;
 
-            while ((row = rowInput.poll()) != null) {
-                try {
-                    exec.checkCanceled();
-                    fillValuesToPreparedStatementWithMapping(ps, row, fillProperties);
-                    cachedDataRows.add(row);
-                    ps.addBatch();
-                    count++;
+                        if (batchSize == count) {
+                            try {
 
-                    if (batchSize == count) {
-                        try {
+                                setBatchProgress(exec, rowCount, batchCount, currentBatch);
+                                executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows,
+                                    dmlStatusSender);
+                                currentBatch++;
 
-                            setBatchProgress(exec, rowCount, batchCount, currentBatch);
-                            executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows,
-                                dmlStatusSender);
-                            currentBatch++;
-
-                            if (executionData.getAttributeValues()
-                                .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR)) {
-                                commitIfNotFailOnError(executionData);
+                                if (executionData.getAttributeValues()
+                                    .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR)) {
+                                    commitIfNotFailOnError(executionData);
+                                }
+                            } finally {
+                                ps.getPreparedStatment().clearBatch();
+                                cachedDataRows.clear();
+                                count = 0;
                             }
-                        } finally {
-                            ps.clearBatch();
-                            cachedDataRows.clear();
-                            count = 0;
                         }
+                    } catch (CanceledExecutionException e) {
+                        rollBackOrCommitBasedOnFailOnError(executionData);
+                        throw e;
+                    } catch (SQLException e) {
+                        final String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize())
+                            + " - #" + count + ", reason: " + e.getMessage();
+                        handleErrors(executionData, e, errorMsg, dmlResult);
                     }
-                } catch (CanceledExecutionException e) {
-                    rollBackOrCommitBasedOnFailOnError(executionData);
-                    throw e;
-                } catch (SQLException e) {
-                    final String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize())
-                        + " - #" + count + ", reason: " + e.getMessage();
-                    handleErrors(executionData, e, errorMsg, dmlResult);
                 }
+
+                setBatchProgress(exec, rowCount, batchCount, currentBatch);
+                executeLeftOverRows(executionData, batchStatements, fillProperties, cachedDataRows, dmlStatusSender,
+                    dmlResult);
+            } catch (final MappingException mappingException) {
+                final Throwable cause = mappingException.getCause();
+                throw cause == null ? mappingException : cause;
             }
-
-            setBatchProgress(exec, rowCount, batchCount, currentBatch);
-            executeLeftOverRows(executionData, batchStatements, fillProperties, cachedDataRows, dmlStatusSender,
-                dmlResult);
-
-        } catch (InterruptedException e) {
+        } catch (Error | RuntimeException | CanceledExecutionException | ExecutionException | SQLException error) {
+            throw error;
+        } catch (final InterruptedException e) {
             rollBackOrCommitBasedOnFailOnError(executionData);
             throw new ExecutionException(e);
+        } catch (final Throwable throwable) {
+            throw new RuntimeException(throwable);
         }
         return dmlResult;
     }
@@ -271,20 +294,21 @@ public class DefaultDatabaseWriterExecutor {
      * @param fillProperties the properties of prepared statement filling
      * @param cachedDataRows the rows to execute in batch mode
      * @param dmlStatusSender the status and warning sender
-     * @throws SQLException if a database throws an exception
+     * @throws Exception if an error occurs
      */
+    @SuppressWarnings("resource")
     protected void executeBatchAndSendStatuses(final BatchStatements batchStatements,
         final FillProperties fillProperties, final List<DataRow> cachedDataRows,
-        final DefaultDMLStatusSender dmlStatusSender) throws SQLException {
+        final DefaultDMLStatusSender dmlStatusSender) throws Exception {
 
         int[] results = null;
-        final PreparedStatement ps = batchStatements.getPreparedStatement();
+        final DBDestination ps = batchStatements.getPreparedStatement();
         try {
-            results = ps.executeBatch();
+            results = ps.getPreparedStatment().executeBatch();
 
             if (batchStatements.isMultiStepMerge()) {
-                final PreparedStatement psInsert = batchStatements.getInsertForMergePreparedStatement();
-                results = executeInsertForNonUpdatedRows(psInsert, fillProperties, cachedDataRows, results);
+                final DBDestination destInsert = batchStatements.getInsertForMergePreparedStatement();
+                results = executeInsertForNonUpdatedRows(destInsert, fillProperties, cachedDataRows, results);
             }
 
             dmlStatusSender.sendStatusesToListeners(cachedDataRows, results, null);
@@ -301,16 +325,15 @@ public class DefaultDatabaseWriterExecutor {
     /**
      * Inserts rows that hadn't been updated while batch execution in merge mode.
      *
-     * @param psInsert the {@link PreparedStatement} for merge insert
+     * @param dest the {@link PreparedStatement} for merge insert
      * @param fillProperties the properties of prepared statement filling
      * @param cachedDataRows the rows that was executed in batch mode
      * @param results the result array before database execution
      * @return the result array after database execution
-     * @throws SQLException if a database throws an exception
+     * @throws Exception if an error occurs
      */
-    protected int[] executeInsertForNonUpdatedRows(final PreparedStatement psInsert,
-        final FillProperties fillProperties, final List<DataRow> cachedDataRows, final int[] results)
-        throws SQLException {
+    protected int[] executeInsertForNonUpdatedRows(final DBDestination dest, final FillProperties fillProperties,
+        final List<DataRow> cachedDataRows, final int[] results) throws Exception {
 
         final Set<DataCellGroup> alreadyInsertedRowsInThisBatch = new HashSet<>();
         for (int i = 0; i < results.length; i++) {
@@ -318,8 +341,8 @@ public class DefaultDatabaseWriterExecutor {
                 final DataCellGroup currentRowDataCellGroup =
                     getDataCellGroupFromWhereAndSetColumns(fillProperties, cachedDataRows, i);
                 if (alreadyInsertedRowsInThisBatch.add(currentRowDataCellGroup)) {
-                    fillValuesToPreparedStatementWithMapping(psInsert, cachedDataRows.get(i), fillProperties);
-                    results[i] = psInsert.executeUpdate();
+                    fillValuesToDBDestinationWithMapping(dest, cachedDataRows.get(i), fillProperties);
+                    results[i] = dest.getPreparedStatment().executeUpdate();
                 }
             }
         }
@@ -329,7 +352,7 @@ public class DefaultDatabaseWriterExecutor {
     private static DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final int currentRowIdx) {
 
-        final int dataLenght = fillProperties.getColumnMapping().length;
+        final int dataLenght = fillProperties.getCellIndices().length;
         final DataCell[] dataCells = new DataCell[dataLenght];
         for (int j = 0; j < dataLenght; j++) {
             dataCells[j] = cachedDataRows.get(currentRowIdx).getCell(j);
@@ -360,31 +383,29 @@ public class DefaultDatabaseWriterExecutor {
             if (count != 0) {
                 executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows, dmlStatusSender);
             }
-        } catch (SQLException sqlException) {
+        } catch (CanceledExecutionException | SQLException exception) {
+            throw exception;
+        } catch (final Exception exception) {
             final String errorMsg = "Error while adding rows #" + (count - executionData.getBatchSize()) + " - #"
-                + count + ", reason: " + sqlException.getMessage();
-            handleErrors(executionData, sqlException, errorMsg, dmlResult);
+                + count + ", reason: " + exception.getMessage();
+            handleErrors(executionData, exception, errorMsg, dmlResult);
         }
     }
 
     /**
      * Fills {@link PreparedStatement} based on fillProperties from row.
      *
-     * @param ps the preparedStatement to fill
+     * @param dest the {@link DBDestination} to fill
      * @param row the {@link DataRow} that contains the data
      * @param fillProperties the fillProperties with converters
-     * @throws SQLException if a database throws an exception
+     * @throws Exception if an error occurs
      */
-    protected void fillValuesToPreparedStatementWithMapping(final PreparedStatement ps, final DataRow row,
-        final FillProperties fillProperties) throws SQLException {
-
-        final int[] columnMaping = fillProperties.getColumnMapping();
-        final KNIME2DBTypeConverter[] knime2DBTypeConverters = fillProperties.getKnime2DBConverters();
-
-        for (int i = 0; i < columnMaping.length; i++) {
-            final DataCell cell = row.getCell(columnMaping[i]);
-            knime2DBTypeConverters[i].writeValue(ps, i + 1, cell);
-        }
+    protected void fillValuesToDBDestinationWithMapping(final DBDestination dest, final DataRow row,
+        final FillProperties fillProperties) throws Exception {
+        final ConsumptionPath[] consumptionPaths = fillProperties.getConsumptionPaths();
+        final DBParameter[] dataTypeMappingParameters = fillProperties.getDataTypeMappingParameters();
+        MappingFramework.map(DataRows.transform(row, fillProperties.getCellIndices()), dest, consumptionPaths,
+            dataTypeMappingParameters);
     }
 
     /**
@@ -422,12 +443,12 @@ public class DefaultDatabaseWriterExecutor {
      * Handles errors based on FailOnError state.
      *
      * @param executionData the properties of execution
-     * @param exception the SQLException that threw
+     * @param exception the {@link Exception} that threw
      * @param errorMsg the error message to log and add to result
      * @param dmlResult the result of execution, add the warnings to it
      * @throws SQLException if a database throws an exception
      */
-    protected void handleErrors(final ExecutionData executionData, final SQLException exception, final String errorMsg,
+    protected void handleErrors(final ExecutionData executionData, final Exception exception, final String errorMsg,
         final DefaultDMLResult dmlResult) throws SQLException {
 
         showAndStoreWarning(errorMsg, dmlResult);
@@ -450,9 +471,9 @@ public class DefaultDatabaseWriterExecutor {
      */
     private static class BatchStatements {
 
-        private final PreparedStatement m_preparedStatement;
+        private final DBDestination m_preparedStatement;
 
-        private final PreparedStatement m_insertMergeStatement;
+        private final DBDestination m_insertMergeStatement;
 
         /**
          * Constructor for class BatchStatements.
@@ -460,7 +481,7 @@ public class DefaultDatabaseWriterExecutor {
          * @param preparedStatement
          * @param insertMergeStatement
          */
-        BatchStatements(final PreparedStatement preparedStatement, final PreparedStatement insertMergeStatement) {
+        BatchStatements(final DBDestination preparedStatement, final DBDestination insertMergeStatement) {
             m_preparedStatement = preparedStatement;
             m_insertMergeStatement = insertMergeStatement;
         }
@@ -470,7 +491,7 @@ public class DefaultDatabaseWriterExecutor {
          *
          * @return the {@link PreparedStatement} object
          */
-        public PreparedStatement getPreparedStatement() {
+        public DBDestination getPreparedStatement() {
             return m_preparedStatement;
         }
 
@@ -479,7 +500,7 @@ public class DefaultDatabaseWriterExecutor {
          *
          * @return the {@link PreparedStatement} object
          */
-        public PreparedStatement getInsertForMergePreparedStatement() {
+        public DBDestination getInsertForMergePreparedStatement() {
             return m_insertMergeStatement;
         }
 

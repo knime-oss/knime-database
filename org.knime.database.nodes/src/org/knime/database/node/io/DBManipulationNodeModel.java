@@ -51,11 +51,11 @@ package org.knime.database.node.io;
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataColumnSpecCreator;
@@ -94,12 +94,10 @@ import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.WriterParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.util.ConverterUIHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
@@ -131,12 +129,13 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
      * @param inputData the {@link InputData} object
      * @param setColumns the UI selected set columns
      * @param whereColumns the UI selected where columns
-     * @param converters the selected {@link KNIME2DBTypeConverterFactory}s from UI
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @param statusListener the instance of {@link DMLStatusListener} to handle result of database manipulation
      * @return the created {@link WriterParameters} to work with {@link DBWriter}
      */
     protected abstract P createParameters(UIParameters uiParameters, InputData inputData, String[] setColumns,
-        String[] whereColumns, KNIME2DBTypeConverterFactory[] converters, DMLStatusListener statusListener);
+        String[] whereColumns, DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
+        DMLStatusListener statusListener);
 
     /**
      * Executes {@link DBWriter} with the specific method.
@@ -365,15 +364,14 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
                     ? m_config.getWhereColumns().applyTo(inSpec).getIncludes() : new String[0];
                 final String[] includedSetColumns = m_config.isSetColumnsAllowed()
                     ? m_config.getSetColumns().applyTo(inSpec).getIncludes() : new String[0];
-                final String[] columns = ArrayUtils.addAll(includedSetColumns, includedWhereColumns);
 
-                final KNIME2DBTypeConverterFactory[] converters = ConverterUIHelper.getConvertersForColumns(
-                    m_config.getTypeConverter(), DefaultDBTypeConverterRegistry.getInstance(), columns);
+                final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                    m_config.getInputTypeMapping().getDataTypeMappingConfiguration();
 
                 final DMLStatusListener statusListener = new StreamingDMLStatusListener(dataOutput, isShowStatus());
 
                 final P params = createParameters(uiParameters, inputData, includedSetColumns, includedWhereColumns,
-                    converters, statusListener);
+                    dataTypeMappingConfiguration, statusListener);
 
                 final DMLResult result = executeWriter(session.getAgent(DBWriter.class), params, table, exec);
 

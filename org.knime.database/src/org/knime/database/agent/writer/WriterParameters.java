@@ -48,12 +48,14 @@
  */
 package org.knime.database.agent.writer;
 
+import java.sql.SQLType;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Main container for all information to write and manipulate data in a DB.
@@ -68,21 +70,23 @@ public class WriterParameters {
 
     private final List<DMLStatusListener> m_listeners;
 
-    private final KNIME2DBTypeConverterFactory[] m_converterFactories;
+    private final DataTypeMappingConfiguration<SQLType> m_dataTypeMappingConfiguration;
 
     /**
      * Constructs a {@link WriterParameters} object.
      *
      * @param uiParameters the {@link UIParameters} object
      * @param inputData the {@link InputData} object
-     * @param converterFactories the converter factories
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
     public WriterParameters(final UIParameters uiParameters, final InputData inputData,
-        final KNIME2DBTypeConverterFactory[] converterFactories, final DMLStatusListener... listeners) {
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
+        final DMLStatusListener... listeners) {
         m_uiParameters = uiParameters;
         m_inputData = inputData;
-        m_converterFactories = converterFactories;
+        m_dataTypeMappingConfiguration =
+            Objects.requireNonNull(dataTypeMappingConfiguration, "dataTypeMappingConfiguration");
         m_listeners = Arrays.asList(listeners);
     }
 
@@ -114,12 +118,12 @@ public class WriterParameters {
     }
 
     /**
-     * Gets the converter factories.
+     * Gets the configuration that contains the data type mapping rules.
      *
-     * @return the array of {@link KNIME2DBTypeConverterFactory}
+     * @return the configuration that contains the data type mapping rules.
      */
-    public KNIME2DBTypeConverterFactory[] getConverterFactories() {
-        return m_converterFactories;
+    public DataTypeMappingConfiguration<SQLType> getDataTypeMappingConfiguration() {
+        return m_dataTypeMappingConfiguration;
     }
 
 }

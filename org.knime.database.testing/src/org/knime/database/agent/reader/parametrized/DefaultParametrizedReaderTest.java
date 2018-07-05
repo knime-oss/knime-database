@@ -31,6 +31,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -47,6 +48,8 @@ import org.knime.core.node.streamable.RowOutput;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedReader;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
@@ -134,10 +137,14 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
+            final DBTypeMappingRegistry typeMappingRegistry = DBTypeMappingRegistry.getInstance();
+
             final SQLQuery query = createQueryForTest(session);
 
             // when
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+                typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration(),
+                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration(), query);
 
             // then
             final DataTableSpec dataTableSpec = outputConfig.getOutputDataSpec();
@@ -169,10 +176,14 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
+            final DBTypeMappingRegistry typeMappingRegistry = DBTypeMappingRegistry.getInstance();
+
             final SQLQuery query = createQueryForTest(session);
 
             // when
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+                typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration(),
+                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration(), query);
 
             // then
             final DataTableSpec dataTableSpec = outputConfig.getOutputDataSpec();
@@ -205,10 +216,14 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
+            final DBTypeMappingRegistry typeMappingRegistry = DBTypeMappingRegistry.getInstance();
+
             final SQLQuery query = createQueryForTest(session);
 
             // when
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+                typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration(),
+                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration(), query);
 
             // then
             final DataTableSpec dataTableSpec = outputConfig.getOutputDataSpec();
@@ -243,18 +258,25 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
+            final DBTypeMappingRegistry typeMappingRegistry = DBTypeMappingRegistry.getInstance();
+            final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
+            final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+
             final SQLQuery query = createQueryForTest(session);
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+                inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
-                errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+                outputConfig, dataOutput, errorOutput);
 
             // then
             final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
@@ -291,18 +313,25 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
+            final DBTypeMappingRegistry typeMappingRegistry = DBTypeMappingRegistry.getInstance();
+            final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
+            final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+
             final SQLQuery query = createQueryForTest(session);
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+                inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
-                errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+                outputConfig, dataOutput, errorOutput);
 
             // then
             final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
@@ -340,18 +369,25 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
+            final DBTypeMappingRegistry typeMappingRegistry = DBTypeMappingRegistry.getInstance();
+            final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
+            final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+
             final SQLQuery query = createQueryForTest(session);
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+                inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
-                errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+                outputConfig, dataOutput, errorOutput);
 
             // then
             final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
@@ -391,18 +427,25 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
+            final DBTypeMappingRegistry typeMappingRegistry = DBTypeMappingRegistry.getInstance();
+            final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
+            final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+
             final SQLQuery query = createQueryForTest(session);
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+                inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
-                errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+                outputConfig, dataOutput, errorOutput);
 
             // then
             final ArgumentCaptor<DataRow> outputCapture = ArgumentCaptor.forClass(DataRow.class);
@@ -451,18 +494,25 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
+            final DBTypeMappingRegistry typeMappingRegistry = DBTypeMappingRegistry.getInstance();
+            final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
+            final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+
             final SQLQuery query = createQueryForTest(session);
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+                inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
-                errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+                outputConfig, dataOutput, errorOutput);
         }
     }
 
@@ -495,19 +545,26 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
+            final DBTypeMappingRegistry typeMappingRegistry = DBTypeMappingRegistry.getInstance();
+            final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
+            final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
+                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+
             final SQLQuery query = createQueryForTest(session);
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
 
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig, query);
+            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+                inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, dataInput, outputConfig, dataOutput,
-                errorOutput);
+            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+                outputConfig, dataOutput, errorOutput);
 
             // then
             final ArgumentCaptor<DataRow> errorCapture = ArgumentCaptor.forClass(DataRow.class);

@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,65 +44,58 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 13, 2017 (Viktor_Buria): created
+ *   Jun 02, 2018 (Tobias): created
  */
-package org.knime.database.node.io.reader;
+package org.knime.database.datatype.mapping;
 
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.node.component.typeconverter.sqltype.SettingsModelSQLToDataTypeConverter;
+import java.io.Closeable;
+import java.io.IOException;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLType;
+import java.util.Objects;
+
+import org.knime.core.data.convert.map.Source;
 
 /**
- * Configuration for the {@code database reader} node.
  *
- * @author Viktor Buria
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class DBReaderConfig {
+public class DBSource implements Source<SQLType>, Closeable {
 
-    private final SettingsModelSQLToDataTypeConverter m_typeConverterModel =
-        new SettingsModelSQLToDataTypeConverter("DBReaderRowElements");
+    private ResultSet m_rs;
 
     /**
-     * Gets the settings model for type converter.
+     * @param rs the {@link ResultSet} to read from the db
      *
-     * @return the {@link SettingsModelSQLToDataTypeConverter} for type converter
      */
-    public SettingsModelSQLToDataTypeConverter getTypeConverterModel() {
-        return m_typeConverterModel;
+    public DBSource(final ResultSet rs) {
+        m_rs = Objects.requireNonNull(rs, "rs must not be null");
     }
 
     /**
-     * Adds model specific settings to the {@code NodeSettingsWO}.
-     *
-     * @param settings the {@link NodeSettingsWO} write only interface to persist Node settings
+     * @return the {@link ResultSet} to read from the db
      */
-    public void saveSettingsTo(final NodeSettingsWO settings) {
-        m_typeConverterModel.saveSettingsTo(settings);
+    public ResultSet getResultSet() {
+        return m_rs;
     }
 
     /**
-     * Loads model specific settings from the {@code NodeSettingsRO}.
+     * Moves the cursor forward one row from its current position.
      *
-     * @param settings the {@link NodeSettingsRO} read only interface to access Node settings
-     * @throws InvalidSettingsException if settings are invalid
+     * @return {@code true} if the current row is valid.
+     * @throws SQLException if a database error occurs.
      */
-    public void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_typeConverterModel.loadSettingsFrom(settings);
+    public boolean next() throws SQLException {
+        return m_rs.next();
     }
 
-    /**
-     * Loads dialog specific settings from the {@code NodeSettingsRO}.
-     *
-     * @param settings the {@link NodeSettingsRO} read only interface to access Node settings
-     * @param specs the input port specifications
-     * @throws NotConfigurableException if configuration cannot be loaded or processed
-     */
-    public void loadSettingsForDialog(final NodeSettingsRO settings, final PortObjectSpec[] specs)
-        throws NotConfigurableException {
-        m_typeConverterModel.loadSettingsForDialog(settings, specs);
+    @Override
+    public void close() throws IOException {
+        try {
+            m_rs.close();
+        } catch (SQLException e) {
+            throw new IOException(e);
+        }
     }
-
 }

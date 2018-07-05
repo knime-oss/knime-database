@@ -47,8 +47,8 @@ package org.knime.database.node.manipulation.pivot;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -62,7 +62,6 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.MissingCell;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -76,20 +75,18 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
-import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.InvalidAggregationFunction;
-import org.knime.database.model.DBColumn;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
@@ -116,6 +113,9 @@ final class DBPivotNodeModel extends DBNodeModel {
     static final String CFG_AGGREGATION_FUNCTIONS = "manualAggregationFunctions";
 
     private final DBPivotConfig m_config = new DBPivotConfig();
+
+    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
+        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
     private final List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use = new LinkedList<>();
 
@@ -223,7 +223,8 @@ final class DBPivotNodeModel extends DBNodeModel {
             handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
             final SQLQuery newQuery = createQuery(session, data, exec);
             handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
-            final DBDataObject newData = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
+            final DBDataObject newData = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
+                m_outputTypeMappingModel.getDataTypeMappingConfiguration());
             return new DBDataPortObjectSpec(session.getID(), newData);
         } catch (SQLException | IOException e) {
             throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
@@ -259,7 +260,6 @@ final class DBPivotNodeModel extends DBNodeModel {
         final ExecutionMonitor exec) throws CanceledExecutionException, SQLException, IOException {
 
         final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
-        final DBTableSpec dbTableSpec = data.getDBTableSpec();
         final SQLQuery sqlQuery = data.getQuery();
         final DBReader dbReader = session.getAgent(DBReader.class);
 
@@ -275,15 +275,9 @@ final class DBPivotNodeModel extends DBNodeModel {
 
             final SQLQuery valueQuery = dmlDialect.createDistinctSelectFromQuery(sqlQuery, pivotColumn);
 
-            final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-
-            final DB2KNIMETypeConverterFactory db2KnimeConverter = Arrays.stream(dbTableSpec.getColumns())
-                .filter(c -> pivotColumn.equals(c.getName())).map(DBColumn::getColumnType)
-                .map(typeConverterRegistry::getDB2KnimeDefaultConverter).findFirst().get();
-
+            final Set<Object> values = readDistinctValuesFromDatabase(exec, dbReader, valueQuery,
+                m_outputTypeMappingModel.getDataTypeMappingConfiguration());
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
-
-            final Set<Object> values = readDistinctValuesFromDatabase(exec, dbReader, valueQuery, db2KnimeConverter);
             pivotElements.put(columnSpec, values);
 
             counter++;
@@ -292,7 +286,7 @@ final class DBPivotNodeModel extends DBNodeModel {
     }
 
     private Set<Object> readDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
-        final SQLQuery valueQuery, final DB2KNIMETypeConverterFactory db2KnimeConverter)
+        final SQLQuery valueQuery, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, IOException, SQLException {
 
         final ReaderFunction<Set<Object>> function = rowOutput -> {
@@ -307,7 +301,7 @@ final class DBPivotNodeModel extends DBNodeModel {
             return values;
         };
 
-        return dbReader.readTable(function, exec, valueQuery, new BinaryObjectCellFactory(), db2KnimeConverter);
+        return dbReader.readTable(function, exec, valueQuery, dataTypeMappingConfiguration);
     }
 
     private List<Pair<String, DBAggregationFunction>> getAggregationValues(final ExecutionMonitor exec)
@@ -329,17 +323,20 @@ final class DBPivotNodeModel extends DBNodeModel {
             m_settings.copyTo(settings);
         } else {
             m_config.saveSettingsTo(settings);
+            m_outputTypeMappingModel.saveSettingsTo(settings);
         }
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
+        m_outputTypeMappingModel.validateSettings(settings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.loadValidatedSettingsFrom(settings);
+        m_outputTypeMappingModel.loadSettingsFrom(settings);
         m_settings = new NodeSettings("copy");
         settings.copyTo(m_settings);
     }

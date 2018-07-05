@@ -20,10 +20,10 @@ package org.knime.database.node.io.merge;
 
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_NAME;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE_CONVERT_ID;
+
+import java.sql.SQLType;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -38,6 +38,9 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
+import org.knime.database.node.datatype.mapping.SettingsModelDataTypeMapping;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
@@ -49,7 +52,7 @@ import org.knime.database.port.DBSessionPortObjectSpec;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc"})
+@SuppressWarnings("javadoc")
 public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
 
     @Rule
@@ -67,7 +70,6 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
         return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
     }
 
-    @SuppressWarnings("boxing")
     @Test
     public void canConfigureNode() throws Throwable {
         // given
@@ -86,27 +88,14 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
 
         setUpBasicData(settings);
 
-        // Type Converter table...
-        final Config elements = settings.addConfig("converterElements");
-
-        // USERID
-        final Config row0 = elements.addConfig("row_0");
-        row0.addString(KEY_NAME, "USERID");
-        IntCell.TYPE.save(row0.addConfig(KEY_TYPE));
-        row0.addString(KEY_TYPE_CONVERT_ID, "intConverter");
-
-        // USERNAME
-        final Config row1 = elements.addConfig("row_1");
-        row1.addString(KEY_NAME, "USERNAME");
-        StringCell.TYPE.save(row1.addConfig(KEY_TYPE));
-        row1.addString(KEY_TYPE_CONVERT_ID, "stringConverter");
-
-        SettingsHelper.addConfigForColumnSelection(settings, "whereColumns", new String[]{"USERID"}, new String[]{"USERNAME"});
-        SettingsHelper.addConfigForColumnSelection(settings, "setColumns", new String[]{"USERNAME"}, new String[]{"USERID"});
+        SettingsHelper.addConfigForColumnSelection(settings, "whereColumns", new String[]{"USERID"},
+            new String[]{"USERNAME"});
+        SettingsHelper.addConfigForColumnSelection(settings, "setColumns", new String[]{"USERNAME"},
+            new String[]{"USERID"});
 
         //when
-        final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
+        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings,
+            new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));
@@ -121,6 +110,10 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
         settings.addInt("batchSize", 3);
         settings.addBoolean("failOnError", true);
         settings.addBoolean("showStatus", true);
+        final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
+            new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        assertThat(typeMappingSettingsModel.getDataTypeMappingConfiguration(), notNullValue());
+        typeMappingSettingsModel.saveSettingsTo(settings);
     }
 
     @Test
@@ -132,11 +125,13 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (2, 'Anna')");
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
+        final PortObject[] portObjects =
+            executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
 
         // then
         assertThat(portObjects, arrayWithSize(2));
-        final Object[][] dbResult = DBHelper.executeQuery("SELECT USERID, USERNAME FROM PUBLIC.USER_TABLE order by USERID");
+        final Object[][] dbResult =
+            DBHelper.executeQuery("SELECT USERID, USERNAME FROM PUBLIC.USER_TABLE order by USERID");
         assertThat(dbResult, arrayWithSize(3));
         assertThat(dbResult[0][1], equalTo("John1"));
         assertThat(dbResult[1][1], equalTo("Anna1"));
@@ -144,8 +139,9 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
     }
 
     private BufferedDataTable getBufferedDataTable() {
-        return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), getContext()).withRow(new IntCell(1), new StringCell("John1"))
-            .withRow(new IntCell(2), new StringCell("Anna1")).withRow(new IntCell(3), new StringCell("Lily1")).build();
+        return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), getContext())
+            .withRow(new IntCell(1), new StringCell("John1")).withRow(new IntCell(2), new StringCell("Anna1"))
+            .withRow(new IntCell(3), new StringCell("Lily1")).build();
     }
 
 }

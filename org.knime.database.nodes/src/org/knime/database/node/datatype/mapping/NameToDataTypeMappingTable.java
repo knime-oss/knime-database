@@ -53,18 +53,21 @@ import javax.swing.table.TableColumn;
 /**
  * Table for displaying and editing name-to-data-type mappings.
  *
+ * @param <X> the type whose instances describe the external data types.
  * @author Noemi Balassa
  */
-public class NameToDataTypeMappingTable extends DataTypeToTypeMappingTable {
+public class NameToDataTypeMappingTable<X> extends DataTypeToTypeMappingTable<X> {
     private static final long serialVersionUID = -1246222115312653637L;
 
     private static final int COLUMN_WIDTH_REGEX = 45;
 
     /**
      * Constructs a {@link NameToDataTypeMappingTable}.
+     *
+     * @param dataModel the tabular data model of the table.
      */
-    public NameToDataTypeMappingTable() {
-        super(new NameToDataTypeMappingTableModel());
+    public NameToDataTypeMappingTable(@SuppressWarnings("hiding") final DataTypeMappingTableModel<X> dataModel) {
+        super(dataModel);
         final int regexColumnIndex = ((NameToDataTypeMappingTableModel)getModel()).getRegexColumnIndex();
         if (regexColumnIndex > -1) {
             final TableColumn column = getColumnModel().getColumn(regexColumnIndex);

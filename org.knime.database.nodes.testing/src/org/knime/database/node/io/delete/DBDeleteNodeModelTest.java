@@ -20,10 +20,10 @@ package org.knime.database.node.io.delete;
 
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_NAME;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE;
-import static org.knime.database.node.component.typeconverter.SettingsModelTypeConverter.KEY_TYPE_CONVERT_ID;
+
+import java.sql.SQLType;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -38,6 +38,9 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
+import org.knime.database.node.datatype.mapping.SettingsModelDataTypeMapping;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
@@ -120,14 +123,16 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         openConfigureDialog(settings);
 
         setUpBasicData(settings);
-        SettingsHelper.addConfigForColumnSelection(settings, "whereColumns", new String[]{}, new String[]{"USERID", "USERNAME"});
+        SettingsHelper.addConfigForColumnSelection(settings, "whereColumns", new String[]{},
+            new String[]{"USERID", "USERNAME"});
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
         m_thrown.expectMessage("No WHERE column selected!");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
+        closeConfiureDialog(settings,
+            new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
     }
 
     private void setUpBasicData(final NodeSettings settings) {
@@ -138,6 +143,10 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         settings.addInt("batchSize", 3);
         settings.addBoolean("failOnError", true);
         settings.addBoolean("showStatus", true);
+        final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
+            new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        assertThat(typeMappingSettingsModel.getDataTypeMappingConfiguration(), notNullValue());
+        typeMappingSettingsModel.saveSettingsTo(settings);
     }
 
     private DataTableSpec getDataTableSpec() {
@@ -163,26 +172,12 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
 
         setUpBasicData(settings);
 
-        SettingsHelper.addConfigForColumnSelection(settings, "whereColumns", new String[]{"USERID", "USERNAME"}, new String[0]);
-
-        // Type Converter table...
-        final Config elements = settings.addConfig("converterElements");
-
-        // USERID
-        final Config row0 = elements.addConfig("row_0");
-        row0.addString(KEY_NAME, "USERID");
-        IntCell.TYPE.save(row0.addConfig(KEY_TYPE));
-        row0.addString(KEY_TYPE_CONVERT_ID, "intConverter");
-
-        // USERNAME
-        final Config row1 = elements.addConfig("row_1");
-        row1.addString(KEY_NAME, "USERNAME");
-        StringCell.TYPE.save(row1.addConfig(KEY_TYPE));
-        row1.addString(KEY_TYPE_CONVERT_ID, "stringConverter");
+        SettingsHelper.addConfigForColumnSelection(settings, "whereColumns", new String[]{"USERID", "USERNAME"},
+            new String[0]);
 
         //when
-        final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
+        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings,
+            new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));
@@ -198,18 +193,20 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (2, 'Anna')");
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
+        final PortObject[] portObjects =
+            executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
 
         // then
         assertThat(portObjects, arrayWithSize(2));
-        final Object[][] dbResult = DBHelper.executeQuery("SELECT USERID, USERNAME FROM PUBLIC.USER_TABLE order by USERID");
+        final Object[][] dbResult =
+            DBHelper.executeQuery("SELECT USERID, USERNAME FROM PUBLIC.USER_TABLE order by USERID");
         assertThat(dbResult, arrayWithSize(0));
 
     }
 
     private BufferedDataTable getBufferedDataTable() {
-        return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), getContext()).withRow(new IntCell(1), new StringCell("John"))
-            .withRow(new IntCell(2), new StringCell("Anna")).build();
+        return DataHelper.bufferedDataTableBuilder(getDataTableSpec(), getContext())
+            .withRow(new IntCell(1), new StringCell("John")).withRow(new IntCell(2), new StringCell("Anna")).build();
     }
 
 }

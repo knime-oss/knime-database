@@ -51,6 +51,7 @@ package org.knime.database.node.io.parameterizedquery;
 import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
@@ -84,7 +85,10 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.parametrized.InputConfig;
 import org.knime.database.agent.reader.parametrized.OutputConfig;
 import org.knime.database.agent.reader.parametrized.ParametrizedReader;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -140,6 +144,12 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
     private final SettingsModelBoolean m_retainAllColumnsModel = createRetainAllColumnsModel();
 
     private final SettingsModelBoolean m_failIfExceptionModel = createFailIfExceptionModel();
+
+    private final SettingsModelDatabaseDataTypeMapping m_inputTypeMappingModel =
+        new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+
+    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
+        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
     private String m_sqlStatement = DEFAULT_SQL_STATEMENT;
 
@@ -222,15 +232,21 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
                 m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
                 m_failIfExceptionModel.getBooleanValue(), paramsSpec, m_dataColumns);
 
+            final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
+                m_inputTypeMappingModel.getDataTypeMappingConfiguration();
+            final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
+                m_outputTypeMappingModel.getDataTypeMappingConfiguration();
+
             final SQLQuery query = parsingResult.getFirst();
 
             final ParametrizedReader reader = session.getAgent(ParametrizedReader.class);
 
             try {
-                m_outputConfig = reader.createDataOutputConfig(inputConfig, query);
+                m_outputConfig = reader.createDataOutputConfig(inputConfig, inputDataTypeMappingConfiguration,
+                    outputDataTypeMappingConfiguration, query);
             } catch (SQLException e) {
-                throw new InvalidSettingsException("Cannot retrieve an output data specification. Error: "
-                        + e.getMessage(), e);
+                throw new InvalidSettingsException(
+                    "Cannot retrieve an output data specification. Error: " + e.getMessage(), e);
             }
         }
 
@@ -305,8 +321,12 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
                     m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
                     m_failIfExceptionModel.getBooleanValue(), dataInput.getDataTableSpec(), m_dataColumns);
 
+                final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
+                    m_inputTypeMappingModel.getDataTypeMappingConfiguration();
+
                 exec.setMessage("Execute query...");
-                reader.readData(exec, inputConfig, dataInput, m_outputConfig, dataOutput, errorOutput);
+                reader.readData(exec, inputConfig, inputDataTypeMappingConfiguration, dataInput, m_outputConfig,
+                    dataOutput, errorOutput);
 
                 // close output ports
                 dataOutput.close();
@@ -321,6 +341,8 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
         m_includeEmptyResultsModel.saveSettingsTo(settings);
         m_retainAllColumnsModel.saveSettingsTo(settings);
         m_failIfExceptionModel.saveSettingsTo(settings);
+        m_inputTypeMappingModel.saveSettingsTo(settings);
+        m_outputTypeMappingModel.saveSettingsTo(settings);
         settings.addString(CFG_SQL_STATEMENT, m_sqlStatement);
     }
 
@@ -330,6 +352,8 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
         m_includeEmptyResultsModel.validateSettings(settings);
         m_retainAllColumnsModel.validateSettings(settings);
         m_failIfExceptionModel.validateSettings(settings);
+        m_inputTypeMappingModel.validateSettings(settings);
+        m_outputTypeMappingModel.validateSettings(settings);
         if (StringUtils.isBlank(settings.getString(CFG_SQL_STATEMENT))) {
             throw new InvalidSettingsException("SQL Statement cannot be empty.");
         }
@@ -341,6 +365,8 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
         m_includeEmptyResultsModel.loadSettingsFrom(settings);
         m_retainAllColumnsModel.loadSettingsFrom(settings);
         m_failIfExceptionModel.loadSettingsFrom(settings);
+        m_inputTypeMappingModel.loadSettingsFrom(settings);
+        m_outputTypeMappingModel.loadSettingsFrom(settings);
         m_sqlStatement = settings.getString(CFG_SQL_STATEMENT);
     }
 

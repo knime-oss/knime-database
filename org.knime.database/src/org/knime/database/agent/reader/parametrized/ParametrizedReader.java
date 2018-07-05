@@ -49,13 +49,14 @@
 package org.knime.database.agent.reader.parametrized;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 
-import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.database.SQLQuery;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The specialized interface to read data in loop.
@@ -70,27 +71,30 @@ public interface ParametrizedReader {
      * Creates an instance of {@code OutputConfig}.
      *
      * @param inputConfig the input parameters object for the {@link ParametrizedReader}
+     * @param inputDataTypeMappingConfiguration the configuration that contains the input data type mapping rules
+     * @param outputDataTypeMappingConfiguration the configuration that contains the output data type mapping rules
      * @param query the SQL query to execute
      * @return the {@link OutputConfig} object to define output
      * @throws SQLException if database is not available or SQL query can't be executed
      */
-    OutputConfig createDataOutputConfig(InputConfig inputConfig, SQLQuery query) throws SQLException;
+    OutputConfig createDataOutputConfig(InputConfig inputConfig,
+        DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration,
+        DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration, SQLQuery query) throws SQLException;
 
     /**
      * Reads data in loop for each input row from the <em>dataInput</em>.
      *
      * @param exec the current {@link ExecutionContext}
      * @param inputConfig the input parameters object for the {@link ParametrizedReader}
+     * @param inputDataTypeMappingConfiguration the configuration that contains the input data type mapping rules
      * @param dataInput the input data for a parameterized SQL statement
      * @param outputConfig the output parameters object for the {@link ParametrizedReader}
      * @param dataOutput the data container for an output result
      * @param errorOutput the data container for errors
-     * @throws CanceledExecutionException if operation has been canceled
-     * @throws SQLException if database not available or SQL query can't be executed
-     * @throws InterruptedException if data is not available from the <em>dataInput</em>
+     * @throws Exception if the operation is canceled or an error occurs
      */
-    void readData(ExecutionMonitor exec, InputConfig inputConfig, RowInput dataInput, OutputConfig outputConfig,
-        RowOutput dataOutput, RowOutput errorOutput)
-        throws CanceledExecutionException, SQLException, InterruptedException;
+    void readData(ExecutionMonitor exec, InputConfig inputConfig,
+        DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration, RowInput dataInput,
+        OutputConfig outputConfig, RowOutput dataOutput, RowOutput errorOutput) throws Exception;
 
 }

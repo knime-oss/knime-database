@@ -48,6 +48,9 @@
  */
 package org.knime.database;
 
+import java.sql.SQLType;
+
+import org.knime.database.datatype.mapping.ExternalDataTableSpec;
 import org.knime.database.model.DBColumn;
 
 /**
@@ -70,4 +73,11 @@ public interface DBTableSpec extends Iterable<DBColumn> {
      * @return the number of {@link DBColumn}s
      */
     int getColumnCount();
+
+    /**
+     * Converts this database table specification into an external data table specification.
+     *
+     * @return an external data table specification that matches this database table specification.
+     */
+    ExternalDataTableSpec<SQLType> toExternalDataTableSpec();
 }

@@ -61,7 +61,9 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.DBDataNodeModel;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.session.DBSession;
 
 /**
@@ -83,6 +85,9 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
 
     private String m_query = DEFAULT_SQL_STATEMENT;
 
+    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
+        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+
     @Override
     protected DBDataObject configure(final DBSession session, final DBDataObject data) throws InvalidSettingsException {
         try {
@@ -101,7 +106,8 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data) throws CanceledExecutionException, SQLException {
         final SQLQuery newQuery = parseQuery(data.getQuery().getQuery());
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
+            m_outputTypeMappingModel.getDataTypeMappingConfiguration());
     }
 
     /**
@@ -119,6 +125,7 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         settings.addString(CFG_SQL_STATEMENT, m_query);
+        m_outputTypeMappingModel.saveSettingsTo(settings);
     }
 
     @Override
@@ -128,11 +135,13 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
             throw new InvalidSettingsException(
                 "Database view place holder (" + TABLE_PLACEHOLDER + ") must not be replaced.");
         }
+        m_outputTypeMappingModel.validateSettings(settings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_query = settings.getString(CFG_SQL_STATEMENT);
+        m_outputTypeMappingModel.loadSettingsFrom(settings);
     }
 
 }

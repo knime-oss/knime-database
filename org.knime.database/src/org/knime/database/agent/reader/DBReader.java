@@ -50,12 +50,12 @@ package org.knime.database.agent.reader;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.sql.SQLType;
 
-import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Database agent for reading.
@@ -73,20 +73,13 @@ public interface DBReader {
      * @param readerFunction behavior that how reader should process the data
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param query the {@link SQLQuery} to execute
-     * @param blobFactory {@link BinaryObjectCellFactory} to create binary cells in KNIME
-     * @param converterFactories the {@link DB2KNIMETypeConverterFactory}s in the order of the returned columns
-     * @return R parameter, that given in the exact ReaderFunction
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @return {@code R}, based on the exact ReaderFunction
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException if something happens while reading from database
      * @throws IOException if an I/O error occurs
      */
     <R> R readTable(ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
-            BinaryObjectCellFactory blobFactory, DB2KNIMETypeConverterFactory... converterFactories)
-            throws CanceledExecutionException, SQLException, IOException;
-
-    //    RowOutput readBatchTable(ExecutionMonitor exec, SQLQuery queryWithWildcard, RowInput input,
-    //        KNIME2DBTypeConverter[] knime2db, DB2KNIMETypeConverterFactory[] converter);
-    //Don't know if this is the right place for it
-
-    //Class will handle all query execution that provides cancellation
+        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        throws CanceledExecutionException, SQLException, IOException;
 }

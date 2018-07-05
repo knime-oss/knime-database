@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,56 +44,17 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 12, 2017 (Viktor_Buria): created
+ *   Jun 02, 2018 (Tobias): created
  */
-package org.knime.database.node.component.typeconverter;
+package org.knime.database.datatype.mapping;
 
-import javax.swing.JMenu;
-import javax.swing.JTable;
-
-import org.knime.database.datatype.converter.DBTypeConverterFactory;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.session.DBSession;
+import org.knime.core.data.convert.map.CellValueProducer;
 
 /**
- * The interface contains bunch of type specific operations
  *
- * @author Viktor Buria, KNIME
- * @param <T> a type for conversion
- * @param <CT> a type after conversion
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @param <T> Java type to which the consumer should convert to.
  */
-public interface TypeConverterHelper<T, CT> {
-
-    /**
-     * To update DB Type Converter Registry
-     *
-     * @param typeConverterRegistry - type converter registry from {@link DBSession}
-     */
-    void setDBTypeConverterRegistry(DBTypeConverterRegistry typeConverterRegistry);
-
-    //TypeSelectorTableMouseListener
-
-    /**
-     * @param menu
-     * @param table
-     * @param tableModel
-     * @return the menu object from the parameters
-     */
-    JMenu fillConvertToTypeMenu(JMenu menu, JTable table, TypeConverterTableModel<T> tableModel);
-
-    // TypeSelectorCellEditor
-
-    /**
-     * @param table
-     * @param row
-     * @return the arrays of converter factories
-     */
-    DBTypeConverterFactory[] getSupportedConverters(JTable table, int row);
-
-    /**
-     * @param converterId
-     * @return the type wrapper to be represented on UI
-     */
-    TypeUI<CT> converterToCellValue(String converterId);
+public interface DBProducer<T> extends CellValueProducer<DBSource, T, DBParameter> {
 
 }

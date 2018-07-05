@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,92 +44,46 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 12, 2017 (Viktor_Buria): created
+ *   Jun 02, 2018 (Tobias): created
  */
-package org.knime.database.node.component.typeconverter.domain;
+package org.knime.database.datatype.mapping;
 
+import java.io.IOException;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.sql.SQLType;
-import java.util.Optional;
 
-import javax.swing.Icon;
-
-import org.knime.database.node.component.typeconverter.TypeUI;
+import org.knime.core.data.convert.map.MappingException;
+import org.knime.core.data.convert.map.SimpleCellValueConsumerFactory;
 
 /**
- * Implementation of TypeUI interface for the SQL type
  *
- * @author Viktor Buria, KNIME
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @param <T> the Java type this consumer accepts
  */
-public class SQLTypeUI implements TypeUI<SQLType> {
-
-    private final SQLType m_sqlType;
-
-    /**
-     * Constructor
-     *
-     * @param sqlType the SQL type
-     */
-    public SQLTypeUI(final SQLType sqlType) {
-        m_sqlType = sqlType;
-    }
+public class DBCellValueConsumerFactory<T>
+    extends SimpleCellValueConsumerFactory<DBDestination, T, SQLType, DBParameter> {
 
     /**
-     * {@inheritDoc}
+     * @param sourceType the source type class
+     * @param destType the {@link SQLType} of the destination type
+     * @param consumer the {@link DBCellValueConsumer} implementation
      */
-    @Override
-    public String getName() {
-        return m_sqlType.getName();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Optional<Icon> getIcon() {
-        return Optional.empty();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public SQLType getRawValue() {
-        return m_sqlType;
-    }
-
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_sqlType == null) ? 0 : m_sqlType.hashCode());
-        return result;
-    }
-
-    @Override
-    public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final SQLTypeUI other = (SQLTypeUI)obj;
-        if (m_sqlType == null) {
-            if (other.m_sqlType != null) {
-                return false;
+    @SuppressWarnings("resource")
+    public DBCellValueConsumerFactory(final Class<T> sourceType, final SQLType destType,
+        final DBCellValueConsumer<T> consumer) {
+        super(sourceType, destType, (c, v, p) -> {
+            final PreparedStatement ps = c.getPreparedStatment();
+            final int colIdx = p.getColumnIndex();
+            try {
+                if (v == null) {
+                    ps.setNull(colIdx, destType.getVendorTypeNumber());
+                } else {
+                    consumer.writeNonNullValue(ps, colIdx, v);
+                }
+            } catch (IOException | SQLException e) {
+                throw new MappingException(e);
             }
-        } else if (!m_sqlType.equals(other.m_sqlType)) {
-            return false;
-        }
-        return true;
+        });
     }
-
-    @Override
-    public String toString() {
-        return getName();
-    }
-
 }

@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,92 +44,40 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 12, 2017 (Viktor_Buria): created
+ *   Jun 02, 2018 (Tobias): created
  */
-package org.knime.database.node.component.typeconverter.domain;
+package org.knime.database.datatype.mapping;
 
-import java.util.Optional;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLType;
 
-import javax.swing.Icon;
-
-import org.knime.core.data.DataType;
-import org.knime.database.node.component.typeconverter.TypeUI;
+import org.knime.core.data.convert.map.MappingException;
+import org.knime.core.data.convert.map.SimpleCellValueProducerFactory;
 
 /**
- * The TypeUI interface implementation for the KNIME data type
  *
- * @author Viktor Buria, KNIME
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @param <T> Type of Java value the producer returns
  */
-public class DataTypeUI implements TypeUI<DataType> {
-
-    private final DataType m_dataType;
+public class DBCellValueProducerFactory<T> extends SimpleCellValueProducerFactory<DBSource, SQLType, T, DBParameter> {
 
     /**
-     * Constructor
-     *
-     * @param dataType the KNIME data type
+     * @param externalType identifier of the external type
+     * @param destType target Java type
+     * @param producer cell value producer function (e.g. as lambda)
      */
-    public DataTypeUI(final DataType dataType) {
-        m_dataType = dataType;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getName() {
-        return m_dataType.getName();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Optional<Icon> getIcon() {
-        return Optional.ofNullable(m_dataType.getIcon());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public DataType getRawValue() {
-        return m_dataType;
-    }
-
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_dataType == null) ? 0 : m_dataType.hashCode());
-        return result;
-    }
-
-    @Override
-    public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final DataTypeUI other = (DataTypeUI)obj;
-        if (m_dataType == null) {
-            if (other.m_dataType != null) {
-                return false;
+    @SuppressWarnings("resource")
+    public DBCellValueProducerFactory(final SQLType externalType, final Class<T> destType,
+        final DBCellValueProducer<T> producer) {
+        super(externalType, destType, (c, p) -> {
+            final ResultSet rs = c.getResultSet();
+            final int colIdx = p.getColumnIndex();
+            try {
+                return producer.readObject(rs, colIdx);
+            } catch (SQLException e) {
+                throw new MappingException(e);
             }
-        } else if (!m_dataType.equals(other.m_dataType)) {
-            return false;
-        }
-        return true;
+        });
     }
-
-    @Override
-    public String toString() {
-        return getName();
-    }
-
 }

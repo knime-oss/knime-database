@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,45 +44,41 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 11, 2017 (Viktor_Buria): created
+ *   Jun 02, 2018 (Tobias): created
  */
-package org.knime.database.node.component.typeconverter;
+package org.knime.database.datatype.mapping;
 
-import javax.swing.table.DefaultTableCellRenderer;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.SQLType;
+import java.util.Objects;
+
+import org.knime.core.data.convert.map.Destination;
 
 /**
- * A Cell Render for the "convert to type" column
  *
- * @author Viktor Buria, KNIME
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-class ConvertToTypeCellRenderer<CT> extends DefaultTableCellRenderer {
+public class DBDestination implements Destination<SQLType>, AutoCloseable {
 
-    private static final long serialVersionUID = -1123885599325831093L;
-
-    private final TypeConverterHelper<?, CT> m_typeConverterHelper;
+    private PreparedStatement m_ps;
 
     /**
-     * @param typeConverterHelper
+     * @param ps the {@link PreparedStatement} to write to the db
      */
-    ConvertToTypeCellRenderer(final TypeConverterHelper<?, CT> typeConverterHelper) {
-        m_typeConverterHelper = typeConverterHelper;
+    public DBDestination(final PreparedStatement ps) {
+        m_ps = Objects.requireNonNull(ps, "ps must not be null");
     }
 
     /**
-     * {@inheritDoc}
+     * @return the {@link PreparedStatement} to use
      */
+    public PreparedStatement getPreparedStatment() {
+        return m_ps;
+    }
+
     @Override
-    protected void setValue(final Object value) {
-        final String converterId = (String)value;
-        if (converterId == null) {
-            setText("");
-        } else {
-            final TypeUI<CT> type = m_typeConverterHelper.converterToCellValue(converterId);
-            setText(type.getName());
-            if (type.getIcon().isPresent()) {
-                setIcon(type.getIcon().get());
-            }
-        }
+    public void close() throws SQLException {
+        m_ps.close();
     }
-
 }

@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,36 +44,58 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 11, 2017 (Viktor_Buria): created
+ *   Jun 02, 2018 (Tobias): created
  */
-package org.knime.database.node.component.typeconverter;
+package org.knime.database.datatype.mapping;
 
-import javax.swing.table.DefaultTableCellRenderer;
+import org.knime.core.data.convert.map.Destination;
+import org.knime.core.data.convert.map.Source;
 
 /**
- * The Cell Render implementation for the "to be converted" column
  *
- * @author Viktor Buria, KNIME
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-class TypeCellRenderer<T> extends DefaultTableCellRenderer {
+public class DBParameter implements Destination.ConsumerParameters<DBDestination>, Source.ProducerParameters<DBSource> {
 
-    private static final long serialVersionUID = -3990317737038675946L;
+    /** Index of the column to read from or write to */
+    private final int m_columnIndex;
+    /**
+     * @param columnIndex index of the column to read from or write to
+     */
+    public DBParameter(final int columnIndex) {
+        if (columnIndex <= 0) {
+            throw new IllegalArgumentException("Column index must be greater then zero");
+        }
+        m_columnIndex = columnIndex;
+    }
+
+    /**
+     * @return the columnIndex
+     */
+    public int getColumnIndex() {
+        return m_columnIndex;
+    }
+
+    /**
+     * @param parameterCount the number of parameters to create
+     * @return array with default parameters from 1 to noOfParameters
+     */
+    public static DBParameter[] createDefault(final int parameterCount) {
+        if (parameterCount < 1) {
+            throw new IllegalArgumentException("parameterCount must be greater than 0");
+        }
+        final DBParameter[] dbParameter = new DBParameter[parameterCount];
+        for (int i = 1; i <= parameterCount; i++) {
+            dbParameter[i - 1] = new DBParameter(i);
+        }
+        return dbParameter;
+    }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected void setValue(final Object value) {
-        @SuppressWarnings("unchecked")
-        final TypeUI<T> type = (TypeUI<T>)value;
-        if (type == null) {
-            setText("");
-        } else {
-            setText(type.getName());
-            if (type.getIcon().isPresent()) {
-                setIcon(type.getIcon().get());
-            }
-        }
+    public String toString() {
+        return "DBParameter(" + m_columnIndex + ")";
     }
-
 }

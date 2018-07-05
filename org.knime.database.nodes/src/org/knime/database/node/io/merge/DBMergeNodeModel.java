@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.io.merge;
 
+import java.sql.SQLType;
+
 import org.knime.core.node.ExecutionContext;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InputData;
@@ -55,7 +57,7 @@ import org.knime.database.agent.writer.MergeParameters;
 import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.io.DBManipulationConfig;
 import org.knime.database.node.io.DBManipulationNodeModel;
@@ -80,9 +82,11 @@ public class DBMergeNodeModel extends DBManipulationNodeModel<MergeParameters> {
 
     @Override
     protected MergeParameters createParameters(final UIParameters uiParameters, final InputData inputData,
-        final String[] setColumns, final String[] whereColumns, final KNIME2DBTypeConverterFactory[] converters,
+        final String[] setColumns, final String[] whereColumns,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
         final DMLStatusListener statusListener) {
-        return new MergeParameters(uiParameters, inputData, setColumns, whereColumns, statusListener);
+        return new MergeParameters(uiParameters, inputData, setColumns, whereColumns, dataTypeMappingConfiguration,
+            statusListener);
     }
 
     @Override

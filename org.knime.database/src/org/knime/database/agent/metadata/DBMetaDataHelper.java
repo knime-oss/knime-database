@@ -55,7 +55,8 @@ import java.sql.SQLException;
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
+import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.database.DBTableSpec;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
 
@@ -71,22 +72,19 @@ public final class DBMetaDataHelper {
     }
 
     /**
-     * Creates a {@code DataTableSpec} for the given database metadata.
+     * Creates a {@code DataTableSpec} for the given database table specification.
      *
-     * @param metaData the {@link ResultSetMetaData} object
-     * @param converterFactories the array of database to KNIME type converter factyories
-     * @return {@link DataTableSpec}
-     * @throws SQLException if metadata is not available
+     * @param dbTableSpec the database table specification.
+     * @param paths the production paths to be taken to write the external data into KNIME data cells.
+     * @return a {@link DataTableSpec} object.
      */
-    public static DataTableSpec createKNIMETableSpec(final ResultSetMetaData metaData,
-        final DB2KNIMETypeConverterFactory[] converterFactories) throws SQLException {
-        final int length = metaData.getColumnCount();
+    public static DataTableSpec createKNIMETableSpec(final DBTableSpec dbTableSpec, final ProductionPath[] paths) {
+        final DBColumn[] dbCols = dbTableSpec.getColumns();
         DataTableSpec spec = null;
-        for (int i = 0; i < length; i++) {
-            final String columnName = metaData.getColumnLabel(i + 1);
-            final DataType knimeType = converterFactories[i].getKNIMEType();
+        for (int i = 0; i < dbCols.length; i++) {
+            final String columnName = dbCols[i].getName();
+            final DataType knimeType = paths[i].m_converterFactory.getDestinationType();
             spec = addNewColumnToTableSpec(spec, columnName, knimeType);
-
         }
         return spec;
     }
@@ -112,7 +110,7 @@ public final class DBMetaDataHelper {
     }
 
     /**
-     * Creates array of database columns by provided metadata.
+     * Creates an array of database columns from the provided metadata.
      *
      * @param metaData the {@link ResultSetMetaData} object
      * @return array of @{link DBColumn}

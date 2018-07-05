@@ -50,11 +50,13 @@ package org.knime.database.node.io.parameterizedquery;
 
 import java.awt.BorderLayout;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.Collection;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
@@ -71,8 +73,11 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
+import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
@@ -101,6 +106,10 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
     private final SettingsModelBoolean m_failIfExceptionModel =
         ParameterizedDBQueryNodeModel.createFailIfExceptionModel();
 
+    private final DialogComponentDataTypeMapping<SQLType> m_inputTypeMappingComponent;
+
+    private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent;
+
     /**
      * Constructor for {@code ParameterizedDBQueryNodeDialog}.
      */
@@ -122,6 +131,19 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
         mainPanel.add(createOptionsPanel(), BorderLayout.SOUTH);
 
         addTab("DB Looper", mainPanel);
+
+        // Input type mapping
+        final DialogComponentDataTypeMapping<SQLType> inputTypeMappingComponent =
+            new DialogComponentDataTypeMapping<SQLType>(new SettingsModelDatabaseDataTypeMapping("input_type_mapping",
+                DataTypeMappingDirection.KNIME_TO_EXTERNAL));
+        m_inputTypeMappingComponent = inputTypeMappingComponent;
+        addTypeMappingTab("Input Converters", inputTypeMappingComponent);
+        // Output type mapping
+        final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
+            new DialogComponentDataTypeMapping<SQLType>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+        m_outputTypeMappingComponent = outputTypeMappingComponent;
+        addTypeMappingTab("Output Converters", outputTypeMappingComponent);
     }
 
     private JPanel createOptionsPanel() {
@@ -152,12 +174,29 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
         return false;
     }
 
+    /**
+     * Adds a type mapping component in a new tab to the node's dialog.
+     *
+     * @param title the title of the new tab.
+     * @param typeMappingComponent the component to add.
+     */
+    protected void addTypeMappingTab(final String title,
+        final DialogComponentDataTypeMapping<SQLType> typeMappingComponent) {
+        final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
+        typeMappingBox.add(Box.createHorizontalGlue());
+        typeMappingBox.add(typeMappingComponent.getComponentPanel());
+        typeMappingBox.add(Box.createHorizontalGlue());
+        addTab(title, typeMappingBox);
+    }
+
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_appendInputColsModel.saveSettingsTo(settings);
         m_includeEmptyResultsModel.saveSettingsTo(settings);
         m_retainAllColumnsModel.saveSettingsTo(settings);
         m_failIfExceptionModel.saveSettingsTo(settings);
+        m_inputTypeMappingComponent.saveSettingsTo(settings);
+        m_outputTypeMappingComponent.saveSettingsTo(settings);
         settings.addString(ParameterizedDBQueryNodeModel.CFG_SQL_STATEMENT, m_sqlEditor.getText());
     }
 
@@ -176,6 +215,8 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
             m_includeEmptyResultsModel.loadSettingsFrom(settings);
             m_retainAllColumnsModel.loadSettingsFrom(settings);
             m_failIfExceptionModel.loadSettingsFrom(settings);
+            m_inputTypeMappingComponent.loadSettingsFrom(settings, specs);
+            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
             try {
                 m_sqlEditor.setText(settings.getString(ParameterizedDBQueryNodeModel.CFG_SQL_STATEMENT,
                     ParameterizedDBQueryNodeModel.DEFAULT_SQL_STATEMENT));
@@ -213,6 +254,9 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
             m_includeEmptyResultsModel.setBooleanValue(ParameterizedDBQueryNodeModel.DEFAULT_INCLUDE_EMPTY_RESULTS);
             m_retainAllColumnsModel.setBooleanValue(ParameterizedDBQueryNodeModel.DEFAULT_RETAIN_ALL_COLUMNS);
             m_failIfExceptionModel.setBooleanValue(ParameterizedDBQueryNodeModel.DEFAULT_FAIL_IF_EXCEPTION);
+            // null -> default mappings.
+            m_inputTypeMappingComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(null);
+            m_outputTypeMappingComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(null);
         }
     }
 }

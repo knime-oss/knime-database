@@ -51,8 +51,8 @@ package org.knime.database.agent.reader.parametrized;
 import java.util.Objects;
 
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.database.SQLQuery;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
 import org.knime.database.model.DBColumn;
 
 /**
@@ -68,7 +68,7 @@ public class OutputConfig {
 
     private final DBColumn[] m_dbColumns;
 
-    private final DB2KNIMETypeConverterFactory[] m_converterFactories;
+    private final ProductionPath[] m_productionPaths;
 
     /**
      * Constructs an oputput data configuration.
@@ -76,14 +76,14 @@ public class OutputConfig {
      * @param query the {@link SQLQuery} object
      * @param outputDataSpec the input data specification
      * @param dbColumns the array of database columns
-     * @param convertersFactories the array of database to KNIME type converter factories
+     * @param productionPaths the production paths for the results obtained from the database
      */
     public OutputConfig(final SQLQuery query, final DataTableSpec outputDataSpec, final DBColumn[] dbColumns,
-        final DB2KNIMETypeConverterFactory[] convertersFactories) {
+        final ProductionPath[] productionPaths) {
         m_query = Objects.requireNonNull(query, "query");
         m_outputDataSpec = Objects.requireNonNull(outputDataSpec, "outputDataSpec");
         m_dbColumns = Objects.requireNonNull(dbColumns, "dbColumns");
-        m_converterFactories = Objects.requireNonNull(convertersFactories, "convertersFactories");
+        m_productionPaths = Objects.requireNonNull(productionPaths, "productionPaths");
     }
 
     /**
@@ -114,12 +114,12 @@ public class OutputConfig {
     }
 
     /**
-     * Gets the converter factories.
+     * Gets the production paths for the results obtained from the database.
      *
-     * @return the array of database to KNIME type converter factories
+     * @return an array of consumption paths.
      */
-    public DB2KNIMETypeConverterFactory[] getConverterFactories() {
-        return m_converterFactories;
+    public ProductionPath[] getProductionPaths() {
+        return m_productionPaths;
     }
 
 }

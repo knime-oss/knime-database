@@ -55,7 +55,6 @@ import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 
@@ -63,37 +62,47 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Dialog component for setting up data type mapping rules.
  *
+ * @param <X> the type whose instances describe the external data types.
  * @author Noemi Balassa
  */
-public class DialogComponentDataTypeMapping extends DialogComponent {
+public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     private static final Border BORDER_INSETS = new EmptyBorder(new Insets(2, 6, 2, 6));
 
     private static final int HEIGHT_TABLE_PANEL = 127;
 
-    private final JTable m_nameToTypeMappingTable;
+    // TODO (AP-9742): Change ? to X.
+    private final NameToDataTypeMappingTable<?> m_nameToTypeMappingTable;
 
-    private final JTable m_typeToTypeMappingTable;
+    private final DataTypeToTypeMappingTable<?> m_typeToTypeMappingTable;
+
+    private final SettingsModelDataTypeMapping<X> m_settingsModel;
 
     /**
      * Constructs a {@link DialogComponentDataTypeMapping}.
      *
      * @param settingsModel the model of the dialog's settings.
      */
-    public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping settingsModel) {
+    public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel) {
         super(settingsModel);
+        m_settingsModel = settingsModel;
+        final DataTypeMappingDirection mappingDirection = settingsModel.getDataTypeMappingDirection();
         final JPanel panel = getComponentPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
         panel.setBorder(BORDER_INSETS);
         // Type to type mapping table
-        final JPanel typeToTypeMappingPanel = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
+        // TODO (AP-9742): Limit the height. = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
+        final JPanel typeToTypeMappingPanel = new JPanel(new BorderLayout());
         typeToTypeMappingPanel
             .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Conversion by type"));
-        final JTable typeToTypeMappingTable = new DataTypeToTypeMappingTable();
+        final DataTypeToTypeMappingTable<?> typeToTypeMappingTable =
+            new DataTypeToTypeMappingTable<>(new DataTypeToTypeMappingTableModel(mappingDirection));
         m_typeToTypeMappingTable = typeToTypeMappingTable;
         typeToTypeMappingPanel.add(new JScrollPane(typeToTypeMappingTable), BorderLayout.CENTER);
         panel.add(typeToTypeMappingPanel);
@@ -101,21 +110,54 @@ public class DialogComponentDataTypeMapping extends DialogComponent {
         final JPanel nameToTypeMappingPanel = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
         nameToTypeMappingPanel
             .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Conversion by name"));
-        final JTable nameToTypeMappingTable = new NameToDataTypeMappingTable();
+        final NameToDataTypeMappingTable<?> nameToTypeMappingTable =
+            new NameToDataTypeMappingTable<>(new NameToDataTypeMappingTableModel(mappingDirection));
         m_nameToTypeMappingTable = nameToTypeMappingTable;
         nameToTypeMappingPanel.add(new JScrollPane(nameToTypeMappingTable), BorderLayout.CENTER);
-        panel.add(nameToTypeMappingPanel);
+        // TODO (AP-9742): Add the table again to the component.
+        //panel.add(nameToTypeMappingPanel);
+    }
+
+    /**
+     * Gets the data type mapping settings model associated with this component.
+     *
+     * @return a {@link SettingsModelDataTypeMapping} object.
+     */
+    public SettingsModelDataTypeMapping<X> getDataTypeMappingModel() {
+        return m_settingsModel;
     }
 
     @Override
     protected void updateComponent() {
-        final SettingsModelDataTypeMapping settingsModel = (SettingsModelDataTypeMapping)getModel();
+        final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
         setEnabledComponents(settingsModel.isEnabled());
+        final DataTypeMappingConfiguration<X> configuration = settingsModel.getDataTypeMappingConfiguration();
+        // TODO (AP-9742): The unsafe cast is to be removed after the type parameters get fixed.
+        @SuppressWarnings("unchecked") // Currently X can only be SQLType.
+        final DataTypeMappingTableModel<X> typeToTypeDataModel =
+            (DataTypeMappingTableModel<X>)m_typeToTypeMappingTable.getTableModel();
+        typeToTypeDataModel.setRowsFrom(configuration);
+        @SuppressWarnings("unchecked") // Currently X can only be SQLType.
+        final DataTypeMappingTableModel<X> nameToTypeDataModel =
+            (DataTypeMappingTableModel<X>)m_nameToTypeMappingTable.getTableModel();
+        nameToTypeDataModel.setRowsFrom(configuration);
     }
 
     @Override
     protected void validateSettingsBeforeSave() throws InvalidSettingsException {
-        // TODO (AP-8822): Add validation.
+        final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
+        final DataTypeMappingConfiguration<X> configuration =
+            new DataTypeMappingConfiguration<>(settingsModel.getDataTypeMappingDirection());
+        // TODO (AP-9742): The unsafe cast is to be removed after the type parameters get fixed.
+        @SuppressWarnings("unchecked") // Currently X can only be SQLType.
+        final DataTypeMappingTableModel<X> typeToTypeDataModel =
+            (DataTypeMappingTableModel<X>)m_typeToTypeMappingTable.getTableModel();
+        typeToTypeDataModel.addRowsTo(configuration);
+        @SuppressWarnings("unchecked") // Currently X can only be SQLType.
+        final DataTypeMappingTableModel<X> nameToTypeDataModel =
+            (DataTypeMappingTableModel<X>)m_nameToTypeMappingTable.getTableModel();
+        nameToTypeDataModel.addRowsTo(configuration);
+        settingsModel.setDataTypeMappingConfiguration(configuration);
     }
 
     @Override

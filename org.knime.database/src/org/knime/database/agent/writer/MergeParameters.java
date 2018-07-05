@@ -48,11 +48,13 @@
  */
 package org.knime.database.agent.writer;
 
+import java.sql.SQLType;
+
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
- *Container for all information to merge data in the DB.
+ * Container for all information to merge data in the DB.
  *
  * @author Mor Kalla
  */
@@ -79,13 +81,13 @@ public class MergeParameters extends UpdateParameters {
      * @param inputData the {@link InputData} object
      * @param setColumns the set columns for the merge statement
      * @param whereColumns the where columns for the merge statement
-     * @param converterFactories the converter factories
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
     public MergeParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
-        final String[] whereColumns, final KNIME2DBTypeConverterFactory[] converterFactories,
+        final String[] whereColumns, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
         final DMLStatusListener... listeners) {
-        super(uiParameters, inputData, setColumns, whereColumns, converterFactories, listeners);
+        super(uiParameters, inputData, setColumns, whereColumns, dataTypeMappingConfiguration, listeners);
     }
 
 }

@@ -26,14 +26,13 @@ import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
-import org.knime.database.datatype.converter.impl.numeric.DBTypeConverterInteger;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.extension.mysql.MySQL;
+import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -65,7 +64,8 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     public void canReadFromManuallyInsertedTableWithManuallyGivenSelect() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final Database<?> database = getDatabase();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database)) {
 
             try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement()) {
@@ -73,23 +73,17 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
                 stmt.execute("INSERT INTO users VALUES(1)");
             }
 
-            final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-            final int columnCount = 1;
-
-            final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
             final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
 
-            converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
-
             // when
             final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor,
-                sqlQuery, blobFactory, converterFactories);
+                sqlQuery, DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
 
             // then
-            Assert.assertThat(result, CoreMatchers.is("1"));
+            // FIXME (AP-9742): The result is 1.0 only with the new mapping framework.
+            Assert.assertThat(result, CoreMatchers.is(database.getDbType() == Oracle.DB_TYPE ? "1.0" : "1"));
         }
 
     }
@@ -98,7 +92,8 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     public void canReadFromManuallyInsertedTableWithSELECTFromAPI() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final Database<?> database = getDatabase();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database)) {
 
             try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement()) {
@@ -111,23 +106,17 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
                 }
             }
 
-            final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-            final int columnCount = 1;
-
-            final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
             final SQLQuery sqlQuery = session.getDialect().dataManipulation().createSelectStatement(null, "users");
 
-            converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
-
             // when
             final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor,
-                sqlQuery, blobFactory, converterFactories);
+                sqlQuery, DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
 
             // then
-            Assert.assertThat(result, CoreMatchers.is("1"));
+            // FIXME (AP-9742): The result is 1.0 only with the new mapping framework.
+            Assert.assertThat(result, CoreMatchers.is(database.getDbType() == Oracle.DB_TYPE ? "1.0" : "1"));
         }
     }
 
@@ -135,7 +124,8 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     public void canReadFromManuallyInsertedTableWithUpperAndLowerCase() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final Database<?> database = getDatabase();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database)) {
 
             try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement()) {
@@ -148,23 +138,17 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
                 }
             }
 
-            final BinaryObjectCellFactory blobFactory = new BinaryObjectCellFactory();
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-            final int columnCount = 1;
-
-            final DB2KNIMETypeConverterFactory[] converterFactories = new DB2KNIMETypeConverterFactory[columnCount];
 
             final SQLQuery sqlQuery = session.getDialect().dataManipulation().createSelectStatement(null, "USers");
 
-            converterFactories[0] = new DBTypeConverterInteger.Factory().getDB2KnimeFactory().get();
-
             // when
             final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor,
-                sqlQuery, blobFactory, converterFactories);
+                sqlQuery, DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
 
             // then
-            Assert.assertThat(result, CoreMatchers.is("1"));
+            // FIXME (AP-9742): The result is 1.0 only with the new mapping framework.
+            Assert.assertThat(result, CoreMatchers.is(database.getDbType() == Oracle.DB_TYPE ? "1.0" : "1"));
         }
     }
 

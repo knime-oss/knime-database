@@ -2,8 +2,11 @@ package org.knime.database.node.io.reader.query;
 
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThat;
+
+import java.sql.SQLType;
 
 import org.hamcrest.Matchers;
 import org.junit.Rule;
@@ -18,6 +21,9 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
+import org.knime.database.node.datatype.mapping.SettingsModelDataTypeMapping;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.port.DBSessionPortObject;
@@ -49,6 +55,10 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
         openConfigureDialog(settings);
 
         // when
+        final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
+            new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        assertThat(typeMappingSettingsModel.getDataTypeMappingConfiguration(), notNullValue());
+        typeMappingSettingsModel.saveSettingsTo(settings);
         settings.addString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT, "SELECT * FROM PUBLIC.USER_TABLE");
         final PortObjectSpec[] portObjectSpec =
             closeConfiureDialog(settings, new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())});
@@ -65,6 +75,10 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
 
         final NodeSettings settings = new NodeSettings("node_settings");
         openConfigureDialog(settings);
+        final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
+            new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        assertThat(typeMappingSettingsModel.getDataTypeMappingConfiguration(), notNullValue());
+        typeMappingSettingsModel.saveSettingsTo(settings);
 
         // expect 
         m_thrown.expect(InvalidSettingsException.class);
@@ -82,8 +96,7 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
         DBHelper.execute("insert into user_table values (1, 'John');");
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
 
         // then
         assertThat(portObjects, arrayWithSize(1));

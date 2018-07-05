@@ -48,17 +48,20 @@
  */
 package org.knime.database.node.datatype.mapping;
 
-import java.util.Arrays;
+import java.sql.SQLType;
 import java.util.List;
 
 import javax.swing.table.TableModel;
+
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * {@link TableModel} implementation for tables that contain name-to-data-type mappings.
  *
  * @author Noemi Balassa
  */
-public class NameToDataTypeMappingTableModel extends DataTypeToTypeMappingTableModel {
+public class NameToDataTypeMappingTableModel extends DataTypeMappingTableModel<SQLType> {
 
     /**
      * The name for columns that contain column name literals or patterns.
@@ -77,14 +80,11 @@ public class NameToDataTypeMappingTableModel extends DataTypeToTypeMappingTableM
 
     /**
      * Constructs a {@link NameToDataTypeMappingTableModel}.
+     *
+     * @param mappingDirection the direction of the data type mapping.
      */
-    public NameToDataTypeMappingTableModel() {
-        super(COLUMN_NAME_COLUMN_NAME, COLUMN_NAME_REGEX, COLUMN_NAME_MAPPING);
-    }
-
-    @Override
-    public void addRow() {
-        addRow(new Object[]{"", false, ""});
+    public NameToDataTypeMappingTableModel(final DataTypeMappingDirection mappingDirection) {
+        super(mappingDirection, COLUMN_NAME_COLUMN_NAME, COLUMN_NAME_REGEX, COLUMN_NAME_MAPPING);
     }
 
     @Override
@@ -96,22 +96,37 @@ public class NameToDataTypeMappingTableModel extends DataTypeToTypeMappingTableM
     }
 
     @Override
-    public List<Object> getValuesAt(final int rowIndex, final int columnIndex) {
-        // TODO (AP-8822): Replace with real values.
-        switch (columnIndex) {
-            case 0:
-                return Arrays.asList("Column-0", "Column-1", "Column-2");
-            case 2:
-                return Arrays.asList("Double", "Double (default)", "blob", "VARCHAR");
-            default:
-                throw new IllegalArgumentException(
-                    "columnIndex is not for a column with multiple value options: " + columnIndex);
-        }
+    public boolean isCustomValueAllowed(final int rowIndex, final int columnIndex) {
+        return columnIndex == 0;
     }
 
     @Override
-    public boolean isCustomValueAllowed(final int rowIndex, final int columnIndex) {
-        return columnIndex == 0;
+    void addRowsFrom(final DataTypeMappingConfiguration<SQLType> configuration) {
+        configuration.getNameRules().forEach(this::createRow);
+    }
+
+    @Override
+    void addRule(final DataTypeMappingTableRowModel row, final DataTypeMappingConfiguration<SQLType> configuration) {
+        // TODO (AP-9742): Not clear yet how to add the name-based rules.
+    }
+
+    @Override
+    DataTypeMappingTableRowModel createRow(final DataTypeMappingConfiguration<SQLType>.Rule rule) {
+        return new DataTypeMappingTableRowModel(new DataTypeMappingTableCellModel<String>(String.class) {
+            private static final long serialVersionUID = 0L;
+
+            @Override
+            List<String> getValues(final DataTypeMappingTableRowModel row) {
+                return VALUES_EMPTY_ONLY;
+            }
+        }, new DataTypeMappingTableCellModel<>(Boolean.class), new DataTypeMappingTableCellModel<String>(String.class) {
+            private static final long serialVersionUID = 0L;
+
+            @Override
+            List<String> getValues(final DataTypeMappingTableRowModel row) {
+                return VALUES_EMPTY_ONLY;
+            }
+        });
     }
 
     /**
@@ -121,16 +136,6 @@ public class NameToDataTypeMappingTableModel extends DataTypeToTypeMappingTableM
      */
     int getRegexColumnIndex() {
         return COLUMN_INDEX_REGEX;
-    }
-
-    @Override
-    Object[] update(final Object[] row, final Object value, final int columnIndex) {
-        if (columnIndex == COLUMN_INDEX_REGEX) {
-            row[columnIndex] = value instanceof Boolean ? value : Boolean.FALSE;
-            return row;
-        } else {
-            return super.update(row, value, columnIndex);
-        }
     }
 
 }

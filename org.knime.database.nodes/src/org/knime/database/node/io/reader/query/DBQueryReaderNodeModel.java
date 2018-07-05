@@ -48,7 +48,6 @@ package org.knime.database.node.io.reader.query;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.util.flowvariable.FlowVariableProvider;
 import org.knime.base.util.flowvariable.FlowVariableResolver;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.node.BufferedDataContainer;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
@@ -62,7 +61,9 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
 
@@ -84,6 +85,9 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
     public static final String DEFAULT_SQL_STATEMENT = "";
 
     private String m_query = DEFAULT_SQL_STATEMENT;
+
+    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
+        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
     /**
      * Constructs a {@link DBQueryReaderNodeModel}.
@@ -121,8 +125,9 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
 
         exec.setMessage("Execute query...");
         final String query = FlowVariableResolver.parse(m_query, this);
+
         final BufferedDataTable table = session.getAgent(DBReader.class).readTable(function, exec, new SQLQuery(query),
-            new BinaryObjectCellFactory(exec));
+            m_outputTypeMappingModel.getDataTypeMappingConfiguration());
 
         return new PortObject[]{table};
     }
@@ -130,15 +135,17 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         settings.addString(CFG_SQL_STATEMENT, m_query);
+        m_outputTypeMappingModel.saveSettingsTo(settings);
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-
+        m_outputTypeMappingModel.validateSettings(settings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_query = settings.getString(CFG_SQL_STATEMENT);
+        m_outputTypeMappingModel.loadSettingsFrom(settings);
     }
 }

@@ -75,9 +75,10 @@ import org.knime.core.node.util.SharedIcons;
 /**
  * Table for displaying and editing data-type-to-data-type mappings.
  *
+ * @param <X> the type whose instances describe the external data types.
  * @author Noemi Balassa
  */
-public class DataTypeToTypeMappingTable extends JTable {
+public class DataTypeToTypeMappingTable<X> extends JTable {
     private static final class IconHeaderRenderer extends DefaultTableCellRenderer {
         private static final long serialVersionUID = 5503906979261345493L;
 
@@ -143,7 +144,7 @@ public class DataTypeToTypeMappingTable extends JTable {
         public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean selected,
             final int row, final int column) {
             @SuppressWarnings("hiding")
-            final DataTypeToTypeMappingTableModel dataModel = getTableModel();
+            final DataTypeMappingTableModel<X> dataModel = getTableModel();
             final List<Object> values = dataModel.getValuesAt(row, column);
             @SuppressWarnings("unchecked")
             final JComboBox<Object> combo = (JComboBox<Object>)getComponent();
@@ -165,7 +166,7 @@ public class DataTypeToTypeMappingTable extends JTable {
                 return;
             }
             final Point point = event.getPoint();
-            final DataTypeToTypeMappingTableModel model = getTableModel();
+            final DataTypeMappingTableModel<X> model = getTableModel();
             if (columnAtPoint(point) == model.getDeleteColumnIndex()) {
                 model.removeRow(rowAtPoint(point));
             }
@@ -182,7 +183,7 @@ public class DataTypeToTypeMappingTable extends JTable {
             if (!isEnabled()) {
                 return;
             }
-            final DataTypeToTypeMappingTableModel model = getTableModel();
+            final DataTypeMappingTableModel<X> model = getTableModel();
             if (tableHeader.columnAtPoint(event.getPoint()) == model.getDeleteColumnIndex()) {
                 model.addRow();
             }
@@ -196,21 +197,14 @@ public class DataTypeToTypeMappingTable extends JTable {
     /**
      * The tabular data model of this table.
      */
-    private DataTypeToTypeMappingTableModel m_dataModel;
-
-    /**
-     * Constructs a {@link DataTypeToTypeMappingTable}.
-     */
-    public DataTypeToTypeMappingTable() {
-        this(new DataTypeToTypeMappingTableModel());
-    }
+    private DataTypeMappingTableModel<X> m_dataModel;
 
     /**
      * Constructs a {@link DataTypeToTypeMappingTable}.
      *
      * @param dataModel the tabular data model of the table.
      */
-    protected DataTypeToTypeMappingTable(@SuppressWarnings("hiding") final DataTypeToTypeMappingTableModel dataModel) {
+    protected DataTypeToTypeMappingTable(@SuppressWarnings("hiding") final DataTypeMappingTableModel<X> dataModel) {
         super(dataModel);
         setRowSelectionAllowed(false);
         tableHeader.setReorderingAllowed(false);
@@ -241,20 +235,20 @@ public class DataTypeToTypeMappingTable extends JTable {
 
     @Override
     public void setModel(@SuppressWarnings("hiding") final TableModel dataModel) {
-        if (!(Objects.requireNonNull(dataModel, "dataModel") instanceof DataTypeToTypeMappingTableModel)) {
+        if (!(Objects.requireNonNull(dataModel, "dataModel") instanceof DataTypeMappingTableModel)) {
             throw new IllegalArgumentException(
-                "dataModel must be a " + DataTypeToTypeMappingTableModel.class.getTypeName() + " instance.");
+                "dataModel must be a " + DataTypeMappingTableModel.class.getTypeName() + " instance.");
         }
         super.setModel(dataModel);
-        m_dataModel = (DataTypeToTypeMappingTableModel)dataModel;
+        m_dataModel = (DataTypeMappingTableModel<X>)dataModel;
     }
 
     /**
      * Gets the tabular data model of this table.
      *
-     * @return a {@link DataTypeToTypeMappingTableModel}.
+     * @return a {@link DataTypeMappingTableModel}.
      */
-    DataTypeToTypeMappingTableModel getTableModel() {
+    DataTypeMappingTableModel<X> getTableModel() {
         return m_dataModel;
     }
 }

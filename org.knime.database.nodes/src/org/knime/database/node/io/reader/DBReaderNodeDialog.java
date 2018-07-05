@@ -52,17 +52,13 @@ import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
 import java.sql.SQLType;
 
-import org.knime.core.data.DataType;
-import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
-import org.knime.database.node.component.typeconverter.TypeConverterDialogComponent;
-import org.knime.database.node.component.typeconverter.TypeConverterHelper;
-import org.knime.database.node.component.typeconverter.sqltype.SQLToDataTypeConverterHelper;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
+import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -72,19 +68,12 @@ import org.knime.database.port.DBDataPortObjectSpec;
  */
 public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
-    private final DBReaderConfig m_config = new DBReaderConfig();
-
-    private final TypeConverterHelper<SQLType, DataType> m_typeConverterHelper = new SQLToDataTypeConverterHelper();
-
-    private final TypeConverterDialogComponent<SQLType, DataType> m_typeConverterDialog =
-        new TypeConverterDialogComponent<>(m_config.getTypeConverterModel(), m_typeConverterHelper);
-
     /**
      * Default Constructor.
-     *
      */
     public DBReaderNodeDialog() {
-        addDialogComponent(m_typeConverterDialog);
+        addDialogComponent(new DialogComponentDataTypeMapping<SQLType>(new SettingsModelDatabaseDataTypeMapping(
+            "output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
     }
 
     @Override
@@ -94,14 +83,6 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
         if (isClassNotEqual(specs[0], DBDataPortObjectSpec.class)) {
             throw new NotConfigurableException("Wrong input parameter.");
         }
-
-        m_typeConverterDialog.setDBTypeConverterRegistry(DefaultDBTypeConverterRegistry.getInstance());
-        m_config.loadSettingsForDialog(settings, specs);
-    }
-
-    @Override
-    public void saveAdditionalSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        m_config.saveSettingsTo(settings);
     }
 
 }

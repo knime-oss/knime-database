@@ -48,6 +48,11 @@
  */
 package org.knime.database;
 
+import java.io.Writer;
+import java.math.BigDecimal;
+import java.sql.Clob;
+import java.sql.JDBCType;
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -58,7 +63,14 @@ import org.apache.commons.lang3.StringUtils;
 import org.eclipse.core.runtime.Plugin;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
+import org.knime.core.data.convert.map.ConsumerRegistry;
+import org.knime.core.data.convert.map.MappingFramework;
+import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.node.NodeLogger;
+import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
+import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.driver.DBDriverLocator;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.MutableDriverLocator;
@@ -100,6 +112,146 @@ public class DatabasePlugin extends Plugin {
         return plugin;
     }
 
+    private static void registerConsumers() {
+        final DBCellValueConsumerFactory<String> varcharStringConsumer =
+            new DBCellValueConsumerFactory<>(String.class, JDBCType.VARCHAR, (ps, colIdx, v) -> {
+                ps.setString(colIdx, v);
+            });
+        final DBCellValueConsumerFactory<Object> varcharObjectConsumer =
+            new DBCellValueConsumerFactory<>(Object.class, JDBCType.VARCHAR, (ps, colIdx, v) -> {
+                ps.setString(colIdx, v.toString());
+            });
+        final DBCellValueConsumerFactory<String> clobConsumer =
+            new DBCellValueConsumerFactory<>(String.class, JDBCType.CLOB, (ps, colIdx, v) -> {
+                final Clob clob = ps.getConnection().createClob();
+                try (Writer clobWriter = clob.setCharacterStream(1);) {
+                    clobWriter.write(v);
+                    ps.setClob(colIdx, clob);
+                }
+            });
+        final DBCellValueConsumerFactory<Integer> integerConsumer =
+            new DBCellValueConsumerFactory<>(Integer.class, JDBCType.INTEGER, (ps, colIdx, v) -> {
+                ps.setInt(colIdx, v);
+            });
+        final DBCellValueConsumerFactory<Double> doubleConsumer =
+            new DBCellValueConsumerFactory<>(Double.class, JDBCType.DOUBLE, (ps, colIdx, v) -> {
+                ps.setDouble(colIdx, v);
+            });
+        final DBCellValueConsumerFactory<Integer> numericIntegerConsumer =
+            new DBCellValueConsumerFactory<>(Integer.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
+                ps.setInt(colIdx, v);
+            });
+        final DBCellValueConsumerFactory<Long> numericLongConsumer =
+            new DBCellValueConsumerFactory<>(Long.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
+                ps.setLong(colIdx, v);
+            });
+        final DBCellValueConsumerFactory<Double> numericDoubleConsumer =
+            new DBCellValueConsumerFactory<>(Double.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
+                ps.setBigDecimal(colIdx, BigDecimal.valueOf(v));
+            });
+        final DBCellValueConsumerFactory<Long> bigintLongConsumer =
+            new DBCellValueConsumerFactory<>(Long.class, JDBCType.BIGINT, (ps, colIdx, v) -> {
+                ps.setLong(colIdx, v);
+            });
+        final DBCellValueConsumerFactory<Double> decimalDoubleConsumer =
+            new DBCellValueConsumerFactory<>(Double.class, JDBCType.DECIMAL, (ps, colIdx, v) -> {
+                ps.setBigDecimal(colIdx, BigDecimal.valueOf(v));
+            });
+
+        final ConsumerRegistry<SQLType, DBDestination> mfd = MappingFramework.forDestinationType(DBDestination.class);
+        mfd.unregisterAllConsumers().register(varcharStringConsumer).register(varcharObjectConsumer)
+            .register(clobConsumer).register(integerConsumer).register(doubleConsumer).register(numericIntegerConsumer)
+            .register(numericLongConsumer).register(numericDoubleConsumer).register(bigintLongConsumer)
+            .register(decimalDoubleConsumer);
+    }
+
+    private static void registerProducers() {
+        final DBCellValueProducerFactory<String> stringVarcharProducer =
+            new DBCellValueProducerFactory<>(JDBCType.VARCHAR, String.class, (rs, columnIndex) -> {
+                return rs.getString(columnIndex);
+            });
+        final DBCellValueProducerFactory<String> clobProducer =
+            new DBCellValueProducerFactory<>(JDBCType.CLOB, String.class, (rs, columnIndex) -> {
+                final Clob clob = rs.getClob(columnIndex);
+                return clob == null ? null : clob.getSubString(1, (int)clob.length());
+            });
+        final DBCellValueProducerFactory<Double> doubleIntegerProducer =
+            new DBCellValueProducerFactory<>(JDBCType.INTEGER, Double.class, (rs, columnIndex) -> {
+                final double value = rs.getDouble(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
+        final DBCellValueProducerFactory<Integer> integerProducer =
+            new DBCellValueProducerFactory<>(JDBCType.INTEGER, Integer.class, (rs, columnIndex) -> {
+                final int value = rs.getInt(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
+        final DBCellValueProducerFactory<Double> doubleProducer =
+            new DBCellValueProducerFactory<>(JDBCType.DOUBLE, Double.class, (rs, columnIndex) -> {
+                final double value = rs.getDouble(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
+        final DBCellValueProducerFactory<Integer> integerNumericProducer =
+            new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Integer.class, (rs, columnIndex) -> {
+                final int value = rs.getInt(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
+        final DBCellValueProducerFactory<Long> longNumericProducer =
+            new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Long.class, (rs, columnIndex) -> {
+                final long value = rs.getLong(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
+        final DBCellValueProducerFactory<Double> doubleNumericProducer =
+            new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Double.class, (rs, columnIndex) -> {
+                final BigDecimal value = rs.getBigDecimal(columnIndex);
+                return value == null ? null : value.doubleValue();
+            });
+        final DBCellValueProducerFactory<Double> doubleBigintProducer =
+            new DBCellValueProducerFactory<>(JDBCType.BIGINT, Double.class, (rs, columnIndex) -> {
+                final double value = rs.getDouble(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
+        final DBCellValueProducerFactory<Long> longBigintProducer =
+            new DBCellValueProducerFactory<>(JDBCType.BIGINT, Long.class, (rs, columnIndex) -> {
+                final long value = rs.getLong(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
+        final DBCellValueProducerFactory<Double> doubleDecimalProducer =
+            new DBCellValueProducerFactory<>(JDBCType.DECIMAL, Double.class, (rs, columnIndex) -> {
+                final BigDecimal value = rs.getBigDecimal(columnIndex);
+                return value == null ? null : value.doubleValue();
+            });
+        // Register the specific producers
+        final ProducerRegistry<SQLType, DBSource> producerRegistry = MappingFramework.forSourceType(DBSource.class);
+        producerRegistry.unregisterAllProducers().register(stringVarcharProducer).register(clobProducer)
+            .register(doubleIntegerProducer).register(integerProducer).register(doubleProducer)
+            .register(integerNumericProducer).register(longNumericProducer).register(doubleNumericProducer)
+            .register(doubleBigintProducer).register(longBigintProducer).register(doubleDecimalProducer);
+        // Register the generic object and string producers for all known SQL types
+        for (final SQLType sqlType : JDBCType.values()) {
+            final DBCellValueProducerFactory<Object> objectProducer =
+                new DBCellValueProducerFactory<>(sqlType, Object.class, (rs, columnIndex) -> {
+                    return rs.getObject(columnIndex);
+                });
+            producerRegistry.register(objectProducer);
+            if (sqlType != JDBCType.VARCHAR && sqlType != JDBCType.CLOB) {
+                final DBCellValueProducerFactory<String> stringProducer =
+                    new DBCellValueProducerFactory<>(sqlType, String.class, (rs, columnIndex) -> {
+                        final Object object = rs.getObject(columnIndex);
+                        return object == null || rs.wasNull() ? null : object.toString();
+                    });
+                producerRegistry.register(stringProducer);
+            }
+        }
+    }
+
+    /**
+     * Registers the mappings from Java types to database types.
+     */
+    private static void registerTypeMappings() {
+        registerConsumers();
+        registerProducers();
+    }
+
     private static void setInstance(final DatabasePlugin instance) {
         plugin = instance;
     }
@@ -118,12 +270,10 @@ public class DatabasePlugin extends Plugin {
         DBDriverRegistry.getInstance().register(collectDriverLocators());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start(final BundleContext context) throws Exception {
         registerDrivers();
+        registerTypeMappings();
     }
 
     @Override

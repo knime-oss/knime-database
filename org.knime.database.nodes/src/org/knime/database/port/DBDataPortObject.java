@@ -54,7 +54,7 @@ import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
-import java.util.Arrays;
+import java.sql.SQLType;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -66,7 +66,6 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import org.knime.core.data.DataTable;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
 import org.knime.core.data.container.DataContainer;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -81,12 +80,10 @@ import org.knime.core.node.workflow.BufferedDataTableView;
 import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.DBDataObject;
-import org.knime.database.DBTableSpec;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.converter.DB2KNIMETypeConverterFactory;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 
@@ -242,7 +239,6 @@ public class DBDataPortObject extends DBSessionPortObject {
         panel.repaint();
         panel.revalidate();
         new SwingWorkerWithContext<DataTable, Void>() {
-            /** {@inheritDoc} */
             @Override
             protected DataTable doInBackgroundWithContext() throws Exception {
                 return getDataTable(value.get());
@@ -280,13 +276,6 @@ public class DBDataPortObject extends DBSessionPortObject {
     private DataTable getDataTable(final int cacheNoRows) {
         try {
             final DBReader reader = getDBSession().getAgent(DBReader.class);
-            final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-            final DBTableSpec dbTableSpec = getData().getDBTableSpec();
-
-            final DB2KNIMETypeConverterFactory[] converterFactories = Arrays.stream(dbTableSpec.getColumns())
-                .map(c -> typeConverterRegistry.getDB2KnimeDefaultConverter(c.getColumnType()))
-                .toArray(DB2KNIMETypeConverterFactory[]::new);
-
             final ReaderFunction<DataTable> function = rowOutput -> {
                 final DataContainer container = new DataContainer(rowOutput.getKNIMETableSpec());
 
@@ -300,8 +289,11 @@ public class DBDataPortObject extends DBSessionPortObject {
                 return container.getTable();
             };
 
+            // FIXME (AP-9742): The user configuration would be better.
+            final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
             return reader.readTable(function, new ExecutionMonitor(), getData().getQuery(),
-                new BinaryObjectCellFactory(), converterFactories);
+                dataTypeMappingConfiguration);
 
         } catch (Throwable t) {
             LOGGER.error("Could not fetch data from database, reason: " + t.getMessage(), t);

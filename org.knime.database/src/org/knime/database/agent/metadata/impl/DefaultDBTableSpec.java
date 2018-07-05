@@ -49,13 +49,18 @@
 package org.knime.database.agent.metadata.impl;
 
 import java.sql.JDBCType;
+import java.sql.SQLType;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.config.Config;
 import org.knime.database.DBTableSpec;
+import org.knime.database.datatype.mapping.ExternalDataColumnSpec;
+import org.knime.database.datatype.mapping.ExternalDataTableSpec;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
 
@@ -108,19 +113,6 @@ public class DefaultDBTableSpec implements DBTableSpec {
     }
 
     /**
-     * @param conf {@link Config} to write to
-     */
-    public void save(final Config conf) {
-        for (int i = 0, length = m_columns.length; i < length; i++) {
-            final DBColumn col = m_columns[i];
-            final Config colConf = conf.addConfig(CFG_COL + i);
-            colConf.addString(CFG_NAME, col.getName());
-            colConf.addString(CFG_TYPE_NAME, col.getColumnTypeName());
-            colConf.addString(CFG_TYPE, col.getColumnType().getName());
-        }
-    }
-
-    /**
      * @param conf {@link Config} to read from
      * @return new {@link DBTableSpec} based on the input {@link Config}
      * @throws InvalidSettingsException if the {@link Config} is invalid
@@ -135,4 +127,27 @@ public class DefaultDBTableSpec implements DBTableSpec {
         }
         return new DefaultDBTableSpec(cols);
     }
+
+    /**
+     * @param conf {@link Config} to write to
+     */
+    public void save(final Config conf) {
+        for (int i = 0, length = m_columns.length; i < length; i++) {
+            final DBColumn col = m_columns[i];
+            final Config colConf = conf.addConfig(CFG_COL + i);
+            colConf.addString(CFG_NAME, col.getName());
+            colConf.addString(CFG_TYPE_NAME, col.getColumnTypeName());
+            colConf.addString(CFG_TYPE, col.getColumnType().getName());
+        }
+    }
+
+    @Override
+    public ExternalDataTableSpec<SQLType> toExternalDataTableSpec() {
+        final List<ExternalDataColumnSpec<SQLType>> columns = new ArrayList<>(m_columns.length);
+        for (final DBColumn column : m_columns) {
+            columns.add(new ExternalDataColumnSpec<SQLType>(column.getName(), column.getColumnType()));
+        }
+        return new ExternalDataTableSpec<>(columns);
+    }
+
 }

@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.io;
 
+import java.sql.SQLType;
+
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -56,9 +58,11 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.core.node.util.filter.NameFilterConfiguration.EnforceOption;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.DBNodeConfig;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
-import org.knime.database.node.component.typeconverter.datatype.SettingsModelDataToSQLTypeConverter;
+import org.knime.database.node.datatype.mapping.SettingsModelDataTypeMapping;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 
 /**
  * Configuration class for database manipulation nodes.
@@ -85,8 +89,8 @@ public class DBManipulationConfig implements DBNodeConfig {
 
     private final SettingsModelBoolean m_showStatusModel = new SettingsModelBoolean("showStatus", true);
 
-    private final SettingsModelDataToSQLTypeConverter m_typeConverterModel =
-        new SettingsModelDataToSQLTypeConverter("converterElements");
+    private final SettingsModelDatabaseDataTypeMapping m_inputTypeMappingModel =
+        new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
 
     /**
      * Constructor for DBManipulationConfig.
@@ -166,12 +170,12 @@ public class DBManipulationConfig implements DBNodeConfig {
     }
 
     /**
-     * Gets the settings model for type converter.
+     * Gets the settings model of input type mapping.
      *
-     * @return the {@link SettingsModelDataToSQLTypeConverter} for type converter
+     * @return a {@link SettingsModelDataTypeMapping} object.
      */
-    public SettingsModelDataToSQLTypeConverter getTypeConverter() {
-        return m_typeConverterModel;
+    public SettingsModelDataTypeMapping<SQLType> getInputTypeMapping() {
+        return m_inputTypeMappingModel;
     }
 
     /**
@@ -198,7 +202,7 @@ public class DBManipulationConfig implements DBNodeConfig {
         m_failOnErrorModel.saveSettingsTo(settings);
         m_batchSizeModel.saveSettingsTo(settings);
         m_showStatusModel.saveSettingsTo(settings);
-        m_typeConverterModel.saveSettingsTo(settings);
+        m_inputTypeMappingModel.saveSettingsTo(settings);
 
         if (m_setColumnsAllowed) {
             m_setColumns.saveConfiguration(settings);
@@ -232,7 +236,7 @@ public class DBManipulationConfig implements DBNodeConfig {
         m_batchSizeModel.loadSettingsFrom(settings);
         m_failOnErrorModel.loadSettingsFrom(settings);
         m_showStatusModel.loadSettingsFrom(settings);
-        m_typeConverterModel.loadSettingsFrom(settings);
+        m_inputTypeMappingModel.loadSettingsFrom(settings);
 
         if (m_setColumnsAllowed) {
             m_setColumns.loadConfigurationInModel(settings);

@@ -48,8 +48,11 @@
  */
 package org.knime.database.agent.writer;
 
+import java.sql.SQLType;
+
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.converter.KNIME2DBTypeConverterFactory;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Container for all information to insert data in the DB.
@@ -70,7 +73,8 @@ public class InsertParameters extends WriterParameters {
      */
     public InsertParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
         final DMLStatusListener... listeners) {
-        super(uiParameters, inputData, null, listeners);
+        super(uiParameters, inputData,
+            DBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration(), listeners);
         m_setColumns = setColumns;
     }
 
@@ -80,12 +84,13 @@ public class InsertParameters extends WriterParameters {
      * @param uiParameters the {@link UIParameters} object
      * @param inputData the {@link InputData} object
      * @param setColumns the columns to insert
-     * @param converterFactories the converter factories
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
     public InsertParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
-        final KNIME2DBTypeConverterFactory[] converterFactories, final DMLStatusListener... listeners) {
-        super(uiParameters, inputData, converterFactories, listeners);
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
+        final DMLStatusListener... listeners) {
+        super(uiParameters, inputData, dataTypeMappingConfiguration, listeners);
         m_setColumns = setColumns;
     }
 

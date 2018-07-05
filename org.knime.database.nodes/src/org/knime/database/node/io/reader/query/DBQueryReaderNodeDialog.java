@@ -50,9 +50,12 @@ package org.knime.database.node.io.reader.query;
 
 import java.awt.BorderLayout;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.Collection;
 import java.util.function.Consumer;
 
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
@@ -65,8 +68,11 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
+import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.executor.DBSQLExecutorToolFrame;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -83,6 +89,8 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane {
     private final DBSQLExecutorToolFrame m_toolFrame;
 
     private final AutoCompletionResolver m_completionResolver;
+
+    private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent;
 
     /**
      * Constructor for {@code DBQueryReaderNodeDialog}.
@@ -105,6 +113,17 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane {
         mainPanel.add(new JScrollPane(mainSplitPane), BorderLayout.CENTER);
 
         addTab("Settings", mainPanel);
+
+        // Output type mapping
+        final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
+        typeMappingBox.add(Box.createHorizontalGlue());
+        final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
+            new DialogComponentDataTypeMapping<SQLType>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+        m_outputTypeMappingComponent = outputTypeMappingComponent;
+        typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());
+        typeMappingBox.add(Box.createHorizontalGlue());
+        addTab("Converters", typeMappingBox);
     }
 
     @Override
@@ -117,6 +136,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane {
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         settings.addString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT, m_sqlEditor.getText());
+        m_outputTypeMappingComponent.saveSettingsTo(settings);
     }
 
     @Override
@@ -125,6 +145,8 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane {
         final DBSessionPortObjectSpec portObjectSpec = (DBSessionPortObjectSpec)specs[0];
 
         try {
+            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
+
             final String query = settings.getString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT,
                 DBQueryReaderNodeModel.DEFAULT_SQL_STATEMENT);
             final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();

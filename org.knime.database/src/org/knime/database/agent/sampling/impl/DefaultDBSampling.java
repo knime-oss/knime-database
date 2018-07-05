@@ -51,6 +51,7 @@ package org.knime.database.agent.sampling.impl;
 import java.io.IOException;
 import java.sql.JDBCType;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -63,9 +64,11 @@ import java.util.TreeMap;
 
 import org.knime.core.data.DataRow;
 import org.knime.core.data.MissingCell;
-import org.knime.core.data.blob.BinaryObjectCellFactory;
+import org.knime.core.data.def.LongCell;
+import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.util.Pair;
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentFactory;
@@ -77,7 +80,8 @@ import org.knime.database.agent.sampling.DBSamplingResult;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.session.DBSession;
 
@@ -235,9 +239,12 @@ public class DefaultDBSampling implements DBSampling {
             return rowOutput.hasNext() ? Integer.parseInt(rowOutput.next().getCell(0).toString()) : 0;
         };
 
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = DBTypeMappingRegistry.getInstance()
+            .newExternalToKnimeMappingConfiguration(new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
+                new Pair<>(JDBCType.DOUBLE, LongCell.TYPE), new Pair<>(JDBCType.NUMERIC, LongCell.TYPE),
+                new Pair<>(JDBCType.BIGINT, LongCell.TYPE), new Pair<>(JDBCType.DECIMAL, LongCell.TYPE));
         final int totalCount = m_session.getAgent(DBReader.class).readTable(counterFunction, exec, countQuery,
-            new BinaryObjectCellFactory(),
-            DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(JDBCType.INTEGER));
+            dataTypeMappingConfiguration);
         return totalCount;
     }
 
@@ -399,10 +406,13 @@ public class DefaultDBSampling implements DBSampling {
 
         final SQLQuery classNamesAndCountQuery = new SQLQuery(builder.toString());
 
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+            DBTypeMappingRegistry.getInstance().newExternalToKnimeMappingConfiguration(
+                new Pair<>(JDBCType.VARCHAR, StringCell.TYPE), new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
+                new Pair<>(JDBCType.DOUBLE, LongCell.TYPE), new Pair<>(JDBCType.NUMERIC, LongCell.TYPE),
+                new Pair<>(JDBCType.BIGINT, LongCell.TYPE), new Pair<>(JDBCType.DECIMAL, LongCell.TYPE));
         return m_session.getAgent(DBReader.class).readTable(classCounterFunction, exec, classNamesAndCountQuery,
-            new BinaryObjectCellFactory(),
-            DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(JDBCType.VARCHAR),
-            DefaultDBTypeConverterRegistry.getInstance().getDB2KnimeDefaultConverter(JDBCType.INTEGER));
+            dataTypeMappingConfiguration);
     }
 
     private static Comparator<Object> getComparator() {

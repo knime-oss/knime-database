@@ -44,35 +44,53 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 12, 2017 (Viktor_Buria): created
+ *   Jun 13, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.component.typeconverter;
+package org.knime.database.datatype.mapping;
 
-import java.util.Optional;
-
-import javax.swing.Icon;
+import java.util.Objects;
 
 /**
- * This interface is an UI representation of type for conversion (DataType, SQLType,etc)
+ * Specification of an external data column.
  *
- * @author Viktor Buria, KNIME
- * @param <T> a type
+ * @param <X>  the type whose instances describe the external type of the column.
+ * @author Noemi Balassa
  */
-public interface TypeUI<T> {
+public class ExternalDataColumnSpec<X> {
+    private final X m_dataType;
+    private final String m_name;
 
     /**
-     * @return the type name
+     * Constructs an {@link ExternalDataColumnSpec}.
+     *
+     * @param name the name of the column.
+     * @param dataType the data type of the column.
      */
-    String getName();
+    public ExternalDataColumnSpec(final String name, final X dataType) {
+        m_name = Objects.requireNonNull(name, "name");
+        m_dataType = Objects.requireNonNull(dataType, "dataType");
+    }
 
     /**
-     * @return the type icon
+     * Gets the data type of this column.
+     *
+     * @return the data type of this column.
      */
-    Optional<Icon> getIcon();
+    public X getDataType() {
+        return m_dataType;
+    }
 
     /**
-     * @return the real type value
+     * Gets the name of this column.
+     *
+     * @return the name of this column.
      */
-    T getRawValue();
+    public String getName() {
+        return m_name;
+    }
 
+    @Override
+    public String toString() {
+        return super.toString() + " [name: " + m_name + ", data type: " + m_dataType + ']';
+    }
 }

@@ -53,6 +53,7 @@ import java.sql.SQLType;
 
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.database.SQLQuery;
@@ -75,11 +76,13 @@ public interface ParametrizedReader {
      * @param outputDataTypeMappingConfiguration the configuration that contains the output data type mapping rules
      * @param query the SQL query to execute
      * @return the {@link OutputConfig} object to define output
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if database is not available or SQL query can't be executed
      */
     OutputConfig createDataOutputConfig(InputConfig inputConfig,
         DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration,
-        DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration, SQLQuery query) throws SQLException;
+        DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration, SQLQuery query)
+        throws InvalidSettingsException, SQLException;
 
     /**
      * Reads data in loop for each input row from the <em>dataInput</em>.

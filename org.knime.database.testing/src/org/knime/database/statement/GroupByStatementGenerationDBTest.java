@@ -41,6 +41,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
@@ -421,7 +422,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
     private void insertData(final CloseableDBSession session, final DefaultDBTable table,
         final ExecutionMonitor executionMonitor, final String path)
-        throws IOException, SQLException, CanceledExecutionException, ExecutionException {
+        throws InvalidSettingsException, IOException, SQLException, CanceledExecutionException, ExecutionException {
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(path);
         final DefaultRowInput rowInput =
             new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());

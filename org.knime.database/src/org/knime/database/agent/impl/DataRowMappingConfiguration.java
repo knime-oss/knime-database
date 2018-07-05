@@ -57,6 +57,7 @@ import java.util.stream.IntStream;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.convert.map.ConsumptionPath;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -107,9 +108,10 @@ public class DataRowMappingConfiguration {
      * @param dataTableSpec the specification of a tabular data structure.
      * @param columns the column names that specify the order of the cells within each row during the operation.
      * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules.
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns.
      */
     public DataRowMappingConfiguration(final DataTableSpec dataTableSpec, final String[] columns,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) throws InvalidSettingsException {
         // Map the columns i.e. cells in rows
         final int[] cellIndices = columns != null ? getColumnsDataSpecMapping(columns, dataTableSpec)
             : IntStream.range(0, dataTableSpec.getNumColumns()).toArray();
@@ -118,7 +120,7 @@ public class DataRowMappingConfiguration {
         m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
         final BitSet usedColumnIndices = createColumnBitSet(cellIndices);
         final ConsumptionPath[] consumptionPaths =
-            dataTypeMappingConfiguration.getConsumptionPathsFor(dataTableSpec, usedColumnIndices);
+            dataTypeMappingConfiguration.getAndValidateConsumptionPathsFor(dataTableSpec, usedColumnIndices);
         // Map the consumption paths
         final int mappingLength = cellIndices.length;
         m_consumptionPaths = new ConsumptionPath[mappingLength];

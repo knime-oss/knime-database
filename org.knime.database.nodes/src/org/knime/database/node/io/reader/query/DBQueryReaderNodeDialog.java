@@ -123,7 +123,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane {
         m_outputTypeMappingComponent = outputTypeMappingComponent;
         typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
-        addTab("Converters", typeMappingBox);
+        addTab("Type Mapping", typeMappingBox);
     }
 
     @Override

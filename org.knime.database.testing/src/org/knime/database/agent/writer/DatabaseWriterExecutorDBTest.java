@@ -35,6 +35,7 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
@@ -89,8 +90,8 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
     }
 
     @Test
-    public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsFalse()
-        throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
+    public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsFalse() throws InvalidSettingsException, IOException,
+        SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
         // given
         final String script =
@@ -119,8 +120,8 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
     }
 
     @Test(expected = SQLException.class)
-    public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsTrue()
-        throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
+    public void canExecuteInsertQueryToDatabase_whenFailOnErrorIsTrue() throws InvalidSettingsException, IOException,
+        SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
         // given
         final String script =
@@ -154,8 +155,8 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
     }
 
     @Test(expected = SQLException.class)
-    public void isPreparedStatementisClosed_whenFailOnErrorIsTrue()
-        throws IOException, SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
+    public void isPreparedStatementisClosed_whenFailOnErrorIsTrue() throws InvalidSettingsException, IOException,
+        SQLException, InterruptedException, CanceledExecutionException, ExecutionException {
 
         // given
         final String script =

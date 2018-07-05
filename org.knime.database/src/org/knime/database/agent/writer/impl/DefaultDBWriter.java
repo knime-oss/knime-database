@@ -27,6 +27,7 @@ import java.util.concurrent.ExecutionException;
 import org.apache.commons.lang3.ArrayUtils;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentFactory;
@@ -119,9 +120,10 @@ public class DefaultDBWriter implements DBWriter {
      * @param rowCount the row count
      * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return a new {@link FillProperties} object
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      */
     protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) throws InvalidSettingsException {
         return new FillProperties(m_attributeValues, rowInput, rowCount, null, dataTypeMappingConfiguration);
     }
 
@@ -133,15 +135,16 @@ public class DefaultDBWriter implements DBWriter {
      * @param columns only where columns, or set and where columns combined
      * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return a new {@link FillProperties} object
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      */
     protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount, final String[] columns,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) throws InvalidSettingsException {
         return new FillProperties(m_attributeValues, rowInput, rowCount, columns, dataTypeMappingConfiguration);
     }
 
     @Override
     public DMLResult insert(final ExecutionMonitor exec, final DefaultDBTable table, final InsertParameters params)
-        throws SQLException, CanceledExecutionException, ExecutionException {
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
@@ -168,7 +171,7 @@ public class DefaultDBWriter implements DBWriter {
 
     @Override
     public DMLResult update(final ExecutionMonitor exec, final DefaultDBTable table, final UpdateParameters params)
-        throws SQLException, CanceledExecutionException, ExecutionException {
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
@@ -198,7 +201,7 @@ public class DefaultDBWriter implements DBWriter {
 
     @Override
     public DMLResult merge(final ExecutionMonitor exec, final DefaultDBTable table, final MergeParameters params)
-        throws SQLException, CanceledExecutionException, ExecutionException {
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection(exec)) {
 
@@ -233,7 +236,7 @@ public class DefaultDBWriter implements DBWriter {
 
     @Override
     public DMLResult delete(final ExecutionMonitor exec, final DefaultDBTable table, final DeleteParameters params)
-        throws SQLException, CanceledExecutionException, ExecutionException {
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
 
         try (Connection connection = m_connectionProvider.getConnection(exec)) {
 

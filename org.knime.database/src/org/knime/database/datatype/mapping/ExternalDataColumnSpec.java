@@ -91,6 +91,6 @@ public class ExternalDataColumnSpec<X> {
 
     @Override
     public String toString() {
-        return super.toString() + " [name: " + m_name + ", data type: " + m_dataType + ']';
+        return m_name + " (" + m_dataType + ')';
     }
 }

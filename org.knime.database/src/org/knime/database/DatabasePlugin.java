@@ -48,11 +48,20 @@
  */
 package org.knime.database;
 
+import java.io.InputStream;
 import java.io.Writer;
 import java.math.BigDecimal;
 import java.sql.Clob;
+import java.sql.Date;
 import java.sql.JDBCType;
 import java.sql.SQLType;
+import java.sql.Time;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.Period;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -157,12 +166,43 @@ public class DatabasePlugin extends Plugin {
             new DBCellValueConsumerFactory<>(Double.class, JDBCType.DECIMAL, (ps, colIdx, v) -> {
                 ps.setBigDecimal(colIdx, BigDecimal.valueOf(v));
             });
+        // Date and time
+        final DBCellValueConsumerFactory<Duration> numericDurationConsumer =
+            new DBCellValueConsumerFactory<>(Duration.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
+                ps.setLong(colIdx, v.getSeconds());
+            });
+        final DBCellValueConsumerFactory<LocalDate> dateLocalDateConsumer =
+            new DBCellValueConsumerFactory<>(LocalDate.class, JDBCType.DATE, (ps, colIdx, v) -> {
+                ps.setDate(colIdx, Date.valueOf(v));
+            });
+        final DBCellValueConsumerFactory<LocalTime> timeLocalTimeConsumer =
+                new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIME, (ps, colIdx, v) -> {
+                    ps.setTime(colIdx, Time.valueOf(v));
+                });
+        final DBCellValueConsumerFactory<LocalDateTime> timestampLocalDateTimeConsumer =
+            new DBCellValueConsumerFactory<>(LocalDateTime.class, JDBCType.TIMESTAMP, (ps, colIdx, v) -> {
+                ps.setTimestamp(colIdx, Timestamp.valueOf(v));
+            });
+        final DBCellValueConsumerFactory<Period> varcharPeriodConsumer =
+            new DBCellValueConsumerFactory<>(Period.class, JDBCType.VARCHAR, (ps, colIdx, v) -> {
+                ps.setString(colIdx, v.toString());
+            });
+        final DBCellValueConsumerFactory<Boolean> booleanConsumer =
+                new DBCellValueConsumerFactory<>(Boolean.class, JDBCType.BOOLEAN, (ps, colIdx, v) -> {
+                    ps.setBoolean(colIdx, v);
+                });
+        final DBCellValueConsumerFactory<InputStream> binaryInputStreamConsumer =
+                new DBCellValueConsumerFactory<>(InputStream.class, JDBCType.BINARY, (ps, colIdx, v) -> {
+                    ps.setBinaryStream(colIdx, v);
+                });
 
         final ConsumerRegistry<SQLType, DBDestination> mfd = MappingFramework.forDestinationType(DBDestination.class);
         mfd.unregisterAllConsumers().register(varcharStringConsumer).register(varcharObjectConsumer)
             .register(clobConsumer).register(integerConsumer).register(doubleConsumer).register(numericIntegerConsumer)
             .register(numericLongConsumer).register(numericDoubleConsumer).register(bigintLongConsumer)
-            .register(decimalDoubleConsumer);
+            .register(decimalDoubleConsumer).register(numericDurationConsumer).register(dateLocalDateConsumer)
+            .register(timeLocalTimeConsumer).register(timestampLocalDateTimeConsumer).register(varcharPeriodConsumer)
+            .register(booleanConsumer).register(binaryInputStreamConsumer);
     }
 
     private static void registerProducers() {
@@ -175,16 +215,36 @@ public class DatabasePlugin extends Plugin {
                 final Clob clob = rs.getClob(columnIndex);
                 return clob == null ? null : clob.getSubString(1, (int)clob.length());
             });
+        final DBCellValueProducerFactory<Integer> integerTinyintProducer =
+                new DBCellValueProducerFactory<>(JDBCType.TINYINT, Integer.class, (rs, columnIndex) -> {
+                    final int value = rs.getByte(columnIndex);
+                    return rs.wasNull() ? null : value;
+                });
+        final DBCellValueProducerFactory<Integer> integerSmallintProducer =
+                new DBCellValueProducerFactory<>(JDBCType.SMALLINT, Integer.class, (rs, columnIndex) -> {
+                    final int value = rs.getShort(columnIndex);
+                    return rs.wasNull() ? null : value;
+                });
         final DBCellValueProducerFactory<Double> doubleIntegerProducer =
-            new DBCellValueProducerFactory<>(JDBCType.INTEGER, Double.class, (rs, columnIndex) -> {
-                final double value = rs.getDouble(columnIndex);
-                return rs.wasNull() ? null : value;
-            });
+                new DBCellValueProducerFactory<>(JDBCType.INTEGER, Double.class, (rs, columnIndex) -> {
+                    final double value = rs.getDouble(columnIndex);
+                    return rs.wasNull() ? null : value;
+                });
         final DBCellValueProducerFactory<Integer> integerProducer =
             new DBCellValueProducerFactory<>(JDBCType.INTEGER, Integer.class, (rs, columnIndex) -> {
                 final int value = rs.getInt(columnIndex);
                 return rs.wasNull() ? null : value;
             });
+        final DBCellValueProducerFactory<Double> doubleRealProducer =
+                new DBCellValueProducerFactory<>(JDBCType.REAL, Double.class, (rs, columnIndex) -> {
+                    final double value = rs.getFloat(columnIndex);
+                    return rs.wasNull() ? null : value;
+                });
+        final DBCellValueProducerFactory<Double> doubleFloatProducer =
+                new DBCellValueProducerFactory<>(JDBCType.FLOAT, Double.class, (rs, columnIndex) -> {
+                    final double value = rs.getFloat(columnIndex);
+                    return rs.wasNull() ? null : value;
+                });
         final DBCellValueProducerFactory<Double> doubleProducer =
             new DBCellValueProducerFactory<>(JDBCType.DOUBLE, Double.class, (rs, columnIndex) -> {
                 final double value = rs.getDouble(columnIndex);
@@ -220,12 +280,58 @@ public class DatabasePlugin extends Plugin {
                 final BigDecimal value = rs.getBigDecimal(columnIndex);
                 return value == null ? null : value.doubleValue();
             });
+        // Date and time
+        final DBCellValueProducerFactory<Duration> durationNumericProducer =
+            new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Duration.class, (rs, columnIndex) -> {
+                final long value = rs.getLong(columnIndex);
+                return rs.wasNull() ? null : Duration.ofSeconds(value);
+            });
+        final DBCellValueProducerFactory<LocalDate> localDateDateProducer =
+            new DBCellValueProducerFactory<>(JDBCType.DATE, LocalDate.class, (rs, columnIndex) -> {
+                final Date value = rs.getDate(columnIndex);
+                return value == null ? null : value.toLocalDate();
+            });
+        final DBCellValueProducerFactory<LocalDateTime> localDateTimeTimestampProducer =
+            new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDateTime.class, (rs, columnIndex) -> {
+                final Timestamp value = rs.getTimestamp(columnIndex);
+                return value == null ? null : value.toLocalDateTime();
+            });
+        final DBCellValueProducerFactory<LocalTime> localTimeTimeProducer =
+            new DBCellValueProducerFactory<>(JDBCType.TIME, LocalTime.class, (rs, columnIndex) -> {
+                final Time value = rs.getTime(columnIndex);
+                return value == null ? null : value.toLocalTime();
+            });
+        final DBCellValueProducerFactory<Period> periodVarcharProducer =
+            new DBCellValueProducerFactory<>(JDBCType.VARCHAR, Period.class, (rs, columnIndex) -> {
+                final String value = rs.getString(columnIndex);
+                return value == null ? null : Period.parse(value);
+            });
+        final DBCellValueProducerFactory<Boolean> booleanProducer =
+                new DBCellValueProducerFactory<>(JDBCType.BOOLEAN, Boolean.class, (rs, columnIndex) -> {
+                    final boolean value = rs.getBoolean(columnIndex);
+                    return rs.wasNull() ? null : value;
+                });
+        final DBCellValueProducerFactory<Boolean> booleanBitProducer =
+                new DBCellValueProducerFactory<>(JDBCType.BIT, Boolean.class, (rs, columnIndex) -> {
+                    final boolean value = rs.getBoolean(columnIndex);
+                    return rs.wasNull() ? null : value;
+                });
+        final DBCellValueProducerFactory<InputStream> inputStreamBinaryProducer =
+                new DBCellValueProducerFactory<>(JDBCType.BINARY, InputStream.class, (rs, columnIndex) -> {
+                    final InputStream value = rs.getBinaryStream(columnIndex);
+                    return rs.wasNull() ? null : value;
+                });
         // Register the specific producers
         final ProducerRegistry<SQLType, DBSource> producerRegistry = MappingFramework.forSourceType(DBSource.class);
         producerRegistry.unregisterAllProducers().register(stringVarcharProducer).register(clobProducer)
-            .register(doubleIntegerProducer).register(integerProducer).register(doubleProducer)
+            .register(integerTinyintProducer).register(integerSmallintProducer)
+            .register(doubleIntegerProducer).register(integerProducer)
+            .register(doubleRealProducer).register(doubleFloatProducer).register(doubleProducer)
             .register(integerNumericProducer).register(longNumericProducer).register(doubleNumericProducer)
-            .register(doubleBigintProducer).register(longBigintProducer).register(doubleDecimalProducer);
+            .register(doubleBigintProducer).register(longBigintProducer).register(doubleDecimalProducer)
+            .register(durationNumericProducer).register(localDateDateProducer).register(localDateTimeTimestampProducer)
+            .register(localTimeTimeProducer).register(periodVarcharProducer)
+            .register(booleanProducer).register(booleanBitProducer).register(inputStreamBinaryProducer);
         // Register the generic object and string producers for all known SQL types
         for (final SQLType sqlType : JDBCType.values()) {
             final DBCellValueProducerFactory<Object> objectProducer =

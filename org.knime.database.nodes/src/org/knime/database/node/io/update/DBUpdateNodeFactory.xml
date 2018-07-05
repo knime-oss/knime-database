@@ -77,10 +77,9 @@
                 In SQL this is equivalent to the <a href="https://en.wikipedia.org/wiki/Where_(SQL)">WHERE columns</a>.
             </option>
         </tab>
-        <tab name="Converters">
-            <option name="">
-                Select an SQL type for the given data
-                types.
+        <tab name="Type Mapping">
+            <option name="Mapping by type">
+                Select an SQL type for the given KNIME data types.
             </option>
         </tab>
     </fullDescription>

@@ -64,6 +64,7 @@ import java.util.TreeMap;
 
 import org.knime.core.data.DataRow;
 import org.knime.core.data.MissingCell;
+import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
@@ -239,10 +240,7 @@ public class DefaultDBSampling implements DBSampling {
             return rowOutput.hasNext() ? Integer.parseInt(rowOutput.next().getCell(0).toString()) : 0;
         };
 
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = DBTypeMappingRegistry.getInstance()
-            .newExternalToKnimeMappingConfiguration(new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
-                new Pair<>(JDBCType.DOUBLE, LongCell.TYPE), new Pair<>(JDBCType.NUMERIC, LongCell.TYPE),
-                new Pair<>(JDBCType.BIGINT, LongCell.TYPE), new Pair<>(JDBCType.DECIMAL, LongCell.TYPE));
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = getTypeMappingConfiguration();
         final int totalCount = m_session.getAgent(DBReader.class).readTable(counterFunction, exec, countQuery,
             dataTypeMappingConfiguration);
         return totalCount;
@@ -406,13 +404,16 @@ public class DefaultDBSampling implements DBSampling {
 
         final SQLQuery classNamesAndCountQuery = new SQLQuery(builder.toString());
 
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
-            DBTypeMappingRegistry.getInstance().newExternalToKnimeMappingConfiguration(
-                new Pair<>(JDBCType.VARCHAR, StringCell.TYPE), new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
-                new Pair<>(JDBCType.DOUBLE, LongCell.TYPE), new Pair<>(JDBCType.NUMERIC, LongCell.TYPE),
-                new Pair<>(JDBCType.BIGINT, LongCell.TYPE), new Pair<>(JDBCType.DECIMAL, LongCell.TYPE));
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = getTypeMappingConfiguration();
         return m_session.getAgent(DBReader.class).readTable(classCounterFunction, exec, classNamesAndCountQuery,
             dataTypeMappingConfiguration);
+    }
+
+    private static DataTypeMappingConfiguration<SQLType> getTypeMappingConfiguration() {
+        return DBTypeMappingRegistry.getInstance().newExternalToKnimeMappingConfiguration(
+            new Pair<>(JDBCType.VARCHAR, StringCell.TYPE), new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
+            new Pair<>(JDBCType.DOUBLE, DoubleCell.TYPE), new Pair<>(JDBCType.NUMERIC, LongCell.TYPE),
+            new Pair<>(JDBCType.BIGINT, LongCell.TYPE), new Pair<>(JDBCType.DECIMAL, DoubleCell.TYPE));
     }
 
     private static Comparator<Object> getComparator() {

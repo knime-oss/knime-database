@@ -11,6 +11,9 @@
         <intro>
             Executes the input query and retrieves the result into a KNIME data table.
         </intro>
+        <option name="Mapping by type">
+                Select a KNIME data type for the given SQL types.
+            </option>
     </fullDescription>
 
     <ports>

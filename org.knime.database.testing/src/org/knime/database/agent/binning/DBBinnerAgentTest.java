@@ -383,7 +383,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, GENERAL_PATH + "insert.csv", 1, true);
 
             final String delimitedTable = session.getDialect().delimit("users1");
-            final String delimitedGroupBy = session.getDialect().delimit("username") + ", " + session.getDialect().delimit("userid");
+            final String delimitedGroupBy =
+                session.getDialect().delimit("username") + ", " + session.getDialect().delimit("userid");
 
             final SQLQuery query = new SQLQuery(createCountQuery(delimitedTable, delimitedGroupBy, session));
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, query);
@@ -414,7 +415,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
         final DBSession session) {
         DBType dbType = session.getDBType();
         if (!dbType.equals(Oracle.DB_TYPE)) {
-            return "SELECT " + delimitedGroupBy + ", COUNT(*) AS \"CNT\" FROM " + delimitedTable + "  GROUP BY " + delimitedGroupBy;
+            return "SELECT " + delimitedGroupBy + ", COUNT(*) AS \"CNT\" FROM " + delimitedTable + "  GROUP BY "
+                + delimitedGroupBy;
         }
         return "SELECT " + delimitedGroupBy + ", COUNT(*) FROM " + delimitedTable + "  GROUP BY " + delimitedGroupBy;
     }
@@ -440,7 +442,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
     private static void insertData(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
         final DBWriter dbWriter, final String path, final int batchSize, final boolean failOnError)
-        throws SQLException, CanceledExecutionException, ExecutionException, IOException {
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException, IOException {
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(path);
         final UIParameters uiParameters = new UIParameters(batchSize, failOnError);
         final InputData inputData = dataTableFromCSV.getInputDataForWriter();

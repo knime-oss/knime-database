@@ -28,6 +28,7 @@ import java.util.concurrent.ExecutionException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
@@ -55,6 +56,7 @@ public final class DBWriterTestHelper {
      * @param path the file path to read from
      * @param batchSize the batch size
      * @param failOnError the fail on error option
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      * @throws SQLException if something happens during execution in the database
      * @throws CanceledExecutionException if the user cancels
      * @throws ExecutionException if there is a problem while polling rows
@@ -62,7 +64,7 @@ public final class DBWriterTestHelper {
      */
     public static void insertData(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
         final DBWriter dbWriter, final String path, final int batchSize, final boolean failOnError)
-        throws SQLException, CanceledExecutionException, ExecutionException, IOException {
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException, IOException {
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(path);
         final InputData inputData = dataTableFromCSV.getInputDataForWriter();
         final UIParameters uiParameters = new UIParameters(batchSize, failOnError);

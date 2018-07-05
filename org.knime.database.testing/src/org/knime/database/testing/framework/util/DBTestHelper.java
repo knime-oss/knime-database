@@ -23,6 +23,7 @@ import java.util.concurrent.ExecutionException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
@@ -74,12 +75,14 @@ public final class DBTestHelper {
      * @param table the name of table
      * @param rowInput the {@link RowInput} container with data for insert operation
      * @param setColumns columns to insert
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      * @throws SQLException if exceptional cases happens on the database side
      * @throws CanceledExecutionException if operation has been canceled by user
      * @throws ExecutionException
      */
     public static void insertData(final DBSession session, final DefaultDBTable table, final RowInput rowInput,
-        final String[] setColumns) throws SQLException, CanceledExecutionException, ExecutionException {
+        final String[] setColumns)
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
 
         final InsertParameters insertParameters =
             new InsertParameters(new UIParameters(10, true), new InputData(rowInput, -1L), setColumns);

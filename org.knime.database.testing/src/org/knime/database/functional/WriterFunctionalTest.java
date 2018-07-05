@@ -22,6 +22,7 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
@@ -181,7 +182,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
     private static void createTableAndInsertData(final CloseableDBSession session,
         final ExecutionMonitor executionMonitor, final DefaultDBTable table)
-        throws CanceledExecutionException, SQLException, IOException, ExecutionException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException, ExecutionException {
         final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
         final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
         final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};

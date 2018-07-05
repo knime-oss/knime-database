@@ -50,6 +50,7 @@ package org.knime.database.datatype.mapping;
 
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -60,6 +61,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.node.InvalidSettingsException;
 
 /**
  * A collection of data type mapping rules.
@@ -308,6 +310,26 @@ public class DataTypeMappingConfiguration<X> {
         }
     }
 
+    private static String createMissingInputMappingMessage(final Collection<DataColumnSpec> columns) {
+        final boolean plural = Objects.requireNonNull(columns, "columns").size() > 1;
+        final StringBuilder buffer =
+            new StringBuilder("Input data type mapping").append(plural ? "s are" : " is").append(" missing for column");
+        if (plural) {
+            buffer.append('s');
+        }
+        buffer.append(':');
+        boolean separate = false;
+        for (DataColumnSpec column : columns) {
+            if (separate) {
+                buffer.append(',');
+            } else {
+                separate = true;
+            }
+            buffer.append('\n').append(column);
+        }
+        return buffer.toString();
+    }
+
     private final DataTypeMappingDirection m_direction;
 
     private final List<Rule> m_nameRules = new ArrayList<>();
@@ -389,13 +411,62 @@ public class DataTypeMappingConfiguration<X> {
     }
 
     /**
+     * Gets the consumption paths for a KNIME data table's required columns.
+     *
+     * @param tableSpec the specification of the KNIME data table.
+     * @param requiredColumnIndices a set of bits with {@code true} values at the indices to get consumption paths for.
+     * @return the consumption paths for each required column of the table, with {@code null} in the array for those
+     *         columns that are not required.
+     * @throws InvalidSettingsException if no mapping is found for any of the columns.
+     */
+    public ConsumptionPath[] getAndValidateConsumptionPathsFor(final DataTableSpec tableSpec,
+        final BitSet requiredColumnIndices) throws InvalidSettingsException {
+        ensureKnimeToExternal();
+        final Collection<DataColumnSpec> invalidColumns =
+            new ArrayList<>(Objects.requireNonNull(tableSpec, "tableSpec").getNumColumns());
+        final ConsumptionPath[] consumptionPaths = consumptionPathsFor(tableSpec,
+            Objects.requireNonNull(requiredColumnIndices, "requiredColumnIndices"), invalidColumns);
+        if (invalidColumns.isEmpty()) {
+            return consumptionPaths;
+        }
+        throw new InvalidSettingsException(createMissingInputMappingMessage(invalidColumns));
+    }
+
+    /**
+     * Gets the production paths for an external data table.
+     *
+     * @param tableSpec the specification of the external data table.
+     * @return the production paths for each value in the rows of the table.
+     * @throws InvalidSettingsException if no mapping is found for any of the columns.
+     */
+    public ProductionPath[] getAndValidateProductionPathsFor(final ExternalDataTableSpec<X> tableSpec)
+        throws InvalidSettingsException {
+        ensureExternalToKnime();
+        final Collection<ExternalDataColumnSpec<X>> invalidColumns =
+            new ArrayList<>(Objects.requireNonNull(tableSpec, "tableSpec").getColumns().size());
+        final ProductionPath[] productionPaths = productionPathsFor(tableSpec, invalidColumns);
+        if (invalidColumns.isEmpty()) {
+            return productionPaths;
+        }
+        throw new InvalidSettingsException(createMissingOutputMappingMessage(invalidColumns));
+    }
+
+    /**
      * Gets the consumption paths for a KNIME data table.
      *
      * @param tableSpec the specification of the KNIME data table.
      * @return the consumption paths for each value in the rows of the table.
+     * @throws IllegalStateException if no mapping is found for any of the columns.
      */
     public ConsumptionPath[] getConsumptionPathsFor(final DataTableSpec tableSpec) {
-        return consumptionPathsFor(Objects.requireNonNull(tableSpec, "tableSpec"), null);
+        ensureKnimeToExternal();
+        final Collection<DataColumnSpec> invalidColumns =
+            new ArrayList<>(Objects.requireNonNull(tableSpec, "tableSpec").getNumColumns());
+        final ConsumptionPath[] consumptionPaths = consumptionPathsFor(tableSpec, null, invalidColumns);
+        if (invalidColumns.isEmpty()) {
+            return consumptionPaths;
+        }
+        throw new IllegalStateException(createMissingInputMappingMessage(invalidColumns));
     }
 
     /**
@@ -405,10 +476,18 @@ public class DataTypeMappingConfiguration<X> {
      * @param requiredColumnIndices a set of bits with {@code true} values at the indices to get consumption paths for.
      * @return the consumption paths for each required column of the table, with {@code null} in the array for those
      *         columns that are not required.
+     * @throws IllegalStateException if no mapping is found for any of the columns.
      */
     public ConsumptionPath[] getConsumptionPathsFor(final DataTableSpec tableSpec, final BitSet requiredColumnIndices) {
-        return consumptionPathsFor(Objects.requireNonNull(tableSpec, "tableSpec"),
-            Objects.requireNonNull(requiredColumnIndices, "requiredColumnIndices"));
+        ensureKnimeToExternal();
+        final Collection<DataColumnSpec> invalidColumns =
+            new ArrayList<>(Objects.requireNonNull(tableSpec, "tableSpec").getNumColumns());
+        final ConsumptionPath[] consumptionPaths = consumptionPathsFor(tableSpec,
+            Objects.requireNonNull(requiredColumnIndices, "requiredColumnIndices"), invalidColumns);
+        if (invalidColumns.isEmpty()) {
+            return consumptionPaths;
+        }
+        throw new IllegalStateException(createMissingInputMappingMessage(invalidColumns));
     }
 
     /**
@@ -434,39 +513,17 @@ public class DataTypeMappingConfiguration<X> {
      *
      * @param tableSpec the specification of the external data table.
      * @return the production paths for each value in the rows of the table.
+     * @throws IllegalStateException if no mapping is found for any of the columns.
      */
     public ProductionPath[] getProductionPathsFor(final ExternalDataTableSpec<X> tableSpec) {
         ensureExternalToKnime();
-        final List<ExternalDataColumnSpec<X>> columns = Objects.requireNonNull(tableSpec, "tableSpec").getColumns();
-        final int columnCount = columns.size();
-        final ProductionPath[] result = new ProductionPath[columnCount];
-        for (int i = 0; i < columnCount; i++) {
-            final ExternalDataColumnSpec<X> columnSpec = columns.get(i);
-            boolean ruleFound = false;
-            // Name-based rules override type rules.
-            for (final Rule rule : m_nameRules) {
-                if (rule.isValid() && rule.isApplicableTo(columnSpec)) {
-                    result[i] = rule.getProductionPath();
-                    ruleFound = true;
-                    break;
-                }
-            }
-            if (!ruleFound) {
-                // Type-based rules, only if no name-based one was found.
-                for (final Rule rule : m_typeRules) {
-                    if (rule.isValid() && rule.isApplicableTo(columnSpec)) {
-                        result[i] = rule.getProductionPath();
-                        ruleFound = true;
-                        break;
-                    }
-                }
-                if (!ruleFound) {
-                    throw new IllegalArgumentException(
-                        "No data type mapping found in this configuration for column: " + columnSpec);
-                }
-            }
+        final Collection<ExternalDataColumnSpec<X>> invalidColumns =
+            new ArrayList<>(Objects.requireNonNull(tableSpec, "tableSpec").getColumns().size());
+        final ProductionPath[] productionPaths = productionPathsFor(tableSpec, invalidColumns);
+        if (invalidColumns.isEmpty()) {
+            return productionPaths;
         }
-        return result;
+        throw new IllegalStateException(createMissingOutputMappingMessage(invalidColumns));
     }
 
     /**
@@ -504,7 +561,8 @@ public class DataTypeMappingConfiguration<X> {
         }
     }
 
-    private ConsumptionPath[] consumptionPathsFor(final DataTableSpec tableSpec, final BitSet requiredColumnIndices) {
+    private ConsumptionPath[] consumptionPathsFor(final DataTableSpec tableSpec, final BitSet requiredColumnIndices,
+        final Collection<DataColumnSpec> invalidColumns) {
         ensureKnimeToExternal();
         final int columnCount = tableSpec.getNumColumns();
         final ConsumptionPath[] result = new ConsumptionPath[columnCount];
@@ -534,8 +592,61 @@ public class DataTypeMappingConfiguration<X> {
                     }
                 }
                 if (!ruleFound) {
-                    throw new IllegalArgumentException(
-                        "No data type mapping found in this configuration for column: " + columnSpec);
+                    invalidColumns.add(columnSpec);
+                }
+            }
+        }
+        return result;
+    }
+
+    private String createMissingOutputMappingMessage(final Collection<ExternalDataColumnSpec<X>> columns) {
+        final boolean plural = Objects.requireNonNull(columns, "columns").size() > 1;
+        final StringBuilder buffer = new StringBuilder("Output data type mapping").append(plural ? "s are" : " is")
+            .append(" missing for column");
+        if (plural) {
+            buffer.append('s');
+        }
+        buffer.append(':');
+        boolean separate = false;
+        for (ExternalDataColumnSpec<X> column : columns) {
+            if (separate) {
+                buffer.append(',');
+            } else {
+                separate = true;
+            }
+            buffer.append('\n').append(column);
+        }
+        return buffer.toString();
+    }
+
+    private ProductionPath[] productionPathsFor(final ExternalDataTableSpec<X> tableSpec,
+        final Collection<ExternalDataColumnSpec<X>> invalidColumns) {
+        ensureExternalToKnime();
+        final List<ExternalDataColumnSpec<X>> columns = Objects.requireNonNull(tableSpec, "tableSpec").getColumns();
+        final int columnCount = columns.size();
+        final ProductionPath[] result = new ProductionPath[columnCount];
+        for (int i = 0; i < columnCount; i++) {
+            final ExternalDataColumnSpec<X> columnSpec = columns.get(i);
+            boolean ruleFound = false;
+            // Name-based rules override type rules.
+            for (final Rule rule : m_nameRules) {
+                if (rule.isValid() && rule.isApplicableTo(columnSpec)) {
+                    result[i] = rule.getProductionPath();
+                    ruleFound = true;
+                    break;
+                }
+            }
+            if (!ruleFound) {
+                // Type-based rules, only if no name-based one was found.
+                for (final Rule rule : m_typeRules) {
+                    if (rule.isValid() && rule.isApplicableTo(columnSpec)) {
+                        result[i] = rule.getProductionPath();
+                        ruleFound = true;
+                        break;
+                    }
+                }
+                if (!ruleFound) {
+                    invalidColumns.add(columnSpec);
                 }
             }
         }

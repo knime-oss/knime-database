@@ -43,6 +43,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.database.SQLQuery;
@@ -93,7 +94,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
     }
 
     private void createDBTableAndData(final DBSession session)
-        throws CanceledExecutionException, SQLException, ExecutionException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, ExecutionException {
         // create table
         final DefaultDBTable table = new DefaultDBTable("EMPLOYEE");
         final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};

@@ -52,6 +52,7 @@ import java.sql.JDBCType;
 import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -74,6 +75,29 @@ import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 public class DataTypeToTypeMappingTableModel extends DataTypeMappingTableModel<SQLType> {
 
     private static final long serialVersionUID = -8158308888664271752L;
+    private static final Comparator<Object> LIST_COMPARATOR = new Comparator<Object>() {
+        @Override
+        public int compare(final Object o1, final Object o2) {
+            if (o1 == o2) {
+                return 0;
+            }
+            if (o1 == null) {
+                return 1;
+            }
+            if (o2 == null) {
+                return -1;
+            }
+            final String s1 = o1.toString();
+            final String s2 = o2.toString();
+            if (s1.isEmpty()) {
+                return 1;
+            }
+            if (s2.isEmpty()) {
+                return 1;
+            }
+            return s1.compareTo(s2);
+        }
+    };
 
     /**
      * The name for the column that contains external types.
@@ -105,6 +129,7 @@ public class DataTypeToTypeMappingTableModel extends DataTypeMappingTableModel<S
                     if (!found) {
                         values.add(currentValue);
                     }
+                    values.sort(LIST_COMPARATOR);
                     return values;
                 }
             }, new DataTypeMappingTableCellModel<ProductionPathCellValue>(ProductionPathCellValue.class) {
@@ -135,6 +160,7 @@ public class DataTypeToTypeMappingTableModel extends DataTypeMappingTableModel<S
                     if (!found) {
                         values.add(currentValue);
                     }
+                    values.sort(LIST_COMPARATOR);
                     return values;
                 }
             });
@@ -225,6 +251,7 @@ public class DataTypeToTypeMappingTableModel extends DataTypeMappingTableModel<S
                     if (!found) {
                         values.add(currentValue);
                     }
+                    values.sort(LIST_COMPARATOR);
                     return values;
                 }
             });

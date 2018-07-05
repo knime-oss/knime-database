@@ -75,6 +75,7 @@ import org.knime.core.data.def.JoinedRow;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
@@ -90,7 +91,7 @@ import org.knime.database.agent.reader.parametrized.OutputConfig;
 import org.knime.database.agent.reader.parametrized.ParametrizedReader;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
 import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
@@ -130,7 +131,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
     public OutputConfig createDataOutputConfig(final InputConfig inputConfig,
         final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration,
         final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration, final SQLQuery query)
-        throws SQLException {
+        throws InvalidSettingsException, SQLException {
         final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query);
         try (Connection connection = m_connectionProvider.getConnection(null);
                 PreparedStatement statement = connection.prepareStatement(metadataQuery.getQuery())) {
@@ -148,7 +149,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
                 final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
                 final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
                 final ProductionPath[] productionPaths =
-                    outputDataTypeMappingConfiguration.getProductionPathsFor(externalDataTableSpec);
+                    outputDataTypeMappingConfiguration.getAndValidateProductionPathsFor(externalDataTableSpec);
                 DataTableSpec outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
                 outputDataSpec = appendInputColumns(inputConfig, outputDataSpec);
                 final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(metaData);
@@ -223,7 +224,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
                         inputDataTypeMappingParameters);
                     try (ResultSet rs = destination.getPreparedStatment().executeQuery()) {
                         exec.checkCanceled();
-                        rs.setFetchSize(m_attributeValues.get(DBConnectionManager.ATTRIBUTE_FETCH_SIZE));
+                        rs.setFetchSize(m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_FETCH_SIZE));
                         try (DBRowOutput inputRowResult =
                             new DefaultDBRowOutput(outputConfig.getOutputDataSpec(), outputConfig.getDBColumns(), rs,
                                 productionPaths, outputDataTypeMappingParameters, startRowIndex)) {
@@ -257,7 +258,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
     }
 
     private DataRowMappingConfiguration createDataRowMappingConfiguration(final InputConfig inputConfig,
-        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration) {
+        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration) throws InvalidSettingsException {
         final List<String> columnNames = inputConfig.getDataColumns();
         return new DataRowMappingConfiguration(inputConfig.getInputDataSpec(),
             columnNames.toArray(new String[columnNames.size()]), inputDataTypeMappingConfiguration);

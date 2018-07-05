@@ -20,6 +20,7 @@ package org.knime.database.agent.writer.impl;
 
 import java.sql.SQLType;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.impl.DataRowMappingConfiguration;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -48,9 +49,10 @@ public class FillProperties extends DataRowMappingConfiguration {
      * @param attributeValues {@link AttributeValueRepository} object for the session
      * @param rowInput {@link RowInput} object
      * @param rowCount the size of the rows
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      */
-    public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput,
-        final long rowCount) {
+    public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput, final long rowCount)
+        throws InvalidSettingsException {
         this(attributeValues, rowInput, rowCount, null,
             DBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration());
     }
@@ -63,9 +65,11 @@ public class FillProperties extends DataRowMappingConfiguration {
      * @param rowCount the size of the rows
      * @param columns the columns to work with
      * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      */
     public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput, final long rowCount,
-        final String[] columns, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+        final String[] columns, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        throws InvalidSettingsException {
         super(rowInput.getDataTableSpec(), columns, dataTypeMappingConfiguration);
         m_attributeValues = attributeValues;
         m_rowInput = rowInput;

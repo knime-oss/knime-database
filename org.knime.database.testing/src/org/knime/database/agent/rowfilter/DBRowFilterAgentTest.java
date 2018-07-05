@@ -34,6 +34,7 @@ import org.knime.core.data.DataType;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
@@ -121,7 +122,7 @@ public class DBRowFilterAgentTest extends AbstractParametrizedDBTest {
     }
 
     private void prepareData(final DBSession session)
-        throws IOException, SQLException, CanceledExecutionException, ExecutionException {
+        throws InvalidSettingsException, IOException, SQLException, CanceledExecutionException, ExecutionException {
 
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         final DefaultDBTable table = new DefaultDBTable("dailyincome");

@@ -33,6 +33,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.writer.DBWriter;
@@ -131,7 +132,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     }
 
     private void createTableAndInsertValues(final DBSession session)
-        throws CanceledExecutionException, SQLException, ExecutionException, IOException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, ExecutionException, IOException {
         final DefaultDBTable table = new DefaultDBTable("users");
         final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};
         final CreateTableParameters tableParams =

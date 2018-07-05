@@ -164,7 +164,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_inputTypeMappingComponent = inputTypeMappingComponent;
         typeMappingBox.add(inputTypeMappingComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
-        addTab("Converters", typeMappingBox);
+        addTab("Type Mapping", typeMappingBox);
     }
 
     @Override

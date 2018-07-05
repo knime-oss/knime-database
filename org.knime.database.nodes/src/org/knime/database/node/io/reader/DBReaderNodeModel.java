@@ -134,7 +134,7 @@ public class DBReaderNodeModel extends DBNodeModel {
     private DataTableSpec createDataTableSpecFromConfigRows(final DBTableSpec tableSpec)
         throws InvalidSettingsException {
         final ProductionPath[] productionPaths = m_outputTypeMappingModel.getDataTypeMappingConfiguration()
-            .getProductionPathsFor(tableSpec.toExternalDataTableSpec());
+            .getAndValidateProductionPathsFor(tableSpec.toExternalDataTableSpec());
         return DBMetaDataHelper.createKNIMETableSpec(tableSpec, productionPaths);
     }
 

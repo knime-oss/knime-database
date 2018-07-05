@@ -137,13 +137,13 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
             new DialogComponentDataTypeMapping<SQLType>(new SettingsModelDatabaseDataTypeMapping("input_type_mapping",
                 DataTypeMappingDirection.KNIME_TO_EXTERNAL));
         m_inputTypeMappingComponent = inputTypeMappingComponent;
-        addTypeMappingTab("Input Converters", inputTypeMappingComponent);
+        addTypeMappingTab("Input Type Mapping", inputTypeMappingComponent);
         // Output type mapping
         final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
             new DialogComponentDataTypeMapping<SQLType>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
                 DataTypeMappingDirection.EXTERNAL_TO_KNIME));
         m_outputTypeMappingComponent = outputTypeMappingComponent;
-        addTypeMappingTab("Output Converters", outputTypeMappingComponent);
+        addTypeMappingTab("Output Type Mapping", outputTypeMappingComponent);
     }
 
     private JPanel createOptionsPanel() {

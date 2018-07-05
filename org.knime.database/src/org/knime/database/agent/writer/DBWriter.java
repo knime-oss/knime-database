@@ -53,6 +53,7 @@ import java.util.concurrent.ExecutionException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.model.impl.DefaultDBTable;
 
@@ -72,12 +73,13 @@ public interface DBWriter {
      * @param table the {@link DefaultDBTable} that describes the table where rows should be inserted
      * @param params {@link InsertParameters}
      * @return {@link DMLResult} with information about the query execution
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      * @throws SQLException if something happens while inserting data
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
     DMLResult insert(ExecutionMonitor exec, DefaultDBTable table, InsertParameters params)
-        throws SQLException, CanceledExecutionException, ExecutionException;
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * Updates data in the database.
@@ -86,12 +88,13 @@ public interface DBWriter {
      * @param table the {@link DefaultDBTable} that describes the table where rows should be updated
      * @param params {@link UpdateParameters}
      * @return {@link DMLResult} with information about the query execution
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      * @throws SQLException if something happens while updating data
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
     DMLResult update(ExecutionMonitor exec, DefaultDBTable table, UpdateParameters params)
-        throws SQLException, CanceledExecutionException, ExecutionException;
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * Merges data in the database.
@@ -100,12 +103,13 @@ public interface DBWriter {
      * @param table the {@link DefaultDBTable} that describes the table where rows should be merged
      * @param params {@link MergeParameters}
      * @return {@link DMLResult} with information about the query execution
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      * @throws SQLException if something happens while merging data
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
     DMLResult merge(ExecutionMonitor exec, DefaultDBTable table, MergeParameters params)
-        throws SQLException, CanceledExecutionException, ExecutionException;
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException;
 
     /**
      * Deletes data from the database.
@@ -114,10 +118,11 @@ public interface DBWriter {
      * @param table the {@link DefaultDBTable} that describes the table where rows should be deleted
      * @param params {@link DeleteParameters}
      * @return {@link DMLResult} with information about the query execution
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      * @throws SQLException if something happens while deleting data
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws ExecutionException if there is a problem while polling rows
      */
     DMLResult delete(ExecutionMonitor exec, DefaultDBTable table, DeleteParameters params)
-        throws SQLException, CanceledExecutionException, ExecutionException;
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException;
 }

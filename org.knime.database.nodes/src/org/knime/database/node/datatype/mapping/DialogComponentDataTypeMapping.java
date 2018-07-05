@@ -100,7 +100,7 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         // TODO (AP-9742): Limit the height. = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
         final JPanel typeToTypeMappingPanel = new JPanel(new BorderLayout());
         typeToTypeMappingPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Conversion by type"));
+            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by type"));
         final DataTypeToTypeMappingTable<?> typeToTypeMappingTable =
             new DataTypeToTypeMappingTable<>(new DataTypeToTypeMappingTableModel(mappingDirection));
         m_typeToTypeMappingTable = typeToTypeMappingTable;

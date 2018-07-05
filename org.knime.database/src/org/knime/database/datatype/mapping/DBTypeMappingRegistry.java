@@ -154,8 +154,7 @@ public final class DBTypeMappingRegistry {
         m_externalSourceTypes = producerRegistry.getAllSourceTypes();
 
         // Default consumption paths
-        final Map<Pair<DataType, SQLType>, ConsumptionPath> defaultConsumptionPaths =
-            new LinkedHashMap<>();
+        final Map<Pair<DataType, SQLType>, ConsumptionPath> defaultConsumptionPaths = new LinkedHashMap<>();
         registerConsumerPath(consumerRegistry, defaultConsumptionPaths, StringCell.TYPE, JDBCType.VARCHAR);
         registerConsumerPath(consumerRegistry, defaultConsumptionPaths, BooleanCell.TYPE, JDBCType.BOOLEAN);
         registerConsumerPath(consumerRegistry, defaultConsumptionPaths, IntCell.TYPE, JDBCType.INTEGER);
@@ -163,12 +162,12 @@ public final class DBTypeMappingRegistry {
         registerConsumerPath(consumerRegistry, defaultConsumptionPaths, DoubleCell.TYPE, JDBCType.DOUBLE);
         registerConsumerPath(consumerRegistry, defaultConsumptionPaths, LocalDateCellFactory.TYPE, JDBCType.DATE);
         registerConsumerPath(consumerRegistry, defaultConsumptionPaths, LocalTimeCellFactory.TYPE, JDBCType.TIME);
-        registerConsumerPath(consumerRegistry, defaultConsumptionPaths, LocalDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
+        registerConsumerPath(consumerRegistry, defaultConsumptionPaths, LocalDateTimeCellFactory.TYPE,
+            JDBCType.TIMESTAMP);
         m_defaultConsumptionPaths = Collections.unmodifiableMap(defaultConsumptionPaths);
 
         // Default production paths
-        final Map<Pair<SQLType, DataType>, ProductionPath> defaultProductionPaths =
-            new LinkedHashMap<>();
+        final Map<Pair<SQLType, DataType>, ProductionPath> defaultProductionPaths = new LinkedHashMap<>();
         registerProducerPath(producerRegistry, defaultProductionPaths, JDBCType.VARCHAR, StringCell.TYPE);
         registerProducerPath(producerRegistry, defaultProductionPaths, JDBCType.BOOLEAN, BooleanCell.TYPE);
         registerProducerPath(producerRegistry, defaultProductionPaths, JDBCType.BIT, BooleanCell.TYPE);
@@ -179,7 +178,8 @@ public final class DBTypeMappingRegistry {
         registerProducerPath(producerRegistry, defaultProductionPaths, JDBCType.DECIMAL, DoubleCell.TYPE);
         registerProducerPath(producerRegistry, defaultProductionPaths, JDBCType.DATE, LocalDateCellFactory.TYPE);
         registerProducerPath(producerRegistry, defaultProductionPaths, JDBCType.TIME, LocalTimeCellFactory.TYPE);
-        registerProducerPath(producerRegistry, defaultProductionPaths, JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
+        registerProducerPath(producerRegistry, defaultProductionPaths, JDBCType.TIMESTAMP,
+            LocalDateTimeCellFactory.TYPE);
         m_defaultProductionPaths = Collections.unmodifiableMap(defaultProductionPaths);
 
         // Extended default external-to-KNIME mapping configuration
@@ -198,17 +198,17 @@ public final class DBTypeMappingRegistry {
     }
 
     private static void registerConsumerPath(final ConsumerRegistry<SQLType, DBDestination> consumerRegistry,
-        final Map<Pair<DataType, SQLType>, ConsumptionPath> defaultConsumptionPaths, final DataType KNIMEtype, final JDBCType jdbcType) {
-        selectPath(consumerRegistry, KNIMEtype, jdbcType)
-        .ifPresent(consumptionPath -> defaultConsumptionPaths.put(new Pair<>(KNIMEtype, jdbcType),
-            consumptionPath));
+        final Map<Pair<DataType, SQLType>, ConsumptionPath> defaultConsumptionPaths, final DataType knimeType,
+        final JDBCType jdbcType) {
+        selectPath(consumerRegistry, knimeType, jdbcType).ifPresent(
+            consumptionPath -> defaultConsumptionPaths.put(new Pair<>(knimeType, jdbcType), consumptionPath));
     }
 
     private static void registerProducerPath(final ProducerRegistry<SQLType, DBSource> producerRegistry,
-        final Map<Pair<SQLType, DataType>, ProductionPath> defaultProductionPaths, final JDBCType jdbcType, final DataType KNIMEtype) {
-        selectPath(producerRegistry, jdbcType, KNIMEtype)
-        .ifPresent(productionPath -> defaultProductionPaths.put(new Pair<>(jdbcType, KNIMEtype),
-            productionPath));
+        final Map<Pair<SQLType, DataType>, ProductionPath> defaultProductionPaths, final JDBCType jdbcType,
+        final DataType knimeType) {
+        selectPath(producerRegistry, jdbcType, knimeType)
+            .ifPresent(productionPath -> defaultProductionPaths.put(new Pair<>(jdbcType, knimeType), productionPath));
     }
 
     /**

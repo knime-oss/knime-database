@@ -18,6 +18,7 @@
 
 package org.knime.database.agent.binning;
 
+import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.knime.database.TestResources.GENERAL_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
@@ -53,6 +54,7 @@ import org.knime.core.node.port.pmml.PMMLPortObjectSpec;
 import org.knime.core.node.port.pmml.PMMLPortObjectSpecCreator;
 import org.knime.core.node.port.pmml.preproc.DerivedFieldMapper;
 import org.knime.database.DBDataObject;
+import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.metadata.DBMetadataReader;
@@ -64,7 +66,9 @@ import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.sqlite.SQLite;
+import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -361,6 +365,60 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
         }
     }
 
+    /**
+     * Testing fix for: AP-9579: DB Binner fails if a binned column contains a * in the name
+     * 
+     * @throws Exception
+     */
+    @Test
+    public void canCreateBinnerQuery_withCountColumn_andAppendColumns() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+
+            final DefaultDBTable table = new DefaultDBTable("users1", "");
+            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            final DBWriter dbWriter = session.getAgent(DBWriter.class);
+            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, GENERAL_PATH + "insert.csv", 1, true);
+
+            final String delimitedTable = session.getDialect().delimit("users1");
+            final String delimitedGroupBy = session.getDialect().delimit("username") + ", " + session.getDialect().delimit("userid");
+
+            final SQLQuery query = new SQLQuery(createCountQuery(delimitedTable, delimitedGroupBy, session));
+            final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, query);
+
+            final DataTableSpec inSpec = data.getKNIMETableSpec();
+
+            final Map<String, String> appendMap = getColumnToAppend("userid");
+            final DataTableSpec outSpec = createNewDataTableSpec(data.getKNIMETableSpec(), appendMap);
+
+            final PMMLPortObject pmmlPortObject = createPMMLPortObject(inSpec, outSpec, appendMap, getColumnToBins());
+
+            final DBBinner binnerAgent = session.getAgent(DBBinner.class);
+
+            final DBBinnerParameters params =
+                new DBBinnerParameters(query, new String[]{"userid"}, new String[]{"username"}, inSpec, pmmlPortObject);
+
+            //when
+            final SQLQuery binnerQuery = binnerAgent.createBinnerStatement(params);
+            final Object[][] queryResults =
+                getValidator().executeQuery(binnerQuery.toString(), null, "username", "userid", "userid_binned");
+
+            //then
+            assertThat(queryResults.length, Matchers.equalTo(10));
+        }
+    }
+
+    private static String createCountQuery(final String delimitedTable, final String delimitedGroupBy,
+        final DBSession session) {
+        DBType dbType = session.getDBType();
+        if (!dbType.equals(Oracle.DB_TYPE)) {
+            return "SELECT " + delimitedGroupBy + ", COUNT(*) AS \"CNT\" FROM " + delimitedTable + "  GROUP BY " + delimitedGroupBy;
+        }
+        return "SELECT " + delimitedGroupBy + ", COUNT(*) FROM " + delimitedTable + "  GROUP BY " + delimitedGroupBy;
+    }
+
     private static void createTable(final DBSession session, final ExecutionMonitor executionMonitor,
         final DefaultDBTable table) throws CanceledExecutionException, SQLException {
 
@@ -390,6 +448,11 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             new InsertParameters(uiParameters, inputData, new String[]{"userid", "username", "age"});
 
         dbWriter.insert(executionMonitor, table, insertParameters);
+    }
+
+    private static String createAggregationMethodColumnName(final String columnName,
+        final DBAggregationFunction function) {
+        return function.getColumnName() + "(" + columnName + ")";
     }
 
 }

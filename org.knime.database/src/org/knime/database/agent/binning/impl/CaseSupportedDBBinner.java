@@ -97,12 +97,13 @@ public class CaseSupportedDBBinner extends DefaultDBBinner {
         final Map<String, String> appendMap = binnerMaps.getAppendMap();
 
         final DBSQLDialect dialect = getDialect();
+        final boolean hasAdditionalColumns = additionalCols.length > 0;
 
-        final String delimitedColumns =
-            Arrays.stream(additionalCols).map(dialect::delimit).collect(Collectors.joining(", "));
+        final String delimitedColumns = hasAdditionalColumns
+            ? Arrays.stream(additionalCols).map(dialect::delimit).collect(Collectors.joining(", ")) : "";
 
-        final StringBuilder selectQuery =
-            new StringBuilder(dialect.dataManipulation().selectColumns(delimitedColumns).getPart() + ", ");
+        final StringBuilder selectQuery = new StringBuilder(
+            dialect.dataManipulation().selectColumns(delimitedColumns).getPart() + (hasAdditionalColumns ? ", " : ""));
 
         final StringBuilder caseQuery = new StringBuilder();
         int counter = 0;

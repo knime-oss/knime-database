@@ -58,6 +58,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -164,11 +165,14 @@ public class DefaultDBBinner implements DBBinner {
             final List<Pair<Boolean, Boolean>> boundariesOpen = boundariesOpenMap.get(selectedColumn);
             final List<String> naming = namingMap.get(selectedColumn);
 
-            final String delimitedColumns =
-                Arrays.stream(additionalCols).map(m_dialect::delimit).collect(Collectors.joining(", "));
+            final boolean hasAdditionalColumns = additionalCols.length > 0;
+
+            final String delimitedColumns = hasAdditionalColumns
+                ? Arrays.stream(additionalCols).map(m_dialect::delimit).collect(Collectors.joining(", ")) : "";
 
             final StringBuilder selectQuery =
-                new StringBuilder(m_dialect.dataManipulation().selectColumns(delimitedColumns).getPart() + ", ");
+                new StringBuilder(m_dialect.dataManipulation().selectColumns(delimitedColumns).getPart()
+                    + (hasAdditionalColumns ? ", " : ""));
 
             String append = appendMap.get(selectedColumn);
             if (append != null) {
@@ -296,7 +300,8 @@ public class DefaultDBBinner implements DBBinner {
     }
 
     private static boolean isInvalidReplaceColumn(final String replacedColumnName, final String originalColumnName) {
-        return replacedColumnName.matches("(.*)" + originalColumnName + "\\*" + "(.*)");
+        return replacedColumnName.toUpperCase()
+            .matches("(.*)" + Pattern.quote(originalColumnName.toUpperCase()) + "\\*" + "(.*)");
     }
 
     private static Pair<Double, Double> getBoundaries(final Interval interval) {

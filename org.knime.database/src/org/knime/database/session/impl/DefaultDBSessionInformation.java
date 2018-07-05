@@ -61,6 +61,7 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.view.DefaultDBSessionInformationProvider;
 
 /**
  * The default implementation of {@link DBSessionInformation}.
@@ -148,4 +149,11 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     public Map<String, ? extends Serializable> getAttributeValues() {
         return m_attributeValues;
     }
+
+    @Override
+    public String getInfoHtml() {
+        return new DefaultDBSessionInformationProvider(this).getInfoHtml();
+    }
+
+
 }

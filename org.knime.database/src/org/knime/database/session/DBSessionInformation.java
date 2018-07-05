@@ -99,4 +99,10 @@ public interface DBSessionInformation extends DBTypeProvider {
      */
     Map<String, ? extends Serializable> getAttributeValues();
 
+    /**
+     * Gets a HTML containing with session information.
+     * @return a HTML containing with session information.
+     */
+    String getInfoHtml();
+
 }

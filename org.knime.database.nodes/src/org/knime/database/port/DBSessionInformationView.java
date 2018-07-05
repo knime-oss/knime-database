@@ -55,8 +55,7 @@ import java.awt.GridBagLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
-
-import org.knime.database.session.DBSessionInformation;
+import javax.swing.border.EmptyBorder;
 
 /**
  * A view of the session information.
@@ -70,28 +69,18 @@ public class DBSessionInformationView extends JPanel {
     /**
      * Constructs a {@link DBSessionInformationView}.
      *
-     * @param sessionInfo the session information to display in the view.
+     * @param sessionInfoHTMML the session information HTML.
      */
-    DBSessionInformationView(final DBSessionInformation sessionInfo) {
+    DBSessionInformationView(final String sessionInfoHTMML) {
         super(new GridBagLayout());
         super.setName("DB Session");
-        final StringBuilder buf = new StringBuilder("<html><body>");
-        buf.append("<strong>Database Type:</strong>&nbsp;&nbsp;");
-        buf.append("<tt>" + sessionInfo.getDBType().getName() + "</tt>");
-        buf.append("<br/><br/>");
-        buf.append("<strong>Database URL:</strong><br/>");
-        buf.append("<tt>" + sessionInfo.getConnectionParameters().getJdbcUrl() + "</tt>");
-        buf.append("<br/><br/>");
-
-        //TODO: Show more information
-
-        buf.append("</body></html>");
         final JTextPane textArea = new JTextPane();
         textArea.setContentType("text/html");
         textArea.setEditable(false);
-        textArea.setText(buf.toString());
+        textArea.setText(sessionInfoHTMML);
         textArea.setCaretPosition(0);
         final JScrollPane jsp = new JScrollPane(textArea);
+        jsp.setBorder(new EmptyBorder(5, 5, 5, 5));
         jsp.setPreferredSize(new Dimension(300, 300));
         final GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;

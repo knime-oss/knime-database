@@ -15,9 +15,9 @@ Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
 Export-Package: org.knime.database,
  org.knime.database.agent,
- org.knime.database.agent.columnfilter,
  org.knime.database.agent.binning,
  org.knime.database.agent.binning.impl,
+ org.knime.database.agent.columnfilter,
  org.knime.database.agent.ddl,
  org.knime.database.agent.ddl.impl,
  org.knime.database.agent.joiner,
@@ -54,6 +54,7 @@ Export-Package: org.knime.database,
  org.knime.database.model,
  org.knime.database.model.impl,
  org.knime.database.session,
+ org.knime.database.session.view,
  org.knime.database.session.impl,
  org.knime.database.util
 Bundle-Activator: org.knime.database.DatabasePlugin

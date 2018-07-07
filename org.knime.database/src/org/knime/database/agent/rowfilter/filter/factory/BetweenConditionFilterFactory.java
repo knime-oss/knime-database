@@ -49,7 +49,7 @@
 package org.knime.database.agent.rowfilter.filter.factory;
 
 import org.knime.database.agent.rowfilter.filter.panel.SavableConditionFilterModel;
-import org.knime.database.agent.rowfilter.filter.panel.TwoFieldIntConditionFilterPanel;
+import org.knime.database.agent.rowfilter.filter.panel.TwoFieldConditionFilterPanel;
 import org.knime.database.agent.rowfilter.filter.panel.TwoValueConditionFilterModel;
 import org.knime.database.agent.rowfilter.filter.panel.UpdatableConditionFilterPanel;
 
@@ -60,7 +60,7 @@ import org.knime.database.agent.rowfilter.filter.panel.UpdatableConditionFilterP
  */
 public class BetweenConditionFilterFactory implements ConditionFilterFactory {
 
-    private final TwoFieldIntConditionFilterPanel m_panel = new TwoFieldIntConditionFilterPanel();
+    private final TwoFieldConditionFilterPanel m_panel = new TwoFieldConditionFilterPanel();
 
     @Override
     public String getName() {

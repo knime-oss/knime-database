@@ -78,6 +78,8 @@ public class ConditionElementUI extends DefaultMutableTreeNode implements Condit
 
     private static final String CFG_MODEL = "model";
 
+    private boolean m_selected = false;
+
     private String m_name;
 
     private String m_fieldName;
@@ -192,9 +194,51 @@ public class ConditionElementUI extends DefaultMutableTreeNode implements Condit
         return false;
     }
 
+    /**
+     * Gets if the element is currently selected or not.
+     *
+     * @return {@code true} if selected
+     */
+    public boolean isSelected() {
+        return m_selected;
+    }
+
+    /**
+     * Sets if the element is selected or not.
+     *
+     * @param selected the selected to set
+     */
+    public void setSelected(final boolean selected) {
+        m_selected = selected;
+    }
+
     @Override
     public String toString() {
-        return getName();
+
+        final StringBuilder builder = new StringBuilder(getName());
+
+        if (isSelected()) {
+            builder.append(": configuring...");
+        } else if (m_fieldName != null && m_conditionFilterFactory != null) {
+            builder.append(": \"" + m_fieldName + "\"");
+            appendQueryPartWithValues(builder);
+
+        } else {
+            builder.append(": not configured");
+        }
+
+        return builder.toString();
+    }
+
+    private void appendQueryPartWithValues(final StringBuilder builder) {
+
+        String filter = m_conditionFilterFactory.getQueryPart();
+
+        for (String value : m_filterValueModel.getValues()) {
+            filter = filter.replaceFirst("\\?", value != null ? value : "");
+        }
+
+        builder.append(" " + filter);
     }
 
     @Override

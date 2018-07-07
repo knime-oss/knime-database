@@ -49,6 +49,7 @@
 package org.knime.database.node.manipulation.filter.row.condition;
 
 import java.awt.Component;
+import java.awt.Dimension;
 
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JList;
@@ -65,6 +66,8 @@ public class ConditionFieldNameComboBoxCellRenderer extends DefaultListCellRende
 
     private static final long serialVersionUID = 4146599001536369666L;
 
+    private static final int DEFAULT_CELL_WIDTH = 150;
+
     @Override
     public Component getListCellRendererComponent(final JList<?> list, final Object value, final int index,
         final boolean isSelected, final boolean cellHasFocus) {
@@ -74,11 +77,16 @@ public class ConditionFieldNameComboBoxCellRenderer extends DefaultListCellRende
         if (columnSpec != null) {
             setText(columnSpec.getName());
             setIcon(columnSpec.getType().getIcon());
+            setToolTipText(columnSpec.getName());
         } else {
             setText(" ");
         }
 
-        return this;
+        final Component returnValue = this;
+        final int height = getPreferredSize().height;
+        returnValue.setPreferredSize(new Dimension(DEFAULT_CELL_WIDTH, height));
+
+        return returnValue;
     }
 
 }

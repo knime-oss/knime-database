@@ -48,7 +48,7 @@
  */
 package org.knime.database.agent.rowfilter.filter.factory;
 
-import org.knime.database.agent.rowfilter.filter.panel.DefaultConditionFilterPanel;
+import org.knime.database.agent.rowfilter.filter.panel.OneFieldConditionFilterPanel;
 import org.knime.database.agent.rowfilter.filter.panel.OneValueConditionFilterModel;
 import org.knime.database.agent.rowfilter.filter.panel.SavableConditionFilterModel;
 import org.knime.database.agent.rowfilter.filter.panel.UpdatableConditionFilterPanel;
@@ -60,7 +60,7 @@ import org.knime.database.agent.rowfilter.filter.panel.UpdatableConditionFilterP
  */
 public class LessThanOrEqualConditionFilterFactory implements ConditionFilterFactory {
 
-    private final DefaultConditionFilterPanel m_panel = new DefaultConditionFilterPanel();
+    private final OneFieldConditionFilterPanel m_panel = new OneFieldConditionFilterPanel();
 
     @Override
     public String getName() {

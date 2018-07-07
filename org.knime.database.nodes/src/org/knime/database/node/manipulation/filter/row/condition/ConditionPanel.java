@@ -78,6 +78,8 @@ public class ConditionPanel extends JPanel {
 
     private static final long serialVersionUID = 1646576859900309912L;
 
+    private static final String PREFIX_FOR_CONDITION_ELEMENT = "Condition";
+
     private SettingsModelConditionFilter m_settingsModel;
 
     private JButton m_addButton = new JButton("Add Condition");
@@ -93,6 +95,8 @@ public class ConditionPanel extends JPanel {
     private JPanel m_detailPanel;
 
     private final ConditionEditorPanel m_conditionEditorPanel;
+
+    private ConditionElementUI m_selectedConditionElement = null;
 
     /**
      * Constructs a new {@link ConditionPanel} object.
@@ -155,6 +159,7 @@ public class ConditionPanel extends JPanel {
         m_tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
         m_tree.setExpandsSelectedPaths(false);
         m_tree.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+        m_tree.setCellRenderer(new ConditionTreeCellRenderer());
 
         m_tree.addTreeSelectionListener(e -> {
             final ConditionUI node = (ConditionUI)m_tree.getLastSelectedPathComponent();
@@ -164,6 +169,11 @@ public class ConditionPanel extends JPanel {
             m_ungroupButton.setEnabled(node != null && node.isGroup() && !node.isRoot());
 
             if (node != null) {
+                if (m_selectedConditionElement != null) {
+                    m_selectedConditionElement.setSelected(false);
+                    m_selectedConditionElement = null;
+                }
+
                 gbc.fill = GridBagConstraints.BOTH;
                 gbc.anchor = GridBagConstraints.NORTHWEST;
                 gbc.insets = new Insets(2, 2, 2, 2);
@@ -175,7 +185,9 @@ public class ConditionPanel extends JPanel {
                             getUngroupButtonActionListener(), () -> refreshExpandAndSelect(node)), gbc);
                 } else {
                     m_detailPanel.removeAll();
-                    m_conditionEditorPanel.updatePanel((ConditionElementUI)node, m_settingsModel.getSpec(),
+                    m_selectedConditionElement = (ConditionElementUI)node;
+                    m_selectedConditionElement.setSelected(true);
+                    m_conditionEditorPanel.updatePanel(m_selectedConditionElement, m_settingsModel.getSpec(),
                         m_settingsModel.getConditionFilterRegistry());
                     m_detailPanel.add(m_conditionEditorPanel, gbc);
                 }
@@ -236,8 +248,8 @@ public class ConditionPanel extends JPanel {
 
             if (root == null) {
 
-                final ConditionUI newRoot =
-                    new ConditionElementUI("condition" + m_settingsModel.increaseAndGetConditionCount());
+                final ConditionUI newRoot = new ConditionElementUI(
+                    PREFIX_FOR_CONDITION_ELEMENT + m_settingsModel.increaseAndGetConditionCount());
                 m_settingsModel.setRoot(newRoot);
                 model.setRoot(newRoot);
 
@@ -251,7 +263,8 @@ public class ConditionPanel extends JPanel {
                     "connection" + m_settingsModel.increaseAndgetConditionGroupCount(), LogicalOperator.AND);
                 newRoot.add((ConditionUI)model.getRoot());
 
-                newRoot.add(new ConditionElementUI("condition" + m_settingsModel.increaseAndGetConditionCount()));
+                newRoot.add(new ConditionElementUI(
+                    PREFIX_FOR_CONDITION_ELEMENT + m_settingsModel.increaseAndGetConditionCount()));
                 m_settingsModel.setRoot(newRoot);
                 model.setRoot(newRoot);
                 refreshExpandAndSelect(newRoot);
@@ -267,7 +280,8 @@ public class ConditionPanel extends JPanel {
                 } else {
                     node = (ConditionGroupUI)selectedNode;
                 }
-                node.add(new ConditionElementUI("condition" + m_settingsModel.increaseAndGetConditionCount()));
+                node.add(new ConditionElementUI(
+                    PREFIX_FOR_CONDITION_ELEMENT + m_settingsModel.increaseAndGetConditionCount()));
                 refreshExpandAndSelect(node);
             }
 

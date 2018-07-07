@@ -49,28 +49,27 @@
 package org.knime.database.agent.rowfilter.filter.panel;
 
 import javax.swing.JPanel;
-import javax.swing.JTextArea;
-
+import javax.swing.JTextField;
 
 /**
  * Default panel for condition filters.
  *
  * @author Mor Kalla
  */
-public class TwoFieldIntConditionFilterPanel extends JPanel implements UpdatableConditionFilterPanel {
+public class TwoFieldConditionFilterPanel extends JPanel implements UpdatableConditionFilterPanel {
 
     private static final long serialVersionUID = 5055834940172974499L;
 
     private static final int DEFAULT_TEXT_FIELD_SIZE = 8;
 
-    private JTextArea m_firstText = new JTextArea();
+    private JTextField m_firstText = new JTextField();
 
-    private JTextArea m_secondText = new JTextArea();
+    private JTextField m_secondText = new JTextField();
 
     /**
-     * Constructs a {@link TwoFieldIntConditionFilterPanel} object.
+     * Constructs a {@link TwoFieldConditionFilterPanel} object.
      */
-    public TwoFieldIntConditionFilterPanel() {
+    public TwoFieldConditionFilterPanel() {
         m_firstText.setColumns(DEFAULT_TEXT_FIELD_SIZE);
         m_secondText.setColumns(DEFAULT_TEXT_FIELD_SIZE);
         add(m_firstText);

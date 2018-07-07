@@ -129,6 +129,7 @@ public class ConditionEditorPanel extends JPanel {
         add(deleteButton, gbc);
 
         m_fieldNameComboBox.setRenderer(new ConditionFieldNameComboBoxCellRenderer());
+        m_fieldNameComboBox.setFont((new Font(m_fieldNameComboBox.getFont().getName(), Font.PLAIN, 13)));
         m_filterOperatorComboBox.setRenderer(new ConditionFilterComboBoxCellRenderer());
         m_filterOperatorComboBox.setFont((new Font(m_filterOperatorComboBox.getFont().getName(), Font.PLAIN, 13)));
 

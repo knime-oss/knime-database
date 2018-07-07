@@ -56,8 +56,6 @@ import javax.swing.ListCellRenderer;
 
 import org.knime.database.agent.rowfilter.filter.factory.ConditionFilterFactory;
 
-
-
 /**
  * Implementation of {@link ListCellRenderer} for condition combobox.
  *

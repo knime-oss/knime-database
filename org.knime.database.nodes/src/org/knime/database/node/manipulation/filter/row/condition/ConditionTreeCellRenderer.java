@@ -44,47 +44,41 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 13, 2018 (Mor Kalla): created
+ *   Jul 06, 2018 (Mor_Kalla): created
  */
-package org.knime.database.agent.rowfilter.filter.panel;
+package org.knime.database.node.manipulation.filter.row.condition;
 
-import javax.swing.JPanel;
-import javax.swing.JTextArea;
+import java.awt.Component;
+import java.awt.Dimension;
 
+import javax.swing.JTree;
+import javax.swing.tree.DefaultTreeCellRenderer;
 
 /**
- * Default panel for condition filters.
+ * Tree cell renderer for condition tree.
  *
  * @author Mor Kalla
  */
-public class DefaultConditionFilterPanel extends JPanel implements UpdatableConditionFilterPanel {
+public class ConditionTreeCellRenderer extends DefaultTreeCellRenderer {
 
-    private static final long serialVersionUID = 7393915727761639765L;
+    private static final long serialVersionUID = 2927287043246204928L;
 
-    private static final int DEFAULT_TEXT_FIELD_SIZE = 15;
-
-    private JTextArea m_text = new JTextArea();
-
-    /**
-     * Constructs a {@link DefaultConditionFilterPanel} object.
-     */
-    public DefaultConditionFilterPanel() {
-        m_text.setColumns(DEFAULT_TEXT_FIELD_SIZE);
-        add(m_text);
-    }
+    private static final int DEFAULT_CELL_WIDTH = 300;
 
     @Override
-    public SavableConditionFilterModel getValueModel() {
-        return new OneValueConditionFilterModel(m_text.getText());
-    }
+    public Component getTreeCellRendererComponent(final JTree tree, final Object value, final boolean sel,
+        final boolean expanded, final boolean leaf, final int row, final boolean hasFocus) {
 
-    @Override
-    public void updateValueModel(final SavableConditionFilterModel valueModel) {
-        if (valueModel == null) {
-            m_text.setText("");
-        } else {
-            m_text.setText(valueModel.getValues()[0]);
+        final Component component = super.getTreeCellRendererComponent(tree, value, sel, expanded, leaf, row, hasFocus);
+
+        if (value instanceof ConditionElementUI) {
+            final int height = getPreferredSize().height;
+            component.setPreferredSize(new Dimension(DEFAULT_CELL_WIDTH, height));
         }
+
+        setToolTipText(value.toString());
+
+        return component;
     }
 
 }

@@ -162,6 +162,7 @@ public class ConditionPanel extends JPanel {
         m_tree.setCellRenderer(new ConditionTreeCellRenderer());
 
         m_tree.addTreeSelectionListener(e -> {
+            saveConfiguration();
             final ConditionUI node = (ConditionUI)m_tree.getLastSelectedPathComponent();
 
             m_deleteButton.setEnabled(node != null);
@@ -243,6 +244,7 @@ public class ConditionPanel extends JPanel {
 
     private ActionListener getAddButtonActionListener() {
         return e -> {
+            saveConfiguration();
             final DefaultTreeModel model = (DefaultTreeModel)m_tree.getModel();
             final ConditionUI root = (ConditionUI)model.getRoot();
 
@@ -290,6 +292,7 @@ public class ConditionPanel extends JPanel {
 
     private ActionListener getGroupButtonActionListener() {
         return e -> {
+            saveConfiguration();
             final ConditionUI node = (ConditionUI)m_tree.getLastSelectedPathComponent();
 
             if (node != null) {
